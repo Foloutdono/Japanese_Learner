@@ -88,13 +88,14 @@ export function offerPick(screen) {
 // price per country, and the regional tiers of the pricing sheet ride
 // on that, not on this table). Every one is a store price point (x.99).
 //
-// The deck and card figures are what the server enforces for each plan
+// Max's deck and card figures are what the server enforces
 // (domain/credits.js's DECK_LIMITS and CARD_LIMITS, backend
-// core/credits.py): since plan 342 Pro has Max's, the owner's call.
-// Nothing is sold before the store (HAS_STORE), so nothing here is a
-// promise yet collected on; the prices below predate the offer of
-// docs/business/strategie-monetisation.md and are the offer screen's to
-// update when it is built.
+// core/credits.py). Pro's, and every price below, are the offer as it
+// was drawn, which predates plan 342 (the server gives Pro Max's decks
+// and cards; docs/business/strategie-monetisation.md has the prices
+// decided since): the offer screen is redrawn with them when it is
+// built. Nothing is sold before the store (HAS_STORE), so nothing here
+// is a promise yet collected on.
 //
 // The allowances are the owner's decision (the sheet's "Offer review"):
 // on Pro practice and the mock exams cost a credit a play, and the AI
@@ -105,7 +106,7 @@ export const CURRENCY = 'EUR'
 export const PLAN_IDS = Object.freeze(['pro', 'max'])
 export const BILLINGS = Object.freeze(['yearly', 'monthly'])
 export const PLANS = Object.freeze({
-  pro: Object.freeze({ yearly: 59.99, monthly: 8.99, decks: DECK_LIMITS.pro, cards: CARD_LIMITS.pro, photos: 10, explains: 15, papers: 4, fare: 1 }),
+  pro: Object.freeze({ yearly: 59.99, monthly: 8.99, decks: 30, cards: 400, photos: 10, explains: 15, papers: 4, fare: 1 }),
   max: Object.freeze({ yearly: 99.99, monthly: 14.99, decks: DECK_LIMITS.max, cards: CARD_LIMITS.max, photos: 20, explains: 30, papers: 8, fare: 0 }),
 })
 // Pro yearly's free trial, in days (the DISCOVER offer).

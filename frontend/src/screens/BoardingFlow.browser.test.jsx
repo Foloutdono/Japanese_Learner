@@ -1045,12 +1045,13 @@ describe('BoardingFlow', () => {
 
   // A welcome is announced as one: a fresh account's 200 are named as
   // given on the card that carries them.
-  it('says the welcome is a gift on a fresh card', async () => {
-    seedCredits({ balance: 200, cap: 50, dailyRefill: 30, plan: 'free', unlimited: false })
+  it('says the full card a new account arrives with is a gift', async () => {
+    // Plan 342: the card arrives full (its cap); the welcome is the ride's end.
+    seedCredits({ balance: 120, cap: 120, dailyRefill: 90, plan: 'free', unlimited: false })
     const { screen } = await renderFlow()
     await toCardBeginner(screen)
     const balance = q(screen, '.pcb__meter--balance')
-    expect(balance.textContent).toContain('200')
+    expect(balance.textContent).toContain('120')
     expect(balance.textContent).toContain(fr.brdCreditsOffered)
   })
 })

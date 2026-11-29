@@ -56,12 +56,11 @@ describe('the plans', () => {
     }
   })
 
-  it('prints each plan with the limits the server enforces for it', () => {
+  it('prints Max with the limits the server enforces for it', () => {
     expect(PLANS.max.decks).toBe(PASS_DECKS)
     expect(PLANS.max.cards).toBe(PASS_CARDS)
-    // Pro has Max's since plan 342 (the owner's call).
-    expect(PLANS.pro.decks).toBe(DECK_LIMITS.pro)
-    expect(PLANS.pro.cards).toBe(CARD_LIMITS.pro)
+    expect(PLANS.max.decks).toBe(DECK_LIMITS.max)
+    expect(PLANS.max.cards).toBe(CARD_LIMITS.max)
   })
 
 })
