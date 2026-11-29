@@ -17,6 +17,11 @@ export function refreshToday() {
   return store.refresh()
 }
 
+/** The last answer, outside React (the widget's Depart, plan 341). */
+export function peekToday() {
+  return store.peek()
+}
+
 /** The summary asked again after any request in flight: the day cleared
  *  plays on the gate it fetches (plan 250), never on one that left
  *  before the run's last review landed. */

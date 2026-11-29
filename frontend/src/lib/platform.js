@@ -207,8 +207,10 @@ export function backAction({ hasDialog, pathname, canGoBack = true }) {
 
 // The places a link from outside the app may open. Any app can fire
 // the scheme, so it names a door, never an arbitrary path: the gate, and
-// the day's run, which the widget's Depart boards (plan 293) -- the
-// whole queue, as the gate's Depart with every line on.
+// the day's run, which the widget's Depart boards (plan 293). The door
+// names the run; which cards it boards is NativeBridge's (plan 341): the
+// main cards, as the gate's 主 default does, or every mode where the
+// learner has left them.
 const OPEN_PATHS = { today: '/today', run: '/today/run' }
 
 /** A deep link the widget opens the app with -- app.tsuji://open/today,

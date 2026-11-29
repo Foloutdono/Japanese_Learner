@@ -8,7 +8,7 @@
 //
 // Pure: the instants, the notifications' words and the widget's
 // figures. The network and the plugins are lib/platform.js's.
-import { lineShares } from '../domain/lanes'
+import { isMainLane, laneCount, lineShares } from '../domain/lanes'
 import { intlLocale } from './locale'
 
 // One notification a day at most, as the boarding promised ("One a
@@ -148,8 +148,15 @@ export function planNudges({ ahead, time, t, kanaSetLabel, now, platform }) {
  * which heads the board beside the mark ('' without one: the title
  * stands there instead), and each count's `meta`, the minutes and the
  * new cards under it.
+ *
+ * Since plan 341 (the owner's ask) it counts the main cards alone by
+ * default -- the lanes the gate's 主 filter boards (`isMainLane`), for
+ * now, for each day ahead and for the stripe -- so the figure on the
+ * board is the run its Depart makes. `main: false` is every mode, as the
+ * gate's switch gives when the learner has left the main cards
+ * (lib/gateMain.js).
  */
-export function widgetPayload({ today, ahead, t, now, time = null }) {
+export function widgetPayload({ today, ahead, t, now, time = null, main = true }) {
   const spr = ahead?.seconds_per_review ?? today?.seconds_per_review ?? null
   const point = (from, total, fresh) => {
     const minutes = minutesFor(total, spr)
@@ -161,23 +168,38 @@ export function widgetPayload({ today, ahead, t, now, time = null }) {
       meta: [minutes && t.widgetMinutes(minutes), fresh > 0 && t.nudgeNew(fresh)].filter(Boolean).join(' · '),
     }
   }
-  const nowTotal = today?.total ?? ahead?.points?.[0]?.total ?? 0
-  const nowNew = today?.lanes
-    ? today.lanes.reduce((n, lane) => n + (lane.new ?? 0), 0)
-    : ahead?.points?.[0]?.new ?? 0
+  // The lanes the board counts. A server that sends none (an older one)
+  // leaves the figure as it said it.
+  const held = lanes => (main ? lanes.filter(isMainLane) : lanes)
+  const nowLanes = Array.isArray(today?.lanes) ? held(today.lanes) : null
+  // An ahead point's figures: its lanes' `count` (new cards included).
+  const figures = p => (main && Array.isArray(p?.lanes)
+    ? {
+        total: held(p.lanes).reduce((n, l) => n + (l.count ?? 0), 0),
+        fresh: held(p.lanes).reduce((n, l) => n + (l.new ?? 0), 0),
+      }
+    : { total: p?.total ?? 0, fresh: p?.new ?? 0 })
+  const first = figures(ahead?.points?.[0])
+  const nowTotal = nowLanes && main
+    ? nowLanes.reduce((n, l) => n + laneCount(l), 0)
+    : today?.total ?? first.total
+  const nowNew = nowLanes
+    ? nowLanes.reduce((n, lane) => n + (lane.new ?? 0), 0)
+    : first.fresh
   const points = [point(now.getTime(), nowTotal, nowNew)]
   const seen = new Set([localMidnight(now).getTime()])
   for (const p of ahead?.points ?? []) {
     const day = localMidnight(new Date(p.at)).getTime()
     if (seen.has(day)) continue
     seen.add(day)
-    points.push(point(day, p.total, p.new ?? 0))
+    const { total, fresh } = figures(p)
+    points.push(point(day, total, fresh))
   }
   // The stripe is the lines' (DESIGN.md, "The widget"): one bar a line
   // in the lines' order, as the gate's dial has one arc a line. A bar a
   // lane cut it into a dozen pieces, the same pigment again and again
   // and a level of three cards a dot between them.
-  const lanes = lineShares(today?.lanes)
+  const lanes = lineShares(nowLanes ?? today?.lanes)
   return {
     v: 2,
     made: now.getTime(),

@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { useProfileSummaryState } from '../../stores/profileSummary'
-import { useTodaySummary, refreshToday } from '../../stores/today'
+import { useTodaySummary, refreshToday, peekToday } from '../../stores/today'
 import { setAheadPlan } from '../../stores/ahead'
 import { refreshAgenda, useAgenda } from '../../stores/agenda'
 import { planAgenda } from '../../lib/agenda'
 import { kanaSetLabel } from '../../domain/kanaSets'
+import { mainRunPath } from '../../domain/lanes'
+import { onMainChange, readMain } from '../../lib/gateMain'
 import { apiJson } from '../../lib/api'
 import { currentSession } from '../../lib/session'
 import { track } from '../../lib/track'
@@ -22,6 +24,9 @@ const PLAN_DELAY_MS = 800
 // With nothing changed that the plan reads, it is made again at most
 // this often (a return to the front, the Today store's own TTL).
 const REPLAN_MS = 10 * 60_000
+// A widget's Depart waits this long for the day's lanes before it opens
+// the gate instead (plan 341).
+const RUN_WAIT_MS = 2500
 
 // The value of this render, in a ref that keeps its identity: a
 // listener bound once reads the latest through it.
@@ -76,6 +81,21 @@ export function NativeBridge() {
   )
 }
 
+// The widget's Depart boards the main cards alone, as the gate's 主 does
+// by default (plan 341): the run of the main lanes of the day as it is
+// now, asked again first since the lanes the widget printed may be hours
+// old. Where the learner has left the main cards for every mode the run
+// is the whole day, as it was; where the lanes do not come, or none of
+// them is a main one, the gate opens, which says what there is.
+async function widgetRunPath(to) {
+  if (to !== '/today/run' || !readMain()) return to
+  await Promise.race([
+    Promise.resolve(refreshToday()).catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, RUN_WAIT_MS)),
+  ])
+  return mainRunPath(peekToday()?.lanes) ?? '/today'
+}
+
 // ── 発車案内 — the day ahead (plan 156) ──────────────────────
 // The daily nudge used to be one repeating notification with the same
 // words every day, sent whether anything was due or not. It is planned
@@ -92,6 +112,10 @@ function AheadPlanner({ enabled, time }) {
   const { t, lang } = useLang()
   const { data: today, at } = useTodaySummary()
   const last = useRef({ key: null, at: 0 })
+  // The gate's 主 switch (lib/gateMain.js): the widget counts what it
+  // boards, so a change of it is planned again (plan 341).
+  const [mainSeen, setMainSeen] = useState(0)
+  useEffect(() => onMainChange(() => setMainSeen(n => n + 1)), [])
 
   // Bound once: `navigate` is a new function at every path, and each
   // new binding read the link the app was started with again.
@@ -100,7 +124,8 @@ function AheadPlanner({ enabled, time }) {
     let gone = false
     bindOpenings(({ to, via }) => {
       track('nudge_opened', { via })
-      navigate.current(to)
+      if (via === 'widget') widgetRunPath(to).then(path => navigate.current(path))
+      else navigate.current(to)
     }).then(fn => { if (gone) fn(); else unbind = fn })
     return () => { gone = true; unbind() }
   }, [navigate])
@@ -115,7 +140,8 @@ function AheadPlanner({ enabled, time }) {
   const total = today?.total ?? null
   useEffect(() => {
     if (total == null) return
-    const key = `${enabled}|${time}|${lang}|${total}`
+    const main = readMain()
+    const key = `${enabled}|${time}|${lang}|${total}|${main}`
     if (key === last.current.key && Date.now() - last.current.at < REPLAN_MS) return
     let cancelled = false
     const handle = setTimeout(async () => {
@@ -125,7 +151,7 @@ function AheadPlanner({ enabled, time }) {
         .catch(() => null)
       if (cancelled) return
       last.current = { key, at: Date.now() }
-      await updateWidget(widgetPayload({ today, ahead, t, now, time }))
+      await updateWidget(widgetPayload({ today, ahead, t, now, time, main }))
       // No answer: whatever was scheduled before stays scheduled -- a
       // stale reminder is better than a silent phone.
       if (!ahead) {
@@ -140,9 +166,9 @@ function AheadPlanner({ enabled, time }) {
     }, PLAN_DELAY_MS)
     return () => { cancelled = true; clearTimeout(handle) }
     // `today` and `t` are read at plan time; `at` and `total` say when
-    // they have moved.
+    // they have moved, `mainSeen` that the 主 switch has.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, time, lang, total, at])
+  }, [enabled, time, lang, total, at, mainSeen])
 
   return null
 }
