@@ -10,7 +10,7 @@ import { Seg } from '../chrome/Console'
 import {
   SCOPE_ALL, SCOPE_COURSE, formatPct, readingRows,
 } from '../../domain/readingShare'
-import { FuriganaParts, splitReadingTokens } from '../study/Readings'
+import { FuriganaParts, ReadingText, splitReadingTokens } from '../study/Readings'
 import { ExampleSentence, SenseNumeral } from './ExampleSentence'
 import { SentenceFrame } from './SentenceFrame'
 import { tokenLookup } from '../analysis/lookup'
@@ -534,7 +534,7 @@ function ReadingBand({ reading, words, kind, char, onWord, share, total }) {
     <section className="dict-rd" aria-label={reading}>
       <h2 className="dict-rd__head">
         <span className="dict-rd__kind" aria-hidden="true">{kind}</span>
-        <span className="dict-rd__yomi" lang="ja">{reading}</span>
+        <span className="dict-rd__yomi" lang="ja"><ReadingText reading={reading} kanji={char} /></span>
         {share && (
           <>
             <span className="dict-share__bar" aria-hidden="true">
@@ -753,7 +753,7 @@ function ReadingsByShare({ entry, groups, onClose, jump }) {
               <span className="dict-whole__pct">{formatPct(whole.pct, lang)} %</span>
             </div>
           )}
-          {pills.length > 0 && <ReadingPills readings={pills} />}
+          {pills.length > 0 && <ReadingPills readings={pills} kanji={entry.kanji} />}
           <button type="button" onClick={onClose} className="btn-secondary dict-entry__close">
             {t.close}
           </button>
@@ -761,7 +761,7 @@ function ReadingsByShare({ entry, groups, onClose, jump }) {
       )}
       {courseEmpty && (
         <div className="dict-entry__body dict-readings">
-          <ReadingPills readings={groups.map(g => g.reading)} />
+          <ReadingPills readings={groups.map(g => g.reading)} kanji={entry.kanji} />
           <button type="button" onClick={onClose} className="btn-secondary dict-entry__close">
             {t.close}
           </button>
@@ -773,14 +773,14 @@ function ReadingsByShare({ entry, groups, onClose, jump }) {
 
 // The readings no word demonstrates, as pills under a caption that says
 // what they are.
-function ReadingPills({ readings }) {
+function ReadingPills({ readings, kanji }) {
   const { t } = useLang()
   return (
     <section className="dict-rest" aria-label={t.readingsNoWords}>
       <div className="dict-rest__cap">{t.readingsNoWords}</div>
       <ul className="dict-rest__chips">
         {readings.map(reading => (
-          <li key={reading} className="dict-rest__chip" lang="ja">{reading}</li>
+          <li key={reading} className="dict-rest__chip" lang="ja"><ReadingText reading={reading} kanji={kanji} /></li>
         ))}
       </ul>
     </section>
@@ -856,7 +856,7 @@ function ReadingsList({ entry, groups, onClose, onVocabClick }) {
               kind={kind} char={entry.kanji} onWord={jump}
             />
           ))}
-          {rest.length > 0 && <ReadingPills readings={rest.map(g => g.reading)} />}
+          {rest.length > 0 && <ReadingPills readings={rest.map(g => g.reading)} kanji={entry.kanji} />}
           <button type="button" onClick={onClose} className="btn-secondary dict-entry__close">
             {t.close}
           </button>
@@ -1411,7 +1411,7 @@ export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKan
               {shownReadings.map(tok => (
                 <span key={tok} className="dict-plate__yomi" lang="ja">
                   <KindMark token={tok} />
-                  {tok}
+                  <ReadingText reading={tok} kanji={entry.kanji} />
                 </span>
               ))}
               {/* Every reading, each with its words, behind one small

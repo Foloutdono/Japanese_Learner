@@ -564,6 +564,7 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
                 isLarge={isLarge}
                 moreLabel={t.readingsMore}
                 onExplain={explain}
+                kanji={glyph}
               />
             ) : (
             <Readings
@@ -581,6 +582,7 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
               limit={READINGS_ON_CARD}
               moreLabel={t.readingsMore}
               onExplain={explain}
+              kanji={glyph}
             />
             )}
           </div>
