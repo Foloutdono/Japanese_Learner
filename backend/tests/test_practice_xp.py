@@ -16,7 +16,6 @@ from core.db import db_conn
 from core.srs_instance import srs
 from routes import dictation as dictation_route
 from routes import reading
-from tests.test_comprehension import _reply, MASHITA
 
 
 @pytest.fixture
@@ -112,10 +111,8 @@ def test_a_graded_dictation_clip_pays_its_fare(client, clean_ledger):
 
 def test_a_submitted_comprehension_exercise_pays_per_question(client, clean_ledger, monkeypatch):
     from routes import reading
-    monkeypatch.setattr(reading, "llm_configured", lambda: True)
-    monkeypatch.setattr(reading, "_chat", lambda messages, *a, **kw: _reply())
-    monkeypatch.setattr(reading, "_pick_grammar_seeds", lambda *a, **kw: [MASHITA])
-    monkeypatch.setattr(reading, "_pick_word_seeds", lambda *a, **kw: [])
+    # A seed, read or not (plan 342: nothing is generated on a request).
+    reading._seed_comprehension_pool()
     exercise = client.get("/api/reading/comprehension?level=N5&lang=en").json()
     questions = exercise["questions"]
     # Every answer right but the first.

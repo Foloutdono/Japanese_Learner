@@ -14,24 +14,37 @@ from tests.test_comprehension import _reply, MASHITA, SENTENCE_1
 
 @pytest.fixture
 def served(monkeypatch):
-    """The endpoint with its one network call stubbed and its seeds
-    pinned: the text is the fixture's, written around 〜ました.
+    """The fixture's text, written around 〜ました, alone in the N5/en
+    pool: the model's answer the generator makes of it (its one network
+    call stubbed), stored as a pooled text. No text is generated on a
+    learner's request (plan 342), so the pool is what is served.
 
     The pool is emptied first, seeds included (plan 111): with anything
-    unread in the N5/en bucket the endpoint serves that and never
-    reaches the stub, and this file is about the generated text meeting
-    the SRS. test_comprehension_seed.py is where the seeds are served."""
-    conn = db_conn()
-    try:
-        with conn.cursor() as cur:
-            cur.execute("DELETE FROM comprehension_pool")
-        conn.commit()
-    finally:
-        conn.close()
+    else unread in the N5/en bucket the endpoint serves that, and this
+    file is about the text meeting the SRS. The seeds are put back
+    afterwards for the files that read them."""
+    def run(sql, params=()):
+        conn = db_conn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(sql, params)
+            conn.commit()
+        finally:
+            conn.close()
+    run("DELETE FROM comprehension_pool")
     monkeypatch.setattr(reading, "llm_configured", lambda: True)
     monkeypatch.setattr(reading, "_chat", lambda messages, *a, **kw: _reply())
-    monkeypatch.setattr(reading, "_pick_grammar_seeds", lambda *a, **kw: [MASHITA])
-    monkeypatch.setattr(reading, "_pick_word_seeds", lambda *a, **kw: [])
+    data = reading._call_llm_comprehension("N5", "en", grammar_seeds=[MASHITA], word_seeds=[])
+    run(
+        "INSERT INTO comprehension_pool (level, lang, generator_version, grammar, exercise) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        ("N5", "en", reading._POOL_VERSION,
+         json.dumps([g["pattern"] for g in data.get("grammar_points", [])]),
+         json.dumps(data, ensure_ascii=False)),
+    )
+    yield
+    run("DELETE FROM comprehension_pool")
+    reading._seed_comprehension_pool()
 
 
 @pytest.fixture(autouse=True)

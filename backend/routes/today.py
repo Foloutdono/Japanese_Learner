@@ -113,69 +113,74 @@ _SECTION_BUILDERS = {
 }
 
 
-# ── 運賃 — what a queued review costs (core/credits.py) ────────
-# Since the kana line rides free, the length of a run and its fare are
-# no longer the same number, and both of them have to be right: the
-# gate prints the count AND prices it, and under enforcement the queue
-# has to stop serving the paid cards while going on serving the free
-# ones. Two callers, two shapes of the same question, so both are
-# answered here beside each other rather than inline at either site.
+# ── 運賃 — what a queued card costs (core/credits.py) ──────────
+# The length of a run and its fare are not the same number, and both of
+# them have to be right: the gate prints the count AND prices it, and
+# under enforcement the queue has to stop serving the paid cards while
+# going on serving the free ones. A card's price is its plan's
+# (credits.card_fare, plan 342): a card met pays a new card's fare, a
+# graduated one back a review's -- nothing on Pro, nothing on the kana
+# line -- and a learning step's repeat nothing at all. Two callers, two
+# shapes of the same question, so both are answered here beside each
+# other rather than inline at either site.
 
-def _lane_cost(key: tuple) -> int:
-    """One card's fare in this lane. A section lane rides free when its
-    SOURCE does; a personal lane never does, because no deck structure
-    is a kana one (study/structures.py)."""
-    if key[0] == daily_queue.SECTION:
-        return credits.cost_of(key[1])
-    return credits.COST_PER_REVIEW
+def _lane_source(key: tuple) -> str:
+    """The line a lane's cards are priced on: a section lane's source; a
+    personal lane is never a line whose reviews ride free, because no
+    deck structure is a kana one (study/structures.py)."""
+    return key[1] if key[0] == daily_queue.SECTION else "personal"
 
 
-def _review_cost(raw_id: str, mode: str) -> int:
-    """One posted review's fare.
+def _review_source(raw_id: str, mode: str) -> str:
+    """The line one posted review is priced on.
 
     Priced on the card, not on the mode key alone. Every other review
     endpoint knows its own source outright; this one is mixed and has
     to read the mode off the payload, so pricing on that key by itself
-    would sell a free ride to anything at all posted under `kana.*`.
+    would sell a free review to anything at all posted under `kana.*`.
     card_index.locate answers the real question -- which source this
     (card, mode) pair actually belongs to -- with the same lookup the
     queue used to put the card in a lane in the first place.
 
-    Nothing it cannot place pays the full fare: a personal card, or
-    content removed since it was last reviewed. Failing closed is the
+    Nothing it cannot place is priced as a kana card: a personal card,
+    or content removed since it was last reviewed. Failing closed is the
     only safe direction for a price.
     """
     loc = card_index.locate(raw_id, mode)
-    return credits.cost_of(loc[0]) if loc else credits.COST_PER_REVIEW
+    return loc[0] if loc else "personal"
 
 
-def _repeats(user_id: str, due_rows: list[dict]) -> set[tuple[str, str]]:
-    """(raw id, mode) of the due rows whose review is a learning step's
-    repeat -- free on every line (core/credits.py, fare). The day's
-    ration is never one: a new card's first review is paid."""
+def _pricer(user_id: str, due_rows: list[dict]):
+    """One queued card's fare, `cost(key, raw_id)`, on the learner's plan.
+
+    A card the due rows hold is back (a review, or a learning step's
+    repeat, which their `repeat` says); any other card the queue deals
+    is met in this mode for the first time -- the day's ration, a mode
+    added beside a line's main one, a basics unit's new cards."""
+    plan = credits.plan_of(user_id)
     cut = len(user_id) + 1
-    return {(row["card_id"][cut:], row["mode"]) for row in due_rows if row.get("repeat")}
+    due = {(row["card_id"][cut:], row["mode"]): bool(row.get("repeat")) for row in due_rows}
+
+    def cost(key: tuple, raw_id: str) -> int:
+        pair = (raw_id, key[-1])
+        return credits.card_fare(plan, _lane_source(key), pair not in due, due.get(pair, False))
+    return cost
 
 
-def _card_cost(key: tuple, raw_id: str, repeats: set) -> int:
-    """One queued card's fare: its lane's, or nothing on a repeat."""
-    return credits.fare(_lane_cost(key), (raw_id, key[-1]) in repeats)
-
-
-def _affordable(user_id: str, picked: list[tuple], repeats: set = frozenset()) -> list[tuple]:
+def _affordable(user_id: str, picked: list[tuple], cost) -> list[tuple]:
     """Under enforcement, the paid cards a balance cannot cover, dropped
-    from a batch (plan 069). Free cards -- a free line's, and a
-    learning step's repeat on any line -- ride regardless.
+    from a batch (plan 069). Free cards -- a learning step's repeat, a
+    kana review, a Pro learner's reviews -- ride regardless.
 
     This trims the BATCH where it used to shorten the requested count.
     A count clamped to the balance was right while every card cost the
     same; now a batch is mixed, and `count = min(count, 0)` would end a
-    run of ten kana -- which cost nothing -- because the vocab beside
-    them could not be paid for. Order is the interleaved order, so what
-    gets dropped is the paid cards PAST the balance rather than
+    run of ten kana reviews -- which cost nothing -- because the vocab
+    beside them could not be paid for. Order is the interleaved order, so
+    what gets dropped is the paid cards PAST the balance rather than
     whichever ones happened to sort late.
 
-    Nothing is dropped in shadow mode, or on a pass.
+    Nothing is dropped in shadow mode, or on Max.
     """
     if not credits.ENFORCE:
         return picked
@@ -184,10 +189,10 @@ def _affordable(user_id: str, picked: list[tuple], repeats: set = frozenset()) -
         return picked
     kept = []
     for key, raw_id in picked:
-        cost = _card_cost(key, raw_id, repeats)
-        if cost > have:
+        fare = cost(key, raw_id)
+        if fare > have:
             continue
-        have -= cost
+        have -= fare
         kept.append((key, raw_id))
     return kept
 
@@ -615,7 +620,7 @@ def get_today(user_id: str = Depends(get_user_id)):
     queue = _day_queue(user_id)
     due_rows, level, lanes, fresh = queue.due_rows, queue.level, queue.lanes, queue.fresh
 
-    repeats = _repeats(user_id, due_rows)
+    cost = _pricer(user_id, due_rows)
     modes = learner_modes.read(user_id)
     by_source: dict[str, int] = defaultdict(int)
     breakdown = []
@@ -626,16 +631,17 @@ def get_today(user_id: str = Depends(get_user_id)):
         # its own tag.
         lane["new"] = fresh.get(key, 0)
         lane["due"] = len(ids) - lane["new"]
-        # 無料 — this lane costs nothing (core/credits.py). Stated on
-        # the lane rather than left for the gate to derive from a
-        # mirrored source list: the economy is the server's to declare,
-        # and the gate has to both mark the row and leave it out of its
-        # own arithmetic.
-        lane["free"] = _lane_cost(key) == 0
-        # And how many of its cards ride free: all of a free lane's,
-        # else its learning steps' repeats (credits.fare), which a paid
-        # lane carries among the cards it charges for.
-        lane["freeCards"] = sum(1 for rid in ids if _card_cost(key, rid, repeats) == 0)
+        # 無料 — what of this lane rides free (core/credits.py), stated
+        # on the lane rather than left for the gate to derive from a
+        # mirrored table: the economy is the server's to declare, and the
+        # gate has to both mark the row and leave it out of its own
+        # arithmetic. `free` is the whole lane (Max); `freeCards` how
+        # many of its cards ride free -- its learning steps' repeats, and
+        # its reviews on a line or a plan that rides them (plan 342). A
+        # card met is never among them but on Max.
+        fares = [cost(key, rid) for rid in ids]
+        lane["free"] = bool(fares) and not any(fares)
+        lane["freeCards"] = sum(1 for f in fares if f == 0)
         breakdown.append(lane)
         by_source["personal" if key[0] == daily_queue.PERSONAL else key[1]] += len(ids)
 
@@ -651,10 +657,11 @@ def get_today(user_id: str = Depends(get_user_id)):
     # the badge is the number the session will actually clear.
     total = queue.total
     # The fare is what the run COSTS, which is no longer the same
-    # number as what it CLEARS: the kana lanes are counted into `total`
-    # -- they are reviews the run really will get through -- and out of
-    # this (core/credits.py), as are the learning steps' repeats.
-    fare = sum(_card_cost(key, rid, repeats) for key, ids in lanes.items() for rid in ids)
+    # number as what it CLEARS: a kana review is counted into `total`
+    # -- a review the run really will get through -- and out of this
+    # (core/credits.py), as are the learning steps' repeats and, on Pro,
+    # every review.
+    fare = sum(cost(key, rid) for key, ids in lanes.items() for rid in ids)
     # The engine restricts this to servable MODES (see
     # SRSEngine._servable_filter), which is what keeps the sentence
     # screens' own tracks -- scheduled under a mode with no lane behind
@@ -1241,12 +1248,12 @@ def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = "
         # it, as the run counts it, and nothing past that.
         chosen = daily_queue.keep_quota(chosen, daily_queue.parse_quota(quota))
     # Under enforcement a run stops at the balance -- at its worth of
-    # PAID cards (plan 069, and _affordable above): the free lanes go
+    # PAID cards (plan 069, and _affordable above): the free cards go
     # on being served, so an empty balance ends the run only once the
-    # kana in it is cleared too. A pass has no balance to stop at, and
-    # in shadow mode the queue is untouched.
-    repeats = _repeats(user_id, due_rows)
-    picked = _affordable(user_id, daily_queue.space_rules(daily_queue.interleave(chosen, count), new_rules), repeats)
+    # kana reviews in it are cleared too. Max has no balance to stop at,
+    # and in shadow mode the queue is untouched.
+    cost = _pricer(user_id, due_rows)
+    picked = _affordable(user_id, daily_queue.space_rules(daily_queue.interleave(chosen, count), new_rules), cost)
     if not picked:
         return {"cards": [], "beyond": 0}
     # 残り — what the queue still holds past this batch and past what
@@ -1257,7 +1264,7 @@ def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = "
     # while the queue went on serving -- a card rated a miss is due
     # again minutes later, and others fall due as the run goes on.
     owed = sum(len(ids) for ids in chosen.values())
-    beyond = len(_affordable(user_id, daily_queue.interleave(chosen, owed), repeats)) - len(picked)
+    beyond = len(_affordable(user_id, daily_queue.interleave(chosen, owed), cost)) - len(picked)
 
     # One bulk lookup per mode for just the handful being served, exactly
     # as the section endpoints do -- so every card arrives carrying its
@@ -1353,11 +1360,11 @@ def _unit_cards(user_id: str, unit_id: str, all_lanes, due_rows, count: int, exc
         key = (daily_queue.SECTION, source, basics.LEVEL, mode)
         order += [(key, rid) for rid in (unprefixed(cid, user_id) for cid in fresh)
                   if (rid, mode) not in skip and (rid, mode) not in held]
-    repeats = _repeats(user_id, due_rows)
-    picked = _affordable(user_id, order[:count], repeats)
+    cost = _pricer(user_id, due_rows)
+    picked = _affordable(user_id, order[:count], cost)
     if not picked:
         return {"cards": [], "beyond": 0}
-    beyond = len(_affordable(user_id, order, repeats)) - len(picked)
+    beyond = len(_affordable(user_id, order, cost)) - len(picked)
     by_mode: dict[str, list[str]] = defaultdict(list)
     for key, raw_id in picked:
         by_mode[key[-1]].append(f"{user_id}:{raw_id}")
@@ -1457,11 +1464,12 @@ def post_today_review(payload: TodayReviewPayload, user_id: str = Depends(get_us
     card_id = f"{user_id}:{payload.card_id}"
     s = srs.review(card_id, payload.mode, payload.quality)
     # The fare, charged only now that the scheduler has accepted the
-    # review (plan 069): a rejected review is not a ride. Nothing at
-    # all when the card is on a free line -- see _review_cost, which
-    # is careful to price the CARD and not the mode key the client
-    # chose to send -- nor on a learning step's repeat (credits.fare).
-    fare = credits.spend(user_id, credits.fare(_review_cost(payload.card_id, payload.mode), s["repeat"]), card_id)
+    # review (plan 069): a rejected review is not a ride. The plan's
+    # price for a card met or back (credits.card_fare) -- see
+    # _review_source, which is careful to price the CARD and not the
+    # mode key the client chose to send -- and nothing on a learning
+    # step's repeat.
+    fare = credits.spend_review(user_id, _review_source(payload.card_id, payload.mode), s, card_id)
     if payload.prev_stage in (None, "new"):
         _note_unit_done(user_id, payload.card_id)
     return {

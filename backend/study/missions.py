@@ -47,9 +47,9 @@ XP and cosmetics"). Nothing is paid to an account that has not studied
   * no mission rewards a post on a network.
 
 -- What this module does not do --------------------------------------
-It does not price the practice modes: they cost no credit today. What
-exists is the seam, `waives()`, that the practice fare will read; the
-one fare there is today, a ranked duel's departure, reads it already.
+It does not price anything: the fares are core/credits.py's. What it
+says is whether one is waived (`waives_on`): the practice fare
+(credits.pay_practice, plan 342) and a ranked duel's departure read it.
 """
 from __future__ import annotations
 
@@ -985,32 +985,54 @@ def book(user_id: str) -> dict:
     }
 
 
-def waives_on(cur, user_id: str, key: str, tz: int | None = None, now: datetime | None = None) -> bool:
+def waives_on(cur, user_id: str, key: str, tz: int | None = None, now: datetime | None = None,
+              counted: bool = False) -> bool:
     """Whether the next graded exercise `key` names (a practice platform
     or `duel`) is one the day's mission asks, and so costs no credit
     (docs/business/strategie-monetisation.md: "un exercice demandé par une
     mission ne coûte rien"), on the caller's cursor: a fare taken in a
-    transaction of its own (a ranked duel's departure) reads it there.
+    transaction of its own (a ranked duel's departure, a practice unit)
+    reads it there.
 
-    True while a mission of today's names it and is not yet done: its
-    platform, or, for `in_out`, any of the two sides'. A duel is no longer
-    waived once one has been played today, whether or not the missions
-    have been read since to stamp it."""
+    True while a mission of today's names it and asks for more than the
+    logs already hold: its platform, or, for `in_out`, the side `key` is
+    on, while that side has nothing yet. The logs are read, never only
+    `done_at`, which is stamped when the missions are next read: the
+    sixth sentence of a mission of five was free until they were.
+    `counted` says the unit being priced is in the logs already (a
+    practice fare is charged once its result is written): it is then
+    the target's last, not one past it. A duel is no longer waived once
+    one has been played today, whether or not the missions have been
+    read since to stamp it."""
     now = now or datetime.now(timezone.utc)
     if tz is None:
         tz, _ = _profile(cur, user_id)
     day, start, end = day_window(tz, now)
-    cur.execute("SELECT kind FROM missions WHERE user_id = %s AND scope = 'day' AND period = %s "
+    cur.execute("SELECT kind, target FROM missions WHERE user_id = %s AND scope = 'day' AND period = %s "
                 "AND done_at IS NULL AND (platform = %s OR (kind = 'in_out' AND %s = ANY(%s)))",
                 (user_id, day, key, key, list(IN_PLATFORMS + OUT_PLATFORMS)))
-    if cur.fetchone() is None:
+    rows = cur.fetchall()
+    if not rows:
         return False
-    return not (key == "duel" and duels_played(cur, user_id, start, end))
+    if key == "duel":
+        return not duels_played(cur, user_id, start, end)
+    mine = 1 if counted else 0
+    for kind, target in rows:
+        if kind == "in_out":
+            side = IN_PLATFORMS if key in IN_PLATFORMS else OUT_PLATFORMS
+            if sum(platform_count(cur, user_id, p, start, end) for p in side) - mine < 1:
+                return True
+        elif kind == "exam":
+            if exam_sections(cur, user_id, start, end) - mine < target:
+                return True
+        elif key in SKILL_LOGS:
+            if platform_count(cur, user_id, key, start, end) - mine < target:
+                return True
+    return False
 
 
 def waives(user_id: str, key: str, now: datetime | None = None) -> bool:
-    """`waives_on` on a connection of its own: the seam the practice fare
-    will read when practice is priced (it costs nothing today)."""
+    """`waives_on` on a connection of its own."""
     conn = db_conn()
     try:
         with conn.cursor() as cur:

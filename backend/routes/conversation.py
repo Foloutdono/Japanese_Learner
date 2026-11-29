@@ -47,8 +47,9 @@ from pydantic import BaseModel, Field
 
 import routes.reading as reading  # _chat (LLMUnavailable -> 503), LANG_NAMES and known_lang, as composition does
 from core import daily_limit
+from core import credits
 from core.auth import get_user_id
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
@@ -56,11 +57,10 @@ from study import conversation, tutor_review
 from study.llm_shared import llm_configured
 from study.romaji import is_romaji, kana_of
 
-# A pass feature, like every practice platform (plan 069): a free learner
-# is refused with 402 pass_required once CREDITS_ENFORCE=1, a no-op until
-# then. frontend/src/domain/paywall.js's PASS_PLATFORMS names it
-# (tests/test_pass_platforms.py).
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # The tutor's reviews of a translated reply a learner may buy in a day,
@@ -228,7 +228,9 @@ def _claim(user_id: str, feature: str, limit: int, what: str) -> None:
     once cannot both pass the ceiling: a reply a model was paid for
     costs one, and the caller gives back one no model could be reached
     for (daily_limit.refund_unbilled). Over it, a 429 saying when the
-    allowance is back."""
+    allowance is back. The allowance is the plan's under enforcement,
+    `limit` until then (plan 342, core/ai_limits.py)."""
+    limit = daily_limit.ceiling(user_id, feature, limit)
     used = daily_limit.claim(user_id, feature, limit)
     if used > limit:
         raise HTTPException(
@@ -429,4 +431,26 @@ def post_result(payload: ResultPayload, user_id: str = Depends(get_user_id)):
         )
     except Exception:
         logger.exception("Could not award the fare for a conversation turn on %s", payload.scenario)
-    return {"correct": correct, "quality": quality, **fare}
+    # 運賃 (plan 342): a scenario costs its two credits, once a mode and
+    # a local day, paid by the first graded turn of it that day (the
+    # owner's pick): the ref is the scenario's, the mode's and the day's,
+    # so the scenario's other turns, and the same scenario met again that
+    # day, find it paid.
+    day = credits.local_today(_tz_offset(user_id)).isoformat()
+    credit = credits.pay_practice(user_id, "conversation", f"{payload.scenario}:{payload.mode}:{day}")
+    return {"correct": correct, "quality": quality, **fare, "credits": credit}
+
+
+def _tz_offset(user_id: str) -> int | None:
+    """The learner's offset east of UTC, for their local day."""
+    try:
+        conn = db_conn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT tz_offset_min FROM user_profiles WHERE user_id = %s", (user_id,))
+                row = cur.fetchone()
+        finally:
+            conn.close()
+    except Exception:
+        return None
+    return row[0] if row else None

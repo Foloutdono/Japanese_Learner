@@ -191,7 +191,8 @@ def sort_lines(user_id: str, lines: list[dict], known: dict, about: str = "") ->
         else:
             wanted.append(text)
     if wanted:
-        if daily_limit.claim(user_id, LYRICS_SORT_FEATURE, LYRICS_SORT_DAILY_LIMIT) > LYRICS_SORT_DAILY_LIMIT:
+        limit = daily_limit.ceiling(user_id, LYRICS_SORT_FEATURE, LYRICS_SORT_DAILY_LIMIT)  # plan 342
+        if daily_limit.claim(user_id, LYRICS_SORT_FEATURE, limit) > limit:
             raise OverLimit()
         # One slot for every chunk: given back only if none was billed.
         with daily_limit.refund_unbilled(user_id, LYRICS_SORT_FEATURE):

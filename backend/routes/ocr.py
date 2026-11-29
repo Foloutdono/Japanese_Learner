@@ -16,15 +16,16 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
 from core import daily_limit
 from core.auth import get_user_id
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from study.llm_shared import chat, LLMUnavailable
 from study.ocr_prompt import OCR_PROMPT, VERTICAL_HINT
 from study.text_normalize import normalize_recognized_text
 from study import missions
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # A phone photo is routinely 4-12 MB; the client downscales before
@@ -109,8 +110,9 @@ def recognize_image(
             status_code=400, detail="Not a supported image (PNG, JPEG or WebP)"
         )
 
-    used = daily_limit.claim(user_id, OCR_FEATURE, _DAILY_OCR_LIMIT)
-    if used > _DAILY_OCR_LIMIT:
+    limit = daily_limit.ceiling(user_id, OCR_FEATURE, _DAILY_OCR_LIMIT)  # the plan's, plan 342
+    used = daily_limit.claim(user_id, OCR_FEATURE, limit)
+    if used > limit:
         # The screen shows its own localized line for a 429 (the
         # frontend's `ocrLimitReached`), so this detail is for the log
         # and for whoever is asked why a learner is being refused. The
@@ -118,7 +120,7 @@ def recognize_image(
         # outside, now that the day is the learner's rather than UTC's.
         raise HTTPException(
             status_code=429,
-            detail=(f"Daily image limit reached ({_DAILY_OCR_LIMIT} per day); "
+            detail=(f"Daily image limit reached ({limit} per day); "
                     f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"),
         )
 

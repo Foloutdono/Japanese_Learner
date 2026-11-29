@@ -26,7 +26,9 @@ already looking.
   2  RETENTION    D1/D7/D30 return. The strongest single predictor of
                   whether anyone would ever pay for this.
   3  FARE         who wanted more than the free allowance gives, from
-                  the shadow-mode refusals core/credits.py records.
+                  the shadow-mode refusals core/credits.py records, what
+                  the credits were spent on, and what the plans' model
+                  allowances would have said (plan 342).
   4  USE          which modes get finished rather than abandoned, by
                   level.
   5  ENGAGEMENT   how many learners are active per day / week / month,
@@ -158,7 +160,9 @@ def retention(cur, days: int) -> str:
 
 
 def fare(cur, days: int) -> str:
-    """Who hit a ceiling they would have been stopped at.
+    """Who hit a ceiling they would have been stopped at, what the
+    credits were spent on, and what the plans' model allowances would
+    have said (plan 342).
 
     CREDITS_ENFORCE is unset, so nobody was actually refused -- these
     are the learners who WOULD have been, which is the same thing as
@@ -167,18 +171,58 @@ def fare(cur, days: int) -> str:
     cur.execute(
         """
         SELECT name,
-               COALESCE(props->>'kind', '—')  AS kind,
-               COUNT(DISTINCT user_id)        AS learners,
-               COUNT(*)                       AS times
+               COALESCE(props->>'kind', '—')     AS kind,
+               COALESCE(props->>'platform', '—') AS platform,
+               COALESCE(props->>'plan', '—')     AS plan,
+               COUNT(DISTINCT user_id)           AS learners,
+               COUNT(*)                          AS times
           FROM event_log
          WHERE name IN ('fare_blocked', 'limit_reached')
            AND at > NOW() - (%s || ' days')::interval
-         GROUP BY name, props->>'kind'
+         GROUP BY 1, 2, 3, 4
          ORDER BY learners DESC
         """,
         (days,),
     )
-    return table(["signal", "kind", "learners", "times"], cur.fetchall())
+    refused = table(["signal", "kind", "platform", "plan", "learners", "times"], cur.fetchall())
+    # What the credits went on: every fare by its use, a practice unit by
+    # its platform (the ref's first segment, core/credits.pay_practice).
+    cur.execute(
+        """
+        SELECT CASE WHEN reason = 'practice' THEN 'practice · ' || split_part(ref, ':', 1)
+                    ELSE reason END     AS use,
+               COUNT(DISTINCT user_id)   AS learners,
+               SUM(-delta)               AS credits
+          FROM credit_ledger
+         WHERE reason IN ('review', 'new_card', 'practice', 'duel', 'duel_review') AND delta < 0
+           AND at > NOW() - (%s || ' days')::interval
+         GROUP BY 1
+         ORDER BY credits DESC
+        """,
+        (days,),
+    )
+    spent = table(["use", "learners", "credits"], cur.fetchall())
+    # The model allowances by plan, in shadow: the learners a plan's
+    # allowance (core/ai_limits.py) or its cost ceiling would have met.
+    cur.execute(
+        """
+        SELECT COALESCE(props->>'feature', '—') AS feature,
+               COALESCE(props->>'plan', 'free') AS plan,
+               COUNT(DISTINCT user_id) FILTER (WHERE name = 'ai_use' AND (props->>'plan_over')::boolean) AS over,
+               COUNT(DISTINCT user_id) FILTER (WHERE name = 'ai_ceiling') AS ceiling
+          FROM event_log
+         WHERE name IN ('ai_use', 'ai_ceiling')
+           AND at > NOW() - (%s || ' days')::interval
+         GROUP BY 1, 2
+        HAVING COUNT(DISTINCT user_id) FILTER (WHERE name = 'ai_use' AND (props->>'plan_over')::boolean) > 0
+            OR COUNT(DISTINCT user_id) FILTER (WHERE name = 'ai_ceiling') > 0
+         ORDER BY over DESC
+        """,
+        (days,),
+    )
+    ai = table(["feature", "plan", "past the plan's allowance", "past the cost ceiling"], cur.fetchall())
+    return "\n".join([refused, "", "Credits spent, by use:", "", spent, "",
+                      "The plans' model allowances (shadow):", "", ai])
 
 
 def use(cur, days: int) -> str:

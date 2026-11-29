@@ -7,12 +7,12 @@ from contextlib import nullcontext
 
 from fastapi import APIRouter, Depends, HTTPException
 from core import daily_limit
-from core.credits import require_pass, resets_at
-from fastapi.responses import JSONResponse
+from core.credits import resets_at
 from pydantic import BaseModel
 
 from core.db import db_conn
 from core.srs_instance import srs
+from core import credits
 from core.auth import get_user_id
 from study.exam_schema import ensure_exam_schema
 from study.exam_seed import seed_exam_papers
@@ -25,9 +25,10 @@ from study.llm_shared import LLMUnavailable
 from study import exam_grammar_gen, exam_listening_gen, exam_reading_gen, exam_vocab_gen
 from study.exam_catalogue import EXAM_GENERATORS, KIND_META as _KIND_META
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 ensure_exam_schema()
@@ -538,10 +539,11 @@ def list_exams(user_id: str = Depends(get_user_id)):
 @router.get("/api/exams/{exam_id}")
 def get_exam(exam_id: str, revision: int | None = None, exclude: str | None = None,
              user_id: str = Depends(get_user_id)):
-    """200 + the paper once it exists; 202 while it is being generated;
-    503 for a short cooldown after a failed attempt. The client polls
-    this (see frontend/src/screens/ExamRunner.jsx) rather than holding
-    one request open for the minutes a generation takes.
+    """200 + the paper: the first this learner has not sat, else the one
+    they sat longest ago (`again`, plan 342). Nothing is generated on a
+    learner's request any more, so the 202 the client still knows how to
+    poll (frontend/src/screens/ExamRunner.jsx) is never answered; a 503
+    says the exam id has no paper of its generator at all.
 
     `exclude` is a comma-separated list of revisions not to serve — how
     "give me a different paper" is asked for. Revisions this user has
@@ -573,41 +575,49 @@ def get_exam(exam_id: str, revision: int | None = None, exclude: str | None = No
         # would pick at submit time) and to key its saved draft.
         return {**name_mondai(paper), "revision": revision}
 
-    revision = _next_revision(exam_id)
-    outcome, detail = _claim_generation(exam_id, revision)
-    if outcome == "claimed":
-        # A new paper is ~35 model calls, and "a different paper"
-        # listing every revision there is starts one (plan 211): a
-        # learner may start EXAM_PAPERS_DAILY_LIMIT such a day. An exam's
-        # first paper, and the one a generator change calls for, are not
-        # counted -- they are the paper everyone sits. Counted only when
-        # this request would start one, so the polls while it is written
-        # and joining another learner's cost nothing.
-        charged = None
-        if skipped:
-            if daily_limit.claim(user_id, EXAM_PAPERS_FEATURE, EXAM_PAPERS_DAILY_LIMIT) > EXAM_PAPERS_DAILY_LIMIT:
-                _release_generation(exam_id)
-                raise HTTPException(
-                    status_code=429,
-                    detail=(f"Daily limit of {EXAM_PAPERS_DAILY_LIMIT} new papers reached; "
-                            f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"),
-                )
-            charged = user_id
-        _start_generation(exam_id, revision, charged)
-    if outcome == "cooldown":
-        # The error text is the generator's own, safe to show: it names
-        # what could not be produced, not anything about the account.
-        return JSONResponse(
-            status_code=503,
-            content={
-                "status": "failed",
-                "examId": exam_id,
-                "error": detail["error"],
-                "retryAfter": detail["retryAfter"],
-            },
-            headers={"Retry-After": str(detail["retryAfter"])},
-        )
-    return JSONResponse(status_code=202, content={"status": "generating", "examId": exam_id})
+    # Every paper unsat is sat: one is sat again (plan 342). No paper is
+    # generated for a learner any more (the owner's call: the seeded
+    # papers stay, content/exam_seed/, ten an exam id, and an exam costs
+    # its credits, not a model), so the one they sat longest ago comes
+    # back, a paper skipped as "a different one" last of all.
+    again = _repeat_paper(exam_id, user_id, skipped)
+    if again is not None:
+        revision, paper = again
+        return {**name_mondai(paper), "revision": revision, "again": True}
+    # No paper of the current generator at all: an exam id whose seeds a
+    # generator_version bump retired, which tests/test_exam_seed.py fails
+    # on before it ships.
+    raise HTTPException(status_code=503, detail="exam_unavailable")
+
+
+def _repeat_paper(exam_id: str, user_id: str, skipped: tuple[int, ...] = ()) -> tuple[int, dict] | None:
+    """A paper of the current generator this learner has sat, the one
+    sat longest ago first, a revision in `skipped` after every other; or
+    None when the generator has no paper at all. Read-only, as
+    _select_paper is."""
+    generator_version = EXAM_GENERATORS[exam_id][0]
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT p.revision, p.paper
+                  FROM exam_papers p
+                  LEFT JOIN (SELECT revision, MAX(finished_at) AS last
+                               FROM exam_attempts
+                              WHERE exam_id = %s AND user_id = %s
+                              GROUP BY revision) a ON a.revision = p.revision
+                 WHERE p.exam_id = %s AND p.generator_version = %s
+                 ORDER BY p.revision = ANY(%s), a.last NULLS FIRST, p.revision
+                """,
+                (exam_id, user_id, exam_id, generator_version, list(skipped)),
+            )
+            for revision, paper in cur:
+                if not paper_gives_answer_away(paper):
+                    return revision, paper
+            return None
+    finally:
+        conn.close()
 
 
 class SubmitAttemptPayload(BaseModel):
@@ -680,9 +690,13 @@ def submit_attempt(exam_id: str, payload: SubmitAttemptPayload, user_id: str = D
         user_id, "exam", str(attempt_id),
         [4] * summary["correct"] + [1] * (summary["total"] - summary["correct"]),
     )
+    # 運賃 (plan 342): a mock exam's paper costs its two credits, at its
+    # submission (core/credits.pay_practice), keyed on the attempt.
+    credit = credits.pay_practice(user_id, "exam", str(attempt_id))
 
     return {
         **fare,
+        "credits": credit,
         "attemptId": attempt_id,
         "examId": exam_id,
         "revision": revision,

@@ -56,12 +56,14 @@ from pydantic import BaseModel, Field, field_validator
 import routes.reading as reading  # LANG_NAMES
 from core import daily_limit
 from core.auth import get_user_id
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from study import llm_shared
 from study.tutor_review import fenced
 
-# A pass feature, like the five platforms it serves (plan 069).
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # A question is a line, not a paragraph: the field says so by stopping.
@@ -629,12 +631,15 @@ def post_ask(payload: AskPayload, user_id: str = Depends(get_user_id)):
     if not payload.sentence.strip():
         raise HTTPException(status_code=400, detail="sentence is required")
 
-    used = daily_limit.claim(user_id, FEATURE, ASK_DAILY_LIMIT)
-    if used > ASK_DAILY_LIMIT:
+    # The plan's allowance under enforcement, the route's own until then
+    # (plan 342, core/ai_limits.py).
+    limit = daily_limit.ceiling(user_id, FEATURE, ASK_DAILY_LIMIT)
+    used = daily_limit.claim(user_id, FEATURE, limit)
+    if used > limit:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Daily limit of {ASK_DAILY_LIMIT} questions reached; "
+                f"Daily limit of {limit} questions reached; "
                 f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"
             ),
         )
@@ -652,7 +657,7 @@ def post_ask(payload: AskPayload, user_id: str = Depends(get_user_id)):
     except WrongLanguage as e:
         raise HTTPException(status_code=502, detail=f"The answer was not in {e}")
 
-    left = max(0, ASK_DAILY_LIMIT - used)
+    left = max(0, limit - used)
     if answer is None:
         return {"answer": None, "off_topic": True, "left": left}
     if not answer:

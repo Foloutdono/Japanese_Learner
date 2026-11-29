@@ -19,9 +19,9 @@ decisions, and the figures this module holds them to (tests/test_referral.py):
     weeks, the parrain is paid WEEK, if the parrain studied that week too;
   * the parrain's credits are capped at MONTH_CAP a month (what passes the
     cap is clipped, not carried);
-  * a filleul who subscribes gives their parrain a week of the pass
+  * a filleul who subscribes gives their parrain a week of Max
     (`grant_max_week`, for the payment's webhook to call), MAX_WEEKS a year;
-  * on the pass, credits are paid as the same number of XP, which counts for
+  * on Max, credits are paid as the same number of XP, which counts for
     the level and never on the 番付 (srs.REFERRAL_SOURCE is left out of the
     board's sums, and of the days studied).
 
@@ -30,7 +30,7 @@ decisions, and the figures this module holds them to (tests/test_referral.py):
                      accepted or refused, when they converted, when they were
                      let go, when they were told.
   referral_rewards   a row per reward a parrain earned (the conversion, an
-                     active week, a week of the pass), stamped when paid.
+                     active week, a week of Max), stamped when paid.
 
 Nothing runs in the background: `settle()` brings a learner's referrals up
 to date from the logs on every read (a conversion reached, an active week),
@@ -59,7 +59,7 @@ WEEK = 25
 WEEKS = 8
 MONTH_CAP = 500
 MAX_WEEKS = 4            # weeks of the pass a parrain may be given a year
-MAX_WEEK_XP = 100        # what a parrain already on an endless pass gets instead
+MAX_WEEK_XP = 100        # what a parrain already on an endless Max gets instead
 SLOTS = 3
 CHOOSE_DAYS = 3
 WINDOW_DAYS = 14
@@ -403,7 +403,7 @@ def settle(cur, user_id: str, now: datetime, force: bool = False) -> None:
 
 # ── Paying ────────────────────────────────────────────────────────────
 def _pay_learner(cur, user_id: str, n: int, ref: str) -> dict:
-    """Credits, or on the pass the same number as level-only XP."""
+    """Credits, or on Max the same number as level-only XP."""
     from core.srs_instance import srs
     from srs.srs import REFERRAL_SOURCE
     if credits_mod.unlimited_on(cur, user_id):
@@ -469,9 +469,9 @@ def claim(sponsor_id: str, username: str, now: datetime | None = None) -> dict |
 
 
 def grant_max_week(filleul_id: str, now: datetime | None = None) -> dict | None:
-    """A filleul's first real payment gives their parrain a week of the pass
+    """A filleul's first real payment gives their parrain a week of Max
     (the payment's webhook calls this; no route does). Once a filleul, at
-    most MAX_WEEKS a year a parrain; a parrain already on an endless pass is
+    most MAX_WEEKS a year a parrain; a parrain already on an endless Max is
     given MAX_WEEK_XP level-only XP instead. None when nothing is owed."""
     from core.srs_instance import srs
     from srs.srs import REFERRAL_SOURCE
@@ -500,13 +500,18 @@ def grant_max_week(filleul_id: str, now: datetime | None = None) -> dict | None:
                 conn.rollback()
                 return None
             plan, until = prof
-            if plan == "pass" and until is None:
+            # A `pass` of before plan 342 is Max. A Pro parrain's week of
+            # Max replaces their plan for the week (plan_until is the plan's
+            # one expiry): the payment's webhook, which will set Pro, is
+            # where a Max week over a paid Pro gets its own column.
+            plan = credits_mod.PLAN_ALIASES.get(plan, plan)
+            if plan == "max" and until is None:
                 srs.award_xp(sponsor, REFERRAL_SOURCE, f"max_week:{filleul_id}", MAX_WEEK_XP, cur=cur)
                 given = {"xp": MAX_WEEK_XP, "until": None}
             else:
-                base = until if (plan == "pass" and until and until > now) else now
+                base = until if (plan == "max" and until and until > now) else now
                 new_until = base + timedelta(days=7)
-                cur.execute("UPDATE user_profiles SET plan = 'pass', plan_until = %s WHERE user_id = %s",
+                cur.execute("UPDATE user_profiles SET plan = 'max', plan_until = %s WHERE user_id = %s",
                             (new_until, sponsor))
                 given = {"xp": 0, "until": new_until.isoformat()}
             cur.execute("UPDATE referral_rewards SET paid_at = NOW(), paid = 0 WHERE filleul_id = %s "

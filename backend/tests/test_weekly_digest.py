@@ -43,6 +43,13 @@ def seeded():
                 ("api_error", {"path": AREA, "status": 503}),
                 ("api_error", {"path": AREA, "status": 0}),
                 ("install_prompt", {"outcome": "digest-test-accepted"}),
+                # The credits' shadow mode (plan 342): a practice unit
+                # that would have been refused, a plan's allowance met.
+                ("fare_blocked", {"balance": 0, "fare": 1, "kind": "practice", "plan": "free",
+                                  "platform": "reading"}),
+                ("ai_use", {"feature": "ocr", "count": 2, "limit": 20, "over": False, "plan": "free",
+                            "plan_limit": 1, "plan_over": True}),
+                ("ai_ceiling", {"plan": "free", "feature": "ocr"}),
             ]]
             events.write(cur, USER, rows)
             # One session of three events, ninety seconds apart end to end.
@@ -73,6 +80,14 @@ def test_engagement_counts_the_learner_who_did_anything_today():
     out = section(digest.engagement)
     assert "_Nothing yet._" not in out
     assert "stickiness" in out
+
+
+def test_fare_reads_the_refusals_by_kind_platform_and_plan_and_the_ais_shadow():
+    out = section(digest.fare)
+    assert any(line.startswith("| fare_blocked | practice | reading | free |") for line in out.splitlines())
+    assert "Credits spent, by use:" in out
+    row = next(line for line in out.splitlines() if line.startswith("| ocr | free |"))
+    assert row.split("|")[3].strip() != "0" and row.split("|")[4].strip() != "0"
 
 
 def test_offer_reads_a_door_as_seen_then_pressed():
