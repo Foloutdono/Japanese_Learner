@@ -1990,6 +1990,10 @@ const misc = {
   speakOnReveal:      'Speak on reveal',
   speakOnRevealOn:    'Speak the answer when it is revealed',
   speakOnRevealOff:   'Stop speaking the answer when it is revealed',
+  // The translation run's point hint (components/study/PointHintToggle.jsx).
+  pointHint:          'Grammar point hint',
+  pointHintOn:        'Show the grammar point to use',
+  pointHintOff:       'Hide the grammar point to use',
 
   // ── Study modes (domain/studyModes.js) ──
   // One label + description per mode key. Namespacing means these need no

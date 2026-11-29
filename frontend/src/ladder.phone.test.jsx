@@ -126,6 +126,34 @@ describe('the ladder in the day’s queue, on a phone', () => {
     expect(sent[2].card_id).toBe(ladder.build.card_id)
   }, 20000)
 
+  // Plan 338: the day's Construire card says a sentence once answered, so
+  // it opens taken apart from the reveal corner and takes a question, as
+  // the grammar run's card does -- neither before the answer, which the
+  // sentence is the key to.
+  it('opens the sentence’s breakdown and the asking once the card is answered', async () => {
+    const screen = await mount([card(ladder.build)])
+    await settle()
+    const root = screen.container
+    expect(root.querySelector('.ask-launch')).toBeNull()
+    expect(root.querySelector('[aria-label="Break down the sentence"]')).toBeNull()
+    await screen.getByLabelText('Your answer').fill(ladder.checks.typed.right)
+    await settle(120)
+    root.querySelector('form.gl-entry .btn-primary').click()
+    await settle()
+    expect(root.querySelector('.reveal-actions [aria-label="Break down the sentence"]')).toBeTruthy()
+    // The button is the phone's; the corner's door is the desk's.
+    expect(root.querySelector('.reveal-actions [aria-label="Ask a question"]')).toBeNull()
+    const ask = root.querySelector('.prompt-card .ask-launch')
+    expect(ask).toBeTruthy()
+    inside(ask)
+    expect(ask.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    // The page rises over the run, on the card's own sentence.
+    ask.click()
+    await settle(120)
+    const page = document.body.querySelector('.ask-page, [aria-modal="true"]')
+    expect(page).toBeTruthy()
+  }, 20000)
+
   // Plan 310: a miss turns to the sentence as the front set it, the right
   // form in its hole, what was typed struck beside the verdict and the
   // point under its hairline, every piece inside the 390px card.

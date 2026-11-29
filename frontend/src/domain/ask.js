@@ -185,6 +185,42 @@ export function tourAsk(point, at) {
   return { key, context: askContext(context), open }
 }
 
+// ── 問 on a grammar card (plan 340) ────────────────────────────────
+// A grammar exercise that says a sentence (Construire, Choisir, fill-in,
+// Écrire: domain/cardShape's grammarSentence) is asked about once it is
+// answered, in Today's run and in the grammar run, as the sentence runs
+// are: the thread is the card's, sealed until the answer is in because
+// before it the sentence is the exercise's answer key. A card that says
+// no sentence (a rule or a meaning on a flip card) has nothing to ask
+// about and no thread.
+
+/**
+ * The thread, its context and whether it takes a question, for a
+ * grammar card.
+ *
+ *   card      the card on the stage
+ *   sentence  grammarSentence(card, verdict), or null
+ *   tr        grammarSentenceTr(card, verdict)
+ *   answered  the card is answered
+ *   answer    what the learner gave: Construire's pieces, Choisir's choice
+ *   level     the run's level, for a card that carries none
+ */
+export function grammarCardAsk(card, { sentence, tr, answered, answer, level } = {}) {
+  if (!card || !sentence) return { key: null, context: askContext({}), open: false }
+  const point = [card.grammar, plain(card.meaning)].filter(Boolean).join(' — ')
+  return {
+    key: `card:${card.card_id}`,
+    context: askContext({
+      sentence,
+      translation: tr,
+      level: card.level ?? level,
+      point,
+      answer: typeof answer === 'string' ? answer : '',
+    }),
+    open: Boolean(answered),
+  }
+}
+
 // ── 問 — the questions offered (recommended questions) ──────────────
 // A thumb on a phone types a question slowly, and the questions a
 // learner asks about a sentence are mostly the same few: why this

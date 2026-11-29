@@ -1951,6 +1951,10 @@ const misc = {
   speakOnReveal:      'Lecture à la révélation',
   speakOnRevealOn:    'Lire la réponse à voix haute quand elle est révélée',
   speakOnRevealOff:   'Ne plus lire la réponse quand elle est révélée',
+  // L'indice du point de la traduction (components/study/PointHintToggle.jsx).
+  pointHint:          'Indice : point de grammaire',
+  pointHintOn:        'Afficher le point de grammaire à employer',
+  pointHintOff:       'Masquer le point de grammaire à employer',
 
   // ── Modes d'étude (domain/studyModes.js) ──
   // Un libellé et une description par clé de mode. Le préfixe par source

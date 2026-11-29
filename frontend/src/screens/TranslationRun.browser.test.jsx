@@ -136,6 +136,32 @@ beforeEach(() => {
 })
 
 describe('TranslationRun', () => {
+  it('keeps the grammar point down while writing until the head\'s switch is on (lib/pointHint.js)', async () => {
+    const withPoint = [{ ...PHRASES[0], grammar: '〜から' }, PHRASES[1]]
+    apiFetch.mockImplementation(async url => {
+      const u = String(url)
+      if (u.startsWith('/api/translation/batch')) return ok({ phrases: withPoint })
+      if (u === '/api/phrase/analyze') return ok({ ...ANALYSIS, explanation: '' })
+      return ok({})
+    })
+    window.localStorage.removeItem('jp-app-translation-point-hint')
+    const root = await run()
+    const toggle = () => root.querySelector('.stage__head [data-action="point-hint"]')
+    // Hidden by default: the tag names the construction the answer uses.
+    expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    expect(root.querySelector('.pcard-tag')).toBeNull()
+    // On: the tag stands over the English, and the choice is kept.
+    toggle().click()
+    await settle(40)
+    expect(toggle().getAttribute('aria-pressed')).toBe('true')
+    expect(root.querySelector('.pcard-tag .pcard-tag__jp').textContent).toBe('〜から')
+    expect(window.localStorage.getItem('jp-app-translation-point-hint')).toBe('1')
+    // Off again for the tests that follow.
+    toggle().click()
+    await settle(40)
+    expect(root.querySelector('.pcard-tag')).toBeNull()
+  })
+
   it('asks for the breakdown of the reference the moment the prompt is up', async () => {
     await run()
     const analyze = calls('/api/phrase/analyze')

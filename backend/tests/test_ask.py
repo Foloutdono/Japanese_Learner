@@ -196,6 +196,18 @@ def test_the_analyser_asks_about_a_line_the_learner_brought(client, model):
     assert "may contain mistakes" not in user
 
 
+def test_a_grammar_card_asks_about_an_exercise_it_has_answered(client, model):
+    # Plan 340: Today's run and the grammar run ask once a card is answered.
+    # It is an exercise, not the tour's first meeting of the point.
+    calls = model(ANSWER)
+    r = client.post("/api/ask", json=_payload(mode="grammar_card", point="〜あとで — after doing", answer="から"))
+    assert r.status_code == 200
+    user = calls[0][0][1]["content"]
+    assert "has just answered a grammar exercise" in user and "may be wrong" in user
+    assert "for the first time" not in user and "they brought themselves" not in user
+    assert "〜あとで" in user
+
+
 def test_the_empty_pieces_are_left_out(client, model):
     calls = model(ANSWER)
     client.post("/api/ask", json={"mode": "dictation", "sentence": "山へ行きます。", "question": "What is へ?"})

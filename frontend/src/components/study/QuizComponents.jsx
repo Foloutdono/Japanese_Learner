@@ -641,7 +641,7 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
 // in index.css) — the caller is expected to render this as a child of
 // a `position: relative` card (PromptCard/.flashcard), not out in the
 // surrounding page flow.
-export function RevealActions({ t, revealed, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown }) {
+export function RevealActions({ t, revealed, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown, onAsk }) {
   // Same as Flashcard's own reset — a caller reusing this across cards
   // (passing the card's id as resetKey) shouldn't carry a dictionary
   // sheet left open from the previous card into the next. Handled by
@@ -662,11 +662,12 @@ export function RevealActions({ t, revealed, resetKey, dictTerm, dictKana, dictC
       onReplaySound={onReplaySound}
       lesson={lesson}
       breakdown={breakdown}
+      onAsk={onAsk}
     />
   )
 }
 
-function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown }) {
+function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown, onAsk }) {
   const [showDictionary, setShowDictionary] = useState(false)
   const [showBreakdown, setShowBreakdown] = useState(false)
   // On the desk, inside a run with a side column (plan 114), the entry
@@ -715,7 +716,11 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
     setShowBreakdown(false)
   }, [])
 
-  if (!canLookUp && !canPlaySound && !canLesson && !canBreakDown) return null
+  // The asking's door (plan 340), for a card with no room for the button:
+  // `onAsk` is given only where the question is open.
+  const canAsk = revealed && Boolean(onAsk)
+
+  if (!canLookUp && !canPlaySound && !canLesson && !canBreakDown && !canAsk) return null
 
   function openBreakdown(e) {
     e?.stopPropagation?.()
@@ -770,6 +775,19 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
             aria-label={t.breakdownSentence}
           >
             <TextLinesIcon />
+          </button>
+        )}
+        {canAsk && (
+          <button
+            type="button"
+            onClick={e => { e.stopPropagation(); playClick(); onAsk() }}
+            className="reveal-action-btn reveal-action-btn__ask"
+            title={t.askOpen}
+            aria-label={t.askOpen}
+            aria-haspopup="dialog"
+            lang="ja"
+          >
+            問
           </button>
         )}
         {canLookUp && !docked && (
@@ -832,7 +850,7 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
 //
 // dictTerm/dictCategory/session/sound/onReplaySound are all opt-in —
 // see RevealActions above — and pass straight through to it.
-export function Flashcard({ front, back, onReveal, t, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown }) {
+export function Flashcard({ front, back, onReveal, t, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown, onAsk }) {
   // When the caller moves on to a new card (e.g. passes the card's id
   // as resetKey), snap back to the unrevealed front instead of
   // carrying over the previous card's flip state — done by remounting
@@ -856,11 +874,12 @@ export function Flashcard({ front, back, onReveal, t, resetKey, dictTerm, dictKa
       onReplaySound={onReplaySound}
       lesson={lesson}
       breakdown={breakdown}
+      onAsk={onAsk}
     />
   )
 }
 
-function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown }) {
+function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown, onAsk }) {
   const desk = useDesk()
   // `revealed` — has this card been shown at least once. Permanent
   // for the card's lifetime: it's what unlocks the dictionary lookup/
@@ -961,6 +980,7 @@ function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana,
         onReplaySound={onReplaySound}
         lesson={lesson}
         breakdown={breakdown}
+        onAsk={onAsk}
       />
       {/* Keyed on the flip count so each turn mounts a fresh element and
           the face animation actually replays — see `flips` above. */}

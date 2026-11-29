@@ -13,6 +13,8 @@ import Empty from '../components/ui/Empty'
 import { CardTransition } from '../components/study/CardTransition'
 import RatingBar from '../components/study/RatingBar'
 import SpeakToggle from '../components/study/SpeakToggle'
+import PointHintToggle from '../components/study/PointHintToggle'
+import { usePointHint } from '../lib/pointHint'
 import { useRevealSpeech } from '../hooks/useRevealSpeech'
 // The tutor's review, drawn by the component 作文 shares (plan 125).
 import { TutorReview, TutorVerdict } from '../components/study/TutorReview'
@@ -516,6 +518,8 @@ function SessionView({
   }
   // The tag's door (plan 213): the point's lesson, before the answer and after.
   const point = pointLookup(data?.grammar_id, data?.grammar, breakdown)
+  // Whether the point to use is shown while the learner writes.
+  const pointHint = usePointHint()
   const docked = docksInColumn(desk, stage === 'feedback' && feedback?.correct != null, breakdown)
 
   return (
@@ -531,7 +535,7 @@ function SessionView({
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      aside={<SpeakToggle variant="head" />}
+      aside={<><PointHintToggle /><SpeakToggle variant="head" /></>}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records
@@ -575,7 +579,9 @@ function SessionView({
               middle, the one thing on the card. */}
           <CardTransition cardKey={data._uiKey}>
             <PromptCard page prose>
-              <PointTag point={data.grammar} label={t.pcardUse} onOpen={point ? () => setLookup(point) : null} />
+              {/* A hint, so it stays down unless the head's switch is on
+                  (lib/pointHint.js): it names the construction to use. */}
+              {pointHint && <PointTag point={data.grammar} label={t.pcardUse} onOpen={point ? () => setLookup(point) : null} />}
               <div className="pcard-group">
                 <span className="pcard-ask" lang={data.translation_lang}>{data.translation}</span>
               </div>

@@ -1994,6 +1994,10 @@ const misc = {
   speakOnReveal:      'Leer en voz alta al revelar',
   speakOnRevealOn:    'Leer la respuesta en voz alta al revelarla',
   speakOnRevealOff:   'Dejar de leer la respuesta al revelarla',
+  // La pista del punto en la traducción (components/study/PointHintToggle.jsx).
+  pointHint:          'Pista: punto de gramática',
+  pointHintOn:        'Mostrar el punto de gramática que hay que usar',
+  pointHintOff:       'Ocultar el punto de gramática que hay que usar',
 
   // ── Study modes (domain/studyModes.js) ──
   // One label + description per mode key. Namespacing means these need no
