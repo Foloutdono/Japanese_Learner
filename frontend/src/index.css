@@ -17494,6 +17494,9 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 .dict-ex__seg--run {
   max-width: 100%;
   white-space: normal;
+  /* Where the browser can read Japanese phrases it breaks between them
+     (ポイントカード | は | あります), not inside a word. */
+  word-break: auto-phrase;
   overflow-wrap: anywhere;
 }
 /* A word's reading over the word, centred (plan 146). ExampleSentence
