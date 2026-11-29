@@ -3,7 +3,7 @@
 # tutor to write the sentence out in kanji.
 import pytest
 
-from study.romaji import is_romaji, kana_of
+from study.romaji import is_romaji, kana_of, settle_kana
 
 
 @pytest.mark.parametrize("typed, kana", [
@@ -68,3 +68,32 @@ def test_a_translation_is_left_alone(given, line):
     from study.romaji import spells_out
 
     assert not spells_out(given, line)
+
+
+# What romaji cannot say (2026-11-29): wa is は or わ, a long vowel is
+# typed short as often as not. A particle typed inside a word is read
+# where only a particle can stand, and the rest the way the sentence the
+# answer is set against writes it there.
+@pytest.mark.parametrize("typed, kana", [
+    ("koko wa hanashitewaikemasen", "ここははなしてはいけません"),
+    ("gakuseidewaarimasen", "がくせいではありません"),
+    ("tabetewaikenai", "たべてはいけない"),
+    ("kyō wa samui", "きょうはさむい"),
+    # 手渡す keeps its わ.
+    ("tewatashimasu", "てわたします"),
+])
+def test_a_particle_or_a_macron_inside_a_word_reads_as_meant(typed, kana):
+    assert kana_of(typed) == kana
+
+
+@pytest.mark.parametrize("typed, reference, kana", [
+    ("nihongowa muzukashii", "nihongo wa muzukashii", "にほんごはむずかしい"),
+    ("tokyo ni ikimasu", "toukyou ni ikimasu", "とうきょうにいきます"),
+    ("hon o yomu", "hon wo yomu", "ほんをよむ"),
+    ("gakkoue ikimasu", "gakkou e ikimasu", "がっこうへいきます"),
+    # A wrong word stays wrong: only the sounds romaji leaves open move.
+    ("koko wa hanashite wa ikemasen", "koko de hanashite wa ikemasen", "ここははなしてはいけません"),
+    ("kawa ni ikimasu", "hana ni ikimasu", "かわにいきます"),
+])
+def test_romaji_is_settled_by_the_sentence_it_answers(typed, reference, kana):
+    assert settle_kana(kana_of(typed), kana_of(reference)) == kana
