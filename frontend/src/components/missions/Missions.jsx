@@ -112,7 +112,8 @@ export function MissionsGate({ style, session = null }) {
   useEffect(() => onMissionsOpen(() => { takeMissionsOpen(); setOpen(true) }), [])
   if (!d?.day) return null      // an answer that is not the missions' is no answer
   const done = doneCount(d.day)
-  const unlit = d.day.missions.map(m => m.done)
+  // The day's three done and nothing left to collect: the pill goes quiet.
+  const settled = done === 3 && !(d.waiting > 0)
   // What is done and not yet collected, in the order the sheet draws it.
   const ready = [
     ...d.day.missions.map(m => ({ scope: 'day', m })),
@@ -123,32 +124,24 @@ export function MissionsGate({ style, session = null }) {
   return (
     <>
       <div className="tpr-at msn-at" style={style}>
-        {desk ? (
-          // The desk's pill: the room the window gives it, so it names
-          // itself and draws each mission's progress, not only its lamp.
-          <button type="button" className={`msn-pill msn-pill--desk${d.waiting > 0 ? ' msn-pill--waiting' : ''}`} data-action="missions-open" aria-haspopup="dialog" aria-label={t.msnPillLabel(done)} onClick={show}>
-            <span className="msn-pill__glyph" aria-hidden="true" lang="ja">任</span>
-            <span className="msn-pill__what" aria-hidden="true">{t.msnTitle}</span>
-            <span className="msn-pill__bars" aria-hidden="true">
-              {d.day.missions.map(m => (
-                <i key={m.kind} className={m.done ? 'on' : ''}><b style={{ width: `${Math.min(100, (100 * m.have) / (m.of || 1))}%` }} /></i>
-              ))}
-            </span>
-            <span className="msn-pill__n" aria-hidden="true"><b>{done}</b>/3</span>
-            <span className="msn-pill__sum" aria-hidden="true">{daySum(d.day)}</span>
-            <ChevronIcon direction="right" size={15} className="msn-pill__go" />
-            {d.waiting > 0 && <span className="msn-pill__flag" aria-hidden="true" />}
-          </button>
-        ) : (
-          <button type="button" className="msn-pill" data-action="missions-open" aria-haspopup="dialog" aria-label={t.msnPillLabel(done)} onClick={show}>
-            <span className="msn-pill__dots" aria-hidden="true">
-              {unlit.map((on, i) => <i key={i} className={on ? 'on' : ''} />)}
-            </span>
-            <span className="msn-pill__n"><b>{done}</b>/3</span>
-            <span className="msn-pill__sum">{daySum(d.day)}</span>
-            {d.waiting > 0 && <span className="msn-pill__flag" aria-hidden="true" />}
-          </button>
-        )}
+        {/* One pill at both widths (plan 339, the owner's pick B): the
+            roundel, a short rail per mission (gold once done) and what
+            the day pays; the desk's room adds the name and the count.
+            A reward waiting rims it in gold, and a day collected goes
+            quiet: the roundel filled, the sum gone. */}
+        <button type="button" className={`msn-pill${desk ? ' msn-pill--desk' : ''}${d.waiting > 0 ? ' msn-pill--waiting' : ''}${settled ? ' msn-pill--done' : ''}`} data-action="missions-open" aria-haspopup="dialog" aria-label={t.msnPillLabel(done)} onClick={show}>
+          <span className="msn-pill__glyph" aria-hidden="true" lang="ja">任</span>
+          {desk && <span className="msn-pill__what" aria-hidden="true">{t.msnTitle}</span>}
+          <span className="msn-pill__bars" aria-hidden="true">
+            {d.day.missions.map(m => (
+              <i key={m.kind}><b className={`msn-pill__fill${m.done ? ' msn-pill__fill--on' : ''}`} style={{ width: `${Math.min(100, (100 * m.have) / (m.of || 1))}%` }} /></i>
+            ))}
+          </span>
+          {desk && <span className="msn-pill__n" aria-hidden="true"><b>{done}</b>/3</span>}
+          {!settled && <span className="msn-pill__sum" aria-hidden="true">{daySum(d.day)}</span>}
+          <ChevronIcon direction="right" size={15} className="msn-pill__go" />
+          {d.waiting > 0 && <span className="msn-pill__flag" aria-hidden="true" />}
+        </button>
       </div>
       <Sheet open={open} onClose={() => setOpen(false)} title={t.msnTitle} sub={t.msnSubDay(done)} icon={CalendarIcon} label={t.msnTitle} className="tdy-sheet msn-sheet">
         {ready.length > 1 && (
