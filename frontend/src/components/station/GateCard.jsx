@@ -31,6 +31,7 @@ import { Cranes, Lanterns, NightVeil } from '../dayclear/FinishSky'
 import { MissRow, MonthTicket, ShareRow, TicketRow } from '../dayclear/FinishBoard'
 import PileSheet from '../dayclear/PileSheet'
 import { shareTicket } from '../../lib/shareTicket'
+import { readMain, writeMain } from '../../lib/gateMain'
 import { WeekAhead } from '../journey/WeekAhead'
 import { TodayDial, FareKey, LineKeys, ThreadKey } from './TodayDial'
 import { TodayDay } from './TodayDay'
@@ -1098,24 +1099,8 @@ function opensWords(iso, t, lang) {
 
 // ── 区間 — the run's length, kept per browser (plan 135) ─────────
 const TAKE_KEY = 'tsuji.gateTake'
-// 主 — which cards, kept the same way. The main flashcards are the
-// default (plan 199), so what is kept is the learner leaving them:
-// '0' is every mode, and nothing kept (a first visit, a private
-// window, the '1' an earlier build wrote) is the main cards.
-const MAIN_KEY = 'tsuji.gateMain'
-function readMain() {
-  try {
-    return window.localStorage.getItem(MAIN_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
-function writeMain(on) {
-  try {
-    if (on) window.localStorage.removeItem(MAIN_KEY)
-    else window.localStorage.setItem(MAIN_KEY, '0')
-  } catch { /* private window: the choice lasts the visit */ }
-}
+// 主 — which cards, kept the same way, is lib/gateMain.js's: the widget
+// reads it too (plan 339).
 function readTake() {
   try {
     const n = Number.parseInt(window.localStorage.getItem(TAKE_KEY) ?? '', 10)

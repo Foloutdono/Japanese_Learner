@@ -972,9 +972,14 @@ screen, A on the lock screen, reminder 2, its Depart the gate.
   no hour), the count over its minutes and new cards, a word they know
   past a hairline, the lines' stripe, and **Depart drawn as the gate
   button** — the gold pill lit from above, the sumi reader at its left
-  end with the scanner's mark, the hairline. Depart opens the run (the
-  whole day, as the gate's with every line on); a tap anywhere else
-  opens the gate. Where the size has no room, the word goes first (the
+  end with the scanner's mark, the hairline. **The board counts the main
+  cards alone** (plan 339, the owner's ask): the lanes the gate's 主
+  filter boards, for now, for each day ahead and for the stripe, so the
+  figure is the run Depart makes. Depart opens the run of those lanes
+  (the gate's own choice, kept in `lib/gateMain.js`: where the learner
+  has left 主 for every mode, the whole day, as the board counts it); a
+  tap anywhere else opens the gate, which boards the main cards by
+  default too. Where the size has no room, the word goes first (the
   2×2, the small), then Depart; the count never does. **The stripe and
   the ring are a share a line**, in the lines' order, as Today's dial is
   an arc a line (`lineShares` in `domain/lanes.js`): never a bar a lane,

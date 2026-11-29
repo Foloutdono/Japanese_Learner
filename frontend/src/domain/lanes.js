@@ -62,6 +62,17 @@ export function runPathFor(lanes, off, take = null) {
   return `/today/run?lanes=${encodeURIComponent(chosen.map(l => l.id).join(','))}`
 }
 
+/** The run's path for the main cards alone (plan 339): what the gate
+ *  boards with 主 on, whatever length it was last set to. Null when no
+ *  main lane holds a card -- the caller opens the gate instead, since an
+ *  empty `lanes` already means the whole queue. */
+export function mainRunPath(lanes) {
+  const all = lanes ?? []
+  const held = all.filter(l => isMainLane(l) && laneCount(l) > 0)
+  if (held.length === 0) return null
+  return runPathFor(all, new Set(all.filter(l => !held.includes(l)).map(l => l.id)))
+}
+
 // ── 区間 — a run of a chosen length (plan 135) ────────────────
 // The desk's gate offers a run of 20, 50 or 100 instead of the whole
 // day. The length is dealt over the chosen lanes exactly as the queue

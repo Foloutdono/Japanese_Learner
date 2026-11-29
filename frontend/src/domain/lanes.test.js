@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { splitTake, parseQuota, quotaParam, runPathFor, laneCount, isMainLane } from './lanes'
+import { splitTake, parseQuota, quotaParam, runPathFor, laneCount, isMainLane, mainRunPath } from './lanes'
 
 // ── 区間 — the run's length dealt as the queue deals (plan 135) ──
 // backend study/daily_queue.interleave takes one card from each lane in
@@ -64,5 +64,28 @@ describe('isMainLane', () => {
   it('is what the server says when it says it', () => {
     expect(isMainLane({ mode: 'kanji.write_kanji', main: true })).toBe(true)
     expect(isMainLane({ mode: 'kanji.flashcard.f2b', main: false })).toBe(false)
+  })
+})
+
+// ── 主 — the run the widget's Depart boards (plan 339) ───────────
+describe('mainRunPath', () => {
+  const lane = (id, main, due, extra = {}) => ({ id, main, due, new: 0, ...extra })
+
+  it('names the main lanes alone, as the gate boards them with 主 on', () => {
+    const lanes = [lane('v', true, 3), lane('w', false, 4), lane('k', true, 2, { new: 1 })]
+    expect(mainRunPath(lanes)).toBe(runPathFor(lanes, new Set(['w'])))
+    expect(mainRunPath(lanes)).toBe(`/today/run?lanes=${encodeURIComponent('v,k')}`)
+  })
+
+  it('is the plain run when every lane is a main one, as the gate\u2019s is', () => {
+    expect(mainRunPath([lane('v', true, 3), lane('k', true, 2)])).toBe('/today/run')
+  })
+
+  it('leaves a main lane with nothing in it out, and is null when no main lane holds a card', () => {
+    expect(mainRunPath([lane('v', true, 3), lane('k', true, 0), lane('w', false, 9)])).toBe(`/today/run?lanes=v`)
+    // An empty `lanes` means the whole queue to the run, so no path at all.
+    expect(mainRunPath([lane('v', true, 0), lane('w', false, 9)])).toBeNull()
+    expect(mainRunPath([])).toBeNull()
+    expect(mainRunPath(undefined)).toBeNull()
   })
 })

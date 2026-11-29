@@ -142,13 +142,13 @@ describe('planNudges', () => {
 
 describe('widgetPayload', () => {
   const today = { total: 24, seconds_per_review: 10, lanes: [
-    { kind: 'section', source: 'vocab', due: 18, new: 2 },
-    { kind: 'section', source: 'kanji', due: 4, new: 0 },
-    { kind: 'section', source: 'grammar', due: 0, new: 0 },
+    { kind: 'section', source: 'vocab', due: 18, new: 2, main: true },
+    { kind: 'section', source: 'kanji', due: 4, new: 0, main: true },
+    { kind: 'section', source: 'grammar', due: 0, new: 0, main: true },
   ] }
   const a = ahead([
-    { at: at(1).toISOString(), total: 40, new: 5, lanes: [] },
-    { at: at(2).toISOString(), total: 61, new: 5, lanes: [] },
+    { at: at(1).toISOString(), total: 40, new: 5, lanes: [lane('vocab', 'N5', 40, { new: 5, main: true })] },
+    { at: at(2).toISOString(), total: 61, new: 5, lanes: [lane('vocab', 'N5', 61, { new: 5, main: true })] },
   ], { words: [{ jp: '山', reading: 'やま', meaning: 'mountain', source: 'vocab' }] })
 
   it('counts now from the gate, then each day ahead from its midnight', () => {
@@ -183,16 +183,16 @@ describe('widgetPayload', () => {
     // levels and in several modes. The board showed a dozen bars, the
     // same pigment again and again, a lane of one card a dot.
     const busy = { total: 261, seconds_per_review: 10, lanes: [
-      { kind: 'section', source: 'kanji', deck: 'N5', due: 40, new: 0 },
-      { kind: 'section', source: 'vocab', deck: 'N5', due: 60, new: 5 },
-      { kind: 'section', source: 'kana', deck: 'hiragana', due: 2, new: 0 },
-      { kind: 'section', source: 'kanji', deck: 'N4', due: 30, new: 1 },
-      { kind: 'personal', source: 'personal', deck_name: 'Mine', due: 3, new: 0 },
-      { kind: 'section', source: 'vocab', deck: 'N4', due: 90, new: 10 },
-      { kind: 'section', source: 'grammar', deck: 'N5', due: 0, new: 0 },
-      { kind: 'section', source: 'kanji', deck: 'N3', due: 1, new: 0 },
-      { kind: 'section', source: 'grammar', deck: 'N4', due: 12, new: 2 },
-      { kind: 'section', source: 'kana', deck: 'katakana', due: 5, new: 0 },
+      { kind: 'section', source: 'kanji', deck: 'N5', due: 40, new: 0, main: true },
+      { kind: 'section', source: 'vocab', deck: 'N5', due: 60, new: 5, main: true },
+      { kind: 'section', source: 'kana', deck: 'hiragana', due: 2, new: 0, main: true },
+      { kind: 'section', source: 'kanji', deck: 'N4', due: 30, new: 1, main: true },
+      { kind: 'personal', source: 'personal', deck_name: 'Mine', due: 3, new: 0, main: true },
+      { kind: 'section', source: 'vocab', deck: 'N4', due: 90, new: 10, main: true },
+      { kind: 'section', source: 'grammar', deck: 'N5', due: 0, new: 0, main: true },
+      { kind: 'section', source: 'kanji', deck: 'N3', due: 1, new: 0, main: true },
+      { kind: 'section', source: 'grammar', deck: 'N4', due: 12, new: 2, main: true },
+      { kind: 'section', source: 'kana', deck: 'katakana', due: 5, new: 0, main: true },
     ] }
     expect(widgetPayload({ today: busy, ahead: null, t, now: NOW }).lanes).toEqual([
       { line: 'kana', n: 7 },
@@ -201,6 +201,58 @@ describe('widgetPayload', () => {
       { line: 'grammar', n: 14 },
       { line: 'personal', n: 3 },
     ])
+  })
+
+  // Plan 339: the board counts what its Depart boards, the main cards.
+  describe('the main cards (plan 339)', () => {
+    const mixed = { total: 33, seconds_per_review: 10, lanes: [
+      { kind: 'section', source: 'vocab', due: 18, new: 2, main: true },
+      { kind: 'section', source: 'vocab', due: 6, new: 0, main: false },
+      { kind: 'section', source: 'kanji', due: 4, new: 1, main: true },
+      { kind: 'section', source: 'kana', due: 2, new: 0, main: false },
+    ] }
+    const days = ahead([{
+      at: at(1).toISOString(), total: 50, new: 6,
+      lanes: [lane('vocab', 'N5', 30, { new: 4, main: true }), lane('kanji', 'N5', 12, { new: 0, main: false }), lane('kana', 'hiragana', 8, { new: 2, main: false })],
+    }])
+
+    it('counts them alone by default, now and for each day ahead', () => {
+      const w = widgetPayload({ today: mixed, ahead: days, t, now: NOW })
+      expect(w.points[0]).toMatchObject({ total: 25, meta: '4 min · 3 new' })
+      expect(w.points[1]).toMatchObject({ total: 30, meta: '5 min · 4 new' })
+    })
+
+    it('stripes the main lines alone', () => {
+      expect(widgetPayload({ today: mixed, ahead: null, t, now: NOW }).lanes)
+        .toEqual([{ line: 'vocab', n: 20 }, { line: 'kanji', n: 5 }])
+    })
+
+    it('is every mode, as the gate\u2019s switch gives, when asked', () => {
+      const w = widgetPayload({ today: mixed, ahead: days, t, now: NOW, main: false })
+      expect(w.points[0]).toMatchObject({ total: 33 })
+      expect(w.points[1]).toMatchObject({ total: 50 })
+      expect(w.lanes.map(l => l.n)).toEqual([2, 26, 5])
+    })
+
+    it('reads a lane without the server\u2019s flag as the app always has: its recognition card', () => {
+      const plain = { total: 9, lanes: [
+        { kind: 'section', source: 'vocab', mode: 'vocab.flashcard.f2b', due: 5, new: 0 },
+        { kind: 'section', source: 'vocab', mode: 'vocab.word_reading', due: 4, new: 0 },
+      ] }
+      expect(widgetPayload({ today: plain, ahead: null, t, now: NOW }).points[0].total).toBe(5)
+    })
+
+    it('is clear when no main lane holds a card, though others do', () => {
+      const other = { total: 4, lanes: [{ kind: 'section', source: 'kanji', due: 4, new: 0, main: false }] }
+      const w = widgetPayload({ today: other, ahead: null, t, now: NOW })
+      expect(w.points[0].total).toBe(0)
+      expect(w.lanes).toEqual([])
+    })
+
+    it('keeps an older server\u2019s whole figure where it sends no lanes', () => {
+      const old = ahead([{ at: at(1).toISOString(), total: 40, new: 5 }])
+      expect(widgetPayload({ today: null, ahead: old, t, now: NOW }).points[1].total).toBe(40)
+    })
   })
 
   it('still counts when the plan could not be fetched', () => {

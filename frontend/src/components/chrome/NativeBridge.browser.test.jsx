@@ -15,6 +15,8 @@ const backButtons = []
 const bindOpenings = vi.fn(async fn => { openings.push(fn); return () => {} })
 const bindBackButton = vi.fn(async fn => { backButtons.push(fn); return () => {} })
 const exitApp = vi.fn()
+// The day's lanes as the Today store last answered them.
+const peekToday = vi.fn()
 
 vi.mock('../../lib/platform', async importOriginal => ({
   ...(await importOriginal()),
@@ -33,7 +35,8 @@ vi.mock('../../stores/profileSummary', () => ({
 }))
 vi.mock('../../stores/today', () => ({
   useTodaySummary: () => ({ data: null, at: 0 }),
-  refreshToday: () => {},
+  refreshToday: async () => {},
+  peekToday: () => peekToday(),
 }))
 vi.mock('../../stores/agenda', () => ({
   useAgenda: () => ({ blocks: null }),
@@ -46,11 +49,12 @@ const { NativeBridge } = await import('./NativeBridge')
 
 function Harness() {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   return (
     <>
       <NativeBridge />
       <output data-testid="path">{pathname}</output>
+      <output data-testid="search">{search}</output>
       <button type="button" onClick={() => navigate('/today')}>leave</button>
       <button type="button" onClick={() => navigate('/practice')}>practice</button>
       <Routes>
@@ -72,6 +76,10 @@ beforeEach(() => {
   bindOpenings.mockClear()
   bindBackButton.mockClear()
   exitApp.mockClear()
+  // Every lane a main one: the widget's Depart boards the whole day.
+  peekToday.mockReset()
+  peekToday.mockReturnValue({ lanes: [{ id: 'a', main: true, due: 2, new: 0 }] })
+  localStorage.removeItem('tsuji.gateMain')
 })
 
 describe('NativeBridge', () => {
@@ -110,5 +118,55 @@ describe('NativeBridge', () => {
     backButtons[0]({ canGoBack: true })
     expect(exitApp).toHaveBeenCalledTimes(1)
     expect(bindBackButton).toHaveBeenCalledTimes(1)
+  })
+
+  // Plan 339: the widget counts the main cards, so its Depart boards them.
+  it('boards the main cards alone from the widget\u2019s Depart', async () => {
+    peekToday.mockReturnValue({ lanes: [
+      { id: 'v', main: true, due: 5, new: 1 },
+      { id: 'w', main: false, due: 4, new: 0 },
+      { id: 'k', main: true, due: 2, new: 0 },
+    ] })
+    const screen = await mount()
+    await vi.waitFor(() => expect(openings).toHaveLength(1))
+    openings[0]({ to: '/today/run', via: 'widget' })
+    await expect.element(screen.getByTestId('path')).toHaveTextContent('/today/run')
+    // The lanes ride in the query; the other mode's lane is not in it.
+    await expect.element(screen.getByTestId('search')).toHaveTextContent(`?lanes=${encodeURIComponent('v,k')}`)
+  })
+
+  it('boards the whole day from the widget once the learner has left the main cards', async () => {
+    localStorage.setItem('tsuji.gateMain', '0')
+    peekToday.mockReturnValue({ lanes: [
+      { id: 'v', main: true, due: 5, new: 1 },
+      { id: 'w', main: false, due: 4, new: 0 },
+    ] })
+    const screen = await mount()
+    await vi.waitFor(() => expect(openings).toHaveLength(1))
+    openings[0]({ to: '/today/run', via: 'widget' })
+    await expect.element(screen.getByTestId('path')).toHaveTextContent('/today/run')
+    await expect.element(screen.getByTestId('search')).toHaveTextContent(/^$/)
+  })
+
+  it('opens the gate rather than the whole day when the lanes do not come, or none is a main one', async () => {
+    const screen = await mount()
+    await vi.waitFor(() => expect(openings).toHaveLength(1))
+    peekToday.mockReturnValue(null)
+    openings[0]({ to: '/today/run', via: 'widget' })
+    await vi.waitFor(() => expect(peekToday).toHaveBeenCalled())
+    await expect.element(screen.getByTestId('path')).toHaveTextContent(/^\/today$/)
+
+    peekToday.mockReturnValue({ lanes: [{ id: 'w', main: false, due: 4, new: 0 }] })
+    openings[0]({ to: '/today/run', via: 'widget' })
+    await expect.element(screen.getByTestId('path')).toHaveTextContent(/^\/today$/)
+  })
+
+  it('leaves the other doors as they were', async () => {
+    peekToday.mockReturnValue({ lanes: [{ id: 'w', main: false, due: 4, new: 0 }] })
+    const screen = await mount()
+    await vi.waitFor(() => expect(openings).toHaveLength(1))
+    // The notification's Depart is the train's own, not the widget's.
+    openings[0]({ to: '/today/run', via: 'depart' })
+    await expect.element(screen.getByTestId('path')).toHaveTextContent('/today/run')
   })
 })
