@@ -548,7 +548,6 @@ const quiz = {
   // An exercise on three panels (plan 129): the run's sentences, each with
   // the grade it got, and an exercise's keys.
   deskLinesLabel:      'Kalimat dalam perjalanan ini',
-  deskLinesNow:        'sekarang',
   deskLinesRated:      'Kalimat',
   deskQuestionsRated:  'Soal',
   deskPerMinuteLines:  'Kalimat / menit',
@@ -559,7 +558,6 @@ const quiz = {
   deskKeyReveal:       'menampilkan kalimat',
   deskKeyPick:         'memilih jawaban',
   deskKeyNext:         'soal berikutnya',
-  deskKeyWalk:         'menelusuri soal',
   // 問 — a question about the exercise, on the desk (plan 131) and, on a
   // phone, on a page of its own (plan 197): open once the answer is graded,
   // short, precise, about this exercise only.
@@ -1034,7 +1032,6 @@ const stats = {
   overview:        'Ikhtisar',
   streak:          'Runtunan',
   resultNotSaved:  'Jawaban ini tidak dapat disimpan ke catatanmu dan tidak akan muncul di sana.',
-  runStreak:       (n, best) => `${n} beruntun · terbaik ${best}`,
   accuracy:        'Akurasi',
   dueToday:        'Perlu diulang hari ini',
 

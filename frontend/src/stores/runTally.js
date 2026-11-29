@@ -36,13 +36,6 @@ import { beginRun, endOpenRun, _bindTally } from '../lib/runTrail'
 // its verdict's ink. Unlike `cards` it keeps a card rated twice twice:
 // the meter counts ratings, as the run's length does.
 //
-// `streak` / `best` (plan 178): the answers in a row rated good or better
-// at this moment, and the longest such run this run has had. Counted from
-// the rating alone, so a mode needs to say nothing more than it already
-// does -- the five practice runs show it as the stamp in their head
-// (components/study/RunStreak.jsx), which each used to keep for itself
-// off a local flag, in two of the five.
-//
 // `faces` (plan 191): every card this run reviewed, as the day cleared's
 // ceremony draws it -- { id, term, kana, line, verdict, up, mastered }
 // (domain/dayClear's cardFace: verdict 0 wrong, 1 correct, 2 perfect;
@@ -55,7 +48,7 @@ import { beginRun, endOpenRun, _bindTally } from '../lib/runTrail'
 // `laps` (plan 218): the engaged milliseconds each rating took, from the
 // run's start or the rating before (lib/dwell.js: a hidden tab does not
 // count), for the trail's time per card (lib/runTrail.js). Numbers only.
-const EMPTY = Object.freeze({ key: null, reviewed: 0, good: 0, xp: 0, cards: Object.freeze([]), faces: Object.freeze([]), verdicts: Object.freeze([]), startedAt: null, streak: 0, best: 0, laps: Object.freeze([]) })
+const EMPTY = Object.freeze({ key: null, reviewed: 0, good: 0, xp: 0, cards: Object.freeze([]), faces: Object.freeze([]), verdicts: Object.freeze([]), startedAt: null, laps: Object.freeze([]) })
 
 let tally = EMPTY
 const listeners = new Set()
@@ -87,7 +80,6 @@ _bindTally(() => ({ ...tally, engagedMs: clock ? clock.total.read() : 0 }))
  *  any, `face` the card as the clear's ceremony draws it (plan 191). */
 export function countReview({ quality, xp, entry, face } = {}) {
   const id = entryId(entry)
-  const streak = quality >= 3 ? tally.streak + 1 : 0
   tally = {
     ...tally,
     reviewed: tally.reviewed + 1,
@@ -99,8 +91,6 @@ export function countReview({ quality, xp, entry, face } = {}) {
     faces: face ? [...tally.faces, face] : tally.faces,
     verdicts: Number.isFinite(quality) ? [...tally.verdicts, quality] : tally.verdicts,
     laps: clock ? [...tally.laps, clock.lap.lap()] : tally.laps,
-    streak,
-    best: Math.max(tally.best, streak),
   }
   emit()
 }

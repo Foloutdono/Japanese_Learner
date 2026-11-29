@@ -14,18 +14,16 @@ import { TutorReview } from '../components/study/TutorReview'
 import { PointTag, PointForm, SentenceLead, CorrectedInPlace } from '../components/study/PracticeCard'
 import { GrammarLessonBody, GrammarLessonSheet } from '../components/study/GrammarLesson'
 import { SentenceBreakdown } from '../components/analysis/SentenceBreakdown'
-import { BreakdownSide, LineSide, DeskPane } from '../components/analysis/BreakdownSide'
+import { BreakdownSide, DeskPane } from '../components/analysis/BreakdownSide'
 import { useDesk } from '../hooks/useDesk'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { RunLines } from '../components/study/RunLines'
-import { useSentenceKeys, currentLine } from '../components/study/sentenceLines'
-import { useRunLines } from '../hooks/useRunLines'
+import { useSentenceKeys } from '../components/study/sentenceLines'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
-import { RunStreak } from '../components/study/RunStreak'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
 import { vocabLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { Loading } from '../components/ui/Loading'
@@ -103,8 +101,6 @@ function Session({ session, level }) {
   const [tutorLoading, setTutorLoading] = useState(false)
   const [limited, setLimited] = useState(false)  // the day's reviews are spent
   const [rated, setRated]     = useState(false)
-  // The grade given, for the run's lines (plan 129); null until rated.
-  const [quality, setQuality] = useState(null)
   const [score, setScore]     = useState({ correct: 0, total: 0 })
   const [error, setError]     = useState(null)
   // The lesson behind the point, on a phone: a sheet opened from the
@@ -125,9 +121,6 @@ function Session({ session, level }) {
   const [explainError, setExplainError]       = useState(null)
   const [lookup, setLookup] = useState(null)
   const closeLookup = useCallback(() => setLookup(null), [])
-  // 机 (plan 129): this run's sentences -- the learner's own -- each
-  // reopening its breakdown in the side.
-  const lines = useRunLines(session, { held: Boolean(lookup) })
   // 問 (plan 131): a question about the sentence, once graded, on the desk.
   const asking = useAsk(session, 'composition')
 
@@ -176,7 +169,6 @@ function Session({ session, level }) {
     setTutorLoading(false)
     setLimited(false)
     setRated(false)
-    setQuality(null)
     setLesson(false)
     setAnalysis(null)
     setAnalysisLoading(false)
@@ -308,11 +300,6 @@ function Session({ session, level }) {
   }
 
   function next() {
-    // The sentence just graded joins the run's lines (plan 129), with
-    // what the tutor said it means as its translation.
-    if (point && sentence && quality != null) {
-      lines.commit({ key: point._uiKey, jp: written ?? sentence, translation: tutor?.review?.meaning, quality, analysis, ask: askBase() })
-    }
     if (queueRef.current.length) {
       const [head, ...rest] = queueRef.current
       queueRef.current = rest
@@ -373,10 +360,8 @@ function Session({ session, level }) {
   function grade(quality) {
     if (rated) return
     setRated(true)
-    setQuality(quality)
     setScore(s => ({ correct: s.correct + (quality > 2 ? 1 : 0), total: s.total + 1 }))
     countReview({ quality })
-    lines.close()
     setLookup(null)
     apiJson('/api/composition/result', session, {
       method: 'POST',
@@ -402,9 +387,6 @@ function Session({ session, level }) {
   // the grammar station stands beside its points — and the sentence's
   // own breakdown once they have rated, with the doors opening in the
   // column (BreakdownSide → SideLookup).
-  //
-  // A sentence of an earlier point reopened from the run's lines (plan
-  // 129) takes the column until the learner comes back to this one.
   const doors = {
     onTokenClick: w => setLookup(vocabLookup(w)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
@@ -413,34 +395,32 @@ function Session({ session, level }) {
     session,
   }
   const keys = useSentenceKeys()
-  // The asking's thread: a reopened line's, else the sentence on the
-  // stage's, open once it is graded (plan 131).
-  const target = askTarget(lines.opened, { key: point?._uiKey, base: askBase(), analysis, open: rated })
+  // The asking's thread: the sentence on the stage's, open once it is
+  // graded (plan 131).
+  const target = askTarget({ key: point?._uiKey, base: askBase(), analysis, open: rated })
   // The tag's door to the point's lesson (plan 213): the sheet on a
   // phone, the column on the desk once the breakdown holds it -- before
   // that the column IS the lesson, and the tag needs no door to it.
-  const tagDoor = point && (!desk || docksInColumn(desk, lines.opened, rated, analysis))
+  const tagDoor = point && (!desk || docksInColumn(desk, rated, analysis))
     ? () => setLookup(grammarLookup(point))
     : null
-  const side = lines.opened
-    ? <LineSide lines={lines} {...doors} />
-    : rated
-      ? (
-        <BreakdownSide
-          graded
-          analysis={analysis}
-          loading={analysisLoading}
-          translation={tutor?.review?.meaning}
-          sentenceText={written ?? sentence}
-          onExplain={explainLine}
-          explaining={explaining}
-          explainError={explainError}
-          {...doors}
-        />
-      )
-      : point
-        ? <DeskPane label={t.glLesson} className="desk-pane--lesson"><GrammarLessonBody key={point.raw_id} id={point.raw_id} session={session} /></DeskPane>
-        : <p className="desk-run__note">{t.loading}</p>
+  const side = rated
+    ? (
+      <BreakdownSide
+        graded
+        analysis={analysis}
+        loading={analysisLoading}
+        translation={tutor?.review?.meaning}
+        sentenceText={written ?? sentence}
+        onExplain={explainLine}
+        explaining={explaining}
+        explainError={explainError}
+        {...doors}
+      />
+    )
+    : point
+      ? <DeskPane label={t.glLesson} className="desk-pane--lesson"><GrammarLessonBody key={point.raw_id} id={point.raw_id} session={session} /></DeskPane>
+      : <p className="desk-run__note">{t.loading}</p>
 
   return (
     <StudyStage
@@ -455,21 +435,12 @@ function Session({ session, level }) {
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      tally={<RunStreak />}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records
       recordsLabel={t.deskLinesRated}
       panel={(
         <RunLines
-          lines={lines.lines}
-          // The point until the sentence is written, then the sentence.
-          current={point && stage !== 'error'
-            ? (stage === 'feedback' ? currentLine(written ?? sentence, quality) : { label: point.pattern, lang: 'ja', quality: null })
-            : null}
-          openKey={lines.opened?.key ?? null}
-          onOpen={key => { setLookup(null); lines.open(key) }}
-          onCurrent={() => { setLookup(null); lines.close() }}
           keys={keys}
           ask={target.key != null && (
             <AskPanel key={target.key} ask={asking} askKey={target.key} context={target.context} open={target.open} />
@@ -477,7 +448,7 @@ function Session({ session, level }) {
         />
       )}
       side={side}
-      sideLabel={rated || lines.opened ? t.deskBreakdownLabel : t.glLesson}
+      sideLabel={rated ? t.deskBreakdownLabel : t.glLesson}
     >
       {stage === 'loading' && <Loading />}
 

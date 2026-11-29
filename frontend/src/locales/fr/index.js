@@ -520,7 +520,6 @@ const quiz = {
   // Un exercice sur trois panneaux (plan 129) : les phrases du trajet, chacune
   // avec la note qu'elle a reçue, et les touches d'un exercice.
   deskLinesLabel:     'Les phrases du trajet',
-  deskLinesNow:       'en cours',
   deskLinesRated:     'Phrases',
   deskQuestionsRated: 'Questions',
   deskPerMinuteLines: 'Phrases / min',
@@ -531,7 +530,6 @@ const quiz = {
   deskKeyReveal:      'affiche la phrase',
   deskKeyPick:        'choisit une réponse',
   deskKeyNext:        'question suivante',
-  deskKeyWalk:        'parcourt les questions',
   // 問 — une question sur l'exercice, sur le bureau (plan 131) et, sur
   // téléphone, dans une page à elle (plan 197) : ouverte une fois la réponse
   // notée, courte, précise, sur cet exercice seulement.
@@ -988,7 +986,6 @@ const stats = {
   overview:           'Aperçu',
   streak:             'Série',
   resultNotSaved:  "Cette réponse n’a pas pu être enregistrée dans ton historique. Elle ne comptera pas.",
-  runStreak:          (n, best) => `${n} de suite · record ${best}`,
   accuracy:           'Précision',
   dueToday:           'À réviser aujourd\'hui',
 

@@ -72,11 +72,9 @@ import { CardSetAside } from './SetAside'
 // card's answer is. Its sheet is App's (FeedbackHost). Beside it the
 // eye that sets the card aside (plan 328, ./SetAside.jsx), whose sheet
 // is App's too (SetAsideHost).
-// `tally` is what the run counts beside its place (RunStreak): the head
-// prints it under the name, with the sub and the remaining pill
-// (StageHead, 両端); `aside` is for what the learner presses.
+// `aside` is for what the learner presses (StageHead, 両端).
 export function StudyStage({
-  color, onLeave, leaveLabel, leaveWord, where, sub, remaining, tally, pass = true, aside,
+  color, onLeave, leaveLabel, leaveWord, where, sub, remaining, pass = true, aside,
   toast, onToastDone, className = '', levelBar = true, side, sideLabel, records = false, done = false,
   panel = null, progress = null, recordsLabel = null, meter = true, report = null, children,
 }) {
@@ -107,7 +105,7 @@ export function StudyStage({
         <EntryDockContext.Provider value={split}>
           <StageHead
             onLeave={onLeave} leaveLabel={leaveLabel} leaveWord={leaveWord}
-            where={where} sub={sub} tally={tally} remaining={panels ? undefined : remaining}
+            where={where} sub={sub} remaining={panels ? undefined : remaining}
             pass={pass} onPass={openBalance} keys={!panels} help={panels}
             aside={report ? <>{aside}<CardSetAside card={report.card} /><CardFlag card={report.card} /></> : aside}
           />

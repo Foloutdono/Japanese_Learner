@@ -543,7 +543,6 @@ const quiz = {
   // An exercise on three panels (plan 129): the run's sentences, each with
   // the grade it got, and an exercise's keys.
   deskLinesLabel:      'Las frases del trayecto',
-  deskLinesNow:        'ahora',
   deskLinesRated:      'Frases',
   deskQuestionsRated:  'Preguntas',
   deskPerMinuteLines:  'Frases / min',
@@ -554,7 +553,6 @@ const quiz = {
   deskKeyReveal:       'muestra la frase',
   deskKeyPick:         'elige una respuesta',
   deskKeyNext:         'siguiente pregunta',
-  deskKeyWalk:         'recorre las preguntas',
   // 問 — a question about the exercise, on the desk (plan 131) and, on a
   // phone, on a page of its own (plan 197): open once the answer is graded,
   // short, precise, about this exercise only.
@@ -1030,7 +1028,6 @@ const stats = {
   overview:        'Vista general',
   streak:          'Racha',
   resultNotSaved:  'No se pudo guardar esta respuesta en tu historial y no aparecerá en él.',
-  runStreak:       (n, best) => `${n} ${n === 1 ? 'seguida' : 'seguidas'} · récord ${best}`,
   accuracy:        'Precisión',
   dueToday:        'Pendientes hoy',
 

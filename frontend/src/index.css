@@ -14934,44 +14934,6 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   color: var(--text-secondary);
   text-align: left;
 }
-/* 連 — the run's streak (plan 178): the rally's stamp, lacquer-inked,
-   holding the count; pressed afresh each time the run lengthens (the
-   component keys on the count) and filled once it is hot. */
-.run-streak {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 var(--sp-1);
-  border-radius: var(--r-pill);
-  border: 2px solid var(--stamp-ink);
-  background: color-mix(in srgb, var(--stamp-ink) 14%, transparent);
-  color: color-mix(in srgb, var(--stamp-ink) 75%, var(--text-primary));
-  transform: rotate(var(--stamp-tilt, 0deg));
-  animation: stamp-press 0.45s ease-out backwards;
-}
-.run-streak--hot {
-  background: var(--stamp-ink);
-  color: var(--text-on-panel);
-}
-/* In the run head the stamp sits under the name (StageHead, 両端): a
-   rung smaller, the pill's height, so the head stays one row. */
-.stage__where-line > .run-streak {
-  min-width: var(--sp-6);
-  height: var(--sp-6);
-}
-.run-streak__count {
-  font-family: var(--font-display);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-@media (prefers-reduced-motion: reduce) {
-  .run-streak { animation: none; }
-}
-
 .reading-group { margin-bottom: 10px; }
 
 .reading-group__label {
@@ -41813,82 +41775,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-settings__page .slip .field--page,
   .desk-run--panels > .stage:not(.stage--sentence) > .stage__foot .field--page { --field-well: var(--bg-main); }
 
-  /* The run's lines: the list takes the panel's height and scrolls in
-     it, newest at its foot; the keys and the rhythm keep the panel's
-     floor. The room between the list and the keys is where the asking
-     will stand (RunLines). */
+  /* The run's panel (RunLines): the asking takes its height, the
+     keys and the rhythm keep its floor. */
   .desk-sentences { flex: 1 1 auto; }
-  .desk-sentences__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    flex: 1 1 auto;
-    min-height: 0;
-    margin: 0 calc(-1 * var(--sp-3));
-    padding: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    list-style: none;
-  }
-  .desk-sentences__list > li { display: flex; min-width: 0; }
-  .desk-sentence {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    width: 100%;
-    min-width: 0;
-    min-height: 36px;
-    padding: var(--sp-2) var(--sp-3);
-    background: transparent;
-    border: 0;
-    border-radius: var(--r-card);
-    color: var(--text-secondary);
-    font: inherit;
-    text-align: left;
-  }
-  button.desk-sentence { cursor: pointer; }
-  button.desk-sentence:hover,
-  button.desk-sentence:focus-visible { background: var(--overlay-hover); color: var(--text-primary); filter: none; }
-  /* The row whose breakdown the right column shows: the split's open
-     row (plan 117), gold edge and wash. */
-  .desk-sentence--lit {
-    color: var(--text-primary);
-    background: color-mix(in srgb, var(--accent2) 8%, transparent);
-    box-shadow: inset 3px 0 0 var(--accent2);
-  }
-  button.desk-sentence--lit:hover,
-  button.desk-sentence--lit:focus-visible { background: color-mix(in srgb, var(--accent2) 12%, transparent); }
-  .desk-sentence__text {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    font-size: var(--fs-body);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .desk-sentence__text:lang(ja) { font-family: var(--font-jp); letter-spacing: var(--tr-term); }
-  /* The grade as a dot in its verdict's ink (the tiles' --rating-color
-     inks); a ring before it, a neutral dot for an answer not graded yet
-     (comprehension's, until the paper is marked). */
-  .desk-sentence__dot {
-    --rating-color: transparent;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: var(--r-pill);
-    background: var(--rating-color);
-    border: 1.5px solid color-mix(in srgb, var(--text-secondary) 70%, transparent);
-  }
-  .desk-sentence__dot--answered { --rating-color: var(--text-secondary); border-color: var(--rating-color); }
-  .desk-sentence__dot--q0 { --rating-color: var(--danger); }
-  .desk-sentence__dot--q1 { --rating-color: var(--rating-wrong); }
-  .desk-sentence__dot--q2 { --rating-color: var(--rust); }
-  .desk-sentence__dot--q3 { --rating-color: var(--warning); }
-  .desk-sentence__dot--q4 { --rating-color: var(--teal); }
-  .desk-sentence__dot--q5 { --rating-color: var(--success); }
-  .desk-sentence__dot:is(.desk-sentence__dot--q0, .desk-sentence__dot--q1, .desk-sentence__dot--q2, .desk-sentence__dot--q3, .desk-sentence__dot--q4, .desk-sentence__dot--q5) {
-    border-color: var(--rating-color);
-  }
   .desk-sentences > .desk-rhythm { margin-top: auto; }
   /* Help in a run's head (RunHelp): a round "?" beside the pass, the keys
      in a card under it, right-aligned to the head's edge. */
@@ -41943,13 +41832,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
   /* ── 問 — the asking (plan 131) ──
      A short question about the exercise just graded, in the lower half
-     of a practice run's lines panel (AskPanel inside RunLines): the list
-     and the asking take a half each, so neither moves when the other
-     grows -- the list scrolls in its half, the thread in its own. Sealed
+     of a practice run's panel (AskPanel inside RunLines), the thread
+     scrolling in its own height. Sealed
      until the grade: the field drawn, disabled, under the line saying
      when it opens. The questions in the page's second ink under 問, the
      answers in its first under 答, the gold of the lit row. */
-  .desk-sentences:has(> .desk-ask) > .desk-sentences__list { flex: 1 1 0; }
   .desk-ask {
     display: flex;
     flex-direction: column;

@@ -13,7 +13,7 @@ import { Callout } from '../components/guide/Callout'
 import { Cue } from '../components/guide/Spot'
 import { ReadingTimer, ReadingPrompt, AnswerForm, ReadingRegisters } from '../components/reading/ReadingPieces'
 import { RunLines } from '../components/study/RunLines'
-import { useSentenceKeys, currentLine } from '../components/study/sentenceLines'
+import { useSentenceKeys } from '../components/study/sentenceLines'
 import { BreakdownSide } from '../components/analysis/BreakdownSide'
 import { vocabLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
@@ -101,7 +101,6 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
   const [answer, setAnswer] = useState('')
   const [accuracy, setAccuracy] = useState(null)
   const [correct, setCorrect] = useState(null)
-  const [quality, setQuality] = useState(null)
   const [busy, setBusy] = useState(false)
   // The desk's breakdown, and a door opened in it.
   const [analysis, setAnalysis] = useState(null)
@@ -210,7 +209,6 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
   function rate(q) {
     if (step !== 'measure' || correct !== null) return
     setCorrect(q >= 3)
-    setQuality(q)
     countReview({ quality: q })
     // A phone's lesson ends on its grade, into the station; the desk
     // opens the breakdown first, stamped already, and its button goes on.
@@ -287,7 +285,7 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
   // The card's own doors (plan 213): the point's tag and each word missed
   // open in the column once it holds the breakdown, else as the sheet.
   const point = sentence ? pointLookup(sentence.grammar_id, sentence.grammar, analysis) : null
-  const docked = docksInColumn(panels, null, graded, analysis)
+  const docked = docksInColumn(panels, graded, analysis)
 
   return (
     <StudyStage
@@ -300,14 +298,11 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
       sub={t.readingTitle}
       pass={false}
       className="ride ride--reading"
-      // 机 (plan 133): a practice run's three panels (plan 129). The
-      // one sentence is the lines' current row, an ellipsis until the
-      // answer is in; the lines are a record, not doors -- there is no
-      // other sentence to reopen.
+      // 机 (plan 133): a practice run's three panels (plan 129).
       records={panels}
       recordsLabel={t.deskLinesRated}
       panel={panels ? (
-        <RunLines current={currentLine(measured ? sentence.phrase : null, quality)} keys={keys} />
+        <RunLines keys={keys} />
       ) : null}
       side={panels ? (
         <BreakdownSide
