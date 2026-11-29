@@ -32554,21 +32554,21 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
    It stands on the print's layer, which lets every tap through to the
    page under it (.tdy-hero--print): the pill takes its own back. */
 .msn-at { pointer-events: auto; }
-.msn-pill { position: relative; display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 40px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid color-mix(in srgb, var(--text-on-panel-soft) 40%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-panel) 90%, transparent); color: var(--text-on-panel-soft); font-family: var(--font-display); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; box-shadow: var(--elev-hang); cursor: pointer; }
+.msn-pill { position: relative; display: inline-flex; align-items: center; gap: var(--sp-4); min-height: 40px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid color-mix(in srgb, var(--text-on-panel-soft) 40%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-panel) 94%, transparent); color: var(--text-on-panel-soft); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; box-shadow: var(--elev-hang); cursor: pointer; }
 .msn-pill:hover, .msn-pill:focus-visible { border-color: var(--text-on-panel-soft); filter: none; }
 .msn-pill--still { cursor: default; }
 /* The pill (plan 338, the owner's pick B): 任 in a gold-washed roundel,
    a short rail per mission (gold once done), what the day pays, a
    chevron. A reward waiting rims it in gold; a day collected goes quiet,
    its roundel filled and its sum gone. */
-.msn-pill__glyph { display: inline-grid; place-items: center; width: var(--sp-7); height: var(--sp-7); border-radius: var(--r-pill); background: color-mix(in srgb, var(--gate-gold-lit) 18%, transparent); color: var(--gate-gold-lit); font-family: var(--font-jp); font-size: var(--fs-sm); font-weight: 700; }
-.msn-pill__bars { display: inline-flex; gap: var(--sp-1); }
-.msn-pill__bars i { display: block; width: var(--sp-6); height: 3px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text-on-panel-soft) 30%, transparent); overflow: hidden; }
+.msn-pill__glyph { display: inline-grid; place-items: center; width: var(--sp-7); height: var(--sp-7); border-radius: var(--r-pill); background: color-mix(in srgb, var(--gate-gold-lit) 18%, transparent); color: var(--gate-gold-lit); font-family: var(--font-jp); font-size: var(--fs-body); font-weight: 700; }
+.msn-pill__bars { display: inline-flex; gap: var(--sp-2); }
+.msn-pill__bars i { display: block; width: var(--sp-6); height: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text-on-panel-soft) 38%, transparent); overflow: hidden; }
 .msn-pill__fill { display: block; height: 100%; background: var(--text-on-panel-soft); }
 .msn-pill__fill--on { background: var(--gate-gold-lit); }
 .msn-pill__n { font-variant-numeric: tabular-nums; }
 .msn-pill__n b { color: var(--text-on-panel); }
-.msn-pill__sum { color: var(--gate-gold-lit); font-weight: 700; }
+.msn-pill__sum { color: var(--gate-gold-lit); font-weight: 700; font-variant-numeric: tabular-nums; }
 .msn-pill__go { color: var(--text-on-panel-soft); }
 .msn-pill--waiting, .msn-pill--waiting:hover { border-color: var(--gate-gold-lit); }
 .msn-pill--done { box-shadow: none; border-color: color-mix(in srgb, var(--text-on-panel-soft) 25%, transparent); }
