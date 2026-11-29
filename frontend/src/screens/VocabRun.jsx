@@ -244,7 +244,7 @@ export default function VocabRun({ session }) {
     // Fire-and-forget: this only has to persist the review. A theme
     // card carries the same id shape a level card does, so it posts
     // here too — no separate endpoint.
-    sendReview('/api/vocab/review', session, { card_id: card.card_id, mode: card.mode, quality }).catch(() => {})
+    sendReview('/api/vocab/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
   }
 
   function onMCQAnswer(choice) {

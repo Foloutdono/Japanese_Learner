@@ -4,7 +4,7 @@ import {
   offerScreen, offerPick, upgradePerMonth,
   price, perMonth, monthsOfYear, yearlySaving, formatPrice, formatPercent,
 } from './paywall'
-import { PASS_DECKS, PASS_CARDS } from './credits'
+import { PASS_DECKS, PASS_CARDS, DECK_LIMITS, CARD_LIMITS } from './credits'
 
 // ── The plans, as the owner priced them ─────────────────────────
 // The strategy the offer is drawn to (docs/business/tsuji-costs.xlsx):
@@ -56,9 +56,12 @@ describe('the plans', () => {
     }
   })
 
-  it('prints Max with the limits the server enforces for the pass today', () => {
+  it('prints each plan with the limits the server enforces for it', () => {
     expect(PLANS.max.decks).toBe(PASS_DECKS)
     expect(PLANS.max.cards).toBe(PASS_CARDS)
+    // Pro has Max's since plan 342 (the owner's call).
+    expect(PLANS.pro.decks).toBe(DECK_LIMITS.pro)
+    expect(PLANS.pro.cards).toBe(CARD_LIMITS.pro)
   })
 
 })

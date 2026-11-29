@@ -1,4 +1,4 @@
-import { PASS_DECKS, PASS_CARDS } from './credits'
+import { DECK_LIMITS, CARD_LIMITS } from './credits'
 import { intlLocale } from '../lib/locale'
 
 // ── 定期券 — the offer, as the client knows it ─────────────────
@@ -88,11 +88,13 @@ export function offerPick(screen) {
 // price per country, and the regional tiers of the pricing sheet ride
 // on that, not on this table). Every one is a store price point (x.99).
 //
-// The deck and card figures are the offer as decided. Max's are what
-// the server enforces for the pass today (PASS_DECKS, PASS_CARDS); the
-// server has one paid plan yet, so Pro's are the figures it will
-// enforce once the plans are split with the store. Nothing is sold
-// before then (HAS_STORE), so nothing here is a promise yet collected on.
+// The deck and card figures are what the server enforces for each plan
+// (domain/credits.js's DECK_LIMITS and CARD_LIMITS, backend
+// core/credits.py): since plan 342 Pro has Max's, the owner's call.
+// Nothing is sold before the store (HAS_STORE), so nothing here is a
+// promise yet collected on; the prices below predate the offer of
+// docs/business/strategie-monetisation.md and are the offer screen's to
+// update when it is built.
 //
 // The allowances are the owner's decision (the sheet's "Offer review"):
 // on Pro practice and the mock exams cost a credit a play, and the AI
@@ -103,8 +105,8 @@ export const CURRENCY = 'EUR'
 export const PLAN_IDS = Object.freeze(['pro', 'max'])
 export const BILLINGS = Object.freeze(['yearly', 'monthly'])
 export const PLANS = Object.freeze({
-  pro: Object.freeze({ yearly: 59.99, monthly: 8.99, decks: 30, cards: 400, photos: 10, explains: 15, papers: 4, fare: 1 }),
-  max: Object.freeze({ yearly: 99.99, monthly: 14.99, decks: PASS_DECKS, cards: PASS_CARDS, photos: 20, explains: 30, papers: 8, fare: 0 }),
+  pro: Object.freeze({ yearly: 59.99, monthly: 8.99, decks: DECK_LIMITS.pro, cards: CARD_LIMITS.pro, photos: 10, explains: 15, papers: 4, fare: 1 }),
+  max: Object.freeze({ yearly: 99.99, monthly: 14.99, decks: DECK_LIMITS.max, cards: CARD_LIMITS.max, photos: 20, explains: 30, papers: 8, fare: 0 }),
 })
 // Pro yearly's free trial, in days (the DISCOVER offer).
 export const TRIAL_DAYS = 7
@@ -169,27 +171,7 @@ export function formatPercent(n, lang) {
 /** Whether the offer may be shown at all. */
 export function offerable(credits) {
   if (!HAS_PAYWALL) return false
-  // Never offer a pass to someone already holding one.
-  return !(credits?.unlimited || credits?.plan === 'pass')
+  // Never offer Max to someone already holding it (a `pass` is Max). A
+  // Pro learner is offered the step up (SCREENS.MAX).
+  return !(credits?.unlimited || credits?.plan === 'pass' || credits?.plan === 'max')
 }
-
-// ── The platforms that ride on the pass ────────────────────────
-// Every router under backend/core/credits.require_pass, named by the
-// section that fronts it (config/tabs.js paths): reading and
-// comprehension (routes/reading.py), translation, dictation, composition
-// (plan 125), conversation (plan 217), the exams, and the analyzer
-// (phrase, ocr and video).
-// backend/tests/test_pass_platforms.py pins this map against the
-// routers, so whatever lists the pass's platforms can never promise
-// more or less than the server enforces. The reading ride's plate
-// (plan 099) listed them until plan 292; nothing draws them today.
-export const PASS_PLATFORMS = Object.freeze({
-  reading: '/practice/reading',
-  comprehension: '/practice/comprehension',
-  translation: '/practice/translation',
-  dictation: '/practice/dictation',
-  composition: '/practice/composition',
-  conversation: '/practice/conversation',
-  exam: '/practice/exam',
-  analyzer: '/dictionary/analyzer',
-})

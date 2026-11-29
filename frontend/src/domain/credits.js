@@ -1,34 +1,54 @@
 import { intlLocale } from '../lib/locale'
 
-// ── 回数券 — the economy, as the client knows it (plan 069) ────
+// ── 回数券 — the economy, as the client knows it (plan 069, 342) ──
 // The figures mirror backend/core/credits.py so copy can print them
-// before the API has answered ("+1 every 48 min", "7 decks"); the
-// server is the truth for the balance itself.
-export const DAILY_REFILL = 30
-// 補充 — the refill fills through the day (plan 141): one credit every
-// 48 minutes, the day's thirty spread over it, up to CAP. What has
-// landed waits to be claimed (`pending`); see stores/credits.js and
-// components/credits/RefillMoment.jsx.
+// before the API has answered ("+1 every 16 min", "7 decks"); the
+// server is the truth for the balance itself, and states the learner's
+// own plan's prices on every summary (`prices`). Three plans (plan 342):
+// Free, Pro and Max, Max riding everything; a `pass` set by hand before
+// them reads as Max. src/domain/credits.test.js holds these tables
+// equal to the server's.
+export const PLANS = ['free', 'pro', 'max']
+// 補充 — a plan's card fills through the day (plan 141), one credit every
+// REFILL_EVERY_MIN, up to its cap. What has landed waits to be claimed
+// (`pending`); see stores/credits.js and components/credits/RefillMoment.jsx.
+export const REFILL = { free: 90, pro: 180 }
+export const REFILL_CAP = { free: 120, pro: 250 }
+export const DAILY_REFILL = REFILL.free
 export const REFILL_EVERY_MIN = (24 * 60) / DAILY_REFILL
-export const CAP = 50
-// 開通祝い — what a new account is handed on its first read, once. Well
-// above CAP on purpose: the cap bounds the daily REFILL, not what a
-// learner may hold (backend/core/credits.py).
+export const CAP = REFILL_CAP.free
+// 開通祝い — what the first ride's end pays an account, once (plan 342:
+// it arrives with a full card, and is welcomed when the ride is done).
+// Above CAP on purpose: the cap bounds the REFILL, not what a learner
+// may hold (backend/core/credits.py).
 export const SIGNUP_BONUS = 200
-export const COST_PER_REVIEW = 1
-// ── 仮名は無料 — the lines that ride without a fare ────────────
-// Kana costs nothing. It is where every learner starts and the one
-// thing nothing else in the app is legible without, so metering it
-// prices the app out of being tried. Mirrors FREE_SOURCES in
-// backend/core/credits.py, which also states it on every lane
-// (`lane.free`) and in the credits summary (`freeSources`) — the
-// server is the truth, and this copy is what lets the gate do its
-// arithmetic before the API has answered.
-export const FREE_SOURCES = ['kana']
-export const FREE_DECKS = 7
-export const FREE_CARDS = 200
-export const PASS_DECKS = 100
-export const PASS_CARDS = 10000
+// ── 運賃 — what a card costs, by plan: met (`new`) and back (`due`).
+// A learning step's repeat rides free on every plan.
+export const CARD_FARES = {
+  free: { new: 1, due: 1 },
+  pro: { new: 1, due: 0 },
+  max: { new: 0, due: 0 },
+}
+export const COST_PER_REVIEW = CARD_FARES.free.due
+// ── 仮名 — a kana card is paid when it is met; its reviews ride free on
+// every plan (plan 342: it rode free whole before). Mirrors
+// FREE_REVIEW_SOURCES in backend/core/credits.py, which also states it
+// on every lane (`lane.free`, `lane.freeCards`) and in the credits
+// summary (`prices.freeReviewSources`).
+export const FREE_REVIEW_SOURCES = ['kana']
+// ── 練習 — what a practice unit costs on Free and Pro (Max rides it, a
+// mission that asks for it waives it): a sentence, a text, a scenario,
+// a paper.
+export const PRACTICE_FARES = {
+  reading: 1, dictation: 1, translation: 1, composition: 1,
+  comprehension: 2, conversation: 2, exam: 2,
+}
+export const DECK_LIMITS = { free: 7, pro: 100, max: 100 }
+export const CARD_LIMITS = { free: 200, pro: 10000, max: 10000 }
+export const FREE_DECKS = DECK_LIMITS.free
+export const FREE_CARDS = CARD_LIMITS.free
+export const PASS_DECKS = DECK_LIMITS.max
+export const PASS_CARDS = CARD_LIMITS.max
 
 // There is no purchase flow yet. While this is false nothing about a
 // pass is for sale: the offer screen, the pass tags on Practice and the
@@ -79,36 +99,51 @@ export function showsCap(balance, cap = CAP) {
   return balance != null && balance <= cap
 }
 
-/**
- * Whether a review under this mode key rides free. A mode key is
- * `<source>.<base>[.<direction>]` (backend/study/modes.py), so the
- * source is its first segment.
- */
-export function isFreeMode(mode) {
-  return typeof mode === 'string' && FREE_SOURCES.includes(mode.split('.')[0])
+/** The plan a summary names, `free` for one not answered yet or unknown. */
+export function planOf(credits) {
+  const plan = credits?.plan === 'pass' ? 'max' : credits?.plan
+  return PLANS.includes(plan) ? plan : 'free'
+}
+
+/** Whether a graduated review on this mode key's line rides free on every plan. */
+export function isFreeReviewMode(mode) {
+  return typeof mode === 'string' && FREE_REVIEW_SOURCES.includes(mode.split('.')[0])
 }
 
 /**
- * Whether a lane of the day's queue rides free. The server says so on
- * the lane itself; the source is the fallback for a summary served
- * before it did. A personal deck is never free — no deck structure is
- * a kana one.
+ * One card answer's fare on the summary's plan, as the server prices it
+ * (backend/core/credits.card_fare): nothing on a repeat or on Max, a new
+ * card's price when it is met (`first`), else a review's -- nothing on
+ * Pro, nothing on a line whose reviews ride free. What the HUD takes off
+ * the moment a rating lands, before the server's figure replaces it.
+ */
+export function cardFare(credits, mode, { first = false, repeat = false } = {}) {
+  if (repeat || credits?.unlimited) return 0
+  const prices = CARD_FARES[planOf(credits)]
+  if (first) return prices.new
+  return isFreeReviewMode(mode) ? 0 : prices.due
+}
+
+/**
+ * Whether a lane of the day's queue rides free whole. The server says
+ * so on the lane itself; a summary served before it did names no lane
+ * free (since plan 342 no line is, but on Max, whose balance is null).
  */
 export function isFreeLane(lane) {
   if (!lane) return false
-  if (typeof lane.free === 'boolean') return lane.free
-  return lane.kind !== 'personal' && FREE_SOURCES.includes(lane.source)
+  return lane.free === true
 }
 
 /**
  * How many of the `share` cards a run takes from `lane` ride free: all
- * of them on a free line, else the lane's learning steps' repeats
- * (`lane.freeCards`, backend/routes/today.py) -- a repeat rides free on
- * every line, the first sight and the graduated reviews are paid
- * (backend/core/credits.py, fare). A lane serves its due cards before
- * the day's new ones, most overdue first, and a repeat fell due minutes
- * ago, so the repeats are counted as the last of its due cards: a run
- * cut short never promises one it does not carry.
+ * of them on a lane free whole, else the due cards the server counts
+ * free (`lane.freeCards`, backend/routes/today.py) -- a learning step's
+ * repeat on every line, and a review on a line or a plan that rides
+ * them (a kana review, Pro's reviews); a card met is paid
+ * (backend/core/credits.py, card_fare). A lane serves its due cards
+ * before the day's new ones, most overdue first, and a repeat fell due
+ * minutes ago, so the free ones are counted as the last of its due
+ * cards: a run cut short never promises one it does not carry.
  */
 export function laneFreeShare(lane, share) {
   if (!lane || !(share > 0)) return 0
@@ -126,8 +161,9 @@ export function fareFor(due, free = 0) {
 /**
  * How a run of `due` reviews fits a balance: how many ride today and
  * how many wait for the refill. `free` of them cost nothing and ride
- * whatever the balance is (仮名), so an empty balance is no longer the
- * same thing as an empty run. A pass (balance null) rides everything.
+ * whatever the balance is (a kana review, a repeat), so an empty
+ * balance is no longer the same thing as an empty run. Max (balance
+ * null) rides everything.
  */
 export function runFit(due, balance, free = 0) {
   if (balance == null) return { rides: due, waits: 0 }
