@@ -4,6 +4,7 @@ import { LangProvider } from '../../LangContext'
 import '../../index.css'
 import { InlineReveal } from './QuizComponents'
 import { ReadingShares } from './Readings'
+import ReadingsInput from './ReadingsInput'
 
 // ── 割合 on the study card (plan 177) ─────────────────────────────
 // The card prints the four readings the course uses most, each with the
@@ -74,5 +75,51 @@ describe('ReadingShares on its own', () => {
       <LangProvider><ReadingShares kana={KANA} shares={{ total: 4, whole: 4, readings: {} }} onLabel="On" kunLabel="Kun" /></LangProvider>,
     )
     expect(container.querySelector('.reading-shares')).toBeNull()
+  })
+})
+
+// Plan 338: a kanji whose reading is its own katakana twin (二 / ニ) says
+// it in romaji, on the card and nowhere else.
+describe('a reading that looks like its kanji', () => {
+  async function card(glyph, kana, shares) {
+    await render(
+      <LangProvider>
+        <div style={{ width: 300 }}>
+          <InlineReveal t={T} kana={kana} shares={shares} glyph={glyph} isLarge main={<span>Deux</span>} />
+        </div>
+      </LangProvider>,
+    )
+    await settle()
+  }
+  const NI = { total: 10, whole: 3, readings: { 'ニ': 4, 'ふた': 3 } }
+
+  it('prints ni beside ニ and nothing beside ふた', async () => {
+    await card('二', 'ニ・ジ・ふた・ふた.つ', NI)
+    expect($$('.reading-share__text').map(text)).toEqual(['ニni', 'ふた'])
+    expect($$('.reading-romaji').map(text)).toEqual(['ni'])
+  })
+
+  it('does the same on the plain list, where no word counts the readings', async () => {
+    await card('二', 'ニ・ジ・ふた', null)
+    expect($$('.reading-group__item-text').map(text)).toEqual(['ニni', 'ジ', 'ふた'])
+  })
+
+  it('says it on the checked answer of the typed readings drill too', async () => {
+    const entry = (reading, display) => ({ reading, display })
+    await render(
+      <LangProvider>
+        <ReadingsInput
+          kanji="二" submitted onSubmit={() => {}}
+          readings={{ on: [entry('ニ', 'ニ'), entry('ジ', 'ジ')], kun: [entry('ふた', 'ふた')] }}
+        />
+      </LangProvider>,
+    )
+    expect($$('.readings-input__chip--missed .reading-romaji').map(text)).toEqual(['ni'])
+    expect($$('.reading-romaji')).toHaveLength(1)
+  })
+
+  it('adds nothing to a kanji whose readings are not its twin', async () => {
+    await card('日', 'ニチ・ジツ・ひ', null)
+    expect($$('.reading-romaji')).toHaveLength(0)
   })
 })
