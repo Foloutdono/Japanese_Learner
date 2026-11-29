@@ -44,7 +44,7 @@ import { AskPanel } from './AskPanel'
 //   layer    the page itself (default); `false` for the button alone,
 //            where the page is mounted elsewhere
 //   onDesk   the button and the page on the desk too, for a run that has
-//            no lines panel to hold the asking (a grammar card, plan 338:
+//            no lines panel to hold the asking (a grammar card, plan 340:
 //            its columns are the card's, and the ladder's walk must stand
 //            whole in the one it has)
 export function AskEntry({ ask, askKey, context, open, title, text = false, control = null, launch = true, layer = true, onDesk = false }) {

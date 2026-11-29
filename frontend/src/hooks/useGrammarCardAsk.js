@@ -2,7 +2,7 @@ import { useAsk } from './useAsk'
 import { grammarSentence, grammarSentenceTr } from '../domain/cardShape'
 import { grammarCardAsk } from '../domain/ask'
 
-// ── 問 and the breakdown on a grammar card (plan 338) ─────────────────
+// ── 問 and the breakdown on a grammar card (plan 340) ─────────────────
 // What Today's run and the grammar run share for a card that says a
 // sentence: the sentence itself (read aloud on the reveal, taken apart
 // by the breakdown's sheet) and the asking about it. One definition, so

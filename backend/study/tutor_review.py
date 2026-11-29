@@ -30,7 +30,7 @@ import json
 import re
 
 from study.furigana import align_sentence, mark_spans
-from study.romaji import sentence_romaji
+from study.romaji import ROMAJI_TWINS, sentence_romaji
 
 VERDICTS = ("correct", "acceptable", "partial", "incorrect")
 MAX_ITEMS = 3
@@ -251,6 +251,90 @@ def keep_given(review: dict, answer: str) -> dict:
     for item in review.get("fix", []):
         if item.get("given") and item["given"] not in said:
             del item["given"]
+    return review
+
+
+# ── A fix that says something (2026-11-29) ──
+# A fix is read at a glance as "given → fix": the screen strikes the one
+# and writes the other over it. A model wrote はなして → はなして (the
+# verb was fine; the missing で was the point) and わ → は on an answer
+# typed in romaji, where wa is the only way to type the particle. The
+# first says nothing and took the number of the real mistake on the
+# line; the second corrects the alphabet. Both are caught here, after
+# the model, where a rule cannot be talked out of.
+_QUOTE_MARKS = "「」『』\"' 　〜~"
+
+
+def _plain(text) -> str:
+    text = text if isinstance(text, str) else ""
+    return "".join(c for c in text if c not in _QUOTE_MARKS).rstrip(END_MARKS)
+
+
+def romaji_twins(a: str, b: str) -> bool:
+    """Whether `a` and `b` differ only where romaji cannot tell two kana
+    apart (wa は／わ, o を／お, e へ／え): one sentence, typed."""
+    pairs = ROMAJI_TWINS | {(y, x) for x, y in ROMAJI_TWINS}
+    return a != b and len(a) == len(b) and all(x == y or (x, y) in pairs for x, y in zip(a, b))
+
+
+def _hunks(answer: str, better: str) -> list[tuple[str, str]]:
+    """(what the learner wrote, what the correction writes there) for
+    every stretch the two differ on."""
+    matcher = difflib.SequenceMatcher(None, answer, better, autojunk=False)
+    return [
+        (answer[i1:i2], better[j1:j2])
+        for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"
+    ]
+
+
+def tidy_fixes(review: dict, answer: str, typed_romaji: bool = False) -> dict:
+    """`review` with every fix of plan 330's shape (one with a `given`)
+    saying a change: a fix that writes back what the learner wrote is
+    given the stretch of the corrected sentence no other fix names (or
+    dropped when there is none), and on an answer typed in romaji a fix
+    of は for わ (を for お, へ for え) is dropped, since the learner typed
+    the only letters there are. A verdict lowered for those alone is
+    raised back, its summary (which said so) dropped."""
+    fixes = review.get("fix") or []
+    answer = answer.strip()
+    better = (review.get("better") or "").strip()
+    if answer and better and answer[-1] not in END_MARKS:
+        better = better.rstrip(END_MARKS) or better
+
+    def names(item, hunk):
+        wrote, wants = _plain(item.get("given")), _plain(item.get("fix"))
+        return bool((hunk[0] and hunk[0] in wrote) or (hunk[1] and hunk[1] in wants))
+
+    def says_nothing(item):
+        return "given" in item and _plain(item["given"]) == _plain(item.get("fix"))
+
+    hunks = [
+        h for h in _hunks(answer, better) if not (typed_romaji and romaji_twins(*h))
+    ] if better else []
+    alphabet = []
+    kept = []
+    for item in fixes:
+        given, fix = _plain(item.get("given")), _plain(item.get("fix"))
+        if typed_romaji and romaji_twins(given, fix):
+            alphabet.append(item)
+            continue
+        kept.append(item)
+    free = [h for h in hunks if not any(names(item, h) for item in kept if not says_nothing(item))]
+    tidy = []
+    for item in kept:
+        if says_nothing(item):
+            if not free:
+                continue
+            wrote, wants = free.pop(0)
+            item = {**item, "given": wrote, "fix": wants}
+        tidy.append(item)
+    review["fix"] = tidy
+    if not tidy:
+        review["better"] = ""
+    if alphabet and not any(item.get("severity") == "error" for item in tidy) \
+            and review.get("verdict") in ("partial", "incorrect"):
+        review["verdict"] = "acceptable" if tidy else "correct"
+        review["summary"] = ""
     return review
 
 

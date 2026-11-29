@@ -14,7 +14,7 @@ tutorial a never-met point opens with, asks through it too, once each
 stop's question is answered: mode "grammar", the same limits. And the
 analyser's phone sheet (plan 220), once a sentence has been explained:
 mode "analyser", the same limits again. A grammar exercise's card, once
-answered (plan 338), asks through it as mode "grammar_card". It answers the owner's brief,
+answered (plan 340), asks through it as mode "grammar_card". It answers the owner's brief,
 "limited to small questions and only precise answers":
 
     small     a question is at most MAX_QUESTION characters, a sentence
@@ -113,7 +113,7 @@ MODE_WHAT = {
         "the Japanese below is the tutorial's own example of it and is correct, the learner's "
         "answer is the choice they picked, and the review is the tutorial's own explanation"
     ),
-    # Plan 338: a grammar exercise's card (Construire, Choisir, fill-in,
+    # Plan 340: a grammar exercise's card (Construire, Choisir, fill-in,
     # Écrire) in Today's run or the grammar run, asked about once it is
     # answered. The sentence is the exercise's own, completed with the
     # right answer; the learner's answer is what they gave, which may

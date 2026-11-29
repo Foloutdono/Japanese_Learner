@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readingStem, pickVariedReadings, isOnyomiToken, pickPlateReadings } from './readingPick'
+import { readingStem, pickVariedReadings, isOnyomiToken, pickPlateReadings, lookalikeSound } from './readingPick'
 
 // 下's real reading field, from content/kanji_data.py — the card that
 // prompted this: two on'yomi and twelve kun, of which five are okurigana
@@ -98,5 +98,33 @@ describe('pickPlateReadings', () => {
     expect(pickPlateReadings(['ガク', 'まな.ぶ'])).toEqual(['ガク', 'まな.ぶ'])
     expect(pickPlateReadings(['ひ'])).toEqual(['ひ'])
     expect(pickPlateReadings(undefined)).toEqual([])
+  })
+})
+
+// Plan 338: 二's ニ was flagged as "the Chinese character itself, not the
+// furigana". Only a reading that is the katakana twin of its own kanji
+// gets a romaji beside it; every counter-case below is left alone.
+describe('lookalikeSound', () => {
+  it('finds the katakana twin of the kanji it belongs to', () => {
+    expect(lookalikeSound('二', 'ニ')).toBe('ニ')
+    expect(lookalikeSound('二', '~ニ')).toBe('ニ')
+    expect(lookalikeSound('力', 'カ')).toBe('カ')
+  })
+
+  it("leaves the kanji's other readings and the kanji with none of their own", () => {
+    for (const token of ['ジ', 'ふた', 'ふた.つ', 'ふたたび']) {
+      expect(lookalikeSound('二', token)).toBeNull()
+    }
+    expect(lookalikeSound('口', 'コウ')).toBeNull()
+    expect(lookalikeSound('力', 'リョク')).toBeNull()
+    expect(lookalikeSound('夕', 'セキ')).toBeNull()
+  })
+
+  it('needs the whole sound, and the kanji it looks like', () => {
+    expect(lookalikeSound('入', 'ニュウ')).toBeNull()
+    expect(lookalikeSound('日', 'ニチ')).toBeNull()
+    expect(lookalikeSound('三', 'ニ')).toBeNull()
+    expect(lookalikeSound(undefined, 'ニ')).toBeNull()
+    expect(lookalikeSound('二', undefined)).toBeNull()
   })
 })

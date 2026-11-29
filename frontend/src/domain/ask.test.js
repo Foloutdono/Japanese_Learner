@@ -180,7 +180,7 @@ describe('what a gap question\'s option prints (plan 254)', () => {
   })
 })
 
-describe('a grammar card’s asking (plan 338)', () => {
+describe('a grammar card’s asking (plan 340)', () => {
   const card = { card_id: 'grammar_N5_あとで', grammar: '〜あとで', meaning: 'after **doing**', level: 'N5' }
 
   it('is the card’s own thread, sealed until the card is answered', () => {

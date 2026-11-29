@@ -219,12 +219,12 @@ export default function GrammarRun({ session }) {
   // beside the hints is off). The card's id is the reset's key above:
   // the next card is drawn under this one's reveal for a render.
   // The same sentence taken apart, from the reveal corner (BreakdownSheet),
-  // and asked about once the card is answered (plan 338).
+  // and asked about once the card is answered (plan 340).
   const { sentence, breakdown, asking: cardAsking, target: cardAsk } = useGrammarCardAsk({
     session, card, entry, selected, answered, level,
   })
   useRevealSpeech(sentence, answered, card?.card_id)
-  // 問 (plan 338): a button in the card on a phone, a door in its corner on
+  // 問 (plan 340): a button in the card on a phone, a door in its corner on
   // the desk, where the card has no height to spare for one.
   const askPage = useAskPage()
   const askDoor = desk && cardAsk.open ? askPage.show : null
@@ -489,7 +489,7 @@ export default function GrammarRun({ session }) {
                       dictCategory="grammar" dictId={pointId} dictLabel={card.grammar} session={session} />
                   </>
                 )}
-                {/* 問 on a phone (plan 338), as the sentence runs have it: the
+                {/* 問 on a phone (plan 340), as the sentence runs have it: the
                     asking's page, from a button once the card is answered. */}
                 <AskEntry ask={cardAsking} askKey={cardAsk.key} context={cardAsk.context} open={cardAsk.open} title={t.grammarTitle} control={askPage} launch={!desk} onDesk />
               </PromptCard>

@@ -15016,6 +15016,18 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   font-family: var(--reading-font, inherit);
 }
 
+/* A reading that is the katakana twin of its own kanji (二's ニ, plan 338):
+   its romaji beside it, quiet, so the letter is not read as the glyph
+   again. Every surface that prints a reading shares it. */
+.reading-romaji {
+  margin-left: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
 /* 割合 on the study card (plan 177): the few readings the course uses
    most, each with its share under it. See ReadingShares. */
 .reading-shares { display: grid; gap: var(--sp-3); justify-items: center; width: 100%; }
@@ -15433,7 +15445,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 }
 .reveal-action-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 /* 問, the asking's door in the corner where a card has no room for a button
-   (plan 338): the character, as the launch button's mark draws it. */
+   (plan 340): the character, as the launch button's mark draws it. */
 .reveal-action-btn__ask {
   font-family: var(--font-jp);
   font-size: var(--fs-sm);
@@ -17503,6 +17515,19 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 .dict-ex__seg {
   display: inline-block;
   white-space: nowrap;
+}
+/* A run with no ruby may break inside itself: in the wrapping flex row
+   it stays whole while it fits a line (the flex item is its own
+   max-content), and is shrunk to the line, breaking by the CJK rules
+   (a full stop never opens a line), only when it is longer than the
+   line -- a bubble's one long kana clause was cut off by the bubble. */
+.dict-ex__seg--run {
+  max-width: 100%;
+  white-space: normal;
+  /* Where the browser can read Japanese phrases it breaks between them
+     (ポイントカード | は | あります), not inside a word. */
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
 /* A word's reading over the word, centred (plan 146). ExampleSentence
    joins ONE word's kanji into one ruby, 学生 under がくせい, so the
@@ -32572,17 +32597,27 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
    It stands on the print's layer, which lets every tap through to the
    page under it (.tdy-hero--print): the pill takes its own back. */
 .msn-at { pointer-events: auto; }
-.msn-pill { position: relative; display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 32px; padding: 0 var(--sp-4); border: 1px solid var(--surface-line); border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-panel) 82%, transparent); color: var(--text-on-panel-soft); font-family: var(--font-display); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.msn-pill { position: relative; display: inline-flex; align-items: center; gap: var(--sp-4); min-height: 40px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid color-mix(in srgb, var(--text-on-panel-soft) 40%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-panel) 94%, transparent); color: var(--text-on-panel-soft); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; box-shadow: var(--elev-hang); cursor: pointer; }
 .msn-pill:hover, .msn-pill:focus-visible { border-color: var(--text-on-panel-soft); filter: none; }
 .msn-pill--still { cursor: default; }
+/* The pill (plan 339, the owner's pick B): 任 in a gold-washed roundel,
+   a short rail per mission (gold once done), what the day pays, a
+   chevron. A reward waiting rims it in gold; a day collected goes quiet,
+   its roundel filled and its sum gone. */
+.msn-pill__glyph { display: inline-grid; place-items: center; width: var(--sp-7); height: var(--sp-7); border-radius: var(--r-pill); background: color-mix(in srgb, var(--gate-gold-lit) 18%, transparent); color: var(--gate-gold-lit); font-family: var(--font-jp); font-size: var(--fs-body); font-weight: 700; }
+.msn-pill__bars { display: inline-flex; gap: var(--sp-2); }
+.msn-pill__bars i { display: block; width: var(--sp-6); height: 4px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text-on-panel-soft) 38%, transparent); overflow: hidden; }
+.msn-pill__fill { display: block; height: 100%; background: var(--text-on-panel-soft); }
+.msn-pill__fill--on { background: var(--gate-gold-lit); }
 .msn-pill__n { font-variant-numeric: tabular-nums; }
 .msn-pill__n b { color: var(--text-on-panel); }
-.msn-pill__sum { color: var(--gate-gold-lit); font-weight: 700; }
-.msn-pill__dots { display: inline-flex; gap: var(--sp-1); }
-.msn-pill__dots i { width: 8px; height: 8px; border: 1.5px solid currentcolor; border-radius: var(--r-pill); opacity: 0.6; }
-.msn-pill__dots i.on { border-color: var(--gate-gold-lit); background: var(--gate-gold-lit); opacity: 1; }
-/* A reward waits to be collected: a gold lamp on the pill's corner. */
-.msn-pill__flag { position: absolute; top: -2px; right: var(--sp-1); width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--gate-gold-lit); box-shadow: 0 0 0 2px var(--bg-panel); }
+.msn-pill__sum { color: var(--gate-gold-lit); font-weight: 700; font-variant-numeric: tabular-nums; }
+.msn-pill__go { color: var(--text-on-panel-soft); }
+.msn-pill--waiting, .msn-pill--waiting:hover { border-color: var(--gate-gold-lit); }
+.msn-pill--done { box-shadow: none; border-color: color-mix(in srgb, var(--text-on-panel-soft) 25%, transparent); }
+.msn-pill--done .msn-pill__glyph { background: var(--gate-gold-lit); color: var(--bg-panel); }
+/* A reward is waiting to be collected: a gold lamp on the pill's corner. */
+.msn-pill__flag { position: absolute; top: -1px; right: var(--sp-2); width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--gate-gold-lit); box-shadow: 0 0 0 2px var(--bg-panel); }
 
 /* The book: the day's missions in one panel, each a row whose stub is
    torn off to collect it; one perforation runs down the stubs' edge. */
@@ -45420,28 +45455,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .msn-pill--desk:hover,
   .msn-pill--desk:focus-visible { border-color: var(--gate-gold-lit); transform: translateY(-1px); }
-  .msn-pill--waiting { border-color: var(--gate-gold-lit); }
-  .msn-pill__glyph {
-    display: inline-grid;
-    place-items: center;
-    width: calc(var(--sp-8) - var(--sp-4));
-    height: calc(var(--sp-8) - var(--sp-4));
-    border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--gate-gold-lit) 18%, transparent);
-    color: var(--gate-gold-lit);
-    font-family: var(--font-jp);
-    font-size: var(--fs-body);
-    font-weight: 700;
-  }
+  .msn-pill--desk.msn-pill--waiting { border-color: var(--gate-gold-lit); }
+  .msn-pill--desk .msn-pill__glyph { width: calc(var(--sp-8) - var(--sp-4)); height: calc(var(--sp-8) - var(--sp-4)); font-size: var(--fs-body); }
   .msn-pill__what { color: var(--text-on-panel); font-weight: 700; }
-  .msn-pill__bars { display: inline-flex; gap: var(--sp-1); }
-  .msn-pill__bars i { display: block; width: var(--sp-6); height: 3px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text-on-panel-soft) 30%, transparent); overflow: hidden; }
-  .msn-pill__bars i b { display: block; height: 100%; background: var(--text-on-panel-soft); }
-  .msn-pill__bars i.on b { background: var(--gate-gold-lit); }
   .msn-pill--desk .msn-pill__sum { font-size: var(--fs-sm); }
-  .msn-pill__go { color: var(--text-on-panel-soft); }
-  .msn-pill--desk .msn-pill__flag { top: -1px; right: var(--sp-2); }
-  /* 問 as a page over a grammar run (plan 338): the asking is a reading
+  /* 問 as a page over a grammar run (plan 340): the asking is a reading
      column, as the dictionary's entry is, centred in the window. */
   .ask-page { width: 100%; max-width: var(--desk-entry-w); margin-inline: auto; }
 }

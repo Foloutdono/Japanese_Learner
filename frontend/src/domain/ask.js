@@ -193,7 +193,7 @@ export function tourAsk(point, at) {
   return { key, context: askContext(context), open }
 }
 
-// ── 問 on a grammar card (plan 338) ────────────────────────────────
+// ── 問 on a grammar card (plan 340) ────────────────────────────────
 // A grammar exercise that says a sentence (Construire, Choisir, fill-in,
 // Écrire: domain/cardShape's grammarSentence) is asked about once it is
 // answered, in Today's run and in the grammar run, as the sentence runs

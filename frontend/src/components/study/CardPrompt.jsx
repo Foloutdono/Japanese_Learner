@@ -52,11 +52,11 @@ export default function CardPrompt({
   // A grammar card that says a sentence, taken apart in the reveal
   // corner (`breakdown`: the sentence and its translation) and asked
   // about once answered (`ask`: the run's useAsk, with the card's thread
-  // as `key`, `context` and `open`; plan 338, as GrammarRun has them).
+  // as `key`, `context` and `open`; plan 340, as GrammarRun has them).
   breakdown = null,
   ask = null,
 }) {
-  // 問 (plan 338): a button in the card on a phone, a door in its corner
+  // 問 (plan 340): a button in the card on a phone, a door in its corner
   // on the desk, where the card has no height to spare for one.
   const desk = useDesk()
   const askPage = useAskPage()

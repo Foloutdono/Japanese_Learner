@@ -564,6 +564,7 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
                 isLarge={isLarge}
                 moreLabel={t.readingsMore}
                 onExplain={explain}
+                kanji={glyph}
               />
             ) : (
             <Readings
@@ -581,6 +582,7 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
               limit={READINGS_ON_CARD}
               moreLabel={t.readingsMore}
               onExplain={explain}
+              kanji={glyph}
             />
             )}
           </div>
@@ -714,7 +716,7 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
     setShowBreakdown(false)
   }, [])
 
-  // The asking's door (plan 338), for a card with no room for the button:
+  // The asking's door (plan 340), for a card with no room for the button:
   // `onAsk` is given only where the question is open.
   const canAsk = revealed && Boolean(onAsk)
 

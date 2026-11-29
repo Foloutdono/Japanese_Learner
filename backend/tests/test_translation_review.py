@@ -332,3 +332,90 @@ def test_the_review_asks_for_no_reasoning_pass(client, monkeypatch):
     monkeypatch.setattr(reading, "_chat", chat)
     assert client.post("/api/translation/analyze", json=PAYLOAD).status_code == 200
     assert seen["reasoning"] is False
+
+
+# The review a learner was shown (2026-11-29): typed "koko wa
+# hanashitewaikemasen" for 「ここで話してはいけません」. The model wrote
+# はなして → はなして (the missing で was its point) and わ → は (the
+# alphabet's, since wa is the only way to type the particle).
+SCREENSHOT_PAYLOAD = {
+    "translation_prompt": "Il ne faut pas parler ici.",
+    "target_phrase": "ここで話してはいけません。",
+    "target_romaji": "koko de hanashite wa ikemasen.",
+    "user_answer": "koko wa hanashitewaikemasen",
+    "grammar": "〜てはいけません",
+    "lang": "fr",
+}
+
+
+def _screenshot_reply(**over):
+    return _reply(
+        verdict="partial",
+        summary="「は」 est mal orthographié et 「わ」 est incorrecte.",
+        good=["「いけません」 exprime bien l'interdiction"],
+        fix=[
+            {"given": "はなして", "fix": "はなして", "severity": "error",
+             "issue": "le verbe 「話す」 est correct, mais la phrase a besoin de 「で」 pour le lieu"},
+            {"given": "わ", "fix": "は", "severity": "error",
+             "issue": "la particule de thème 「は」 s'écrit 「は」"},
+        ],
+        grammar_used=True,
+        better="ここではなしてはいけません",
+        **over,
+    )
+
+
+def test_a_romaji_wa_reaches_the_tutor_as_the_particle(client, tutor):
+    calls = tutor(_screenshot_reply())
+    r = client.post("/api/translation/analyze", json=SCREENSHOT_PAYLOAD)
+    assert r.status_code == 200, r.text
+    assert "<<<ここははなしてはいけません>>>" in calls[0][0]["content"]
+    assert "Romaji cannot tell は from わ" in calls[0][0]["content"]
+    assert r.json()["answer_kana"] == "ここははなしてはいけません"
+
+
+def test_a_fix_that_writes_back_the_learners_text_takes_the_change_no_fix_names(client, tutor):
+    tutor(_screenshot_reply())
+    review = client.post("/api/translation/analyze", json=SCREENSHOT_PAYLOAD).json()["review"]
+    # わ → は is gone (the alphabet's); はなして → はなして is the で it meant.
+    assert [(f["given"], f["fix"]) for f in review["fix"]] == [("は", "で")]
+    assert review["verdict"] == "partial"
+
+
+def test_a_fix_of_the_alphabet_alone_is_dropped_and_the_verdict_raised():
+    review = translation._parse_review(_reply(
+        verdict="partial", summary="「は」 est mal orthographié.",
+        fix=[{"given": "わ", "fix": "は", "issue": "「は」 s'écrit 「は」", "severity": "error"}],
+        better="にほんごはむずかしい",
+    ))
+    tutor_review.tidy_fixes(review, "にほんごわむずかしい", typed_romaji=True)
+    assert review["fix"] == [] and review["better"] == ""
+    assert review["verdict"] == "correct" and review["summary"] == ""
+
+
+def test_a_kana_answer_keeps_its_わ_fix():
+    # Typed in kana, わ for は is the learner's own spelling: a real fix.
+    review = translation._parse_review(_reply(
+        fix=[{"given": "わ", "fix": "は", "issue": "「は」 s'écrit 「は」", "severity": "error"}],
+        better="にほんごはむずかしい",
+    ))
+    tutor_review.tidy_fixes(review, "にほんごわむずかしい")
+    assert [(f["given"], f["fix"]) for f in review["fix"]] == [("わ", "は")]
+
+
+def test_a_fix_that_says_nothing_with_nothing_left_to_name_is_dropped():
+    review = translation._parse_review(_reply(
+        fix=[
+            {"given": "はなして", "fix": "はなして", "issue": "x", "severity": "error"},
+            {"given": "は", "fix": "で", "issue": "y", "severity": "error"},
+        ],
+        better="ここではなしてはいけません",
+    ))
+    tutor_review.tidy_fixes(review, "ここははなしてはいけません")
+    assert [(f["given"], f["fix"], f["issue"]) for f in review["fix"]] == [("は", "で", "y")]
+
+
+def test_a_composition_fix_without_given_is_left_alone():
+    review = translation._parse_review(_reply())
+    tutor_review.tidy_fixes(review, "毎日名前が書かなければなりません", typed_romaji=True)
+    assert review["fix"] == [{"issue": "「名前が」 marks the subject", "fix": "「名前を」"}]

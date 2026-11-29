@@ -197,7 +197,7 @@ def test_the_analyser_asks_about_a_line_the_learner_brought(client, model):
 
 
 def test_a_grammar_card_asks_about_an_exercise_it_has_answered(client, model):
-    # Plan 338: Today's run and the grammar run ask once a card is answered.
+    # Plan 340: Today's run and the grammar run ask once a card is answered.
     # It is an exercise, not the tour's first meeting of the point.
     calls = model(ANSWER)
     r = client.post("/api/ask", json=_payload(mode="grammar_card", point="〜あとで — after doing", answer="から"))

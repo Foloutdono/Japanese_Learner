@@ -84,6 +84,27 @@ export function isOnyomiToken(token) {
   return /[\u30A0-\u30FF]/.test(firstKana) // katakana range
 }
 
+// The kanji that have a katakana twin: the glyph and the letter are the
+// same two or three strokes. On'yomi is written in katakana, so a kanji's
+// own reading can be a letter that looks like the kanji printed beside it
+// (plan 338: 二's ニ, flagged as "the Chinese character itself, not the
+// furigana"). Only a kanji whose reading can be its own twin is listed:
+// 口 reads コウ・ク, so the ロ there is no lookalike of any reading.
+const KATAKANA_TWINS = { 二: 'ニ', 力: 'カ', 口: 'ロ', 工: 'エ', 八: 'ハ', 夕: 'タ', 卜: 'ト' }
+
+/**
+ * The katakana twin when `token` (a reading of `kanji`) is the twin of
+ * that same kanji, else null: ニ of 二, never ニュウ of 入 nor 二's ふた.
+ * The markers go first ('~ニ', 'ニ.'), as readingStem's do. Only the whole
+ * sound counts: a reading with more kana than the twin does not look like
+ * the glyph.
+ */
+export function lookalikeSound(kanji, token) {
+  const twin = KATAKANA_TWINS[kanji]
+  if (!twin || typeof token !== 'string') return null
+  return readingStem(token.replace(/[~～]+$/, '')) === twin ? twin : null
+}
+
 /**
  * The dictionary plate's two: the first on'yomi and the first kun'yomi
  * when a kanji has both — one reading from each register says more

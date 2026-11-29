@@ -399,7 +399,7 @@ export default function TodayRun({ session }) {
   // one's reveal for a render (the reset above is an effect).
   useRevealSpeech(speaksSentence ? grammarSentence(nc, entry?.verdict) : null, answered, transitionKey)
   // The same sentence taken apart in the reveal corner and asked about
-  // (plan 338), as the grammar run has them: a card that says one.
+  // (plan 340), as the grammar run has them: a card that says one.
   const { breakdown, asking: cardAsking, target: cardAsk } = useGrammarCardAsk({
     session, card: structureKey === 'grammar' ? nc : null, entry, selected, answered, level: card?.level,
   })
@@ -671,6 +671,7 @@ export default function TodayRun({ session }) {
               <ReadingsInput
                 key={`${card.card_id}:${cardNonce}`}
                 readings={nc.readings}
+                kanji={nc.kanji}
                 shares={nc.reading_shares}
                 submitted={answered}
                 onSubmit={reveal}
