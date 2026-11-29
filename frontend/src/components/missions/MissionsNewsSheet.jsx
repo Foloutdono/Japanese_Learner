@@ -48,8 +48,8 @@ export function MissionsNewsSheet({ session, onClose }) {
       <span className="sheet__cap">{t.newsCap}</span>
       <div className="msn-news__art" aria-hidden="true">
         <span className="msn-pill msn-pill--still">
-          <span className="msn-pill__dots"><i className="on" /><i className="on" /><i /></span>
-          <span className="msn-pill__n"><b>2</b>/3</span>
+          <span className="msn-pill__glyph" lang="ja">任</span>
+          <span className="msn-pill__bars"><i><b className="msn-pill__fill msn-pill__fill--on" style={{ width: '100%' }} /></i><i><b className="msn-pill__fill msn-pill__fill--on" style={{ width: '100%' }} /></i><i><b className="msn-pill__fill" style={{ width: '40%' }} /></i></span>
           <span className="msn-pill__sum">+30</span>
         </span>
       </div>
