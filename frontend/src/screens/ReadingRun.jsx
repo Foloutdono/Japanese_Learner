@@ -12,16 +12,14 @@ import { ReadingTimer, ReadingPrompt, AnswerForm, ReadingRegisters, PaceChip } f
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 import RatingBar from '../components/study/RatingBar'
-import { RunStreak } from '../components/study/RunStreak'
 import SpeakToggle from '../components/study/SpeakToggle'
 import { useRevealSpeech } from '../hooks/useRevealSpeech'
 import { SentenceBreakdown } from '../components/analysis/SentenceBreakdown'
-import { BreakdownSide, LineSide } from '../components/analysis/BreakdownSide'
+import { BreakdownSide } from '../components/analysis/BreakdownSide'
 import { useDesk } from '../hooks/useDesk'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { RunLines } from '../components/study/RunLines'
-import { useSentenceKeys, currentLine } from '../components/study/sentenceLines'
-import { useRunLines } from '../hooks/useRunLines'
+import { useSentenceKeys } from '../components/study/sentenceLines'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
@@ -112,9 +110,6 @@ export default function ReadingRun({ session }) {
   // screen while it is open.
   const [lookup, setLookup] = useState(null)
   const closeLookup = useCallback(() => setLookup(null), [])
-  // 机 (plan 129): this run's sentences, each reopening its breakdown in
-  // the side; Esc closes an open one unless a door in it holds the key.
-  const lines = useRunLines(session, { held: Boolean(lookup) })
   // 問 (plan 131): a question about the sentence, once graded, on the desk.
   const asking = useAsk(session, 'reading')
   // The answer is in: the sentence it was read from is said, unless the
@@ -183,7 +178,6 @@ export default function ReadingRun({ session }) {
     setScore({ correct: 0, total: 0 })
     setUnsaved(false)
     startTally(`reading:${sourceLabel()}`)
-    lines.reset()
     asking.reset()
     seenRef.current = []
     queueRef.current = []
@@ -302,11 +296,6 @@ export default function ReadingRun({ session }) {
   // Pulls the next phrase from the queue (instant — no waiting), and tops
   // the queue back up in the background if it's getting low.
   function next() {
-    // The sentence just graded joins the run's lines with whatever
-    // breakdown it has by now (plan 129).
-    if (data && feedback?.quality != null) {
-      lines.commit({ key: data._uiKey, jp: data.phrase, translation: data.translation, quality: feedback.quality, analysis, ask: askBase() })
-    }
     if (queueRef.current.length > 0) {
       const [head, ...rest] = queueRef.current
       queueRef.current = rest
@@ -414,7 +403,6 @@ export default function ReadingRun({ session }) {
     // This run's figures (stores/runTally), and the side back on this
     // sentence: its breakdown is what the grade has just opened.
     countReview({ quality })
-    lines.close()
     setLookup(null)
     // No playCorrect here any more: RatingBar plays the tap itself, on
     // both sides, and grading is only ever reached through it now --
@@ -497,7 +485,6 @@ export default function ReadingRun({ session }) {
       lookup={lookup}
       setLookup={setLookup}
       closeLookup={closeLookup}
-      lines={lines}
       asking={asking}
       askBase={askBase}
       analysis={analysis}
@@ -525,7 +512,7 @@ export default function ReadingRun({ session }) {
 // decides there is a session to start at all.
 function SessionView({
   t, source, level, domain, tier, tierSize, stage, data, timeLeft, factor, started, onPlay, answer, setAnswer,
-  feedback, score, fare, unsaved, error, lookup, setLookup, closeLookup, lines, asking, askBase,
+  feedback, score, fare, unsaved, error, lookup, setLookup, closeLookup, asking, askBase,
   analysis, analysisLoading, backLabel,
   onExplain, explaining, explainError, showBreakdown, setShowBreakdown, onBack, onStart, submitAnswer,
   gradeAnswer, next, retry, session,
@@ -548,13 +535,12 @@ function SessionView({
   // Only a clock that ran can reach zero: an untimed one never ticks.
   const phraseCovered = stage === 'reading' && timeLeft <= 0
   const keys = useSentenceKeys({ reveal: true })
-  // The asking's thread: a reopened line's, else the sentence on the
-  // stage's, open once it is graded (plan 131).
+  // The asking's thread: the sentence on the stage's, open once it is
+  // graded (plan 131).
   const graded = stage === 'feedback' && feedback?.correct != null
-  const target = askTarget(lines.opened, { key: data?._uiKey, base: askBase(), analysis, open: graded })
+  const target = askTarget({ key: data?._uiKey, base: askBase(), analysis, open: graded })
 
-  // A door in a breakdown -- the sentence on the stage's, or a line
-  // reopened from the run's lines -- opens in the column (plan 115).
+  // A door in the sentence's breakdown opens in the column (plan 115).
   const doors = {
     onTokenClick: w => setLookup(vocabLookup(w)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
@@ -564,7 +550,7 @@ function SessionView({
   }
   // The card's own doors (plan 213): the point's tag, and each word missed.
   const point = pointLookup(data?.grammar_id, data?.grammar, analysis)
-  const docked = docksInColumn(desk, lines.opened, graded, analysis)
+  const docked = docksInColumn(desk, graded, analysis)
 
   return (
     <StudyStage
@@ -579,7 +565,6 @@ function SessionView({
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      tally={<RunStreak />}
       aside={<SpeakToggle variant="head" />}
       toast={fare.toast}
       onToastDone={fare.toastDone}
@@ -587,18 +572,13 @@ function SessionView({
       recordsLabel={t.deskLinesRated}
       panel={(
         <RunLines
-          lines={lines.lines}
-          current={data && stage !== 'error' ? currentLine(stage === 'feedback' ? data.phrase : null, feedback?.quality ?? null) : null}
-          openKey={lines.opened?.key ?? null}
-          onOpen={key => { setLookup(null); lines.open(key) }}
-          onCurrent={() => { setLookup(null); lines.close() }}
           keys={keys}
           ask={target.key != null && (
             <AskPanel key={target.key} ask={asking} askKey={target.key} context={target.context} open={target.open} />
           )}
         />
       )}
-      side={lines.opened ? <LineSide lines={lines} {...doors} /> : (
+      side={(
         <BreakdownSide
           graded={stage === 'feedback' && feedback?.correct != null}
           analysis={analysis}

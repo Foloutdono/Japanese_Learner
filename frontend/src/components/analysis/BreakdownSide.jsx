@@ -62,24 +62,3 @@ export function DeskPane({ label, className = '', children }) {
     </section>
   )
 }
-
-// A committed line reopened from the run's lines (hooks/useRunLines):
-// its breakdown, graded by definition, its doors opening in the column
-// the way the sentence on the stage's do.
-export function LineSide({ lines, ...doors }) {
-  const line = lines.opened
-  if (!line) return null
-  return (
-    <BreakdownSide
-      graded
-      analysis={line.analysis}
-      loading={line.loading}
-      translation={line.translation}
-      sentenceText={line.jp}
-      onExplain={lines.explain}
-      explaining={lines.explaining}
-      explainError={lines.explainError}
-      {...doors}
-    />
-  )
-}

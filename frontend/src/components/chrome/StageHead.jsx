@@ -40,17 +40,16 @@ import { useEscHeld } from '../../stores/escHold'
 // the row is three: the way out at one end, what you can press at the
 // other (the screen's `aside`, the "?", the pass), both ends growing
 // alike so the name stands on the middle, and under the name everything
-// that counts -- the sub, the remaining pill and the `tally` (a run's
-// streak, RunStreak). The way out is its chevron alone, its place kept
+// that counts -- the sub and the remaining pill. The way out is its chevron alone, its place kept
 // as its name and its tooltip, since a lone ‹ is what leaves a run on
 // every phone; `leaveWord` prints the word for a way out that is not a
 // way back (the first ride's Passer).
-export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, remaining, tally, pass = true, onPass, aside, keys = true, help = false }) {
+export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, remaining, pass = true, onPass, aside, keys = true, help = false }) {
   const desk = useDesk()
   const lang = useLang()
   const held = useEscHeld()
   const esc = desk && !held && keys
-  const counts = sub || remaining != null || tally
+  const counts = sub || remaining != null
   return (
     <div className="stage__head">
       <span className="stage__end">
@@ -66,7 +65,6 @@ export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, 
           <span className="stage__where-line">
             {sub && <span className="stage__where-latin">{sub}</span>}
             {remaining != null && <span className="today-remaining">{remaining}</span>}
-            {tally}
           </span>
         )}
       </span>

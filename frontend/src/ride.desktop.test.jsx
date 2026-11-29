@@ -277,13 +277,11 @@ describe('the reading ride on the desk\'s panels (P12)', () => {
     expect($('.desk-run__side .desk-sealed')).not.toBeNull()
     await userEvent.keyboard('1')
     await settle(250)
-    // Graded: the breakdown in the side, not walked, and the sentence a
-    // line with its grade.
+    // Graded: the breakdown in the side, not walked; no list of lines.
     expect(walkStop()).toBeNull()
     expect($('.desk-run__side .desk-sealed')).toBeNull()
     expect($('.desk-run__side').textContent).toContain('station')
-    expect($('.desk-sentence__text').textContent).toBe(SENTENCE.phrase)
-    expect($('.desk-sentence__dot--q5')).not.toBeNull()  // '1' is the best tile: q5 on the default scale
+    expect($('.desk-sentences__list')).toBeNull()
     expect(figure()).toBe('1')
     // The lesson is over at its grade (2026-10-18): stamped now, not on
     // the way out, so a ride left at its breakdown is not begun again.

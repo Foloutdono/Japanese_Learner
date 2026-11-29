@@ -19,7 +19,6 @@ import { SealedPanel } from '../components/study/SessionPanel'
 import { RunLines } from '../components/study/RunLines'
 import { KeyCap } from '../components/chrome/DeskKeys'
 import { startTally, countReview } from '../stores/runTally'
-import { RunStreak } from '../components/study/RunStreak'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
@@ -449,26 +448,6 @@ export default function ComprehensionRun({ session }) {
       <SealedPanel label={t.deskBreakdownWait} />
     )
 
-  // The run's lines (plan 129): the questions, as far as they have been
-  // asked -- never ahead of the one on the stage, and none while the
-  // text is read -- and on the results every one with its verdict, each
-  // opening its question in the middle and the sentence it quotes in the
-  // breakdown. A record while they are asked: an answer is committed by
-  // Next and not revisited, as on the paper.
-  const asked = stage === 'questions' || stage === 'submitting'
-  const questionLines = stage === 'results' && results
-    ? results.results.map((r, i) => ({
-      key: i, text: `Q${i + 1} · ${r.question}`, lang,
-      quality: r.is_correct ? 4 : 1, verdict: r.is_correct ? t.correct : t.incorrect,
-    }))
-    : asked && exercise
-      ? exercise.questions.slice(0, answers.length).map((q, i) => ({ key: i, text: `Q${i + 1} · ${q.question}`, lang, answered: true }))
-      : []
-  const currentQuestion = stage === 'questions' && exercise
-    ? { label: `Q${currentQ + 1} · ${exercise.questions[currentQ].question}`, lang, quality: null }
-    : null
-  const deskOpen = stage === 'results' ? openRow : null
-
   // The asking's thread is the open question's: the text, its
   // translation, the question with its options, the right one and the
   // learner's, and the words of the sentence it quotes. Sealed until
@@ -483,7 +462,7 @@ export default function ComprehensionRun({ session }) {
   // found the same way, rather than of whichever the breakdown last stood
   // on (plan 197).
   const quoted = !desk && reviewed ? (answerSentences(servedQ(openRow ?? 0), breakdown)[0] ?? -1) : -1
-  const target = askTarget(null, reviewed ? {
+  const target = askTarget(reviewed ? {
     key: `q${openRow ?? 0}`,
     base: {
       sentence: exercise?.text,
@@ -501,14 +480,7 @@ export default function ComprehensionRun({ session }) {
 
   // A result row opens its question, and the sentence it rests on opens
   // in the breakdown: beside it on the desk, under the rows on a phone
-  // once Show breakdown is pressed (plans 301, 301b). From the run's
-  // lines (plan 129) a row is only ever opened, never folded: the middle
-  // always stands one question.
-  function openLine(i) {
-    const r = results?.results?.[i]
-    if (!r || i === openRow) return
-    openResultRow(i, false)
-  }
+  // once Show breakdown is pressed (plans 301, 301b).
   function openResultRow(i, isOpen) {
     playUi('click-mode-selection')
     setOpenRow(isOpen ? null : i)
@@ -535,10 +507,9 @@ export default function ComprehensionRun({ session }) {
       leaveLabel={t[route.backKey]}
       where={t.comprehensionTitle}
       sub={sub}
-      // On the desk the count is the run's lines' (plan 129).
+      // On the desk the count is the run panel's (plan 129).
       remaining={stage === 'questions' && !desk ? `${currentQ + 1} / ${total}` : undefined}
       pass={false}
-      tally={<RunStreak />}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records
@@ -548,13 +519,7 @@ export default function ComprehensionRun({ session }) {
       recordsLabel={t.deskQuestionsRated}
       panel={(
         <RunLines
-          label={t.deskQuestionsRated}
-          lines={questionLines}
-          current={currentQuestion}
-          openKey={deskOpen}
-          onOpen={stage === 'results' ? openLine : undefined}
           keys={stage === 'results' ? [
-            ['↑ ↓', t.deskKeyWalk],
             [t.keyEscape, t.deskKeyLeave],
           ] : [
             ['A–D', t.deskKeyPick],
@@ -725,63 +690,24 @@ export default function ComprehensionRun({ session }) {
         )
       })()}
 
-      {/* 机 (plan 129): the review as the exam's is on the desk -- the
-          questions in the run's lines, the open one's card here with its
-          options marked, the score in the run's figures. */}
-      {stage === 'results' && results && desk && (() => {
-        const r = results.results[openRow ?? 0]
-        if (!r) return null
-        return (
-          <>
-            <PromptCard className="prompt-card--ask">
-              <QuestionTypeBadge type={r.type} />
-              <span className="prose__en prose__en--lead">{r.question}</span>
-            </PromptCard>
-            <div className="mcq-list" role="group" aria-label={r.question}>
-              {r.options.map((opt, j) => {
-                const cls = [
-                  'mcq-row',
-                  j === r.correct && 'mcq-row--correct',
-                  j === r.user_answer && j !== r.correct && 'mcq-row--wrong',
-                ].filter(Boolean).join(' ')
-                return (
-                  <div key={j} className={cls}>
-                    <span className="mcq-row__accent" aria-hidden="true" />
-                    <span className="mcq-row__index">{letter(j)}</span>
-                    <span className="mcq-row__text mcq-row__text--latin">{opt}</span>
-                  </div>
-                )
-              })}
-            </div>
-            {/* A miss says why, in one line (plan 301b); the sentence it
-                rests on is open in the breakdown beside it. */}
-            {!r.is_correct && servedQ(openRow ?? 0)?.why && (
-              <span className="prose__ai comp-why">{servedQ(openRow ?? 0).why}</span>
-            )}
-            <div className="stage__foot btn-row">
-              <button type="button" className="btn-secondary" onClick={leave}>
-                {t.changeLevel}
-              </button>
-              <button type="button" className="btn-primary" onClick={() => startSession(level)}>
-                {t.tryAgain}
-              </button>
-            </div>
-          </>
-        )
-      })()}
-
-      {stage === 'results' && results && !desk && (
+      {/* On the desk too since the run's lines were cut (2026-11-29):
+          the rows are how the review walks its questions. The score is
+          the run's figures there, the quoted sentence the side's
+          breakdown and the asking the lines panel's. */}
+      {stage === 'results' && results && (
         <>
-          <div className="result-lattice">
-            <div className="record">
-              <span className="record__value">{results.score}<span className="record__unit">/ {results.total}</span></span>
-              <span className="record__label">{t.score}</span>
+          {!desk && (
+            <div className="result-lattice">
+              <div className="record">
+                <span className="record__value">{results.score}<span className="record__unit">/ {results.total}</span></span>
+                <span className="record__label">{t.score}</span>
+              </div>
+              <div className="record">
+                <span className="record__value">{Math.round((results.score / results.total) * 100)}<span className="record__unit">%</span></span>
+                <span className="record__label">{t.accuracy}</span>
+              </div>
             </div>
-            <div className="record">
-              <span className="record__value">{Math.round((results.score / results.total) * 100)}<span className="record__unit">%</span></span>
-              <span className="record__label">{t.accuracy}</span>
-            </div>
-          </div>
+          )}
 
           {/* One row per question; a missed one says what was picked
               and what was right. Tapping a row opens the question
@@ -793,7 +719,7 @@ export default function ComprehensionRun({ session }) {
               // its options (plans 301, 301b): what the desk's breakdown
               // opens beside the question, here where the phone opens it,
               // and on a miss the one line on why.
-              const source = isOpen ? answerSentences(servedQ(i), breakdown).map(k => breakdown[k]) : []
+              const source = isOpen && !desk ? answerSentences(servedQ(i), breakdown).map(k => breakdown[k]) : []
               const why = isOpen && !r.is_correct ? servedQ(i)?.why : null
               return (
                 <div key={i} className="qrow-item">
@@ -843,7 +769,7 @@ export default function ComprehensionRun({ session }) {
                       ))}
                       {/* The open question is the asking's thread (plan 197):
                           the page opens on it, not on the whole text. */}
-                      <AskEntry ask={asking} askKey={target.key} context={target.context} open={target.open} title={t.comprehensionTitle} text />
+                      {!desk && <AskEntry ask={asking} askKey={target.key} context={target.context} open={target.open} title={t.comprehensionTitle} text />}
                     </div>
                   )}
                 </div>

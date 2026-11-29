@@ -12,7 +12,6 @@ import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 import { CardTransition } from '../components/study/CardTransition'
 import RatingBar from '../components/study/RatingBar'
-import { RunStreak } from '../components/study/RunStreak'
 import SpeakToggle from '../components/study/SpeakToggle'
 import { useRevealSpeech } from '../hooks/useRevealSpeech'
 // The tutor's review, drawn by the component 作文 shares (plan 125).
@@ -20,12 +19,11 @@ import { TutorReview, TutorVerdict } from '../components/study/TutorReview'
 import { PointTag, SentenceLead, AnswerWell, CorrectedInPlace } from '../components/study/PracticeCard'
 import { isRomajiAnswer, mostlyKept } from '../domain/answerDiff'
 import { SentenceBreakdown } from '../components/analysis/SentenceBreakdown'
-import { BreakdownSide, LineSide } from '../components/analysis/BreakdownSide'
+import { BreakdownSide } from '../components/analysis/BreakdownSide'
 import { useDesk } from '../hooks/useDesk'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { RunLines } from '../components/study/RunLines'
-import { useSentenceKeys, currentLine } from '../components/study/sentenceLines'
-import { useRunLines } from '../hooks/useRunLines'
+import { useSentenceKeys } from '../components/study/sentenceLines'
 import { useAsk } from '../hooks/useAsk'
 import { useAskPage } from '../hooks/useAskPage'
 import { MAX_QUESTION } from '../domain/ask'
@@ -110,9 +108,6 @@ export default function TranslationRun({ session }) {
   // render while it is open.
   const [lookup, setLookup] = useState(null)
   const closeLookup = useCallback(() => setLookup(null), [])
-  // 机 (plan 129): this run's sentences, each reopening its reference's
-  // breakdown in the side.
-  const lines = useRunLines(session, { held: Boolean(lookup) })
   // 問 (plan 131): a question about the sentence, once graded, on the desk.
   const asking = useAsk(session, 'translation')
   // The answer is in: the Japanese reference is said, unless the
@@ -171,7 +166,6 @@ export default function TranslationRun({ session }) {
     setScore({ correct: 0, total: 0 })
     setUnsaved(false)
     startTally(`translation:${sourceLabel()}`)
-    lines.reset()
     asking.reset()
     seenRef.current = []
     queueRef.current = []
@@ -276,11 +270,6 @@ export default function TranslationRun({ session }) {
   }
 
   function next() {
-    // The sentence just graded joins the run's lines (plan 129): the
-    // reference, and its breakdown as it stands by now.
-    if (data && feedback?.quality != null) {
-      lines.commit({ key: data._uiKey, jp: data.phrase, translation: data.translation, quality: feedback.quality, analysis: breakdown, ask: askBase() })
-    }
     if (queueRef.current.length > 0) {
       const [head, ...rest] = queueRef.current
       queueRef.current = rest
@@ -369,7 +358,6 @@ export default function TranslationRun({ session }) {
     setFeedback(f => ({ ...f, correct: isCorrect, quality }))
     setScore(s => ({ correct: s.correct + (isCorrect ? 1 : 0), total: s.total + 1 }))
     countReview({ quality })
-    lines.close()
     setLookup(null)
     // No playCorrect here any more: RatingBar plays the tap itself, on
     // both sides, and grading is only ever reached through it now --
@@ -450,7 +438,6 @@ export default function TranslationRun({ session }) {
       lookup={lookup}
       setLookup={setLookup}
       closeLookup={closeLookup}
-      lines={lines}
       asking={asking}
       askBase={askBase}
       session={session}
@@ -473,7 +460,7 @@ function SessionView({
   t, source, level, domain, tier, tierSize, stage, data, answer, setAnswer,
   feedback, score, fare, unsaved, error, analysis, analysisLoading, backLabel,
   breakdown, breakdownLoading, onExplain, explaining, explainError,
-  showBreakdown, setShowBreakdown, lookup, setLookup, closeLookup, lines, asking, askBase,
+  showBreakdown, setShowBreakdown, lookup, setLookup, closeLookup, asking, askBase,
   session, onBack, onStart, submitAnswer, gradeAnswer, next, retry,
 }) {
   const desk = useDesk()
@@ -495,19 +482,18 @@ function SessionView({
   // already knew (DESIGN.md, "say less").
 
   const keys = useSentenceKeys()
-  // The asking's thread: a reopened line's, else the sentence on the
-  // stage's, open once it is graded (plan 131). Its words are the
+  // The asking's thread: the sentence on the stage's (plan 131). Its words are the
   // reference's breakdown.
   // Open once the tutor's review is in, and not only once the sentence
   // is graded (plan 330): the reference stands on the card from the
   // moment the answer is sent, so there is no key to keep from the
   // learner, and a review's Détail asks it.
-  const target = askTarget(lines.opened, {
+  const target = askTarget({
     key: data?._uiKey, base: askBase(), analysis: breakdown,
     open: stage === 'feedback' && (feedback?.correct != null || Boolean(analysis?.review)),
   })
   // A review's Détail button asks the asking about one flagged mistake
-  // (plan 330): on the desk the answer lands in the lines panel, on a
+  // (plan 330): on the desk the answer lands in the run's panel, on a
   // phone the asking's page rises over the run to show it.
   const askPage = useAskPage()
   const asked = new Set(
@@ -520,8 +506,7 @@ function SessionView({
       { n, given: item.given ?? '', fix: item.fix ?? '', issue: item.issue ?? '', severity: item.severity ?? 'error' },
     )
   }
-  // A door in a breakdown -- the reference on the stage's, or a line
-  // reopened from the run's lines -- opens in the column (plan 115).
+  // A door in the reference's breakdown opens in the column (plan 115).
   const doors = {
     onTokenClick: w => setLookup(vocabLookup(w)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
@@ -531,7 +516,7 @@ function SessionView({
   }
   // The tag's door (plan 213): the point's lesson, before the answer and after.
   const point = pointLookup(data?.grammar_id, data?.grammar, breakdown)
-  const docked = docksInColumn(desk, lines.opened, stage === 'feedback' && feedback?.correct != null, breakdown)
+  const docked = docksInColumn(desk, stage === 'feedback' && feedback?.correct != null, breakdown)
 
   return (
     <StudyStage
@@ -546,7 +531,6 @@ function SessionView({
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      tally={<RunStreak />}
       aside={<SpeakToggle variant="head" />}
       toast={fare.toast}
       onToastDone={fare.toastDone}
@@ -554,20 +538,15 @@ function SessionView({
       recordsLabel={t.deskLinesRated}
       panel={(
         <RunLines
-          lines={lines.lines}
           // The reference is the answer: the row shows it once the
           // answer is in, as the card does.
-          current={data && stage !== 'error' ? currentLine(stage === 'feedback' ? data.phrase : null, feedback?.quality ?? null) : null}
-          openKey={lines.opened?.key ?? null}
-          onOpen={key => { setLookup(null); lines.open(key) }}
-          onCurrent={() => { setLookup(null); lines.close() }}
           keys={keys}
           ask={target.key != null && (
             <AskPanel key={target.key} ask={asking} askKey={target.key} context={target.context} open={target.open} />
           )}
         />
       )}
-      side={lines.opened ? <LineSide lines={lines} {...doors} /> : (
+      side={(
         <BreakdownSide
           graded={stage === 'feedback' && feedback?.correct != null}
           analysis={breakdown}

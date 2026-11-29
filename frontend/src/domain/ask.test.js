@@ -51,13 +51,11 @@ describe('what a question carries (plan 131)', () => {
 })
 
 describe('which thread the panel shows (plan 131)', () => {
-  it('is the reopened line when there is one, else the exercise on the stage', () => {
+  it('is the exercise on the stage, open once graded', () => {
     const now = { key: 7, base: { sentence: '山へ行きます。', answer: 'yama' }, analysis: null, open: false }
-    expect(askTarget(null, now)).toMatchObject({ key: 7, open: false, context: { sentence: '山へ行きます。', answer: 'yama' } })
-    const opened = { key: 3, jp: '駅で会いました。', translation: 'We met.', analysis: { tokens: [{ surface: '駅', reading: 'えき', meaning: 'station' }] } }
-    expect(askTarget(opened, now)).toMatchObject({ key: 3, open: true, context: { sentence: '駅で会いました。', words: ['駅 (えき): station'] } })
-    const committed = { ...opened, ask: { sentence: '駅で会いました。', answer: 'eki de', level: 'N5' } }
-    expect(askTarget(committed, now).context).toMatchObject({ answer: 'eki de', level: 'N5' })
+    expect(askTarget(now)).toMatchObject({ key: 7, open: false, context: { sentence: '山へ行きます。', answer: 'yama' } })
+    const graded = { key: 3, base: { sentence: '駅で会いました。' }, analysis: { tokens: [{ surface: '駅', reading: 'えき', meaning: 'station' }] }, open: true }
+    expect(askTarget(graded)).toMatchObject({ key: 3, open: true, context: { sentence: '駅で会いました。', words: ['駅 (えき): station'] } })
   })
 })
 

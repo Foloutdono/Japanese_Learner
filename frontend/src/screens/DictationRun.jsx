@@ -12,18 +12,16 @@ import { SentenceCheck } from '../components/study/PracticeCard'
 import RatingBar from '../components/study/RatingBar'
 import ClipPlayer from '../components/study/ClipPlayer'
 import { SentenceBreakdown } from '../components/analysis/SentenceBreakdown'
-import { BreakdownSide, LineSide } from '../components/analysis/BreakdownSide'
+import { BreakdownSide } from '../components/analysis/BreakdownSide'
 import { useDesk } from '../hooks/useDesk'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { RunLines } from '../components/study/RunLines'
-import { useSentenceKeys, currentLine } from '../components/study/sentenceLines'
-import { useRunLines } from '../hooks/useRunLines'
+import { useSentenceKeys } from '../components/study/sentenceLines'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
-import { RunStreak } from '../components/study/RunStreak'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
 import { vocabLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { Loading } from '../components/ui/Loading'
@@ -107,8 +105,6 @@ function Session({ session, level }) {
   // The fare per graded clip, from the result's own response.
   const fare = usePracticeXp()
   const [rated, setRated]       = useState(false)
-  // The grade given, for the run's lines (plan 129); null until rated.
-  const [quality, setQuality]   = useState(null)
   const [error, setError]       = useState(null)
   // 机 (plan 123): on the desk the field is not focused on arrival, so
   // the first Space plays the clip; the listen puts the pen in the
@@ -151,8 +147,6 @@ function Session({ session, level }) {
   // while it is open.
   const [lookup, setLookup] = useState(null)
   const closeLookup = useCallback(() => setLookup(null), [])
-  // 机 (plan 129): this run's lines, each reopening its breakdown.
-  const lines = useRunLines(session, { held: Boolean(lookup) })
   // 問 (plan 131): a question about the line, once graded, on the desk.
   const asking = useAsk(session, 'dictation')
 
@@ -193,7 +187,6 @@ function Session({ session, level }) {
     setAnswer('')
     setResult(null)
     setRated(false)
-    setQuality(null)
     setAnalysis(null)
     setAnalysisLoading(false)
     setShowBreakdown(false)
@@ -282,10 +275,6 @@ function Session({ session, level }) {
   }
 
   function next() {
-    // The line just graded joins the run's lines (plan 129).
-    if (clip && result && quality != null) {
-      lines.commit({ key: clip.id, jp: result.jp, translation: result.translation, quality, analysis, ask: askBase() })
-    }
     if (queueRef.current.length) {
       const [head, ...rest] = queueRef.current
       queueRef.current = rest
@@ -351,10 +340,8 @@ function Session({ session, level }) {
   function grade(quality) {
     if (rated) return
     setRated(true)
-    setQuality(quality)
     setScore(s => ({ correct: s.correct + (quality > 2 ? 1 : 0), total: s.total + 1 }))
     countReview({ quality })
-    lines.close()
     setLookup(null)
     apiJson('/api/dictation/result', session, {
       method: 'POST',
@@ -374,11 +361,10 @@ function Session({ session, level }) {
 
   const where = `${level} · ${t.stationJlpt}`
   const keys = useSentenceKeys({ listen: true })
-  // The asking's thread: a reopened line's, else the line on the
-  // stage's, open once it is graded (plan 131).
-  const target = askTarget(lines.opened, { key: clip?.id, base: askBase(), analysis, open: stage === 'feedback' && rated })
-  // A door in a breakdown -- the line on the stage's, or one reopened
-  // from the run's lines -- opens in the column (plan 115).
+  // The asking's thread: the line on the stage's, open once it is
+  // graded (plan 131).
+  const target = askTarget({ key: clip?.id, base: askBase(), analysis, open: stage === 'feedback' && rated })
+  // A door in the line's breakdown opens in the column (plan 115).
   const doors = {
     onTokenClick: w => setLookup(vocabLookup(w)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
@@ -386,7 +372,7 @@ function Session({ session, level }) {
     onExitLookup: closeLookup,
     session,
   }
-  const docked = docksInColumn(desk, lines.opened, stage === 'feedback' && Boolean(result) && rated, analysis)
+  const docked = docksInColumn(desk, stage === 'feedback' && Boolean(result) && rated, analysis)
 
   return (
     <StudyStage
@@ -401,27 +387,21 @@ function Session({ session, level }) {
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      tally={<RunStreak />}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records
       recordsLabel={t.deskLinesRated}
       panel={(
         <RunLines
-          lines={lines.lines}
           // The line is unknown until the reveal: the row is an
           // ellipsis while the learner listens.
-          current={clip && stage !== 'error' ? currentLine(stage === 'feedback' ? result?.jp : null, quality) : null}
-          openKey={lines.opened?.key ?? null}
-          onOpen={key => { setLookup(null); lines.open(key) }}
-          onCurrent={() => { setLookup(null); lines.close() }}
           keys={keys}
           ask={target.key != null && (
             <AskPanel key={target.key} ask={asking} askKey={target.key} context={target.context} open={target.open} />
           )}
         />
       )}
-      side={lines.opened ? <LineSide lines={lines} {...doors} /> : (
+      side={(
         <BreakdownSide
           graded={stage === 'feedback' && Boolean(result) && rated}
           analysis={analysis}

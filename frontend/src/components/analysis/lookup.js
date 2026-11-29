@@ -69,13 +69,12 @@ export function pointLookup(id, pattern, analysis) {
 
 // Whether a door opens in the desk's column (BreakdownSide → SideLookup,
 // plan 115) rather than as the sheet: on the desk, with a breakdown
-// standing there to open it in -- a line reopened from the run's lines
-// (`opened`), else the sentence on the stage once it is graded. A door
+// standing there to open it in -- the sentence on the stage once it is
+// graded. A door
 // on the practice card (plan 213) is pressed before the grade too, when
 // the column is sealed, and the sheet opens it there as on a phone.
-export function docksInColumn(desk, opened, graded, analysis) {
-  if (!desk) return false
-  return opened ? Boolean(opened.analysis) : Boolean(graded && analysis)
+export function docksInColumn(desk, graded, analysis) {
+  return Boolean(desk && graded && analysis)
 }
 
 export function lookupKey(lookup) {

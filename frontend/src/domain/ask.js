@@ -71,20 +71,12 @@ export function askResetsAt(detail) {
 
 /**
  * Which thread the panel shows, about what, and whether it takes a
- * question: the line reopened from the run's list when there is one
- * (graded by definition, its context as it was committed, its words
- * from its breakdown as it stands now), else the exercise on the stage,
- * open once graded.
+ * question: the exercise on the stage, open once graded.
  *
- *   opened  the run's opened line (hooks/useRunLines), or null
  *   now     { key, base, analysis, open } for the exercise on the stage;
  *           `base` is askContext's input less the breakdown
  */
-export function askTarget(opened, now) {
-  if (opened) {
-    const base = opened.ask ?? { sentence: opened.jp, translation: opened.translation }
-    return { key: opened.key, context: askContext({ ...base, analysis: opened.analysis }), open: true }
-  }
+export function askTarget(now) {
   return { key: now?.key ?? null, context: askContext({ ...(now?.base ?? {}), analysis: now?.analysis }), open: Boolean(now?.open) }
 }
 

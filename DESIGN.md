@@ -1780,11 +1780,10 @@ So:
   eki-stamp marks, one per day, today's freshly inked. It says what the
   learner *did* rather than decorating a number, and it is on-metaphor for a
   station.
-- **A run's streak is the same stamp, one more size.** In the head of a
-  practice run the answers in a row rated good or better are the rally's
-  lacquer roundel holding the count (`.run-streak`), pressed afresh as the
-  run lengthens, filled from five, absent below two. The daily streak the rally counts includes a day of
-  practice, not only a day of cards.
+- **A run counts no streak of its own** (cut by the owner, 2026-11-29:
+  the answers-in-a-row stamp in a practice run's head is gone). The
+  daily streak the rally counts includes a day of practice, not only a
+  day of cards.
 - **The rally has two sizes, and they are the same mark.** Seven days on the
   pass in the gate hall; five whole weeks, Monday to Sunday, as the profile's
   スタンプ帳. Same lacquer (`--stamp-ink`), same per-slot wobble, same press
@@ -2114,7 +2113,7 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   card's flag, the "?", the pass), and the place between them, on the
   screen's middle — the two ends grow alike, so neither one's width moves
   the name. Under the name sits everything that counts: the sub, the
-  remaining pill and the run's streak (`tally`, never `aside`). The way
+  remaining pill. The way
   out is its chevron alone, its place kept as its accessible name and its
   tooltip (the desk's Esc cap stays beside it); a way out that is not a
   way back keeps its word (the first ride's `Passer`, `leaveWord`). A
@@ -2609,16 +2608,11 @@ line here says otherwise.
   translation, dictation, composition and comprehension: at the left
   **this run** — sentences (or questions) rated, good or better, XP
   earned, the level bar as a row; the head's score pill goes — over **the
-  run's lines**: every sentence so far with the grade it got as a dot in
-  its verdict's ink, the one on the stage last, and any passed sentence a
-  door back to its breakdown in the right column (on a phone, and on the
-  desk before this, a sentence was gone the moment Next was pressed). The
-  row on the stage is an ellipsis until the answer is in — the list
-  stands beside the card, and before the answer the sentence is the
-  card's to show or to cover (reading's clock) and dictation's to
-  withhold; the row whose breakdown the column shows is lit in gold, Esc
-  stepping back to the sentence on the stage. The keys at the panel's
-  foot and the rhythm on its sumi. A sentence has no forecast to print:
+  run's panel**: the asking (below) and the rhythm on its sumi. It used to
+  list every sentence so far with its grade, each a door back to its
+  breakdown; the owner cut that history (2026-11-29), so a sentence is
+  gone once Next is pressed, on the desk as on a phone. A sentence has no
+  forecast to print:
   it does not come back the way a card does, and the tiles' figure — what
   a verdict pays — was rejected because a price beside a self-grade
   invites the learner to inflate it. In the middle **the exercise**, the
@@ -2635,18 +2629,15 @@ line here says otherwise.
   (`stage--comprehension`). At the right
   **the breakdown**, sealed until the grade (the breakdown is the
   answer), then the column's one panel; composition's lesson and
-  comprehension's text stand there the same way. Comprehension's lines
-  are its questions — asked so far, never ahead of the one on the stage,
-  a record rather than doors — and on its review every one with its
-  verdict: the open one's card in the middle with its options marked,
-  the sentence it quotes in the breakdown, the first miss open on
-  arrival, the score in the figures. The elements print no key caps; the
-  lines list them. The mock exam keeps its paper (below), and has no
-  lines: it is sat, not practised.
+  comprehension's text stand there the same way. Comprehension's review
+  is its rows in the middle, as on a phone: every question with its
+  verdict, the open one with its options marked, the sentence it quotes
+  in the breakdown, the first miss open on arrival, the score in the
+  figures. The elements print no key caps; Help lists them. The mock
+  exam keeps its paper (below): it is sat, not practised.
 - **The asking (問): one short question, a precise answer** (plan 131;
   the owner's "limited to small questions and only precise answers").
-  It stands in the practice run's lines panel, the list and the asking a
-  half each so neither moves when the other grows, and it opens when the
+  It stands in the practice run's panel, over the rhythm, and it opens when the
   breakdown does — after the grade, comprehension on its results —
   because before that "what does this mean?" is the answer key. Sealed
   until then: the field drawn, disabled, under the line that says when

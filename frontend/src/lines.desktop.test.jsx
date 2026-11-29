@@ -8,12 +8,11 @@ import './index.css'
 // ── 机 — 三面, the practice runs on three panels (plan 129) ─────────────
 // Reading, translation, dictation, composition and comprehension stand on
 // the card runs' three columns (plan 126): this run's figures over the
-// run's lines at the left -- every sentence so far with the grade it got,
-// the one on the stage last, each reopening its breakdown -- the exercise
-// in the middle with its floor one framed row, and the breakdown, the
+// run's panel (the asking and the rhythm) at the left, the exercise in
+// the middle with its floor one framed row, and the breakdown, the
 // lesson or the text at the right, sealed until the grade. The elements
-// print no key caps; the lines list them. The phone's side is
-// deskfree.phone ("the run's lines").
+// print no key caps; Help lists them. The phone's side is
+// deskfree.phone.
 
 const apiFetch = vi.hoisted(() => vi.fn())
 const apiJson = vi.hoisted(() => vi.fn())
@@ -44,7 +43,6 @@ const settle = (ms = 150) => new Promise(r => setTimeout(r, ms))
 const $ = s => document.querySelector(s)
 const $$ = s => [...document.querySelectorAll(s)]
 const ok = body => ({ ok: true, status: 200, json: async () => body })
-const press = key => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA='
 const FIRST = { phrase: '電気をつけましょうか。', romaji: 'denki o tsukemashou ka', translation: 'Shall I turn on the light?', translation_lang: 'en', display_seconds: 30 }
@@ -124,7 +122,6 @@ async function next() {
   await userEvent.keyboard('{Enter}')
   await settle(300)
 }
-const lineRows = () => $$('.desk-sentences__list button.desk-sentence')
 
 describe('a practice run on three panels', () => {
   it('stands this run and its lines, the exercise, and the sealed breakdown side by side', async () => {
@@ -263,124 +260,39 @@ describe('a practice run on three panels', () => {
     // One sentence, good, the fare paid.
     const figures = $$('.desk-figs .desk-fig__value').map(v => v.textContent)
     expect(figures.slice(0, 3)).toEqual(['1', '100%', '+7XP'])
-    // The row on the stage now names its sentence, in its verdict's ink.
-    const now = $('.desk-sentence--now')
-    expect(now.textContent).toContain(FIRST.phrase)
-    expect(now.querySelector('.desk-sentence__dot--q5')).not.toBeNull()
   })
 })
 
-describe('the run\'s lines', () => {
-  it('keep the sentence on the stage an ellipsis until the answer is in', async () => {
+describe('the run\'s panel', () => {
+  // The owner cut the list of sentences and the streak's stamp
+  // (2026-11-29): the panel keeps the asking and the rhythm alone.
+  it('lists no sentence and stamps no streak, however many are passed', async () => {
     await reading()
     await settle(300)
-    const rows = $$('.desk-sentences__list .desk-sentence')
-    expect(rows).toHaveLength(1)
-    expect(rows[0].textContent).not.toContain(FIRST.phrase)
-    expect(rows[0].getAttribute('aria-current')).toBe('true')
-  })
-
-  it('reopen a sentence already passed, beside the one being written', async () => {
-    await reading()
-    await settle(300)
+    expect($('.desk-run__left > .desk-sentences')).not.toBeNull()
+    expect($('.desk-sentences__list')).toBeNull()
     await grade('denki')
     await next()
-    const rows = lineRows()
-    expect(rows).toHaveLength(2)
-    expect(rows[0].textContent).toContain(FIRST.phrase)
-    expect(rows[0].querySelector('.desk-sentence__dot--q5')).not.toBeNull()
-    expect(rows[1].classList.contains('desk-sentence--lit')).toBe(true)
-    // The sentence being written keeps its column sealed...
-    expect($('.desk-run__side > .desk-sealed')).not.toBeNull()
-    // ...until a passed one is opened: its breakdown, not an answer key.
-    rows[0].click()
-    await settle(200)
-    expect($('.desk-run__side .bkd').textContent).toContain(`the words of ${FIRST.phrase}`)
-    expect(rows[0].getAttribute('aria-current')).toBe('true')
-    expect(rows[1].hasAttribute('aria-current')).toBe(false)
-    // Esc steps back to the sentence on the stage, and does not leave.
-    rows[0].focus()
-    press('Escape')
-    await settle(150)
-    expect($('.desk-run__side > .desk-sealed')).not.toBeNull()
-    expect($('.stage')).not.toBeNull()
-    expect(lineRows()[1].getAttribute('aria-current')).toBe('true')
-  })
-
-  it('open a door in a passed sentence in the column, Esc closing the door first', async () => {
-    await reading()
-    await settle(300)
-    await grade('denki')
+    await grade('yama')
     await next()
-    lineRows()[0].click()
-    await settle(200)
-    $('.desk-run__side button.bkd-row').click()
-    await settle(200)
-    expect($('.desk-run__side .desk-entry')).not.toBeNull()
-    press('Escape')
-    await settle(150)
-    // The door closed; the passed sentence is still open.
-    expect($('.desk-run__side .desk-entry')).toBeNull()
-    expect($('.desk-run__side .bkd').textContent).toContain(`the words of ${FIRST.phrase}`)
-    press('Escape')
-    await settle(150)
+    expect($('.desk-sentences__list')).toBeNull()
+    expect($('.desk-sentence')).toBeNull()
+    expect($('.run-streak')).toBeNull()
+    // The sentence being written keeps its column sealed.
     expect($('.desk-run__side > .desk-sealed')).not.toBeNull()
   })
 
-  it('fetch the breakdown a sentence never had, when it is opened', async () => {
-    failing.add(FIRST.phrase)
-    await reading()
-    await settle(300)
-    await grade('denki')
-    expect($('.desk-run__side').textContent).toContain('indisponible')
-    await next()
-    failing.delete(FIRST.phrase)
-    const before = apiFetch.mock.calls.filter(c => c[0] === '/api/phrase/analyze').length
-    lineRows()[0].click()
-    await settle(250)
-    expect(apiFetch.mock.calls.filter(c => c[0] === '/api/phrase/analyze').length).toBe(before + 1)
-    const call = apiFetch.mock.calls.filter(c => c[0] === '/api/phrase/analyze').at(-1)
-    expect(JSON.parse(call[2].body)).toMatchObject({ phrase: FIRST.phrase, deep: false, save: false, whole: true })
-    expect($('.desk-run__side .bkd').textContent).toContain(`the words of ${FIRST.phrase}`)
-  })
-
-  it('walk with the arrows, one tab stop', async () => {
-    await reading()
-    await settle(300)
-    await grade('denki')
-    await next()
-    await grade('yama', '4')
-    await next()
-    const rows = lineRows()
-    expect(rows).toHaveLength(3)
-    expect(rows.map(r => r.tabIndex)).toEqual([-1, -1, 0])
-    rows[2].focus()
-    await userEvent.keyboard('{ArrowUp}')
-    expect(document.activeElement).toBe(rows[1])
-    // The worst on the four-tile scale: its dot in the wrong ink.
-    expect(rows[1].querySelector('.desk-sentence__dot--q1')).not.toBeNull()
-  })
-
-  it('keep translation\'s reference off the row until the answer is in', async () => {
+  it('stands for translation too, with no list', async () => {
     await render(<Run at="/practice/translation/level/N5" path="/practice/translation/level/:level" element={<TranslationRun session={null} />} />)
     await settle(300)
-    expect($('.desk-sentence--now').textContent).not.toContain(FIRST.phrase)
-    $('form.stage__foot input').focus()
-    await userEvent.keyboard('denki')
-    await userEvent.keyboard('{Enter}')
-    await settle(250)
-    expect($('.desk-sentence--now').textContent).toContain(FIRST.phrase)
+    expect($('.desk-run__left > .desk-sentences')).not.toBeNull()
+    expect($('.desk-sentences__list')).toBeNull()
   })
 
-  it('keep dictation\'s line unknown until the reveal, and list Space first', async () => {
+  it('stands for dictation too, Help listing Space first', async () => {
     await render(<Run at="/practice/dictation/N5" path="/practice/dictation/:level" element={<DictationRun session={null} />} />)
     await settle(300)
     expect($$('.run-help .desk-keys .desk-kbd').map(k => k.textContent)).toEqual(['Espace', 'Entrée', '1–4', 'Échap'])
-    expect($('.desk-sentence--now').textContent).toContain('…')
-    $('form.stage__foot input').focus()
-    await userEvent.keyboard('denki')
-    await userEvent.keyboard('{Enter}')
-    await settle(300)
-    expect($('.desk-sentence--now').textContent).toContain(FIRST.phrase)
+    expect($('.desk-sentences__list')).toBeNull()
   })
 })
