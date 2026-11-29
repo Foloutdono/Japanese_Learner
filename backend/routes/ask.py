@@ -13,7 +13,8 @@ the same limits, the same daily count. The grammar tour (plan 204), the
 tutorial a never-met point opens with, asks through it too, once each
 stop's question is answered: mode "grammar", the same limits. And the
 analyser's phone sheet (plan 220), once a sentence has been explained:
-mode "analyser", the same limits again. It answers the owner's brief,
+mode "analyser", the same limits again. A grammar exercise's card, once
+answered (plan 338), asks through it as mode "grammar_card". It answers the owner's brief,
 "limited to small questions and only precise answers":
 
     small     a question is at most MAX_QUESTION characters, a sentence
@@ -81,7 +82,7 @@ FEATURE = "ask"
 # the exercise's.
 OFF_TOPIC = "OFF_TOPIC"
 
-Mode = Literal["reading", "translation", "dictation", "composition", "comprehension", "grammar", "analyser"]
+Mode = Literal["reading", "translation", "dictation", "composition", "comprehension", "grammar", "grammar_card", "analyser"]
 
 # What the learner did, as the model is told it -- so "your answer" and
 # "the reference" mean the right thing in each mode. Reading asks for
@@ -111,6 +112,17 @@ MODE_WHAT = {
         "is meeting the grammar point below for the first time, in a short guided tutorial; "
         "the Japanese below is the tutorial's own example of it and is correct, the learner's "
         "answer is the choice they picked, and the review is the tutorial's own explanation"
+    ),
+    # Plan 338: a grammar exercise's card (Construire, Choisir, fill-in,
+    # Écrire) in Today's run or the grammar run, asked about once it is
+    # answered. The sentence is the exercise's own, completed with the
+    # right answer; the learner's answer is what they gave, which may
+    # have been wrong, and the point is the one the exercise drills.
+    "grammar_card": (
+        "has just answered a grammar exercise about the point below (building, completing or "
+        "choosing the right form in a sentence); the Japanese below is the exercise's own "
+        "sentence with the right answer in place and is correct, the learner's answer is what "
+        "they gave and may be wrong"
     ),
     # Plan 220: the analyser's phone sheet asks once the sentence has
     # been explained. The line is the learner's own find -- a song, a

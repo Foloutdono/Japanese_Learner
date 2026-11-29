@@ -11,6 +11,7 @@ import { GrammarGate } from '../components/study/GrammarGate'
 import { GlyphGate, glyphGated } from '../components/study/GlyphGate'
 import { TourRoute, TourLedger } from '../components/study/TourPanels'
 import { useAsk } from '../hooks/useAsk'
+import { useGrammarCardAsk } from '../hooks/useGrammarCardAsk'
 import { useDesk } from '../hooks/useDesk'
 import { CardPanel } from '../components/study/CardPanel'
 import { BuildEntry, GrammarTiles } from '../components/study/GrammarPlate'
@@ -397,6 +398,11 @@ export default function TodayRun({ session }) {
   // model. Keyed on the card in hand: the next card is drawn under this
   // one's reveal for a render (the reset above is an effect).
   useRevealSpeech(speaksSentence ? grammarSentence(nc, entry?.verdict) : null, answered, transitionKey)
+  // The same sentence taken apart in the reveal corner and asked about
+  // (plan 338), as the grammar run has them: a card that says one.
+  const { breakdown, asking: cardAsking, target: cardAsk } = useGrammarCardAsk({
+    session, card: structureKey === 'grammar' ? nc : null, entry, selected, answered, level: card?.level,
+  })
 
   function onMCQAnswer(choice) {
     if (answered) return
@@ -566,6 +572,8 @@ export default function TodayRun({ session }) {
                 answered={answered} cardNonce={cardNonce}
                 activeHints={activeHints} selected={selected} entry={entry} onFlashcardReveal={reveal}
                 foot={laneFoot(card, t)}
+                breakdown={breakdown}
+                ask={cardAsk.key != null ? { ...cardAsk, asking: cardAsking } : null}
               />
             </CardTransition>
 

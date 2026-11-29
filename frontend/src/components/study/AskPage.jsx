@@ -43,12 +43,16 @@ import { AskPanel } from './AskPanel'
 //            run's review asks before the sentence is graded)
 //   layer    the page itself (default); `false` for the button alone,
 //            where the page is mounted elsewhere
-export function AskEntry({ ask, askKey, context, open, title, text = false, control = null, launch = true, layer = true }) {
+//   onDesk   the button and the page on the desk too, for a run that has
+//            no lines panel to hold the asking (a grammar card, plan 338:
+//            its columns are the card's, and the ladder's walk must stand
+//            whole in the one it has)
+export function AskEntry({ ask, askKey, context, open, title, text = false, control = null, launch = true, layer = true, onDesk = false }) {
   const { t } = useLang()
   const desk = useDesk()
   const own = useAskPage()
   const page = control ?? own
-  if (desk || !open) return null
+  if ((desk && !onDesk) || !open) return null
   return (
     <>
       {launch && (

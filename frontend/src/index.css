@@ -15432,6 +15432,14 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   background: var(--bg-card-hover);
 }
 .reveal-action-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+/* 問, the asking's door in the corner where a card has no room for a button
+   (plan 338): the character, as the launch button's mark draws it. */
+.reveal-action-btn__ask {
+  font-family: var(--font-jp);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+}
 
 /* The canvas's outlined caption pill (plan 072): the type's colour is
    a tint on the hairline and the ink, mixed toward the text ink so it
@@ -45433,5 +45441,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .msn-pill--desk .msn-pill__sum { font-size: var(--fs-sm); }
   .msn-pill__go { color: var(--text-on-panel-soft); }
   .msn-pill--desk .msn-pill__flag { top: -1px; right: var(--sp-2); }
+  /* 問 as a page over a grammar run (plan 338): the asking is a reading
+     column, as the dictionary's entry is, centred in the window. */
+  .ask-page { width: 100%; max-width: var(--desk-entry-w); margin-inline: auto; }
 }
 /* ═══ 机 — end of the desk ═══════════════════════════════════════ */

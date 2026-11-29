@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { gapForm, holeText, askWords, askContext, askHistory, askResetsAt, askTarget, tourAsk, askSuggestions, MAX_HISTORY, SUGGESTIONS } from './ask'
+import { gapForm, holeText, askWords, askContext, askHistory, askResetsAt, askTarget, tourAsk, grammarCardAsk, askSuggestions, MAX_HISTORY, SUGGESTIONS } from './ask'
 import fr from '../locales/fr/index.js'
 import en from '../locales/en/index.js'
 import tours from '../testing/grammarTour.json'
@@ -177,5 +177,36 @@ describe('what a gap question\'s option prints (plan 254)', () => {
   })
   it('is the bare pattern for a payload without a form', () => {
     expect(gapForm({ pattern: '〜てください' })).toBe('てください')
+  })
+})
+
+describe('a grammar card’s asking (plan 338)', () => {
+  const card = { card_id: 'grammar_N5_あとで', grammar: '〜あとで', meaning: 'after **doing**', level: 'N5' }
+
+  it('is the card’s own thread, sealed until the card is answered', () => {
+    const base = { sentence: 'しごとのあとで、友だちに会います。', tr: 'After work, I see a friend.', answer: 'あとで' }
+    const sealed = grammarCardAsk(card, { ...base, answered: false })
+    expect(sealed.key).toBe('card:grammar_N5_あとで')
+    expect(sealed.open).toBe(false)
+    const open = grammarCardAsk(card, { ...base, answered: true })
+    expect(open.open).toBe(true)
+    expect(open.context).toMatchObject({
+      sentence: base.sentence,
+      translation: base.tr,
+      answer: 'あとで',
+      level: 'N5',
+      point: '〜あとで — after doing',
+    })
+  })
+
+  it('has no thread for a card that says no sentence, and never carries a non-text answer', () => {
+    expect(grammarCardAsk(card, { sentence: null, answered: true }).key).toBeNull()
+    expect(grammarCardAsk(null, {}).open).toBe(false)
+    expect(grammarCardAsk(card, { sentence: 'あ', answered: true, answer: 2 }).context.answer).toBe('')
+  })
+
+  it('falls back on the run’s level when the card carries none', () => {
+    const bare = { ...card, level: undefined }
+    expect(grammarCardAsk(bare, { sentence: 'あ', answered: true, level: 'N4' }).context.level).toBe('N4')
   })
 })
