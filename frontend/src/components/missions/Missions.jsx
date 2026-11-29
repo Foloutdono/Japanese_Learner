@@ -124,7 +124,7 @@ export function MissionsGate({ style, session = null }) {
   return (
     <>
       <div className="tpr-at msn-at" style={style}>
-        {/* One pill at both widths (plan 338, the owner's pick B): the
+        {/* One pill at both widths (plan 339, the owner's pick B): the
             roundel, a short rail per mission (gold once done) and what
             the day pays; the desk's room adds the name and the count.
             A reward waiting rims it in gold, and a day collected goes

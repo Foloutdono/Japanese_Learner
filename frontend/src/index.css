@@ -15006,6 +15006,18 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   font-family: var(--reading-font, inherit);
 }
 
+/* A reading that is the katakana twin of its own kanji (二's ニ, plan 338):
+   its romaji beside it, quiet, so the letter is not read as the glyph
+   again. Every surface that prints a reading shares it. */
+.reading-romaji {
+  margin-left: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
 /* 割合 on the study card (plan 177): the few readings the course uses
    most, each with its share under it. See ReadingShares. */
 .reading-shares { display: grid; gap: var(--sp-3); justify-items: center; width: 100%; }
@@ -17485,6 +17497,19 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 .dict-ex__seg {
   display: inline-block;
   white-space: nowrap;
+}
+/* A run with no ruby may break inside itself: in the wrapping flex row
+   it stays whole while it fits a line (the flex item is its own
+   max-content), and is shrunk to the line, breaking by the CJK rules
+   (a full stop never opens a line), only when it is longer than the
+   line -- a bubble's one long kana clause was cut off by the bubble. */
+.dict-ex__seg--run {
+  max-width: 100%;
+  white-space: normal;
+  /* Where the browser can read Japanese phrases it breaks between them
+     (ポイントカード | は | あります), not inside a word. */
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
 /* A word's reading over the word, centred (plan 146). ExampleSentence
    joins ONE word's kanji into one ruby, 学生 under がくせい, so the
@@ -32557,7 +32582,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .msn-pill { position: relative; display: inline-flex; align-items: center; gap: var(--sp-4); min-height: 40px; padding: 0 var(--sp-3) 0 var(--sp-2); border: 1px solid color-mix(in srgb, var(--text-on-panel-soft) 40%, transparent); border-radius: var(--r-pill); background: color-mix(in srgb, var(--bg-panel) 94%, transparent); color: var(--text-on-panel-soft); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; box-shadow: var(--elev-hang); cursor: pointer; }
 .msn-pill:hover, .msn-pill:focus-visible { border-color: var(--text-on-panel-soft); filter: none; }
 .msn-pill--still { cursor: default; }
-/* The pill (plan 338, the owner's pick B): 任 in a gold-washed roundel,
+/* The pill (plan 339, the owner's pick B): 任 in a gold-washed roundel,
    a short rail per mission (gold once done), what the day pays, a
    chevron. A reward waiting rims it in gold; a day collected goes quiet,
    its roundel filled and its sum gone. */

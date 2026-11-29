@@ -663,6 +663,7 @@ export default function TodayRun({ session }) {
               <ReadingsInput
                 key={`${card.card_id}:${cardNonce}`}
                 readings={nc.readings}
+                kanji={nc.kanji}
                 shares={nc.reading_shares}
                 submitted={answered}
                 onSubmit={reveal}

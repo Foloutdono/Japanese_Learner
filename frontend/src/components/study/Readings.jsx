@@ -12,7 +12,8 @@
 // it too) doesn't have to import QuizComponents — QuizComponents now
 // imports DictionaryDetail for the Flashcard's dictionary lookup sheet,
 // and that pair importing each other would be a circular dependency.
-import { pickVariedReadings, isOnyomiToken } from '../../domain/readingPick'
+import { pickVariedReadings, isOnyomiToken, lookalikeSound } from '../../domain/readingPick'
+import { kanaToRomaji } from '../../lib/romaji'
 import { formatPct, topReadings } from '../../domain/readingShare'
 import { useLang } from '../../LangContext'
 import { InfoIcon } from '../ui/Icons'
@@ -117,6 +118,21 @@ function readingVars(size, color, isLarge) {
   }
 }
 
+// A reading, and where it is the twin of the kanji it belongs to (二's ニ,
+// plan 338), its romaji beside it: "ニ ni" says it is a letter and not
+// the glyph over again. No other reading is touched. `kanji` is the card's
+// character; without it (a word's reading) the text stands as it is.
+export function ReadingText({ reading, kanji }) {
+  const twin = lookalikeSound(kanji, reading)
+  if (!twin) return reading
+  return (
+    <>
+      {reading}
+      <span className="reading-romaji" lang="ja-Latn">{kanaToRomaji(twin)}</span>
+    </>
+  )
+}
+
 // A register's name over its readings. With `onExplain` (the study
 // card's, plan 276) the name is a door onto the sheet that says what
 // the two readings are; its tap is its own and never turns the card
@@ -135,7 +151,7 @@ function GroupLabel({ label, center, onExplain }) {
   )
 }
 
-export function ReadingGroup({ label, readings, size = 18, color = 'var(--text-primary)', center = false, isLarge = false, limit, moreLabel, onExplain }) {
+export function ReadingGroup({ label, readings, size = 18, color = 'var(--text-primary)', center = false, isLarge = false, limit, moreLabel, onExplain, kanji }) {
   if (!readings.length) return null
   // The study card passes a limit; the dictionary passes none and gets
   // the lot. See domain/readingPick for why the few are chosen by stem
@@ -152,7 +168,7 @@ export function ReadingGroup({ label, readings, size = 18, color = 'var(--text-p
             {shown.length > 1 && (
               <span className="reading-group__item-index">{i + 1}.</span>
             )}
-            <span className="reading-group__item-text">{r}</span>
+            <span className="reading-group__item-text"><ReadingText reading={r} kanji={kanji} /></span>
           </span>
         ))}
         {/* Never truncate in silence: the count says the list is
@@ -168,7 +184,7 @@ export function ReadingGroup({ label, readings, size = 18, color = 'var(--text-p
 // Renders a kana reading field elegantly: on'yomi/kun'yomi split for a
 // kanji's mixed readings, or a plain (numbered if there's more than one)
 // list for a single-register reading like vocab. Returns null if empty.
-export function Readings({ kana, onLabel, kunLabel, size = 18, color, center = false, isLarge = false, limit, moreLabel, onExplain }) {
+export function Readings({ kana, onLabel, kunLabel, size = 18, color, center = false, isLarge = false, limit, moreLabel, onExplain, kanji }) {
   const tokens = splitReadingTokens(kana)
   if (!tokens.length) return null
 
@@ -178,13 +194,13 @@ export function Readings({ kana, onLabel, kunLabel, size = 18, color, center = f
   if (on.length && kun.length) {
     return (
       <div>
-        <ReadingGroup label={onLabel}  readings={on}  size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} onExplain={onExplain} />
-        <ReadingGroup label={kunLabel} readings={kun} size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} onExplain={onExplain} />
+        <ReadingGroup label={onLabel}  readings={on}  size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} onExplain={onExplain} kanji={kanji} />
+        <ReadingGroup label={kunLabel} readings={kun} size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} onExplain={onExplain} kanji={kanji} />
       </div>
     )
   }
 
-  return <ReadingGroup readings={tokens} size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} />
+  return <ReadingGroup readings={tokens} size={size} color={color} center={center} isLarge={isLarge} limit={limit} moreLabel={moreLabel} kanji={kanji} />
 }
 
 // ── 割合 on the study card (plan 177) ─────────────────────────────
@@ -195,7 +211,7 @@ export function Readings({ kana, onLabel, kunLabel, size = 18, color, center = f
 // readings, and the readings the card leaves out are counted as "+N".
 // Returns null where the kanji has no word in the course, so the caller
 // keeps the list it had.
-export function ReadingShares({ kana, shares, onLabel, kunLabel, size = 25, isLarge = false, moreLabel, onExplain }) {
+export function ReadingShares({ kana, shares, onLabel, kunLabel, size = 25, isLarge = false, moreLabel, onExplain, kanji }) {
   const { lang } = useLang()
   const { top, more } = topReadings(splitReadingTokens(kana), shares)
   if (!top.length) return null
@@ -211,7 +227,7 @@ export function ReadingShares({ kana, shares, onLabel, kunLabel, size = 25, isLa
           <div className="reading-group__list reading-group__list--center">
             {list.map(r => (
               <span key={r.reading} className={`reading-share reading-share--${r.tier}`}>
-                <span className="reading-share__text">{r.reading}</span>
+                <span className="reading-share__text"><ReadingText reading={r.reading} kanji={kanji} /></span>
                 <span className="reading-share__pct">{formatPct(r.pct, lang)}<small>%</small></span>
               </span>
             ))}

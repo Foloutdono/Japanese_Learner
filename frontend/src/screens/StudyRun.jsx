@@ -425,6 +425,7 @@ export default function StudyRun({ session }) {
               <ReadingsInput
                 key={nc.card_id}
                 readings={nc.readings}
+                kanji={nc.kanji}
                 shares={nc.reading_shares}
                 submitted={answered}
                 onSubmit={onFlashcardReveal}

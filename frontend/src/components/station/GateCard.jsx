@@ -575,7 +575,7 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
               : <LineKeys mix={mix} titles={titlesOf(t)} label={t.todayLines} />}
         </div>
         {/* 任務 (plan 331): the day's missions, one pill under the legend, a
-            clear step below it since the pill grew to its rails (plan 338). */}
+            clear step below it since the pill grew to its rails (plan 339). */}
         {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + BELOW.keys + 38)} />}
       </section>
       <span className="tdy__air" aria-hidden="true" />

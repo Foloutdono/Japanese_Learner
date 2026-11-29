@@ -5,6 +5,7 @@ import { playClick } from '../../lib/audio'
 import { romajiEquals, kanaToRomaji, toHiragana } from '../../lib/romaji'
 import { composing } from '../../lib/keyGuards'
 import { formatPct, shareTier, sharePct } from '../../domain/readingShare'
+import { ReadingText } from './Readings'
 
 // ── 読み入力 — the readings drill's answer field ────────────────
 // A kanji has an open-ended number of readings and nobody agrees how many
@@ -77,7 +78,7 @@ function pieces(text) {
 // component rather than an old one racing to clear itself. Resetting in an
 // effect would leave one render in which the previous card's answers are
 // still on screen under the new card's prompt.
-export default function ReadingsInput({ readings, shares, submitted, onSubmit }) {
+export default function ReadingsInput({ readings, shares, submitted, onSubmit, kanji }) {
   const { t, lang } = useLang()
   const on  = readings?.on  ?? []
   const kun = readings?.kun ?? []
@@ -208,7 +209,7 @@ export default function ReadingsInput({ readings, shares, submitted, onSubmit })
                     className={`readings-input__chip readings-input__chip--${ok ? 'ok' : 'missed'}`}
                     lang="ja"
                   >
-                    {e.reading}
+                    <ReadingText reading={e.reading} kanji={kanji} />
                     {pct !== null && (
                       <span className={`readings-input__pct readings-input__pct--${shareTier(pct)}`}>
                         {formatPct(pct, lang)}<small>%</small>
