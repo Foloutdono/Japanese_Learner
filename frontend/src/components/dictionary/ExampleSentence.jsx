@@ -136,16 +136,20 @@ export function ExampleSentence({ ex, senseNumber, showTr = true, revealed = fal
               const content = seg.reading
                 ? <ruby className={[seg.over && 'dict-ex__ruby--over', seg.abuts && 'dict-ex__ruby--abuts'].filter(Boolean).join(' ') || undefined}>{seg.text}<rt>{seg.reading}</rt></ruby>
                 : seg.text
+              // A part with no ruby is a run of kana or text, and a run
+              // longer than the line (のおつりです。レシートはいりますか。)
+              // has to break inside itself or it leaves its bubble.
+              const run = seg.reading ? '' : ' dict-ex__seg--run'
               if (seg.tail) {
                 return (
-                  <span key={j} className="dict-ex__seg">
+                  <span key={j} className={`dict-ex__seg${run}`}>
                     {seg.highlight ? <mark className="dict-ex__hl">{content}</mark> : content}{seg.tail}
                   </span>
                 )
               }
               return seg.highlight
                 ? <mark key={j} className="dict-ex__hl dict-ex__seg">{content}</mark>
-                : <span key={j} className="dict-ex__seg">{content}</span>
+                : <span key={j} className={`dict-ex__seg${run}`}>{content}</span>
             })
           : ex.jp}
       </Line>

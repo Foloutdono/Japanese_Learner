@@ -157,6 +157,30 @@ describe('ExampleSentence furigana', () => {
     }
   }
 
+  // The conversation's bubble (plan 223): a clause of kana with no
+  // furigana is one part, and its parts do not break, so the run left
+  // its bubble. It wraps inside itself where it is longer than the line.
+  it('keeps a long run of kana inside a narrow line', async () => {
+    const run = 'のおつりです。レシートはいりますか。ポイントカードはありますか。'
+    const segments = [P('九', 'きゅう', 0), P('千', 'せん', 0), K(run)]
+    for (const width of [390, 320]) {
+      const root = await lay(segments, width)
+      const line = root.getBoundingClientRect()
+      for (const seg of root.querySelectorAll('.dict-ex__seg')) {
+        const box = seg.getBoundingClientRect()
+        expect(box.right, `${width}px: ${seg.textContent} stays in the line`).toBeLessThanOrEqual(line.right + 0.5)
+      }
+      expect(root.scrollWidth, `${width}px: nothing is cut off`).toBeLessThanOrEqual(root.clientWidth)
+      expect(baseText(root)).toBe('九千' + run)
+    }
+  })
+
+  it('keeps a short kana run whole when it fits', async () => {
+    const root = await lay([P('今', 'いま', 0), K('です。')], 1300)
+    const seg = [...root.querySelectorAll('.dict-ex__seg')].find(s => s.textContent === 'です。')
+    expect(seg.getBoundingClientRect().height).toBeLessThan(40)
+  })
+
   it('joins one word\'s readings and never two words\'', async () => {
     const root = await lay(SENTENCES.karuizawa, 1300)
     const rubies = [...root.querySelectorAll('ruby')]

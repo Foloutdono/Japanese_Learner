@@ -17486,6 +17486,16 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   display: inline-block;
   white-space: nowrap;
 }
+/* A run with no ruby may break inside itself: in the wrapping flex row
+   it stays whole while it fits a line (the flex item is its own
+   max-content), and is shrunk to the line, breaking by the CJK rules
+   (a full stop never opens a line), only when it is longer than the
+   line -- a bubble's one long kana clause was cut off by the bubble. */
+.dict-ex__seg--run {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 /* A word's reading over the word, centred (plan 146). ExampleSentence
    joins ONE word's kanji into one ruby, 学生 under がくせい, so the
    word stays one word rather than 学 生 -- and never two words'
