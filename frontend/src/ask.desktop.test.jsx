@@ -118,18 +118,19 @@ const field = () => $('.desk-ask__field')
 const turns = () => $$('.desk-ask__turn')
 
 describe('the asking in a sentence run', () => {
-  it('stands sealed in the lines panel\'s lower half until the answer is graded', async () => {
+  it('stands sealed in the run\'s panel until the answer is graded', async () => {
     await reading()
     await settle(300)
     const panel = $('.desk-run__left .desk-sentences')
     expect(panel.querySelector(':scope > .desk-ask')).not.toBeNull()
     expect(field().disabled).toBe(true)
     expect($('.desk-ask__hint').textContent).toBe('Les questions s’ouvrent une fois ta réponse notée.')
-    // The list and the asking a half each.
-    const list = panel.querySelector('.desk-sentences__list').getBoundingClientRect()
+    // No list of lines above it (2026-11-29): the asking takes the
+    // panel down to the rhythm.
+    expect(panel.querySelector('.desk-sentences__list')).toBeNull()
     const asking = panel.querySelector('.desk-ask').getBoundingClientRect()
-    expect(Math.abs(list.height - asking.height)).toBeLessThan(40)
-    expect(asking.top).toBeGreaterThanOrEqual(list.bottom)
+    const rhythm = panel.querySelector('.desk-rhythm').getBoundingClientRect()
+    expect(asking.bottom).toBeLessThanOrEqual(rhythm.top + 1)
     await grade('denki')
     expect(field().disabled).toBe(false)
     expect(field().placeholder).toBe('Ta question…')
@@ -195,7 +196,7 @@ describe('the asking in a sentence run', () => {
     expect(field().disabled).toBe(false)
   })
 
-  it('keeps a thread per sentence: a reopened line has its own', async () => {
+  it('keeps a thread per sentence: the next one starts its own', async () => {
     await reading()
     await settle(300)
     await grade('denki')
@@ -210,14 +211,9 @@ describe('the asking in a sentence run', () => {
     await grade('yama')
     await ask('Question sur la deuxième ?')
     expect(askCalls()[1].sentence).toBe(SECOND.phrase)
-    // The first sentence, reopened from the list: its thread and its context.
-    $$('.desk-sentences__list button.desk-sentence')[0].click()
-    await settle(250)
+    expect(askCalls()[1].history ?? []).toHaveLength(0)
     expect(turns()).toHaveLength(1)
-    expect(turns()[0].textContent).toContain('Question sur la première ?')
-    await ask('Encore une ?')
-    expect(askCalls()[2]).toMatchObject({ sentence: FIRST.phrase, answer: 'denki', point: '〜ましょうか' })
-    expect(askCalls()[2].history).toHaveLength(1)
+    expect(turns()[0].textContent).toContain('Question sur la deuxième ?')
   }, 30_000)
 
   it('stops at five questions a sentence', async () => {
@@ -279,7 +275,7 @@ describe('the asking in comprehension', () => {
 })
 
 describe('the asking beside a sentence still to grade', () => {
-  it('keeps its digits: a question typed in a reopened line\'s thread grades nothing', async () => {
+  it('is sealed again while the next sentence waits for its grade', async () => {
     await reading()
     await settle(300)
     await grade('denki')
@@ -293,13 +289,7 @@ describe('the asking beside a sentence still to grade', () => {
     await userEvent.keyboard('{Enter}')
     await settle(250)
     expect($('.rating-bar')).not.toBeNull()
-    $$('.desk-sentences__list button.desk-sentence')[0].click()
-    await settle(250)
-    const results = () => apiFetch.mock.calls.filter(c => c[0] === '/api/reading/result').length
-    const before = results()
-    await ask('Que veut dire 1 ou 2 ?', { typed: true })
-    expect(results()).toBe(before)
-    expect($('.rating-bar')).not.toBeNull()
-    expect(askCalls().at(-1)).toMatchObject({ question: 'Que veut dire 1 ou 2 ?', sentence: FIRST.phrase })
+    expect(field().disabled).toBe(true)
+    expect($('.desk-sentences__list')).toBeNull()
   })
 })

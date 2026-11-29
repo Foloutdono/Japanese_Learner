@@ -539,7 +539,6 @@ const quiz = {
   // An exercise on three panels (plan 129): the run's sentences, each with
   // the grade it got, and an exercise's keys.
   deskLinesLabel:      'This run’s sentences',
-  deskLinesNow:        'now',
   deskLinesRated:      'Sentences',
   deskQuestionsRated:  'Questions',
   deskPerMinuteLines:  'Sentences / min',
@@ -550,7 +549,6 @@ const quiz = {
   deskKeyReveal:       'shows the sentence',
   deskKeyPick:         'picks an answer',
   deskKeyNext:         'next question',
-  deskKeyWalk:         'walks the questions',
   // 問 — a question about the exercise, on the desk (plan 131) and, on a
   // phone, on a page of its own (plan 197): open once the answer is graded,
   // short, precise, about this exercise only.
@@ -1026,7 +1024,6 @@ const stats = {
   overview:        'Overview',
   streak:          'Streak',
   resultNotSaved:  "This answer could not be saved to your record and will not appear in it.",
-  runStreak:       (n, best) => `${n} in a row · best ${best}`,
   accuracy:        'Accuracy',
   dueToday:        'Due today',
 

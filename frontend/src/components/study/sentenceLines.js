@@ -24,11 +24,3 @@ export function useSentenceKeys({ listen = false, reveal = false } = {}) {
     [t.keyEscape, t.deskKeyLeave],
   ]
 }
-
-// The row of the sentence on the stage: an ellipsis until the answer is
-// in -- the line list stands beside the card, and before the answer the
-// sentence is the card's to show or to cover (reading's clock covers
-// it) and dictation's to withhold -- then the line itself, graded or not.
-export function currentLine(text, quality = null) {
-  return text ? { label: text, lang: 'ja', quality } : { label: '…', lang: undefined, quality: null }
-}

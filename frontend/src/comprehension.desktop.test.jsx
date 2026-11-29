@@ -116,13 +116,13 @@ describe('comprehension on the desk', () => {
   it('answers a whole paper from the keyboard', async () => {
     await toQuestions()
     expect($('.mcq-row').getAttribute('aria-keyshortcuts')).toBe('A 1')
-    // The keys are the run's lines' to print on the panels (plan 129),
-    // not the button's.
+    // The keys are Help's to print on the panels (plan 129), not the
+    // button's.
     expect($('.stage__foot .btn-primary .desk-kbd')).toBeNull()
     expect($('.stage__foot .btn-primary').getAttribute('aria-keyshortcuts')).toBe('Enter')
     expect($('.run-help .desk-keys').textContent).toMatch(/A–D.*Entrée/)
-    // The question asked so far is the lines' last row, the one lit.
-    expect($('.desk-sentence--lit').textContent).toContain('Where did they wait?')
+    // No list of the questions asked (2026-11-29).
+    expect($('.desk-sentences__list')).toBeNull()
     press('b')
     await settle(40)
     expect($$('.mcq-row')[1].getAttribute('aria-pressed')).toBe('true')
@@ -144,30 +144,32 @@ describe('comprehension on the desk', () => {
     expect($$('.desk-run__side .bkd-passage__item')).toHaveLength(2)
     expect($('.btn-secondary[aria-expanded]')).toBeNull()
 
-    // The review as the exam's (plan 129): the questions are the run's
-    // lines, each with its verdict, and the first miss is open on
-    // arrival -- its card in the middle, its options marked, and the
-    // sentence it quotes (「電車」) open in the breakdown.
-    expect($('.stage > .qrows')).toBeNull()
-    expect($('.stage > .result-lattice')).toBeNull()
-    const rows = $$('.desk-sentences__list button.desk-sentence')
+    // The review (2026-11-29, the run's lines cut): the questions are the
+    // phone's rows, each with its verdict, and the first miss is open on
+    // arrival -- its options marked under it, and the sentence it quotes
+    // (「電車」) open in the breakdown. The score is the run's figures.
+    expect($('.desk-sentences__list')).toBeNull()
+    expect($('.stage .result-lattice')).toBeNull()
+    const rows = $$('.stage .qrows button.qrow')
     expect(rows).toHaveLength(2)
-    expect(rows[0].querySelector('.desk-sentence__dot--q4')).not.toBeNull()
-    expect(rows[1].querySelector('.desk-sentence__dot--q1')).not.toBeNull()
-    expect(rows[1].getAttribute('aria-current')).toBe('true')
-    expect($('.stage .prompt-card--ask').textContent).toContain('電車')
+    expect(rows[0].querySelector('.exam-review-row__mark--ok')).not.toBeNull()
+    expect(rows[1].querySelector('.exam-review-row__mark--x')).not.toBeNull()
+    expect(rows[1].getAttribute('aria-expanded')).toBe('true')
+    expect($('.stage .qrow__detail').textContent).toContain('電車')
     expect($('.stage .mcq-row--correct').textContent).toContain('train')
     expect($('.stage .mcq-row--wrong').textContent).toContain('friend')
+    // The quoted sentence stands in the side, not again under the row.
+    expect($('.stage .qrow__source')).toBeNull()
     const open = $('.desk-run__side .bkd-passage__item--open')
     expect(open.textContent).toContain('The train was late.')
     // The figures are the paper's: two questions, one right.
     expect($('.desk-run__left .desk-figs').textContent).toMatch(/2.*50/)
 
-    // Another question from the lines: its card takes the middle.
+    // Another question from its row: it opens in the middle.
     rows[0].click()
     await settle()
-    expect($('.stage .prompt-card--ask').textContent).toContain('Where did they wait?')
-    expect(rows[0].getAttribute('aria-current')).toBe('true')
+    expect($('.stage .qrow__detail').textContent).toContain('Where did they wait?')
+    expect(rows[0].getAttribute('aria-expanded')).toBe('true')
     rows[1].click()
     await settle()
 
@@ -203,13 +205,13 @@ describe('comprehension on the desk', () => {
     press('a'); await settle(40); press('Enter'); await settle(40)
     press('c'); await settle(40); press('Enter'); await settle(250)
     // Q1 quotes nothing; its `at` opens the first sentence beside it.
-    expect($('.stage .prompt-card--ask').textContent).toContain('Where did they wait?')
+    expect($('.stage .qrow__detail').textContent).toContain('Where did they wait?')
     expect($('.desk-run__side .bkd-passage__item--open').textContent).toContain('I waited for a friend at the station.')
     const why = $('.stage .comp-why')
     expect(why.textContent).toBe(WHY)
     expect($('.stage .mcq-list').compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     // A right answer says no why.
-    $$('.desk-sentences__list button.desk-sentence')[1].click()
+    $$('.stage .qrows button.qrow')[1].click()
     await settle()
     expect($('.stage .comp-why')).toBeNull()
     expect($('.desk-run__side .bkd-passage__item--open').textContent).toContain('The train was late.')

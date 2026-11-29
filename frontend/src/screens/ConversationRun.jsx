@@ -9,7 +9,6 @@ import { welded } from '../locales/frenchSpacing'
 import { StudyStage } from '../components/study/StudyStage'
 import PromptCard from '../components/study/PromptCard'
 import RatingBar from '../components/study/RatingBar'
-import { RunStreak } from '../components/study/RunStreak'
 import SpeakToggle from '../components/study/SpeakToggle'
 import { TutorReview, TutorVerdict } from '../components/study/TutorReview'
 import { SentenceLead, AnswerWell, CorrectedInPlace, MarkedAnswer } from '../components/study/PracticeCard'
@@ -615,7 +614,6 @@ function Run({ session, id, mode }) {
         )
         : null}
       pass={false}
-      tally={<RunStreak />}
       aside={<SpeakToggle variant="head" />}
       toast={fare.toast}
       onToastDone={fare.toastDone}

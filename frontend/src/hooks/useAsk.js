@@ -5,10 +5,7 @@ import { useLang } from '../LangContext'
 import { askHistory, askResetsAt, MAX_TURNS } from '../domain/ask'
 
 // ── 問 — the asking's state, for one practice run (plan 131) ──────────
-// A thread per sentence, keyed as the run's lines are (hooks/useRunLines):
-// the sentence on the stage has its key, and a line reopened from the
-// list keeps its own thread, so going back to a sentence finds what was
-// asked about it. A question goes out with the exercise's context
+// A thread per sentence: the sentence on the stage has its key. A question goes out with the exercise's context
 // (domain/ask's askContext) and the thread's answered exchanges; the
 // answer, a decline (the question was not the exercise's) or a failure
 // comes back into the same entry.
