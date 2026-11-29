@@ -2000,6 +2000,10 @@ const misc = {
   speakOnReveal:      'Bacakan saat dibuka',
   speakOnRevealOn:    'Bacakan jawaban saat dibuka',
   speakOnRevealOff:   'Berhenti membacakan jawaban saat dibuka',
+  // Petunjuk poin pada terjemahan (components/study/PointHintToggle.jsx).
+  pointHint:          'Petunjuk: poin tata bahasa',
+  pointHintOn:        'Tampilkan poin tata bahasa yang harus dipakai',
+  pointHintOff:       'Sembunyikan poin tata bahasa yang harus dipakai',
 
   // ── Study modes (domain/studyModes.js) ──
   // One label + description per mode key. Namespacing means these need no

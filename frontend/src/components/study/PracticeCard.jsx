@@ -33,8 +33,9 @@ import {
 // well's foot, its figure a rung down (A2.3).
 
 /** The grammar point the sentence was written for, as a tag at the
- *  card's top: a caption naming it and the pattern, its edge the line's
- *  pigment. `used` is a word on whether the learner's sentence uses it
+ *  card's top, drawn as a station's nameplate (the owner's pick A of the
+ *  canvas "the point chip"): the pattern leads, a small caption over
+ *  it, and the line's pigment as the stripe along its foot. `used` is a word on whether the learner's sentence uses it
  *  -- the tutor's (translation) or the detector's (composition): a check
  *  when it does, a cross when it does not, nothing when no one said.
  *  With `onOpen` the tag is a door to the point's lesson (plan 213). */
@@ -43,8 +44,10 @@ export function PointTag({ point, label, used = null, onOpen = null }) {
   if (!point) return null
   const body = (
     <>
-      <span className="pcard-tag__cap">{label}</span>
-      <span className="pcard-tag__jp" lang="ja">{point}</span>
+      <span className="pcard-tag__text">
+        <span className="pcard-tag__cap">{label}</span>
+        <span className="pcard-tag__jp" lang="ja">{point}</span>
+      </span>
       {used === true && <CheckIcon size={12} className="pcard-tag__used" />}
       {used === false && <CrossIcon size={12} className="pcard-tag__used pcard-tag__used--x" />}
       {typeof used === 'boolean' && <span className="sr-only">{used ? t.reviewGrammarUsed : t.reviewGrammarMissed}</span>}

@@ -500,7 +500,7 @@ const Fixture = () => (
           on the page's ground stepped through the card. */}
       <div className="prompt-card prompt-card--footed prompt-card--page">
         <div className="prompt-card__body prompt-card__body--page prose">
-          <span className="pcard-tag"><span className="pcard-tag__cap pr-label">Point</span><span className="pcard-tag__jp">〜ましょう</span></span>
+          <span className="pcard-tag"><span className="pcard-tag__text"><span className="pcard-tag__cap pr-label">Point</span><span className="pcard-tag__jp">〜ましょう</span></span></span>
           <span className="pcard-lead__jp"><span className="pcard-hit pcard-hit--x">十本</span><sup className="pcard-pin pr-pin">2</sup></span>
           <span className="pcard-lead__ro pr-romaji">ashita wa</span>
           <span className="prose__ai pr-ai">Natural and correct.</span>

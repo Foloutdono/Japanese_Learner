@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **340** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill). `git ls-tree HEAD plans/` under-reports
+  The next free number is **341** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -379,6 +379,21 @@ runtime purpose.
   (`decks.SOURCE_FOR_TYPE`, held equal by `tests/test_import_match.py`), so
   a new source is added to both. A linked card is the app's, in its own
   gloss and sentences: the learner's pasted meaning is not kept beside it.
+- **A grammar card that says a sentence is taken apart and asked about (plan
+  340).** Construire, Choisir, fill-in and Écrire cards, in Today's run and in
+  the grammar run alike, carry the sentence's breakdown in the reveal corner
+  and a question once answered: `hooks/useGrammarCardAsk` is the one
+  definition of the card's sentence, its breakdown and its thread
+  (`domain/ask.grammarCardAsk`, key `card:<id>`, sealed until the answer is in
+  because before it the sentence is the key), asked as mode `grammar_card`
+  (`routes/ask.py`, its own wording: an exercise answered, not the tour's first
+  meeting). The desk has no panel for it: the left column's walk stands whole
+  (plan 198) and the right one holds the docked entry, so the door is a 問 in
+  the card's corner (`RevealActions`' `onAsk`) and the page a centred reading
+  column, where a phone has the button in the card. A card that says no
+  sentence (a flip card of a rule) has nothing to ask about. A new run that
+  draws a grammar card through `CardPrompt` gets both by passing `breakdown`
+  and `ask`.
 - **One progress number.** A card's progress is `srs._progress`, 0 (new) to
   1 (mastered); every `learned / total`, bar and figure sums it. Never add a
   second curve beside it.

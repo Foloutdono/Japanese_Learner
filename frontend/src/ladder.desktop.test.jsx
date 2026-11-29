@@ -132,3 +132,27 @@ describe('the ladder’s Choisir on the desk', () => {
     expect(scrollers()).toEqual([])
   })
 })
+
+// Plan 338: a grammar card that says a sentence takes a question and opens
+// its breakdown on the desk too. The asking is a door in the card's corner
+// and the page over the run, as a phone has it: the card has no height to
+// spare for a button and the left column none for a panel, since the walk
+// stands whole in it (above).
+describe('the asking and the breakdown on the desk', () => {
+  it('opens a question page from the answered card, the walk still whole', async () => {
+    await mount()
+    expect(document.querySelector('.reveal-actions')).toBeNull()
+    document.querySelector('.gl-tile[data-choice="3"]').click()
+    await settle(800)
+    expect(document.querySelector('.reveal-actions [aria-label="Break down the sentence"]')).toBeTruthy()
+    expect(document.querySelector('.prompt-card .ask-launch')).toBeNull()
+    const door = document.querySelector('.reveal-actions [aria-label="Ask a question"]')
+    expect(door).toBeTruthy()
+    expect(scrollers()).toEqual([])
+    door.click()
+    await settle(200)
+    const page = document.querySelector('.ask-layer[role="dialog"]')
+    expect(page).toBeTruthy()
+    expect(page.querySelector('.ask-echo__main').textContent.length).toBeGreaterThan(0)
+  }, 30000)
+})

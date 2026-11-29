@@ -9,6 +9,9 @@ import {
 } from './GrammarPieces'
 import { RadicalAnswer } from './RadicalPieces'
 import PromptCard from './PromptCard'
+import { AskEntry } from './AskPage'
+import { useAskPage } from '../../hooks/useAskPage'
+import { useDesk } from '../../hooks/useDesk'
 import { speakJapanese, playKana, kanaSound } from '../../lib/audio'
 import { RENDER, HINTS } from '../../domain/studyModes'
 import { wordForm, cardShape } from '../../domain/cardShape'
@@ -46,7 +49,19 @@ export default function CardPrompt({
   // being studied. The section screens build it from their own
   // selection; the daily queue and a deck session build it per card.
   foot,
+  // A grammar card that says a sentence, taken apart in the reveal
+  // corner (`breakdown`: the sentence and its translation) and asked
+  // about once answered (`ask`: the run's useAsk, with the card's thread
+  // as `key`, `context` and `open`; plan 340, as GrammarRun has them).
+  breakdown = null,
+  ask = null,
 }) {
+  // 問 (plan 340): a button in the card on a phone, a door in its corner
+  // on the desk, where the card has no height to spare for one.
+  const desk = useDesk()
+  const askPage = useAskPage()
+  const askDoor = desk && ask?.open ? askPage.show : null
+
   if (!card) return null
 
   const c = card
@@ -340,14 +355,14 @@ export default function CardPrompt({
             {answered && isWrite && <GrammarAnswer card={c} size={36} divided />}
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}
-              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} />
+              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} breakdown={breakdown} onAsk={askDoor} />
           </>
         ) : isContrast ? (
           <>
             <GrammarChoose card={c} revealed={answered} selected={selected} t={t} />
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}
-              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} />
+              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} breakdown={breakdown} onAsk={askDoor} />
           </>
         ) : !choicesOn ? (
           <Flashcard
@@ -384,6 +399,7 @@ export default function CardPrompt({
                   )
             }
             dictCategory="grammar" dictId={pointId} session={session} lesson={lesson}
+            breakdown={breakdown} onAsk={askDoor}
           />
         ) : (
           /* Choices on — the prompt does NOT swap: the answer is
@@ -405,9 +421,10 @@ export default function CardPrompt({
             {isFill && answered && <GrammarAnswer card={c} size={36} divided />}
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}
-              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} />
+              dictCategory="grammar" dictId={pointId} session={session} lesson={lesson} breakdown={breakdown} onAsk={askDoor} />
           </>
         )}
+        {ask && <AskEntry ask={ask.asking} askKey={ask.key} context={ask.context} open={ask.open} title={t.grammarTitle} control={askPage} launch={!desk} onDesk />}
       </PromptCard>
     )
   }
