@@ -433,9 +433,24 @@ def spells_out(translation: str, japanese: str) -> bool:
     return SequenceMatcher(None, said, line, autojunk=False).ratio() >= SPELLED_LIKENESS
 
 
+# Hepburn's macrons are the long vowel written once: kyō is kyou, not
+# kyo with its accent stripped (fold would read きょ).
+_MACRONS = str.maketrans({
+    "ā": "aa", "ī": "ii", "ū": "uu", "ē": "ee", "ō": "ou",
+    "â": "aa", "î": "ii", "û": "uu", "ê": "ee", "ô": "ou",
+    "Ā": "Aa", "Ī": "Ii", "Ū": "Uu", "Ē": "Ee", "Ō": "Ou",
+})
+# A word typed whole, its particle inside it (hanashitewaikemasen,
+# gakuseidewaarimasen): は said wa where only the particle can stand. でわ
+# is no word of the language, and てわ only in 手渡す, so each is read は
+# before what a ては／では is followed by.
+_PARTICLE_INSIDE = re.compile(r"(?<=[てで])わ(?=いけ|いい|なら|だめ|こま|あり|ない|なく|なかっ|$)")
+
+
 def _word_kana(word: str) -> str | None:
     from study.search_match import _ROMAJI, fold as latin, to_kana
 
+    word = word.translate(_MACRONS)
     # kon'nichiwa: the apostrophe only closes the ん, where
     # "konnichiwa" would have to guess; ra-men's hyphen is its long vowel.
     pieces = re.split(r"([-'’])", latin(word))
@@ -471,6 +486,42 @@ def kana_of(text: str) -> str | None:
         if kana is None:
             out.append(word)
             continue
-        out.append(kana)
+        out.append(kana if particle else _PARTICLE_INSIDE.sub("は", kana))
         read += 1
     return "".join(out) if read else None
+
+
+# ── What romaji cannot say, read off the sentence it answers (2026-11-29) ──
+# wa is は or わ, o is を or お, e is へ or え, and a long vowel is typed
+# as often short as not (toukyou, tokyo). kana_of reads a particle typed
+# as a word of its own, but "hanashitewaikemasen" was read はなしてわ and
+# the tutor marked わ → は an error: a fix of the alphabet, which the
+# learner never chose. Where the sentence the answer is set against has
+# the other kana at the same place, the learner meant that one.
+# (as typed, as meant): the particles, and the o of a long vowel (too, tou).
+ROMAJI_TWINS = {("わ", "は"), ("お", "を"), ("え", "へ")}
+_ROMAJI_TWINS = ROMAJI_TWINS | {("お", "う")}
+_LONG_AFTER = re.compile(r"[おこそとのほもよろごぞどぼぽうくすつぬふむゆるぐずづぶぷょゅ]$")
+
+
+def settle_kana(kana: str, reference: str) -> str:
+    """`kana` (an answer typed in romaji, as kana_of read it) with each
+    sound romaji leaves open settled the way `reference` (kana) writes it
+    at the same place: は for わ, を for お, へ for え, a long う or ー the
+    typing dropped. Nothing else is touched: a wrong word stays wrong."""
+    if not kana or not reference:
+        return kana
+    import difflib
+
+    out = []
+    matcher = difflib.SequenceMatcher(None, kana, reference, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        mine, theirs = kana[i1:i2], reference[j1:j2]
+        if tag == "replace" and len(mine) == len(theirs):
+            mine = "".join(
+                b if (a, b) in _ROMAJI_TWINS else a for a, b in zip(mine, theirs)
+            )
+        elif tag == "insert" and theirs in ("う", "ー") and _LONG_AFTER.search("".join(out)):
+            mine = theirs
+        out.append(mine)
+    return "".join(out)

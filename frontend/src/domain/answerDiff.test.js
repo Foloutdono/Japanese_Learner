@@ -299,6 +299,18 @@ describe('the tutor\'s fixes, placed', () => {
       ])
     })
 
+    it('numbers a change by the fix that names it whole, before an issue that quotes its piece', () => {
+      // The first fix's issue quotes 「は」, the particle the second one changes.
+      const runs = correctionFixes('ここははなしていけません', [{ text: 'ここではなしてはいけません' }], [
+        { given: '', fix: 'は', issue: '「〜ては」 garde son 「は」 avant 「いけません」.', severity: 'error' },
+        { given: 'は', fix: 'で', issue: '「は」 marque le thème ; le lieu prend 「で」.', severity: 'error' },
+      ]).filter(r => r.kind === 'fix')
+      expect(runs.map(r => [r.del, r.ins.map(p => p.text).join(''), r.n])).toEqual([
+        ['は', 'で', 2],
+        ['', 'は', 1],
+      ])
+    })
+
     it('places a fix by the exact text before text that merely holds it', () => {
       const runs = correctionFixes('ab', [{ text: 'abc' }], [
         { given: '', fix: 'abc', severity: 'error' },

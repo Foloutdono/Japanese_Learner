@@ -751,6 +751,8 @@ export function fixMarks(sentence, fixes) {
  * taken out in what the learner wrote (`given`, or the issue's quotes),
  * the exact one before one that merely contains it.
  */
+const plain = text => (text ?? '').replace(/[「」『』"'\s\u3000〜~]/g, '')
+
 export function correctionFixes(given, parts, fixes) {
   const out = []
   for (const run of correctionParts(given, parts)) {
@@ -769,7 +771,11 @@ export function correctionFixes(given, parts, fixes) {
   for (const f of out) {
     if (f.kind !== 'fix') continue
     const ins = f.ins.map(p => p.text).join('')
-    const exact = find(note => (ins && wants(note).includes(ins)) || (f.del && wrote(note).includes(f.del)))
+    // The fix that names this very change, given and fix both, before one
+    // whose issue merely quotes a piece of it: an issue explaining one fix
+    // quotes the particle another fix changes.
+    const own = find(note => note.given != null && (note.given || '') === f.del && plain(note.fix) === ins)
+    const exact = own >= 0 ? own : find(note => (ins && wants(note).includes(ins)) || (f.del && wrote(note).includes(f.del)))
     const i = exact >= 0 ? exact : find(note => (
       (ins && wants(note).some(q => q.includes(ins))) || (f.del && wrote(note).some(q => q.includes(f.del)))
     ))

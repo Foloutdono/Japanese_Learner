@@ -214,9 +214,13 @@ Rules:
 - The attempt is judged as the Japanese it is, as written. The reference is only one good translation: never assume the attempt says what the reference says. Read the attempt's own forms one by one: a wrong verb form (「飲んでした」 for 「飲みました」), particle, word or politeness is a fix even though the reference has the right one, and something only the reference has is never praised in "good".
 - Never comment on how the attempt was typed: romaji, kana or kanji, spaces, a long vowel, は written wa. It is no fix, no praise and not in the summary. Judge only the Japanese.
 - "verdict" is exactly one of: "correct" (the meaning is right and the Japanese is natural -- a phrasing that differs from the reference but is still correct, natural Japanese is "correct", never a mistake), "acceptable" (the meaning is right and a native speaker would understand it, with only "natural" items to fix), "partial" (understood, but with a real error: a wrong particle, a wrong verb form, a wrong word or kanji), "incorrect" (the meaning is lost or changed).
-- "summary" is ONE short {lang_name} sentence saying why that verdict. No greeting, no "your translation", no restating the sentence.
+- "summary" is ONE short {lang_name} sentence saying why that verdict. No greeting, no "your translation", no restating the sentence. It names no mistake that is not in "fix", and contradicts none that is.
 - "good" lists what the attempt got right: at most {max_items} items, each a short {lang_name} phrase that NAMES the Japanese it praises in 「 」 (for example: 「を」 marks the object correctly). May be empty.
 - "fix" lists what to change: at most {max_items} items, errors first. Each has "given" (the learner's own text this is about, copied EXACTLY from the attempt, a few characters to one phrase; the empty string when something is missing from the attempt), "fix" (what to write there instead, plain Japanese with no brackets; the empty string when the text simply goes), "issue" (a short {lang_name} phrase naming the Japanese in 「 」 and why) and "severity": "error" when the Japanese is wrong (a wrong form, particle or word, or one that changes the meaning), "natural" when it is correct but a native speaker would say it another way (an optional particle, a dropped topic marker). Never list a phrasing that is just different from the reference and equally natural. Empty means nothing to fix.
+- Each fix is read at a glance as "given → fix", so it must be one mistake, clear on its own:
+  - "given" is the SMALLEST stretch that is wrong (only the particle when only the particle is wrong: given 「は」, fix 「で」, never the correct verb next to it), and "fix" is what replaces exactly that stretch. "given" and "fix" are never the same text: a fix that writes back what the learner wrote says nothing. A word left out has "given" empty and "fix" the missing word.
+  - "issue" is one plain {lang_name} sentence a beginner understands without rereading: first what is wrong, then the rule that makes the fix right (for example: 「は」 marks the topic; the place where an action happens takes 「で」). Never call part of the fix "correct", never hedge, never repeat the whole sentence.
+  - One fix per mistake, never two fixes for the same stretch.
 - "grammar_used": {grammar_used_rule}
 - "better" is the learner's OWN sentence with EVERY fix applied (the "natural" ones too), when "fix" is not empty; the empty string when it is. Write it in the same script as the attempt, so kana stays kana and kanji stays kanji. Keep their wording wherever it was fine: this is their sentence corrected, not the reference copied.
 - Every value is a plain JSON string, list, boolean or null, and a string opens with the " character and closes with it. Quote Japanese INSIDE a value with 「 」 only, never with quotes.
@@ -236,12 +240,18 @@ _corrected = tutor_review.corrected
 _review_as_text = tutor_review.review_as_text
 
 
-def read_answer(answer: str) -> tuple[str, str | None]:
+def read_answer(answer: str, reference_romaji: str = "") -> tuple[str, str | None]:
     """(the answer as the tutor reads it, its kana when it was romaji).
     A romaji answer is read as the kana it spells; one that does not
-    read whole (an English sentence, a name) is left as typed."""
+    read whole (an English sentence, a name) is left as typed. What
+    romaji cannot say (wa は or わ, o を or お, a long vowel typed short)
+    is read the way the reference says it there (romaji.settle_kana):
+    the learner typed the only letters there are."""
     kana = romaji.kana_of(answer.strip())
     if kana and not any("a" <= c.lower() <= "z" for c in kana):
+        reference = romaji.kana_of(reference_romaji.strip()) if reference_romaji else None
+        if reference:
+            kana = romaji.settle_kana(kana, reference)
         return kana, kana
     return answer, None
 
@@ -296,9 +306,11 @@ def post_translation_analyze(payload: AnalyzePayload, user_id: str = Depends(get
         grammar_used_rule = "always null: no grammar point was named for this sentence."
     # A learner may type in romaji, and that is theirs to choose: the
     # tutor reads the Japanese it spells and never the alphabet (plan 330).
-    reviewed, kana = read_answer(payload.user_answer)
+    reviewed, kana = read_answer(payload.user_answer, payload.target_romaji)
     read_note = (
-        "\n(They typed it in romaji. It is shown here as the Japanese it spells: judge that Japanese.)"
+        "\n(They typed it in romaji. It is shown here as the Japanese it spells: judge that Japanese."
+        " Romaji cannot tell は from わ, を from お, へ from え, or a long vowel from a short one:"
+        " read each the way the sentence needs it. None of these is ever a fix or in the summary.)"
         if kana else ""
     )
     prompt = ANALYSIS_PROMPT_TEMPLATE.format(
@@ -350,6 +362,13 @@ def post_translation_analyze(payload: AnalyzePayload, user_id: str = Depends(get
         logger.warning("translation review was not the shape; served as prose")
         return {"review": None, "analysis": cleaned}
     review.pop("japanese", None)  # composition's key; the prompt here never asks for it
+    if kana and review["better"]:
+        # The tutor's own sentence settles what the reference could not
+        # (a particle the reference phrased another way).
+        kana = reviewed = romaji.settle_kana(kana, review["better"].rstrip(tutor_review.END_MARKS))
+    # Tidied first: a わ → は of the alphabet names a わ the settled
+    # line no longer has, and keep_given would leave it an "は missing".
+    tutor_review.tidy_fixes(review, reviewed, typed_romaji=bool(kana))
     tutor_review.keep_given(review, reviewed)
     if review["better"]:
         review.update(_corrected(review["better"], reviewed))
