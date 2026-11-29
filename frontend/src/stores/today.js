@@ -17,7 +17,7 @@ export function refreshToday() {
   return store.refresh()
 }
 
-/** The last answer, outside React (the widget's Depart, plan 340). */
+/** The last answer, outside React (the widget's Depart, plan 341). */
 export function peekToday() {
   return store.peek()
 }

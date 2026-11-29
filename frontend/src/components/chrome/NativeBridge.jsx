@@ -25,7 +25,7 @@ const PLAN_DELAY_MS = 800
 // this often (a return to the front, the Today store's own TTL).
 const REPLAN_MS = 10 * 60_000
 // A widget's Depart waits this long for the day's lanes before it opens
-// the gate instead (plan 340).
+// the gate instead (plan 341).
 const RUN_WAIT_MS = 2500
 
 // The value of this render, in a ref that keeps its identity: a
@@ -82,7 +82,7 @@ export function NativeBridge() {
 }
 
 // The widget's Depart boards the main cards alone, as the gate's 主 does
-// by default (plan 340): the run of the main lanes of the day as it is
+// by default (plan 341): the run of the main lanes of the day as it is
 // now, asked again first since the lanes the widget printed may be hours
 // old. Where the learner has left the main cards for every mode the run
 // is the whole day, as it was; where the lanes do not come, or none of
@@ -113,7 +113,7 @@ function AheadPlanner({ enabled, time }) {
   const { data: today, at } = useTodaySummary()
   const last = useRef({ key: null, at: 0 })
   // The gate's 主 switch (lib/gateMain.js): the widget counts what it
-  // boards, so a change of it is planned again (plan 340).
+  // boards, so a change of it is planned again (plan 341).
   const [mainSeen, setMainSeen] = useState(0)
   useEffect(() => onMainChange(() => setMainSeen(n => n + 1)), [])
 

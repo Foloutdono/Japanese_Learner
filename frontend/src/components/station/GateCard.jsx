@@ -1101,7 +1101,7 @@ function opensWords(iso, t, lang) {
 // ── 区間 — the run's length, kept per browser (plan 135) ─────────
 const TAKE_KEY = 'tsuji.gateTake'
 // 主 — which cards, kept the same way, is lib/gateMain.js's: the widget
-// reads it too (plan 340).
+// reads it too (plan 341).
 function readTake() {
   try {
     const n = Number.parseInt(window.localStorage.getItem(TAKE_KEY) ?? '', 10)

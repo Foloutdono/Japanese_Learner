@@ -67,7 +67,7 @@ describe('isMainLane', () => {
   })
 })
 
-// ── 主 — the run the widget's Depart boards (plan 340) ───────────
+// ── 主 — the run the widget's Depart boards (plan 341) ───────────
 describe('mainRunPath', () => {
   const lane = (id, main, due, extra = {}) => ({ id, main, due, new: 0, ...extra })
 

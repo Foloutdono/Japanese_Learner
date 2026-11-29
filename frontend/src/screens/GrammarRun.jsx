@@ -17,10 +17,13 @@ import { GrammarLessonSheet } from '../components/study/GrammarLesson'
 import { GrammarGate } from '../components/study/GrammarGate'
 import { TourRoute, TourLedger } from '../components/study/TourPanels'
 import { useAsk } from '../hooks/useAsk'
+import { useGrammarCardAsk } from '../hooks/useGrammarCardAsk'
+import { AskEntry } from '../components/study/AskPage'
+import { useAskPage } from '../hooks/useAskPage'
 import { GrammarWrite } from '../components/study/GrammarWork'
 import { BuildEntry, GrammarChoose, GrammarConstruire, GrammarTiles, PointLine } from '../components/study/GrammarPlate'
 import { useBuild } from '../hooks/useBuild'
-import { cardShape, choiceAnswer, grammarSentence, grammarSentenceTr } from '../domain/cardShape'
+import { cardShape, choiceAnswer } from '../domain/cardShape'
 import { useRevealSpeech } from '../hooks/useRevealSpeech'
 import { formatGlossLine, GlossList } from '../components/study/gloss'
 import { ExampleSentence } from '../components/dictionary/ExampleSentence'
@@ -215,10 +218,16 @@ export default function GrammarRun({ session }) {
   // The card's sentence, said once the answer is out (unless the switch
   // beside the hints is off). The card's id is the reset's key above:
   // the next card is drawn under this one's reveal for a render.
-  const sentence = card ? grammarSentence(card, entry?.verdict) : null
+  // The same sentence taken apart, from the reveal corner (BreakdownSheet),
+  // and asked about once the card is answered (plan 340).
+  const { sentence, breakdown, asking: cardAsking, target: cardAsk } = useGrammarCardAsk({
+    session, card, entry, selected, answered, level,
+  })
   useRevealSpeech(sentence, answered, card?.card_id)
-  // The same sentence taken apart, from the reveal corner (BreakdownSheet).
-  const breakdown = sentence ? { sentence, translation: grammarSentenceTr(card, entry?.verdict) } : null
+  // 問 (plan 340): a button in the card on a phone, a door in its corner on
+  // the desk, where the card has no height to spare for one.
+  const askPage = useAskPage()
+  const askDoor = desk && cardAsk.open ? askPage.show : null
 
   if (!valid) return <Navigate replace to={level ? platforms : '/learn/grammar'} />
 
@@ -400,7 +409,7 @@ export default function GrammarRun({ session }) {
                     {answered && isWrite && <GrammarAnswer card={card} size={36} divided />}
                     <RevealActions
                       t={t} revealed={answered} resetKey={card.card_id}
-                      breakdown={breakdown}
+                      breakdown={breakdown} onAsk={askDoor}
                       dictCategory="grammar" dictId={pointId} dictLabel={card.grammar} session={session} />
                   </>
                 ) : isContrast ? (
@@ -408,7 +417,7 @@ export default function GrammarRun({ session }) {
                     <GrammarChoose card={card} revealed={answered} selected={selected} t={t} />
                     <RevealActions
                       t={t} revealed={answered} resetKey={card.card_id}
-                      breakdown={breakdown}
+                      breakdown={breakdown} onAsk={askDoor}
                       dictCategory="grammar" dictId={pointId} dictLabel={card.grammar} session={session} />
                   </>
                 ) : !choicesOn ? (
@@ -454,7 +463,7 @@ export default function GrammarRun({ session }) {
                     dictId={pointId}
                     dictLabel={card.grammar}
                     session={session}
-                    breakdown={breakdown}
+                    breakdown={breakdown} onAsk={askDoor}
                   />
                 ) : (
                   /* Choices on — the prompt does NOT swap: the answer is
@@ -476,10 +485,13 @@ export default function GrammarRun({ session }) {
                     {isFill && answered && <GrammarAnswer card={card} size={36} divided />}
                     <RevealActions
                       t={t} revealed={answered} resetKey={card.card_id}
-                      breakdown={breakdown}
+                      breakdown={breakdown} onAsk={askDoor}
                       dictCategory="grammar" dictId={pointId} dictLabel={card.grammar} session={session} />
                   </>
                 )}
+                {/* 問 on a phone (plan 340), as the sentence runs have it: the
+                    asking's page, from a button once the card is answered. */}
+                <AskEntry ask={cardAsking} askKey={cardAsk.key} context={cardAsk.context} open={cardAsk.open} title={t.grammarTitle} control={askPage} launch={!desk} onDesk />
               </PromptCard>
             </CardTransition>
 

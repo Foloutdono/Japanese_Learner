@@ -1,9 +1,9 @@
-// ── 主 — which cards the gate boards, kept per browser (plan 199, 340) ──
+// ── 主 — which cards the gate boards, kept per browser (plan 199, 341) ──
 // The main flashcards are the default (plan 199), so what is kept is the
 // learner leaving them: '0' is every mode, and nothing kept (a first
 // visit, a private window, the '1' an earlier build wrote) is the main
 // cards. The gate's switch (components/station/GateCard) and the widget
-// (components/chrome/NativeBridge, plan 340) read the one choice, so the
+// (components/chrome/NativeBridge, plan 341) read the one choice, so the
 // widget counts and boards what the gate would.
 const MAIN_KEY = 'tsuji.gateMain'
 const CHANGED = 'tsuji:gate-main'

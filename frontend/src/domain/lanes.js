@@ -62,7 +62,7 @@ export function runPathFor(lanes, off, take = null) {
   return `/today/run?lanes=${encodeURIComponent(chosen.map(l => l.id).join(','))}`
 }
 
-/** The run's path for the main cards alone (plan 340): what the gate
+/** The run's path for the main cards alone (plan 341): what the gate
  *  boards with 主 on, whatever length it was last set to. Null when no
  *  main lane holds a card -- the caller opens the gate instead, since an
  *  empty `lanes` already means the whole queue. */

@@ -149,7 +149,7 @@ export function planNudges({ ahead, time, t, kanaSetLabel, now, platform }) {
  * stands there instead), and each count's `meta`, the minutes and the
  * new cards under it.
  *
- * Since plan 340 (the owner's ask) it counts the main cards alone by
+ * Since plan 341 (the owner's ask) it counts the main cards alone by
  * default -- the lanes the gate's 主 filter boards (`isMainLane`), for
  * now, for each day ahead and for the stripe -- so the figure on the
  * board is the run its Depart makes. `main: false` is every mode, as the

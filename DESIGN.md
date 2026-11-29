@@ -696,9 +696,14 @@ then its variant A1 (添削, the red pen) with A2.2 and A2.3 of A2.
   one, and its meaning from the breakdown, the miss ink as its edge
   (`.pcard-misses`, `missedWords`). Nothing when every word was right; a
   vowel left short is the word heard and names nothing.
-- **The grammar point is a tag** at the card's top, the line's pigment as
-  its edge, a check or a cross where the tutor or the detector said
-  whether it was used. The level left the card: the head prints it, and
+- **The grammar point is a tag** at the card's top, drawn as a station's
+  nameplate (the owner's pick A of the canvas "the point chip"): the
+  pattern leads at `--fs-body`, a small caption over it, the line's
+  pigment as the 3px stripe along its foot, a check or a cross where the
+  tutor or the detector said whether it was used, and a chevron when it
+  opens the lesson. On translation the tag is a hint and stays down
+  until the head's switch is on (`lib/pointHint.js`); after the answer
+  it is the check. The level left the card: the head prints it, and
   the card has no foot strip (PromptCard's `page`).
 - **The sentence and the well stand together** in the middle of what the
   tag leaves (`.pcard-group`), so a short sentence is not a page of air
@@ -973,7 +978,7 @@ screen, A on the lock screen, reminder 2, its Depart the gate.
   past a hairline, the lines' stripe, and **Depart drawn as the gate
   button** — the gold pill lit from above, the sumi reader at its left
   end with the scanner's mark, the hairline. **The board counts the main
-  cards alone** (plan 340, the owner's ask): the lanes the gate's 主
+  cards alone** (plan 341, the owner's ask): the lanes the gate's 主
   filter boards, for now, for each day ahead and for the stripe, so the
   figure is the run Depart makes. Depart opens the run of those lanes
   (the gate's own choice, kept in `lib/gateMain.js`: where the learner
