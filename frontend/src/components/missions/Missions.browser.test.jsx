@@ -45,20 +45,36 @@ describe('the gate\'s pill', () => {
     expect(screen.container.querySelector('.msn-pill')).toBeNull()
   })
 
-  it('counts the day and names it for a screen reader', async () => {
+  it('draws a rail per mission, gold once done, and names the count for a screen reader', async () => {
     seedMissions(missionsFixture())
     const screen = await shell(<MissionsGate />)
     const pill = screen.container.querySelector('.msn-pill')
-    expect(pill.textContent).toContain('2/3')
+    const rails = pill.querySelectorAll('.msn-pill__bars i')
+    expect(rails).toHaveLength(3)
+    expect(pill.querySelectorAll('.msn-pill__fill--on')).toHaveLength(2)
+    expect(rails[0].querySelector('b').style.width).toBe('60%')   // the dictations, 3 of 5
     expect(pill.textContent).toContain('+30')
     expect(pill.getAttribute('aria-label')).toBe(en.msnPillLabel(2))
     expect(pill.querySelector('.msn-pill__flag')).toBeNull()
+    expect(pill.classList.contains('msn-pill--waiting')).toBe(false)
   })
 
-  it('lights a lamp on the pill when a reward waits', async () => {
+  it('rims the pill in gold and lights its lamp when a reward waits', async () => {
     seedMissions(missionsFixture({ step: 1 }))
     const screen = await shell(<MissionsGate />)
-    expect(screen.container.querySelector('.msn-pill__flag')).not.toBeNull()
+    const pill = screen.container.querySelector('.msn-pill')
+    expect(pill.querySelector('.msn-pill__flag')).not.toBeNull()
+    expect(pill.classList.contains('msn-pill--waiting')).toBe(true)
+    expect(pill.classList.contains('msn-pill--done')).toBe(false)
+  })
+
+  it('goes quiet once the day is collected: no sum, the roundel filled', async () => {
+    seedMissions(missionsFixture({ step: 2 }))
+    const screen = await shell(<MissionsGate />)
+    const pill = screen.container.querySelector('.msn-pill')
+    expect(pill.classList.contains('msn-pill--done')).toBe(true)
+    expect(pill.querySelector('.msn-pill__sum')).toBeNull()
+    expect(pill.getAttribute('aria-label')).toBe(en.msnPillLabel(3))
   })
 
   it('shows the pass its sums as XP', async () => {

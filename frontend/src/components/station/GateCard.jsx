@@ -575,8 +575,9 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
               ? fin.at('KEY') && <ThreadKey done={thread.rides} left={thread.total - thread.rides} t={t} className="clrk-fade" />
               : <LineKeys mix={mix} titles={titlesOf(t)} label={t.todayLines} />}
         </div>
-        {/* 任務 (plan 331): the day's missions, one small pill under the legend. */}
-        {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + BELOW.keys + 30)} />}
+        {/* 任務 (plan 331): the day's missions, one pill under the legend, a
+            clear step below it since the pill grew to its rails (plan 339). */}
+        {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + BELOW.keys + 38)} />}
       </section>
       <span className="tdy__air" aria-hidden="true" />
 
@@ -659,7 +660,7 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         <div className="tdy-desk__keys tpr-at tpr-at--top" style={at(frame.cx, frame.cy + frame.fare + 62)}>
           <LineKeys mix={mix} titles={titlesOf(t)} named label={t.todayLines} />
         </div>
-        {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + (short ? 168 : 128))} />}
+        {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + (short ? 176 : 140))} />}
         {short && (
           <div className="tpr-at" style={at(frame.cx, frame.cy + frame.fare + 128)}>
             <FareKey rides={run.rides} waits={run.waits} clock={run.clock} t={t} />
@@ -1100,7 +1101,7 @@ function opensWords(iso, t, lang) {
 // ── 区間 — the run's length, kept per browser (plan 135) ─────────
 const TAKE_KEY = 'tsuji.gateTake'
 // 主 — which cards, kept the same way, is lib/gateMain.js's: the widget
-// reads it too (plan 339).
+// reads it too (plan 340).
 function readTake() {
   try {
     const n = Number.parseInt(window.localStorage.getItem(TAKE_KEY) ?? '', 10)

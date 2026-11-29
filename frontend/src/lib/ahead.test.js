@@ -204,7 +204,7 @@ describe('widgetPayload', () => {
   })
 
   // Plan 339: the board counts what its Depart boards, the main cards.
-  describe('the main cards (plan 339)', () => {
+  describe('the main cards (plan 340)', () => {
     const mixed = { total: 33, seconds_per_review: 10, lanes: [
       { kind: 'section', source: 'vocab', due: 18, new: 2, main: true },
       { kind: 'section', source: 'vocab', due: 6, new: 0, main: false },

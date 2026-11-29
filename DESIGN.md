@@ -973,7 +973,7 @@ screen, A on the lock screen, reminder 2, its Depart the gate.
   past a hairline, the lines' stripe, and **Depart drawn as the gate
   button** — the gold pill lit from above, the sumi reader at its left
   end with the scanner's mark, the hairline. **The board counts the main
-  cards alone** (plan 339, the owner's ask): the lanes the gate's 主
+  cards alone** (plan 340, the owner's ask): the lanes the gate's 主
   filter boards, for now, for each day ahead and for the stripe, so the
   figure is the run Depart makes. Depart opens the run of those lanes
   (the gate's own choice, kept in `lib/gateMain.js`: where the learner
