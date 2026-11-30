@@ -80,7 +80,7 @@ export function offerPick(screen) {
 // "Pricing" and "Offer review" sheets). The strategy is one sentence:
 // sell Pro yearly, and keep Max as the step up for a Pro learner who
 // reaches a limit. So the free learner's two offers sell Pro yearly
-// alone -- its trial, or "5 € a month" against twelve monthly payments
+// alone -- its trial, or "4,17 € a month" against twelve monthly payments
 // -- and Max is shown only to a Pro learner (SCREENS above).
 //
 // Prices are the full-price tier, VAT included, and are what the offer
@@ -88,14 +88,15 @@ export function offerPick(screen) {
 // price per country, and the regional tiers of the pricing sheet ride
 // on that, not on this table). Every one is a store price point (x.99).
 //
-// Max's deck and card figures are what the server enforces
-// (domain/credits.js's DECK_LIMITS and CARD_LIMITS, backend
-// core/credits.py). Pro's, and every price below, are the offer as it
-// was drawn, which predates plan 342 (the server gives Pro Max's decks
-// and cards; docs/business/strategie-monetisation.md has the prices
-// decided since): the offer screen is redrawn with them when it is
-// built. Nothing is sold before the store (HAS_STORE), so nothing here
-// is a promise yet collected on.
+// The prices are the owner's (docs/business/strategie-monetisation.md,
+// "L'offre", plan 342): Pro 4,99 € a month or 49,99 € a year, Max 7,99 €
+// or 69,99 €; the founders' first-year discount is the store's offer,
+// not this table. Max's deck and card figures are what the server
+// enforces (domain/credits.js's DECK_LIMITS and CARD_LIMITS, backend
+// core/credits.py). Pro's are the offer as it was drawn, which predates
+// plan 342 (the server gives Pro Max's decks and cards): the offer
+// screen is redrawn with them when it is built. Nothing is sold before
+// the store (HAS_STORE), so nothing here is a promise yet collected on.
 //
 // The allowances are the owner's decision (the sheet's "Offer review"):
 // on Pro practice and the mock exams cost a credit a play, and the AI
@@ -106,8 +107,8 @@ export const CURRENCY = 'EUR'
 export const PLAN_IDS = Object.freeze(['pro', 'max'])
 export const BILLINGS = Object.freeze(['yearly', 'monthly'])
 export const PLANS = Object.freeze({
-  pro: Object.freeze({ yearly: 59.99, monthly: 8.99, decks: 30, cards: 400, photos: 10, explains: 15, papers: 4, fare: 1 }),
-  max: Object.freeze({ yearly: 99.99, monthly: 14.99, decks: DECK_LIMITS.max, cards: CARD_LIMITS.max, photos: 20, explains: 30, papers: 8, fare: 0 }),
+  pro: Object.freeze({ yearly: 49.99, monthly: 4.99, decks: 30, cards: 400, photos: 10, explains: 15, papers: 4, fare: 1 }),
+  max: Object.freeze({ yearly: 69.99, monthly: 7.99, decks: DECK_LIMITS.max, cards: CARD_LIMITS.max, photos: 20, explains: 30, papers: 8, fare: 0 }),
 })
 // Pro yearly's free trial, in days (the DISCOVER offer).
 export const TRIAL_DAYS = 7
@@ -137,7 +138,7 @@ export function monthsOfYear(plan) {
 
 /**
  * The yearly price's saving over twelve monthly ones, in whole percent,
- * rounded DOWN: the tag says 44 % where the arithmetic says 44.4, never
+ * rounded DOWN: the tag says 16 % where the arithmetic says 16.5, never
  * more than the learner actually saves.
  */
 export function yearlySaving(plan) {
@@ -146,10 +147,10 @@ export function yearlySaving(plan) {
 }
 
 /**
- * A price in the learner's language: "59,99 €" / "€59.99", and a whole
- * amount without its cents ("5 €", not "5,00 €") -- the year's price
- * spread over twelve is €4.9992, which is the "5 € a month" the offer
- * leads with.
+ * A price in the learner's language: "49,99 €" / "€49.99", and a whole
+ * amount without its cents ("5 €", not "5,00 €"). The year's price
+ * spread over twelve is rounded to the cent first (perMonth): Pro's
+ * 49,99 € a year is the "4,17 € a month" the offer leads with.
  */
 export function formatPrice(amount, lang) {
   const whole = Number.isInteger(cents(amount))
@@ -161,7 +162,7 @@ export function formatPrice(amount, lang) {
   }).format(amount)
 }
 
-/** A whole percent in the learner's language: "44 %" / "44%". */
+/** A whole percent in the learner's language: "16 %" / "16%". */
 export function formatPercent(n, lang) {
   return new Intl.NumberFormat(intlLocale(lang), {
     style: 'percent',
