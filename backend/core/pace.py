@@ -44,8 +44,11 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Pace:
+    # The day's target: the learner's own, plus what a rush adds today
+    # (増発, plan 342, core/rush.py), which `rush` says apart.
     target: int
     new_today: int
+    rush: int = 0
 
     @property
     def remaining(self) -> int:
@@ -53,7 +56,8 @@ class Pace:
 
     def payload(self) -> dict:
         """What rides on card-batch and /api/today responses."""
-        return {"target": self.target, "newToday": self.new_today, "remaining": self.remaining}
+        return {"target": self.target, "newToday": self.new_today, "remaining": self.remaining,
+                "rush": self.rush}
 
 
 def resolve_pace(user_id: str) -> Pace | None:
@@ -65,6 +69,7 @@ def resolve_pace(user_id: str) -> Pace | None:
     """
     # Imported lazily for the same reason user_level.py does: this
     # module is importable without a DATABASE_URL until actually used.
+    from core import rush
     from core.db import db_conn
     from core.srs_instance import srs
 
@@ -73,7 +78,8 @@ def resolve_pace(user_id: str) -> Pace | None:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT daily_new_target, main_modes, extra_modes FROM user_profiles WHERE user_id = %s",
+                    f"SELECT daily_new_target, main_modes, extra_modes, {', '.join(rush.NAMES)} "
+                    "FROM user_profiles WHERE user_id = %s",
                     (user_id,),
                 )
                 row = cur.fetchone()
@@ -86,7 +92,10 @@ def resolve_pace(user_id: str) -> Pace | None:
         new_today = srs.get_new_items_today(user_id)
         if spending:
             new_today += len(srs.get_mode_firsts_today(user_id, spending))
-        return Pace(target=int(target), new_today=new_today)
+        # 増発 (plan 342): a rush under way adds to the day's target, so
+        # every ration and batch that spends the pace deals its cards.
+        extra = rush.extra_today(user_id, rush.from_row(row[3:]), int(target))
+        return Pace(target=int(target) + extra, new_today=new_today, rush=extra)
     except Exception:
         logger.exception("pace lookup failed")
         return None

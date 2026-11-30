@@ -3587,6 +3587,46 @@ const reviewPlan = {
 }
 // ── 217:reviews end ──
 
+// ── 342:rush ──
+// 増発 — the new cards a catch-up left behind (plan 342): Today's
+// notice once the catch-up ends, its sheet (a figure a day on top of
+// the pace, and the fortnight each one draws), and Settings › Reviews'
+// row while the rush runs.
+const rush = {
+  rushCap: 'Rattraper les nouveaux mots',
+  rushLabel: 'Les nouveaux mots restés en gare',
+  rushHello: 'Te voilà à jour.',
+  rushMissed: n => `${n} nouveau${n > 1 ? 'x' : ''} mot${n > 1 ? 's sont restés' : ' est resté'} en gare pendant ta pause. Ils t’attendent dans l’ordre où tu les aurais appris.`,
+  rushChoices: 'Combien en plus par jour',
+  rushGentle: 'Doucement',
+  rushDouble: 'Le double',
+  rushGallop: 'Au galop',
+  rushPlus: n => `+${n} par jour`,
+  rushOverDays: n => `en ${n} jour${n > 1 ? 's' : ''}`,
+  rushWithout: goal => `${goal} · sans rattraper`,
+  rushWith: goal => `${goal} · en rattrapant`,
+  rushSooner: n => `${n} jour${n > 1 ? 's' : ''} plus tôt`,
+  rushBase: 'Révisions prévues',
+  rushAdded: 'Ce que le rattrapage ajoute',
+  rushPeak: 'Jour le plus chargé',
+  rushPeakFig: (n, m) => `${n} cartes · ≈ ${m} min`,
+  rushChart: (days, peak) => `Cartes par jour sur ${days} jours, ${peak} au plus`,
+  rushToday: 'aujourd’hui',
+  rushOnTop: pace => `En plus de tes ${pace} nouvelles cartes de chaque jour. Elles comptent dans ta journée.`,
+  rushGo: n => `Ajouter ${n} par jour`,
+  rushLater: 'Pas maintenant',
+  rushError: 'Ton choix n’a pas pu être enregistré. Réessaie.',
+  rushLineMissed: n => (n === 1 ? 'nouveau mot en retard' : 'nouveaux mots en retard'),
+  rushLineGo: 'Rattraper',
+  rushHide: 'Masquer pour aujourd’hui',
+  rvRowRush: 'Renfort de nouveaux mots',
+  rvRushLabel: 'Nouveaux mots en renfort',
+  rvRushRunning: (perDay, left) => `+${perDay} par jour · encore ${left}`,
+  rvRushHint: 'En plus de ton rythme, jusqu’à ce que les mots manqués soient rattrapés.',
+  rvRushStop: 'Arrêter le renfort',
+}
+// ── 342:rush end ──
+
 // ── 243b:transfer ──
 // 乗換 (plans 243, 243b): Settings › Correspondance, another app's
 // progress brought across on a transfer ticket -- the source, the file
@@ -3999,6 +4039,7 @@ export default welded({
   ...clrRestday,
   ...clrTickets,
   ...reviewPlan,
+  ...rush,
   ...transfer,
   ...pvp,
   ...missions,

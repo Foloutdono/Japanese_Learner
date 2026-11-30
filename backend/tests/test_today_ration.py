@@ -118,7 +118,7 @@ def test_a_novice_first_day_is_kana_up_to_the_pace(client):
     _board(client, "N5", "none", 5, ["vocab", "kanji"])
     today = client.get("/api/today").json()
     assert today["total"] == 5
-    assert today["pace"] == {"target": 5, "newToday": 0, "remaining": 5}
+    assert today["pace"] == {"target": 5, "newToday": 0, "remaining": 5, "rush": 0}
     assert len(today["lanes"]) == 1
     lane = today["lanes"][0]
     assert (lane["source"], lane["deck"]) == ("kana", "hiragana_basic")
@@ -155,7 +155,7 @@ def test_the_ration_is_spent_as_the_first_reviews_land(client):
     r = client.post("/api/today/review", json={"card_id": first["card_id"], "mode": first["mode"], "quality": 4})
     assert r.status_code == 200
     today = client.get("/api/today").json()
-    assert today["pace"] == {"target": 3, "newToday": 1, "remaining": 2}
+    assert today["pace"] == {"target": 3, "newToday": 1, "remaining": 2, "rush": 0}
     assert today["total"] == 2
     left = client.get("/api/today/cards?count=10").json()["cards"]
     assert len(left) == 2

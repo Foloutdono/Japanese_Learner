@@ -97,7 +97,7 @@ class ResolvePaceTests(unittest.TestCase):
         _seed_reviews(user, [("kana_ka", "NOW()"), ("kana_ki", "NOW()")])
         pace = resolve_pace(user)
         self.assertEqual((pace.target, pace.new_today, pace.remaining), (5, 2, 3))
-        self.assertEqual(pace.payload(), {"target": 5, "newToday": 2, "remaining": 3})
+        self.assertEqual(pace.payload(), {"target": 5, "newToday": 2, "remaining": 3, "rush": 0})
 
     def test_remaining_never_goes_negative(self) -> None:
         self.assertEqual(Pace(target=5, new_today=9).remaining, 0)

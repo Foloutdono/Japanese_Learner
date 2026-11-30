@@ -121,6 +121,11 @@ export const EVENTS = {
   catchup_offer: ['owed', 'away'],
   catchup_choice: ['choice', 'days', 'per_day'],
   catchup_done: ['days'],
+  // 増発 (plan 342): the new cards a catch-up left behind, offered on
+  // Today (the client's, once a visit), taken, and all brought.
+  rush_offer: ['missed'],
+  rush_choice: ['per_day', 'total'],
+  rush_done: ['days'],
   review_cap_set: ['cap'],
   away_set: ['days'],
   away_day_used: ['days'],
@@ -180,7 +185,7 @@ export const VALUES = {
   run_complete: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   run_abandon: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   feature_use: {
-    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral'],
+    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush'],
     action: ['play', 'text', 'photo', 'video', 'song', 'scan', 'send', 'open', 'search', 'progress', 'move', 'stay', 'hide', 'notice', 'share', 'choose'],
   },
   mission_done: { scope: ['day', 'week', 'bonus', 'discovery', 'achievement'], kind: ['due', 'new', 'practice', 'accuracy', 'write', 'duel', 'explain', 'analyze', 'comprehension', 'dictation', 'read', 'conversation', 'message', 'translation', 'composition', 'exam', 'in_out', 'ask', 'days5', 'volume', 'new_mode', 'exam_section', 'duels5', 'write10', 'all3', 'first_dictation', 'first_photo', 'first_conversation', 'first_exam', 'first_deck', 'first_friend', 'first_duel', 'arrival_date', 'first_import', 'first_video', 'kana_done', 'words_100', 'words_500', 'words_1000', 'grammar_n5', 'days_7', 'days_30', 'days_100', 'exam_passed', 'ranked_win'] },

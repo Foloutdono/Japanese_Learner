@@ -22,7 +22,7 @@ import logging
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
-from core import events
+from core import events, rush
 from core.db import db_conn
 from study import review_cap
 
@@ -285,6 +285,9 @@ def settle(user_id: str, plan: Plan, owed: int) -> Plan:
         return plan
     taken = (_today() - plan.catchup_from).days + 1 if plan.catchup_from else 1
     events.record(user_id, "catchup_done", {"days": taken})
+    # 増発 (plan 342): the new cards the pause left unmet are offered
+    # now, the day they come back (core/rush.py).
+    rush.after_catchup(user_id, plan.catchup_from)
     return Plan(plan.review_cap, None, None, None, plan.declined_on, plan.away_from, plan.away_until)
 
 
