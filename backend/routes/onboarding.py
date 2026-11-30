@@ -43,6 +43,7 @@ from content.kanji_data import KANJI_BY_LEVEL
 from content import reading_sentences
 from content.reading_sentences import N5 as READING_N5
 from content.vocab_data import VOCAB_BY_LEVEL, vocab_to_id
+from core import credits
 from core.auth import get_user_id
 from core.db import db_conn
 from core.lines import clean_lines
@@ -651,7 +652,20 @@ def finish_ride(payload: RideDonePayload, user_id: str = Depends(get_user_id)):
         """,
         (), user_id,
     )
-    return {"tutorialAt": tutorial_at.isoformat(), "skipped": payload.skipped}
+    # 開通祝い (plan 342): the welcome is the ride's end, not the first
+    # read, and a ride skipped pays nothing (the owner's call) -- the
+    # same ride finished later, from Settings, does. Once an account:
+    # credits.welcome reads its own row before it writes one. The
+    # summary rides back so the HUD shows the balance it rose to.
+    credited = None
+    if not payload.skipped:
+        try:
+            credited = credits.welcome(user_id)
+        except Exception:
+            # The stamp is the ride's; a welcome that could not be paid
+            # is paid on the next ride's end, never lost to a 500 here.
+            logger.exception("onboarding: the welcome could not be paid user_id=%s", user_id)
+    return {"tutorialAt": tutorial_at.isoformat(), "skipped": payload.skipped, "credits": credited}
 
 
 @router.delete("/api/onboarding/ride/done")

@@ -9192,7 +9192,7 @@ textarea:focus-visible {
 .tdy-seg--two .seg__opt { min-height: 52px; }
 .tdy-seg--two .seg__opt-latin { font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* 増発 — the rush (plan 342, station/RushLine and RushSheet): the
+/* 増発 — the rush (plan 343, station/RushLine and RushSheet): the
    comeback's notice and sheet (.tdy-cb, .cb-sheet) for the new cards a
    catch-up paused. The notice's ring is the selection's gold, the
    choice it leads to; the sheet adds the projection, a surface panel

@@ -1,4 +1,4 @@
-# ── 増発 — the new cards a pause left behind (plan 342) ───────────
+# ── 増発 — the new cards a pause left behind (plan 343) ───────────
 # A catch-up (core/review_plan.py, plan 217) pauses the new cards until
 # the learner is up to date, on top of the days away that piled the
 # reviews up. The reviews come back; the new cards never did: a learner

@@ -528,6 +528,51 @@ def test_waives_names_what_an_open_mission_asks_until_it_is_done(uid):
     assert m.waives(uid, "reading", now) is False
 
 
+def _dictated(user, n):
+    for _ in range(n):
+        _insert(user, "INSERT INTO dictation_log (user_id, clip_id, phrase, answer, correct, accuracy, quality) "
+                      "VALUES (%s, 'c', 'p', 'a', TRUE, 100, 4)", (user,))
+
+
+def test_waives_reads_the_logs_not_only_the_stamp(uid):
+    """Plan 342: the practice fare reads the waiver once the unit is
+    logged (`counted`), and the mission's own count decides, never the
+    `done_at` the next read of the missions would stamp -- or the sixth
+    sentence of a mission of five rode free until then."""
+    _profile(uid)
+    now = datetime.now(timezone.utc)
+    _assign(uid, ["dictation", "ask", "explain"], now)
+    target = m.DAY_TARGETS["dictation"]
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            for k in range(1, target + 2):
+                _dictated(uid, 1)
+                waived = m.waives_on(cur, uid, "dictation", now=now, counted=True)
+                assert waived is (k <= target), k
+            # Before the unit is logged, the target reached is no waiver.
+            assert m.waives_on(cur, uid, "dictation", now=now) is False
+    finally:
+        conn.close()
+
+
+def test_in_out_waives_the_first_of_each_side_only(uid):
+    _profile(uid)
+    now = datetime.now(timezone.utc)
+    _assign(uid, ["in_out", "ask", "explain"], now)
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            _dictated(uid, 1)
+            assert m.waives_on(cur, uid, "dictation", now=now, counted=True) is True
+            _dictated(uid, 1)
+            assert m.waives_on(cur, uid, "dictation", now=now, counted=True) is False
+            # The other side has nothing yet: its first is free.
+            assert m.waives_on(cur, uid, "composition", now=now) is True
+    finally:
+        conn.close()
+
+
 def test_a_duel_the_mission_asks_is_free_once_and_only_once(uid):
     _profile(uid)
     now = datetime.now(timezone.utc)

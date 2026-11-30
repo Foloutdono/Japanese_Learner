@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { applyXpGain } from '../stores/profileSummary'
+import { reconcileCredits } from '../stores/credits'
 import { countXp } from '../stores/runTally'
 
 // ── The fare on a practice run ──────────────────────────────
@@ -18,7 +19,9 @@ import { countXp } from '../stores/runTally'
 // has seen every gain since the last fetch.
 //
 // Returns { toast, toastDone, pay }: pass `toast`/`toastDone` to
-// StudyStage, and call `pay(response, quality)` on a graded answer.
+// StudyStage, and call `pay(response, quality)` on a graded answer. It
+// takes the response's `credits` too, the balance a practice unit's
+// fare left (plan 342).
 //
 // The fare also goes on this run's tally (stores/runTally, plan 129),
 // the XP the desk's session panel prints: the run counted the answer
@@ -29,6 +32,10 @@ export function usePracticeXp() {
   const [toast, setToast] = useState(null)
 
   const pay = useCallback((response, quality = null) => {
+    // The unit's credits (plan 342): a graded sentence, text, scenario or
+    // paper costs its fare, and the response carries the balance it left
+    // in a review's own shape, which the HUD takes as a card run's does.
+    if (response?.credits) reconcileCredits(response.credits)
     const amount = typeof response?.xp_earned === 'number' ? response.xp_earned : 0
     if (amount <= 0) return
     const { leveledUp, newLevel } = applyXpGain({ amount })

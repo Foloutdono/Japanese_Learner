@@ -1,6 +1,6 @@
 import { useLang } from '../../LangContext'
 import { useCredits } from '../../stores/credits'
-import { CAP, SIGNUP_BONUS, refillMinutes, showsCap } from '../../domain/credits'
+import { CAP, refillMinutes, showsCap } from '../../domain/credits'
 import { cardTier, sinceMonth } from '../../domain/passCard'
 import { PassCard } from '../pass/PassCard'
 import { PassBack } from '../pass/PassBack'
@@ -32,8 +32,11 @@ import { playClick } from '../../lib/audio'
 
 function issuedBack(t, lang, contract, credits) {
   const cap = credits?.cap ?? CAP
-  const balance = credits?.unlimited ? null : (credits?.balance ?? SIGNUP_BONUS)
-  const gift = balance === SIGNUP_BONUS
+  // A new account arrives with a full card, its plan's cap (plan 342;
+  // the welcome itself is paid when the first ride ends): what the card
+  // is handed is the card full, printed as the credits it offers.
+  const balance = credits?.unlimited ? null : (credits?.balance ?? cap)
+  const gift = balance === cap
   return {
     ...contract,
     level: 1,

@@ -45,7 +45,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Pace:
     # The day's target: the learner's own, plus what a rush adds today
-    # (増発, plan 342, core/rush.py), which `rush` says apart.
+    # (増発, plan 343, core/rush.py), which `rush` says apart.
     target: int
     new_today: int
     rush: int = 0
@@ -92,7 +92,7 @@ def resolve_pace(user_id: str) -> Pace | None:
         new_today = srs.get_new_items_today(user_id)
         if spending:
             new_today += len(srs.get_mode_firsts_today(user_id, spending))
-        # 増発 (plan 342): a rush under way adds to the day's target, so
+        # 増発 (plan 343): a rush under way adds to the day's target, so
         # every ration and batch that spends the pace deals its cards.
         extra = rush.extra_today(user_id, rush.from_row(row[3:]), int(target))
         return Pace(target=int(target) + extra, new_today=new_today, rush=extra)

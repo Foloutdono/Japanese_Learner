@@ -233,7 +233,7 @@ export default function KanjiRun({ session }) {
     loadProgress(source, mode)
 
     // Fire-and-forget: this only has to persist the review.
-    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }).catch(() => {})
+    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
   }
 
   function onMCQAnswer(choice) {

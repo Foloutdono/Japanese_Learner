@@ -3,19 +3,21 @@ import os
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from core import daily_limit
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from pydantic import BaseModel, Field
 
 from core.db import db_conn
 from core.rls import enable_rls
+from core import credits
 from core.auth import get_user_id
 import routes.reading as reading  # reused wholesale below — see get_translation_batch's docstring
 from study import romaji, tutor_review
 from study.llm_shared import llm_configured
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 
 # The tutor's reviews a learner may ask for in a day (plan 211). See
 # composition.py's COMPOSITION_DAILY_LIMIT, the same review's ceiling.
@@ -265,12 +267,13 @@ def post_translation_analyze(payload: AnalyzePayload, user_id: str = Depends(get
 
     # A model call a review, and none was ever counted (plan 211): the
     # same ceiling composition's review has, its own allowance.
-    used = daily_limit.claim(user_id, FEATURE, TRANSLATION_DAILY_LIMIT)
-    if used > TRANSLATION_DAILY_LIMIT:
+    limit = daily_limit.ceiling(user_id, FEATURE, TRANSLATION_DAILY_LIMIT)  # the plan's, plan 342
+    used = daily_limit.claim(user_id, FEATURE, limit)
+    if used > limit:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Daily limit of {TRANSLATION_DAILY_LIMIT} translation reviews reached; "
+                f"Daily limit of {limit} translation reviews reached; "
                 f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"
             ),
         )
@@ -445,6 +448,7 @@ def post_translation_result(payload: ResultPayload, user_id: str = Depends(get_u
                     (user_id, level, phase, translation_prompt, phrase, romaji,
                      answer, correct, quality)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
                 """,
                 (
                     user_id, level_for_log, payload.source, payload.translation_prompt,
@@ -452,14 +456,18 @@ def post_translation_result(payload: ResultPayload, user_id: str = Depends(get_u
                     payload.quality,
                 ),
             )
+            log_id = cur.fetchone()[0]
         conn.commit()
     finally:
         conn.close()
 
     scheduled, fare = reading._schedule_rating(payload, user_id, SRS_MODE, "translation")
+    # 運賃 (plan 342): a sentence translated costs its credit, once rated.
+    credit = credits.pay_practice(user_id, "translation", str(log_id))
 
     return {
         **fare,
+        "credits": credit,
         "correct": payload.correct,
         "quality": payload.quality,
         # None when the rating scheduled nothing -- no quality given, or

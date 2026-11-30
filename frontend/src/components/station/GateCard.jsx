@@ -584,10 +584,10 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
 
       <div className="tdy__foot">
         {/* The reviews piled up (plan 254), the new cards a catch-up
-            paused (plan 342) and the level that does not fit (plan 224),
+            paused (plan 343) and the level that does not fit (plan 224),
             over the run's own row. */}
         <ComebackLine today={today} session={session} hold={Boolean(fin?.playing)} />
-        {/* 増発 (plan 342): the new cards a catch-up just paused, offered back. */}
+        {/* 増発 (plan 343): the new cards a catch-up just paused, offered back. */}
         <RushLine today={today} session={session} hold={Boolean(fin?.playing)} />
         <LevelFitLine session={session} />
         {/* 縁 (plan 332): the referral's slip, only while it has something to say. */}
@@ -694,7 +694,7 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
       </div>
       <aside className="tdy-desk__col">
         <ComebackLine today={today} session={session} hold={Boolean(fin?.playing)} />
-        {/* 増発 (plan 342): the new cards a catch-up just paused, offered back. */}
+        {/* 増発 (plan 343): the new cards a catch-up just paused, offered back. */}
         <RushLine today={today} session={session} hold={Boolean(fin?.playing)} />
         <LevelFitLine session={session} />
         <ReferralNotice session={session} />

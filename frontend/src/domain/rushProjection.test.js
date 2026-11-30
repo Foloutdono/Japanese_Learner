@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { arrivals, choiceKind, fortnight, minutesFor, peakOf, scaleOf } from './rushProjection'
 
-// ── 増発 — the rush's fortnight and its arrival (plan 342) ──────────
+// ── 増発 — the rush's fortnight and its arrival (plan 343) ──────────
 
 const offer = {
   base: [10, 10, 10],

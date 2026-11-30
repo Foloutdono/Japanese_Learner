@@ -72,7 +72,7 @@ def _today(week):
 
 def test_shadow_mode_writes_a_stop_for_each_review_it_would_have_refused(uid):
     credits.summary(uid)
-    credits.grant(uid, -credits.SIGNUP_BONUS + 1, "test")  # 1 credit left
+    credits.grant(uid, 1 - credits.read_fresh(uid)["balance"], "test")  # 1 credit left
     credits.spend(uid, 1, "c1")            # paid: no stop
     assert _stops(uid) == []
     credits.spend(uid, 1, "c2")            # refused in shadow: one waits

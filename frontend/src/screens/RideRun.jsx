@@ -28,6 +28,7 @@ import { EnterKey } from '../components/chrome/DeskKeys'
 import { SessionPanel } from '../components/study/SessionPanel'
 import { CardPanel } from '../components/study/CardPanel'
 import { LookupWatchContext } from '../components/study/lookupWatch'
+import { reconcileCredits } from '../stores/credits'
 
 // ── 試乗 — the test ride (plan 098) ──────────────────────────────
 // The learner's first two flashcards, on the real stage: the same
@@ -203,7 +204,11 @@ export default function RideRun({ session, onDone, onNext = null, covered = fals
       ? Promise.resolve()
       : apiJson('/api/onboarding/ride/done', session, {
           method: 'POST', body: JSON.stringify({ skipped }),
-        }).catch(() => {})
+        })
+          // 開通祝い (plan 342): the ride's end, finished, pays the
+          // welcome, and the answer carries the balance it rose to.
+          .then(res => { if (res?.credits) reconcileCredits(res.credits) })
+          .catch(() => {})
     // A stamp that could not land is not a reason to hold the door:
     // the ride shows again next launch, which costs a learner one more
     // Skip and nothing else.

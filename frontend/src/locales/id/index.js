@@ -3618,8 +3618,8 @@ const reviewPlan = {
   nudgeComebackBody: 'Beberapa menit sudah cukup untuk mulai lagi.',
 }
 
-// ── 342:rush ──
-// 増発 — the new cards a catch-up left behind (plan 342): Today's
+// ── 343:rush ──
+// 増発 — the new cards a catch-up left behind (plan 343): Today's
 // notice once the catch-up ends, its sheet (a figure a day on top of
 // the pace, and the fortnight each one draws), and Settings › Reviews'
 // row while the rush runs.
@@ -3656,7 +3656,7 @@ const rush = {
   rvRushHint: 'Di luar ritmemu, sampai kosakata yang terlewat terkejar.',
   rvRushStop: 'Hentikan pengejaran',
 }
-// ── 342:rush end ──
+// ── 343:rush end ──
 
 // ── 243b:transfer ──
 // 乗換 (plans 243, 243b): Settings › Transfer, another app's progress

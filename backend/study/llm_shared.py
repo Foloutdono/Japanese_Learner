@@ -64,10 +64,16 @@ class LLMUnavailable(RuntimeError):
 # A ContextVar, not a global: two learners' requests run at once. A
 # meter is read in the thread that set it; chat() is never handed to
 # an executor under one (the exam and song workers open their own).
+#
+# Since plan 342 a meter also totals what its calls cost (`cost`, in
+# dollars, study/llm_prices.call_cost on the usage block each billed
+# reply carries): the learner's day of model calls, held to their plan's
+# ceiling (core/ai_limits.py), is summed from it.
 @dataclass
 class Meter:
     billed: bool = False
     parent: "Meter | None" = None
+    cost: float = 0.0
 
 
 _METER: ContextVar["Meter | None"] = ContextVar("llm_meter", default=None)
@@ -90,6 +96,14 @@ def _billed() -> None:
     meter = _METER.get()
     while meter is not None:
         meter.billed = True
+        meter = meter.parent
+
+
+def _cost(dollars: float) -> None:
+    """A billed reply's cost, onto every meter open around it."""
+    meter = _METER.get()
+    while meter is not None:
+        meter.cost += dollars
         meter = meter.parent
 
 
@@ -655,6 +669,18 @@ def _log_usage(task: str, label: str, payload: object, elapsed_ms: int, *, ok: b
         fields += ["in=0", "out=0", "cached=0", "reasoning=0", "unreported=1"]
     fields += [f"ms={elapsed_ms}", f"ok={int(ok)}"]
     usage_logger.info("llm-usage %s", " ".join(fields))
+    # The same figures, priced, onto the meter (plan 342): what a
+    # learner's ceiling is held to. A reply with no usage block is
+    # priced as nothing -- the log line's `unreported=1` is the place
+    # that says so, not a guess here.
+    try:
+        if isinstance(usage, dict):
+            from study.llm_prices import call_cost
+            details = usage.get("prompt_tokens_details") or {}
+            _cost(call_cost(model, int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0),
+                            int(details.get("cached_tokens") or 0) if isinstance(details, dict) else 0))
+    except Exception:
+        logger.exception("llm-usage: the call could not be priced")
 
 
 # A reasoning trace some models put in `content` itself, tagged. Never an

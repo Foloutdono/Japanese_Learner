@@ -20,7 +20,7 @@ import { intlLocale } from '../../lib/locale'
 //   the catch-up  the one under way, chosen on the comeback sheet: its
 //                 share and its day, and the way to stop it
 //   the rush      the new cards a catch-up paused, being brought back a
-//                 few more a day (増発, plan 342): its figure, what is
+//                 few more a day (増発, plan 343): its figure, what is
 //                 left, and the way to stop it
 //   time away     an absence declared ahead: its days keep the streak
 //                 and the new cards stop two days before it

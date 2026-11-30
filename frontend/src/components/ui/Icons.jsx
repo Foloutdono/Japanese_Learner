@@ -508,7 +508,7 @@ export function SkipIcon({ direction = 'next', size = 16, className }) {
 }
 
 // Two chevrons on: the extra service, a few more new cards a day (増発,
-// plan 342, the rush sheet's ring).
+// plan 343, the rush sheet's ring).
 export function ForwardIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>

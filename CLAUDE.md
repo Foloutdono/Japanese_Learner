@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **343** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the rush of new cards after a catch-up). `git ls-tree HEAD plans/` under-reports
+  The next free number is **344** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -335,6 +335,37 @@ runtime purpose.
   `events._MISSION_KINDS`, `track.js`'s `VALUES`, the route's `Kind`, the
   four locales' `msnLabel` or `msnMark`, and `domain/missions.js`
   (`PLATES`, `GLYPHS`, `PLATFORM_LINE`), all held equal by tests.
+- **A credit's price is a plan's table, and every door is open (plan
+  342).** `core/credits.py` holds the owner's economy: three plans
+  (`free`, `pro`, `max`; a `pass` set by hand reads as `max`), each
+  plan's refill and where it stops (`REFILL`, `REFILL_CAP`: 90 and 120,
+  180 and 250, Max none), what a card costs (`CARD_FARES`: a card met,
+  `new_card`, and a card back, `review`; Pro rides its reviews, the
+  kana line rides its reviews on every plan, a learning step's repeat
+  rides free everywhere) and what a practice unit costs
+  (`PRACTICE_FARES`, paid by `pay_practice` once graded, its ref
+  `<platform>:<what>` paid once). A card answer is charged through
+  `spend_review(user, source, review)` with srs.review's `first` and
+  `repeat`, never a price written at the route. There is no pass gate:
+  a plan sets fares, counts and the model allowances, never a door.
+  A new account arrives with its plan's full card (`grant`/`arrival`)
+  and is welcomed by the first ride's end, not skipped (`welcome()`,
+  `grant`/`welcome`, the row being the record, so once an account). A
+  clock set under an older refill is moved to its first read under
+  `RULE` (`credits_rule`): a change of the refill that must not pay out
+  an old clock bumps it. A mission asking for a unit waives it while
+  the logs say it is short of its goal (`missions.waives_on(counted=)`,
+  never `done_at` alone). The model features' allowances by plan and
+  the cost ceiling a day (`core/ai_limits.py`) are read through
+  `daily_limit.ceiling`, which answers the route's own constant until
+  `CREDITS_ENFORCE=1`: in shadow, `ai_use`'s `plan_limit`/`plan_over`
+  and `ai_ceiling` say what they would have done. Every call inside
+  `refund_unbilled` is priced from its usage block
+  (`study/llm_prices.py`, the one table of model prices) into
+  `daily_usage`'s `ai_cost`, in micro-dollars. No paper or text is
+  generated on a learner's request: the seeds are served, then again.
+  `frontend/src/domain/credits.js` copies the tables, held equal to
+  `core/credits.py`'s by `src/domain/credits.test.js`.
 - **A referral pays study, never a place (plan 332).** `study/referral.py`
   holds the owner's option B and `tests/test_referral.py` pins it: a
   learner names a parrain by username, once, in their first three days,
@@ -421,7 +452,7 @@ runtime purpose.
   that counts or serves the day's reviews cuts too, or a learner on a
   catch-up is shown, served or notified the wall again. The cut never
   writes a schedule: lifted, the gate is what it was.
-- **What a catch-up paused is offered back, after it (plan 342, the
+- **What a catch-up paused is offered back, after it (plan 343, the
   owner's pick A).** A catch-up pauses the new cards; the day it ends
   (`review_plan.settle`), `core/rush.after_catchup` counts what the
   pause and the days away before it left unmet (each day short of the
@@ -642,8 +673,10 @@ runtime purpose.
   practice answer pays through `srs.award_practice` into `xp_ledger`; both
   make a studied day. A bonus (`day_clear`) never does.
 - **Model calls are rationed and costed.** A new feature that calls a model
-  goes through `core/daily_limit.py` (`daily_usage`) for its daily ceiling and
-  into `scripts/llm_cost_model.py` for its cost. Nothing the learner typed is
+  goes through `core/daily_limit.py` (`daily_usage`) for its daily ceiling,
+  read through `daily_limit.ceiling` (its plan's allowance in
+  `core/ai_limits.py` once enforced, plan 342), and into
+  `scripts/llm_cost_model.py` for its cost. Nothing the learner typed is
   kept. The slot is claimed before the call, and the call is made inside
   `daily_limit.refund_unbilled(user_id, feature)`, which gives the slot
   back when it fails with `LLMUnavailable` and `llm_shared`'s meter says

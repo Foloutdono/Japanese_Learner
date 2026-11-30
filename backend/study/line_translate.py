@@ -161,8 +161,8 @@ def translate_block(user_id: str, lines: list[dict], index: int, lang_name: str,
     ))
     found = {}
     if wanted:
-        if daily_limit.claim(user_id, LINE_TRANSLATION_FEATURE, LINE_TRANSLATION_DAILY_LIMIT) \
-                > LINE_TRANSLATION_DAILY_LIMIT:
+        limit = daily_limit.ceiling(user_id, LINE_TRANSLATION_FEATURE, LINE_TRANSLATION_DAILY_LIMIT)  # plan 342
+        if daily_limit.claim(user_id, LINE_TRANSLATION_FEATURE, limit) > limit:
             raise OverLimit()
         end = start + len(block)
         before = [s.get("text") or "" for s in lines[max(0, start - CONTEXT):start]]

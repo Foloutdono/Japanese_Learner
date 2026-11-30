@@ -241,7 +241,7 @@ GROUP BY 1 ORDER BY 2 DESC;
 -- title: Renfort des nouvelles cartes (増発) : proposé, pris, mené au bout
 -- display: table
 -- size: 12x7
--- description: rush_offer (l'avis sur Aujourd'hui, une fois par visite : un rattrapage vient de finir et des nouvelles cartes sont restées en gare), rush_choice (le renfort pris : cartes par jour en plus du rythme, et combien en tout), rush_done (toutes apportées, et en combien de jours). Plan 342.
+-- description: rush_offer (l'avis sur Aujourd'hui, une fois par visite : un rattrapage vient de finir et des nouvelles cartes sont restées en gare), rush_choice (le renfort pris : cartes par jour en plus du rythme, et combien en tout), rush_done (toutes apportées, et en combien de jours). Plan 343.
 SELECT CASE name WHEN 'rush_offer' THEN '1. Proposé'
                  WHEN 'rush_choice' THEN '2. Pris'
                  ELSE '3. Mené au bout' END AS "Étape",

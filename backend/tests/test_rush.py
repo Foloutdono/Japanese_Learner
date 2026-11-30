@@ -1,4 +1,4 @@
-"""増発 — the new cards a catch-up left behind (plan 342).
+"""増発 — the new cards a catch-up left behind (plan 343).
 
 A catch-up pauses the new cards until the learner is up to date; the
 day it ends, what the pause and the days away before it left unmet is

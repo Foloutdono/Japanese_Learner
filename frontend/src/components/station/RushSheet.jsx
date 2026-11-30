@@ -11,7 +11,7 @@ import { ForwardIcon } from '../ui/Icons'
 import { useDesk } from '../../hooks/useDesk'
 import { useRadioWalk, radioTab } from '../../hooks/useRadioWalk'
 
-// ── 増発 — the rush sheet (plan 342, the owner's pick A) ──────────
+// ── 増発 — the rush sheet (plan 343, the owner's pick A) ──────────
 // The comeback sheet's sequel (ComebackSheet, plan 217): the day a
 // catch-up ends, the new cards it paused are offered back. One line of
 // welcome, how many words stayed at the station, then a figure a day

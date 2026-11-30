@@ -64,7 +64,7 @@ export const EVENTS = {
   run_start: ['kind', 'mode', 'level', 'where'],
   run_complete: ['kind', 'mode', 'level', 'items', 'secs', 'ms', 'card_p50', 'card_p90', 'right', 'where'],
   run_abandon: ['kind', 'mode', 'level', 'done', 'ms', 'card_p50', 'card_p90', 'right', 'where'],
-  fare_blocked: ['balance', 'fare', 'kind'],
+  fare_blocked: ['balance', 'fare', 'kind', 'plan', 'platform'],
   limit_reached: ['kind', 'at'],
   offer_view: ['where'],
   offer_intent: ['where', 'ms', 'plan', 'billing', 'all'],
@@ -121,7 +121,7 @@ export const EVENTS = {
   catchup_offer: ['owed', 'away'],
   catchup_choice: ['choice', 'days', 'per_day'],
   catchup_done: ['days'],
-  // 増発 (plan 342): the new cards a catch-up left behind, offered on
+  // 増発 (plan 343): the new cards a catch-up left behind, offered on
   // Today (the client's, once a visit), taken, and all brought.
   rush_offer: ['missed'],
   rush_choice: ['per_day', 'total'],
@@ -137,7 +137,8 @@ export const EVENTS = {
   // Written by the server (core/daily_limit.claim): a rationed model
   // call, its count against the day's ceiling. Declared here only so
   // the two sets stay one.
-  ai_use: ['feature', 'count', 'limit', 'over'],
+  ai_use: ['feature', 'count', 'limit', 'over', 'plan', 'plan_limit', 'plan_over'],
+  ai_ceiling: ['plan', 'feature'],
   // ... and the slot given back when no model was paid (an outage).
   ai_refund: ['feature'],
   api_error: ['path', 'status'],
@@ -197,9 +198,14 @@ export const VALUES = {
     setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents'],
     value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed'],
   },
-  ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'] },
+  ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'], plan: ['free', 'pro', 'max'] },
   ai_refund: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'] },
-  fare_blocked: { kind: ['review', 'duel', 'duel_review'] },
+  ai_ceiling: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'], plan: ['free', 'pro', 'max'] },
+  fare_blocked: {
+    kind: ['review', 'new_card', 'practice', 'duel', 'duel_review'],
+    plan: ['free', 'pro', 'max'],
+    platform: ['reading', 'dictation', 'translation', 'composition', 'comprehension', 'conversation', 'exam'],
+  },
   pvp_friend: { action: ['request', 'accept', 'refuse', 'withdraw', 'remove', 'block', 'unblock'] },
   pvp_report: { reason: ['name', 'cheat', 'spam', 'other'] },
   pvp_duel_start: {

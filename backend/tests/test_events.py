@@ -618,8 +618,10 @@ def test_a_rationed_call_leaves_a_count_behind():
     daily_limit.claim(DEV_USER_ID, "ask", 1)
     daily_limit.claim(DEV_USER_ID, "ask", 1)
     assert [props for name, props, _ in rows() if name == "ai_use"] == [
-        {"feature": "ask", "count": 1, "limit": 1, "over": False},
-        {"feature": "ask", "count": 2, "limit": 1, "over": True},
+        # The plan's allowance beside the route's (plan 342): the shadow
+        # mode's reading of what Free's five questions would say.
+        {"feature": "ask", "count": 1, "limit": 1, "over": False, "plan": "free", "plan_limit": 5, "plan_over": False},
+        {"feature": "ask", "count": 2, "limit": 1, "over": True, "plan": "free", "plan_limit": 5, "plan_over": False},
     ]
 
 

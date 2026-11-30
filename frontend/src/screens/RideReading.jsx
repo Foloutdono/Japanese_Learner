@@ -26,6 +26,7 @@ import { paceFactor } from '../domain/readingPace'
 import { useReadingPace } from '../stores/readingPace'
 import { useProfileSummary } from '../stores/profileSummary'
 import { warmToday } from '../lib/warm'
+import { reconcileCredits } from '../stores/credits'
 
 // ── 試乗 — the reading ride (plan 099) ───────────────────────────
 // The second half of the lesson, on the reading stage: one curated N5
@@ -231,7 +232,11 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
       ? Promise.resolve()
       : apiJson('/api/onboarding/ride/done', session, {
           method: 'POST', body: JSON.stringify({ skipped }),
-        }).catch(() => {})
+        })
+          // 開通祝い (plan 342): the ride's end, finished, pays the
+          // welcome, and the answer carries the balance it rose to.
+          .then(res => { if (res?.credits) reconcileCredits(res.credits) })
+          .catch(() => {})
     return stamped.current
   }
 

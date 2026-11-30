@@ -21,7 +21,6 @@ import os
 import threading
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from core.credits import require_pass
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -50,9 +49,10 @@ from study.sentences import MAX_SENTENCES
 from routes import video_library
 from routes.phrase import TranslationsPayload, _analyze_sentence, deep_context, translated_block
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # 5 minutes. Analysis cost scales with the Window, so it is bounded

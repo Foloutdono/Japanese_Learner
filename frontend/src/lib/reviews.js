@@ -1,7 +1,7 @@
 import { apiJson, ApiError } from './api'
 import { invalidateMine } from './cachedJson'
-import { applySpend, reconcileCredits, markRunOut } from '../stores/credits'
-import { COST_PER_REVIEW, isFreeMode } from '../domain/credits'
+import { applySpend, reconcileCredits, markRunOut, peekCredits } from '../stores/credits'
+import { cardFare } from '../domain/credits'
 
 // ── Posting a review, with the fare (plan 069) ─────────────────
 // Every study screen used to fire its review POST and forget it. It
@@ -18,14 +18,17 @@ import { COST_PER_REVIEW, isFreeMode } from '../domain/credits'
 // The review POSTs not yet answered (see reviewsSettled, below).
 const inFlight = new Set()
 
-export async function postReview(path, session, body, { cleared = 0 } = {}) {
+export async function postReview(path, session, body, { cleared = 0, first } = {}) {
   // The optimistic decrement has to know the fare as well as the
-  // server does, now that the kana line rides free (domain/credits.js):
-  // a HUD figure that drops on a free review and springs back a moment
-  // later when the response lands reads as a charge that was taken and
-  // refunded. The mode is on every review body, and it is the same key
-  // the server prices the review by.
-  applySpend(isFreeMode(body?.mode) ? 0 : COST_PER_REVIEW)
+  // server does (domain/credits.js, cardFare): a HUD figure that drops
+  // on a free review and springs back a moment later when the response
+  // lands reads as a charge that was taken and refunded. The mode is on
+  // every review body, the key the server prices the review by; the
+  // plan is the summary's; and whether the card is met for the first
+  // time (a new card's fare, plan 342) is the caller's `first`, or the
+  // card's stage before the answer when the body carries it.
+  const met = first ?? body?.prev_stage === 'new'
+  applySpend(cardFare(peekCredits(), body?.mode, { first: met }))
   const request = apiJson(path, session, { method: 'POST', body: JSON.stringify(body) })
   inFlight.add(request)
   try {

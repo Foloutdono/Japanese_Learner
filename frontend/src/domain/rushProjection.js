@@ -1,4 +1,4 @@
-// ── 増発 — the rush's fortnight and its arrival (plan 342) ──────────
+// ── 増発 — the rush's fortnight and its arrival (plan 343) ──────────
 // Pure math for the rush sheet (components/station/RushSheet.jsx), the
 // owner's pick A of the canvas: what a figure a day on top of the pace
 // draws over the next fortnight, and how much sooner it brings the

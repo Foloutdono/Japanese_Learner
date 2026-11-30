@@ -29,8 +29,10 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { default: GateCard } = await import('./GateCard')
 
+// `free` as the server states it (plan 342): a kana lane of reviews
+// alone rides free whole; nothing rides free without the flag.
 const lane = (source, deck, mode, due) => ({
-  id: `${source}:${deck}:${mode}`, kind: 'section', source, deck, mode, due,
+  id: `${source}:${deck}:${mode}`, kind: 'section', source, deck, mode, due, free: source === 'kana',
 })
 const LANES = [
   lane('kana', 'hiragana_basic', 'kana.flashcard.f2b', 18),

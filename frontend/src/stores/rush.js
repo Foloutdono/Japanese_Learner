@@ -1,6 +1,6 @@
 import { utcToday } from '../domain/dayClear'
 
-// ── 増発 — the rush notice, hidden for the day (plan 342) ─────────
+// ── 増発 — the rush notice, hidden for the day (plan 343) ─────────
 // The comeback notice's rules (stores/comeback), for its sequel: the
 // new cards a catch-up left behind stand on the gate as a notice, never
 // a sheet over it. Closed with its ✕, it keeps out of the way until the

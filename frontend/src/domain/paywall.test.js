@@ -4,11 +4,12 @@ import {
   offerScreen, offerPick, upgradePerMonth,
   price, perMonth, monthsOfYear, yearlySaving, formatPrice, formatPercent,
 } from './paywall'
-import { PASS_DECKS, PASS_CARDS } from './credits'
+import { PASS_DECKS, PASS_CARDS, DECK_LIMITS, CARD_LIMITS } from './credits'
 
 // ── The plans, as the owner priced them ─────────────────────────
-// The strategy the offer is drawn to (docs/business/tsuji-costs.xlsx):
-// Pro yearly is the headline at "5 € a month" with its saving, Pro
+// The strategy the offer is drawn to (docs/business/tsuji-costs.xlsx;
+// the prices are docs/business/strategie-monetisation.md's, plan 342):
+// Pro yearly is the headline at "4,17 € a month" with its saving, Pro
 // monthly the anchor, Max the step up a Pro learner is offered at a
 // ceiling (plan 172). These pin the arithmetic the screens print, so a
 // price changed in one place cannot leave a stale saving or per-month
@@ -42,7 +43,8 @@ describe('the three offers', () => {
   })
 
   it("prints the step up as the year's difference, a month", () => {
-    expect(upgradePerMonth()).toBe(3.33)
+    // (69.99 - 49.99) / 12
+    expect(upgradePerMonth()).toBe(1.67)
   })
 })
 
@@ -56,43 +58,46 @@ describe('the plans', () => {
     }
   })
 
-  it('prints Max with the limits the server enforces for the pass today', () => {
+  it('prints Max with the limits the server enforces for it', () => {
     expect(PLANS.max.decks).toBe(PASS_DECKS)
     expect(PLANS.max.cards).toBe(PASS_CARDS)
+    expect(PLANS.max.decks).toBe(DECK_LIMITS.max)
+    expect(PLANS.max.cards).toBe(CARD_LIMITS.max)
   })
 
 })
 
 describe('the arithmetic', () => {
   it('spreads a year over twelve months, to the cent', () => {
-    expect(perMonth('pro', 'yearly')).toBe(5)
-    expect(perMonth('max', 'yearly')).toBe(8.33)
-    expect(perMonth('pro', 'monthly')).toBe(8.99)
+    expect(perMonth('pro', 'yearly')).toBe(4.17)
+    expect(perMonth('max', 'yearly')).toBe(5.83)
+    expect(perMonth('pro', 'monthly')).toBe(4.99)
   })
 
   it('sets the yearly price against twelve monthly ones', () => {
-    expect(monthsOfYear('pro')).toBe(107.88)
-    expect(monthsOfYear('max')).toBe(179.88)
+    expect(monthsOfYear('pro')).toBe(59.88)
+    expect(monthsOfYear('max')).toBe(95.88)
   })
 
   it('rounds the saving down, never promising more than it is', () => {
-    // 1 - 59.99 / 107.88 = 44.39 %
-    expect(yearlySaving('pro')).toBe(44)
-    // 1 - 99.99 / 179.88 = 44.41 %
-    expect(yearlySaving('max')).toBe(44)
+    // 1 - 49.99 / 59.88 = 16.52 %
+    expect(yearlySaving('pro')).toBe(16)
+    // 1 - 69.99 / 95.88 = 27.00 %
+    expect(yearlySaving('max')).toBe(27)
   })
 })
 
 describe('formatPrice', () => {
   it('writes a price in the learner\'s language', () => {
-    expect(nbsp(formatPrice(59.99, 'fr'))).toBe('59,99 €')
-    expect(formatPrice(59.99, 'en')).toBe('€59.99')
+    expect(nbsp(formatPrice(49.99, 'fr'))).toBe('49,99 €')
+    expect(formatPrice(49.99, 'en')).toBe('€49.99')
+    expect(nbsp(formatPrice(perMonth('pro', 'yearly'), 'fr'))).toBe('4,17 €')
   })
 
   it('drops the cents of a whole amount', () => {
-    expect(nbsp(formatPrice(perMonth('pro', 'yearly'), 'fr'))).toBe('5 €')
-    expect(formatPrice(perMonth('pro', 'yearly'), 'en')).toBe('€5')
-    expect(formatPrice(8.33, 'en')).toBe('€8.33')
+    expect(nbsp(formatPrice(5, 'fr'))).toBe('5 €')
+    expect(formatPrice(5, 'en')).toBe('€5')
+    expect(formatPrice(5.83, 'en')).toBe('€5.83')
   })
 
   it('writes the saving as a percent the way each language does', () => {

@@ -1,4 +1,4 @@
-"""回復運転 — the review plan's routes (plan 217), and 増発's (plan 342).
+"""回復運転 — the review plan's routes (plan 217), and 増発's (plan 343).
 
 What the learner sets about the day's REVIEWS (core/review_plan.py has
 the model and the reasons): the comeback sheet's answer on Today, and
@@ -11,7 +11,7 @@ count from SPREAD_DAYS, a ceiling in [CAP_MIN, CAP_MAX], an absence of
 at most AWAY_MAX_DAYS starting today or later, a rush's figure one of
 the choices its offer priced (core/rush.choices).
 
-増発 (plan 342): the new cards a catch-up paused are offered on Today
+増発 (plan 343): the new cards a catch-up paused are offered on Today
 the day it ends (core/rush.py); POST /api/review-plan/rush takes the
 offer, DELETE stops a rush under way from Settings.
 """

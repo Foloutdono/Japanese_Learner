@@ -138,8 +138,9 @@ EVENTS: dict[str, frozenset[str]] = {
     # fare_blocked is written server-side by core/credits.py, from the
     # shadow-mode branch that until now only reached stdout. It is the
     # willingness-to-pay signal: a learner who would have been stopped
-    # is a learner who wanted more than the free allowance gives.
-    "fare_blocked":   frozenset({"balance", "fare", "kind"}),
+    # is a learner who wanted more than the free allowance gives. Since
+    # plan 342 it names the plan, and a practice unit's platform.
+    "fare_blocked":   frozenset({"balance", "fare", "kind", "plan", "platform"}),
     "limit_reached":  frozenset({"kind", "at"}),
     # ── 定期券 — the offer ───────────────────────────────────────
     # No longer dormant: the pass is SHOWN from five doors and sold from
@@ -291,7 +292,7 @@ EVENTS: dict[str, frozenset[str]] = {
     "review_cap_set": frozenset({"cap"}),
     "away_set":       frozenset({"days"}),
     "away_day_used":  frozenset({"days"}),
-    # ── 増発 — the new cards a catch-up left behind (plan 342) ────
+    # ── 増発 — the new cards a catch-up left behind (plan 343) ────
     # rush_offer is the client's, once a visit: Today's notice that the
     # catch-up just ended with new cards unmet (`missed`, their count).
     # rush_choice is the sheet's answer (`per_day` added to the pace,
@@ -317,8 +318,14 @@ EVENTS: dict[str, frozenset[str]] = {
     # Written server-side by core/daily_limit.claim, so the use of the
     # ceilinged features outlives daily_usage's thirty days (prune_logs)
     # in event_daily. `count` is the day's slots taken, this one
-    # included; `over` whether it is past `limit`.
-    "ai_use":         frozenset({"feature", "count", "limit", "over"}),
+    # included; `over` whether it is past `limit`. Since plan 342 the
+    # learner's `plan`, and what its allowance would say (`plan_limit`,
+    # `plan_over`, core/ai_limits.py): the shadow mode's reading.
+    "ai_use":         frozenset({"feature", "count", "limit", "over", "plan", "plan_limit", "plan_over"}),
+    # A learner's day of model calls crossing their plan's cost ceiling
+    # (core/daily_limit.add_cost, plan 342), once a day at most: which
+    # plan, and the feature whose call crossed it. Never a figure.
+    "ai_ceiling":     frozenset({"plan", "feature"}),
     # The slot an ai_use took, given back by core/daily_limit.release
     # because no model was paid for the call (a provider outage). The
     # day's calls are ai_use less ai_refund.
@@ -380,6 +387,9 @@ _AI_FEATURES = frozenset({"ask", "composition", "translation_review", "deep_anal
                           "conversation_talk", "conversation_review", "lyrics_sort",
                           "video_category", "ocr", "comprehension"})
 
+# core/credits.PLANS (a test holds them equal).
+_PLANS = frozenset({"free", "pro", "max"})
+
 # The catalogue's ids (study/missions.py holds the figures; a test holds
 # the two equal): the daily and weekly missions, the day's bonus, the
 # discoveries and the achievements.
@@ -438,7 +448,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # duels_news: the sheet announcing them, the hall opened from it
         # or the sheet put away. referral (plan 332): the holder's door
         # opened, the gate's slip tapped, the link shared, a parrain named.
-        # rush (plan 342): Today's notice of the new cards a catch-up
+        # rush (plan 343): Today's notice of the new cards a catch-up
         # left behind -- its sheet opened, or the notice hidden for the day.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
@@ -464,11 +474,17 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
                               "standard", "relaxed", "slow", "untimed",
                               "on", "off", "N5", "N4", "N3", "N2", "N1", "changed"}),
     },
-    "ai_use":       {"feature": _AI_FEATURES},
+    "ai_use":       {"feature": _AI_FEATURES, "plan": _PLANS},
     "ai_refund":    {"feature": _AI_FEATURES},
-    # What a refused fare was for (core/credits.FARES): a review, or
-    # since plan 279 a ranked duel's departure or a duel's corrections.
-    "fare_blocked": {"kind": frozenset({"review", "duel", "duel_review"})},
+    "ai_ceiling":   {"feature": _AI_FEATURES, "plan": _PLANS},
+    # What a refused fare was for (core/credits.FARES): a review, since
+    # plan 279 a ranked duel's departure or a duel's corrections, since
+    # plan 342 a new card or a practice unit, on which plan, and the
+    # unit's platform (core/credits.PRACTICE_FARES).
+    "fare_blocked": {"kind": frozenset({"review", "new_card", "practice", "duel", "duel_review"}),
+                     "plan": _PLANS,
+                     "platform": frozenset({"reading", "dictation", "translation", "composition",
+                                            "comprehension", "conversation", "exam"})},
     "pvp_friend": {"action": frozenset({"request", "accept", "refuse", "withdraw", "remove",
                                         "block", "unblock"})},
     "pvp_report": {"reason": frozenset({"name", "cheat", "spam", "other"})},

@@ -3636,8 +3636,8 @@ const reviewPlan = {
 }
 // ── 217:reviews end ──
 
-// ── 342:rush ──
-// 増発 — the new cards a catch-up left behind (plan 342): Today's
+// ── 343:rush ──
+// 増発 — the new cards a catch-up left behind (plan 343): Today's
 // notice once the catch-up ends, its sheet (a figure a day on top of
 // the pace, and the fortnight each one draws), and Settings › Reviews'
 // row while the rush runs.
@@ -3674,7 +3674,7 @@ const rush = {
   rvRushHint: 'Además de tu ritmo, hasta recuperar las palabras que te perdiste.',
   rvRushStop: 'Dejar la recuperación de palabras',
 }
-// ── 342:rush end ──
+// ── 343:rush end ──
 
 // ── 243b:transfer ──
 // 乗換 (plans 243, 243b): Settings › Transfer, another app's progress

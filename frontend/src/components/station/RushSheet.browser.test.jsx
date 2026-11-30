@@ -6,7 +6,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from '../../LangContext'
 import '../../index.css'
 
-// ── 増発 — the rush notice and its sheet (plan 342) ───────────────
+// ── 増発 — the rush notice and its sheet (plan 343) ───────────────
 // The day a catch-up ends, the new cards it paused stand on the gate as
 // a notice, the comeback's sequel in its shape: how many words were
 // missed and the way to the sheet. The sheet offers a figure a day on

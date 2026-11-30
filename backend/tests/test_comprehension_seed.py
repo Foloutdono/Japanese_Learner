@@ -300,5 +300,8 @@ def test_the_seeds_are_read_through_before_the_model_is_asked(client, seeded, mo
         for _ in range(n):
             assert client.get("/api/reading/comprehension?level=N5&lang=en").status_code == 200
         assert calls == []
-        assert client.get("/api/reading/comprehension?level=N5&lang=en").status_code == 200
-    assert len(calls) == 1
+        # Every seed read: one comes back, and still no model is asked
+        # (plan 342: no text is generated for a learner).
+        again = client.get("/api/reading/comprehension?level=N5&lang=en")
+        assert again.status_code == 200 and again.json()["repeat"] is True
+    assert calls == []

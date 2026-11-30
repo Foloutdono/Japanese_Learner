@@ -426,9 +426,10 @@ def post_kanji_review(payload: ReviewPayload, user_id: str = Depends(get_user_id
     # The fare, charged only now that the scheduler has accepted the
     # review (plan 069): a rejected review is not a ride. Priced by
     # THIS router's source rather than by the client's mode key, so a
-    # `kana.*` posted here still pays (core/credits.py, FREE_SOURCES);
-    # nothing on a learning step's repeat (credits.fare).
-    fare = credits.spend(user_id, credits.fare(credits.cost_of(KANJI), s["repeat"]), card_id)
+    # `kana.*` posted here pays a graduated review too (core/credits.py,
+    # FREE_REVIEW_SOURCES); the plan's price for a card met or back, and
+    # nothing on a learning step's repeat (credits.card_fare, plan 342).
+    fare = credits.spend_review(user_id, KANJI, s, card_id)
     # No extra bulk-stats call needed at all now — review() returns
     # the post-review stage directly (it already has the updated
     # total_reviews/interval_days in hand from the save), and the

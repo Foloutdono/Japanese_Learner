@@ -8,7 +8,7 @@ import { useDesk } from '../../hooks/useDesk'
 import { ChevronIcon, CrossIcon } from '../ui/Icons'
 import { RushSheet } from './RushSheet'
 
-// ── 増発 — the rush notice (plan 342) ────────────────────────────
+// ── 増発 — the rush notice (plan 343) ────────────────────────────
 // The comeback notice's sequel, in its shape (ComebackLine, plan 254):
 // the day a catch-up ends, the new cards it paused stand on the gate
 // as one quiet row -- a ring, how many words were missed, and the way
