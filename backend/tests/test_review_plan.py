@@ -341,5 +341,5 @@ def test_settings_reads_the_plan(client, learner):
     state = client.get("/api/review-plan").json()
     assert state == {
         "reviewCap": None, "capChoices": list(review_plan.CAP_CHOICES), "load": 0,
-        "catchup": None, "away": None, "awayMaxDays": review_plan.AWAY_MAX_DAYS,
+        "catchup": None, "away": None, "awayMaxDays": review_plan.AWAY_MAX_DAYS, "rush": None,
     }

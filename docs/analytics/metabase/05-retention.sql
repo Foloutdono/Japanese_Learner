@@ -238,6 +238,24 @@ WHERE name = 'catchup_choice' AND at >= now() - ({{days}} || ' days')::interval
 GROUP BY 1 ORDER BY 2 DESC;
 
 -- ==== question
+-- title: Renfort des nouvelles cartes (増発) : proposé, pris, mené au bout
+-- display: table
+-- size: 12x7
+-- description: rush_offer (l'avis sur Aujourd'hui, une fois par visite : un rattrapage vient de finir et des nouvelles cartes sont restées en gare), rush_choice (le renfort pris : cartes par jour en plus du rythme, et combien en tout), rush_done (toutes apportées, et en combien de jours). Plan 343.
+SELECT CASE name WHEN 'rush_offer' THEN '1. Proposé'
+                 WHEN 'rush_choice' THEN '2. Pris'
+                 ELSE '3. Mené au bout' END AS "Étape",
+       count(DISTINCT user_id) AS "Apprenants",
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY coalesce(props->>'missed', props->>'total')::numeric))::numeric, 0) AS "Cartes (médiane)",
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY (props->>'per_day')::numeric))::numeric, 0) AS "En plus par jour (médiane)",
+       round((percentile_cont(0.5) WITHIN GROUP (ORDER BY (props->>'days')::numeric))::numeric, 0) AS "Jours (médiane)"
+FROM event_log
+WHERE name IN ('rush_offer', 'rush_choice', 'rush_done')
+  AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1 ORDER BY 1;
+
+-- ==== question
 -- title: Absences déclarées et plafond de révisions
 -- display: table
 -- size: 12x7

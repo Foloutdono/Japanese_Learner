@@ -276,6 +276,17 @@ CREATE TABLE user_profiles (
     comeback_declined_on DATE,
     away_from DATE,
     away_until DATE,
+    -- 増発 — the new cards a catch-up left behind (plan 343,
+    -- core/rush.py): the pause's first day without new cards, the
+    -- offer made the day the catch-up ended (the cards missed, and
+    -- when), and the rush taken (its cards a day on top of the pace,
+    -- its total and its first day). All NULL is no rush.
+    rush_since DATE,
+    rush_offer INTEGER,
+    rush_offered_on DATE,
+    rush_extra INTEGER,
+    rush_total INTEGER,
+    rush_from DATE,
     -- 足跡を残さない (plan 218): the account asked not to be counted.
     -- core/events.opted_out reads it on both of the trail's write paths.
     analytics_off BOOLEAN NOT NULL DEFAULT FALSE,

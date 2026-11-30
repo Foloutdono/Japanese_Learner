@@ -3618,6 +3618,46 @@ const reviewPlan = {
   nudgeComebackBody: 'Beberapa menit sudah cukup untuk mulai lagi.',
 }
 
+// ── 343:rush ──
+// 増発 — the new cards a catch-up left behind (plan 343): Today's
+// notice once the catch-up ends, its sheet (a figure a day on top of
+// the pace, and the fortnight each one draws), and Settings › Reviews'
+// row while the rush runs.
+const rush = {
+  rushCap: 'Kejar kosakata baru',
+  rushLabel: 'Kosakata baru yang tertinggal di stasiun',
+  rushHello: 'Kamu sudah tidak tertinggal lagi.',
+  rushMissed: n => `${n} kosakata baru tertinggal di stasiun selama kamu rehat. Semuanya menunggu dalam urutan yang akan kamu pelajari.`,
+  rushChoices: 'Berapa tambahan per hari',
+  rushGentle: 'Pelan-pelan',
+  rushDouble: 'Dua kali lipat',
+  rushGallop: 'Ngebut',
+  rushPlus: n => `+${n} per hari`,
+  rushOverDays: n => `selama ${n} hari`,
+  rushWithout: goal => `${goal} · tanpa mengejar`,
+  rushWith: goal => `${goal} · dengan mengejar`,
+  rushSooner: n => `${n} hari lebih cepat`,
+  rushBase: 'Pengulangan terjadwal',
+  rushAdded: 'Tambahan dari pengejaran',
+  rushPeak: 'Hari terpadat',
+  rushPeakFig: (n, m) => `${n} kartu · ≈ ${m} mnt`,
+  rushChart: (days, peak) => `Kartu per hari selama ${days} hari, paling banyak ${peak}`,
+  rushToday: 'hari ini',
+  rushOnTop: pace => `Di luar ${pace} kartu baru harianmu. Semuanya dihitung dalam harimu.`,
+  rushGo: n => `Tambah ${n} per hari`,
+  rushLater: 'Nanti saja',
+  rushError: 'Pilihanmu gagal disimpan. Coba lagi.',
+  rushLineMissed: () => 'kosakata tertinggal',
+  rushLineGo: 'Kejar',
+  rushHide: 'Sembunyikan untuk hari ini',
+  rvRowRush: 'Mengejar kosakata baru',
+  rvRushLabel: 'Pengejaran kosakata baru',
+  rvRushRunning: (perDay, left) => `+${perDay} per hari · tersisa ${left}`,
+  rvRushHint: 'Di luar ritmemu, sampai kosakata yang terlewat terkejar.',
+  rvRushStop: 'Hentikan pengejaran',
+}
+// ── 343:rush end ──
+
 // ── 243b:transfer ──
 // 乗換 (plans 243, 243b): Settings › Transfer, another app's progress
 // brought across on a transfer ticket -- the source, the file or the
@@ -4031,6 +4071,7 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...reviewPlan,
+  ...rush,
   ...transfer,
   ...pvp,
   ...missions,

@@ -9192,6 +9192,113 @@ textarea:focus-visible {
 .tdy-seg--two .seg__opt { min-height: 52px; }
 .tdy-seg--two .seg__opt-latin { font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* 増発 — the rush (plan 343, station/RushLine and RushSheet): the
+   comeback's notice and sheet (.tdy-cb, .cb-sheet) for the new cards a
+   catch-up paused. The notice's ring is the selection's gold, the
+   choice it leads to; the sheet adds the projection, a surface panel
+   (it holds prose and a chart): the goal's date without the rush and
+   with it, a bar a day for a fortnight -- what the day already holds in
+   the quiet ink, what the choice adds in the selection's gold, every
+   choice at one scale -- and its busiest day. */
+.tdy-rush__ring { border-color: var(--accent2); }
+.rush-proj {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+}
+.rush-proj__arrive { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.rush-proj__at { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; min-width: 0; }
+.rush-proj__cap {
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.rush-proj__date {
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.rush-proj__at--with .rush-proj__date { color: var(--sel-ink); }
+.rush-proj__sooner { font-size: var(--fs-caption); color: var(--text-primary); }
+.rush-proj__chart {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-1);
+  height: calc(var(--sp-9) * 2);
+  border-bottom: 1px solid var(--surface-line);
+}
+.rush-proj__day {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--r-plate) var(--r-plate) 0 0;
+}
+.rush-proj__base,
+.rush-proj__swatch { background: color-mix(in srgb, var(--text-secondary) 45%, var(--surface)); }
+.rush-proj__added,
+.rush-proj__swatch--added { background: var(--accent2); }
+.rush-proj__base,
+.rush-proj__added { flex: none; transition: height 0.16s ease; }
+.rush-proj__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(var(--sp-3) * -1);
+  font-size: var(--fs-caption-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.rush-proj__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+.rush-proj__key li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.rush-proj__swatch { width: var(--sp-4); height: var(--sp-4); border-radius: var(--r-plate); }
+.rush-proj__peak {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--surface-line);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.rush-proj__peak b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.rush-later {
+  min-height: 44px;
+  margin-top: var(--sp-2);
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.rush-later:hover,
+.rush-later:focus-visible { filter: none; color: var(--text-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .rush-proj__base,
+  .rush-proj__added { transition: none; }
+}
+
 /* A line: its switch (tick, name, share), a chevron to its modes on a
    phone, and under the name what rides of it, or its modes as rows. */
 .tdy-lines { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--surface-line); }

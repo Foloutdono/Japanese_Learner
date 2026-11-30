@@ -1,4 +1,4 @@
-"""回復運転 — the review plan's routes (plan 217).
+"""回復運転 — the review plan's routes (plan 217), and 増発's (plan 343).
 
 What the learner sets about the day's REVIEWS (core/review_plan.py has
 the model and the reasons): the comeback sheet's answer on Today, and
@@ -8,16 +8,21 @@ the shape GET returns, so a screen redraws from what the server holds.
 
 Every body is bounded (plan 211): a choice from a closed set, a day
 count from SPREAD_DAYS, a ceiling in [CAP_MIN, CAP_MAX], an absence of
-at most AWAY_MAX_DAYS starting today or later.
+at most AWAY_MAX_DAYS starting today or later, a rush's figure one of
+the choices its offer priced (core/rush.choices).
+
+増発 (plan 343): the new cards a catch-up paused are offered on Today
+the day it ends (core/rush.py); POST /api/review-plan/rush takes the
+offer, DELETE stops a rush under way from Settings.
 """
 import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
-from core import events, review_plan
+from core import events, review_plan, rush
 from core.auth import get_user_id
 from study import review_cap
 
@@ -34,6 +39,7 @@ def _state(user_id: str) -> dict:
     choices it offers, the learner's daily load (for the warning a
     ceiling under it earns), the catch-up and the absence."""
     plan = review_plan.read_plan(user_id)
+    _, _, running = rush.settle(user_id)
     return {
         "reviewCap": plan.review_cap,
         "capChoices": list(review_plan.CAP_CHOICES),
@@ -41,6 +47,7 @@ def _state(user_id: str) -> dict:
         "catchup": plan.catchup_payload(_today()),
         "away": plan.away_payload(),
         "awayMaxDays": review_plan.AWAY_MAX_DAYS,
+        "rush": running,
     }
 
 
@@ -103,11 +110,13 @@ def post_catchup(payload: CatchupPayload, user_id: str = Depends(get_user_id)):
     elif payload.choice == "gentle":
         per_day = review_plan.GENTLE_PER_DAY
         review_plan.start_catchup(user_id, per_day, None)
+        rush.note_pause(user_id, review_plan.days_away(user_id))
     else:
         days = payload.days or review_plan.DEFAULT_SPREAD_DAYS
         per_day = review_cap.spread_per_day(_owed(user_id), days, review_plan.daily_load(user_id),
                                             review_plan.SPREAD_FLOOR)
         review_plan.start_catchup(user_id, per_day, days)
+        rush.note_pause(user_id, review_plan.days_away(user_id))
     events.record(user_id, "catchup_choice", {"choice": payload.choice, "days": days, "per_day": per_day})
     logger.info("catch-up chosen user_id=%s choice=%s days=%s per_day=%s", user_id, payload.choice, days, per_day)
     return _state(user_id)
@@ -118,6 +127,34 @@ def delete_catchup(user_id: str = Depends(get_user_id)):
     """Stop a catch-up from Settings: the gate is the learner's own again,
     under their ceiling if they have one."""
     review_plan.stop_catchup(user_id)
+    rush.forget_pause(user_id)
+    return _state(user_id)
+
+
+class RushPayload(BaseModel):
+    """The rush sheet's answer: this many more new cards a day."""
+    perDay: int = Field(ge=1, le=rush.EXTRA_MAX)
+
+
+@router.post("/api/review-plan/rush")
+def post_rush(payload: RushPayload, user_id: str = Depends(get_user_id)):
+    """Take the offer standing on Today at one of the figures it priced.
+    409 when no offer stands (taken already, lapsed, or never made)."""
+    current, target = rush.read(user_id)
+    if not target or not current.offer_open(_today()):
+        raise HTTPException(status_code=409, detail="rush_no_offer")
+    if payload.perDay not in rush.choices(target):
+        raise HTTPException(status_code=422, detail="rush_per_day")
+    rush.start(user_id, payload.perDay)
+    events.record(user_id, "rush_choice", {"per_day": payload.perDay, "total": current.offer})
+    logger.info("rush taken user_id=%s per_day=%s total=%s", user_id, payload.perDay, current.offer)
+    return _state(user_id)
+
+
+@router.delete("/api/review-plan/rush")
+def delete_rush(user_id: str = Depends(get_user_id)):
+    """Stop a rush from Settings: the pace is the learner's own again."""
+    rush.stop(user_id)
     return _state(user_id)
 
 
