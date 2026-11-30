@@ -69,7 +69,7 @@ mixes (plan 286), sprint-4's ask three choices (plan 288), sprint-5's
 start at the beginner's stop (plan 289), sprint-6's word choices are
 written in Spanish too (plan 302), sprint-7's in the reviewed
 Latin-American Spanish (plan 302's review), with the same rules;
-sprint-8's pay the full hundred a second longer (plan 343,
+sprint-8's pay the full hundred a second longer (plan 344,
 duels.curve), so a duel dealt before is raced on the curve it was.
 """
 from __future__ import annotations

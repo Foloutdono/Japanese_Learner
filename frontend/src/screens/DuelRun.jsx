@@ -124,7 +124,7 @@ function DuelStage({ id, session }) {
       // 285): none for a duel scored on speed alone. A run picked up
       // again keeps its streak.
       streak: r.streak ?? 0, mult: r.mult ?? 1, rules: r.rules ?? null,
-      // The curve its answers are paid on (plan 343): a duel dealt
+      // The curve its answers are paid on (plan 344): a duel dealt
       // before sprint-8 keeps its own.
       speed: r.speed ?? SPEED,
       // The race's moments, each stamped on the run's clock: who led
@@ -192,7 +192,7 @@ function DuelStage({ id, session }) {
   }, [started, racingLive])
 
   // The next question shows on the instant the server serves it, not on
-  // the clock's next beat, up to a tenth of a second later (plan 343).
+  // the clock's next beat, up to a tenth of a second later (plan 344).
   const flashUntil = run?.flash && !run.flash.pending ? run.flash.until : null
   useEffect(() => {
     if (flashUntil == null) return undefined
@@ -252,7 +252,7 @@ function DuelStage({ id, session }) {
     // Where the answer's moment is drawn: the tile under the finger, the
     // learner's train it flies to.
     const spot = measure(stage.current, pick)
-    // The worth stops falling on the tap (plan 343): what the question
+    // The worth stops falling on the tap (plan 344): what the question
     // was worth then is what it shows while the server times it.
     const ms = Math.max(0, Date.now() + skew.current - r.servedAt)
     setRun(cur => ({ ...cur, busy: true, flash: { pick, pending: true, ms } }))
@@ -435,7 +435,7 @@ function DuelStage({ id, session }) {
   // Live, or against a recording: the other's train is on the line.
   const racing = liveMode || run.recorded
   const left = Math.ceil((run.endsAt - Math.max(now, run.startsAt)) / 1000)
-  // A question picked holds its worth where the tap left it (plan 343).
+  // A question picked holds its worth where the tap left it (plan 344).
   const qMs = run.flash?.pending ? run.flash.ms : Math.max(0, now - run.servedAt)
   const worth = run.flash && !run.flash.pending ? run.flash.pts : points(qMs, run.speed)
   const share = run.flash && !run.flash.pending ? 0 : Math.max(0, 1 - qMs / run.speed.limitMs)
@@ -558,7 +558,7 @@ function Choices({ q, flash, onPick, lang }) {
         const held = flash?.pending && i === flash.pick ? ' exam-tile--on' : ''
         return (
           // A finger's answer leaves as it lands, not once it lifts (plan
-          // 343): the press is the answer. The click after it finds the
+          // 344): the press is the answer. The click after it finds the
           // question answered; a key's click is its only one.
           <button key={`${q.n}-${i}`} type="button" className={`exam-tile pvp-tile${state}${held}`} disabled={Boolean(flash)}
             onPointerDown={e => { if (e.isPrimary && e.button === 0) onPick(i) }} onClick={() => onPick(i)}>

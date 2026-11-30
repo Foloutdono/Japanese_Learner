@@ -152,7 +152,7 @@ describe('a duel’s run', () => {
     expect(JSON.parse(sent[2].body)).toEqual({ n: 0, pick: 2 })
   })
 
-  it('answers as the finger lands, once, and holds the worth there while the server times it (plan 343)', async () => {
+  it('answers as the finger lands, once, and holds the worth there while the server times it (plan 344)', async () => {
     serve()
     const served = apiJson.getMockImplementation()
     // The question served three seconds ago, its worth running down, and

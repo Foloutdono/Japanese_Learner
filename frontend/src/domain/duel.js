@@ -8,7 +8,7 @@
  *  (plan 284). A new duel's; one dealt before keeps its own, which its
  *  run's endsAt and its cover's sprintMs say. */
 export const SPRINT_MS = 120_000
-/** A question's time (plan 343): worth 100 for its first two seconds,
+/** A question's time (plan 344): worth 100 for its first two seconds,
  *  the time to read the choices, 25 at seven, then 0. A duel dealt before
  *  keeps its own curve, which its cover's and its run's `speed` say. */
 export const LIMIT_MS = 7_000
@@ -44,7 +44,7 @@ export function points(ms, { fullMs, limitMs } = SPEED) {
 // What a right answer's speed is called on the run (plan 285): 神速 for
 // one worth the full hundred, which the result counts as an « éclair »
 // (study/duels.lines), 快速 for one worth what an answer a second and a
-// half past the hundred's is (plan 343: three and a half seconds).
+// half past the hundred's is (plan 344: three and a half seconds).
 const QUICK_PTS = points(FULL_MS + 1500)
 
 /** 'flash' | 'quick' | null, from the points an answer's speed made. */

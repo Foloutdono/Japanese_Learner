@@ -10,7 +10,7 @@ answer as it arrives (when it reached the server, `answer(at=)`, not
 once the database has been waited on). A right answer is worth TOP
 points for its first FULL_MS, then less and less, down to FLOOR at
 LIMIT_MS, and nothing after; a wrong one nothing (sprint-8's curve,
-plan 343: a duel dealt before keeps its own, `curve`). A streak multiplies them (plan 285): ×1.5
+plan 344: a duel dealt before keeps its own, `curve`). A streak multiplies them (plan 285): ×1.5
 from the fifth right answer in a row, ×2 from the tenth, ×3 from the
 twentieth (COMBO_TIERS), until a wrong one; and a right answer in the
 sprint's last RUSH_MS earns its points once more (the rush). An answer
@@ -89,7 +89,7 @@ RUSH_MS = 15_000
 # after three is graded nothing.
 MIN_GRADED = 10
 LEAD_MS = 3_000
-# The speed curve (plan 343): the full hundred for two seconds, time to
+# The speed curve (plan 344): the full hundred for two seconds, time to
 # read the three choices before a point is lost, then down to FLOOR at
 # seven. A duel dealt before sprint-8 is paid, and raced, on the curve
 # its recording was (a second, then 25 at six): CURVE_BY_REV.
@@ -301,7 +301,7 @@ def _rollback(conn) -> None:
 
 def _duel(cur, duel_id: int, lock: bool = False, paper: bool = False) -> dict | None:
     """The duel's row; with `paper`, its paper too, in the same read
-    (an answer's, plan 343: one round trip to the database fewer)."""
+    (an answer's, plan 344: one round trip to the database fewer)."""
     cols = (*_DUEL, "paper") if paper else _DUEL
     cur.execute(f"SELECT {', '.join(cols)} FROM pvp_duels WHERE id = %s" + (" FOR UPDATE" if lock else ""),
                 (duel_id,))
@@ -1121,7 +1121,7 @@ def answer(cur, after: list, me: str, duel_id: int, n: int, pick: int, at: datet
     instant it is served.
 
     The answer is timed at `at`, when the request reached the server
-    (plan 343): the pool, the locks and the reads behind it are the
+    (plan 344): the pool, the locks and the reads behind it are the
     server's time, never the learner's. The next question is served from
     the reply's leaving, so that time is not taken from it either."""
     duel, entries, mine, now = _settled(cur, after, me, duel_id, now=at, paper=True)

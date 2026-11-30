@@ -13,7 +13,7 @@ const backend = name => readFileSync(fileURLToPath(new URL(`../../../backend/${n
 
 describe('the points', () => {
   it('are worth less as time passes, as the server counts them', () => {
-    // Plan 343: the full hundred for two seconds, 25 at seven.
+    // Plan 344: the full hundred for two seconds, 25 at seven.
     expect(points(0)).toBe(100)
     expect(points(2000)).toBe(100)
     expect(points(4500)).toBe(63)

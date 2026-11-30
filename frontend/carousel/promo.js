@@ -379,7 +379,7 @@ export const DUEL_RUN = {
   taps: [[3000, true], [800, true], [750, true], [900, false]],
   // The other's recorded run over the same stretch, [ms into the sprint,
   // points]: theirs too served after the holds and paid what its speed
-  // is worth (plan 343's curve: a hundred for two seconds).
+  // is worth (plan 344's curve: a hundred for two seconds).
   theirs: [[1900, 100], [4700, 93], [6500, 100]],
   // The minute as it ends.
   final: { mine: 1240, theirs: 1105, rights: 14, answered: 15, theirRights: 13, theirAnswered: 15 },

@@ -254,7 +254,7 @@ def start_duel(duel_id: int = Depends(_id), user_id: str = Depends(get_user_id))
 
 
 async def _arrived() -> datetime:
-    """When the request reached the route (plan 343), before the token,
+    """When the request reached the route (plan 344), before the token,
     the threadpool and the database are waited on: what an answer is
     timed at. A coroutine, so no thread is waited on to read the clock."""
     return duels._now()

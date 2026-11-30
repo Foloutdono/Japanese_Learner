@@ -32,7 +32,7 @@ def _ledger(user_id, reason):
 # ── The points ──────────────────────────────────────────────────────
 
 def test_a_right_answer_is_worth_less_as_time_passes():
-    # Plan 343: the full hundred for two seconds, the time to read the
+    # Plan 344: the full hundred for two seconds, the time to read the
     # choices, then down to 25 at seven.
     assert duels.points(0) == 100 and duels.points(2000) == 100
     assert duels.points(4500) == 63
@@ -42,7 +42,7 @@ def test_a_right_answer_is_worth_less_as_time_passes():
 
 def test_a_duel_dealt_before_sprint_8_keeps_its_curve(client, learners, clock):
     # A recording made on the old curve is raced on it: a second's
-    # hundred, 25 at six (plan 343).
+    # hundred, 25 at six (plan 344).
     assert duels.curve({"paper_rev": duel_paper.PAPER_REV}) == (2000, 7000)
     assert duels.curve({"paper_rev": "sprint-7"}) == (1000, 6000)
     befriend(client, A, B, learners)
@@ -56,7 +56,7 @@ def test_a_duel_dealt_before_sprint_8_keeps_its_curve(client, learners, clock):
 
 
 def test_an_answer_is_timed_when_it_reached_the_server(client, learners, clock, monkeypatch):
-    # Plan 343: the time the database and the locks take is the
+    # Plan 344: the time the database and the locks take is the
     # server's, never the learner's; and the next question is served
     # from the reply's leaving, so it is not taken from that one either.
     befriend(client, A, B, learners)
