@@ -421,6 +421,22 @@ runtime purpose.
   that counts or serves the day's reviews cuts too, or a learner on a
   catch-up is shown, served or notified the wall again. The cut never
   writes a schedule: lifted, the gate is what it was.
+- **What a catch-up paused is offered back, after it (plan 342, the
+  owner's pick A).** A catch-up pauses the new cards; the day it ends
+  (`review_plan.settle`), `core/rush.after_catchup` counts what the
+  pause and the days away before it left unmet (each day short of the
+  pace counts what it lacked, over `rush.MAX_DAYS` at most) and Today
+  offers it for `OFFER_DAYS` (`RushLine`, `RushSheet`), never during the
+  catch-up, so the two loads never stack. Taken, its figure is added to
+  the pace in `resolve_pace` (`Pace.rush`), so every ration and batch
+  deals the rush as the pace's own cards and the day is cleared on them;
+  grammar keeps its own allowance. Progress is never stored: each day
+  since `rush_from` brought what it met past the pace, up to the figure
+  (`srs.get_new_items_by_day`). The sheet's fortnight is priced by the
+  server (`rush.price`, a new card's reviews read off the scheduler,
+  `rush.first_reviews`) and only summed and drawn by the client
+  (`domain/rushProjection`); the goal's date is the journey's straight
+  line, never a promise.
 - **A lesson waits its turn (plan 222).** A never-met rule opens on its
   tour, minutes long, so the day's ration opens at most
   `daily_queue.GRAMMAR_PER_DAY` rules, none before the learner has a

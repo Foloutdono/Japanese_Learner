@@ -10,7 +10,7 @@ import { intlLocale } from '../../lib/locale'
 
 // ── 回復運転 — Settings › Reviews (plan 217) ──────────────────────
 // What bounds the day's reviews, as Service bounds its new cards
-// (core/review_plan.py). Up to three slips, each only where it says
+// (core/review_plan.py). Up to four slips, each only where it says
 // something:
 //
 //   the ceiling   none, 50, 100 or 150 a day -- past it, cards wait for
@@ -19,6 +19,9 @@ import { intlLocale } from '../../lib/locale'
 //                 backlog will grow, since it would
 //   the catch-up  the one under way, chosen on the comeback sheet: its
 //                 share and its day, and the way to stop it
+//   the rush      the new cards a catch-up paused, being brought back a
+//                 few more a day (増発, plan 342): its figure, what is
+//                 left, and the way to stop it
 //   time away     an absence declared ahead: its days keep the streak
 //                 and the new cards stop two days before it
 //
@@ -120,6 +123,25 @@ export function ReviewsPage({ session }) {
             onClick={() => write('/api/review-plan/catchup', 'DELETE')}
           >
             {t.rvCatchupStop}
+          </button>
+        </Slip>
+      )}
+
+      {plan.rush && (
+        <Slip label={t.rvRushLabel} across>
+          <span className="slip__hint">
+            <b className="slip__value">{t.rvRushRunning(plan.rush.per_day, plan.rush.left)}</b>
+            <br />
+            {t.rvRushHint}
+          </span>
+          <button
+            type="button"
+            className="btn-secondary slip__act"
+            disabled={busy}
+            data-action="rush-stop"
+            onClick={() => write('/api/review-plan/rush', 'DELETE')}
+          >
+            {t.rvRushStop}
           </button>
         </Slip>
       )}
