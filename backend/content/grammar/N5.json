@@ -736,11 +736,11 @@
         "register": "polite"
       },
       {
-        "jp": "魚は食べますが、にくは食べません。",
-        "en": "I eat fish, but I do not eat meat.",
-        "fr": "Je mange du poisson, mais pas de viande.",
-        "es": "El pescado lo como, pero la carne no.",
-        "id": "Ikan saya makan, tetapi daging tidak.",
+        "jp": "わたしはおさけを飲みません。",
+        "en": "I don't drink alcohol.",
+        "fr": "Je ne bois pas d'alcool.",
+        "es": "No bebo alcohol.",
+        "id": "Saya tidak minum alkohol.",
         "register": "polite"
       }
     ],
