@@ -31,6 +31,7 @@ path or a body has the profile's shape, and a refusal is a code
   GET    /api/pvp/rating                   the Elo
   GET    /api/pvp/board?scope=             the Elo board, apart from the 番付
 """
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
@@ -252,9 +253,17 @@ def start_duel(duel_id: int = Depends(_id), user_id: str = Depends(get_user_id))
     return _do(duels.start, user_id, duel_id)
 
 
+async def _arrived() -> datetime:
+    """When the request reached the route (plan 343), before the token,
+    the threadpool and the database are waited on: what an answer is
+    timed at. A coroutine, so no thread is waited on to read the clock."""
+    return duels._now()
+
+
 @router.post("/api/pvp/duels/{duel_id}/answer")
-def answer(payload: AnswerPayload, duel_id: int = Depends(_id), user_id: str = Depends(get_user_id)):
-    return _do(duels.answer, user_id, duel_id, payload.n, payload.pick)
+def answer(payload: AnswerPayload, at: datetime = Depends(_arrived), duel_id: int = Depends(_id),
+           user_id: str = Depends(get_user_id)):
+    return _do(duels.answer, user_id, duel_id, payload.n, payload.pick, at)
 
 
 @router.post("/api/pvp/duels/{duel_id}/join")

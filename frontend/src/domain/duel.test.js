@@ -13,11 +13,19 @@ const backend = name => readFileSync(fileURLToPath(new URL(`../../../backend/${n
 
 describe('the points', () => {
   it('are worth less as time passes, as the server counts them', () => {
+    // Plan 343: the full hundred for two seconds, 25 at seven.
     expect(points(0)).toBe(100)
-    expect(points(1000)).toBe(100)
-    expect(points(3500)).toBe(63)
-    expect(points(6000)).toBe(25)
-    expect(points(6001)).toBe(0)
+    expect(points(2000)).toBe(100)
+    expect(points(4500)).toBe(63)
+    expect(points(7000)).toBe(25)
+    expect(points(7001)).toBe(0)
+  })
+
+  it('are read off the duel’s own curve, a duel dealt before keeping its own', () => {
+    const before = { fullMs: 1000, limitMs: 6000 }
+    expect(points(1000, before)).toBe(100)
+    expect(points(2000, before)).toBe(85)
+    expect(points(6001, before)).toBe(0)
   })
 })
 
