@@ -3664,7 +3664,7 @@ const rush = {
   rushGo: n => `Add ${n} a day`,
   rushLater: 'Not now',
   rushError: 'Your choice couldn’t be saved. Try again.',
-  rushLineMissed: n => (n === 1 ? 'new word behind' : 'new words behind'),
+  rushLineMissed: n => (n === 1 ? 'word behind' : 'words behind'),
   rushLineGo: 'Catch up',
   rushHide: 'Hide for today',
   rvRowRush: 'Catching up on new words',

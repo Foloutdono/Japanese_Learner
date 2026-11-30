@@ -133,7 +133,7 @@ describe('the rush notice', () => {
     expect($('[role="dialog"]')).toBeNull()
     const line = $('.tdy-rush')
     expect(line).not.toBeNull()
-    expect(line.querySelector('.tdy-door__what').textContent).toBe('140 nouveaux mots en retard')
+    expect(line.querySelector('.tdy-door__what').textContent).toBe('140 mots en retard')
     expect(line.querySelector('.tdy-door__go').textContent).toBe('Rattraper')
     expect(track).toHaveBeenCalledWith('rush_offer', { missed: 140 })
     await view.unmount()

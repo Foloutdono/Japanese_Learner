@@ -3647,7 +3647,7 @@ const rush = {
   rushGo: n => `Tambah ${n} per hari`,
   rushLater: 'Nanti saja',
   rushError: 'Pilihanmu gagal disimpan. Coba lagi.',
-  rushLineMissed: () => 'kosakata baru tertinggal',
+  rushLineMissed: () => 'kosakata tertinggal',
   rushLineGo: 'Kejar',
   rushHide: 'Sembunyikan untuk hari ini',
   rvRowRush: 'Mengejar kosakata baru',

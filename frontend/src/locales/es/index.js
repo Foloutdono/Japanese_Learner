@@ -3665,7 +3665,7 @@ const rush = {
   rushGo: n => `Sumar ${n} al día`,
   rushLater: 'Ahora no',
   rushError: 'No se pudo guardar tu elección. Inténtalo de nuevo.',
-  rushLineMissed: n => (n === 1 ? 'palabra nueva pendiente' : 'palabras nuevas pendientes'),
+  rushLineMissed: n => (n === 1 ? 'palabra pendiente' : 'palabras pendientes'),
   rushLineGo: 'Recuperar',
   rushHide: 'Ocultar por hoy',
   rvRowRush: 'Recuperando palabras nuevas',

@@ -3616,7 +3616,7 @@ const rush = {
   rushGo: n => `Ajouter ${n} par jour`,
   rushLater: 'Pas maintenant',
   rushError: 'Ton choix n’a pas pu être enregistré. Réessaie.',
-  rushLineMissed: n => (n === 1 ? 'nouveau mot en retard' : 'nouveaux mots en retard'),
+  rushLineMissed: n => (n === 1 ? 'mot en retard' : 'mots en retard'),
   rushLineGo: 'Rattraper',
   rushHide: 'Masquer pour aujourd’hui',
   rvRowRush: 'Renfort de nouveaux mots',
