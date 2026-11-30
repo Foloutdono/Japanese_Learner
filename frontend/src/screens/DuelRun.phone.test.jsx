@@ -152,6 +152,31 @@ describe('a duel’s run', () => {
     expect(JSON.parse(sent[2].body)).toEqual({ n: 0, pick: 2 })
   })
 
+  it('answers as the finger lands, once, and holds the worth there while the server times it (plan 344)', async () => {
+    serve()
+    const served = apiJson.getMockImplementation()
+    // The question served three seconds ago, its worth running down, and
+    // a reply that never comes.
+    apiJson.mockImplementation(async (path, s, init) => {
+      if (path.endsWith('/answer')) return new Promise(() => {})
+      const out = await served(path, s, init)
+      return path.endsWith('/start') ? { ...out, qAt: iso(-3000), speed: { fullMs: 2000, limitMs: 7000 } } : out
+    })
+    const root = await stage()
+    await expect.poll(() => root.querySelectorAll('.pvp-tile').length).toBe(4)
+    const worth = () => Number(root.querySelector('.pvp-page__worth').textContent)
+    await expect.poll(worth).toBeLessThan(100)
+    const tile = root.querySelectorAll('.pvp-tile')[1]
+    tile.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, button: 0, pointerType: 'touch' }))
+    await expect.poll(() => tile.classList.contains('exam-tile--on')).toBe(true)
+    const held = worth()
+    // The lift's click finds the question answered: one answer sent.
+    tile.click()
+    await new Promise(r => setTimeout(r, 1200))
+    expect(worth()).toBe(held)
+    expect(apiJson.mock.calls.filter(([p]) => p.endsWith('/answer'))).toHaveLength(1)
+  })
+
   it('keeps the verdict’s ink on the tile still under the finger', async () => {
     // A touched tile keeps :hover until the next touch, a clicked one while
     // the pointer rests on it, and .exam-tile:hover is two classes: the

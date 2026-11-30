@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **344** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up). `git ls-tree HEAD plans/` under-reports
+  The next free number is **345** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -524,14 +524,20 @@ runtime purpose.
   first. A sprint is two minutes, and a duel keeps the length its paper
   was dealt with (`duels.sprint_ms`, by `paper_rev`, plan 284), so a duel
   dealt before a change runs and is raced at its own. Its scoring goes by
-  `paper_rev` too (plan 285, `duels.combo_on`): a sprint-2 answer pays
+  `paper_rev` too (plan 285, `duels.combo_on`; the speed curve, plan 344,
+  `duels.curve`: from sprint-8 a right answer is worth the full hundred
+  for two seconds and 25 at seven, sent to the screen as `speed`): a sprint-2 answer pays
   its speed, the combo of right answers in a row (`COMBO_TIERS`: ×1.5 from
   five, ×2 from ten, ×3 from twenty) and the rush (the last `RUSH_MS` pay
   a right answer twice), a sprint-1 answer its speed alone. The server
   scores and the client draws: a reply carries the streak and the
   multiplier, the cover the rules, the result each run's lines and grade
   (`duels.lines`, `duels.grade`), and the timeline the points as scored,
-  so a recorded run sums to its score. A paper stands where the Elo does
+  so a recorded run sums to its score. An answer is timed when its
+  request reached the route (`routes/pvp._arrived`), and the next
+  question is served from the reply's leaving, so the pool and the locks
+  cost the learner nothing; the screen sends it as the finger lands and
+  holds the worth where the tap left it while the server answers. A paper stands where the Elo does
   (plan 286, the owner's B): built at a mix (`duel_paper.mix_of`, tenths
   of a level, each level's starting Elo a whole one) that asks the two
   levels it stands between in their share, at the lower Elo of two

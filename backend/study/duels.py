@@ -6,9 +6,11 @@ questions (plan 284; one under sprint-1), the same ones in the same
 order for both players. The server keeps the clock. A run starts
 LEAD_MS after « Partir » (live, after the friend walks in); the server
 serves one question at a time, notes when it was served, and times each
-answer as it arrives. A right answer is worth TOP points for its first
-FULL_MS, then less and less, down to FLOOR at LIMIT_MS, and nothing
-after; a wrong one nothing. A streak multiplies them (plan 285): ×1.5
+answer as it arrives (when it reached the server, `answer(at=)`, not
+once the database has been waited on). A right answer is worth TOP
+points for its first FULL_MS, then less and less, down to FLOOR at
+LIMIT_MS, and nothing after; a wrong one nothing (sprint-8's curve,
+plan 344: a duel dealt before keeps its own, `curve`). A streak multiplies them (plan 285): ×1.5
 from the fifth right answer in a row, ×2 from the tenth, ×3 from the
 twentieth (COMBO_TIERS), until a wrong one; and a right answer in the
 sprint's last RUSH_MS earns its points once more (the rush). An answer
@@ -75,11 +77,11 @@ logger = logging.getLogger(__name__)
 # paper it was dealt and the time that came with it, so a sprint-1 duel
 # still open when the two minutes came in is run, and raced, in one.
 SPRINT_MS_BY_REV = {"sprint-1": 60_000, "sprint-2": 120_000, "sprint-3": 120_000, "sprint-4": 120_000,
-                    "sprint-5": 120_000, "sprint-6": 120_000, "sprint-7": 120_000}
+                    "sprint-5": 120_000, "sprint-6": 120_000, "sprint-7": 120_000, "sprint-8": 120_000}
 SPRINT_MS = SPRINT_MS_BY_REV[duel_paper.PAPER_REV]
 # And so does the way an answer is scored (plan 285): sprint-2's runs
 # pay a streak and the last seconds more, sprint-1's pay speed alone.
-COMBO_REVS = frozenset({"sprint-2", "sprint-3", "sprint-4", "sprint-5", "sprint-6", "sprint-7"})
+COMBO_REVS = frozenset({"sprint-2", "sprint-3", "sprint-4", "sprint-5", "sprint-6", "sprint-7", "sprint-8"})
 # (right answers in a row, the multiplier from there on)
 COMBO_TIERS = ((5, 1.5), (10, 2.0), (20, 3.0))
 RUSH_MS = 15_000
@@ -87,8 +89,14 @@ RUSH_MS = 15_000
 # after three is graded nothing.
 MIN_GRADED = 10
 LEAD_MS = 3_000
-FULL_MS = 1_000
-LIMIT_MS = 6_000
+# The speed curve (plan 344): the full hundred for two seconds, time to
+# read the three choices before a point is lost, then down to FLOOR at
+# seven. A duel dealt before sprint-8 is paid, and raced, on the curve
+# its recording was (a second, then 25 at six): CURVE_BY_REV.
+FULL_MS = 2_000
+LIMIT_MS = 7_000
+CURVE_BY_REV = {rev: (1_000, 6_000) for rev in
+                ("sprint-1", "sprint-2", "sprint-3", "sprint-4", "sprint-5", "sprint-6", "sprint-7")}
 TOP, FLOOR = 100, 25
 RIGHT_HOLD_MS = 300
 LOCK_MS = 1_000
@@ -130,13 +138,25 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def points(ms: int) -> int:
+def curve(duel: dict) -> tuple[int, int]:
+    """(full, limit): how long a right answer of this duel is worth TOP,
+    and when it stops being worth anything, by the paper it was dealt."""
+    return CURVE_BY_REV.get(duel["paper_rev"], (FULL_MS, LIMIT_MS))
+
+
+def points(ms: int, full: int = FULL_MS, limit: int = LIMIT_MS) -> int:
     """A right answer's worth after `ms` (domain/duel.js's points)."""
-    if ms > LIMIT_MS:
+    if ms > limit:
         return 0
-    if ms <= FULL_MS:
+    if ms <= full:
         return TOP
-    return max(FLOOR, math.floor(TOP - (TOP - FLOOR) * (ms - FULL_MS) / (LIMIT_MS - FULL_MS) + 0.5))
+    return max(FLOOR, math.floor(TOP - (TOP - FLOOR) * (ms - full) / (limit - full) + 0.5))
+
+
+def speed(duel: dict) -> dict:
+    """The duel's curve, for the run's screen to draw (never to score)."""
+    full, limit = curve(duel)
+    return {"fullMs": full, "limitMs": limit}
 
 
 def multiplier(streak: int) -> float:
@@ -279,11 +299,14 @@ def _rollback(conn) -> None:
 
 # ── The rows ────────────────────────────────────────────────────────
 
-def _duel(cur, duel_id: int, lock: bool = False) -> dict | None:
-    cur.execute(f"SELECT {', '.join(_DUEL)} FROM pvp_duels WHERE id = %s" + (" FOR UPDATE" if lock else ""),
+def _duel(cur, duel_id: int, lock: bool = False, paper: bool = False) -> dict | None:
+    """The duel's row; with `paper`, its paper too, in the same read
+    (an answer's, plan 344: one round trip to the database fewer)."""
+    cols = (*_DUEL, "paper") if paper else _DUEL
+    cur.execute(f"SELECT {', '.join(cols)} FROM pvp_duels WHERE id = %s" + (" FOR UPDATE" if lock else ""),
                 (duel_id,))
     row = cur.fetchone()
-    return dict(zip(_DUEL, row)) if row else None
+    return dict(zip(cols, row)) if row else None
 
 
 def _entries(cur, duel_id: int, lock: bool = False) -> list[dict]:
@@ -337,10 +360,10 @@ def against(duel: dict, entries: list[dict]) -> str:
     return "seek" if len(entries) == 2 else "open"
 
 
-def _load(cur, me: str, duel_id: int, lock: bool = True) -> tuple[dict, list[dict], dict]:
+def _load(cur, me: str, duel_id: int, lock: bool = True, paper: bool = False) -> tuple[dict, list[dict], dict]:
     """The duel, its entries and `me`'s, brought up to date; not found
     for a duel `me` is not in."""
-    duel = _duel(cur, duel_id, lock=lock)
+    duel = _duel(cur, duel_id, lock=lock, paper=paper)
     entries = _entries(cur, duel_id, lock=lock) if duel else []
     mine = _mine(entries, me)
     if duel is None or mine is None:
@@ -516,9 +539,9 @@ def settle(cur, after: list, duel: dict, entries: list[dict], now: datetime) -> 
             _expire(cur, after, duel, entries, now)
 
 
-def _settled(cur, after: list, me: str, duel_id: int, now: datetime | None = None):
+def _settled(cur, after: list, me: str, duel_id: int, now: datetime | None = None, paper: bool = False):
     now = now or _now()
-    duel, entries, mine = _load(cur, me, duel_id)
+    duel, entries, mine = _load(cur, me, duel_id, paper=paper)
     settle(cur, after, duel, entries, now)
     mine = _mine(entries, me)
     if duel["status"] == "gone" or mine is None:
@@ -1015,6 +1038,7 @@ def cover(cur, after: list, me: str, duel_id: int) -> dict:
         "price": 0 if passed or (duel["kind"] == "ranked" and missions.waives_on(cur, me, "duel", now=now)) else _price(duel, mine),
         "sprintMs": sprint_ms(duel),
         "rules": rules(duel),
+        "speed": speed(duel),
         "expiresAt": _iso(duel["expires_at"]),
         "startsAt": _iso(duel["live_start"]),
         "serverNow": _iso(now),
@@ -1046,6 +1070,7 @@ def _run_state(duel: dict, entries: list[dict], mine: dict, paper: dict, now: da
         "streak": streak,
         "mult": multiplier(streak) if combo_on(duel) else 1.0,
         "rules": rules(duel),
+        "speed": speed(duel),
         # The other's recording, when there is one to race: a live
         # opponent's comes by the poll.
         "opponent": ({"timeline": _timeline(other)}
@@ -1090,17 +1115,21 @@ def start(cur, after: list, me: str, duel_id: int) -> dict:
     return _run_state(duel, entries, mine, _paper(cur, duel_id), now)
 
 
-def answer(cur, after: list, me: str, duel_id: int, n: int, pick: int) -> dict:
+def answer(cur, after: list, me: str, duel_id: int, n: int, pick: int, at: datetime | None = None) -> dict:
     """POST /api/pvp/duels/{id}/answer: right or wrong (never which was
     right), its points as timed here, and the next question with the
-    instant it is served."""
-    duel, entries, mine, now = _settled(cur, after, me, duel_id)
+    instant it is served.
+
+    The answer is timed at `at`, when the request reached the server
+    (plan 344): the pool, the locks and the reads behind it are the
+    server's time, never the learner's. The next question is served from
+    the reply's leaving, so that time is not taken from it either."""
+    duel, entries, mine, now = _settled(cur, after, me, duel_id, now=at, paper=True)
     if mine["started_at"] is None:
         raise Refused(409, "pvp_not_started")
     if duel["status"] in ("cancelled", "declined", "expired"):
         raise Refused(409, "pvp_closed")
-    paper = _paper(cur, duel_id)
-    items = paper["items"]
+    items = duel["paper"]["items"]
     served = mine["served_q"] or 0
     done = {a["n"]: a for a in mine["answers"]}
     if n in done and n == served - 1:
@@ -1117,7 +1146,7 @@ def answer(cur, after: list, me: str, duel_id: int, n: int, pick: int) -> dict:
         raise Refused(409, "pvp_too_early")
     ms = max(0, _ms(now - mine["served_at"]))
     right = pick == items[n]["answer"]
-    pts = points(ms) if right else 0
+    pts = points(ms, *curve(duel)) if right else 0
     # `t`, where the answer lands on the race: one accepted in the grace
     # after the sprint lands on the finish line, never past it, so the
     # recording the other player races sums to the score.
@@ -1133,7 +1162,7 @@ def answer(cur, after: list, me: str, duel_id: int, n: int, pick: int) -> dict:
     mine["score"] = (mine["score"] or 0) + scored(a)
     mine["rights"] = (mine["rights"] or 0) + int(right)
     mine["served_q"] = n + 1
-    mine["served_at"] = now + timedelta(milliseconds=RIGHT_HOLD_MS if right else LOCK_MS)
+    mine["served_at"] = max(now, _now()) + timedelta(milliseconds=RIGHT_HOLD_MS if right else LOCK_MS)
     keys = ["answers", "score", "rights", "served_q", "served_at"]
     _save(cur, mine, *keys)
     # No question left, or the next one would be served after the

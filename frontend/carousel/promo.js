@@ -363,7 +363,7 @@ export function analysed(s, data, lang) {
 // ── 対戦, the duels' story (plan 281) ────────────────────────────────
 // One sprint played: the opening of a real N5 paper (bank/duel.json, the
 // duels' own generator), answered as a quick learner answers it -- the
-// first after two seconds, while what it is worth runs down, two at once,
+// first after three seconds, while what it is worth runs down, two at once,
 // then a lookalike kanji taken for the right one -- against a recorded
 // run that leads, is passed and passes again; the minute run out, the
 // result face to face and the Elo it moved, by the classic expectation
@@ -376,10 +376,11 @@ export const DUEL_RUN = {
   them: { name: 'Hana', level: 'N4', elo: 1282 },
   no: 412,
   // The paper's first four, each [ms after it was served, right or not].
-  taps: [[2000, true], [800, true], [750, true], [900, false]],
+  taps: [[3000, true], [800, true], [750, true], [900, false]],
   // The other's recorded run over the same stretch, [ms into the sprint,
-  // points]: theirs too served after the holds and paid what its speed is worth.
-  theirs: [[950, 100], [2650, 94], [4600, 90], [5700, 100]],
+  // points]: theirs too served after the holds and paid what its speed
+  // is worth (plan 344's curve: a hundred for two seconds).
+  theirs: [[1900, 100], [4700, 93], [6500, 100]],
   // The minute as it ends.
   final: { mine: 1240, theirs: 1105, rights: 14, answered: 15, theirRights: 13, theirAnswered: 15 },
   // The learner's Elo after each of the twenty ranked duels before this

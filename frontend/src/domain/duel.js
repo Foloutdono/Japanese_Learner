@@ -8,9 +8,13 @@
  *  (plan 284). A new duel's; one dealt before keeps its own, which its
  *  run's endsAt and its cover's sprintMs say. */
 export const SPRINT_MS = 120_000
-/** A question's time: worth 100 for its first second, 25 at six, then 0. */
-export const LIMIT_MS = 6_000
-const FULL_MS = 1_000
+/** A question's time (plan 344): worth 100 for its first two seconds,
+ *  the time to read the choices, 25 at seven, then 0. A duel dealt before
+ *  keeps its own curve, which its cover's and its run's `speed` say. */
+export const LIMIT_MS = 7_000
+const FULL_MS = 2_000
+/** A new duel's curve, `speed` as the server sends it. */
+export const SPEED = { fullMs: FULL_MS, limitMs: LIMIT_MS }
 /** A wrong answer holds the next question back this long. */
 export const LOCK_MS = 1_000
 /** A question's choices (plan 288; study/duel_paper.CHOICES). */
@@ -29,17 +33,19 @@ export function questionWords(t, mix) {
   return levels.includes('novice') ? t.pvpWordsKanaKanji : t.pvpWordsKanji
 }
 
-/** What a right answer given `ms` after the question was served is worth. */
-export function points(ms) {
-  if (ms > LIMIT_MS) return 0
-  if (ms <= FULL_MS) return 100
-  return Math.max(25, Math.round(100 - (75 * (ms - FULL_MS)) / (LIMIT_MS - FULL_MS)))
+/** What a right answer given `ms` after the question was served is
+ *  worth, on the duel's curve (`speed`, a new duel's by default). */
+export function points(ms, { fullMs, limitMs } = SPEED) {
+  if (ms > limitMs) return 0
+  if (ms <= fullMs) return 100
+  return Math.max(25, Math.round(100 - (75 * (ms - fullMs)) / (limitMs - fullMs)))
 }
 
 // What a right answer's speed is called on the run (plan 285): 神速 for
 // one worth the full hundred, which the result counts as an « éclair »
-// (study/duels.lines), 快速 for one inside two and a half seconds.
-const QUICK_PTS = points(2500)
+// (study/duels.lines), 快速 for one worth what an answer a second and a
+// half past the hundred's is (plan 344: three and a half seconds).
+const QUICK_PTS = points(FULL_MS + 1500)
 
 /** 'flash' | 'quick' | null, from the points an answer's speed made. */
 export function speedNote(pts) {

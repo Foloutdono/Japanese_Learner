@@ -32,10 +32,50 @@ def _ledger(user_id, reason):
 # ── The points ──────────────────────────────────────────────────────
 
 def test_a_right_answer_is_worth_less_as_time_passes():
-    assert duels.points(0) == 100 and duels.points(1000) == 100
-    assert duels.points(3500) == 63
-    assert duels.points(6000) == 25 and duels.points(6001) == 0
-    assert all(duels.points(ms) >= duels.points(ms + 100) for ms in range(0, 7000, 100))
+    # Plan 344: the full hundred for two seconds, the time to read the
+    # choices, then down to 25 at seven.
+    assert duels.points(0) == 100 and duels.points(2000) == 100
+    assert duels.points(4500) == 63
+    assert duels.points(7000) == 25 and duels.points(7001) == 0
+    assert all(duels.points(ms) >= duels.points(ms + 100) for ms in range(0, 8000, 100))
+
+
+def test_a_duel_dealt_before_sprint_8_keeps_its_curve(client, learners, clock):
+    # A recording made on the old curve is raced on it: a second's
+    # hundred, 25 at six (plan 344).
+    assert duels.curve({"paper_rev": duel_paper.PAPER_REV}) == (2000, 7000)
+    assert duels.curve({"paper_rev": "sprint-7"}) == (1000, 6000)
+    befriend(client, A, B, learners)
+    duel_id = _challenge(client, learners)
+    assert client.get(f"/api/pvp/duels/{duel_id}").json()["speed"] == {"fullMs": 2000, "limitMs": 7000}
+    sql("UPDATE pvp_duels SET paper_rev = 'sprint-7' WHERE id = %s", (duel_id,))
+    assert client.get(f"/api/pvp/duels/{duel_id}").json()["speed"] == {"fullMs": 1000, "limitMs": 6000}
+    replies = play(client, clock, A, duel_id, [(2000, True), (6500, True)], finish=False)
+    assert [r["pts"] for r in replies] == [duels.points(2000, 1000, 6000), 0] == [85, 0]
+    assert client.post(f"/api/pvp/duels/{duel_id}/start").json()["speed"] == {"fullMs": 1000, "limitMs": 6000}
+
+
+def test_an_answer_is_timed_when_it_reached_the_server(client, learners, clock, monkeypatch):
+    # Plan 344: the time the database and the locks take is the
+    # server's, never the learner's; and the next question is served
+    # from the reply's leaving, so it is not taken from that one either.
+    befriend(client, A, B, learners)
+    duel_id = _challenge(client, learners)
+    key = keys(duel_id)
+    run = client.post(f"/api/pvp/duels/{duel_id}/start").json()
+    clock.to(run["qAt"])
+    clock.tick(1500)
+    arrived = clock()
+    settled = duels._settled
+
+    def slow(*args, **kwargs):
+        clock.tick(900)  # the pool and the locks, waited on
+        return settled(*args, **kwargs)
+
+    monkeypatch.setattr(duels, "_settled", slow)
+    reply = client.post(f"/api/pvp/duels/{duel_id}/answer", json={"n": 0, "pick": key[0]}).json()
+    assert reply["ms"] == 1500 and reply["pts"] == 100
+    assert datetime.fromisoformat(reply["nextAt"]) == arrived + timedelta(milliseconds=900 + duels.RIGHT_HOLD_MS)
 
 
 def test_the_client_draws_the_same_curve():
@@ -237,12 +277,12 @@ def test_a_sprint_1_duel_is_scored_on_speed_alone(client, learners, clock):
 def test_the_result_reads_both_runs_line_by_line(client, learners, clock):
     befriend(client, A, B, learners)
     duel_id = _challenge(client, learners)
-    play(client, clock, A, duel_id, [(1000, True)] * 6 + [(1000, False)] + [(2000, True)] * 5)
+    play(client, clock, A, duel_id, [(1000, True)] * 6 + [(1000, False)] + [(3000, True)] * 5)
     cover = client.get(f"/api/pvp/duels/{duel_id}").json()
     # Played first: the learner's own lines, while the friend has yet to run.
     assert cover["result"] is None
     # The fifth of the second streak pays ×1.5 on 85 points: 43 more.
-    assert cover["you"]["lines"] == {"speed": 600 + 5 * duels.points(2000), "combo": 2 * 50 + 43, "rush": 0,
+    assert cover["you"]["lines"] == {"speed": 600 + 5 * duels.points(3000), "combo": 2 * 50 + 43, "rush": 0,
                                      "best": 6, "flashes": 6, "rights": 11, "answered": 12, "grade": "A"}
     with acting_as(B):
         assert client.get(f"/api/pvp/duels/{duel_id}").json()["you"]["lines"] is None
