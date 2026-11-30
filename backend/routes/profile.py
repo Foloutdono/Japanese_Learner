@@ -17,7 +17,7 @@ from core.rls import enable_rls
 from core.auth import get_user_id, prefixed
 from core.srs_instance import srs
 from core.user_level import LEVELS, note_stored_level
-from core import content_filter, credits, events, learner_card_contents, learner_modes, review_plan
+from core import content_filter, credits, events, learner_card_contents, learner_modes, review_plan, rush
 from core.lines import clean_lines
 from content.kana_data import KANA_SETS
 from srs.xp import level_progress, next_milestone
@@ -165,6 +165,11 @@ def _init_db() -> None:
                 # day, and an absence declared ahead. All NULL is the
                 # gate as it always was. See core/review_plan.py.
                 *review_plan.COLUMNS,
+                # 増発 — the new cards a catch-up left behind (plan 343):
+                # the pause's first day, the offer made when it ended,
+                # and the rush taken. All NULL is no rush. See
+                # core/rush.py.
+                *rush.COLUMNS,
                 # 足跡を残さない — the account asked not to be counted
                 # (plan 218). Réglages › Données writes it beside the
                 # browser's own flag; core/events.opted_out reads it on

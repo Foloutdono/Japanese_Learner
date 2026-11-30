@@ -118,6 +118,7 @@ function reviewsValue(review, t, lang) {
     return t.rvRowAway(from)
   }
   if (review?.catchup) return t.rvRowCatchup
+  if (review?.rush?.running) return t.rvRowRush
   return review?.cap ? t.rvRowCap(review.cap) : t.rvRowNone
 }
 

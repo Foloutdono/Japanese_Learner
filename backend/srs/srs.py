@@ -4,7 +4,7 @@ import logging
 import math
 import threading
 from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from psycopg2.extras import execute_values
 from typing import Any
 
@@ -2587,6 +2587,42 @@ class SRSEngine:
                 cur.execute(sql, params)
                 (count,) = cur.fetchone()
         return int(count)
+
+    def get_new_items_by_day(self, user_id: str, since: date) -> dict[date, int]:
+        """
+        get_new_items_today's count for every UTC day from `since` to
+        today, as {day: items first met that day}; a day nothing was met
+        is absent. What 増発 (plan 343, core/rush.py) reads: the new
+        cards a pause left unmet, and what a rush has brought since.
+        Same servable modes, kept checks and compacted firsts as the
+        day's own count, so a day reads here as the pace read it.
+        """
+        pattern = self._user_prefix_pattern(user_id)
+        with self.storage.connection() as conn:
+            with conn.cursor() as cur:
+                mode_sql, mode_params = self._servable_filter()
+                sql = f"""
+                    WITH events AS (
+                        SELECT card_id, reviewed_at AS at
+                        FROM review_log
+                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        UNION ALL
+                        SELECT card_id, first_at AS at
+                        FROM card_first_review
+                        WHERE card_id LIKE %s{mode_sql}
+                    ),
+                    firsts AS (
+                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                    )
+                    SELECT (first_at AT TIME ZONE 'UTC')::date AS day, COUNT(*) FROM firsts
+                    WHERE first_at >= %s::date AT TIME ZONE 'UTC'
+                    GROUP BY day
+                """
+                params = (pattern,) + mode_params + (pattern,) + mode_params + (since,)
+                self._log_sql("get_new_items_by_day", sql, params)
+                cur.execute(sql, params)
+                rows = cur.fetchall()
+        return {day: int(count) for day, count in rows}
 
     def get_mode_firsts_today(self, user_id: str, modes) -> set[tuple[str, str]]:
         """

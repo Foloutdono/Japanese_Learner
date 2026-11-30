@@ -60,7 +60,7 @@ from pydantic import BaseModel, Field
 import psycopg2.extras
 
 from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits, events, learner_modes, review_plan
+from core import credits, events, learner_modes, review_plan, rush
 from core.db import db_conn
 from core.lines import lines_or_all
 from core.pace import resolve_pace
@@ -754,12 +754,18 @@ def _review_status(user_id: str, queue: DayQueue) -> dict:
     if owed > review_plan.COMEBACK_FLOOR and not plan.catching_up and not plan.quiet(today):
         offer = review_plan.comeback(user_id, plan, owed, review_plan.daily_load(user_id),
                                      review_plan.days_away(user_id))
+    # 増発 (plan 343): the new cards a catch-up left behind -- the offer
+    # standing since it ended, priced for the sheet, or the rush under
+    # way. Brought up to date here, on the gate's reading.
+    current, target, running = rush.settle(user_id)
+    rush_offer = rush.price(user_id, current, target) if target and current.offer_open(today) else None
     return {
         "cap": plan.review_cap,
         "held": cut.held,
         "catchup": plan.catchup_payload(today),
         "away": plan.away_payload(),
         "comeback": offer,
+        "rush": {"offer": rush_offer, "running": running},
     }
 
 

@@ -3636,6 +3636,46 @@ const reviewPlan = {
 }
 // ── 217:reviews end ──
 
+// ── 343:rush ──
+// 増発 — the new cards a catch-up left behind (plan 343): Today's
+// notice once the catch-up ends, its sheet (a figure a day on top of
+// the pace, and the fortnight each one draws), and Settings › Reviews'
+// row while the rush runs.
+const rush = {
+  rushCap: 'Recuperar palabras nuevas',
+  rushLabel: 'Las palabras nuevas que se quedaron en la estación',
+  rushHello: '¡Ya estás al día!',
+  rushMissed: n => `${n} palabra${n === 1 ? ' nueva se quedó' : 's nuevas se quedaron'} en la estación durante tu pausa. Te esperan en el orden en que las habrías aprendido.`,
+  rushChoices: 'Cuántas más al día',
+  rushGentle: 'Con calma',
+  rushDouble: 'El doble',
+  rushGallop: 'A toda marcha',
+  rushPlus: n => `+${n} al día`,
+  rushOverDays: n => `en ${n} día${n === 1 ? '' : 's'}`,
+  rushWithout: goal => `${goal} · sin recuperar`,
+  rushWith: goal => `${goal} · recuperando`,
+  rushSooner: n => `${n} día${n === 1 ? '' : 's'} antes`,
+  rushBase: 'Repasos previstos',
+  rushAdded: 'Lo que suma la recuperación',
+  rushPeak: 'Día más cargado',
+  rushPeakFig: (n, m) => `${n} tarjetas · ≈ ${m} min`,
+  rushChart: (days, peak) => `Tarjetas al día durante ${days} días, ${peak} como máximo`,
+  rushToday: 'hoy',
+  rushOnTop: pace => `Además de tus ${pace} tarjetas nuevas de cada día. Cuentan para tu día.`,
+  rushGo: n => `Sumar ${n} al día`,
+  rushLater: 'Ahora no',
+  rushError: 'No se pudo guardar tu elección. Inténtalo de nuevo.',
+  rushLineMissed: n => (n === 1 ? 'palabra pendiente' : 'palabras pendientes'),
+  rushLineGo: 'Recuperar',
+  rushHide: 'Ocultar por hoy',
+  rvRowRush: 'Recuperando palabras nuevas',
+  rvRushLabel: 'Recuperación de palabras nuevas',
+  rvRushRunning: (perDay, left) => `+${perDay} al día · faltan ${left}`,
+  rvRushHint: 'Además de tu ritmo, hasta recuperar las palabras que te perdiste.',
+  rvRushStop: 'Dejar la recuperación de palabras',
+}
+// ── 343:rush end ──
+
 // ── 243b:transfer ──
 // 乗換 (plans 243, 243b): Settings › Transfer, another app's progress
 // brought across on a transfer ticket -- the source, the file or the
@@ -4048,6 +4088,7 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...reviewPlan,
+  ...rush,
   ...transfer,
   ...pvp,
   ...missions,

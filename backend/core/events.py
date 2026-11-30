@@ -292,6 +292,15 @@ EVENTS: dict[str, frozenset[str]] = {
     "review_cap_set": frozenset({"cap"}),
     "away_set":       frozenset({"days"}),
     "away_day_used":  frozenset({"days"}),
+    # ── 増発 — the new cards a catch-up left behind (plan 343) ────
+    # rush_offer is the client's, once a visit: Today's notice that the
+    # catch-up just ended with new cards unmet (`missed`, their count).
+    # rush_choice is the sheet's answer (`per_day` added to the pace,
+    # `total` the cards it brings), rush_done the day the last of them
+    # was brought (`days` it took). Figures only.
+    "rush_offer":     frozenset({"missed"}),
+    "rush_choice":    frozenset({"per_day", "total"}),
+    "rush_done":      frozenset({"days"}),
     # ── 利用 — the small features, counted per screen (plan 218) ──
     # Whether anyone plays the audio, scans a photo, asks the tutor,
     # searches the dictionary. Not one row per press: lib/screenTrail.js
@@ -439,10 +448,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # duels_news: the sheet announcing them, the hall opened from it
         # or the sheet put away. referral (plan 332): the holder's door
         # opened, the gate's slip tapped, the link shared, a parrain named.
+        # rush (plan 343): Today's notice of the new cards a catch-up
+        # left behind -- its sheet opened, or the notice hidden for the day.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
-                              "duels_news", "missions", "missions_news", "referral"}),
+                              "duels_news", "missions", "missions_news", "referral",
+                              "rush"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose"}),

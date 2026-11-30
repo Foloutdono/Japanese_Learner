@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **344** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the duels' answer: its speed curve and its timing). `git ls-tree HEAD plans/` under-reports
+  The next free number is **345** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -452,6 +452,22 @@ runtime purpose.
   that counts or serves the day's reviews cuts too, or a learner on a
   catch-up is shown, served or notified the wall again. The cut never
   writes a schedule: lifted, the gate is what it was.
+- **What a catch-up paused is offered back, after it (plan 343, the
+  owner's pick A).** A catch-up pauses the new cards; the day it ends
+  (`review_plan.settle`), `core/rush.after_catchup` counts what the
+  pause and the days away before it left unmet (each day short of the
+  pace counts what it lacked, over `rush.MAX_DAYS` at most) and Today
+  offers it for `OFFER_DAYS` (`RushLine`, `RushSheet`), never during the
+  catch-up, so the two loads never stack. Taken, its figure is added to
+  the pace in `resolve_pace` (`Pace.rush`), so every ration and batch
+  deals the rush as the pace's own cards and the day is cleared on them;
+  grammar keeps its own allowance. Progress is never stored: each day
+  since `rush_from` brought what it met past the pace, up to the figure
+  (`srs.get_new_items_by_day`). The sheet's fortnight is priced by the
+  server (`rush.price`, a new card's reviews read off the scheduler,
+  `rush.first_reviews`) and only summed and drawn by the client
+  (`domain/rushProjection`); the goal's date is the journey's straight
+  line, never a promise.
 - **A lesson waits its turn (plan 222).** A never-met rule opens on its
   tour, minutes long, so the day's ration opens at most
   `daily_queue.GRAMMAR_PER_DAY` rules, none before the learner has a
@@ -508,7 +524,7 @@ runtime purpose.
   first. A sprint is two minutes, and a duel keeps the length its paper
   was dealt with (`duels.sprint_ms`, by `paper_rev`, plan 284), so a duel
   dealt before a change runs and is raced at its own. Its scoring goes by
-  `paper_rev` too (plan 285, `duels.combo_on`; the speed curve, plan 343,
+  `paper_rev` too (plan 285, `duels.combo_on`; the speed curve, plan 344,
   `duels.curve`: from sprint-8 a right answer is worth the full hundred
   for two seconds and 25 at seven, sent to the screen as `speed`): a sprint-2 answer pays
   its speed, the combo of right answers in a row (`COMBO_TIERS`: ×1.5 from
