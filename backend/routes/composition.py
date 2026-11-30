@@ -50,8 +50,9 @@ import routes.grammar as grammar
 import routes.reading as reading  # _chat (LLMUnavailable -> 503) and LANG_NAMES, as translation does
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, entry_by_id, gloss, grammar_to_id
 from core import daily_limit
+from core import credits
 from core.auth import get_user_id
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
@@ -60,10 +61,10 @@ from study.grammar_examples import structure_text
 from study.romaji import is_romaji, kana_of
 from study.llm_shared import llm_configured
 
-# A pass feature, like the other practice platforms (plan 069): every
-# route here refuses a free learner with 402 pass_required once
-# CREDITS_ENFORCE=1, and is a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 DEFAULT_BATCH = 5
@@ -329,12 +330,13 @@ def post_composition_review(payload: ReviewPayload, user_id: str = Depends(get_u
         raise HTTPException(status_code=400, detail="sentence is required")
     level, entry = _point(payload.raw_id)
 
-    used = daily_limit.claim(user_id, FEATURE, COMPOSITION_DAILY_LIMIT)
-    if used > COMPOSITION_DAILY_LIMIT:
+    limit = daily_limit.ceiling(user_id, FEATURE, COMPOSITION_DAILY_LIMIT)  # the plan's, plan 342
+    used = daily_limit.claim(user_id, FEATURE, limit)
+    if used > limit:
         raise HTTPException(
             status_code=429,
             detail=(
-                f"Daily limit of {COMPOSITION_DAILY_LIMIT} composition reviews reached; "
+                f"Daily limit of {limit} composition reviews reached; "
                 f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"
             ),
         )
@@ -429,6 +431,7 @@ def post_composition_result(payload: ResultPayload, user_id: str = Depends(get_u
     # q > 2 is a pass -- the same line RatingBar itself draws between
     # playCorrect and playWrong, and the one every practice log records.
     correct = payload.quality > 2
+    log_id = None
     try:
         conn = db_conn()
         try:
@@ -439,12 +442,14 @@ def post_composition_result(payload: ResultPayload, user_id: str = Depends(get_u
                         (user_id, level, raw_id, pattern, sentence,
                          found, verdict, grammar_used, correct, quality)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    RETURNING id
                     """,
                     (
                         user_id, level, payload.raw_id, entry["pattern"], payload.sentence.strip(),
                         payload.found, payload.verdict, payload.grammar_used, correct, payload.quality,
                     ),
                 )
+                log_id = cur.fetchone()[0]
             conn.commit()
         finally:
             conn.close()
@@ -462,7 +467,9 @@ def post_composition_result(payload: ResultPayload, user_id: str = Depends(get_u
     except Exception:
         logger.exception("Could not award the fare for a composition on %s", payload.raw_id)
 
-    return {"correct": correct, **fare}
+    # 運賃 (plan 342): a sentence composed costs its credit, once graded.
+    credit = credits.pay_practice(user_id, "composition", str(log_id or f"{payload.raw_id}:unlogged"))
+    return {"correct": correct, **fare, "credits": credit}
 
 
 # ── The history ──────────────────────────────────────────────────────

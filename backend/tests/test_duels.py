@@ -541,7 +541,7 @@ def test_in_shadow_mode_a_short_balance_pays_what_it_has(client, learners, clock
     credits.forget(A)
     assert client.post(f"/api/pvp/duels/{first['id']}/start").status_code == 200
     assert _ledger(A, "duel") == [-1]
-    assert events_of(A, "fare_blocked")[-1] == {"balance": 1, "fare": duels.RANKED_PRICE, "kind": "duel"}
+    assert events_of(A, "fare_blocked")[-1] == {"balance": 1, "fare": duels.RANKED_PRICE, "kind": "duel", "plan": "free"}
     # A duel is not a review that waited for the balance.
     assert sql("SELECT COUNT(*) FROM credit_stops WHERE user_id = %s AND at > NOW() - INTERVAL '1 minute'",
                (A,), fetch=True) == [(0,)]

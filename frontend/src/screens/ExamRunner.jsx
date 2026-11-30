@@ -7,6 +7,7 @@ import { Sheet } from '../components/chrome/Sheet'
 import { StudyStage, RunSide } from '../components/study/StudyStage'
 import { LevelBar } from '../components/chrome/LevelBar'
 import { applyXpGain } from '../stores/profileSummary'
+import { reconcileCredits } from '../stores/credits'
 import { CHOICE_KEY_INDEX } from '../domain/choiceKeys'
 import Empty from '../components/ui/Empty'
 import { getExam, flattenQuestions, submitAttempt } from '../exam/examService'
@@ -442,6 +443,8 @@ function RunnerScene({ session, examId, exclude, onRetry }) {
       // the running total now, so the level the results screen's HUD
       // shows is the one the paper just paid into.
       if (typeof summary.xp_earned === 'number') applyXpGain({ amount: summary.xp_earned })
+      // And the paper's credits (plan 342): the balance it left.
+      if (summary.credits) reconcileCredits(summary.credits)
       // attempt id in the URL (not just router state) is what makes a
       // reloaded result page recoverable — see ExamResult.
       // Replacing, not pushing: Back from the result must not land on

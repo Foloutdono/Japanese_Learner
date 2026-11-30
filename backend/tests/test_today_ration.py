@@ -123,9 +123,9 @@ def test_a_novice_first_day_is_kana_up_to_the_pace(client):
     lane = today["lanes"][0]
     assert (lane["source"], lane["deck"]) == ("kana", "hiragana_basic")
     assert (lane["due"], lane["new"]) == (0, 5)
-    assert lane["free"] is True
-    # The fare: kana ride free.
-    assert today["fare"] == 0
+    # The fare: a kana card met is paid (plan 342), its reviews ride free.
+    assert lane["free"] is False and lane["freeCards"] == 0
+    assert today["fare"] == 5
 
     cards = client.get("/api/today/cards?count=10").json()["cards"]
     assert len(cards) == 5

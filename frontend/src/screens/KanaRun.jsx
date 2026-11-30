@@ -159,7 +159,7 @@ export default function KanaRun({ session }) {
     // response is not read for anything the UI shows, so a slow or
     // dead request can no longer desync the toast or the stamp from
     // what is already happening.
-    sendReview('/api/kana/review', session, { card_id: card.card_id, mode, quality }).catch(() => {})
+    sendReview('/api/kana/review', session, { card_id: card.card_id, mode, quality }, { first: card.stage === 'new' }).catch(() => {})
   }
 
   function onMCQAnswer(choice) {

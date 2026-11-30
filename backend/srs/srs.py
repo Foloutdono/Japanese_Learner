@@ -784,6 +784,10 @@ class SRSEngine:
         # this review is a learning step's repeat, which rides free
         # (core/credits.py, fare). Every review route prices on it.
         repeat = self.is_repeat(state.total_reviews, state.is_learning)
+        # And whether it is the card's first answer in this mode: a new
+        # card met, which is a fare of its own (plan 342, credits.card_fare).
+        # An assumption's check is no first sight (KNOWN_STATE counts one).
+        first = state.total_reviews == 0
         # The level rule's check (plan 224): a card the app assumed known
         # and the learner does not know was never learned, so it is not
         # a lapse. It starts as a new card met today and answered wrong:
@@ -822,6 +826,7 @@ class SRSEngine:
         # extra round trip entirely and read result["stage"] instead.
         result["stage"] = self._classify_stage(updated.total_reviews, updated.interval_days)
         result["repeat"] = repeat
+        result["first"] = first
         return result
 
     def _schedule(self, state: CardState, quality: int) -> CardState:

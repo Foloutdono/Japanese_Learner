@@ -124,7 +124,7 @@ describe('OfferScreen', () => {
       expect($('.ofr').dataset.screen).toBe('max')
       expect($('.ofr').dataset.limit).toBe(limit)
       expect($('.ofr-tkt__save').textContent).toBe(save)
-      expect(flat($('.ofr-tkt__price').textContent)).toContain('3,33')
+      expect(flat($('.ofr-tkt__price').textContent)).toContain('1,67')
       credits.closePaywall()
       await settle()
     }

@@ -332,19 +332,14 @@ def post_kana_review(payload: ReviewPayload, user_id: str = Depends(get_user_id)
         raise HTTPException(status_code=400, detail=f"Not a kana card: {payload.card_id!r}")
     card_id = f"{user_id}:{payload.card_id}"
     s = srs.review(card_id, payload.mode, payload.quality)
-    # 無料 — the kana line rides free (core/credits.py), so the fare
-    # here is nothing at all. Priced through cost_of(KANA) rather than
-    # written as a literal 0: this line then says the same thing the
-    # other five review endpoints say, and which lines are free stays
-    # one table in the ledger instead of a fact five routers remember
-    # separately. The source is this router's own constant, never the
-    # client's mode key -- a free ride is not something a payload gets
-    # to ask for.
-    #
-    # spend() with a fare of 0 writes no ledger row and still answers
-    # with the balance, which is what the HUD reconciles against; the
-    # response shape is unchanged.
-    fare = credits.spend(user_id, credits.fare(credits.cost_of(KANA), s["repeat"]), card_id)
+    # 仮名 — a kana card is paid when it is met and its graduated reviews
+    # ride free, on every plan (core/credits.py, FREE_REVIEW_SOURCES, the
+    # owner's call of plan 342). Priced on this router's own constant,
+    # never the client's mode key -- a free review is not something a
+    # payload gets to ask for. A fare of nothing writes no ledger row and
+    # still answers with the balance, which is what the HUD reconciles
+    # against.
+    fare = credits.spend_review(user_id, KANA, s, card_id)
     # No extra bulk-stats call needed at all now — review() returns
     # the post-review stage directly (it already has the updated
     # total_reviews/interval_days in hand from the save), and the

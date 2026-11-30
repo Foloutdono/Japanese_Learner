@@ -30,7 +30,9 @@ vi.mock('./stores/departure', () => ({
   endDeparture: vi.fn(),
   useDeparture: () => departure.current,
 }))
-const lane = (source, deck, mode, due) => ({ id: `${source}:${deck}:${mode}`, kind: 'section', source, deck, mode, due, new: 0 })
+// `free` as the server states it (plan 342): a kana lane of reviews alone
+// rides free whole; nothing rides free without the flag.
+const lane = (source, deck, mode, due) => ({ id: `${source}:${deck}:${mode}`, kind: 'section', source, deck, mode, due, new: 0, free: source === 'kana' })
 // Eight lanes over four lines, two of them odd: the day a learner a few
 // weeks in actually has.
 const EIGHT = [

@@ -221,13 +221,15 @@ CREATE TABLE user_profiles (
     -- only to start a clock that has never run, plan 141), the
     -- refill's clock -- the instant the next credit is counted from,
     -- and the lock on paying it out --, the entitlement ('free' |
-    -- 'pass', with an optional expiry -- set by hand until a purchase
-    -- flow exists) and the device's UTC offset in minutes east, so the
-    -- learner's day is theirs.
+    -- 'pro' | 'max', a 'pass' read as 'max', with an optional expiry --
+    -- set by hand until a purchase flow exists), the refill rule the
+    -- clock was set under (plan 342) and the device's UTC offset in
+    -- minutes east, so the learner's day is theirs.
     credits_refilled_on DATE,
     credits_accrued_at TIMESTAMPTZ,
     plan TEXT DEFAULT 'free',
     plan_until TIMESTAMPTZ,
+    credits_rule INTEGER,
     tz_offset_min INTEGER,
     -- The boarding's own answers (plan 075, routes/onboarding.py): why
     -- the learner is here ('studies' | 'fun' | 'trip' | 'live' |
@@ -869,10 +871,10 @@ CREATE INDEX idx_card_set_aside_user
 ON card_set_aside(user_id, set_at);
 
 -- Owned by core/credits.py (plan 069) -- the credit ledger, append-only
--- like xp_ledger: a signed row per refill ('refill', the daily +30 at
--- the learner's midnight), fare ('review', -1 a review), grant ('grant':
--- the seed a new account starts with, or a hand-out) or correction
--- ('adjust'). The balance is SUM(delta) and never a column of its own.
+-- like xp_ledger: a signed row per refill ('refill'), fare ('review',
+-- 'new_card', 'practice', 'duel', 'duel_review'), grant ('grant': the
+-- full card a new account arrives with, the welcome, or a hand-out),
+-- award ('mission', 'referral') or correction ('adjust'). The balance is SUM(delta) and never a column of its own.
 -- ref names what the row is about (a card id, a day). Shadow mode by
 -- default: nothing is blocked until CREDITS_ENFORCE=1.
 CREATE TABLE credit_ledger (
@@ -891,13 +893,15 @@ ON credit_ledger(user_id);
 -- Owned by routes/profile.py's migration, beside the ledger (plan 172)
 -- -- 止, where the credits stopped a learner: a row a stop, `cards`
 -- the reviews it kept waiting (one per refused review in shadow mode,
--- what was left of the stopped run under enforcement). Read by
+-- what was left of the stopped run under enforcement), and since plan
+-- 342 its kind: 'review', 'new_card' or 'practice'. Read by
 -- core/credits.week for the offer's week.
 CREATE TABLE credit_stops (
     id       BIGSERIAL PRIMARY KEY,
     user_id  TEXT NOT NULL,
     cards    INTEGER NOT NULL,
-    at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    kind     TEXT NOT NULL DEFAULT 'review'
 );
 ALTER TABLE credit_stops ENABLE ROW LEVEL SECURITY;
 

@@ -94,8 +94,9 @@ def _init_db() -> None:
             # under the midnight rule it replaced, written no more and
             # read once, to start a clock that has never run where the
             # old rule left off; plan/plan_until are the entitlement
-            # ('free' | 'pass', with an optional expiry — set by hand
-            # until a purchase flow exists); tz_offset_min is the
+            # ('free' | 'pro' | 'max', a 'pass' of before plan 342 read
+            # as 'max', with an optional expiry — set by hand until a
+            # purchase flow exists); tz_offset_min is the
             # device's offset east of UTC, PATCHed on boot, so the
             # learner's day is theirs rather than the server's.
             #
@@ -123,6 +124,10 @@ def _init_db() -> None:
                 ("credits_accrued_at", "TIMESTAMPTZ"),
                 ("plan", "TEXT DEFAULT 'free'"),
                 ("plan_until", "TIMESTAMPTZ"),
+                # The refill rule the clock was last set under (plan 342,
+                # core/credits.RULE): a clock from an older one is moved
+                # to its first read under the new, NULL being the oldest.
+                ("credits_rule", "INTEGER"),
                 ("tz_offset_min", "INTEGER"),
                 ("motive", "TEXT"),
                 ("kana_known", "TEXT"),
@@ -262,6 +267,13 @@ def _init_db() -> None:
             """)
             enable_rls(cur, "credit_stops")
             cur.execute("CREATE INDEX IF NOT EXISTS idx_credit_stops_user ON credit_stops(user_id, at)")
+        conn.commit()
+        # What waited (plan 342): a card's review or first sight, or a
+        # practice unit (core/credits.STOP_KINDS). A row from before it
+        # was a review. Its own transaction: one table's migration per
+        # transaction, so a failing ALTER here rolls back nothing above.
+        with conn.cursor() as cur:
+            cur.execute("ALTER TABLE credit_stops ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'review'")
         conn.commit()
     finally:
         conn.close()

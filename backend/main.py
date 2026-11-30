@@ -79,7 +79,7 @@ from routes.release         import router as release_router
 from routes.transfer        import router as transfer_router
 from routes.pvp             import router as pvp_router
 from routes.events          import router as events_router
-from core.credits import OutOfCredits, PassRequired, LimitReached
+from core.credits import OutOfCredits, LimitReached
 # The shared daily counter's table is made here, at the app's start,
 # rather than by whichever feature happens to count on it: DELETE
 # /api/account erases daily_usage on every install (routes/account.py's
@@ -251,11 +251,6 @@ async def _out_of_credits(request, exc: OutOfCredits):
     return JSONResponse(status_code=402, content={
         "detail": "out_of_credits", "balance": exc.balance, "nextCreditAt": exc.next_credit_at,
     })
-
-
-@app.exception_handler(PassRequired)
-async def _pass_required(request, exc: PassRequired):
-    return JSONResponse(status_code=402, content={"detail": "pass_required"})
 
 
 @app.exception_handler(LimitReached)

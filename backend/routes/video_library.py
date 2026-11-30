@@ -28,13 +28,15 @@ import threading
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from core.auth import get_user_id
-from core.credits import require_pass
 from core.db import db_conn
 from core.rls import enable_rls
 from study import video_category
 from study.llm_shared import LLMUnavailable
 
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # A YouTube video id, as study/captions.parse_video_id reads one.

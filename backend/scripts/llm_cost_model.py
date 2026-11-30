@@ -21,33 +21,9 @@ the table is the one thing here with a short shelf life.
 """
 import argparse
 
-# name -> (input $/1M, output $/1M)
-PRICES = {
-    "Qwen3.7 Flash":         (0.03, 0.13),
-    "GPT-5-nano":            (0.05, 0.40),
-    "Gemini 2.5 Flash-Lite": (0.10, 0.40),
-    "GPT-5.6 Luna":          (0.20, 1.20),
-    "Gemini 3.1 Flash-Lite": (0.25, 1.50),
-    "GPT-5-mini":            (0.25, 2.00),
-    "Gemini 3.5 Flash-Lite": (0.30, 2.50),
-    "DeepSeek V4 Flash":     (0.44, 1.32),
-    "Claude Haiku 4.5":      (1.00, 5.00),
-    "Claude Sonnet 5":       (2.00, 10.00),
-}
-
-# The API model id a provider bills under -> the PRICES row above.
-# Only ids this project can actually be configured with, and only where
-# a published price was found: scripts/llm_usage_report.py totals an
-# unknown id's tokens and declines to guess what they cost, which is the
-# correct answer until someone reads the invoice.
-MODEL_IDS = {
-    "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite",
-    "gemini-2.5-flash-lite": "Gemini 2.5 Flash-Lite",
-    "gpt-5-mini": "GPT-5-mini",
-    "gpt-5-nano": "GPT-5-nano",
-    "claude-haiku-4-5": "Claude Haiku 4.5",
-    "claude-sonnet-5": "Claude Sonnet 5",
-}
+# The prices and the billed model ids are study/llm_prices.py's (plan
+# 342), which the request path reads too: one table.
+from study.llm_prices import MODEL_IDS, PRICES  # noqa: E402,F401
 
 # feature -> (calls/month, input tokens/call, output tokens/call, why)
 #

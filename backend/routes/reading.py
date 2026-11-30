@@ -8,12 +8,12 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from core import daily_limit
-from core.credits import require_pass, resets_at
+from core.credits import resets_at
 from pydantic import BaseModel, Field
 
 from core.db import db_conn
 from core.rls import enable_rls
+from core import credits
 from core.auth import get_user_id, unprefixed
 from core.srs_instance import srs
 from core.user_level import resolve_level
@@ -40,9 +40,10 @@ from study.furigana import align_sentence
 import content.vocab_jmdict_data as jmdict_db
 import content.frequency_data as freq
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
@@ -938,18 +939,25 @@ def post_reading_result(payload: ResultPayload, user_id: str = Depends(get_user_
                 INSERT INTO reading_log(user_id, level, phase, phrase, romaji,
                                         answer, correct, quality, accuracy)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
                 """,
                 (user_id, level_for_log, payload.source, payload.phrase, payload.romaji,
                  payload.answer, payload.correct, payload.quality, payload.accuracy),
             )
+            log_id = cur.fetchone()[0]
         conn.commit()
     finally:
         conn.close()
 
     scheduled, fare = _schedule_rating(payload, user_id, SRS_MODE, "reading")
+    # 運賃 (plan 342): a sentence read costs its credit, once rated
+    # (core/credits.pay_practice) -- the card its word schedules is the
+    # sentence's, not a card review of its own, and pays nothing more.
+    credit = credits.pay_practice(user_id, "reading", str(log_id))
 
     return {
         **fare,
+        "credits": credit,
         "correct": payload.correct,
         "romaji": payload.romaji,
         "quality": payload.quality,
@@ -2102,58 +2110,22 @@ def _pool_add(user_id: str, level: str, lang: str, data: dict) -> None:
         conn.close()
 
 
-# ── The daily ceiling ─────────────────────────────────────────
-# What is capped is GENERATIONS, not exercises -- and that distinction
-# is the whole reason this can be generous.
-#
-# Serving from the pool costs nothing: the exercise was already paid
-# for, by whoever read it first. A learner who works through twenty
-# pooled texts in an evening is the app doing its job and costs the
-# business no more than one who reads none. The only expensive learner
-# is the one who outruns the pool, and even they are not pure cost --
-# every exercise they pay for joins the pool for everyone behind them.
-#
-# So the cap is on pool MISSES, at a level a real session never reaches:
-# ten new texts a day is something like two hours of reading practice,
-# and each is a 250-character passage with ten questions and a
-# sentence-by-sentence breakdown. Past it the learner is not refused --
-# they are served a text they have read before, oldest first, which for
-# a reading exercise is a legitimate thing to do and infinitely better
-# than a wall. The only hard refusal is the one case where there is
-# genuinely nothing to serve: over the cap AND the pool empty, which
-# only happens at a cold start.
-#
-# A generation is up to _COMPREHENSION_ATTEMPTS model calls (~1.3 on
-# average), and the cap counts the generation, not the calls: a retry
-# is the system failing its own checks, not something the learner did.
-#
-# Counted the learner's day, like the OCR cap (routes/ocr.py), the day
-# ending at core/credits.resets_at; claimed BEFORE the model call for the
-# same reason as OCR, which is that a client retrying a failure is
-# exactly what a cap exists to stop.
-_DAILY_GENERATION_LIMIT = int(os.environ.get("COMPREHENSION_DAILY_LIMIT", "10"))
-
-
-# Counted in core/daily_limit.py's daily_usage (plan 320), whose rules
-# are this counter's own: the learner's day, claimed before the call,
-# a database failure counted as under the cap. It had a table of its
-# own, comprehension_usage, from before the shared counter existed;
-# scripts/migrate_daily_usage.py folds its rows in and drops it.
+# ── No text is generated for a learner (plan 342) ─────────────
+# Until plan 342 a pool miss generated a text, ten a day at most
+# (COMPREHENSION_DAILY_LIMIT, counted in daily_usage as `comprehension`).
+# The owner removed it (docs/business/strategie-monetisation.md, "L'IA"):
+# the texts written ahead stay, a learner who has read them all reads one
+# again, and a text costs its credits (core/credits.PRACTICE_FARES), not a
+# model. The pool can still be grown ahead of demand by an operator
+# (scripts/prewarm_comprehension_pool.py), never on a learner's request.
 COMPREHENSION_FEATURE = "comprehension"
-
-
-def _claim_generation_slot(user_id: str) -> int:
-    """Take one of today's generation slots and return how many are
-    taken, this one included (0 when the counter could not be read:
-    a hiccup must not cost the learner their exercise)."""
-    return daily_limit.claim(user_id, COMPREHENSION_FEATURE, _DAILY_GENERATION_LIMIT)
 
 
 def _pool_repeat(user_id: str, level: str, lang: str) -> dict | None:
     """An exercise this learner HAS read, or None if they have read none.
 
-    What a learner past the day's ceiling is served instead of a
-    refusal, chosen to be worth reading again (plan 230): a text they
+    What a learner who has read every text of their level is served
+    (plan 342: none is generated for them), chosen to be worth reading again (plan 230): a text they
     have answered every question of right comes last, since there is
     least left in it for them; among the rest, the one read longest ago.
     And never the text they were just served, while there is another:
@@ -2200,7 +2172,7 @@ def _pool_repeat(user_id: str, level: str, lang: str) -> dict | None:
     finally:
         conn.close()
 
-    logger.info("comprehension %s/%s repeated (#%d): past the day's ceiling",
+    logger.info("comprehension %s/%s repeated (#%d): every text read",
                 level, lang, pool_id)
     return json.loads(exercise) if isinstance(exercise, str) else exercise
 
@@ -2233,46 +2205,21 @@ def get_comprehension_text(level: str | None = None, lang: str = "en", user_id: 
     level = resolve_level(user_id, level)
     avoid = _recent_grammar_patterns(user_id)
 
-    # The pool first, the model only when it comes up empty. See the
-    # section above for why this is a pool and not a keyed cache.
+    # The pool, and never the model (plan 342, the owner's call): no text
+    # is generated for a learner any more. The hand-written seeds (plan
+    # 111, thirty to eighty a level in every language) are served first,
+    # then any text the pool already holds; a learner who has read them
+    # all is handed one they read before, chosen to be worth reading
+    # again (_pool_repeat). Nothing is metered: nothing costs a model.
     data = _pool_take(user_id, level, lang, avoid)
     repeat = False
     if data is None:
-        # Only a pool MISS is metered -- see "The daily ceiling".
-        if _claim_generation_slot(user_id) > _DAILY_GENERATION_LIMIT:
-            data = _pool_repeat(user_id, level, lang)
-            repeat = data is not None
-            if data is None:
-                # Over the ceiling with nothing read yet to hand back:
-                # a cold pool at this bucket, and the only case in which
-                # this endpoint refuses.
-                #
-                # Reachable in practice one way, and it is worth naming:
-                # a slot is claimed BEFORE the model call, so a provider
-                # outage spends the allowance on generations that never
-                # produced anything, and the learner is eventually told
-                # they hit their daily limit rather than that the model
-                # is down. That is the OCR cap's bargain too -- ten
-                # failed attempts IS the retry loop a cap exists to stop
-                # -- and the message stays true: they did cause ten
-                # generations today. Refunding a failed slot would mean
-                # a broken provider costs nothing to hammer.
-                raise HTTPException(
-                    status_code=429,
-                    detail=(f"Daily limit of {_DAILY_GENERATION_LIMIT} new "
-                            f"exercises reached; resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"),
-                )
-        else:
-            rng = random.Random()
-            # A generation no model was paid for gives its slot back.
-            with daily_limit.refund_unbilled(user_id, COMPREHENSION_FEATURE):
-                data = _call_llm_comprehension(
-                    level, lang,
-                    grammar_seeds=_pick_grammar_seeds(level, rng, avoid),
-                    word_seeds=_pick_word_seeds(level, rng),
-                )
-            # Before the decoration, which consumes the word lists.
-            _pool_add(user_id, level, lang, data)
+        data = _pool_repeat(user_id, level, lang)
+        repeat = data is not None
+        if data is None:
+            # Nothing at this level and language, read or not: a pool
+            # with no seeds there, which the seeds' own test rules out.
+            raise HTTPException(status_code=503, detail="comprehension_unavailable")
 
     # Where the right answer sits, decided here rather than by the
     # model. This is the ONE place an exercise is served from -- a pool
@@ -2365,9 +2312,13 @@ def post_comprehension_result(payload: ComprehensionAnswersPayload, user_id: str
         user_id, "comprehension", str(row_id),
         [4 if ok else 1 for ok in right[:paid]],
     )
+    # 運賃 (plan 342): a comprehension text costs its two credits, once
+    # its answers are in (core/credits.pay_practice).
+    credit = credits.pay_practice(user_id, "comprehension", str(row_id))
 
     return {
         **fare,
+        "credits": credit,
         "id": row_id,
         "score": score,
         "total": total,

@@ -5,7 +5,6 @@ import os
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from core.credits import require_pass
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -29,9 +28,10 @@ from core import daily_limit
 from study import missions
 from core.credits import resets_at
 
-# A pass feature (plan 069): every route here refuses a free learner
-# with 402 pass_required once CREDITS_ENFORCE=1; a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 # Model selection, provider fallback, per-model retry and the
@@ -670,11 +670,12 @@ def _analyze_sentence(text: str, deep: bool, lang: str, states: dict, user_id: s
             llm_result = lookup("")
             bought_in = ""
         if llm_result is None and allow_llm_call:
-            if daily_limit.claim(user_id, DEEP_FEATURE, DEEP_DAILY_LIMIT) > DEEP_DAILY_LIMIT:
+            limit = daily_limit.ceiling(user_id, DEEP_FEATURE, DEEP_DAILY_LIMIT)  # the plan's, plan 342
+            if daily_limit.claim(user_id, DEEP_FEATURE, limit) > limit:
                 raise HTTPException(
                     status_code=429,
                     detail=(
-                        f"Daily limit of {DEEP_DAILY_LIMIT} explanations reached; "
+                        f"Daily limit of {limit} explanations reached; "
                         f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}"
                     ),
                 )
@@ -961,7 +962,7 @@ def translated_block(user_id: str, table: str, row_id: int, lines: list[dict], s
     except line_translate.OverLimit:
         raise _translation_refusal(
             429, "translation_limit",
-            f"Daily limit of {line_translate.LINE_TRANSLATION_DAILY_LIMIT} translated blocks reached; "
+            "Daily limit of translated blocks reached; "
             f"resets {resets_at(user_id):%Y-%m-%dT%H:%MZ}",
         )
     except LLMUnavailable as e:

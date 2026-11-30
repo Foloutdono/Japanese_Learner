@@ -1,18 +1,42 @@
 """
-回数券 — the credits ledger (plan 069).
+回数券 — the credits ledger (plan 069), priced by plan since plan 342.
 
-1 credit = 1 review, except on a line that rides free -- see
-FREE_SOURCES below, which today is 仮名 and nothing else -- and except
-a learning step's repeat, which rides free on every line (fare below).
-A new account
-is welcomed with SIGNUP_BONUS. After that a free pass fills itself
-through the day (plan 141): DAILY_REFILL a day, one credit every
-REFILL_EVERY, up to at most CAP -- a balance still above CAP (a fresh
-welcome is) simply takes nothing until it has been spent down; the
-subscription pass is unlimited. The fare gate prices a run against the
-balance before departure, and a run longer than the balance stops at
-the balance -- at the balance's worth of PAID reviews, that is: the
-free ones ride on past it.
+The economy is the owner's (docs/business/strategie-monetisation.md,
+"L'offre"; docs/business/tsuji-costs.xlsx, "Credit shop"), and every
+figure of it is one table below: what each plan refills (REFILL,
+REFILL_CAP), what a card costs (CARD_FARES), what a practice unit costs
+(PRACTICE_FARES). Three plans: `free`, `pro` and `max`, Max riding
+everything at no fare; a `pass` set by hand before plan 342 reads as
+`max` (PLAN_ALIASES). A plan with an expiry (`plan_until`) past it is
+`free` again. Nothing sells a plan yet: the payment's webhook is a task
+of its own (HAS_STORE in the frontend's domain/credits.js), so `plan`
+is only ever set by hand or by a referral's week of Max.
+
+A card is paid twice in its life's worth of fares: once when it is met
+(`new_card`, its first answer in a mode) and once each time it comes back
+graduated (`review`); a learning step's repeat rides free on every plan
+(fare below). Pro rides its due reviews free; the kana line rides its
+due reviews free on every plan (FREE_REVIEW_SOURCES). A practice unit is
+paid when it is graded (`practice`), and nothing a mission asks costs
+anything while the mission is open (study/missions.waives_on).
+
+A new account is handed a full card: its plan's REFILL_CAP, once, on its
+first read (`grant`/`arrival`). SIGNUP_BONUS is paid when the first ride
+ends (`grant`/`welcome`, welcome() below, from routes/onboarding.py) --
+not when it is skipped, and once an account: the row itself is what
+says it was paid, so no change of plan, replayed ride or kept guest card
+pays it twice, and an account welcomed before plan 342 (at its first
+read, the old rule) is never welcomed again.
+
+After that a plan's card fills itself through the day (plan 141):
+REFILL[plan] a day, one credit every refill_every(plan), up to at most
+REFILL_CAP[plan] -- a balance still above it (credits earned, bought or
+granted) simply takes nothing until it has been spent down. The cap
+stops the refill and nothing else: what is earned goes above it and
+never expires. The fare gate prices a run against the balance before
+departure, and a run longer than the balance stops at the balance -- at
+the balance's worth of PAID cards, that is: the free ones ride on past
+it.
 
 -- The balance is a SUM, never a column ----------------------
 credit_ledger is append-only, modelled on xp_ledger: every refill, every
@@ -23,9 +47,8 @@ is cached per worker for a minute (the HUD asks often) and evicted on
 every write from this process.
 
 -- 補充 — the refill fills, and waits to be claimed (plan 141) ----
-It used to land in one go, DAILY_REFILL at the learner's local
-midnight. It lands as the day goes now: one credit every REFILL_EVERY
-(48 minutes, the day's thirty spread over it), counted from
+It used to land in one go at the learner's local midnight. It lands as
+the day goes now: one credit every refill_every(plan), counted from
 user_profiles.credits_accrued_at -- the refill's clock. What has landed
 since the clock is PENDING: owed, not yet in the ledger. Reading the
 balance never moves it; claiming it (POST /api/credits/claim, sent as
@@ -33,13 +56,19 @@ the card the app charges on arrival goes back to its pocket, plan 278)
 writes it as one `refill` row and moves the clock on by exactly the credits it paid,
 so the minutes towards the next one are kept.
 
-The tank holds CAP. Pending stops growing at the room under it, and a
-tank that fills is full: the minutes past the last credit are not
-banked, and while the balance sits at or above CAP the clock does not
-run at all. It starts again, from that moment, on the fare that takes
-the balance back under CAP -- the energy bar every idle game has, and
+The tank holds its plan's cap. Pending stops growing at the room under
+it, and a tank that fills is full: the minutes past the last credit are
+not banked, and while the balance sits at or above the cap the clock
+does not run at all. It starts again, from that moment, on the fare that
+takes the balance back under -- the energy bar every idle game has, and
 the only rule under which a learner who was away a week comes back to
 the same full tank as one who was away a day.
+
+A clock set under an older rule (credits_rule below RULE: the 30 a day
+and 50 of plan 141) is moved to the moment it is first read under this
+one, and the refill starts from the learner's balance there (the
+owner's call, plan 342): nobody is paid at once what the old rule owed
+them, nor what the bigger tank has room for.
 
 Nothing waits on the claim to be spendable: a fare claims what is
 pending first (spend below), so an unclaimed credit is never a refusal,
@@ -48,24 +77,22 @@ and balance() -- what the queue trims a batch to -- counts it.
 -- Shadow mode ----------------------------------------------
 The ledger runs and the HUD prints the balance, but nothing is blocked
 until CREDITS_ENFORCE=1 is set in the environment: a fare on an empty
-balance is recorded as what there was (never below zero) and logged as
-"would have blocked". Enforcement flips one flag, after a grace
-announcement (plans/README.md, wave 14); the 402 shapes below are what
-the client already knows how to read.
+balance is recorded as what there was (never below zero), as a
+`fare_blocked` event and, for a card or a practice unit, a row of
+credit_stops, the "would have blocked" read before enforcement.
+Enforcement flips one flag, after a grace announcement; the 402 shapes
+below are what the client already knows how to read.
 
--- What a pass entitles ---------------------------------------
-Free: the whole kana line at no fare at all, the refill through the
-day, the learning modes, the dictionary without the analyzer, today's
-run, the full profile, FREE_DECKS decks and FREE_CARDS cards. Pass:
-unlimited credits, the practice modes, the analyzer, PASS_DECKS and
-PASS_CARDS. Practice never spends credits; a ranked duel's departure
-and a duel's corrections do (plan 279, pay() below).
-There is no purchase flow yet (HAS_STORE in the frontend's
-domain/credits.js), so `plan` is only ever set by hand.
+-- What a plan entitles ---------------------------------------
+Every door is open on every plan (the strategy's "le crédit rythme
+l'usage, il ne ferme aucune porte"): the pass gate the practice routers
+stood behind until plan 342 is gone. A plan sets the refill, the fares,
+the deck and card counts (DECK_LIMITS, CARD_LIMITS) and the model
+features' daily allowances (core/ai_limits.py).
 
 -- Local midnight --------------------------------------------
 The refill no longer waits for one, but the rest of the app's daily
-allowances do (the OCR limit, the comprehension ceiling, the asking):
+allowances do (the OCR limit, the asking):
 user_profiles.tz_offset_min is the device's offset (minutes EAST of
 UTC, PATCHed on boot by the app), and resets_at below computes the
 learner's day boundary from it. Without it, UTC.
@@ -75,63 +102,123 @@ import os
 import time
 from datetime import date, datetime, timedelta, timezone
 
-from fastapi import Depends
-
-from core.auth import get_user_id
-
 logger = logging.getLogger(__name__)
 
-DAILY_REFILL = 30
-# One credit at a time, the day's DAILY_REFILL spread evenly over it:
-# 48 minutes. Derived rather than written, so the rate and the daily
-# figure the copy prints cannot disagree.
-REFILL_EVERY = timedelta(days=1) / DAILY_REFILL
-CAP = 50
-# 開通祝い — what a new account is handed on its first read, once, ever.
-# Deliberately well above CAP: the cap is a ceiling on the DAILY REFILL,
-# not on what a learner may hold, so the welcome sits on top of it and
-# is simply spent down. Once the balance falls below CAP the daily
-# refill resumes on its own -- no special case anywhere, because the
-# balance is a SUM and the refill already tops up only to the cap.
+# ── The plans (plan 342, the owner's decisions) ───────────────────
+PLANS = ("free", "pro", "max")
+# A value of user_profiles.plan written before there were two paid plans:
+# the one pass there was is what Max is now.
+PLAN_ALIASES = {"pass": "max"}
+# The plan whose credits are unlimited: no refill, no fare, no balance.
+UNLIMITED = "max"
+
+# 補充 — what a plan's card refills a day, continuously, and where the
+# refill stops. Max has no entry: it holds no balance to refill.
+REFILL = {"free": 90, "pro": 180}
+REFILL_CAP = {"free": 120, "pro": 250}
+# The free plan's figures, the ones a summary served before the plan is
+# known, and the client's constants, print.
+DAILY_REFILL = REFILL["free"]
+CAP = REFILL_CAP["free"]
+
+
+def refill_every(plan: str = "free") -> timedelta:
+    """One credit at a time, a plan's day spread evenly over it: 16 minutes
+    on Free, 8 on Pro. Derived rather than written, so the rate and the
+    daily figure the copy prints cannot disagree."""
+    return timedelta(days=1) / REFILL.get(plan, DAILY_REFILL)
+
+
+REFILL_EVERY = refill_every("free")
+
+
+def cap_of(plan: str) -> int:
+    """Where a plan's refill stops; Max, which has none, reads Free's."""
+    return REFILL_CAP.get(plan, CAP)
+
+
+# The rule a refill's clock was last set under (user_profiles.credits_rule):
+# a clock from before it is moved to its first read under this one (the
+# module docstring). The plan's number, so a later change of the refill
+# that must not pay out an old clock bumps it to its own.
+RULE = 342
+
+# 開通祝い — what the first ride's end pays an account, once, ever
+# (welcome() below). Above the cap on purpose: the cap is a ceiling on the
+# REFILL, not on what a learner may hold, so it sits on top of the full
+# card the account arrived with and is simply spent down.
 SIGNUP_BONUS = 200
-COST_PER_REVIEW = 1
 
-# ── 仮名は無料 — the lines that ride without a fare ────────────
-# Kana costs nothing. It is where every learner starts and the one
-# thing nothing else in the app is legible without: a vocab card, a
-# kanji reading, a grammar rule, the dictionary — none of them can be
-# read at all until the two syllabaries are. Metering the one door
-# everybody has to walk through prices the app out of being tried, so
-# the kana line rides free: its reviews are charged nothing, they are
-# counted out of the day's fare, and a balance at zero still opens the
-# gate onto them.
+# ── 運賃 — what a card costs, by plan ───────────────────────────────
+# `new` is a card's first answer in a mode (srs.review's `first`), `due`
+# a graduated review. A learning step's repeat rides free whatever the
+# plan (fare below). Pro rides its due reviews free and pays its new
+# cards; Max pays nothing at all.
+CARD_FARES = {
+    "free": {"new": 1, "due": 1},
+    "pro": {"new": 1, "due": 0},
+    "max": {"new": 0, "due": 0},
+}
+COST_PER_REVIEW = CARD_FARES["free"]["due"]
+
+# ── 仮名 — a kana card is paid when it is met, and its reviews ride free ──
+# Until plan 342 the whole kana line rode free (FREE_SOURCES): it is
+# where every learner starts and the one thing nothing else in the app is
+# legible without, so metering it priced the app out of being tried. The
+# owner changed that (plan 342, docs/business/strategie-monetisation.md:
+# "Kana : 1 crédit par nouvelle carte, révisions gratuites"): a new kana
+# card costs what any new card does, on Free and Pro, so the forty-six
+# syllables of each set are paid once, and the reviews that teach them
+# stay free on every plan -- the door is still free to walk back through.
 #
-# Keyed by SOURCE — the first segment of a mode key, `<source>.<base>
-# [.<direction>]` (study/modes.py) — rather than by card id, because
-# it is the whole LINE that is free, met in its own section and in the
-# daily queue alike. A personal deck can carry a kanji, vocab or
-# grammar structure but never a kana one (study/structures.py), so
-# there is no free ride to be minted by hand; the callers that take a
-# mode key straight from a client check the card against the index
-# first (routes/today.py) rather than trusting the key alone.
-FREE_SOURCES = frozenset({"kana"})
+# Keyed by SOURCE -- the first segment of a mode key, `<source>.<base>
+# [.<direction>]` (study/modes.py) -- rather than by card id, because it
+# is the whole LINE whose reviews are free, met in its own section and in
+# the daily queue alike. A personal deck can carry a kanji, vocab or
+# grammar structure but never a kana one (study/structures.py), so there
+# is no free review to be minted by hand; the callers that take a mode
+# key straight from a client check the card against the index first
+# (routes/today.py) rather than trusting the key alone.
+FREE_REVIEW_SOURCES = frozenset({"kana"})
 
-FREE_DECKS = 7
-FREE_CARDS = 200
-PASS_DECKS = 100
-PASS_CARDS = 10000
+# ── 練習 — what a practice unit costs (plan 342) ─────────────────────
+# Paid when the unit is graded (pay_practice), on Free and Pro alike;
+# Max rides it, and a mission that asks for it waives it while it is
+# open. A sentence of reading, dictation, translation or composition; a
+# comprehension text; a conversation's scenario, once a mode and a local
+# day (the first graded turn pays it); a mock exam's paper, at its
+# submission. Duels price themselves (study/duels.py: RANKED_PRICE 2, a
+# friend's duel 0, REVIEW_PRICE 1), and the owner's table says the same.
+PRACTICE_FARES = {
+    "reading": 1, "dictation": 1, "translation": 1, "composition": 1,
+    "comprehension": 2, "conversation": 2, "exam": 2,
+}
+
+# A plan's decks and cards (Pro and Max both have the pass's, the
+# owner's call of plan 342).
+DECK_LIMITS = {"free": 7, "pro": 100, "max": 100}
+CARD_LIMITS = {"free": 200, "pro": 10000, "max": 10000}
+FREE_DECKS, FREE_CARDS = DECK_LIMITS["free"], CARD_LIMITS["free"]
+PASS_DECKS, PASS_CARDS = DECK_LIMITS["max"], CARD_LIMITS["max"]
 
 # Read once at import, like DEV_USER_ID: a flag that could flip
 # mid-process would make one request block and the next not.
 ENFORCE = os.environ.get("CREDITS_ENFORCE") == "1"
 
-REASONS = ("refill", "review", "grant", "adjust", "duel", "duel_review", "mission", "referral")
-# What a fare is charged for. A review is spend()'s; the duels (plan
-# 279) pay through pay(): `duel`, a ranked duel's departure, and
-# `duel_review`, a duel's corrections. Each its own reason, so the
-# ledger and shadow mode's refusals say what was paid for -- and the
-# offer's week, which counts reviews, never counts a duel.
-FARES = ("review", "duel", "duel_review")
+REASONS = ("refill", "review", "new_card", "practice", "grant", "adjust", "duel", "duel_review",
+           "mission", "referral")
+# What a fare is charged for. A card's are spend_review()'s: `review`, a
+# graduated card back, and `new_card`, a card met (plan 342). A practice
+# unit is `practice`, its ref `<platform>:<what>` (pay_practice). The
+# duels (plan 279) pay through pay(): `duel`, a ranked duel's departure,
+# and `duel_review`, a duel's corrections. Each its own reason, so the
+# ledger and shadow mode's refusals say what was paid for.
+FARES = ("review", "new_card", "practice", "duel", "duel_review")
+CARD_REASONS = ("review", "new_card")
+# What a credit_stops row says waited (plan 342): a card (`review`,
+# `new_card`) or a practice unit (`practice`). The offer's week counts
+# the cards.
+STOP_KINDS = ("review", "new_card", "practice")
 # What credits are GIVEN for, apart from a hand-out (grant): a mission, a
 # discovery or an achievement (plan 331, study/missions.py), a referral
 # (plan 332, study/referral.py). Each its own
@@ -149,12 +236,8 @@ class OutOfCredits(Exception):
         self.next_credit_at = next_credit_at
 
 
-class PassRequired(Exception):
-    """A pass feature asked for by a free learner, under enforcement — 402."""
-
-
 class LimitReached(Exception):
-    """A free-tier count (decks, cards) at its ceiling, under enforcement — 402."""
+    """A plan's count (decks, cards) at its ceiling, under enforcement — 402."""
     def __init__(self, what: str, limit: int):
         super().__init__("limit_reached")
         self.what = what
@@ -214,34 +297,38 @@ def resets_at(user_id: str) -> datetime:
 # the database so the rule the module docstring states is the whole of
 # what these do, and so the tests can put a clock anywhere.
 
-def accrual(balance: int, clock: datetime, now: datetime) -> tuple[int, datetime]:
+def accrual(balance: int, clock: datetime, now: datetime, plan: str = "free") -> tuple[int, datetime]:
     """(credits landed, the clock after taking them).
 
-    One credit per whole REFILL_EVERY since `clock`, at most the room
-    under CAP. While the balance holds CAP or more nothing lands and
-    the clock is not read at all -- spend() restarts it when a fare
-    takes the balance back under. A tank the credits fill is full: its
-    clock moves to `now`, and the minutes past the last credit that
-    fitted are dropped rather than banked. Otherwise the clock moves on
-    by exactly the credits taken, keeping the minutes towards the next.
+    One credit per whole refill_every(plan) since `clock`, at most the
+    room under the plan's cap. While the balance holds the cap or more
+    nothing lands and the clock is not read at all -- spend() restarts
+    it when a fare takes the balance back under. A tank the credits fill
+    is full: its clock moves to `now`, and the minutes past the last
+    credit that fitted are dropped rather than banked. Otherwise the
+    clock moves on by exactly the credits taken, keeping the minutes
+    towards the next.
     """
-    room = CAP - balance
+    room = cap_of(plan) - balance
     if room <= 0 or clock >= now:
         return 0, clock
-    landed = (now - clock) // REFILL_EVERY
+    every = refill_every(plan)
+    landed = (now - clock) // every
     if landed >= room:
         return room, now
-    return landed, clock + landed * REFILL_EVERY
+    return landed, clock + landed * every
 
 
-def schedule(balance: int, pending: int, clock: datetime) -> tuple[datetime | None, datetime | None]:
+def schedule(balance: int, pending: int, clock: datetime,
+             plan: str = "free") -> tuple[datetime | None, datetime | None]:
     """(the next credit, the tank full) as instants -- both None when
     nothing more is coming. `clock` is the one after `pending` was
     taken off it (accrual's second value)."""
-    room = CAP - balance - pending
+    room = cap_of(plan) - balance - pending
     if room <= 0:
         return None, None
-    return clock + REFILL_EVERY, clock + room * REFILL_EVERY
+    every = refill_every(plan)
+    return clock + every, clock + room * every
 
 
 # ── The cache ─────────────────────────────────────────────────
@@ -279,22 +366,34 @@ def forget(user_id: str) -> None:
 
 # ── The rows ──────────────────────────────────────────────────
 
+def plan_on(raw: str | None, until: datetime | None, now: datetime) -> str:
+    """The plan a profile's two columns say, now: a known plan (a `pass`
+    read as `max`), and `free` for anything else or a paid plan whose
+    expiry has passed."""
+    plan = PLAN_ALIASES.get(raw or "free", raw or "free")
+    if plan not in PLANS:
+        return "free"
+    if plan != "free" and until is not None and until <= now:
+        return "free"
+    return plan
+
+
 def _profile_bits(cur, user_id: str) -> dict:
     cur.execute(
-        "SELECT plan, plan_until, credits_accrued_at, credits_refilled_on, tz_offset_min "
+        "SELECT plan, plan_until, credits_accrued_at, credits_refilled_on, tz_offset_min, credits_rule "
         "FROM user_profiles WHERE user_id = %s",
         (user_id,),
     )
     row = cur.fetchone()
     if row is None:
         return {"plan": "free", "plan_until": None, "clock": None, "refilled_on": None,
-                "tz": None, "exists": False}
+                "tz": None, "rule": None, "exists": False}
     # In UTC whatever the connection's TimeZone: the instants built on
     # it go out as ISO strings, and the client reads them as the same
     # moment either way, but one zone keeps them comparable at a glance.
     clock = row[2].astimezone(timezone.utc) if row[2] else None
     return {"plan": row[0] or "free", "plan_until": row[1], "clock": clock,
-            "refilled_on": row[3], "tz": row[4], "exists": True}
+            "refilled_on": row[3], "tz": row[4], "rule": row[5], "exists": True}
 
 
 def _ledger_sum(cur, user_id: str) -> int | None:
@@ -304,11 +403,8 @@ def _ledger_sum(cur, user_id: str) -> int | None:
     return None if not n else int(total)
 
 
-def _is_pass(bits: dict, now: datetime) -> bool:
-    if bits["plan"] != "pass":
-        return False
-    until = bits["plan_until"]
-    return until is None or until > now
+def _plan_of(bits: dict, now: datetime) -> str:
+    return plan_on(bits["plan"], bits["plan_until"], now)
 
 
 def _move_clock(cur, user_id: str, seen: datetime | None, to: datetime) -> bool:
@@ -317,11 +413,11 @@ def _move_clock(cur, user_id: str, seen: datetime | None, to: datetime) -> bool:
     settling the same learner at once cannot both pay out the same
     credits (or both welcome the same account). A loser's UPDATE waits
     on the winner's row lock, then finds the clock moved and matches
-    nothing. True for the one that won."""
+    nothing. True for the one that won. The clock is set under RULE."""
     cur.execute(
-        "UPDATE user_profiles SET credits_accrued_at = %s "
+        "UPDATE user_profiles SET credits_accrued_at = %s, credits_rule = %s "
         "WHERE user_id = %s AND credits_accrued_at IS NOT DISTINCT FROM %s",
-        (to, user_id, seen),
+        (to, RULE, user_id, seen),
     )
     return cur.rowcount == 1
 
@@ -353,11 +449,12 @@ def _insert(cur, user_id: str, delta: int, reason: str, ref: str | None) -> None
 
 def _settle(cur, user_id: str, now: datetime, claim: bool = False) -> dict:
     """Read the learner's state, seeding a new account and starting a
-    clock that has never run. With `claim`, what the refill has landed
-    is written to the ledger as well; without it, it is only counted.
-    Returns {balance, pending, claimed, clock, unlimited, plan, tz};
-    `clock` is the one after `pending` was taken off it, so schedule()
-    reads the next credit off it either way. The caller commits."""
+    clock that has never run (or was set under an older RULE). With
+    `claim`, what the refill has landed is written to the ledger as
+    well; without it, it is only counted. Returns {balance, pending,
+    claimed, clock, unlimited, plan, tz}; `clock` is the one after
+    `pending` was taken off it, so schedule() reads the next credit off
+    it either way. The caller commits."""
     bits = _profile_bits(cur, user_id)
     if not bits["exists"]:
         # A first read before any profile row (a brand-new sign-in that
@@ -368,7 +465,8 @@ def _settle(cur, user_id: str, now: datetime, claim: bool = False) -> dict:
         ensure_profile_row(user_id)
         bits = _profile_bits(cur, user_id)
 
-    unlimited = _is_pass(bits, now)
+    plan = _plan_of(bits, now)
+    unlimited = plan == UNLIMITED
     claimed = 0
     # Twice at most: a race lost on the clock is re-read once, and the
     # second read finds the winner's rows committed (READ COMMITTED --
@@ -377,14 +475,16 @@ def _settle(cur, user_id: str, now: datetime, claim: bool = False) -> dict:
         total = _ledger_sum(cur, user_id)
         clock = bits["clock"]
         if total is None:
-            # A new account is welcomed with SIGNUP_BONUS, and its clock
-            # starts with it -- idle while the welcome holds the balance
-            # over CAP. `total is None` means an empty ledger, so this
-            # is once per account; the clock's lock keeps two workers
-            # racing a first read from welcoming the same learner twice.
+            # A new account arrives with a full card (plan 342): its
+            # plan's cap, and its clock starts with it -- idle while the
+            # card is full. `total is None` means an empty ledger, so
+            # this is once per account; the clock's lock keeps two
+            # workers racing a first read from filling the same card
+            # twice. The welcome itself waits for the first ride's end.
             if _move_clock(cur, user_id, clock, now):
-                _insert(cur, user_id, SIGNUP_BONUS, "grant", "welcome")
-                total, clock = SIGNUP_BONUS, now
+                fill = cap_of(plan)
+                _insert(cur, user_id, fill, "grant", "arrival")
+                total, clock = fill, now
             else:
                 bits = _profile_bits(cur, user_id)
                 continue
@@ -394,8 +494,15 @@ def _settle(cur, user_id: str, now: datetime, claim: bool = False) -> dict:
                 bits = _profile_bits(cur, user_id)
                 continue
             clock = start
+        elif (bits["rule"] or 0) < RULE:
+            # A clock set under an older refill: the new one starts from
+            # the balance, here (the module docstring).
+            if not _move_clock(cur, user_id, clock, now):
+                bits = _profile_bits(cur, user_id)
+                continue
+            clock = now
 
-        pending, after = (0, clock) if unlimited else accrual(total, clock, now)
+        pending, after = (0, clock) if unlimited else accrual(total, clock, now, plan)
         if claim and pending > 0:
             if not _move_clock(cur, user_id, clock, after):
                 bits = _profile_bits(cur, user_id)
@@ -411,14 +518,15 @@ def _settle(cur, user_id: str, now: datetime, claim: bool = False) -> dict:
         pending, after = 0, bits["clock"] or now
 
     return {"balance": total, "pending": pending, "claimed": claimed, "clock": after,
-            "unlimited": unlimited, "plan": "pass" if unlimited else "free", "tz": bits["tz"]}
+            "unlimited": unlimited, "plan": plan, "tz": bits["tz"]}
 
 
 def _restart_if_under_cap(cur, user_id: str, s: dict, after: int, now: datetime) -> None:
-    """A balance that held CAP or more has just gone under it: the
+    """A balance that held its cap or more has just gone under it: the
     refill's clock starts now, not from whenever it last moved -- the
     hours the tank sat full are not owed to anybody."""
-    if s["balance"] >= CAP > after:
+    cap = cap_of(s["plan"])
+    if s["balance"] >= cap > after:
         _move_clock(cur, user_id, s["clock"], now)
 
 
@@ -444,28 +552,31 @@ def _state(user_id: str, fresh: bool = False) -> dict:
     return state
 
 
-# ── The price of a review ─────────────────────────────────────
+# ── The price of a card ───────────────────────────────────────
 
-def is_free(source_or_mode: str | None) -> bool:
-    """Whether a review on this line rides free (FREE_SOURCES above).
+def _source(source_or_mode: str | None) -> str:
+    return (source_or_mode or "").split(".", 1)[0]
+
+
+def is_free_review(source_or_mode: str | None) -> bool:
+    """Whether a graduated review on this line rides free on every plan
+    (FREE_REVIEW_SOURCES above).
 
     Takes either a bare source name ("kana") or a whole mode key
     ("kana.flashcard.f2b"): the source is the key's first segment, so
     one function answers for a section endpoint that knows its source
     outright and for the daily queue, which carries the mode.
     """
-    if not source_or_mode:
-        return False
-    return source_or_mode.split(".", 1)[0] in FREE_SOURCES
+    return bool(source_or_mode) and _source(source_or_mode) in FREE_REVIEW_SOURCES
 
 
 # ── 折り返し — a learning step's repeat rides free ──────────────
 # A card is paid for twice in its life's worth of fares: once when it
-# is met (its first-ever review) and once each time it comes back after
-# it has graduated. The reviews in between -- the learning steps a new
-# card climbs (90 s, 10 min, 1 h, 1 day) and the ones a lapsed card
-# climbs again -- are the same card being taught, not a new ride, and
-# they are free.
+# is met (its first-ever review in a mode) and once each time it comes
+# back after it has graduated. The reviews in between -- the learning
+# steps a new card climbs (90 s, 10 min, 1 h, 1 day) and the ones a
+# lapsed card climbs again -- are the same card being taught, not a new
+# ride, and they are free.
 #
 # Measured on the scheduler itself: at 10 new cards a day, charging
 # every review cost a learner answering everything right 70 credits a
@@ -480,23 +591,42 @@ def is_free(source_or_mode: str | None) -> bool:
 # graduated when it was asked); the relearning it sends the card into
 # is not. Decided from the card's state BEFORE the review -- the
 # scheduler has moved it by the time the fare is charged -- so
-# SRSEngine.review hands it over as `repeat` (SRSEngine.is_repeat is
-# the rule), and a due row carries it for the gate's price.
+# SRSEngine.review hands it over as `repeat` and `first` (SRSEngine.
+# is_repeat is the rule), and a due row carries `repeat` for the gate's
+# price.
 
-def fare(cost: int, repeat: bool) -> int:
-    """One review's fare: the line's `cost`, or nothing on a repeat."""
-    return 0 if repeat else cost
+def card_fare(plan: str, source_or_mode: str | None, first: bool, repeat: bool) -> int:
+    """One card answer's fare on `plan`: nothing on a learning step's
+    repeat; a new card's price when it is met (`first`); a graduated
+    review's otherwise, nothing on a line whose reviews ride free."""
+    if repeat:
+        return 0
+    prices = CARD_FARES.get(plan, CARD_FARES["free"])
+    if first:
+        return prices["new"]
+    if is_free_review(source_or_mode):
+        return 0
+    return prices["due"]
 
 
-def cost_of(source_or_mode: str | None) -> int:
-    """The fare for one review: nothing on a free line,
-    COST_PER_REVIEW everywhere else.
+def practice_fare(plan: str, platform: str) -> int:
+    """A practice unit's price on `plan` (PRACTICE_FARES): Max rides it."""
+    if plan == UNLIMITED:
+        return 0
+    return PRACTICE_FARES[platform]
 
-    Every review endpoint prices itself through here, so "which lines
-    ride free" stays the one table above instead of a condition
-    repeated across routes/.
-    """
-    return 0 if is_free(source_or_mode) else COST_PER_REVIEW
+
+def prices(plan: str) -> dict:
+    """What the plan pays, for the client: the card fares (a kana review
+    named apart) and the practice units'. The client's copy of the
+    tables (frontend/src/domain/credits.js) is checked against it."""
+    cards = CARD_FARES.get(plan, CARD_FARES["free"])
+    return {
+        "new": cards["new"],
+        "due": cards["due"],
+        "freeReviewSources": sorted(FREE_REVIEW_SOURCES),
+        "practice": {k: practice_fare(plan, k) for k in PRACTICE_FARES},
+    }
 
 
 # ── The public surface ────────────────────────────────────────
@@ -506,26 +636,27 @@ def _iso(at: datetime | None) -> str | None:
 
 
 def _summary_of(s: dict) -> dict:
-    next_at, full_at = (None, None) if s["unlimited"] else schedule(s["balance"], s["pending"], s["clock"])
+    plan = s["plan"]
+    next_at, full_at = (None, None) if s["unlimited"] else schedule(s["balance"], s["pending"], s["clock"], plan)
     return {
         "balance": None if s["unlimited"] else s["balance"],
         # 補充 — landed since the last claim and not yet in the balance
         # (plan 141): what the card is charged with on arrival (plan 278).
         "pending": 0 if s["unlimited"] else s["pending"],
-        "cap": CAP,
-        "dailyRefill": DAILY_REFILL,
-        "refillEvery": int(REFILL_EVERY.total_seconds()),
+        "cap": cap_of(plan),
+        "dailyRefill": REFILL.get(plan, DAILY_REFILL),
+        "refillEvery": int(refill_every(plan).total_seconds()),
         "nextCreditAt": _iso(next_at),
         "fullAt": _iso(full_at),
         "signupBonus": SIGNUP_BONUS,
-        "plan": s["plan"],
+        "plan": plan,
         "unlimited": s["unlimited"],
         "enforced": ENFORCE,
-        # What rides free, stated rather than mirrored: the client
+        # What the plan pays, stated rather than mirrored: the client
         # keeps its own copy for the figures it prints before the API
         # has answered (frontend/src/domain/credits.js), and this is
         # what that copy is checked against at runtime.
-        "freeSources": sorted(FREE_SOURCES),
+        "prices": prices(plan),
     }
 
 
@@ -555,19 +686,29 @@ def claim(user_id: str) -> dict:
 
 
 def entitlement(user_id: str) -> str:
+    """The learner's plan, now: `free`, `pro` or `max`."""
     return _state(user_id)["plan"]
 
 
+plan_of = entitlement
+
+
+def plan_on_cur(cur, user_id: str) -> str:
+    """The learner's plan, read on the caller's cursor."""
+    bits = _profile_bits(cur, user_id)
+    return _plan_of(bits, datetime.now(timezone.utc))
+
+
 def unlimited_on(cur, user_id: str) -> bool:
-    """Whether the learner rides on the pass, read on the caller's
-    cursor: a price shown in a transaction that already holds one."""
-    return _is_pass(_profile_bits(cur, user_id), datetime.now(timezone.utc))
+    """Whether the learner rides on Max, read on the caller's cursor: a
+    price shown in a transaction that already holds one."""
+    return plan_on_cur(cur, user_id) == UNLIMITED
 
 
 def balance(user_id: str) -> int | None:
-    """What a fare can draw on, or None on a pass (nothing to count):
-    the balance AND what the refill has landed unclaimed, because
-    spend() claims that before it charges."""
+    """What a fare can draw on, or None on Max (nothing to count): the
+    balance AND what the refill has landed unclaimed, because spend()
+    claims that before it charges."""
     s = _state(user_id)
     return None if s["unlimited"] else s["balance"] + s["pending"]
 
@@ -577,35 +718,104 @@ def read_fresh(user_id: str) -> dict:
     return _state(user_id, fresh=True)
 
 
-def spend(user_id: str, n: int = COST_PER_REVIEW, ref: str | None = None) -> dict:
-    """Charge n credits for a review the scheduler has already accepted.
+def _balance_shape(s: dict) -> dict:
+    return {"balance": None if s["unlimited"] else s["balance"], "unlimited": s["unlimited"]}
+
+
+def spend_review(user_id: str, source_or_mode: str | None, review: dict, ref: str | None = None) -> dict:
+    """Charge a card answer the scheduler has already accepted: `review`
+    is srs.review()'s result, whose `first` and `repeat` say what kind of
+    answer it was, and the price is the learner's plan's (card_fare),
+    read in the same transaction as the charge.
 
     Never called before srs.review() returns: a rejected review is not a
-    fare. What the refill has landed is claimed first, so a credit
-    not yet charged onto the card is never a refusal. On a
-    pass, nothing is written. In shadow mode a fare the balance cannot
-    cover records what there is (never below zero) and logs it; under
-    enforcement it raises OutOfCredits and writes nothing.
-    Returns {balance, unlimited} for the response.
-    """
+    fare. What the refill has landed is claimed first, so a credit not
+    yet charged onto the card is never a refusal. A fare of nothing
+    writes nothing. In shadow mode a fare the balance cannot cover
+    records what there is (never below zero) and logs it; under
+    enforcement it raises OutOfCredits and writes nothing. Returns
+    {balance, unlimited} for the response."""
+    first, repeat = bool(review.get("first")), bool(review.get("repeat"))
+    reason = "new_card" if first else "review"
+    # The cached plan answers the common case without a connection: a
+    # repeat, a Pro or kana review and every answer on Max cost nothing.
+    cached = _state(user_id)
+    if card_fare(cached["plan"], source_or_mode, first, repeat) <= 0:
+        return _balance_shape(cached)
+    return _charge(user_id, lambda plan: card_fare(plan, source_or_mode, first, repeat), ref, reason)[0]
+
+
+def spend(user_id: str, n: int = COST_PER_REVIEW, ref: str | None = None) -> dict:
+    """Charge n credits for a card review, priced by the caller. Kept for
+    the callers that price a fixed fare; a card answer is spend_review's."""
     return _charge(user_id, n, ref, "review")[0]
 
 
 def pay(user_id: str, n: int, reason: str, ref: str | None = None, cur=None) -> int:
-    """A fare that is not a review (FARES): a ranked duel's departure, a
-    duel's corrections. The same rules as spend() -- the refill claimed
-    first, nothing written on a pass, shadow mode recording what there
-    is, OutOfCredits under enforcement -- and it returns the credits
-    actually taken: n, fewer in shadow mode on a short balance, 0 on a
-    pass. That is what refund() gives back.
+    """A fare that is not a card (FARES): a ranked duel's departure, a
+    duel's corrections, a practice unit. The same rules as spend() -- the
+    refill claimed first, nothing written on Max, shadow mode recording
+    what there is, OutOfCredits under enforcement -- and it returns the
+    credits actually taken: n, fewer in shadow mode on a short balance, 0
+    on Max. That is what refund() gives back.
 
     With `cur`, in the caller's transaction (a duel's departure, so a
     fare is never taken for a run that failed to start): the caller
     commits, and forget()s the learner once it has."""
-    assert reason in FARES and reason != "review", reason
+    assert reason in FARES and reason not in CARD_REASONS, reason
     if cur is not None:
         return _charge_on(cur, user_id, n, ref, reason)[1] if n > 0 else 0
     return _charge(user_id, n, ref, reason)[1]
+
+
+def pay_practice(user_id: str, platform: str, ref: str) -> dict:
+    """A practice unit's fare, once it is graded (plan 342): its price on
+    the learner's plan (PRACTICE_FARES), nothing while a mission of the
+    day asks for it (study/missions.waives_on, the unit just logged
+    counted in), and nothing twice for one `ref` (`<platform>:<ref>`):
+    a log row's id, an exam attempt's, or a conversation's scenario,
+    mode and local day, so a scenario met again that day is not paid
+    again. Never raises but OutOfCredits under enforcement: a fare that
+    could not be written is the learner's, never a lost answer. Under
+    enforcement a unit's fare is refused after it was graded: the run
+    is to check the balance at its departure before CREDITS_ENFORCE is
+    set (the gate's price, as a card run does). Returns {balance,
+    unlimited, paid}."""
+    assert platform in PRACTICE_FARES, platform
+    full_ref = f"{platform}:{ref}"[:200]
+    cached = _state(user_id)
+    if cached["unlimited"]:
+        return {**_balance_shape(cached), "paid": 0}
+    from core.db import db_conn
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            # The profile's row is the learner's lock: two posts of one
+            # result at once cannot both find the ref unpaid.
+            cur.execute("SELECT 1 FROM user_profiles WHERE user_id = %s FOR UPDATE", (user_id,))
+            cur.execute("SELECT 1 FROM credit_ledger WHERE user_id = %s AND reason = 'practice' AND ref = %s",
+                        (user_id, full_ref))
+            if cur.fetchone() is not None:
+                conn.rollback()
+                return {**_balance_shape(cached), "paid": 0}
+            from study import missions
+            if missions.waives_on(cur, user_id, platform, counted=True):
+                conn.rollback()
+                return {**_balance_shape(cached), "paid": 0}
+            out, paid = _charge_on(cur, user_id, lambda plan: practice_fare(plan, platform), full_ref, "practice")
+        conn.commit()
+    except OutOfCredits:
+        conn.rollback()
+        forget(user_id)
+        raise
+    except Exception:
+        conn.rollback()
+        logger.exception("credits: the %s fare could not be written for user_id=%s", platform, user_id)
+        return {**_balance_shape(cached), "paid": 0}
+    finally:
+        conn.close()
+    forget(user_id)
+    return {**out, "paid": paid}
 
 
 def refund(user_id: str, n: int, reason: str, ref: str | None = None, cur=None) -> None:
@@ -620,10 +830,10 @@ def refund(user_id: str, n: int, reason: str, ref: str | None = None, cur=None) 
     A fare is paid from a profile row, so none means the learner was
     erased since (the account's deletion, or one orphan purge erasing
     both players of a duel): they are owed nothing, least of all the
-    account _settle would make again, welcome bonus and all."""
+    account _settle would make again, full card and all."""
     if n <= 0:
         return
-    assert reason in FARES and reason != "review", reason
+    assert reason in FARES and reason not in CARD_REASONS, reason
     if cur is not None:
         _refund_on(cur, user_id, n, reason, ref)
         return
@@ -649,11 +859,12 @@ def _refund_on(cur, user_id: str, n: int, reason: str, ref: str | None) -> None:
     _insert(cur, user_id, n, reason, ref)
 
 
-def _charge(user_id: str, n: int, ref: str | None, reason: str) -> tuple[dict, int]:
-    """spend() and pay(): ({balance, unlimited}, the credits taken)."""
-    if n <= 0:
-        s = _state(user_id)
-        return {"balance": None if s["unlimited"] else s["balance"], "unlimited": s["unlimited"]}, 0
+def _charge(user_id: str, n, ref: str | None, reason: str) -> tuple[dict, int]:
+    """spend(), spend_review() and pay(): ({balance, unlimited}, the
+    credits taken). `n` is a number, or a function of the plan read in
+    the charge's own transaction."""
+    if not callable(n) and n <= 0:
+        return _balance_shape(_state(user_id)), 0
     from core.db import db_conn
     conn = db_conn()
     try:
@@ -673,17 +884,21 @@ def _charge(user_id: str, n: int, ref: str | None, reason: str) -> tuple[dict, i
     return out
 
 
-def _charge_on(cur, user_id: str, n: int, ref: str | None, reason: str) -> tuple[dict, int]:
+def _charge_on(cur, user_id: str, n, ref: str | None, reason: str) -> tuple[dict, int]:
     """_charge's work on an open cursor; the caller commits, or rolls
     back on OutOfCredits, which writes nothing."""
     now = datetime.now(timezone.utc)
     s = _settle(cur, user_id, now, claim=True)
     if s["unlimited"]:
         return {"balance": None, "unlimited": True}, 0
+    if callable(n):
+        n = n(s["plan"])
+    if n <= 0:
+        return {"balance": s["balance"], "unlimited": False}, 0
     have = s["balance"]
     if have < n:
         if ENFORCE:
-            next_at, _full = schedule(have, 0, s["clock"])
+            next_at, _full = schedule(have, 0, s["clock"], s["plan"])
             raise OutOfCredits(have, _iso(next_at))
         logger.info("credits: would have blocked user_id=%s balance=%d fare=%d reason=%s ref=%s",
                     user_id, have, n, reason, ref)
@@ -696,14 +911,16 @@ def _charge_on(cur, user_id: str, n: int, ref: str | None, reason: str) -> tuple
         # is a card id and stays out of it: the question is how often
         # and to whom, never which card.
         from core import events
-        events.record(user_id, "fare_blocked",
-                      {"balance": have, "fare": n, "kind": reason}, cur=cur)
-        # And as the learner's own record: the review that would have
-        # waited, for the offer's week (week below). A duel is not a
-        # review that waited.
-        if reason == "review":
-            cur.execute("INSERT INTO credit_stops (user_id, cards) VALUES (%s, %s)",
-                        (user_id, max(1, n - have)))
+        props = {"balance": have, "fare": n, "kind": reason, "plan": s["plan"]}
+        if reason == "practice" and ref:
+            props["platform"] = ref.split(":", 1)[0]
+        events.record(user_id, "fare_blocked", props, cur=cur)
+        # And as the learner's own record: what would have waited (plan
+        # 172, its kind since plan 342), for the offer's week, which
+        # counts the cards. A duel is not a unit that waited.
+        if reason in STOP_KINDS:
+            cur.execute("INSERT INTO credit_stops (user_id, cards, kind) VALUES (%s, %s, %s)",
+                        (user_id, max(1, n - have) if reason in CARD_REASONS else 1, reason))
     charge = min(n, have)
     if charge > 0:
         _insert(cur, user_id, -charge, reason, ref)
@@ -717,7 +934,8 @@ def _charge_on(cur, user_id: str, n: int, ref: str | None, reason: str) -> tuple
 # their last seven days: what they reviewed (the ledger's fares) and
 # what waited because the balance ran out (credit_stops). A stop is
 # written in two places, never both for the same review: shadow mode
-# writes one for each review it would have refused (spend above), and
+# writes one for each card or practice unit it would have refused
+# (_charge_on above, `kind` saying which, plan 342), and
 # under enforcement -- where the server refuses the first fare and
 # never sees the rest of the run -- the app posts what was left of the
 # run it stopped (POST /api/credits/stop).
@@ -732,7 +950,8 @@ def record_stop(user_id: str, cards: int) -> int:
     conn = db_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute("INSERT INTO credit_stops (user_id, cards) VALUES (%s, %s)", (user_id, cards))
+            cur.execute("INSERT INTO credit_stops (user_id, cards, kind) VALUES (%s, %s, 'review')",
+                        (user_id, cards))
         conn.commit()
     except Exception:
         conn.rollback()
@@ -744,28 +963,31 @@ def record_stop(user_id: str, cards: int) -> int:
 
 def week(user_id: str, now: datetime | None = None) -> dict:
     """The learner's last WEEK_DAYS local days, oldest first: each day's
-    paid reviews and the reviews that waited for the balance, beside the
-    day's refill (the ceiling the offer draws them against)."""
+    paid cards (graduated reviews and new cards alike, plan 342) and
+    the cards that waited for the balance, beside the day's refill (the
+    ceiling the offer draws them against)."""
     now = now or datetime.now(timezone.utc)
     from core.db import db_conn
     conn = db_conn()
     try:
         with conn.cursor() as cur:
-            tz = _profile_bits(cur, user_id)["tz"] or 0
+            bits = _profile_bits(cur, user_id)
+            tz = bits["tz"] or 0
+            plan = _plan_of(bits, now)
             today = local_today(tz, now)
             first = today - timedelta(days=WEEK_DAYS - 1)
             since = _midnight_starting(first, tz)
             day = "((at AT TIME ZONE 'UTC') + make_interval(mins => %s))::date"
             cur.execute(
                 f"SELECT {day} AS d, SUM(-delta) FROM credit_ledger "
-                "WHERE user_id = %s AND reason = 'review' AND at >= %s GROUP BY d",
-                (tz, user_id, since),
+                "WHERE user_id = %s AND reason = ANY(%s) AND at >= %s GROUP BY d",
+                (tz, user_id, list(CARD_REASONS), since),
             )
             reviewed = {d: int(n) for d, n in cur.fetchall()}
             cur.execute(
                 f"SELECT {day} AS d, SUM(cards) FROM credit_stops "
-                "WHERE user_id = %s AND at >= %s GROUP BY d",
-                (tz, user_id, since),
+                "WHERE user_id = %s AND COALESCE(kind, 'review') = ANY(%s) AND at >= %s GROUP BY d",
+                (tz, user_id, list(CARD_REASONS), since),
             )
             waited = {d: int(n) for d, n in cur.fetchall()}
     finally:
@@ -776,7 +998,7 @@ def week(user_id: str, now: datetime | None = None) -> dict:
         days.append({"date": d.isoformat(), "reviewed": reviewed.get(d, 0), "waited": waited.get(d, 0)})
     return {
         "days": days,
-        "cap": DAILY_REFILL,
+        "cap": REFILL.get(plan, DAILY_REFILL),
         "stops": sum(1 for d in days if d["waited"] > 0),
         "waited": sum(d["waited"] for d in days),
     }
@@ -808,7 +1030,7 @@ def award(user_id: str, n: int, reason: str, ref: str | None = None, cur=None) -
     """Credits given for something done (AWARDS): a mission, a discovery,
     an achievement. A positive row of its own reason, appended after the
     refill has been claimed -- grant()'s way, so the clock's rules hold:
-    a balance that this takes to CAP or above stops the refill until it
+    a balance that this takes to its cap or above stops the refill until it
     is spent back under (the cap stops only the refill, never what was
     earned). Nothing is written for n <= 0.
 
@@ -842,22 +1064,50 @@ def _award_on(cur, user_id: str, n: int, reason: str, ref: str | None) -> None:
     _restart_if_under_cap(cur, user_id, s, s["balance"] + n, now)
 
 
-# ── The gates ─────────────────────────────────────────────────
+def welcome(user_id: str) -> dict | None:
+    """開通祝い — SIGNUP_BONUS for the first ride's end (plan 342): a
+    `grant`/`welcome` row, once an account. The row is the record: an
+    account that has one (welcomed at its first read before plan 342, or
+    at a first ride's end since) is paid nothing, whatever its plan, a
+    replayed ride or a guest card kept under a new sign-in -- the user id
+    is the card's. The profile's row is locked first, so two ends of the
+    ride at once pay once. Returns the summary after it, or None when
+    nothing was owed."""
+    from core.db import db_conn
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            now = datetime.now(timezone.utc)
+            # Settled first: an account read for the first time here is
+            # seeded (its full card) before it is welcomed.
+            _settle(cur, user_id, now, claim=False)
+            cur.execute("SELECT 1 FROM user_profiles WHERE user_id = %s FOR UPDATE", (user_id,))
+            cur.execute("SELECT 1 FROM credit_ledger WHERE user_id = %s AND reason = 'grant' AND ref = 'welcome'",
+                        (user_id,))
+            if cur.fetchone() is not None:
+                conn.rollback()
+                return None
+            s = _settle(cur, user_id, now, claim=True)
+            _insert(cur, user_id, SIGNUP_BONUS, "grant", "welcome")
+            _restart_if_under_cap(cur, user_id, s, s["balance"] + SIGNUP_BONUS, now)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+    forget(user_id)
+    return summary(user_id)
 
-def require_pass(user_id: str = Depends(get_user_id)) -> str:
-    """A router dependency for the pass features (practice, the
-    analyzer). A no-op until enforcement; then a 402 for a free learner."""
-    if ENFORCE and entitlement(user_id) != "pass":
-        raise PassRequired()
-    return user_id
 
+# ── The counts ────────────────────────────────────────────────
 
 def deck_limit(user_id: str) -> int:
-    return PASS_DECKS if entitlement(user_id) == "pass" else FREE_DECKS
+    return DECK_LIMITS.get(entitlement(user_id), FREE_DECKS)
 
 
 def card_limit(user_id: str) -> int:
-    return PASS_CARDS if entitlement(user_id) == "pass" else FREE_CARDS
+    return CARD_LIMITS.get(entitlement(user_id), FREE_CARDS)
 
 
 def _count(cur) -> int:

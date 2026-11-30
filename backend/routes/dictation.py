@@ -33,17 +33,17 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from core import credits
 from core.auth import get_user_id
-from core.credits import require_pass
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
 from study import dictation
 
-# A pass feature, like the other practice platforms (plan 069): every
-# route here refuses a free learner with 402 pass_required once
-# CREDITS_ENFORCE=1, and is a no-op until then.
-router = APIRouter(dependencies=[Depends(require_pass)])
+# Open on every plan (plan 342): the pass gate this router stood behind
+# is gone, and what a plan sets here is its fares (core/credits.py) and
+# its model allowances (core/ai_limits.py).
+router = APIRouter()
 logger = logging.getLogger(__name__)
 
 DEFAULT_BATCH = 5
@@ -235,6 +235,7 @@ def post_dictation_result(payload: ResultPayload, user_id: str = Depends(get_use
     # playCorrect and playWrong, and the same one reading and
     # translation practice record.
     correct = payload.quality > 2
+    log_id = None
     try:
         conn = db_conn()
         try:
@@ -245,6 +246,7 @@ def post_dictation_result(payload: ResultPayload, user_id: str = Depends(get_use
                         (user_id, level, clip_id, phrase, answer,
                          correct, accuracy, quality, plays)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    RETURNING id
                     """,
                     (
                         user_id, row.get("level", ""), payload.clip_id, row["jp"],
@@ -252,6 +254,7 @@ def post_dictation_result(payload: ResultPayload, user_id: str = Depends(get_use
                         payload.quality, payload.plays,
                     ),
                 )
+                log_id = cur.fetchone()[0]
             conn.commit()
         finally:
             conn.close()
@@ -270,7 +273,10 @@ def post_dictation_result(payload: ResultPayload, user_id: str = Depends(get_use
     except Exception:
         logger.exception("Could not award the fare for a dictation attempt on %s", payload.clip_id)
 
-    return {"correct": correct, **fare}
+    # 運賃 (plan 342): a sentence of dictation costs its credit, once
+    # graded (core/credits.pay_practice), on the row it was logged as.
+    credit = credits.pay_practice(user_id, "dictation", str(log_id or f"{payload.clip_id}:unlogged"))
+    return {"correct": correct, **fare, "credits": credit}
 
 
 # ── The history ──────────────────────────────────────────────────────

@@ -319,4 +319,10 @@ def test_the_ride_writes_no_review(client):
         client.post("/api/onboarding/ride/check", json={"answer": "eki"})
         client.post("/api/onboarding/ride/done", json={})
         client.post("/api/onboarding/guided/today")
-        assert figures() == before
+        # No review and no card; the ledger moves by the welcome alone
+        # (plan 342, the ride's end pays it), and by the full card an
+        # account with no ledger yet arrives with.
+        after = figures()
+        assert after[:2] == before[:2]
+        from core import credits
+        assert after[2] - before[2] in (credits.SIGNUP_BONUS, credits.SIGNUP_BONUS + credits.CAP)
