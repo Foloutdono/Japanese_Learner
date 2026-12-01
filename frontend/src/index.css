@@ -34126,7 +34126,17 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   height: 100%;
   object-fit: contain;
 }
-.rcp__foot { flex: none; }
+/* The gate stays at the thumb, over the tab bar, as Today's does
+   (.tdy__foot): the image is a screen tall, and the share is the
+   reason the page exists. */
+.rcp__foot {
+  position: sticky;
+  bottom: var(--dock-bottom);
+  z-index: 1;
+  flex: none;
+  padding-bottom: var(--sp-4);
+  border-image: linear-gradient(to bottom, transparent, var(--bg-main) var(--sp-4)) fill 0 / 0 / var(--sp-4) var(--sp-5) 0;
+}
 .rcp__foot .btn-depart--gate { width: 100%; }
 .rcp__status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
 @media (prefers-reduced-motion: reduce) {
