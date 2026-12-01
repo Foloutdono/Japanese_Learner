@@ -117,6 +117,7 @@ WITH routes(route) AS (VALUES
     ('/profile'),
     ('/profile/stats'),
     ('/profile/tickets'),
+    ('/profile/recap'),
     ('/profile/banzuke'),
     ('/profile/duels'),
     ('/profile/duels/friends'),
@@ -224,7 +225,7 @@ GROUP BY 1, 2 ORDER BY 1, 3 DESC;
 SELECT name AS "Événement", count(*) AS "Fois", count(DISTINCT user_id) AS "Apprenants"
 FROM event_log
 WHERE name IN ('favorite_toggle', 'deck_publish', 'deck_unpublish', 'deck_subscribe', 'deck_detach',
-               'library_view', 'ticket_share', 'nudge_opened', 'install_prompt',
+               'library_view', 'ticket_share', 'recap_share', 'nudge_opened', 'install_prompt',
                'grammar_tour_done', 'basics_unit_done', 'basics_skipped', 'day_clear', 'rest_day_used')
   AND at >= now() - ({{days}} || ' days')::interval
   AND user_id NOT IN {{snippet: internal_users}}

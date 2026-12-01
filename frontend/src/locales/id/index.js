@@ -3553,6 +3553,33 @@ const clrTickets = {
   tkbEmptyGo: 'Berangkat',
 }
 
+// ── 345:recap ──
+// 週報 · 月報 — rekap (plan 345): Profil › Rekap, gambar minggu atau
+// bulan yang dibagikan pelajar (lib/recapCard.js).
+const recap = {
+  rcpDoor: 'Rekap',
+  rcpTitle: 'Rekap',
+  rcpWeek: 'Minggu',
+  rcpMonth: 'Bulan',
+  rcpLight: 'Terang',
+  rcpDark: 'Gelap',
+  rcpPeriodLabel: 'Periode',
+  rcpThemeLabel: 'Tampilan',
+  rcpEarlier: 'Sebelumnya',
+  rcpLater: 'Berikutnya',
+  rcpShare: 'Bagikan rekapku',
+  rcpFailedLoad: 'Rekap tidak dapat dimuat.',
+  rcpWeekNo: n => `Minggu ${n}`,
+  rcpKinds: { vocab: 'Kata', kanji: 'Kanji', grammar: 'Tata bahasa' },
+  rcpFoot: (day, next) => day != null
+    ? (next ? `Hari ke-${day} di Tsuji · pemberhentian berikutnya ${next}` : `Hari ke-${day} di Tsuji`)
+    : (next ? `Pemberhentian berikutnya ${next}` : 'Tsuji'),
+  rcpShareText: period => (period === 'month' ? 'Bulanku belajar bahasa Jepang di Tsuji' : 'Mingguku belajar bahasa Jepang di Tsuji'),
+  rcpAlt: (when, level, before, after, gains) => `${when}: ${level}, ${before ? `${before} → ${after}` : after}. Baru: ${gains}.`,
+}
+// ── 345:recap end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4070,6 +4097,7 @@ export default {
   ...clrFinish,
   ...clrRestday,
   ...clrTickets,
+  ...recap,
   ...reviewPlan,
   ...rush,
   ...transfer,

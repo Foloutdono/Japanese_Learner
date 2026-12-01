@@ -115,6 +115,8 @@ export const ROUTES = [
   '/profile',
   '/profile/stats',
   '/profile/tickets',
+  // 週報 · 月報 (plan 345): the recap, shared as an image.
+  '/profile/recap',
   // 番付 (plan 262): the whole board.
   '/profile/banzuke',
   // 対戦 (plan 279): the duels' hall, the friends, the Elo board.

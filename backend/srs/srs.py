@@ -1623,6 +1623,12 @@ class SRSEngine:
         studied = self._studied_days(user_id)
         return min(studied) if studied else None
 
+    def get_first_study_day(self, user_id: str):
+        """The first UTC day this user studied (_studied_days), or None
+        before their first answer: the recap's "day N" (plan 345)."""
+        days = self._studied_days(user_id)
+        return min(days) if days else None
+
     def get_streak(self, user_id: str) -> dict[str, int]:
         """Current and longest consecutive-day streak of having at least
         one review, a day a rest ticket bridged keeping it unbroken
@@ -2623,6 +2629,49 @@ class SRSEngine:
                 cur.execute(sql, params)
                 rows = cur.fetchall()
         return {day: int(count) for day, count in rows}
+
+    def get_firsts_by_kind(self, user_id: str, start: date, end: date) -> list[tuple]:
+        """The cards first met before `end` (a UTC day, exclusive), as
+        (day, kind, level, count) rows: `day` the UTC day it was met, or
+        None for every card met before `start`; `kind` and `level` the
+        raw id's first two segments (vocab N4, grammar N5, a pool word's
+        vocab jmdict). What the recap (plan 345, study/recap.py) reads:
+        the period's new cards by day, and how much of a level was met
+        at its start and at its end. Same servable modes, kept checks
+        and compacted firsts as get_new_items_by_day, so a card counts
+        here on the day the pace spent it."""
+        pattern = self._user_prefix_pattern(user_id)
+        skip = len(user_id) + 2  # substr() is 1-based: past "{user_id}:"
+        with self.storage.connection() as conn:
+            with conn.cursor() as cur:
+                mode_sql, mode_params = self._servable_filter()
+                sql = f"""
+                    WITH events AS (
+                        SELECT card_id, reviewed_at AS at
+                        FROM review_log
+                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        UNION ALL
+                        SELECT card_id, first_at AS at
+                        FROM card_first_review
+                        WHERE card_id LIKE %s{mode_sql}
+                    ),
+                    firsts AS (
+                        SELECT substr(card_id, %s) AS raw, MIN(at) AS first_at
+                        FROM events GROUP BY card_id
+                    )
+                    SELECT CASE WHEN first_at < %s::date AT TIME ZONE 'UTC' THEN NULL
+                                ELSE (first_at AT TIME ZONE 'UTC')::date END AS day,
+                           split_part(raw, '_', 1) AS kind,
+                           split_part(raw, '_', 2) AS level,
+                           COUNT(*)
+                    FROM firsts
+                    WHERE first_at < %s::date AT TIME ZONE 'UTC'
+                    GROUP BY 1, 2, 3
+                """
+                params = (pattern,) + mode_params + (pattern,) + mode_params + (skip, start, end)
+                self._log_sql("get_firsts_by_kind", sql, params)
+                cur.execute(sql, params)
+                return [(day, kind, level, int(count)) for day, kind, level, count in cur.fetchall()]
 
     def get_mode_firsts_today(self, user_id: str, modes) -> set[tuple[str, str]]:
         """

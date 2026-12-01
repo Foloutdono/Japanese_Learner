@@ -251,6 +251,9 @@ EVENTS: dict[str, frozenset[str]] = {
     "day_clear":      frozenset({"streak", "milestone", "tier"}),
     "rest_day_used":  frozenset({"days"}),
     "ticket_share":   frozenset({"days"}),
+    # The recap shared as an image (plan 345): its period and the theme
+    # it was drawn in, never the image or its figures.
+    "recap_share":    frozenset({"period", "theme"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -405,6 +408,10 @@ _MISSION_KINDS = frozenset({
 })
 
 VALUES: dict[str, dict[str, frozenset[str]]] = {
+    "recap_share": {
+        "period": frozenset({"week", "month"}),
+        "theme":  frozenset({"light", "dark"}),
+    },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.
     "boot_timeout": {

@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **345** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing). `git ls-tree HEAD plans/` under-reports
+  The next free number is **346** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -425,6 +425,18 @@ runtime purpose.
   sentence (a flip card of a rule) has nothing to ask about. A new run that
   draws a grammar card through `CardPrompt` gets both by passing `breakdown`
   and `ask`.
+- **The recap is read off the day each card was first met (plan 345).**
+  Profile › Recap (`/api/recap`, `study/recap.py`) is the owner's pick
+  C4 of the canvas: the period's new words, kanji and grammar points,
+  and the share of the learner's level met at the period's start and
+  at its end, floored. Every figure is a count of first meetings
+  (`srs.get_firsts_by_kind`, the pace's own servable modes, kept checks
+  and compacted firsts), never `srs._progress`, so a week gone by reads
+  today what it read then; a figure the logs cannot rebuild for a past
+  day does not go on it. The image is drawn by `lib/recapCard.js` at
+  the board's sizes and inks, as the share ticket is, and shared
+  through the system's sheet (`recap_share`: the period and the look,
+  never the image).
 - **One progress number.** A card's progress is `srs._progress`, 0 (new) to
   1 (mastered); every `learned / total`, bar and figure sums it. Never add a
   second curve beside it.

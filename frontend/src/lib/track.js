@@ -105,6 +105,8 @@ export const EVENTS = {
   day_clear: ['streak', 'milestone', 'tier'],
   rest_day_used: ['days'],
   ticket_share: ['days'],
+  // The recap shared as an image (plan 345): its period and theme alone.
+  recap_share: ['period', 'theme'],
   // Missions (plan 331): written by the server; the scope and the catalogue's id.
   mission_done: ['scope', 'kind'],
   mission_claimed: ['scope', 'kind'],
@@ -165,6 +167,10 @@ export const EVENTS = {
 // (one name per key, single-quoted strings) and keep the end marker.
 // A value outside its list is dropped here and again on the server.
 export const VALUES = {
+  recap_share: {
+    period: ['week', 'month'],
+    theme: ['light', 'dark'],
+  },
   boot_timeout: {
     reason: ['timeout', 'server', 'network'],
   },

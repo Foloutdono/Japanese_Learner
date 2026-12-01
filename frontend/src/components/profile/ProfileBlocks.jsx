@@ -283,6 +283,37 @@ function TicketsCell({ t, navigate, count }) {
   )
 }
 
+// ── 週報 · 月報 — the door to the recap (plan 345) ─────────────────
+// The week or the month as an image to share, behind the stamp book
+// whose days it counts: one door, drawn as the doors are, in the pass's
+// ink (the recap is the learner's own). A place, so a link on the desk.
+export function RecapDoor({ t, navigate }) {
+  return (
+    <div className="records records--one">
+      <RecapCell t={t} navigate={navigate} />
+    </div>
+  )
+}
+
+function RecapCell({ t, navigate }) {
+  const desk = useDesk()
+  return (
+    <SplitRow
+      to={desk ? '/profile/recap' : undefined}
+      push
+      className="record record--door"
+      style={{ '--line-color': 'var(--pass-ink)' }}
+      onClick={() => { if (!desk) navigate('/profile/recap') }}
+    >
+      <span className="pf-line__id">
+        <span className="pf-line__roundel" aria-hidden="true" lang="ja">報</span>
+        <span className="pf-line__names"><span className="pf-line__jp">{t.rcpDoor}</span></span>
+      </span>
+      <ChevronIcon direction="right" size={15} className="record__chev" />
+    </SplitRow>
+  )
+}
+
 // ── 時間割 — the door to the agenda (plan 202) ─────────────────────
 // The owner's pick B of the two drawn (a timetable in the holder, or a
 // door): the week's blocks live in Settings › Agenda (plan 181), and the
@@ -331,6 +362,7 @@ export function HolderDoors({ t, navigate, count = 0, blocks }) {
   return (
     <div className="records records--one desk-doors">
       <TicketsCell t={t} navigate={navigate} count={count} />
+      <RecapCell t={t} navigate={navigate} />
       <AgendaCell t={t} navigate={navigate} blocks={blocks} />
     </div>
   )

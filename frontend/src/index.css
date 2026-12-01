@@ -33985,6 +33985,81 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tkb-foot .btn-depart--gate { width: 100%; }
 .tkb-status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
 
+/* ── 週報 · 月報 — the recap (plan 345) ──────────────────────────────
+   Profile › Recap: one card holding the two switches (the period, the
+   look) and the step through earlier periods, the image the learner
+   shares (drawn by lib/recapCard.js at 1080×1920, shown whole at the
+   column's width and never taller than the screen), and the gate. The
+   image's own sizes and inks are the board's, not this sheet's. */
+.rcp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: 0 var(--sp-5) var(--sp-6);
+}
+.rcp__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+}
+.rcp__step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.rcp__when {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: center;
+  color: var(--text-secondary);
+}
+.rcp__when-title { font-weight: 700; color: var(--text-primary); }
+.rcp__arrow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.rcp__arrow:disabled { opacity: 0.35; cursor: default; }
+.rcp__arrow:focus-visible { background: var(--sel-wash); }
+.rcp__arrow:hover:not(:disabled) { background: var(--sel-wash); }
+.rcp__card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - var(--safe-top) - var(--sp-8));
+  align-self: center;
+  width: 100%;
+}
+.rcp__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.rcp__foot { flex: none; }
+.rcp__foot .btn-depart--gate { width: 100%; }
+.rcp__status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) {
+  .rcp__arrow { transition: none; }
+}
+
 .clrk--reduced .tkb-fa { animation: clr-tkb-fade-a 0.3s ease both !important; }
 .clrk--reduced .tkb-fb { animation: clr-tkb-fade-b 0.3s ease both !important; }
 .clrk--reduced .tkb-pick:hover { transform: none; }

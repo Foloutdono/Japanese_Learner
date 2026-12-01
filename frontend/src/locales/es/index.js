@@ -3570,6 +3570,33 @@ const clrTickets = {
 // ── 191:tickets end ──
 
 
+// ── 345:recap ──
+// 週報 · 月報 — el resumen (plan 345): Perfil › Resumen, la imagen de
+// la semana o del mes que comparte quien aprende (lib/recapCard.js).
+const recap = {
+  rcpDoor: 'Resumen',
+  rcpTitle: 'Resumen',
+  rcpWeek: 'Semana',
+  rcpMonth: 'Mes',
+  rcpLight: 'Claro',
+  rcpDark: 'Oscuro',
+  rcpPeriodLabel: 'Período',
+  rcpThemeLabel: 'Apariencia',
+  rcpEarlier: 'Anterior',
+  rcpLater: 'Siguiente',
+  rcpShare: 'Compartir mi resumen',
+  rcpFailedLoad: 'No se pudo cargar el resumen.',
+  rcpWeekNo: n => `Semana ${n}`,
+  rcpKinds: { vocab: 'Palabras', kanji: 'Kanji', grammar: 'Gramática' },
+  rcpFoot: (day, next) => day != null
+    ? (next ? `Día ${day} en Tsuji · próxima parada ${next}` : `Día ${day} en Tsuji`)
+    : (next ? `Próxima parada ${next}` : 'Tsuji'),
+  rcpShareText: period => (period === 'month' ? 'Mi mes aprendiendo japonés en Tsuji' : 'Mi semana aprendiendo japonés en Tsuji'),
+  rcpAlt: (when, level, before, after, gains) => `${when}: ${level}, ${before ? `${before} → ${after}` : after}. Nuevo: ${gains}.`,
+}
+// ── 345:recap end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4087,6 +4114,7 @@ export default {
   ...clrFinish,
   ...clrRestday,
   ...clrTickets,
+  ...recap,
   ...reviewPlan,
   ...rush,
   ...transfer,

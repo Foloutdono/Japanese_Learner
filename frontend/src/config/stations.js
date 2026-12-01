@@ -77,6 +77,8 @@ const STATIONS = {
   '/profile/stats':         { code: 'TO', kana: 'とうけい' },
   // 番付 (plan 262): the whole board, behind the profile's.
   '/profile/banzuke':       { code: 'BZ', kana: 'ばんづけ' },
+  // 週報 · 月報 (plan 345): the recap, behind the profile's door.
+  '/profile/recap':         { code: 'MT', kana: 'まとめ' },
   // 対戦 (plan 279): the duels, behind the profile's door.
   '/profile/duels':         { code: 'TS', kana: 'たいせん' },
 
