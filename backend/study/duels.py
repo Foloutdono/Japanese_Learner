@@ -730,7 +730,11 @@ _SEEKABLE = f"""
        AND {_APART.format(u="e.user_id")}
        AND {_met_paper_sql("d")}
 """
-_NEAREST = "ABS(d.mix - %(mix)s), ABS(r.rating - %(elo)s), d.created_at"
+# The id last: two seats made in the same instant (one clock read, as the
+# tests' is) tied on every other key, and Postgres gave them in either
+# order from one read of the hall to the next. Ids rise as seats are made,
+# so the older still comes first.
+_NEAREST = "ABS(d.mix - %(mix)s), ABS(r.rating - %(elo)s), d.created_at, d.id"
 
 
 def _seekable_args(me: str, elo: int, mix: int, window: int, now: datetime) -> dict:
