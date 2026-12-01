@@ -3431,20 +3431,6 @@
     "es": "Estas tijeras cortan bien."
    }
   ],
-  "::はし": [
-   {
-    "jp": "はしで食べるのは、むずかしいですか。",
-    "en": "Is it hard to eat with chopsticks?",
-    "fr": "Est-ce difficile de manger avec des baguettes ?",
-    "es": "¿Es difícil comer con palillos?"
-   },
-   {
-    "jp": "子どもがはしをおとしました。",
-    "en": "The child dropped their chopsticks.",
-    "fr": "L'enfant a fait tomber ses baguettes.",
-    "es": "Al niño se le cayeron los palillos."
-   }
-  ],
   "::はじめまして": [
    {
     "jp": "新しいクラスの最初の日、みんなの前で「はじめまして」とあいさつした。",
@@ -5923,7 +5909,7 @@
     "es": "Estudiantes japoneses y franceses se reunieron y organizaron un encuentro de intercambio culinario."
    }
   ],
-  "仕付ける::しつける": [
+  "::しつける": [
    {
     "jp": "祖母は、食事のマナーを厳しく仕付けられて育ったそうだ。",
     "en": "Apparently my grandmother was strictly taught table manners as she grew up.",
@@ -10779,20 +10765,6 @@
     "en": "It was late at night by the time the banquet came to an end.",
     "fr": "Ce n'est que tard dans la nuit que le banquet a pris fin.",
     "es": "El banquete no terminó hasta bien entrada la noche."
-   }
-  ],
-  "果ない::はかない": [
-   {
-    "jp": "桜の花は美しいが、すぐに散ってしまうはかないものだ。",
-    "en": "Cherry blossoms are beautiful, but they are fleeting and soon fall.",
-    "fr": "Les fleurs de cerisier sont belles, mais éphémères : elles tombent bien vite.",
-    "es": "Las flores de cerezo son hermosas, pero son efímeras: caen enseguida."
-   },
-   {
-    "jp": "プロの歌手になるという夢は、はかなく消えてしまった。",
-    "en": "My dream of becoming a professional singer vanished all too quickly.",
-    "fr": "Mon rêve de devenir chanteur professionnel s'est évanoui bien trop vite.",
-    "es": "El sueño de llegar a ser cantante profesional resultó efímero y se desvaneció."
    }
   ],
   "柄::え": [
@@ -16303,6 +16275,20 @@
     "en": "When you buy a camera, check that all the accessories are included.",
     "fr": "Quand on achète un appareil photo, il faut vérifier que tous les accessoires sont fournis.",
     "es": "Cuando compres una cámara, asegúrate de que vengan todos los accesorios."
+   }
+  ],
+  "暖める::あたためる": [
+   {
+    "jp": "ストーブで部屋を暖めておいた。",
+    "en": "I warmed up the room with the heater beforehand.",
+    "fr": "J'ai chauffé la pièce à l'avance avec le poêle.",
+    "es": "Calenté la habitación con el calefactor de antemano."
+   },
+   {
+    "jp": "冬は、起きる前に部屋を暖めておくと楽だ。",
+    "en": "In winter, it's easier if you warm up the room before you get up.",
+    "fr": "En hiver, c'est plus facile si l'on chauffe la pièce avant de se lever.",
+    "es": "En invierno es más fácil si calientas la habitación antes de levantarte."
    }
   ]
  }

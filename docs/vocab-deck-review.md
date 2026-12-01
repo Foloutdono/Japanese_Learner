@@ -1031,6 +1031,41 @@ The deck is 7,979. Deploy, then `migrate_vocab_ids --yes`: it moves both
 cards' rows onto the N5 card, merging where a learner held both, and a
 pin or a favourite kept under the kana card's key (`KEY_MOVES`).
 
+### 346 — the content audit's six issues (2026-12-01)
+
+The audit's open issues (vocab-3, N5 grammar, N5 conversation, N5 tours,
+N4 dictation, the subtitle ranking's missing words) were taken in one
+pass, each finding on its own evidence, none by count.
+
+- **Eleven cards respelled** (`MOVES`, "Plan 346"): 落着く → 落ち着く,
+  傷付く → 傷つく, 近付く/近付ける → 近づく/近づける, 追い付く → 追いつく,
+  思い付く/思い付き → 思いつく/思いつき, 気を付ける → 気をつける,
+  言い付ける → 言いつける, 目付き → 目つき, 果ない → 儚い (an arrow to
+  儚い in the dictionary, its two sentences in kana), 仕付ける → しつける
+  (tagged usually-kana, a kana card). 近付く's older line was pointed at
+  近づく so no move chains. Where JMdict heads a word under another
+  spelling than the deck's (落ちつく, 傷付ける) the pool row went with the
+  card (`pool_moves.json`), and the respelled card's `curated_senses` key
+  moved with it.
+- **箸 is one N5 card.** The N2 kanji card and the N5 kana はし were one
+  word twice; both are `vocab_N5_箸_はし` now, as お願いします was.
+- **Six cards added**: 人々, 最悪, 温める (N3, the food and body half of
+  暖める, which is glossed as the room and air half), あいつ (N3, the
+  register in the gloss), ほら (N4, kana), 傷つける (N1). 暖める keeps no
+  JMdict sentence (they were 温める's) and has two written for it.
+  The 温め sentence's old correction, which rewrote it for 暖める, is
+  gone: the original is 温める's own.
+- **Three glosses said less or more than the word**: 地下鉄 the railway,
+  not a train; ドア a hinged door of any kind, not "Western style";
+  フィルム a thin sheet as well as camera film.
+- **Left, each for a reason**: 気付く, 体付き, 据え付ける (thin or
+  split evidence, the issue says so), 袋, おつり, 味噌 and the other
+  deck-level notes of the N5 shop scenes (tanos agrees with the deck, or
+  the owner's call), 辿り着く, こいつ and そいつ (no use in the app).
+
+The deck is 7,984. Deploy, then `migrate_vocab_ids --yes` and
+`migrate_pool_cards --yes`.
+
 ## Order and dependencies
 
 103 → 104 → 105 → (106, 107, 108 in any order) → 109 → 110. 103 and 104

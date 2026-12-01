@@ -941,7 +941,7 @@ MOVES: dict[str, str] = {
     "vocab_N1_指示_しじ": "vocab_N3_指示_しじ",
     "vocab_N1_曲_きょく": "vocab_N3_曲_きょく",
     "vocab_N1_自信_じしん": "vocab_N3_自信_じしん",
-    "vocab_N1_近付く_ちかづく": "vocab_N3_近付く_ちかづく",
+    "vocab_N1_近付く_ちかづく": "vocab_N3_近づく_ちかづく",
     # Down from N1 to N2, the first level whose sentences use them
     # (the lists say N3, or have no row): 〜を契機に, 〜を問わず and
     # 〜あまり are N2 lessons, and their examples are 契機, 問う and
@@ -1022,6 +1022,31 @@ MOVES: dict[str, str] = {
     # kanji write it in kana, which still finds the card.
     "vocab_N1_お願いします_おねがいします": "vocab_N5_お願いします_おねがいします",
     "vocab_N2__おねがいします": "vocab_N5_お願いします_おねがいします",
+    # ── Plan 346: the audit's respellings and one card that was two ──
+    # The deck's 付/着 okurigana where the subtitle corpus, the app's own
+    # sentences and JMdict's headword write つ／づ (落着く is 1.2% of its
+    # word in the corpus, 落ち着く's other 98.8%: issue 541, A1); 果ない,
+    # whose own sentences are kana and whose card was an arrow to 儚い
+    # (issue 590, A1). 仕付ける is tagged usually-kana, so it is a kana
+    # card. A spelling's learners keep their schedule on the new id.
+    "vocab_N1_果ない_はかない": "vocab_N1_儚い_はかない",
+    "vocab_N2_落着く_おちつく": "vocab_N2_落ち着く_おちつく",
+    "vocab_N1_傷付く_きずつく": "vocab_N1_傷つく_きずつく",
+    "vocab_N3_近付く_ちかづく": "vocab_N3_近づく_ちかづく",
+    "vocab_N2_近付ける_ちかづける": "vocab_N2_近づける_ちかづける",
+    "vocab_N3_追い付く_おいつく": "vocab_N3_追いつく_おいつく",
+    "vocab_N2_思い付く_おもいつく": "vocab_N2_思いつく_おもいつく",
+    "vocab_N1_思い付き_おもいつき": "vocab_N1_思いつき_おもいつき",
+    "vocab_N2_気を付ける_きをつける": "vocab_N2_気をつける_きをつける",
+    "vocab_N2_言い付ける_いいつける": "vocab_N2_言いつける_いいつける",
+    "vocab_N1_仕付ける_しつける": "vocab_N1__しつける",
+    "vocab_N1_目付き_めつき": "vocab_N1_目つき_めつき",
+    # 箸 sat at N2 beside an N5 kana card of the same word (the lists
+    # and the N5 konbini scene both say N5, issue 579, B2): the two are
+    # one card at N5, written with the kanji the theme list and every
+    # sentence write, as お願いします was (plan 314).
+    "vocab_N2_箸_はし": "vocab_N5_箸_はし",
+    "vocab_N5__はし": "vocab_N5_箸_はし",
 }
 
 # MOVES keys that are not a spelling of their target. The move carries
