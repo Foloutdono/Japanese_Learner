@@ -9751,14 +9751,14 @@
       "scene": {
         "place": "待合室",
         "them": {
-          "en": "A traveller",
-          "fr": "Une voyageuse",
-          "es": "Una viajera",
-          "id": "Seorang penumpang"
+          "en": "A station attendant",
+          "fr": "Un agent de la gare",
+          "es": "Personal de la estación",
+          "id": "Petugas stasiun"
         },
         "lines": [
           {
-            "who": "them",
+            "who": "me",
             "jp": "すみません、ここで電話をしてもいいですか。",
             "en": "Excuse me, may I make a call here?",
             "fr": "Excusez-moi, je peux téléphoner ici ?",
@@ -9766,7 +9766,7 @@
             "id": "Permisi, bolehkah saya menelepon di sini?"
           },
           {
-            "who": "me",
+            "who": "them",
             "jp": "いいえ、ここで電話をしてはいけません。",
             "en": "No, you must not make calls here.",
             "fr": "Non, il est interdit de téléphoner ici.",
@@ -9774,12 +9774,12 @@
             "id": "Tidak, di sini Anda tidak boleh menelepon."
           },
           {
-            "who": "them",
-            "jp": "そうですか。ありがとうございます。",
-            "en": "I see. Thank you.",
-            "fr": "Ah bon. Merci.",
-            "es": "Ah, ya veo. Gracias.",
-            "id": "Oh, begitu. Terima kasih."
+            "who": "me",
+            "jp": "そうですか。すみません。",
+            "en": "I see. Sorry about that.",
+            "fr": "Ah bon. Excusez-moi.",
+            "es": "Ah, ya veo. Perdone.",
+            "id": "Oh, begitu. Maaf."
           }
         ],
         "note": {
@@ -15041,10 +15041,10 @@
             }
           ],
           "why": {
-            "en": "ましょう proposes doing it together; ましょうか offers to do it for the other.",
-            "fr": "ましょう propose de le faire ensemble ; ましょうか offre de le faire pour l'autre.",
-            "es": "ましょう propone hacerlo con la otra persona; ましょうか, hacerlo en su lugar.",
-            "id": "ましょう mengusulkan melakukannya bersama; ましょうか menawarkan diri melakukannya untuk orang lain."
+            "en": "ましょう proposes doing it together; with か it becomes a question — here, an offer to do it for you. ましょうか can also ask « shall we? »: そろそろ行きましょうか.",
+            "fr": "ましょう propose de le faire ensemble ; avec か, cela devient une question — ici, une offre de le faire pour l'autre. ましょうか peut aussi demander « on y va ? » : そろそろ行きましょうか.",
+            "es": "ましょう propone hacerlo juntos; con か se vuelve pregunta: aquí, una oferta de hacerlo por la otra persona. ましょうか también puede preguntar «¿vamos?»: そろそろ行きましょうか.",
+            "id": "ましょう mengusulkan melakukannya bersama; dengan か menjadi pertanyaan — di sini, tawaran untuk melakukannya bagi orang lain. ましょうか juga bisa bertanya “bagaimana kalau kita ...?”: そろそろ行きましょうか."
           },
           "pair": [
             "あけましょう",
@@ -29545,10 +29545,10 @@
       },
       {
         "kind": "use",
-        "en": "- Shops and restaurants: これをください.\n- Asking for a paper or a moment: 名前と電話ばんごうをください.",
-        "fr": "- Magasins et restaurants : これをください.\n- Demander un document ou un instant : 名前と電話ばんごうをください.",
-        "es": "- Tiendas y restaurantes: これをください.\n- Pedir un papel o un momento: 名前と電話ばんごうをください.",
-        "id": "- Toko dan restoran: これをください.\n- Meminta keterangan atau waktu sebentar: 名前と電話ばんごうをください."
+        "en": "- Shops and restaurants: これをください.\n- Asking to be handed a thing or a moment: ペンをください, もう少し時間をください.",
+        "fr": "- Magasins et restaurants : これをください.\n- Demander qu'on vous passe une chose ou un instant : ペンをください, もう少し時間をください.",
+        "es": "- Tiendas y restaurantes: これをください.\n- Pedir que te pasen una cosa o un momento: ペンをください, もう少し時間をください.",
+        "id": "- Toko dan restoran: これをください.\n- Meminta sesuatu atau waktu sebentar diberikan kepadamu: ペンをください, もう少し時間をください."
       },
       {
         "kind": "careful",
@@ -31438,10 +31438,10 @@
       },
       {
         "pattern": "に",
-        "en": "の中で is « among these »; の中に is « inside this » (something is in there).",
-        "fr": "の中で, c'est « parmi ceux-ci » ; の中に, c'est « à l'intérieur » (une chose s'y trouve).",
-        "es": "の中で es «entre estos»; の中に es «dentro de esto» (algo está ahí).",
-        "id": "の中で adalah “di antara ini”; の中に adalah “di dalam ini” (ada sesuatu di dalamnya)."
+        "en": "の中で is « among these »; に alone marks a place or a time, and の中に is « inside this ».",
+        "fr": "の中で, c'est « parmi ceux-ci » ; に seul marque un lieu ou un moment, et の中に, c'est « à l'intérieur ».",
+        "es": "の中で es «entre estos»; に solo marca un lugar o un momento, y の中に es «dentro de esto».",
+        "id": "の中で adalah “di antara ini”; に saja menandai tempat atau waktu, dan の中に adalah “di dalam ini”."
       }
     ],
     "examples": [
@@ -32774,7 +32774,8 @@
         "en": "しかし is formal; けど is the same contrast in casual speech.",
         "fr": "しかし est formel ; けど est la même opposition en langue familière.",
         "es": "しかし es formal; けど es el mismo contraste en el habla coloquial.",
-        "id": "しかし resmi; けど adalah pertentangan yang sama dalam percakapan santai."
+        "id": "しかし resmi; けど adalah pertentangan yang sama dalam percakapan santai.",
+        "same": true
       }
     ],
     "examples": [
@@ -34666,10 +34667,10 @@
       },
       {
         "kind": "careful",
-        "en": "The result after て is never a wish, a request or an order: for those use から or ので. 雨がふって、家にいてください is wrong; 雨がふるから、… is right.",
-        "fr": "Le résultat après て n'est jamais un souhait, une demande ou un ordre : pour cela, から ou ので. 雨がふって、家にいてください est faux ; 雨がふるから、… est juste.",
-        "es": "El resultado tras て nunca es un deseo, una petición ni una orden: para eso, から o ので. 雨がふって、家にいてください está mal; 雨がふるから、… está bien.",
-        "id": "Akibat setelah て tidak pernah berupa keinginan, permintaan, atau perintah: untuk itu, pakai から atau ので. 雨がふって、家にいてください salah; 雨がふるから、… benar."
+        "en": "The result after て is never a wish, a request, an order or an action you choose to do: for those use から or ので. 雨がふって、家にいてください is wrong, and お金がなくて、アルバイトをします too; 雨がふるから、… is right.",
+        "fr": "Le résultat après て n'est jamais un souhait, une demande, un ordre ni une action qu'on décide de faire : pour cela, から ou ので. 雨がふって、家にいてください est faux, et お金がなくて、アルバイトをします aussi ; 雨がふるから、… est juste.",
+        "es": "El resultado tras て nunca es un deseo, una petición, una orden ni una acción que decides hacer: para eso, から o ので. 雨がふって、家にいてください está mal, y お金がなくて、アルバイトをします también; 雨がふるから、… está bien.",
+        "id": "Akibat setelah て tidak pernah berupa keinginan, permintaan, perintah, atau tindakan yang kamu putuskan sendiri: untuk itu, pakai から atau ので. 雨がふって、家にいてください salah, begitu juga お金がなくて、アルバイトをします; 雨がふるから、… benar."
       }
     ],
     "compare": [
@@ -34748,12 +34749,12 @@
         ]
       },
       {
-        "jp": "きのうは、ひま＿＿＿、えいがを見に行きました。",
+        "jp": "きのうは、ひま＿＿＿、ねむくなりました。",
         "tr": {
-          "en": "I was free yesterday, so I went to see a film.",
-          "fr": "Hier, j'avais du temps libre, alors j'ai vu un film au cinéma.",
-          "es": "Ayer tenía tiempo libre, así que fui a ver una película.",
-          "id": "Kemarin saya senggang, jadi saya pergi menonton film."
+          "en": "I had nothing to do yesterday, so I got sleepy.",
+          "fr": "Hier, je n'avais rien à faire, alors j'ai eu sommeil.",
+          "es": "Ayer no tenía nada que hacer, así que me dio sueño.",
+          "id": "Kemarin saya tidak ada kegiatan, jadi saya mengantuk."
         },
         "choices": [
           "で",

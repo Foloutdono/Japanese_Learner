@@ -5859,6 +5859,13 @@ def resolve_idiom(morphemes, i: int, max_len: int = 4):
             # (Or as the deck writes it, the page in kana: きをつけて is
             # 気をつける, plan 272.)
             hit = resolve_lemma("".join(m.lemma for m in head) + particle.surface + verb.lemma, reading)
+        if hit is None and verb.lemma_reading != verb.lemma:
+            # (Or the verb as the deck writes it, in kana, where the
+            # tagger's lemma has its kanji: 気をつける is 気を付ける to
+            # UniDic, plan 346.)
+            hit = resolve_lemma(written + verb.lemma_reading, reading)
+            if hit is None and all(_hiragana(m.surface) for m in head):
+                hit = resolve_lemma("".join(m.lemma for m in head) + particle.surface + verb.lemma_reading, reading)
         if hit is not None:
             level, entry, raw_id = hit
             return level, entry, raw_id, n

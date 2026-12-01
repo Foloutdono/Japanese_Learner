@@ -2094,13 +2094,6 @@
    "rank": 14266
   },
   {
-   "key": "箸::はし",
-   "level": "N2",
-   "lists_say": "N5",
-   "meaning": "chopsticks",
-   "rank": 14266
-  },
-  {
    "key": "::まぶしい",
    "level": "N2",
    "lists_say": "N3",
@@ -2766,7 +2759,7 @@
    "rank": null
   },
   {
-   "key": "思い付く::おもいつく",
+   "key": "思いつく::おもいつく",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "to think of, to hit upon",
@@ -3735,12 +3728,6 @@
    "rank": 6984
   },
   {
-   "expression": "温める",
-   "reading": "あたためる",
-   "level": "N3",
-   "rank": 7125
-  },
-  {
    "expression": "見上げる",
    "reading": "みあげる",
    "level": "N2",
@@ -4217,12 +4204,6 @@
   {
    "expression": "おんぶ",
    "reading": "おんぶ",
-   "level": "N1",
-   "rank": 22545
-  },
-  {
-   "expression": "はかない",
-   "reading": "はかない",
    "level": "N1",
    "rank": 22545
   },
@@ -5361,14 +5342,14 @@
    "rank": null
   },
   {
-   "expression": "ばかばかしい",
-   "reading": "ばかばかしい",
+   "expression": "はかない",
+   "reading": "はかない",
    "level": "N1",
    "rank": null
   },
   {
-   "expression": "躾ける",
-   "reading": "しつける",
+   "expression": "ばかばかしい",
+   "reading": "ばかばかしい",
    "level": "N1",
    "rank": null
   },
@@ -5633,12 +5614,6 @@
    "meaning": "remainder"
   },
   {
-   "lemma": "彼奴",
-   "reading": "あいつ",
-   "rank": 236,
-   "meaning": "he"
-  },
-  {
    "lemma": "此奴",
    "reading": "こいつ",
    "rank": 258,
@@ -5649,12 +5624,6 @@
    "reading": "きこえ",
    "rank": 265,
    "meaning": "being able to hear something (clearly)"
-  },
-  {
-   "lemma": "ほら",
-   "reading": "ほら",
-   "rank": 283,
-   "meaning": "look!"
   },
   {
    "lemma": "たら",
@@ -5717,12 +5686,6 @@
    "meaning": "rush mat"
   },
   {
-   "lemma": "人々",
-   "reading": "ひとびと",
-   "rank": 415,
-   "meaning": "people"
-  },
-  {
    "lemma": "おお",
    "reading": "おお",
    "rank": 423,
@@ -5771,12 +5734,6 @@
    "meaning": "bill"
   },
   {
-   "lemma": "傷付ける",
-   "reading": "きずつける",
-   "rank": 543,
-   "meaning": "to wound"
-  },
-  {
    "lemma": "落ち",
    "reading": "おち",
    "rank": 547,
@@ -5811,12 +5768,6 @@
    "reading": "えっ",
    "rank": 649,
    "meaning": "huh?"
-  },
-  {
-   "lemma": "最悪",
-   "reading": "さいあく",
-   "rank": 677,
-   "meaning": "worst"
   },
   {
    "lemma": "裏切り",

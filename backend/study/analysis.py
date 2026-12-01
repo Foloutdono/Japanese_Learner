@@ -2594,7 +2594,10 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # glosses of ほど, より and a subject の stood in for.
 # 55: plan 335 -- a line that stops on たくて links (会いたくて), and 〜さえ
 # follows a greeting said as a thing (さよならさえ言えず).
-LOCAL_REV = 55
+# 56: plan 346 -- the deck's respelled cards (落ち着く, 近づく, 気をつける ...),
+# 箸 at N5 and six new cards (人々, 最悪, 温める, あいつ, ほら, 傷つける) badge
+# the words they name.
+LOCAL_REV = 56
 
 
 def analyze_local(text: str, level: str | None = None, before: str = "", after: str = "") -> dict:

@@ -1270,7 +1270,7 @@
 "渡":{"lv":"N3","on":["ト"],"kun":[["わた","る"],["わた","す"]],"en":["transit","ford","ferry"],"fr":["transit","gué","bac"]},
 "渥":{"lv":"N1","on":["アク"],"kun":[["あつ","い"],["うるお","う"]],"en":["kindness","moisten"],"fr":["bienveillance","humecter"]},
 "渦":{"lv":"N1","on":["カ"],"kun":[["うず",""]],"en":["whirlpool","eddy","vortex"],"fr":["tourbillon","remous","vortex"]},
-"温":{"lv":"N2","on":["オン"],"kun":[["あたた","か"],["あたた","かい"]],"en":["warm"],"fr":["chaud"]},
+"温":{"lv":"N2","on":["オン"],"kun":[["あたた","める"],["あたた","か"]],"en":["warm"],"fr":["chaud"]},
 "測":{"lv":"N2","on":["ソク"],"kun":[["はか","る"]],"en":["fathom","plan","scheme"],"fr":["brasse","mesurer","sonder"]},
 "港":{"lv":"N3","on":["コウ"],"kun":[["みなと",""]],"en":["harbor"],"fr":["port"]},
 "湖":{"lv":"N2","on":["コ"],"kun":[["みずうみ",""]],"en":["lake"],"fr":["lac"]},

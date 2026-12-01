@@ -815,7 +815,9 @@ class EveryPartTests(unittest.TestCase):
 
     def test_an_idiom_and_a_word_the_tokenizer_cut(self) -> None:
         for sentence, word, raw_id in (
-            ("健康に気をつけている。", "気をつけ", "vocab_N2_気を付ける_きをつける"),
+            ("健康に気をつけている。", "気をつけ", "vocab_N2_気をつける_きをつける"),
+            # plan 346: the deck writes the verb in kana, the tagger's lemma in kanji
+            ("お気を付けて。", "気を付け", "vocab_N2_気をつける_きをつける"),
             ("この本は役に立った。", "役に立っ", "vocab_N4_役に立つ_やくにたつ"),
             ("住所を会社に知らせてください。", "知らせ", "vocab_N4_知らせる_しらせる"),
             ("彼は思わず叫んでしまった。", "思わず", "vocab_N3_思わず_おもわず"),
@@ -1499,7 +1501,7 @@ class KanaPageTests(unittest.TestCase):
                 self.assertEqual(token_of(sentence, surface)["vocab_match"]["entry"]["kanji"], kanji)
         self.assertEqual(token_of("ひをけしてください。", "けし")["vocab_match"]["entry"]["kanji"], "消す")
         self.assertEqual(token_of("ともだちがいえにきた。", "き")["vocab_match"]["entry"]["kanji"], "来る")
-        self.assertEqual(token_of("きをつけてください。", "きをつけ")["vocab_match"]["entry"]["kanji"], "気を付ける")
+        self.assertEqual(token_of("きをつけてください。", "きをつけ")["vocab_match"]["entry"]["kanji"], "気をつける")
         self.assertEqual(token_of("きがつかなかった。", "き")["vocab_match"]["entry"]["kanji"], "気")   # never 飢餓
         # A particle where a particle stands; いえ, "no", that opens a reply.
         for sentence, surface in (("行くのはたのしい。", "の"), ("食べてはいけない。", "て"), ("いえ、ちがいます。", "いえ")):
@@ -4253,7 +4255,7 @@ class NamesAndCommonWordsTests(unittest.TestCase):
         for sentence, card in (
                 ("男の人は、どうしてはしのせきにすわりたいのですか。", "vocab_N3_端_はし"),
                 ("黒ずくめの男が、ホームのはしに立っていた。", "vocab_N3_端_はし"),
-                ("はしがうまく使えないので、フォークをください。", "vocab_N5__はし"),
+                ("はしがうまく使えないので、フォークをください。", "vocab_N5_箸_はし"),
                 ("このはし＿＿＿わたって、右にまがってください。", "vocab_N5_橋_はし")):
             with self.subTest(sentence=sentence):
                 self.assertEqual(card_of(sentence, "はし"), card)
@@ -4295,7 +4297,7 @@ class WhichVerbAnEStemIsTests(unittest.TestCase):
                 ("ポチは私によく会っているので、すぐになれると思っていました。", "なれる", "vocab_N4_慣れる_なれる", False),
                 ("だんだんなれてきた。", "なれ", "vocab_N4_慣れる_なれる", False),
                 ("制度を本来の目的に近づけられるかどうかは、これからのルール作り次第だ。", "近づけ",
-                 "vocab_N2_近付ける_ちかづける", False),
+                 "vocab_N2_近づける_ちかづける", False),
                 ("もうこれ以上、食費は減らせっこない", "減らせ", "vocab_N3_減らす_へらす", True),
                 ("この車を動かせない。", "動かせ", "vocab_N3_動かす_うごかす", True),
                 ("宿題を早く済ませた。", "済ませ", "vocab_N3_済ませる_すませる", False),
@@ -4319,7 +4321,7 @@ class WhichVerbAnEStemIsTests(unittest.TestCase):
                 ("砂糖は入れる方がいい。", "入れる", "vocab_N5_入れる_いれる", False),
                 ("きっと医者になれる。", "なれる", "vocab_N5__なる", True),
                 ("もう大人になれた。", "なれ", "vocab_N5__なる", False),
-                ("目標に近づける。", "近づける", "vocab_N3_近付く_ちかづく", True),
+                ("目標に近づける。", "近づける", "vocab_N3_近づく_ちかづく", True),
                 ("川で魚がとれる。", "とれる", "vocab_N3_取れる_とれる", False),
                 ("ボタンがとれた。", "とれ", "vocab_N3_取れる_とれる", False),
                 ("体重が減った。", "減っ", "vocab_N3_減る_へる", False),
