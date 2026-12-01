@@ -9222,7 +9222,10 @@ textarea:focus-visible {
   background: conic-gradient(
     var(--stamp-ink) 0 var(--rcp-before),
     var(--text-on-panel) var(--rcp-before) var(--rcp-after),
-    var(--surface-line) var(--rcp-after) 100%
+    /* The track from the panel's own two inks, which are sumi in both
+       themes (surface-line is paper's hairline in the light one, and
+       the period's paper slice vanished into it). */
+    color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel)) var(--rcp-after) 100%
   );
 }
 .tdy-recap__ring::before {

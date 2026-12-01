@@ -128,7 +128,7 @@ export default function GateCard({ today, failed, session = null, finish = null 
   if (!today || finish?.status === 'loading') return <PrintWait desk={desk} t={t} finishing={Boolean(finish)} />
 
   const cleared = finish && CLEARED.has(finish.kind) ? finish : null
-  if (cleared || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} />
+  if (cleared || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} />
 
   const lanes = orderLanes(today.lanes ?? [])
   const isOn = lane => !off.has(lane.id) && (!main || isMainLane(lane))
@@ -809,7 +809,7 @@ function DeskDay({ today, part = false }) {
 // the board, punched there; on a month (30 and on) night falls, a
 // lantern a day is set on the lake and the gold ticket rises out of
 // their light under the moon. What the finish adds stays for the visit.
-function ClearedGate({ today, desk, finish = null }) {
+function ClearedGate({ today, desk, finish = null, session = null }) {
   const { t, lang } = useLang()
   const summary = useProfileSummary()
   const fin = finish
@@ -998,6 +998,10 @@ function ClearedGate({ today, desk, finish = null }) {
   const gateCome = came('GATE')
   const foot = (
     <>
+      {/* 週報 · 月報 (plan 345): the period just ended, once -- on a
+          cleared day too, which a Sunday evening often is. On the desk
+          it stands in the column. */}
+      {!desk && <RecapLine session={session} hold={Boolean(fin?.playing)} />}
       {/* The duels as the board's row once the day is done (plan 287):
           the gate is shut, and the key with it. */}
       {(boardCome || hold) && (
@@ -1038,6 +1042,7 @@ function ClearedGate({ today, desk, finish = null }) {
         </div>
         {came('CHROME') && (
           <aside className={`tdy-desk__col${fin ? ' clrk-fade' : ''}`}>
+            <RecapLine session={session} hold={Boolean(fin?.playing)} />
             <DeskDay today={today} />
           </aside>
         )}
