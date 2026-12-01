@@ -42,13 +42,15 @@ python ../frontend/store/seed_demo.py && psql "$DATABASE_URL" -f ../frontend/sto
 cd ../frontend && npm run dev -- --port 5173
 # 1. capture (the language is the account's: PATCH /api/profile/learning {"uiLang":"en"})
 node store/capture.mjs fr main
-# 学 new (no card_modes row, none in glyph_tours) and every other kanji card not due, then:
+# 学 new and every other kanji card learned and not due (rerun with --again before each kanji capture):
+python ../frontend/store/seed_kanji.py
 node store/capture.mjs fr kanji
 # 2. compose -> store/out/<lang>/NN-name.png
 node store/compose.mjs            # or: node store/compose.mjs fr --only today,goal
 ```
 
 The kanji step marks 学's first tour done: delete its `glyph_tours` row to take the other language.
+The duels' key (⇄) is left out of every capture, so Today's gate button takes the whole row.
 `raw/`, `out/` and `.tmp/` are not tracked. `session.mjs` is the fake
 session the dev backend ignores (`DEV_USER_ID`); it never reaches a deployed
 instance.

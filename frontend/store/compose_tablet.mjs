@@ -156,7 +156,7 @@ function slideHtml(slide, lang) {
   document.body.dataset.ready = '1' })</script>`
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] })
+const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] })
 const pg = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: OUT_SCALE })
 for (const lang of langs.length ? langs : ['fr', 'en']) {
   const out = join(here, 'out', `${lang}-${DEVICE}`); mkdirSync(out, { recursive: true })

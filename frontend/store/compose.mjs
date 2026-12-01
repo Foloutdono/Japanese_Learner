@@ -45,7 +45,7 @@ const SX = (W - PHONE.w) / 2 + PHONE.bezel, SY = PHONE.top + PHONE.bezel // the 
 const chevrons = (left, top) => `<svg style="position:absolute;left:${left}px;top:${top}px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))" width="90" height="300" viewBox="0 0 90 300"><g fill="none" stroke="#ffe08f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"><path d="M12 80 L45 36 L78 80"/><path d="M12 170 L45 126 L78 170" opacity=".65"/><path d="M12 260 L45 216 L78 260" opacity=".32"/></g></svg>`
 const SLIDES = [
   { id: 'today', shot: 'today_big', bg: ['#2a3a78', '#0e1330'], mark: '今', bar: 'light', dim: 0, vignette: true,
-    zoom: { x: 197, y: 400, z: 1.16 }, zoomT: { x: 270, y: 900, z: 1.12 }, lift: [{ piece: 'today_depart', s: 1.0, shape: 'btn' }] },
+    zoom: { x: 197, y: 400, z: 1.16 }, zoomT: { x: 270, y: 900, z: 1.12 }, lift: [{ piece: 'today_depart', s: IPHONE ? 1 : 0.86, shape: 'btn' }] },
   { id: 'grammar', shot: 'grammar', bg: ['#5f9248', '#2a4a20'], mark: '文', bar: 'dark', dim: 0.3,
     float: [{ piece: 'fiche', at: { left: 455, top: 1210, width: 590 }, atT: { left: 300, top: 1130, width: 720 }, rot: 3 }] },
   { id: 'dictionary', shot: 'dictionary', bg: ['#c28a22', '#6a440a'], mark: '辞', bar: 'light', dim: 0.3,
@@ -215,7 +215,7 @@ h1 em{font-style:normal;color:#ffe08f}
   document.body.dataset.ready = '1' })</script>`
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] })
+const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] })
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE })
 if (args.includes('--feature')) {
   const fp = await browser.newPage({ viewport: { width: 1024, height: 500 }, deviceScaleFactor: 1 })

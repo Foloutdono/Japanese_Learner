@@ -70,7 +70,7 @@ h1 em{font-style:normal;color:#ffe08f}
   document.body.dataset.ready = '1' })</script>`
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] })
+const browser = await chromium.launch({ args: ['--no-sandbox', '--allow-file-access-from-files'] })
 for (const f of FORMATS) {
   const pg = await browser.newPage({ viewport: { width: f.W, height: f.H }, deviceScaleFactor: 2 })
   for (const lang of langs.length ? langs : ['fr', 'en']) {

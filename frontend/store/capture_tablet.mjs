@@ -20,10 +20,15 @@ const L = {
   en: { vocab: /Vocabulary/i, start: /Start|Begin/, next: /Next/, cont: /Continue/, show: /Show me/, gloss: 'Electric train', goal: /ahead|behind/i },
 }[lang]
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--no-sandbox'] })
+const browser = await chromium.launch({ args: ['--no-sandbox'] })
 const page = async () => {
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, hasTouch: true, locale: lang, colorScheme: 'light' })
   await ctx.addInitScript(([l, k, v]) => { try { localStorage.setItem('lang', l); localStorage.setItem(k, v) } catch {} }, [lang, KEY, JSON.stringify(SESSION)])
+  // The store images leave the duels' key out: the gate button takes the whole row.
+  await ctx.addInitScript(() => {
+    const add = () => { const st = document.createElement('style'); st.textContent = '.pvp-key{display:none !important}'; document.head.appendChild(st) }
+    if (document.head) add(); else document.addEventListener('DOMContentLoaded', add)
+  })
   return ctx.newPage()
 }
 let p
