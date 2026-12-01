@@ -457,11 +457,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # opened, the gate's slip tapped, the link shared, a parrain named.
         # rush (plan 343): Today's notice of the new cards a catch-up
         # left behind -- its sheet opened, or the notice hidden for the day.
+        # recap (plan 345): Today's stub of the period just ended -- the
+        # recap opened from it, or the stub closed.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush"}),
+                              "rush", "recap"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose"}),

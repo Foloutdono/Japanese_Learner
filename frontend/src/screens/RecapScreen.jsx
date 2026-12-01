@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { useDesk } from '../hooks/useDesk'
 import { apiJson } from '../lib/api'
@@ -20,13 +21,22 @@ import { renderRecapPng, shareRecap } from '../lib/recapCard'
 // the owner's pick of the canvas "Tsuji progress recap" (C4), drawn by
 // lib/recapCard.js from /api/recap. Two switches over it, the period
 // and the look (light, dark: the app's own theme to begin with), a
-// step back through earlier periods, the image itself, and the gate
+// step back through earlier periods (opening on the one Today's stub
+// names), the image itself, and the gate
 // that hands it to the system's share sheet or downloads it. The
 // `recap` region of index.css (.rcp-*), the `rcp*` locale keys.
 
 const STATION = stationFor('/profile/recap')
 // How far back the steps go: the route's own bound (study/recap.py).
 const MAX_BACK = { week: 52, month: 24 }
+
+// Where the screen opens: ?period=week|month&back=N, as Today's stub
+// (components/station/RecapLine.jsx) sends it, else this week.
+function opening(params) {
+  const period = params.get('period') === 'month' ? 'month' : 'week'
+  const back = Number.parseInt(params.get('back') ?? '0', 10)
+  return { period, back: Number.isFinite(back) ? Math.min(MAX_BACK[period], Math.max(0, back)) : 0 }
+}
 
 function appTheme() {
   const choice = getThemeChoice()
@@ -37,8 +47,9 @@ export default function RecapScreen({ session }) {
   const { t, lang } = useLang()
   const desk = useDesk()
   const { summary } = useProfileSummaryState()
-  const [period, setPeriod] = useState('week')
-  const [back, setBack] = useState(0)
+  const [params] = useSearchParams()
+  const [period, setPeriod] = useState(() => opening(params).period)
+  const [back, setBack] = useState(() => opening(params).back)
   const [theme, setTheme] = useState(appTheme)
   // The last answer, kept with the request it answered: a switch shows
   // nothing stale while the next one is on its way.

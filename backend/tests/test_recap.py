@@ -166,3 +166,79 @@ def test_the_route_is_bounded(client):
     # A month can go back less far than a week: the bound is the week's,
     # and a month asked past its own is its furthest.
     assert client.get("/api/recap?period=month&back=40").json()["back"] == recap.MAX_BACK["month"]
+
+
+# ── Today's offer (the owner's pick T3) ───────────────────────
+
+def _utc(y, m, d, h=12, minute=0):
+    return datetime(y, m, d, h, minute, tzinfo=timezone.utc)
+
+
+def test_a_week_is_offered_from_sunday_evening_to_the_end_of_monday():
+    # Sunday 29 Nov 2026, 17:59 and 18:00 in Paris (UTC+60).
+    assert recap.offer_candidates(_utc(2026, 11, 29, 16, 59), 60) == []
+    assert recap.offer_candidates(_utc(2026, 11, 29, 17, 0), 60) == [("week", 0, date(2026, 11, 23))]
+    # Monday: the week just ended is last week.
+    assert recap.offer_candidates(_utc(2026, 11, 30, 20), 60) == [("week", 1, date(2026, 11, 23))]
+    # Tuesday the 1st: the month just ended, and no week. A Tuesday
+    # mid-month: nothing.
+    assert recap.offer_candidates(_utc(2026, 12, 1, 23, 30), 0) == [("month", 1, date(2026, 11, 1))]
+    assert recap.offer_candidates(_utc(2026, 12, 8, 12), 0) == []
+
+
+def test_the_window_is_the_learners_own_time_either_side_of_utc():
+    # Sunday 18:00 in Los Angeles (UTC-480) is Monday 02:00 UTC: the
+    # week offered is still the one that Sunday ends, a week back now.
+    assert recap.offer_candidates(_utc(2026, 11, 30, 2), -480) == [("week", 1, date(2026, 11, 23))]
+    # Monday 00:30 in Tokyo (UTC+540) is Sunday 15:30 UTC: the week
+    # just ended is the UTC week still running.
+    assert recap.offer_candidates(_utc(2026, 11, 29, 15, 30), 540) == [("week", 0, date(2026, 11, 23))]
+
+
+def test_a_month_comes_first_and_crosses_a_year():
+    # Monday 1 February 2027: the month and the week are both open.
+    assert recap.offer_candidates(_utc(2027, 2, 1), 0) == [("month", 1, date(2027, 1, 1)), ("week", 1, date(2027, 1, 25))]
+    assert recap.offer_candidates(_utc(2027, 1, 2), 0)[0] == ("month", 1, date(2026, 12, 1))
+
+
+def _profile(uid, **cols):
+    from routes.profile import ensure_profile_row
+    ensure_profile_row(uid)
+    if cols:
+        conn = db_conn()
+        try:
+            with conn.cursor() as cur:
+                sets = ", ".join(f"{k} = %s" for k in cols)
+                cur.execute(f"UPDATE user_profiles SET {sets} WHERE user_id = %s", (*cols.values(), uid))
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def test_the_offer_needs_new_cards_and_ends_once_seen(client, uid):
+    from routes.recap import offer_open
+    now = datetime.now(timezone.utc)
+    this_monday = now.date() - timedelta(days=now.date().weekday())
+    sunday_evening = datetime.combine(this_monday + timedelta(days=6), datetime.min.time(), timezone.utc).replace(hour=19)
+    _profile(uid, tz_offset_min=0)
+    assert offer_open(uid, sunday_evening) is None  # nothing met that week
+    _seed(uid, [("vocab_N5_火_ひ", VOCAB, _at(this_monday), 4, False)])
+    offer = offer_open(uid, sunday_evening)
+    assert offer == {"period": "week", "back": 0, "start": this_monday.isoformat()}
+    with acting_as(uid):
+        assert client.post("/api/recap/seen", json={"period": "week", "start": offer["start"]}).status_code == 200
+        # An older period never moves the mark back.
+        client.post("/api/recap/seen", json={"period": "week", "start": "2020-01-06"})
+    assert offer_open(uid, sunday_evening) is None
+
+
+def test_the_profile_says_whether_there_is_an_offer(client, uid):
+    _profile(uid)
+    with acting_as(uid):
+        body = client.get("/api/profile").json()
+    assert "recapOffer" in body
+
+
+def test_seen_is_bounded(client):
+    assert client.post("/api/recap/seen", json={"period": "year", "start": "2026-11-23"}).status_code == 422
+    assert client.post("/api/recap/seen", json={"period": "week", "start": "not a day"}).status_code == 422

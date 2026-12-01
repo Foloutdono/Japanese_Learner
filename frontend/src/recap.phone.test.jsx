@@ -58,10 +58,10 @@ afterEach(() => {
   try { localStorage.removeItem('lang'); localStorage.removeItem('jp-theme') } catch { /* private mode */ }
 })
 
-async function mount() {
+async function mount(entry = '/profile/recap') {
   await render(
     <LangProvider>
-      <MemoryRouter initialEntries={['/profile/recap']}>
+      <MemoryRouter initialEntries={[entry]}>
         <Routes>
           <Route path="/profile/recap" element={<div className="phone"><RecapScreen session={null} /></div>} />
           <Route path="/profile" element={<p id="at-profile">profile</p>} />
@@ -84,6 +84,16 @@ describe('the recap at 390×844', () => {
     expect(img.alt).toMatch(/SEMAINE 48/)
     expect(img.alt).toMatch(/59 → 62/)
     expect($('.rcp__when').textContent).toMatch(/SEMAINE 48/)
+  })
+
+  it("opens on the period Today's stub names, and a bad one on this week", async () => {
+    await mount('/profile/recap?period=week&back=1')
+    expect(asked).toEqual(['/api/recap?period=week&back=1'])
+    expect($$('.rcp__arrow')[1].disabled).toBe(false)
+    document.body.innerHTML = ''
+    asked.length = 0
+    await mount('/profile/recap?period=year&back=-4')
+    expect(asked).toEqual(['/api/recap?period=week&back=0'])
   })
 
   it('steps back through earlier weeks and never past this one', async () => {

@@ -436,7 +436,12 @@ runtime purpose.
   day does not go on it. The image is drawn by `lib/recapCard.js` at
   the board's sizes and inks, as the share ticket is, and shared
   through the system's sheet (`recap_share`: the period and the look,
-  never the image).
+  never the image). Today offers the period just ended once, as a stub
+  under the run (the owner's pick T3, `station/RecapLine`): only while
+  `/api/profile`'s `recapOffer` names it (`routes/recap.offer_open`:
+  Sunday from 18:00 to the end of Monday, a month's first two days, in
+  the learner's own offset; not yet seen; new cards in it), and opened
+  or closed it is seen on the account (`POST /api/recap/seen`).
 - **One progress number.** A card's progress is `srs._progress`, 0 (new) to
   1 (mastered); every `learned / total`, bar and figure sums it. Never add a
   second curve beside it.

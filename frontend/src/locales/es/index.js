@@ -3593,6 +3593,13 @@ const recap = {
     : (next ? `Próxima parada ${next}` : 'Tsuji'),
   rcpShareText: period => (period === 'month' ? 'Mi mes aprendiendo japonés en Tsuji' : 'Mi semana aprendiendo japonés en Tsuji'),
   rcpAlt: (when, level, before, after, gains) => `${when}: ${level}, ${before ? `${before} → ${after}` : after}. Nuevo: ${gains}.`,
+  rcpOfferWeek: 'Tu semana',
+  rcpOfferMonth: 'Tu mes',
+  rcpOfferWords: 'palabras',
+  rcpOfferKanji: 'kanji',
+  rcpOfferGo: 'Compartirla',
+  rcpOfferHide: 'Ocultar hasta el próximo',
+  rcpOfferAria: (when, level, share, words, kanji, grammar) => `${when}: ${level} ${share}, ${words} palabras nuevas, ${kanji} kanji nuevos, ${grammar} puntos de gramática nuevos. Abre el resumen para compartirlo.`,
 }
 // ── 345:recap end ──
 

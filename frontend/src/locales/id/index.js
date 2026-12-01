@@ -3576,6 +3576,13 @@ const recap = {
     : (next ? `Pemberhentian berikutnya ${next}` : 'Tsuji'),
   rcpShareText: period => (period === 'month' ? 'Bulanku belajar bahasa Jepang di Tsuji' : 'Mingguku belajar bahasa Jepang di Tsuji'),
   rcpAlt: (when, level, before, after, gains) => `${when}: ${level}, ${before ? `${before} → ${after}` : after}. Baru: ${gains}.`,
+  rcpOfferWeek: 'Minggumu',
+  rcpOfferMonth: 'Bulanmu',
+  rcpOfferWords: 'kata',
+  rcpOfferKanji: 'kanji',
+  rcpOfferGo: 'Bagikan',
+  rcpOfferHide: 'Sembunyikan sampai berikutnya',
+  rcpOfferAria: (when, level, share, words, kanji, grammar) => `${when}: ${level} ${share}, ${words} kata baru, ${kanji} kanji baru, ${grammar} poin tata bahasa baru. Buka rekap untuk membagikannya.`,
 }
 // ── 345:recap end ──
 

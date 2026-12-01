@@ -17,6 +17,7 @@ import { CheckIcon, ChevronIcon, PlusIcon, CalendarIcon } from '../ui/Icons'
 import LevelFitLine from './LevelFitLine'
 import ComebackLine from './ComebackLine'
 import RushLine from './RushLine'
+import { RecapLine } from './RecapLine'
 import { useCredits } from '../../stores/credits'
 import { useProfileSummary } from '../../stores/profileSummary'
 import { useLearnerModes, setExtraModes, MODE_LINES } from '../../stores/learnerModes'
@@ -592,6 +593,8 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
         <LevelFitLine session={session} />
         {/* 縁 (plan 332): the referral's slip, only while it has something to say. */}
         <ReferralNotice session={session} />
+        {/* 週報 · 月報 (plan 345): the period just ended, once, at a glance. */}
+        <RecapLine session={session} hold={Boolean(fin?.playing)} />
         <button type="button" className="tdy-door" onClick={() => { playClick(); setOpen(true) }} aria-haspopup="dialog">
           <span className="tdy-door__what">
             <b>{main ? t.gateModesMainName : t.gateModesAllName}</b>
@@ -698,6 +701,8 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         <RushLine today={today} session={session} hold={Boolean(fin?.playing)} />
         <LevelFitLine session={session} />
         <ReferralNotice session={session} />
+        {/* 週報 · 月報 (plan 345): the period just ended, once, at a glance. */}
+        <RecapLine session={session} hold={Boolean(fin?.playing)} />
         <section className="tdy-desk__panel tdy-desk__svc" aria-label={t.gateServicesTitle}>
           <Services
             lines={lines} isOn={isOn} share={run.share} toggle={toggle} toggleLine={toggleLine}

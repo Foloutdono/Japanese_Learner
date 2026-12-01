@@ -9201,6 +9201,76 @@ textarea:focus-visible {
    the quiet ink, what the choice adds in the selection's gold, every
    choice at one scale -- and its busiest day. */
 .tdy-rush__ring { border-color: var(--accent2); }
+/* 週報 · 月報 — the recap's stub (plan 345, the owner's pick T3): the
+   comeback row's shape, taller, the period at a glance. A ring for the
+   level, the share known before in the stamp's red and the period's own
+   in the panel's paper (the recap's dark look), the level inside; the
+   period and the share's evolution, the gains, the way in. */
+.tdy-recap__open { gap: var(--sp-4); padding-block: var(--sp-4); }
+.tdy-recap__ring {
+  /* The share at the period's start and end, set by RecapLine. */
+  --rcp-before: 0%;
+  --rcp-after: 0%;
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: conic-gradient(
+    var(--stamp-ink) 0 var(--rcp-before),
+    var(--text-on-panel) var(--rcp-before) var(--rcp-after),
+    var(--surface-line) var(--rcp-after) 100%
+  );
+}
+.tdy-recap__ring::before {
+  content: '';
+  position: absolute;
+  inset: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+}
+.tdy-recap__level {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  letter-spacing: var(--tr-term);
+  color: var(--text-on-panel);
+}
+.tdy-recap__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.tdy-recap__cap {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-on-panel-soft);
+}
+.tdy-recap__gains {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-panel);
+}
+.tdy-recap__gains small {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-on-panel-soft);
+}
+.tdy-recap .tdy-door__go { color: var(--text-on-panel); }
 .rush-proj {
   display: flex;
   flex-direction: column;

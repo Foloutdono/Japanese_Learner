@@ -3544,6 +3544,13 @@ const recap = {
     : (next ? `Prochain arrêt ${next}` : 'Tsuji'),
   rcpShareText: period => (period === 'month' ? 'Mon mois de japonais sur Tsuji' : 'Ma semaine de japonais sur Tsuji'),
   rcpAlt: (when, level, before, after, gains) => `${when} : ${level}, ${before ? `${before} → ${after}` : after}. Nouveau : ${gains}.`,
+  rcpOfferWeek: 'Ta semaine',
+  rcpOfferMonth: 'Ton mois',
+  rcpOfferWords: 'mots',
+  rcpOfferKanji: 'kanji',
+  rcpOfferGo: 'La partager',
+  rcpOfferHide: 'Masquer jusqu’au prochain',
+  rcpOfferAria: (when, level, share, words, kanji, grammar) => `${when} : ${level} ${share}, ${words} nouveaux mots, ${kanji} nouveaux kanji, ${grammar} nouveaux points de grammaire. Ouvrir le bilan pour le partager.`,
 }
 // ── 345:recap end ──
 

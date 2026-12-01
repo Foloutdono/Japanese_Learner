@@ -303,6 +303,11 @@ CREATE TABLE user_profiles (
     -- beside Today's gate, by its sheet or Today's guide.
     -- routes/onboarding.py writes it, routes/profile.py reads it.
     duels_news_at TIMESTAMPTZ,
+    -- 週報 · 月報 (plan 345): the first day of the last week and of the
+    -- last month whose recap Today offered and the learner opened or
+    -- closed. routes/recap.py writes and reads them.
+    recap_week_seen DATE,
+    recap_month_seen DATE,
     -- 主 (plan 273): the mode each line is ridden in, {line: mode}, and
     -- the modes added to Today beside it, {line: [mode]}. NULL = never
     -- chosen (study/main_modes.py).
