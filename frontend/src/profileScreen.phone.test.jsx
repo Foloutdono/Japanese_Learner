@@ -113,23 +113,24 @@ describe('the profile at phone width (plan 143)', () => {
     expect($('.sbook__month .fig__l').textContent).toBe(String(new Date().getFullYear()))
   })
 
-  it('lays the inserts out in order: the card, the doors, the duels, the stamps, the tickets, the agenda, the records, five on the board', async () => {
+  it('lays the inserts out in order: the card, the doors, the duels, the stamps, the tickets, the recap, the agenda, the records, five on the board', async () => {
     await mount()
     // The doors stand straight under the card (the owner's call after
     // the first round of plan 143), above the stamp book, and the duels'
     // under them (plan 279, E1); the tickets' door under the stamp book
-    // they were earned in (plan 191), and the agenda's under the tickets'
-    // (plan 202).
-    const [duels, tickets, agendaDoor] = $$('.records--one')
-    const order = [$('.pcard-slot--profile'), $('.record--door'), duels, $('.sbook'), tickets, agendaDoor, $('.records--three'), $('.banzuke')]
+    // they were earned in (plan 191), the recap's under it (plan 345),
+    // and the agenda's under those (plan 202).
+    const [duels, tickets, recap, agendaDoor] = $$('.records--one')
+    const order = [$('.pcard-slot--profile'), $('.record--door'), duels, $('.sbook'), tickets, recap, agendaDoor, $('.records--three'), $('.banzuke')]
       .map(el => el.getBoundingClientRect().top)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     const figures = $$('.records--three > .record')
     expect(figures).toHaveLength(3)
     expect(figures.map(f => f.querySelector('.record__value').textContent)).toEqual(['842', '91%', '12'])
-    expect($$('.record--door').map(d => d.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON', 'BUTTON'])
+    expect($$('.record--door').map(d => d.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON', 'BUTTON', 'BUTTON'])
     expect(duels.querySelector('.pf-line__jp').textContent).toBe('Duels')
     expect(tickets.querySelector('.pf-line__jp').textContent).toBe('Billets')
+    expect(recap.querySelector('.pf-line__jp').textContent).toBe('Bilan')
     expect(agendaDoor.querySelector('.pf-line__jp').textContent).toBe('Emploi du temps')
     expect($$('.banzuke .leaderboard-row')).toHaveLength(5)
   })
@@ -142,7 +143,7 @@ describe('the profile at phone width (plan 143)', () => {
     ]
     try {
       await mount()
-      const [, tickets, box] = $$('.records--one')
+      const [, tickets, , box] = $$('.records--one')
       const door = box.querySelector('.record--door')
       expect(door.querySelector('.pf-line__roundel').textContent).toBe('時')
       expect(door.querySelector('.record__value--door').textContent).toBe('8 h 30')
@@ -161,7 +162,7 @@ describe('the profile at phone width (plan 143)', () => {
     agenda.blocks = []
     try {
       await mount()
-      const door = $$('.records--one')[2]
+      const door = $$('.records--one')[3]
       expect(door.querySelector('.pf-line__jp').textContent).toBe('Emploi du temps')
       expect(door.querySelector('.record__value--door')).toBeNull()
     } finally {

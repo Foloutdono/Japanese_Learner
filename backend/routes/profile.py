@@ -201,6 +201,11 @@ def _init_db() -> None:
                 # 新しい (plan 331): the same for the missions' pill on
                 # Today's gate; missions_news_open reads it.
                 ("missions_news_at", "TIMESTAMPTZ"),
+                # 週報 · 月報 (plan 345): the first day of the last week and
+                # of the last month whose recap Today offered and the
+                # learner opened or closed (routes/recap.offer_open).
+                ("recap_week_seen", "DATE"),
+                ("recap_month_seen", "DATE"),
                 # 主 — the mode each line is ridden in, {line: mode},
                 # and the modes added to Today beside it, {line: [mode]}
                 # (plan 273, study/main_modes.py). NULL is never chosen:
@@ -552,6 +557,11 @@ def missions_news_open(user_id: str, guided) -> bool:
 def _referral_notice(user_id: str) -> bool:
     from study import referral
     return referral.notice_open(user_id)
+
+
+def _recap_offer(user_id: str) -> dict | None:
+    from routes.recap import offer_open
+    return offer_open(user_id)
 
 
 def _ui_lang(user_id: str) -> str | None:
@@ -1058,6 +1068,9 @@ def get_profile(user_id: str = Depends(get_user_id)):
         # 縁 (plan 332): whether Today's gate says a word of the referral,
         # so a learner it has nothing to say to asks /api/referral nothing.
         "referralNotice": _referral_notice(user_id),
+        # 週報 · 月報 (plan 345): the period whose recap Today offers,
+        # once, or None (routes/recap.offer_open).
+        "recapOffer": _recap_offer(user_id),
         # 足跡を残さない (plan 218): the account's answer, which App.jsx
         # copies onto this device's flag on boot so an opt-out made on
         # the phone also stops the desk.

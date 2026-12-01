@@ -58,6 +58,7 @@ import PracticeScreen from './screens/PracticeScreen'
 import TodayScreen from './screens/TodayScreen'
 import TodayRun from './screens/TodayRun'
 import TicketsScreen from './screens/TicketsScreen'
+import RecapScreen from './screens/RecapScreen'
 import BanzukeScreen from './screens/BanzukeScreen'
 import DuelsScreen from './screens/DuelsScreen'
 import DuelFriendsScreen from './screens/DuelFriendsScreen'
@@ -838,6 +839,8 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/profile/stats"        element={<StatsScreen session={session} />} />
             {/* 記念切符 — the tickets a streak has earned (plan 191). */}
             <Route path="/profile/tickets"      element={<TicketsScreen session={session} />} />
+            {/* 週報 · 月報 — the week or the month, shared (plan 345). */}
+            <Route path="/profile/recap"        element={<RecapScreen session={session} />} />
             <Route path="/profile/banzuke"      element={<BanzukeScreen session={session} />} />
             <Route path="/profile/duels"        element={<DuelsScreen session={session} />} />
             <Route path="/profile/duels/friends" element={<DuelFriendsScreen session={session} />} />

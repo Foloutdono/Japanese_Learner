@@ -17,6 +17,7 @@ import { CheckIcon, ChevronIcon, PlusIcon, CalendarIcon } from '../ui/Icons'
 import LevelFitLine from './LevelFitLine'
 import ComebackLine from './ComebackLine'
 import RushLine from './RushLine'
+import { RecapLine } from './RecapLine'
 import { useCredits } from '../../stores/credits'
 import { useProfileSummary } from '../../stores/profileSummary'
 import { useLearnerModes, setExtraModes, MODE_LINES } from '../../stores/learnerModes'
@@ -127,7 +128,7 @@ export default function GateCard({ today, failed, session = null, finish = null 
   if (!today || finish?.status === 'loading') return <PrintWait desk={desk} t={t} finishing={Boolean(finish)} />
 
   const cleared = finish && CLEARED.has(finish.kind) ? finish : null
-  if (cleared || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} />
+  if (cleared || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} />
 
   const lanes = orderLanes(today.lanes ?? [])
   const isOn = lane => !off.has(lane.id) && (!main || isMainLane(lane))
@@ -592,6 +593,8 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
         <LevelFitLine session={session} />
         {/* 縁 (plan 332): the referral's slip, only while it has something to say. */}
         <ReferralNotice session={session} />
+        {/* 週報 · 月報 (plan 345): the period just ended, once, at a glance. */}
+        <RecapLine session={session} hold={Boolean(fin?.playing)} />
         <button type="button" className="tdy-door" onClick={() => { playClick(); setOpen(true) }} aria-haspopup="dialog">
           <span className="tdy-door__what">
             <b>{main ? t.gateModesMainName : t.gateModesAllName}</b>
@@ -698,6 +701,8 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         <RushLine today={today} session={session} hold={Boolean(fin?.playing)} />
         <LevelFitLine session={session} />
         <ReferralNotice session={session} />
+        {/* 週報 · 月報 (plan 345): the period just ended, once, at a glance. */}
+        <RecapLine session={session} hold={Boolean(fin?.playing)} />
         <section className="tdy-desk__panel tdy-desk__svc" aria-label={t.gateServicesTitle}>
           <Services
             lines={lines} isOn={isOn} share={run.share} toggle={toggle} toggleLine={toggleLine}
@@ -804,7 +809,7 @@ function DeskDay({ today, part = false }) {
 // the board, punched there; on a month (30 and on) night falls, a
 // lantern a day is set on the lake and the gold ticket rises out of
 // their light under the moon. What the finish adds stays for the visit.
-function ClearedGate({ today, desk, finish = null }) {
+function ClearedGate({ today, desk, finish = null, session = null }) {
   const { t, lang } = useLang()
   const summary = useProfileSummary()
   const fin = finish
@@ -993,6 +998,10 @@ function ClearedGate({ today, desk, finish = null }) {
   const gateCome = came('GATE')
   const foot = (
     <>
+      {/* 週報 · 月報 (plan 345): the period just ended, once -- on a
+          cleared day too, which a Sunday evening often is. On the desk
+          it stands in the column. */}
+      {!desk && <RecapLine session={session} hold={Boolean(fin?.playing)} />}
       {/* The duels as the board's row once the day is done (plan 287):
           the gate is shut, and the key with it. */}
       {(boardCome || hold) && (
@@ -1033,6 +1042,7 @@ function ClearedGate({ today, desk, finish = null }) {
         </div>
         {came('CHROME') && (
           <aside className={`tdy-desk__col${fin ? ' clrk-fade' : ''}`}>
+            <RecapLine session={session} hold={Boolean(fin?.playing)} />
             <DeskDay today={today} />
           </aside>
         )}

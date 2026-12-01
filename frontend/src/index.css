@@ -9201,6 +9201,81 @@ textarea:focus-visible {
    the quiet ink, what the choice adds in the selection's gold, every
    choice at one scale -- and its busiest day. */
 .tdy-rush__ring { border-color: var(--accent2); }
+/* 週報 · 月報 — the recap's stub (plan 345, the owner's pick T3): the
+   comeback row's shape, taller, the period at a glance. A ring for the
+   level, the share known before in the stamp's red and the period's own
+   in the panel's paper (the recap's dark look), the level inside; the
+   period and the share's evolution, the gains, the way in. */
+.tdy-recap__open { gap: var(--sp-4); padding-block: var(--sp-4); }
+.tdy-recap__ring {
+  /* The share at the period's start and end, set by RecapLine. */
+  --rcp-before: 0%;
+  --rcp-after: 0%;
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-pill);
+  background: conic-gradient(
+    var(--stamp-ink) 0 var(--rcp-before),
+    var(--text-on-panel) var(--rcp-before) var(--rcp-after),
+    /* The track from the panel's own two inks, which are sumi in both
+       themes (surface-line is paper's hairline in the light one, and
+       the period's paper slice vanished into it). */
+    color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel)) var(--rcp-after) 100%
+  );
+}
+.tdy-recap__ring::before {
+  content: '';
+  position: absolute;
+  inset: var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+}
+.tdy-recap__level {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  letter-spacing: var(--tr-term);
+  color: var(--text-on-panel);
+}
+.tdy-recap__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.tdy-recap__cap {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-on-panel-soft);
+}
+.tdy-recap__gains {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sp-2);
+  line-height: 1.2;
+  font-family: var(--font-display);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-panel);
+}
+.tdy-recap__gain { white-space: nowrap; }
+.tdy-recap__gains small {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-on-panel-soft);
+}
+.tdy-recap .tdy-door__go { color: var(--text-on-panel); }
 .rush-proj {
   display: flex;
   flex-direction: column;
@@ -33984,6 +34059,91 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tkb-foot { flex: none; }
 .tkb-foot .btn-depart--gate { width: 100%; }
 .tkb-status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
+
+/* ── 週報 · 月報 — the recap (plan 345) ──────────────────────────────
+   Profile › Recap: one card holding the two switches (the period, the
+   look) and the step through earlier periods, the image the learner
+   shares (drawn by lib/recapCard.js at 1080×1920, shown whole at the
+   column's width and never taller than the screen), and the gate. The
+   image's own sizes and inks are the board's, not this sheet's. */
+.rcp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: 0 var(--sp-5) var(--sp-6);
+}
+.rcp__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+}
+.rcp__step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.rcp__when {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: center;
+  color: var(--text-secondary);
+}
+.rcp__when-title { font-weight: 700; color: var(--text-primary); }
+.rcp__arrow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.rcp__arrow:disabled { opacity: 0.35; cursor: default; }
+.rcp__arrow:focus-visible { background: var(--sel-wash); }
+.rcp__arrow:hover:not(:disabled) { background: var(--sel-wash); }
+.rcp__card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - var(--safe-top) - var(--sp-8));
+  align-self: center;
+  width: 100%;
+}
+.rcp__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* The gate stays at the thumb, over the tab bar, as Today's does
+   (.tdy__foot): the image is a screen tall, and the share is the
+   reason the page exists. */
+.rcp__foot {
+  position: sticky;
+  bottom: var(--dock-bottom);
+  z-index: 1;
+  flex: none;
+  padding-bottom: var(--sp-4);
+  border-image: linear-gradient(to bottom, transparent, var(--bg-main) var(--sp-4)) fill 0 / 0 / var(--sp-4) var(--sp-5) 0;
+}
+.rcp__foot .btn-depart--gate { width: 100%; }
+.rcp__status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) {
+  .rcp__arrow { transition: none; }
+}
 
 .clrk--reduced .tkb-fa { animation: clr-tkb-fade-a 0.3s ease both !important; }
 .clrk--reduced .tkb-fb { animation: clr-tkb-fade-b 0.3s ease both !important; }

@@ -37,6 +37,7 @@ from routes.kana            import router as kana_router         # noqa: E402
 from routes.vocab           import router as vocab_router
 from routes.kanji           import router as kanji_router
 from routes.stats           import router as stats_router
+from routes.recap           import router as recap_router
 from routes.dictionary      import router as dictionary_router
 from routes.favorites       import router as favorites_router
 from routes.agenda          import router as agenda_router
@@ -204,6 +205,7 @@ app.include_router(kana_router)
 app.include_router(vocab_router)
 app.include_router(kanji_router)
 app.include_router(stats_router)
+app.include_router(recap_router)
 app.include_router(dictionary_router)
 app.include_router(favorites_router)
 app.include_router(agenda_router)

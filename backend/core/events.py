@@ -251,6 +251,9 @@ EVENTS: dict[str, frozenset[str]] = {
     "day_clear":      frozenset({"streak", "milestone", "tier"}),
     "rest_day_used":  frozenset({"days"}),
     "ticket_share":   frozenset({"days"}),
+    # The recap shared as an image (plan 345): its period and the theme
+    # it was drawn in, never the image or its figures.
+    "recap_share":    frozenset({"period", "theme"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -405,6 +408,10 @@ _MISSION_KINDS = frozenset({
 })
 
 VALUES: dict[str, dict[str, frozenset[str]]] = {
+    "recap_share": {
+        "period": frozenset({"week", "month"}),
+        "theme":  frozenset({"light", "dark"}),
+    },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.
     "boot_timeout": {
@@ -450,11 +457,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # opened, the gate's slip tapped, the link shared, a parrain named.
         # rush (plan 343): Today's notice of the new cards a catch-up
         # left behind -- its sheet opened, or the notice hidden for the day.
+        # recap (plan 345): Today's stub of the period just ended -- the
+        # recap opened from it, or the stub closed.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush"}),
+                              "rush", "recap"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose"}),

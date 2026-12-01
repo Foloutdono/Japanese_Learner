@@ -12,7 +12,7 @@ import { ProfileCard } from '../components/pass/LearnerCard'
 import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
 import { useDesk } from '../hooks/useDesk'
-import { StampBook, Records, ProfileDoors, TicketsDoor, AgendaDoor, HolderDoors } from '../components/profile/ProfileBlocks'
+import { StampBook, Records, ProfileDoors, TicketsDoor, RecapDoor, AgendaDoor, HolderDoors } from '../components/profile/ProfileBlocks'
 import { Banzuke } from '../components/profile/Banzuke'
 import { LineLedger } from '../components/profile/LineLedger'
 import { useAgenda } from '../stores/agenda'
@@ -188,6 +188,9 @@ export default function ProfileScreen({ session }) {
     // 記念切符 (plan 191): the tickets the streak earned, behind the
     // stamp book they were earned in.
     tickets: <TicketsDoor t={t} navigate={navigate} count={profile.tickets?.length ?? 0} />,
+    // 週報 · 月報 (plan 345): the recap, beside the tickets the same
+    // days earned.
+    recap: <RecapDoor t={t} navigate={navigate} />,
     // 時間割 (plan 202): the door to the agenda, under the tickets'.
     agenda: <AgendaDoor t={t} navigate={navigate} blocks={agenda} />,
     // Three figures: the reviews, the retention, the best perfect run --
@@ -253,6 +256,7 @@ export default function ProfileScreen({ session }) {
           {inserts.stamps}
           {inserts.missions}
           {inserts.tickets}
+          {inserts.recap}
           {inserts.agenda}
           {inserts.records}
           {inserts.ledger}

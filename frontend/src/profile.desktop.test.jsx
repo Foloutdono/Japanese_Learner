@@ -89,10 +89,11 @@ describe('the profile on the desk', () => {
     await mount()
     // Statistics and Settings hang under the lit gate on the rail; the
     // doors the page draws are the tickets' (plan 191) and the agenda's
-    // (plan 202), which the rail does not hold: one lattice of two slim
-    // rows under the card since plan 248.
+    // (plan 202), which the rail does not hold, and the recap's between
+    // them (plan 345): one lattice of slim rows under the card since
+    // plan 248.
     const doors = $$('.record--door')
-    expect(doors.map(d => d.getAttribute('href'))).toEqual(['/profile/tickets', '/profile/settings/agenda'])
+    expect(doors.map(d => d.getAttribute('href'))).toEqual(['/profile/tickets', '/profile/recap', '/profile/settings/agenda'])
     expect(doors.every(d => d.parentElement === doors[0].parentElement)).toBe(true)
     expect(doors[0].parentElement.previousElementSibling.dataset.guide).toBe('profile.pass')
     const [a, b] = doors.map(d => d.getBoundingClientRect())

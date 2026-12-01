@@ -3569,6 +3569,40 @@ const clrTickets = {
 // ── 191:tickets end ──
 
 
+// ── 345:recap ──
+// 週報 · 月報 — the recap (plan 345): Profile › Recap, the image a
+// learner shares of their week or month (lib/recapCard.js).
+const recap = {
+  rcpDoor: 'Recap',
+  rcpTitle: 'Recap',
+  rcpWeek: 'Week',
+  rcpMonth: 'Month',
+  rcpLight: 'Light',
+  rcpDark: 'Dark',
+  rcpPeriodLabel: 'Period',
+  rcpThemeLabel: 'Look',
+  rcpEarlier: 'Earlier',
+  rcpLater: 'Later',
+  rcpShare: 'Share my recap',
+  rcpFailedLoad: 'The recap could not be loaded.',
+  rcpWeekNo: n => `Week ${n}`,
+  rcpKinds: { vocab: 'Words', kanji: 'Kanji', grammar: 'Grammar' },
+  rcpFoot: (day, next) => day != null
+    ? (next ? `Day ${day} on Tsuji · next stop ${next}` : `Day ${day} on Tsuji`)
+    : (next ? `Next stop ${next}` : 'Tsuji'),
+  rcpShareText: period => (period === 'month' ? 'My month learning Japanese on Tsuji' : 'My week learning Japanese on Tsuji'),
+  rcpAlt: (when, level, before, after, gains) => `${when}: ${level}, ${before ? `${before} → ${after}` : after}. New: ${gains}.`,
+  rcpOfferWeek: 'Your week',
+  rcpOfferMonth: 'Your month',
+  rcpOfferWords: 'words',
+  rcpOfferKanji: 'kanji',
+  rcpOfferGo: 'Share it',
+  rcpOfferHide: 'Hide until the next one',
+  rcpOfferAria: (when, level, share, words, kanji, grammar) => `${when}: ${level} ${share}, ${words} new words, ${kanji} new kanji, ${grammar} new grammar points. Open the recap to share it.`,
+}
+// ── 345:recap end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4086,6 +4120,7 @@ export default {
   ...clrFinish,
   ...clrRestday,
   ...clrTickets,
+  ...recap,
   ...reviewPlan,
   ...rush,
   ...transfer,
