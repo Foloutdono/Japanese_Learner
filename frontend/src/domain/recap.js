@@ -83,8 +83,9 @@ export function recapDayLabels(data, lang) {
 }
 
 /** The foot: how long the learner has been riding, and the next stop. */
-export function recapFoot(data, t) {
-  return t.rcpFoot(data.dayOnTsuji ?? null, data.nextLevel ?? null)
+export function recapFoot(data, t, lang) {
+  const day = data.dayOnTsuji == null ? null : new Intl.NumberFormat(intlLocale(lang)).format(data.dayOnTsuji)
+  return t.rcpFoot(day, data.nextLevel ?? null)
 }
 
 /** The name the image prints: the card's own name, else the handle. A

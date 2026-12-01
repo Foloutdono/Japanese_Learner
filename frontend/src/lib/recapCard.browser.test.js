@@ -12,6 +12,8 @@ vi.mock('./track', () => ({ track: (...a) => track(...a) }))
 
 const { drawRecap, renderRecapPng, shareRecap, RECAP_W, RECAP_H, RECAP_INKS } = await import('./recapCard')
 const en = (await import('../locales/en/index.js')).default
+const fr = (await import('../locales/fr/index.js')).default
+const id = (await import('../locales/id/index.js')).default
 
 const WEEK = {
   period: 'week', back: 0, start: '2026-11-23', end: '2026-11-29',
@@ -73,11 +75,52 @@ describe('the recap image', () => {
     }
   }
 
-  it('fits a long name and a large gain without throwing', async () => {
-    const canvas = document.createElement('canvas')
-    const big = { ...MONTH, kinds: MONTH.kinds.map(k => ({ ...k, gain: 12345 })) }
-    await expect(drawRecap(canvas, { ...input, data: big, name: 'Bartholomew Montgomery' })).resolves.toBe(canvas)
-  })
+  // The biggest a recap can say: six-figure gains, the whole level in a
+  // month, an N1 learner (no next stop) on day 12,345, a 24-character
+  // name, and the languages whose words and dates run longest.
+  const HUGE = {
+    ...MONTH, start: '2026-09-01', end: '2026-09-30', level: 'N1', nextLevel: null,
+    before: 0, after: 100, dayOnTsuji: 12345,
+    kinds: [
+      { kind: 'vocab', gain: 123456, before: 0, after: 100 },
+      { kind: 'kanji', gain: 98765, before: 3, after: 100 },
+      { kind: 'grammar', gain: 1234, before: 99, after: 100 },
+    ],
+    days: MONTH.days.map((d, i) => ({ date: `2026-09-${d.date.slice(-2)}`, cards: i % 3 ? 999 : 4 })),
+  }
+  const NEW_YEAR = { ...HUGE, period: 'week', start: '2026-12-28', end: '2027-01-03', days: WEEK.days.map(d => ({ ...d, cards: 5000 })) }
+
+  // Columns of the image that hold nothing but the ground.
+  function bare(ctx, c, x0, x1, y0, y1) {
+    const { data } = ctx.getImageData(x0, y0, x1 - x0, y1 - y0)
+    const [r, g, b] = rgb(c.bg)
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.abs(data[i] - r) > 12 || Math.abs(data[i + 1] - g) > 12 || Math.abs(data[i + 2] - b) > 12) return false
+    }
+    return true
+  }
+
+  for (const [data, theme, t, lang, name] of [
+    [HUGE, 'light', en, 'en', 'Bartholomew-Alexander Mo'],
+    [HUGE, 'dark', id, 'id', 'Wiwik Sulistyowati Putri'],
+    [NEW_YEAR, 'dark', fr, 'fr', '山田 花子'],
+  ]) {
+    it(`keeps every figure in its place at the biggest (${lang}, ${data.period})`, async () => {
+      const c = RECAP_INKS[theme]
+      const canvas = document.createElement('canvas')
+      await drawRecap(canvas, { data, theme, name, t, lang })
+      const ctx = canvas.getContext('2d')
+      // Nothing reaches the side margins.
+      expect(bare(ctx, c, 0, 48, 0, RECAP_H)).toBe(true)
+      expect(bare(ctx, c, RECAP_W - 48, RECAP_W, 0, RECAP_H)).toBe(true)
+      // No gain runs into the next column: the gutter between them stays clear.
+      const colW = (RECAP_W - 128) / 3
+      for (const i of [1, 2]) {
+        const edge = Math.round(64 + colW * i)
+        expect(bare(ctx, c, edge - 20, edge - 2, 1180, 1300)).toBe(true)
+      }
+    })
+  }
 
   it('makes a PNG', async () => {
     const blob = await renderRecapPng(input)

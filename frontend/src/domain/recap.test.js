@@ -68,10 +68,17 @@ describe('the recap: what the image prints (plan 345)', () => {
   })
 
   it('says the days on Tsuji and the next stop, as far as it knows them', () => {
-    expect(recapFoot(WEEK, en)).toBe('Day 213 on Tsuji · next stop N3')
-    expect(recapFoot({ ...WEEK, nextLevel: null }, en)).toBe('Day 213 on Tsuji')
-    expect(recapFoot({ ...WEEK, dayOnTsuji: null }, en)).toBe('Next stop N3')
-    for (const t of [fr, es, id]) expect(recapFoot(WEEK, t)).toMatch(/213.*N3/)
+    expect(recapFoot(WEEK, en, 'en')).toBe('Day 213 on Tsuji · next stop N3')
+    expect(recapFoot({ ...WEEK, nextLevel: null }, en, 'en')).toBe('Day 213 on Tsuji')
+    expect(recapFoot({ ...WEEK, dayOnTsuji: null }, en, 'en')).toBe('Next stop N3')
+    for (const [t, lang] of [[fr, 'fr'], [es, 'es'], [id, 'id']]) expect(recapFoot(WEEK, t, lang)).toMatch(/213.*N3/)
+  })
+
+  it('groups a long ride and a big gain as the language does', () => {
+    expect(recapFoot({ ...WEEK, dayOnTsuji: 12345 }, en, 'en')).toBe('Day 12,345 on Tsuji · next stop N3')
+    expect(recapFoot({ ...WEEK, dayOnTsuji: 12345 }, fr, 'fr')).toMatch(/^Jour 12\s345 sur Tsuji/)
+    expect(recapGain(123456, 'id')).toBe('+123.456')
+    expect(recapGain(0, 'en')).toBe('+0')
   })
 
   it("prints the card's own name, else the handle", () => {

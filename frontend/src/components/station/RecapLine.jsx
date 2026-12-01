@@ -100,10 +100,12 @@ function Stub({ offer, session }) {
         </span>
         <span className="tdy-recap__body" aria-hidden="true">
           <span className="tdy-recap__cap">{when} · {shareText}</span>
+          {/* Each figure with its word, whole: a long month wraps between
+              them, never inside one, and nothing is cut. */}
           <span className="tdy-recap__gains">
-            {recapGain(words, lang)} <small>{t.rcpOfferWords}</small>{' '}
-            {recapGain(kanji, lang)} <small>{t.rcpOfferKanji}</small>{' '}
-            {recapGain(grammar, lang)}
+            <span className="tdy-recap__gain">{recapGain(words, lang)} <small>{t.rcpOfferWords}</small></span>{' '}
+            <span className="tdy-recap__gain">{recapGain(kanji, lang)} <small>{t.rcpOfferKanji}</small></span>{' '}
+            <span className="tdy-recap__gain">{recapGain(grammar, lang)}</span>
           </span>
           <span className="tdy-door__go">{t.rcpOfferGo}<ChevronIcon direction="right" size={16} /></span>
         </span>

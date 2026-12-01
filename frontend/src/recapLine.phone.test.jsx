@@ -106,6 +106,33 @@ describe("the recap's stub on Today at 390×844", () => {
     expect(gains.scrollWidth).toBeLessThanOrEqual(gains.clientWidth + 1)
   })
 
+  it('keeps a big month whole: each figure with its word, nothing cut', async () => {
+    const big = vi.fn(async () => ({
+      period: 'month', back: 1, start: '2026-11-01', end: '2026-11-30',
+      level: 'N1', nextLevel: null, before: 0, after: 100, dayOnTsuji: 12345,
+      kinds: [
+        { kind: 'vocab', gain: 12345, before: 0, after: 100 },
+        { kind: 'kanji', gain: 9876, before: 0, after: 100 },
+        { kind: 'grammar', gain: 1234, before: 0, after: 100 },
+      ],
+      days: [],
+    }))
+    apiJson.mockImplementationOnce(big)
+    summary = { recapOffer: { period: 'month', back: 1, start: '2026-11-01' } }
+    await mount()
+    const row = $('.tdy-recap').getBoundingClientRect()
+    const gains = [...document.querySelectorAll('.tdy-recap__gain')]
+    expect(gains.map(g => g.textContent.replace(/\s+/g, ' ').trim())).toEqual(['+12,345 words', '+9,876 kanji', '+1,234'])
+    for (const g of gains) {
+      const r = g.getBoundingClientRect()
+      expect(r.left).toBeGreaterThanOrEqual(row.left)
+      expect(r.right).toBeLessThanOrEqual(row.right)
+      expect(g.scrollWidth).toBeLessThanOrEqual(g.clientWidth + 1)
+    }
+    expect($('.tdy-recap__cap').textContent).toBe('Your month · 0 → 100%')
+    expect(row.right).toBeLessThanOrEqual(window.innerWidth)
+  })
+
   it('opens the recap on that period, and the period is seen', async () => {
     await mount()
     $('.tdy-recap__open').click()

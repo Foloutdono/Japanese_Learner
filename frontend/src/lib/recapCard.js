@@ -56,6 +56,15 @@ async function loadFonts(texts) {
   ].map(font => document.fonts.load(font, all).catch(() => [])))
 }
 
+// The narrow no-break space French and others group digits with (12 345,
+// 62 %) has no glyph in Space Grotesk: drawn a character at a time it
+// measured nothing, and +12 345 read +12345. The plain no-break space
+// keeps the gap and the line whole.
+const SPACES = /[\u202f\u2009]/g
+function glyphs(str) {
+  return [...str.replace(SPACES, '\u00a0')]
+}
+
 /** Text at a baseline with CSS's letter-spacing (`ls`, px), drawn a
  *  character at a time when spaced, so every browser draws it alike.
  *  Returns its width. */
@@ -64,7 +73,8 @@ function text(ctx, str, x, y, { size, weight = 700, color, align = 'left', ls = 
   ctx.fillStyle = color
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
-  const chars = [...str]
+  const chars = glyphs(str)
+  str = chars.join('')
   const width = ls ? chars.reduce((w, c) => w + ctx.measureText(c).width + ls, 0) - ls : ctx.measureText(str).width
   let at = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x
   if (!ls) {
@@ -78,11 +88,15 @@ function text(ctx, str, x, y, { size, weight = 700, color, align = 'left', ls = 
   return width
 }
 
-/** The largest size, from `size` down to `min`, at which `str` fits `room`. */
+/** The largest size, from `size` down to `min`, at which `str` fits
+ *  `room`, measured as text() draws it (`ls` a fraction of the size,
+ *  none after the last character). The floor is low on purpose: a
+ *  figure shrinks before it runs into its neighbour. */
 function fit(ctx, str, room, { size, min, weight = 700, ls = 0 }) {
+  const chars = glyphs(str)
   for (let s = size; s > min; s -= 2) {
     ctx.font = `${weight} ${s}px ${SANS}`
-    const w = [...str].reduce((acc, c) => acc + ctx.measureText(c).width + ls * s, 0)
+    const w = chars.reduce((acc, c) => acc + ctx.measureText(c).width + ls * s, 0) - (chars.length ? ls * s : 0)
     if (w <= room) return s
   }
   return min
@@ -118,7 +132,7 @@ export async function drawRecap(canvas, { data, theme = 'light', name = '', t, l
   const share = recapShare(data, lang)
   const kinds = recapKinds(data, t)
   const labels = recapDayLabels(data, lang)
-  const foot = recapFoot(data, t)
+  const foot = recapFoot(data, t, lang)
   const shown = name.toLocaleUpperCase()
   await loadFonts([shown, head.title, head.sub, data.level, foot, ...kinds.map(k => k.label), ...labels.map(l => l.text)])
 
@@ -134,7 +148,7 @@ export async function drawRecap(canvas, { data, theme = 'light', name = '', t, l
   ctx.font = `500 26px ${SANS}`
   const sideW = Math.max(titleW, ctx.measureText(head.sub).width)
   const nameRoom = INNER - sideW - 32
-  const nameSize = fit(ctx, shown, nameRoom, { size: 170, min: 64, ls: -0.06 })
+  const nameSize = fit(ctx, shown, nameRoom, { size: 170, min: 32, ls: -0.06 })
   text(ctx, shown, PAD_X - nameSize * 0.04, 184, { size: nameSize, color: c.ink, ls: -0.06 * nameSize })
   text(ctx, head.title, RECAP_W - PAD_X, 148, { size: 26, color: c.ink, align: 'right' })
   text(ctx, head.sub, RECAP_W - PAD_X, 182, { size: 26, weight: 500, color: c.muted, align: 'right' })
@@ -166,7 +180,7 @@ export async function drawRecap(canvas, { data, theme = 'light', name = '', t, l
   kinds.forEach((k, i) => {
     const x = PAD_X + colW * i
     const gain = recapGain(k.gain, lang)
-    const size = fit(ctx, gain, colW - 24, { size: data.period === 'month' ? 132 : 150, min: 72, ls: -0.07 })
+    const size = fit(ctx, gain, colW - 24, { size: data.period === 'month' ? 132 : 150, min: 32, ls: -0.07 })
     text(ctx, gain, x - size * 0.02, 1293, { size, color: c.fresh, ls: -0.07 * size })
     text(ctx, k.label.toLocaleUpperCase(), x, 1335, { size: 32, color: c.ink })
     const barW = colW - 24
@@ -215,7 +229,7 @@ export async function drawRecap(canvas, { data, theme = 'light', name = '', t, l
     ctx.fillStyle = c.ink
     ctx.fillRect(PAD_X, footY, INNER, 3)
   }
-  const footSize = fit(ctx, foot, INNER - 56 - 56 - 32, { size: 28, min: 20 })
+  const footSize = fit(ctx, foot, INNER - 56 - 56 - 32, { size: 28, min: 16 })
   text(ctx, foot, PAD_X + 28, footY + 60, { size: footSize, color: c.footInk })
   mark(ctx, RECAP_W - PAD_X - 28 - 56, footY + 22, 56, c.footInk, c.road)
   return canvas
