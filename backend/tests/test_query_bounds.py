@@ -68,6 +68,29 @@ class TestQueryBounds:
         ("/api/pvp/duels/1/live", "v", 0, duel_paper.ITEMS + 1),
     ]
 
+    # A tier is counted from 1: tier_bounds() read 0 as nothing and a
+    # negative tier as a slice from the end of the deck, whose cards
+    # were then served, counted and listed.
+    TIER_PATHS = [
+        "/api/frequency/vocab/card?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/cards?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/stats?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/tier/{}/items",
+        "/api/reading/batch?source=frequency&domain=vocab&tier={}",
+        "/api/translation/batch?source=frequency&domain=vocab&tier={}",
+    ]
+
+    def test_a_tier_below_one_returns_422(self):
+        for path in self.TIER_PATHS:
+            for tier in (0, -1):
+                resp = client.get(path.format(tier))
+                assert resp.status_code == 422, f"{path} accepted tier={tier}: got {resp.status_code}"
+
+    def test_a_first_tier_is_still_accepted(self):
+        for path in self.TIER_PATHS:
+            resp = client.get(path.format(1))
+            assert resp.status_code != 422, f"{path} rejected tier=1: {resp.text}"
+
     def test_an_overlong_query_string_returns_422(self):
         assert client.get("/api/dictionary?q=" + "a" * 201).status_code == 422
         assert client.get("/api/dictionary?q=" + "a" * 20).status_code != 422

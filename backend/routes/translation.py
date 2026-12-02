@@ -120,7 +120,7 @@ def get_translation_batch(
     source: str,                         # "level" | "frequency" | "mastery"
     level: str | None = None,
     domain: str | None = None,
-    tier: int | None = None,
+    tier: int | None = Query(None, ge=1),
     tier_size: int = reading.freq.DEFAULT_TIER_SIZE,
     count: int = reading.DEFAULT_BATCH,
     lang: str = "en",
