@@ -28,6 +28,7 @@
 # particular study/mcq.py's pick_distractors is deliberately NOT used:
 # it draws from the module-global `random`, which would make the
 # score-time regeneration disagree with the paper the learner saw.
+import copy
 import random
 from functools import lru_cache
 
@@ -269,8 +270,10 @@ def _climb_block(seed: int, level: str) -> tuple[tuple[dict, ...], frozenset, fr
 
 
 def level_block(seed: int, level: str) -> list[dict]:
-    """The questions the climb asks at `level`, answers included."""
-    return list(_climb_block(seed, level)[0])
+    """The questions the climb asks at `level`, answers included. A copy:
+    the block is cached for every answer to come, so a caller that
+    changed a question would change it for the rest of the climb."""
+    return copy.deepcopy(list(_climb_block(seed, level)[0]))
 
 
 def walk(seed: int, answers: dict[str, str], stop: bool = False) -> dict:

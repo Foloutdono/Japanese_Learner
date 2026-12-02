@@ -75,7 +75,7 @@ export function DestinationPage() {
   const arrivals = volumes && startLevel && nowMs
     ? Object.fromEntries(options.map(level => [
       level,
-      goalDerived(volumes, startLevel, { dest: level, mode: 'service', perDay: pace }, new Date(nowMs)).targetDate,
+      goalDerived(volumes, startLevel, { dest: level, mode: 'service', perDay: pace }, new Date(nowMs), summary?.lines).targetDate,
     ]))
     : {}
   const model = useMemo(() => (status && nowMs ? journeyModel(status, new Date(nowMs)) : null), [status, nowMs])
@@ -103,7 +103,7 @@ export function DestinationPage() {
     if (!chosenDest || !dirty || !volumes) return
     playUi('click')
     // A fresh clock for the printed date: the office's own rule.
-    const target = iso(goalDerived(volumes, startLevel, { dest: chosenDest, mode: 'service', perDay: pace }, new Date()).targetDate)
+    const target = iso(goalDerived(volumes, startLevel, { dest: chosenDest, mode: 'service', perDay: pace }, new Date(), summary?.lines).targetDate)
     const body = { goalLevel: chosenDest, goalTargetDate: target, dailyNewTarget: pace }
     send(currentSession().then(session => apiJson('/api/journey/goal', session, { method: 'POST', body: JSON.stringify(body) })), 'issued')
   }
