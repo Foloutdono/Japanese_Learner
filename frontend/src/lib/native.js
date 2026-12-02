@@ -129,6 +129,24 @@ export async function saveBlob(blob, filename) {
   await Share.share({ title: filename, url: uri })
 }
 
+/** An image the learner sends on (the recap, a ticket): written to the
+ *  cache and handed to the system's share sheet as a file. The WebView
+ *  has neither navigator.share for a file nor a downloads folder, so the
+ *  web's fallback, an anchor's download, did nothing there and the
+ *  screen said "Image saved." over nothing. */
+export async function shareImage(blob, filename, text) {
+  const data = await blobToBase64(blob)
+  const { uri } = await Filesystem.writeFile({ path: filename, data, directory: Directory.Cache })
+  try {
+    await Share.share({ files: [uri], ...(text ? { text } : {}) })
+    return 'shared'
+  } catch (e) {
+    // Both shells reject a dismissed sheet with "Share canceled".
+    if (/cancel/i.test(String(e?.message ?? e))) return 'cancelled'
+    throw e
+  }
+}
+
 /** The OS's own prompt, once, from the boarding's Allow. */
 export async function requestNudgePermission() {
   try {
