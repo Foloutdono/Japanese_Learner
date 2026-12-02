@@ -165,6 +165,9 @@ export const VideoPlayer = forwardRef(function VideoPlayer({
           onStateChange: e => tellState(e.data),
         },
       })
+    }).catch(() => {
+      // The API did not load: the frame stays empty, and the loader has
+      // forgotten the failure, so the next mount asks again.
     })
     return () => {
       cancelled = true

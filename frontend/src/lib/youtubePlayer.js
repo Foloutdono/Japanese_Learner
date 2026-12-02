@@ -11,7 +11,7 @@ export function loadYouTubeIframeAPI() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
   if (apiPromise) return apiPromise
 
-  apiPromise = new Promise((resolve) => {
+  apiPromise = new Promise((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady
     window.onYouTubeIframeAPIReady = () => {
       if (previous) previous()
@@ -19,6 +19,15 @@ export function loadYouTubeIframeAPI() {
     }
     const script = document.createElement('script')
     script.src = 'https://www.youtube.com/iframe_api'
+    // A script that never loads (a blocker, no network) never calls the
+    // ready hook: without this the promise hung, and being kept, every
+    // later player hung on it until a reload. Forgotten instead, so the
+    // next player asks again.
+    script.onerror = () => {
+      apiPromise = null
+      script.remove()
+      reject(new Error('youtube_api_unavailable'))
+    }
     document.head.appendChild(script)
   })
   return apiPromise
