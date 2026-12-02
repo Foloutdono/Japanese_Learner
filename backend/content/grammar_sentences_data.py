@@ -33,11 +33,6 @@ def get_sentences(level: str, pattern: str) -> list[dict]:
     return SENTENCES_BY_LEVEL.get(level, {}).get(pattern, [])
 
 
-def has_sentences(level: str, pattern: str) -> bool:
-    """Whether fill_in can offer this point -- see study/modes.eligible_for."""
-    return bool(get_sentences(level, pattern))
-
-
 def translation(example: dict, lang: str) -> str:
     """The sentence's translation in the learner's language, English
     where that language's is not written yet (Spanish, plan 302)."""

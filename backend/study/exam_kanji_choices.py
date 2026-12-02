@@ -450,15 +450,6 @@ def lookalike_score(a: str, b: str) -> float:
     return score
 
 
-def lookalikes(char: str, level: str, count: int = 8) -> list[str]:
-    """The kanji of `level` (cumulative) that look most like `char`."""
-    from study.llm_shared import kanji_set_for_level
-
-    pool = [c for c in sorted(kanji_set_for_level(level)) if c != char]
-    ranked = sorted(((lookalike_score(char, c), c) for c in pool), key=lambda t: (-t[0], t[1]))
-    return [c for score, c in ranked if score >= 1.0][:count]
-
-
 # A wrong spelling is a kanji the learner could take for the right one. The
 # curated sets (日 目 白 百, 入 人 八) and the strongest shape/reading matches
 # score 6 and over; below that the score is mostly a shared stroke count and

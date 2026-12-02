@@ -185,20 +185,6 @@ def pool_meaning(entry: dict, lang: str) -> str:
     return pool_line(entry.get("kanji", ""), entry.get("kana", ""), lang) or english
 
 
-def search_pool(q: str, limit: int = 2000, lang: str = "fr") -> list[tuple[str, str]]:
-    """(kanji, kana) of the pool words whose French (or `lang`'s) line
-    contains `q`, case-insensitively -- the French half of the
-    dictionary's gloss search, which otherwise matched JMdict's English
-    alone (« cheval » found one pool word where "horse" finds 335)."""
-    conn = _conn(lang)
-    if conn is None or not q:
-        return []
-    from study.search_match import fold
-    return conn.execute(
-        "SELECT kanji, kana FROM pool_line WHERE fold LIKE ? LIMIT ?", (f"%{fold(q)}%", limit),
-    ).fetchall()
-
-
 def counts(lang: str = "fr") -> dict[str, int]:
     """Rows per table -- for the tests and the build report."""
     conn = _conn(lang)

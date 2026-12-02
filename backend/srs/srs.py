@@ -1127,9 +1127,12 @@ class SRSEngine:
         keeps the pre-existing rows in the database behaving exactly as they
         did before this change.
 
-        The `card_ids is None` branch keeps the old whole-table scan. Its
-        only caller is build_session, which is not reachable from a route
-        today. (get_due_count was the other, and was deleted: it counted
+        The `card_ids is None` branch keeps the old whole-table scan. It has
+        no caller left — build_session, its only one, was dead code and was
+        deleted (dead-code sweep, 2026-12-02) — and is kept rather than
+        removed outright since narrowing a widely-used method's behaviour
+        is a bigger change than deleting its one caller. (get_due_count was
+        the other caller of that shape, and was deleted earlier: it counted
         every user's due cards with no scoping at all.)
         """
         # As in get_due_cards: an empty pool is no cards, not the table.
@@ -1181,42 +1184,6 @@ class SRSEngine:
                 sql_cards = "DELETE FROM cards WHERE id = ANY(%s)"
                 self._log_sql("delete_cards_rows", sql_cards, (card_ids,))
                 cur.execute(sql_cards, (card_ids,))
-
-    def get_deck_stats(self, mode: str) -> dict[str, Any]:
-        with self.storage.connection() as conn:
-            with conn.cursor() as cur:
-                sql = """
-                    SELECT
-                        COUNT(*) AS total,
-                        COUNT(*) FILTER (WHERE cm.card_id IS NULL OR cm.total_reviews = 0) AS new,
-                        COUNT(*) FILTER (WHERE cm.card_id IS NOT NULL AND cm.total_reviews > 0 AND cm.interval_days < 21) AS learning,
-                        COUNT(*) FILTER (WHERE cm.card_id IS NOT NULL AND cm.total_reviews > 0 AND cm.interval_days >= 21) AS mastered,
-                        COUNT(*) FILTER (WHERE cm.card_id IS NOT NULL AND cm.total_reviews > 0 AND cm.next_review <= NOW()) AS due_now
-                    FROM cards c
-                    LEFT JOIN card_modes cm
-                      ON cm.card_id = c.id AND cm.mode = %s
-                """
-                self._log_sql("get_deck_stats", sql, (mode,))
-                cur.execute(sql, (mode,))
-                row = cur.fetchone()
-        if not row:
-            return {"total": 0, "new": 0, "learning": 0, "mastered": 0, "due_now": 0}
-        return {
-            "total": int(row[0] or 0),
-            "new": int(row[1] or 0),
-            "learning": int(row[2] or 0),
-            "mastered": int(row[3] or 0),
-            "due_now": int(row[4] or 0),
-        }
-
-    def build_session(self, mode: str, new_limit: int = 10, review_limit: int = 100) -> list[str]:
-        due = self.get_due_cards(mode, limit=review_limit)
-        if len(due) < review_limit:
-            new = self.get_new_cards(mode, limit=max(0, new_limit))
-        else:
-            new = []
-        session = due + new
-        return session[: review_limit + new_limit]
 
     def get_bulk_stats(self, card_ids: list[str], mode: str) -> dict[str, str]:
         with self.storage.connection() as conn:

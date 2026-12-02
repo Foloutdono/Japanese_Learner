@@ -51,13 +51,6 @@ def iter_keys():
         yield key
 
 
-def iter_items():
-    """Drop-in for `for key, senses in _VOCAB_MEANINGS.items():`."""
-    cursor = _conn().execute("SELECT key, blob FROM curated_senses")
-    for key, blob in cursor:
-        yield key, json.loads(blob)
-
-
 def keys_with_examples() -> set[str]:
     """Replacement for vocab_extras.py's `_build_deck_words_with_examples()`
     — that function used to decode every sense blob in

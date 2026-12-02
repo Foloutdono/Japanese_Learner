@@ -59,7 +59,6 @@ from study.structures import (
 )
 from study.modes import (
     MODES,
-    FLASHCARD as BASE_FLASHCARD,
     GRAMMAR as MODE_GRAMMAR,
     STANDARD as MODE_STANDARD,
     KANA as MODE_KANA,
