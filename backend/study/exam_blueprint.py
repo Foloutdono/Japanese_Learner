@@ -50,13 +50,6 @@
 # separately. A mondai's `scoring_section` field is what actually
 # decides which bucket its points fall into — never derive it from
 # which timing section it's administered under.
-SCORING_SECTIONS = {
-    "N5": ["vocabulary_grammar_reading", "listening"],
-    "N4": ["vocabulary_grammar_reading", "listening"],
-    "N3": ["vocabulary", "grammar_reading", "listening"],
-    "N2": ["vocabulary", "grammar_reading", "listening"],
-    "N1": ["vocabulary", "grammar_reading", "listening"],
-}
 
 # total_min/total_max out of 180. section_mins are the per-section
 # 基準点 a candidate must clear — missing ANY ONE fails the whole

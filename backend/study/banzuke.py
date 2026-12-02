@@ -56,8 +56,6 @@ TOP = len(DIVISIONS) - 1
 SHARE = 0.2
 # The places a podium shows.
 PODIUM = 3
-PERIODS = ("all", "week", "division")
-SCOPES = ("all", "level")
 
 _TTL = 60.0
 _lock = threading.Lock()
