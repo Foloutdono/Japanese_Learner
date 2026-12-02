@@ -58,7 +58,7 @@ export function JourneyBody({ status, model, now, volumes, summary, session, onL
   const signed = new Intl.NumberFormat(loc, { maximumFractionDigits: 1, signDisplay: 'always' })
   const int = new Intl.NumberFormat(loc)
   const start = status.goalStartLevel ?? summary?.jlptLevel ?? null
-  const stations = journeyStations(volumes, start, status.goalLevel, status.itemsTotal)
+  const stations = journeyStations(volumes, start, status.goalLevel, status.itemsTotal, summary?.lines)
   const { youF, planF, behind: itemsBehind } = journeyPositions(status, model, now)
 
   // The head's second line: the stop the train is heading for, and how

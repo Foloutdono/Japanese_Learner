@@ -35,7 +35,7 @@ import { JourneyLine } from './GhostTrack'
 export function JourneyCard({ status, model, now, volumes, summary, tier = 'free' }) {
   const { t } = useLang()
   const start = status.goalStartLevel ?? summary?.jlptLevel ?? null
-  const stations = journeyStations(volumes, start, status.goalLevel, status.itemsTotal)
+  const stations = journeyStations(volumes, start, status.goalLevel, status.itemsTotal, summary?.lines)
   const { youF, planF } = journeyPositions(status, model, now)
 
   // The head: the drift in days, signed (deltaDays is projected − planned,

@@ -76,7 +76,7 @@ export function ServicePage({ session }) {
 
   const now = nowMs ? new Date(nowMs) : null
   const arrive = perDay => (withDest && volumes && startLevel && now && perDay > 0
-    ? goalDerived(volumes, startLevel, { dest, mode: 'service', perDay }, now).targetDate
+    ? goalDerived(volumes, startLevel, { dest, mode: 'service', perDay }, now, summary?.lines).targetDate
     : null)
   const model = status && now ? journeyModel(status, now) : null
   const actual = model?.actualPerDay > 0 ? model.actualPerDay : null
@@ -129,7 +129,7 @@ export function ServicePage({ session }) {
     setBusy(true)
     setFailed(false)
     // A fresh clock for the printed date: the office's own rule.
-    const target = iso(goalDerived(volumes, startLevel, { dest, mode: 'service', perDay: chosen }, new Date()).targetDate)
+    const target = iso(goalDerived(volumes, startLevel, { dest, mode: 'service', perDay: chosen }, new Date(), summary?.lines).targetDate)
     currentSession()
       .then(session => apiJson('/api/journey/reprint', session, { method: 'POST', body: JSON.stringify({ goalTargetDate: target, dailyNewTarget: chosen }) }))
       .then(() => Promise.all([refreshJourney(), refreshSummary()]))

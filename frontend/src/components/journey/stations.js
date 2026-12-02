@@ -7,8 +7,10 @@ import { levelItems } from '../../domain/journeyProjection'
 // journey with. Shared by the status sheet (StatusSheet) and the
 // onboarding's 案内 promise scene; its own module because component
 // files export components only (react-refresh's rule). Without
-// volumes the drawing degrades to departure + destination.
-export function journeyStations(volumes, startLevel, goalLevel, itemsTotal) {
+// volumes the drawing degrades to departure + destination. `lines` are
+// the lines the learner rides (profile `lines`, null for all three):
+// itemsTotal is priced at them, so the stops are too.
+export function journeyStations(volumes, startLevel, goalLevel, itemsTotal, lines = null) {
   const base = [{ label: '発', jp: true, pos: 0 }]
   // The kana stop is the whole line for the ride that names it: one
   // station, at the end, drawn without volumes because there is
@@ -20,7 +22,7 @@ export function journeyStations(volumes, startLevel, goalLevel, itemsTotal) {
   }
   let cumulative = journeyIncludesKana(startLevel) ? (volumes.kana ?? 0) : 0
   const stops = journeyLevels(startLevel, goalLevel).map(level => {
-    cumulative += levelItems(volumes, level)
+    cumulative += levelItems(volumes, level, lines ?? undefined)
     return { label: level, pos: Math.min(cumulative / itemsTotal, 1) * 100 }
   })
   return [...base, ...stops]

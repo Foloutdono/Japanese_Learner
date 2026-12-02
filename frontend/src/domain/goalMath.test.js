@@ -57,6 +57,14 @@ describe('journeyLevels / journeyItems', () => {
     expect(journeyItems(VOLUMES, 'N4', 'N3')).toBe(871 + 2270)
     expect(journeyItems(VOLUMES, 'N2')).toBe(2234 + 4779)
   })
+
+  // routes/journey.py's _items_total prices only the lines the learner
+  // rides; null (an account boarded before the question) is all three.
+  it('prices only the lines the learner rides', () => {
+    expect(journeyItems(VOLUMES, 'N4', 'N3', ['vocab'])).toBe(634 + 1832)
+    expect(journeyItems(VOLUMES, 'N5', 'N5', ['vocab', 'grammar'])).toBe(224 + 667 + 71)
+    expect(journeyItems(VOLUMES, 'N4', 'N3', null)).toBe(871 + 2270)
+  })
 })
 
 describe('requiredPerDay', () => {
