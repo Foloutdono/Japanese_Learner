@@ -156,7 +156,7 @@ describe('getTranslations', () => {
   it('shares the request on its way, and keeps no failure', async () => {
     const real = globalThis.fetch
     try {
-      globalThis.fetch = vi.fn(async url => ({ json: async () => ({ url }) }))
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       const [a, b] = await Promise.all([getTranslations('xx'), getTranslations('xx')])
       expect(a).toBe(b)
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
@@ -165,8 +165,22 @@ describe('getTranslations', () => {
 
       globalThis.fetch = vi.fn(async () => { throw new Error('offline') })
       await expect(getTranslations('yy')).rejects.toThrow('offline')
-      globalThis.fetch = vi.fn(async url => ({ json: async () => ({ url }) }))
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       await expect(getTranslations('yy')).resolves.toBeTruthy()
+      expect(globalThis.fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      globalThis.fetch = real
+    }
+  })
+
+  it('keeps no refusal as a table: a 429 or a 5xx parses, and is still not the maps', async () => {
+    const real = globalThis.fetch
+    try {
+      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ detail: 'too_many_requests' }) }))
+      await expect(getTranslations('zz')).rejects.toThrow('429')
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
+      const maps = await getTranslations('zz')
+      expect(maps.kanji).toEqual({ url: expect.stringContaining('/api/translations/kanji?lang=zz') })
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
     } finally {
       globalThis.fetch = real
