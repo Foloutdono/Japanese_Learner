@@ -25,8 +25,9 @@ touching (and re-risking) those already-working endpoints. Worth
 consolidating into one shared module later if the three files drift.
 """
 import logging
+from typing import Annotated
 from functools import lru_cache
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 from core.auth import get_user_id, prefixed, unprefixed
@@ -291,7 +292,7 @@ def _ids_in_order(domain: str) -> tuple[tuple[str, str | None], ...]:
 
 
 @router.get("/api/frequency/{domain}/tier/{tier}/items")
-def get_tier_items(domain: str, tier: int, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_tier_items(domain: str, tier: Annotated[int, Path(ge=1)], lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
                    user_id: str = Depends(get_user_id)):
     """Lightweight, non-SRS listing of what's in a tier — meant for a
     browse/manage UI (e.g. to let the user see and reorder items),
@@ -323,7 +324,7 @@ def get_tier_items(domain: str, tier: int, lang: str = "fr", tier_size: int = fr
 
 
 @router.get("/api/frequency/{domain}/card")
-def get_frequency_card(domain: str, tier: int, mode: str, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_frequency_card(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
                        user_id: str = Depends(get_user_id)):
     _require_domain(domain)
     _require_tier_size(tier_size)
@@ -339,7 +340,7 @@ def get_frequency_card(domain: str, tier: int, mode: str, lang: str = "fr", tier
 
 
 @router.get("/api/frequency/{domain}/cards")
-def get_frequency_cards(domain: str, tier: int, mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = "",
+def get_frequency_cards(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = "",
                         tier_size: int = freq.DEFAULT_TIER_SIZE,
                         beyond_target: bool = Query(False),
                         user_id: str = Depends(get_user_id)):
@@ -365,7 +366,7 @@ def get_frequency_cards(domain: str, tier: int, mode: str, lang: str = "fr", cou
 
 
 @router.get("/api/frequency/{domain}/stats")
-def get_frequency_stats(domain: str, tier: int, mode: str, tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_frequency_stats(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, tier_size: int = freq.DEFAULT_TIER_SIZE,
                         user_id: str = Depends(get_user_id)):
     _require_domain(domain)
     _require_tier_size(tier_size)

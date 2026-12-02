@@ -41,9 +41,18 @@ export function parseTimecode(input) {
     : nums[0] * 3600 + nums[1] * 60 + nums[2]
 }
 
-/** 150 -> '2:30'. Seconds padded to two digits, minutes never padded. */
+/**
+ * 150 -> '2:30' · 3723 -> '1:02:03'. Seconds padded to two digits, and
+ * minutes too once there are hours; the leading field never padded. An
+ * hour and more is written with its hours, as a player writes it: read
+ * as minutes it came out '62:03', and from 100 minutes on it was a
+ * string parseTimecode refuses.
+ */
 export function formatTimecode(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
   const total = Math.floor(seconds)
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+  const ss = String(total % 60).padStart(2, '0')
+  if (total < 3600) return `${Math.floor(total / 60)}:${ss}`
+  const mm = String(Math.floor(total / 60) % 60).padStart(2, '0')
+  return `${Math.floor(total / 3600)}:${mm}:${ss}`
 }

@@ -84,6 +84,24 @@ class TestQueryBounds:
             resp = client.get(f"{path}{sep}{param}=-1")
             assert resp.status_code == 422, f"{path} did not reject {param}=-1: got {resp.status_code}"
 
+    # A tier counts from 1: below it, its bounds are negative and a slice
+    # reads them from the end of the order (tier -1 served the rarest 200).
+    TIER_PATHS = [
+        "/api/frequency/vocab/cards?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/kanji/card?mode=kanji.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/stats?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/tier/{}/items",
+        "/api/reading/batch?source=frequency&domain=vocab&tier={}",
+        "/api/translation/batch?source=frequency&domain=vocab&tier={}",
+    ]
+
+    def test_a_tier_below_one_returns_422(self):
+        for path in self.TIER_PATHS:
+            for tier in (0, -1):
+                resp = client.get(path.format(tier))
+                assert resp.status_code == 422, f"{path} accepted tier={tier}: {resp.status_code}"
+            assert client.get(path.format(1)).status_code != 422, f"{path} rejected tier=1"
+
     def test_in_range_value_is_still_accepted(self):
         for path, param, valid, _over_cap in self.CASES:
             sep = "&" if "?" in path else "?"
