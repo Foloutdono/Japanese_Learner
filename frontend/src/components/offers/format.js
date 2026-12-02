@@ -29,9 +29,10 @@ export function dayLetter(isoDate, lang) {
 /** The share of the level climbed, 0..1, from the profile's summary. */
 export function xpShare(profile) {
   if (!profile) return 0
-  const span = (profile.xpForNext ?? 0) - (profile.xpPrevLevel ?? 0)
+  const prev = profile.xpPrevLevel ?? 0
+  const span = (profile.xpForNext ?? 0) - prev
   if (!(span > 0)) return 0
-  return Math.min(1, Math.max(0, ((profile.xp ?? 0) - profile.xpPrevLevel) / span))
+  return Math.min(1, Math.max(0, ((profile.xp ?? 0) - prev) / span))
 }
 
 /** The week as drawn: the server's days, with today's wait never less
