@@ -40,7 +40,7 @@ import lake  # noqa: E402
 import river  # noqa: E402
 import station  # noqa: E402
 
-REV = 1
+REV = 2
 # the generated sceneries, each a print's composer (season, hour,
 # variant) -> dict(layers, run, band, L); the bay and the long view are
 # the app's own prints, drawn by the carousel as they are

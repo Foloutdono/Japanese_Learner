@@ -24,7 +24,7 @@ export const SCENERY_IDS = SCENERIES.map(s => s.id)
 // The carousel's prints' revision: held equal to REV in
 // frontend/scripts/sceneries/build.py, so a print drawn again is a new
 // folder and nothing drawn before it is laid under a challenge.
-export const PRINTS_REV = 1
+export const PRINTS_REV = 2
 
 /** A scenery's row; the bay's for one it does not know. */
 export const sceneryOf = id => SCENERIES.find(s => s.id === id) ?? SCENERIES[0]

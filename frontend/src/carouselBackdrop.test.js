@@ -10,6 +10,7 @@ import { backdrop, discAt, liftAt, panAt, trainRun, washAt } from '../carousel/b
 import { drawPrint, loadFailure, loadPrint, standInOpts, standInSays, standsOnFailure } from '../carousel/app.js'
 import { challengePlan, challengePrintOpts, challengeTimeline } from '../carousel/challenge.js'
 import { coverOn } from '../carousel/cover.js'
+import { PRINTS_REV } from '../carousel/sceneries.js'
 import { palette } from '../carousel/draw.js'
 import { BEFORE_309, TUNABLES, tuned } from '../carousel/tune.js'
 import { drawn } from './testing/challengeCanvas.js'
@@ -730,7 +731,7 @@ async function loading(opts, { fail = {}, mark = null, broken = '@@broken@@' } =
 describe('what a reading challenge stands on, when it does not load (plan 309)', () => {
   const lake = challengePlan(data, 'n5-12', { scenery: 'lake' })
   const bay = challengePlan(data, 'n5-12', {})
-  const own = 'carousel/prints/1/lake'
+  const own = `carousel/prints/${PRINTS_REV}/lake`
 
   it('loads the print whole where every file is there', async () => {
     expect(await loading({ scenery: 'lake' })).toBeNull()
@@ -771,7 +772,7 @@ describe('what a reading challenge stands on, when it does not load (plan 309)',
       })
     }
     // Its own folder only: another scenery's, or a revision drawn before, is no print of the lake's.
-    for (const path of ['carousel/prints/1/torii/meta.json', 'carousel/prints/0/lake/meta.json', 'carousel/prints/1/lakes/meta.json']) {
+    for (const path of [`carousel/prints/${PRINTS_REV}/torii/meta.json`, `carousel/prints/${PRINTS_REV - 1}/lake/meta.json`, `carousel/prints/${PRINTS_REV}/lakes/meta.json`]) {
       expect(standsOnFailure(lake, loadFailure(`print: ${path} 404`)), path).toBe(`Mirror lake (逆さ富士) did not load (print: ${path} 404)`)
     }
     // Today's print, the bay's and the long view's, whatever failed.
@@ -807,7 +808,7 @@ describe('what a reading challenge stands on, when it does not load (plan 309)',
   it('says in the studio what the render says of a print that did not load, then what stands in for it', () => {
     const lake = challengePlan(data, 'n5-12', { scenery: 'lake' })
     const bay = challengePlan(data, 'n5-12', {})
-    const own = 'print: carousel/prints/1/lake/meta.json 404'
+    const own = `print: carousel/prints/${PRINTS_REV}/lake/meta.json 404`
     expect(standInSays(lake, own, 'last')).toEqual({
       said: `Mirror lake (逆さ富士) has no prints yet (${own}): draw them with python3 scripts/sceneries/build.py. The last print drawn stands in.`,
       label: 'Mirror lake has no prints yet',
