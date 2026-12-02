@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiJsonWithTimeout } from '../lib/api'
 import { useLang } from '../LangContext'
@@ -78,9 +78,12 @@ export default function StatsScreen({ session }) {
   // There's no dedicated "review" screen — due cards are prioritised
   // inside a normal session, so this drops the user into the right
   // level/mode and lets the session surface them (plan 071).
-  function startReview(category, key, mode) {
+  // Held across renders, as the lines below are: the desk's preview
+  // re-renders the screen at each stop the mouse crosses, and the plates
+  // (memo) need not redraw with it.
+  const startReview = useCallback((category, key, mode) => {
     navigate(`/learn/${category}/${encodeURIComponent(key)}/${mode}`)
-  }
+  }, [navigate])
 
   const loaded = stats && report
   const nothingYet = loaded && series.current === null && strength.total === 0
@@ -89,8 +92,8 @@ export default function StatsScreen({ session }) {
   // was pressed, or on the desk the one under the mouse (plan 123).
   const askedIndex = preview ?? point ?? series.currentIndex
   const asked = askedIndex === null ? null : series.points[askedIndex]
-  const dayFmt = new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'short', day: 'numeric', month: 'short' })
-  const weekFmt = new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'short' })
+  const dayFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'short', day: 'numeric', month: 'short' }), [lang])
+  const weekFmt = useMemo(() => new Intl.DateTimeFormat(intlLocale(lang), { day: 'numeric', month: 'short' }), [lang])
   const pointLabel = p => {
     const date = new Date(`${p.start}T12:00:00`)
     return series.unit === 'day' ? dayFmt.format(date) : t.reportWeekStart(weekFmt.format(date))
@@ -98,12 +101,12 @@ export default function StatsScreen({ session }) {
 
   // The four lines, in the Learn gate's order, each with its section's
   // name, roundel and pigment.
-  const lines = getSections('learn', t)
+  const lines = useMemo(() => getSections('learn', t)
     .filter(s => TRACKED_LINES[s.path])
     .map(section => {
       const category = TRACKED_LINES[section.path]
       return { section, grid: grids.find(g => g.category === category), weakest: weakest[category] ?? [] }
-    })
+    }), [t, grids, weakest])
 
   return (
     <main id="main-content" className={`stats${desk ? ' desk-stats' : ''}`} style={{ '--line-color': 'var(--pass-ink)' }}>

@@ -136,6 +136,15 @@ class TestQueryBounds:
         resp = client.post("/api/decks", json={"name": "   ", "type": "standard"})
         assert resp.status_code == 400
 
+    def test_a_translation_block_index_is_bounded(self):
+        """plan 211: a Passage's or a video's translation block is asked
+        by a line's index, bounded like any other parameter."""
+        from routes.phrase import MAX_LINE_INDEX
+        for path in ("/api/phrase/history/1/translations", "/api/video/session/1/translations"):
+            for index in (-1, MAX_LINE_INDEX):
+                resp = client.post(path, json={"index": index})
+                assert resp.status_code == 422, f"{path} accepted index {index}: {resp.status_code}"
+
 
 def test_card_extras_ids_are_bounded():
     """plan 326: a run asks for its batch's strips, never a deck's -- the
