@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { useLang } from '../../LangContext'
 import { stationFor } from '../../config/stations'
 import { modeLabel, groupLabel, deckCode, cardHeadword } from '../../domain/statsModel'
@@ -21,7 +22,7 @@ import { modeLabel, groupLabel, deckCode, cardHeadword } from '../../domain/stat
 // the plate, a place's; everything about study state is ink, and the
 // leak is the state's danger. The grid's column heads are the decks'
 // short names (N5, あ); the full ones are in each cell's name.
-export function LineReport({ section, grid, weakest, onStartReview }) {
+export const LineReport = memo(function LineReport({ section, grid, weakest, onStartReview }) {
   const { t, lang } = useLang()
   const empty = grid.reviews === 0
   return (
@@ -62,7 +63,7 @@ export function LineReport({ section, grid, weakest, onStartReview }) {
       )}
     </section>
   )
-}
+})
 
 function ExerciseGrid({ grid, onStartReview }) {
   const { t } = useLang()
