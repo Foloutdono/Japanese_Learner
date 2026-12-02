@@ -1964,7 +1964,8 @@ Frontend calls same-origin `/api/*` FastAPI routes in both dev and prod (Vite pr
 
 - **Two branches, one release a day.** `main` is where work lands and is
   tested; `production` is what Render and Vercel deploy, moved by
-  `.github/workflows/promote.yml` once a day (03:17 UTC) to the newest `main`
+  `.github/workflows/promote.yml` once a night (as 01:00 UTC opens the quiet
+  window, a scheduled run waiting for it) to the newest `main`
   commit whose CI passed. A merge to `main` ships to no learner, because each backend
   restart shows learners the boot gate. Never push to `production` by hand;
   a hotfix is a merge to `main` and a manual run of the workflow

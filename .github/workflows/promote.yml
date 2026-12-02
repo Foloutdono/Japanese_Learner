@@ -18,21 +18,24 @@
 #
 # The schedule only starts working once this file is on the default
 # branch; GitHub ignores cron in workflows that live only on a branch.
+# A scheduled run shows as in progress for up to a day: it is waiting for
+# the window (the `wait` job), and cancelling it skips that night.
 name: Promote to production
 
 on:
   schedule:
-    # The release belongs in the quiet window below (01:00-05:00 UTC),
-    # but GitHub starts a scheduled run when its queue allows, not at
-    # the minute asked: the one cron at 03:17 started between 08:03 and
-    # 11:36 UTC for weeks (plan 312), so the backend restarted at the
-    # morning's busiest hours, and with its disk attached Render stops
-    # the old instance before the new one is up -- minutes of 502 on
-    # every screen. Seven tries from the afternoon on, each skipped
-    # unless it starts inside the window: whichever lands there first
-    # ships, the rest find production already there. Off the hour, since
-    # the queue is busiest at :00.
-    - cron: '17 16,18,20,22,0,2,4 * * *'
+    # The release belongs in the quiet window (01:00-05:00 UTC), but
+    # GitHub starts a scheduled run when its queue allows, not at the
+    # minute asked, and drops some: the one cron at 03:17 started between
+    # 08:03 and 11:36 UTC for weeks (plan 312), and seven crons from 16:17
+    # on gave about two runs a day, none inside the window from 28
+    # November to 2 December (2026-12-02). So a run no longer has to start
+    # in the window: whenever it starts, it waits for the window to open
+    # (the `wait` job) and ships then. Every four hours, so a dropped run
+    # costs nothing; the first still under way is the night's, and the
+    # rest step aside (the `gate` job). Off the hour, since the queue is
+    # busiest at :00.
+    - cron: '17 3,7,11,15,19,23 * * *'
   workflow_dispatch:
     inputs:
       ignore_ci:
@@ -46,34 +49,120 @@ on:
         default: 10
         required: false
 
-concurrency:
-  group: promote
-  cancel-in-progress: false
-
 permissions:
   contents: write
   checks: read
+  actions: read
+
+# 01:00-05:00 UTC holds the fewest app opens of the day (about 45 an hour
+# against 200 at 19:00, October 2026), and with its disk attached Render
+# stops the old instance before the new one is up: minutes of 502 on
+# every screen. A scheduled run ships inside it or not at all; a manual
+# run (a hotfix) is never held.
+env:
+  WINDOW_OPEN: 1
+  WINDOW_CLOSE: 5
 
 jobs:
-  promote:
+  # Is this scheduled run the night's? One waiter is enough: a run that
+  # finds an older scheduled run still under way (waiting, or shipping)
+  # leaves the night to it. A manual run goes straight to `promote`.
+  gate:
     runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+      wait: ${{ steps.gate.outputs.wait }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Wait for the window, or leave it to an older run?
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "A manual run: no window, no wait."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "wait=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          older=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/promote.yml/runs?event=schedule&per_page=50" \
+            --jq "[.workflow_runs[] | select(.status != \"completed\" and .id < $GITHUB_RUN_ID) | .id] | first // empty")
+          if [ -n "$older" ]; then
+            echo "Run $older is already waiting for the window: it ships tonight's release."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+          hour=$((10#$(date -u +%H)))
+          if [ "$hour" -ge "$WINDOW_OPEN" ] && [ "$hour" -lt "$WINDOW_CLOSE" ]; then
+            echo "Started at $(date -u +%H:%M) UTC, inside the window: shipping now."
+            echo "wait=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Started at $(date -u +%H:%M) UTC: waiting for $(printf '%02d' "$WINDOW_OPEN"):00 UTC."
+            echo "wait=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Until the window opens. A job may run six hours at most, so the wait
+  # is cut into hops of 5h30 run one after another, each sleeping until
+  # the window or for its 5h30, whichever comes first: four cover the
+  # longest wait (05:00 to 01:00, twenty hours), and a hop that wakes in
+  # the window does nothing. The repository is public, so a sleeping
+  # runner costs no minutes. A hop lost with its runner fails the run;
+  # the next scheduled run then finds no older one and waits in its place.
+  wait:
+    needs: gate
+    if: needs.gate.outputs.wait == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 1
+      matrix:
+        hop: [1, 2, 3, 4]
+    steps:
+      - name: Sleep toward the window (hop ${{ matrix.hop }} of 4)
+        run: |
+          now=$(date -u +%s)
+          opens=$(date -u -d "today $(printf '%02d' "$WINDOW_OPEN"):00" +%s)
+          closes=$(date -u -d "today $(printf '%02d' "$WINDOW_CLOSE"):00" +%s)
+          if [ "$now" -ge "$opens" ] && [ "$now" -lt "$closes" ]; then
+            echo "$(date -u +%H:%M) UTC: the window is open."
+            exit 0
+          fi
+          [ "$now" -lt "$opens" ] || opens=$((opens + 86400))
+          left=$((opens - now))
+          nap=$(( left < 330 * 60 ? left : 330 * 60 ))
+          echo "$(date -u +%H:%M) UTC: the window opens in $((left / 60)) minutes; sleeping $((nap / 60))."
+          sleep "$nap"
+
+  promote:
+    needs: [gate, wait]
+    # `wait` is skipped when there is nothing to wait for; anything else
+    # but success (a hop failed, the run was cancelled) ships nothing.
+    if: >-
+      !cancelled() && needs.gate.outputs.go == 'true'
+      && (needs.wait.result == 'success' || needs.wait.result == 'skipped')
+    runs-on: ubuntu-latest
+    # Never two pushes at once: a hotfix run waits for a release under
+    # way, never for a run still waiting for the window (that is `wait`,
+    # outside this group).
+    concurrency:
+      group: promote
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       # Through the web origin, as every caller reaches the API (vercel.json).
       NOTICE_URL: https://japanese-learner-seven.vercel.app/api/release/notice
     steps:
-      # 01:00-05:00 UTC holds the fewest app opens of the day (about 45
-      # an hour against 200 at 19:00, October 2026). A scheduled run that
-      # starts outside it ships nothing; a manual run (a hotfix) is never
-      # held.
+      # The last word on the hour, whatever the jobs before it did: a
+      # scheduled run that reaches this point outside the window ships
+      # nothing (the next one waits for the window again).
       - name: Inside the quiet window?
         id: window
         run: |
-          hour=$(date -u +%H)
-          if [ "${{ github.event_name }}" != "schedule" ] || { [ "$hour" -ge 1 ] && [ "$hour" -lt 5 ]; }; then
+          hour=$((10#$(date -u +%H)))
+          if [ "${{ github.event_name }}" != "schedule" ] || { [ "$hour" -ge "$WINDOW_OPEN" ] && [ "$hour" -lt "$WINDOW_CLOSE" ]; }; then
             echo "open=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Started at $(date -u +%H:%M) UTC, outside 01:00-05:00: a later try ships tonight."
+            echo "::warning::Reached at $(date -u +%H:%M) UTC, outside the window: nothing shipped."
             echo "open=false" >> "$GITHUB_OUTPUT"
           fi
 
