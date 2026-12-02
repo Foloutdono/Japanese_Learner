@@ -72,6 +72,23 @@ class TestQueryBounds:
         assert client.get("/api/dictionary?q=" + "a" * 201).status_code == 422
         assert client.get("/api/dictionary?q=" + "a" * 20).status_code != 422
 
+    # A tier counts from 1: tier_bounds() of a negative tier is a
+    # negative slice, which served the deck's last words as "tier -1".
+    TIER_ROUTES = [
+        "/api/frequency/vocab/cards?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/card?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/stats?mode=vocab.flashcard.f2b&tier={}",
+        "/api/frequency/vocab/tier/{}/items",
+        "/api/reading/batch?source=frequency&domain=vocab&tier={}",
+        "/api/translation/batch?source=frequency&domain=vocab&tier={}",
+    ]
+
+    def test_a_tier_below_one_returns_422(self):
+        for route in self.TIER_ROUTES:
+            for tier in (0, -1):
+                resp = client.get(route.format(tier))
+                assert resp.status_code == 422, f"{route.format(tier)}: got {resp.status_code}"
+
     def test_over_cap_value_returns_422(self):
         for path, param, _valid, over_cap in self.CASES:
             sep = "&" if "?" in path else "?"

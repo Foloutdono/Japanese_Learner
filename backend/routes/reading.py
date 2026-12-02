@@ -674,7 +674,7 @@ def get_reading_batch(
     source: str,                         # "level" | "frequency" | "mastery"
     level: str | None = None,            # required if source == "level"
     domain: str | None = None,           # required if source == "frequency": "vocab" | "vocab_jmdict"
-    tier: int | None = None,             # required if source == "frequency"
+    tier: int | None = Query(None, ge=1),             # required if source == "frequency"
     tier_size: int = freq.DEFAULT_TIER_SIZE,
     count: int = DEFAULT_BATCH,
     lang: str = "en",
