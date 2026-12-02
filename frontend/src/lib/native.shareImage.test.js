@@ -4,13 +4,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // The recap's and the ticket's image went to navigator.share, which the
 // Android WebView lacks, then to an anchor's download, which the WebView
 // drops: the screen said "Image saved." and nothing was saved or shared.
-// In the shell the image is written to the cache and handed to the
-// Share plugin as a file.
+// On Android the image now goes straight into the gallery
+// (TsujiSaveImagePlugin); where it cannot (iOS, Android 9 and lower, a
+// shell built before the plugin) it is handed to the share sheet as a file.
 
 const writeFile = vi.fn()
 const share = vi.fn()
+const save = vi.fn()
 
-vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({}) }))
+vi.mock('@capacitor/core', () => ({
+  registerPlugin: name => (name === 'TsujiSaveImage' ? { save: (...a) => save(...a) } : {}),
+}))
 vi.mock('@capacitor/app', () => ({ App: {} }))
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: {} }))
 vi.mock('@capacitor/browser', () => ({ Browser: {} }))
@@ -27,18 +31,45 @@ class Reader {
 }
 
 let shareImage
+let platform
 beforeEach(async () => {
   vi.resetModules()
   writeFile.mockReset().mockResolvedValue({ uri: 'file:///cache/tsuji.png' })
   share.mockReset().mockResolvedValue({})
+  save.mockReset().mockResolvedValue({ uri: 'content://media/external/images/media/1' })
+  platform = 'android'
   globalThis.FileReader = Reader
-  globalThis.window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' } }
+  globalThis.window = { Capacitor: { isNativePlatform: () => true, getPlatform: () => platform } }
   ;({ shareImage } = await import('./platform'))
 })
 
 const blob = { type: 'image/png' }
 
-describe('shareImage in the shell', () => {
+const refused = code => Object.assign(new Error('no'), { code })
+
+describe('shareImage on Android', () => {
+  it('saves the image straight into the gallery, with no sheet', async () => {
+    await expect(shareImage(blob, 'tsuji.png', 'My week')).resolves.toBe('downloaded')
+    expect(save).toHaveBeenCalledWith({ data: 'cG5n', name: 'tsuji.png' })
+    expect(share).not.toHaveBeenCalled()
+  })
+
+  it.each(['UNSUPPORTED', 'UNIMPLEMENTED'])('hands it to the share sheet where the gallery says %s', async (code) => {
+    save.mockRejectedValue(refused(code))
+    await expect(shareImage(blob, 'tsuji.png', 'My week')).resolves.toBe('shared')
+    expect(share).toHaveBeenCalledWith({ files: ['file:///cache/tsuji.png'], text: 'My week' })
+  })
+
+  it('never claims a save that failed', async () => {
+    save.mockRejectedValue(new Error('disk full'))
+    await expect(shareImage(blob, 'tsuji.png')).resolves.toBe('failed')
+    expect(share).not.toHaveBeenCalled()
+  })
+})
+
+describe('shareImage on iOS', () => {
+  beforeEach(() => { platform = 'ios' })
+
   it('writes the image to the cache and shares it as a file', async () => {
     await expect(shareImage(blob, 'tsuji.png', 'My week')).resolves.toBe('shared')
     expect(writeFile).toHaveBeenCalledWith({ path: 'tsuji.png', data: 'cG5n', directory: 'CACHE' })
