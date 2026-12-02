@@ -68,10 +68,10 @@ export function journeyIncludesKana(startLevel) {
 
 /** Everything the promise prices, boarding to destination — the
  *  client-side twin of routes/journey.py's _items_total. */
-export function journeyItems(volumes, startLevel, goalLevel = null) {
+export function journeyItems(volumes, startLevel, goalLevel = null, lines = null) {
   const kana = journeyIncludesKana(startLevel) ? (volumes.kana ?? 0) : 0
   return journeyLevels(startLevel, goalLevel)
-    .reduce((sum, level) => sum + levelItems(volumes, level), kana)
+    .reduce((sum, level) => sum + levelItems(volumes, level, lines ?? undefined), kana)
 }
 
 /** What a date costs: the exact pace that covers `items` in `days`,
@@ -103,11 +103,11 @@ export function arrivalsFor(items, perDays, now = new Date()) {
 /** 停車駅 — the calling-at strip: one stop per level from boarding to
  *  destination, each with its cumulative item count and the date a
  *  steady `perDay` reaches it. */
-export function callingAt(volumes, startLevel, goalLevel, perDay, { now = new Date() } = {}) {
+export function callingAt(volumes, startLevel, goalLevel, perDay, { now = new Date(), lines = null } = {}) {
   const stops = []
   let cumulative = journeyIncludesKana(startLevel) ? (volumes.kana ?? 0) : 0
   for (const level of journeyLevels(startLevel, goalLevel)) {
-    cumulative += levelItems(volumes, level)
+    cumulative += levelItems(volumes, level, lines ?? undefined)
     const days = cumulative / perDay
     stops.push({ level, items: cumulative, days, date: addDays(now, days) })
   }

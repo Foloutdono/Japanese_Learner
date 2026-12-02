@@ -240,7 +240,8 @@ function TierBand({ t, cut }) {
 
 function ThemesBand({ t, session }) {
   const [query, setQuery] = useState('')
-  const themes = useJson('/api/themes', session)?.themes
+  const answer = useJson('/api/themes', session)
+  const themes = answer?.themes
   const labeled = useMemo(() => (themes ?? []).map(th => ({ ...th, label: themeLabelFor(t, th.key) })), [themes, t])
   const q = fold(query.trim())
   const shown = q ? labeled.filter(th => fold(th.label).includes(q)) : labeled
@@ -262,7 +263,7 @@ function ThemesBand({ t, session }) {
           </Console>
         )}
       </div>
-      <Grid label={t.byThemeShort} className="desk-source__rows desk-source__rows--cols">
+      {answer === undefined ? <Loading tight /> : <Grid label={t.byThemeShort} className="desk-source__rows desk-source__rows--cols">
         {shown.map((th, i) => (
           <Link
             key={th.key}
@@ -275,7 +276,7 @@ function ThemesBand({ t, session }) {
             <span className="desk-source__num">{th.count}</span>
           </Link>
         ))}
-      </Grid>
+      </Grid>}
     </section>
   )
 }
