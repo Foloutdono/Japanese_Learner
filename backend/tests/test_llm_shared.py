@@ -55,7 +55,10 @@ class FakeSession:
     def post(self, url, headers=None, json=None, timeout=None):
         self.calls.append(json["model"])
         self.bodies.append(json)
-        return self.by_model.get(json["model"], self.default)
+        answer = self.by_model.get(json["model"], self.default)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
 
 
 def _provider(name, models, reasoning_body=None):
@@ -156,6 +159,26 @@ class ChatProviderFallbackTest(unittest.TestCase):
         self._chat()
         self._chat()
         self.assertEqual(session.calls, ["a1", "a2", "a2"])
+
+    def test_a_read_timeout_moves_on_to_the_next_model(self):
+        # A model that ran out the clock once is not asked again in the
+        # same call: the second try doubled the wait and paid twice.
+        session = self._session({
+            "a1": llm_shared.requests.ReadTimeout("mid-answer"),
+            "a2": FakeResponse(200, "answer"),
+        })
+        self.assertEqual(self._chat(), "answer")
+        self.assertEqual(session.calls, ["a1", "a2"])
+        self.assertEqual(llm_shared._DEAD_MODELS, set())
+
+    def test_a_connection_error_is_tried_once_more(self):
+        # Nothing reached the model, nothing was paid: a second try is free.
+        session = self._session({
+            "a1": llm_shared.requests.ConnectionError("reset"),
+            "a2": FakeResponse(200, "answer"),
+        })
+        self.assertEqual(self._chat(), "answer")
+        self.assertEqual(session.calls, ["a1", "a1", "a2"])
 
     def test_a_400_on_a_media_request_retires_nothing(self):
         # A learner's corrupt photo can draw a 400 that is about the
