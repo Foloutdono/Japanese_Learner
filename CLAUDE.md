@@ -1037,6 +1037,13 @@ runtime purpose.
   unseen places of the same size (`useScreenfulFirst`).
   Measure a switch on the production build at phone width with the
   CPU slowed 4×, before and after.
+- **Today's print stays in the compositor's budget (2026-12-02).**
+  Every moving part of a print is a texture a phone keeps; past five
+  frames of them a WebView drops tiles and the whole of Today flickers
+  (the winter's evening snow did, from the night the season turned, with
+  no deploy behind it). `liftPrint.budget.browser.test.js` holds every
+  print of the year to it; a crowd is drawn on few dense boxes
+  (`scripts/today-print/README.md`).
 - **No browser translates the app (2026-11-25).** `index.html` carries
   `translate="no"` and Google's `notranslate`: a translated page swaps
   React's text nodes for `<font>`, and the next change of text threw

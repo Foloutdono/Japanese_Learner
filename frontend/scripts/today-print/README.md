@@ -52,6 +52,15 @@ The output is deterministic: two builds write the same bytes.
   seasons' `s1-`) onto the app's one namespace, `tpr-`. `src/todayPrint.test.js` fails on a class
   with no rule, an animation with no keyframes, a reference to an id the
   print does not hold, or a print missing on disk.
+- **A moving part is a texture the phone keeps.** Each one is lifted as
+  a box the compositor moves (`liftPrint.js`), as large as what it
+  draws, and a WebView past its budget drops tiles: the winter's
+  evening snow, drawn as eighteen sheets the width of the print, made
+  Today flicker without end from 1 December 2026. Draw a crowd (snow,
+  stars, petals) on few dense boxes, not many sparse ones.
+  `liftPrint.budget.browser.test.js` holds every print to five frames
+  of moving texture, and a season is switched on by the calendar, not by
+  a deploy, so it is the only thing that catches one before its month.
 - **Every animation has a reduced-motion answer:** the print keeps still
   under `prefers-reduced-motion`, with the train halfway across.
 - Never edit the JSON by hand. Change the modules and rebuild.
