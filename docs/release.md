@@ -11,6 +11,8 @@ a Mac: iOS is archived on a GitHub macOS runner by fastlane.
    The version is the tag. Android takes `versionName 1.2.3` and
    `versionCode 10203` (major × 10000 + minor × 100 + patch); iOS takes
    `MARKETING_VERSION 1.2.3` and the workflow run number as the build.
+   Exactly three numbers: a tag like `v1.2.2.5` fails both jobs at their
+   first step (a hotfix after `v1.2.2` is `v1.2.3`).
 2. **Watch the Mobile workflow** (`.github/workflows/mobile.yml`). The
    `android` job uploads `app-release.aab`; the `ios` job pushes the archive
    to TestFlight and uploads the `.ipa`.
