@@ -18,11 +18,9 @@ customization endpoints. See frequency_data.py for the ordering/tier
 math and frequency_store_instance.py / srs/frequency_store.py for the
 per-user override persistence.
 
-Card-building logic below is a deliberate near-duplicate of
-kanji.py's _build_kanji_card/vocab.py's _build_vocab_card rather than a
-shared import, specifically so this file could be added without
-touching (and re-risking) those already-working endpoints. Worth
-consolidating into one shared module later if the three files drift.
+A card is built by the section's own builder (kanji.py's
+_build_kanji_card, vocab.py's _build_vocab_card), imported below, so a
+tier's card and a level's are the same shape.
 """
 import logging
 from typing import Annotated
