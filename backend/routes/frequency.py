@@ -426,7 +426,7 @@ def customize_tiers(domain: str, payload: CustomizePayload, user_id: str = Depen
     invalid_keys = []
     for item in payload.overrides:
         key, tier = item.get("key"), item.get("tier")
-        if not key or not isinstance(tier, int) or tier < 1:
+        if not key or not isinstance(tier, int) or isinstance(tier, bool) or tier < 1:
             return {"error": f"Invalid override entry: {item!r}"}
         if freq.resolve(domain, key) is None:
             invalid_keys.append(key)

@@ -7,6 +7,13 @@ const cache = {}
 // A failure is not kept; the next caller asks afresh.
 const pending = {}
 
+// A non-2xx answer is a failure, not a table: its JSON body (a 400's
+// `{detail}`) would otherwise be kept as the language's map.
+function tableJson(r) {
+    if (!r.ok) throw new Error(`translations ${r.status}`)
+    return r.json()
+}
+
 export function getTranslations(lang) {
     if (cache[lang]) return Promise.resolve(cache[lang])
     if (pending[lang]) return pending[lang]
@@ -15,8 +22,8 @@ export function getTranslations(lang) {
     // Through api() like every other backend path — the native shell
     // resolves it to the web origin (lib/api.js). Still a bare fetch,
     // not apiFetch: these two endpoints are public and carry no token.
-    fetch(api(`/api/translations/kanji?lang=${lang}`)).then(r => r.json()),
-    fetch(api(`/api/translations/vocab?lang=${lang}`)).then(r => r.json()),
+    fetch(api(`/api/translations/kanji?lang=${lang}`)).then(tableJson),
+    fetch(api(`/api/translations/vocab?lang=${lang}`)).then(tableJson),
     ])
         .then(([kanji, vocab]) => {
             cache[lang] = { kanji, vocab }
