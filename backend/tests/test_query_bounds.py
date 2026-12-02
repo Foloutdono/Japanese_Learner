@@ -109,6 +109,24 @@ class TestQueryBounds:
         resp = client.post("/api/decks/1/review", json={"card_id": "a" * (CARD_ID_MAX + 1), "mode": "m", "quality": 4})
         assert resp.status_code == 422
 
+    def test_an_exam_attempt_body_is_bounded(self):
+        """A submit names a section, its answers and two instants: an
+        overlong one is a 422, and an instant past Postgres's range is
+        a 422 rather than to_timestamp()'s 500."""
+        from routes.exams import _ATTEMPT_ANSWERS_MAX, _ATTEMPT_ID_MAX, _ATTEMPT_MS_MAX
+        ok = {"section_id": "vocabulary", "answers": {"q1": "1"}, "started_at": 1, "finished_at": 2}
+        for bad in (
+            {"section_id": "a" * (_ATTEMPT_ID_MAX + 1)},
+            {"answers": {"a" * (_ATTEMPT_ID_MAX + 1): "1"}},
+            {"answers": {"q1": "a" * (_ATTEMPT_ID_MAX + 1)}},
+            {"answers": {f"q{i}": "1" for i in range(_ATTEMPT_ANSWERS_MAX + 1)}},
+            {"started_at": -1},
+            {"finished_at": _ATTEMPT_MS_MAX + 1},
+            {"finished_at": 10**19},
+        ):
+            resp = client.post("/api/exams/n5-vocab-01/attempts", json={**ok, **bad})
+            assert resp.status_code == 422, f"accepted {list(bad)}: {resp.status_code}"
+
     def test_a_deck_name_is_bounded_and_not_blank(self):
         from routes.decks import DECK_NAME_MAX
         resp = client.post("/api/decks", json={"name": "a" * (DECK_NAME_MAX + 1), "type": "standard"})
