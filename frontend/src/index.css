@@ -9629,6 +9629,12 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
 }
+/* The print under a sheet (Sheet's `data-sheet` flag on the document):
+   its layers are let go while a panel and its scrim cover it, so a phone
+   has no tiles to lose under the sheet. The frame keeps its own colour
+   and its size, so nothing moves; the art comes back, still in step (its
+   loops were never stopped), when the sheet is shut. */
+:root[data-sheet] .tpr__art { visibility: hidden; }
 /* The two textures, tiles drawn once at the print's scale: the sky's
    wood grain under the clouds, the paper's fibre over everything (on a
    layer of its own, so the busy print under it never redraws it). */
