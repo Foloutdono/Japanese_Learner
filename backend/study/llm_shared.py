@@ -854,6 +854,12 @@ def chat(messages: list[dict], timeout: int = 60, max_tokens: int = 3000,
                     # was not.
                     if isinstance(e, requests.Timeout) and not isinstance(e, requests.ConnectionError):
                         _billed()
+                        # And on to the next model, not this one again: a
+                        # model that ran out the clock once most likely
+                        # will again, so a second try doubled the wait
+                        # (60s on /api/ask's 30) and paid twice.
+                        logger.warning("%s timed out mid-answer: %s", label, e)
+                        break
                     logger.warning("%s network error: %s", label, e)
                     continue
 

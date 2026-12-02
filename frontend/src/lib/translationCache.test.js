@@ -156,7 +156,7 @@ describe('getTranslations', () => {
   it('shares the request on its way, and keeps no failure', async () => {
     const real = globalThis.fetch
     try {
-      globalThis.fetch = vi.fn(async url => ({ json: async () => ({ url }) }))
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       const [a, b] = await Promise.all([getTranslations('xx'), getTranslations('xx')])
       expect(a).toBe(b)
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
@@ -165,9 +165,16 @@ describe('getTranslations', () => {
 
       globalThis.fetch = vi.fn(async () => { throw new Error('offline') })
       await expect(getTranslations('yy')).rejects.toThrow('offline')
-      globalThis.fetch = vi.fn(async url => ({ json: async () => ({ url }) }))
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       await expect(getTranslations('yy')).resolves.toBeTruthy()
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
+
+      // An answer that is not ok is a failure, never a table kept.
+      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ detail: 'busy' }) }))
+      await expect(getTranslations('zz')).rejects.toThrow('429')
+      globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
+      const zz = await getTranslations('zz')
+      expect(zz.kanji.detail).toBeUndefined()
     } finally {
       globalThis.fetch = real
     }
