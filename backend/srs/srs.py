@@ -1381,11 +1381,12 @@ class SRSEngine:
         self.storage.close()
 
 
-    def get_user_states(self, user_id: str) -> dict[tuple[str, str], str]:
+    def get_user_states(self, user_id: str) -> dict[tuple[str, str], dict]:
         """
         Returns:
             {
-                (card_id, mode): "new" | "learning" | "mastered"
+                (card_id, mode): _state_row(...)  -- a dict whose "state"
+                                 is "new" | "learning" | "mastered"
             }
         """
 
