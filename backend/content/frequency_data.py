@@ -266,6 +266,10 @@ def tier_keys(domain: str, tier: int, tier_size: int = DEFAULT_TIER_SIZE, overri
     may sit slightly off from where their override "intended" them if
     tier_size != DEFAULT_TIER_SIZE.
     """
+    # Tiers count from 1. A tier below it has negative bounds, which a
+    # slice reads from the END of the order: tier -1 was the rarest 200.
+    if tier < 1:
+        return []
     overrides = overrides or {}
     if domain == "vocab_jmdict":
         return _tier_keys_jmdict(tier, tier_size, overrides)

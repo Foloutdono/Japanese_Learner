@@ -383,3 +383,13 @@ def test_a_mastered_card_is_a_whole_one_in_a_platforms_figure(client):
     got = client.get("/api/kanji/stats", params={"level": DECK, "mode": READ}).json()
     assert got["mastered"] == 1
     assert got["learned"] == 2                       # 1 + 0.5 + 0.5
+
+
+def test_a_tier_below_one_holds_no_keys():
+    # Negative bounds would slice from the end of the order: tier -1 was
+    # the rarest tier_size words of the domain.
+    import content.frequency_data as freq
+    for domain in ("kanji", "vocab", "vocab_jmdict"):
+        assert freq.tier_keys(domain, 0) == []
+        assert freq.tier_keys(domain, -1) == []
+    assert freq.tier_keys("vocab", 1)
