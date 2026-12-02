@@ -160,8 +160,8 @@ export default function GrammarRun({ session }) {
   // from the card so it never blocks card navigation.
   function loadProgress(lvl, m) {
     apiFetch(`/api/grammar/level-stats?level=${encodeURIComponent(lvl)}&mode=${m}`, session)
-      .then(r => r.json())
-      .then(data => setProgress(data?.error ? null : data))
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => setProgress(data))
       .catch(() => {})
   }
   useEffect(() => {

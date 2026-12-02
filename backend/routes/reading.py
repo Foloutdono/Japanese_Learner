@@ -462,7 +462,7 @@ def _deck_id_to_word():
 _DECK_ID_TO_WORD = _deck_id_to_word()
 
 
-def _known_words_for_mastery(user_id: str) -> list[tuple[str, str, str | None]]:
+def _known_words_for_mastery(user_id: str, states: dict) -> list[tuple[str, str, str | None]]:
     """The learner's own vocab cards (deck + JMdict pool) currently in
     "learning" or "mastered" SRS stage, per the real srs.py contract
     (checked against the actual file, not guessed):
@@ -483,8 +483,10 @@ def _known_words_for_mastery(user_id: str) -> list[tuple[str, str, str | None]]:
     which the mode registry retired. Nothing writes that key any more, so
     this loop matched zero rows and the filter silently passed every
     word through as unknown.
+
+    `states` is the caller's srs.get_user_states(user_id): the caller
+    reads every row the learner has once, for this and for the segments.
     """
-    states = srs.get_user_states(user_id)
     known = []
 
     for (card_id, mode), state in states.items():
@@ -525,7 +527,10 @@ def _pick_words_mastery(user_id: str, count: int) -> list[tuple[str, str, str | 
     exactly how a sentence gets verified as entirely learning/mastered
     vocabulary; recomputing them again downstream would be wasted work.
     """
-    known_words = _known_words_for_mastery(user_id)
+    # Every row the learner has, read once: the known words and the
+    # segments' badges below both come from it.
+    states = srs.get_user_states(user_id)
+    known_words = _known_words_for_mastery(user_id, states)
     seen_words = set()
     unique_known = []
     for w in known_words:
@@ -542,8 +547,6 @@ def _pick_words_mastery(user_id: str, count: int) -> list[tuple[str, str, str | 
 
     random.shuffle(unique_known)
     sample_words = unique_known[:_MASTERY_WORD_SAMPLE_CAP]
-
-    states = srs.get_user_states(user_id)
 
     candidates = []  # (jp, en, kanji, kana, level)
     seen_jp = set()
@@ -1843,14 +1846,6 @@ def _parse_comprehension(content: str) -> dict:
 # old exercise would be wrong -- not for a typo in a comment.
 _POOL_VERSION = "comprehension-1"
 
-# How many unseen candidates to look at before choosing. Small on
-# purpose: the point of reading more than one is to prefer an exercise
-# whose grammar the learner has not just met (the job _pick_grammar_
-# seeds does on the generate path), and a dozen is plenty of room for
-# that while keeping the row count per request trivial.
-_POOL_CANDIDATES = 12
-
-
 def _init_comprehension_pool() -> None:
     conn = db_conn()
     try:
@@ -2020,26 +2015,27 @@ def _pool_take(user_id: str, level: str, lang: str, avoid: set[str]) -> dict | N
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT id, grammar, exercise
+                SELECT id, exercise
                   FROM comprehension_pool p
                  WHERE level = %s AND lang = %s AND generator_version = %s
                    AND NOT EXISTS (
                         SELECT 1 FROM comprehension_served s
                          WHERE s.pool_id = p.id AND s.user_id = %s)
-                 ORDER BY (p.seed_key IS NULL), random()
-                 LIMIT %s
+                 -- The order the docstring promises, over every unread
+                 -- row: clear of `avoid` first (`?|` is "shares a
+                 -- pattern"), a seed before a generated text. Ranked
+                 -- after a LIMIT, a level's thirty-odd seeds filled the
+                 -- candidates, and a generated text clear of `avoid`
+                 -- was never seen while a seed that was not stood in.
+                 ORDER BY (p.grammar ?| %s::text[]), (p.seed_key IS NULL), random()
+                 LIMIT 1
                 """,
-                (level, lang, _POOL_VERSION, user_id, _POOL_CANDIDATES),
+                (level, lang, _POOL_VERSION, user_id, sorted(avoid)),
             )
-            rows = cur.fetchall()
-            if not rows:
+            row = cur.fetchone()
+            if row is None:
                 return None
-
-            chosen = next(
-                (r for r in rows if not (set(r[1] or []) & avoid)),
-                rows[0],
-            )
-            pool_id, _grammar, exercise = chosen
+            pool_id, exercise = row
             # Marked read in the same transaction as the select, so a
             # crash between the two cannot hand the same text to the
             # same learner again. ON CONFLICT DO NOTHING because one

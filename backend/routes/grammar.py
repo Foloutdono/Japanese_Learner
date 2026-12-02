@@ -26,9 +26,10 @@ from study.modes import (
 )
 from study.grammar_match import verifiable
 from study.mcq import meaning_key, pick_distractors
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from core.db import db_conn
 from core.rls import enable_rls
+from routes.reading import known_lang
 
 # The grammar section runs on the project's own catalogue,
 # content/grammar/*.json (plan 087) -- one file per level, each point
@@ -450,14 +451,14 @@ def get_grammar_cards(level: str, lang: str = "fr", count: int = Query(10, ge=1,
     """
     pace = resolve_pace(user_id)
     grammar_list, cards = _select_cards(
-        level, m, lang,
+        level, m, known_lang(lang),
         count=max(1, min(count, MAX_BATCH)),
         exclude_ids={f"{user_id}:{cid}" for cid in exclude.split(",") if cid},
         user_id=user_id,
         new_limit=new_card_limit(pace, beyond_target),
     )
     if grammar_list is None:
-        return {"error": "Unknown level"}
+        raise HTTPException(status_code=404, detail=f"Unknown level: {level}")
     return {"cards": cards, "pace": pace.payload() if pace else None}
 
 
@@ -498,9 +499,10 @@ def get_grammar_review_cards(level: str, lang: str = "fr", user_id: str = Depend
     across those modes — see kana.py's own review-cards endpoint for
     the full rationale (mirrored here).
     """
+    lang = known_lang(lang)
     grammar_list = GRAMMAR_BY_LEVEL.get(level)
     if not grammar_list:
-        return {"error": "Unknown level"}
+        raise HTTPException(status_code=404, detail=f"Unknown level: {level}")
 
     stages = _folded_stages(grammar_list, level, user_id)
     cards = []
@@ -541,6 +543,7 @@ def get_grammar_points(level: str, lang: str = "fr", user_id: str = Depends(get_
     `started` the points met at all, `learned` what the points add up
     to, each for how far it has come and the sum shown whole.
     """
+    lang = known_lang(lang)
     grammar_list = GRAMMAR_BY_LEVEL.get(level)
     if not grammar_list:
         raise HTTPException(status_code=404, detail=f"Unknown level: {level}")
@@ -579,6 +582,8 @@ def get_grammar_point(id: str, lang: str = "fr", user_id: str = Depends(get_user
     treats only a non-ok response as an error (routes/kanji.py's
     _require_radical documents the trap).
     """
+    # The tour's lru_cache is keyed by it (plan 211): never as sent.
+    lang = known_lang(lang)
     found = entry_by_id(id)
     if found is None:
         raise HTTPException(status_code=404, detail=f"Unknown grammar point: {id}")
@@ -663,6 +668,16 @@ class TourPayload(BaseModel):
     quiz_right: int | None = Field(default=None, ge=0, le=20)
     quiz_total: int | None = Field(default=None, ge=0, le=20)
 
+    @model_validator(mode="after")
+    def _quiz_whole(self):
+        """Both quiz figures or neither, and never more right than asked:
+        the plate prints them as a score."""
+        if (self.quiz_right is None) != (self.quiz_total is None):
+            raise ValueError("quiz_right and quiz_total go together")
+        if self.quiz_right is not None and self.quiz_right > self.quiz_total:
+            raise ValueError("quiz_right exceeds quiz_total")
+        return self
+
 
 @router.post("/api/grammar/tour")
 def post_grammar_tour(payload: TourPayload, user_id: str = Depends(get_user_id)):
@@ -699,6 +714,7 @@ def check_grammar_build(body: BuildCheck, lang: str = "fr", user_id: str = Depen
     the point as written or read, the correction to draw, and the
     sentence lit. Free and local, nothing kept; the learner then rates
     themselves, as with every exercise (ADR 0013)."""
+    lang = known_lang(lang)
     found = entry_by_id(body.raw_id)
     if found is None:
         raise HTTPException(status_code=404, detail=f"Unknown grammar point: {body.raw_id}")
@@ -779,9 +795,9 @@ def get_grammar_level_stats(level: str, mode: str, user_id: str = Depends(get_us
     all-levels shape.
     """
     if not GRAMMAR_BY_LEVEL.get(level):
-        return {"error": "Unknown level"}
+        raise HTTPException(status_code=404, detail=f"Unknown level: {level}")
     if mode not in GRADED_FOR_SOURCE[GRAMMAR]:
-        return {"error": "Invalid mode"}
+        raise HTTPException(status_code=400, detail=f"Invalid mode: {mode!r}")
     return _mode_bucket(level, mode, user_id)
 
 
