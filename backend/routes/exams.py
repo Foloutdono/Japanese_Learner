@@ -8,7 +8,9 @@ from contextlib import nullcontext
 from fastapi import APIRouter, Depends, HTTPException
 from core import daily_limit
 from core.credits import resets_at
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, Field
 
 from core.db import db_conn
 from core.srs_instance import srs
@@ -620,11 +622,23 @@ def _repeat_paper(exam_id: str, user_id: str, skipped: tuple[int, ...] = ()) -> 
         conn.close()
 
 
+# A submit is bounded like a query param (plan 211): a paper holds a
+# few dozen questions with short ids and one-character choices, so these
+# leave room to spare, and a body past them is a 422 rather than
+# megabytes in exam_attempts. The instants are epoch ms between 1970 and
+# 3000: past Postgres's range to_timestamp() raised, which was a 500.
+_ATTEMPT_ID_MAX = 64
+_ATTEMPT_ANSWERS_MAX = 300
+_ATTEMPT_MS_MAX = 32_503_680_000_000   # 3000-01-01T00:00:00Z
+_AttemptKey = Annotated[str, Field(max_length=_ATTEMPT_ID_MAX)]
+_AttemptMs = Annotated[int, Field(ge=0, le=_ATTEMPT_MS_MAX)]
+
+
 class SubmitAttemptPayload(BaseModel):
-    section_id: str
-    answers: dict[str, str]
-    started_at: int   # epoch ms, matches Date.now() on the client
-    finished_at: int
+    section_id: _AttemptKey
+    answers: dict[_AttemptKey, _AttemptKey] = Field(max_length=_ATTEMPT_ANSWERS_MAX)
+    started_at: _AttemptMs   # epoch ms, matches Date.now() on the client
+    finished_at: _AttemptMs
     # Which revision the learner actually sat. Optional so a client that
     # loaded a paper before this shipped can still submit; omitted, the
     # server falls back to the selection rule, which for a learner mid-

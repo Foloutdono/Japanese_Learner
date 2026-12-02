@@ -7,10 +7,11 @@ const cache = {}
 // A failure is not kept; the next caller asks afresh.
 const pending = {}
 
-// A table, or a failure: an answer that is not ok (the limiter's 429, a
-// 503) carries JSON too, and parsed as a table it was kept for the
-// session as `{ detail }`, every meaning in it missing.
-function table(r) {
+// A refusal is not a table. The concurrency gate's 429 and a 5xx both
+// answer JSON ({"detail": ...}), which parsed and kept would stand in
+// for the maps until a reload; thrown, it is not kept (`pending` only).
+async function fetchTable(path) {
+    const r = await fetch(api(path))
     if (!r.ok) throw new Error(`translations ${r.status}`)
     return r.json()
 }
@@ -23,8 +24,8 @@ export function getTranslations(lang) {
     // Through api() like every other backend path — the native shell
     // resolves it to the web origin (lib/api.js). Still a bare fetch,
     // not apiFetch: these two endpoints are public and carry no token.
-    fetch(api(`/api/translations/kanji?lang=${lang}`)).then(table),
-    fetch(api(`/api/translations/vocab?lang=${lang}`)).then(table),
+    fetchTable(`/api/translations/kanji?lang=${lang}`),
+    fetchTable(`/api/translations/vocab?lang=${lang}`),
     ])
         .then(([kanji, vocab]) => {
             cache[lang] = { kanji, vocab }

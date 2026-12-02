@@ -168,13 +168,20 @@ describe('getTranslations', () => {
       globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       await expect(getTranslations('yy')).resolves.toBeTruthy()
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      globalThis.fetch = real
+    }
+  })
 
-      // An answer that is not ok is a failure, never a table kept.
-      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ detail: 'busy' }) }))
+  it('keeps no refusal as a table: a 429 or a 5xx parses, and is still not the maps', async () => {
+    const real = globalThis.fetch
+    try {
+      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ detail: 'too_many_requests' }) }))
       await expect(getTranslations('zz')).rejects.toThrow('429')
       globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
-      const zz = await getTranslations('zz')
-      expect(zz.kanji.detail).toBeUndefined()
+      const maps = await getTranslations('zz')
+      expect(maps.kanji).toEqual({ url: expect.stringContaining('/api/translations/kanji?lang=zz') })
+      expect(globalThis.fetch).toHaveBeenCalledTimes(2)
     } finally {
       globalThis.fetch = real
     }
