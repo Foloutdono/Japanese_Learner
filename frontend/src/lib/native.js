@@ -129,13 +129,28 @@ export async function saveBlob(blob, filename) {
   await Share.share({ title: filename, url: uri })
 }
 
-/** An image the learner sends on (the recap, a ticket): written to the
- *  cache and handed to the system's share sheet as a file. The WebView
- *  has neither navigator.share for a file nor a downloads folder, so the
- *  web's fallback, an anchor's download, did nothing there and the
- *  screen said "Image saved." over nothing. */
+// 保存 — the shells' gallery (android/.../TsujiSaveImagePlugin.java).
+const TsujiSaveImage = registerPlugin('TsujiSaveImage')
+
+/** An image the learner keeps (the recap, a ticket). The WebView has
+ *  neither navigator.share for a file nor a downloads folder, so the
+ *  web's anchor did nothing there and the screen said "Image saved."
+ *  over nothing. On Android it is written straight into the gallery
+ *  (Pictures/Tsuji): 'downloaded'. Where the shell cannot (iOS, which
+ *  has no such plugin, and Android 9 and lower, which would need a
+ *  storage permission) it is written to the cache and handed to the
+ *  share sheet as a file, whose Save Image keeps it: 'shared'. */
 export async function shareImage(blob, filename, text) {
   const data = await blobToBase64(blob)
+  if (nativePlatform() === 'android') {
+    try {
+      await TsujiSaveImage.save({ data, name: filename })
+      return 'downloaded'
+    } catch (e) {
+      if (e?.code !== 'UNSUPPORTED' && e?.code !== 'UNIMPLEMENTED') throw e
+      // An older Android, or a shell built before the plugin: the sheet.
+    }
+  }
   const { uri } = await Filesystem.writeFile({ path: filename, data, directory: Directory.Cache })
   try {
     await Share.share({ files: [uri], ...(text ? { text } : {}) })
