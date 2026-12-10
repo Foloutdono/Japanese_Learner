@@ -6801,19 +6801,19 @@
         "register": "casual"
       },
       {
-        "jp": "車は便利な一方で、お金がかかる。",
-        "en": "Cars are convenient, but on the other hand they cost money.",
-        "fr": "La voiture est pratique, mais d'un autre côté elle coûte cher.",
-        "es": "El auto es práctico, pero por otra parte cuesta dinero.",
-        "id": "Mobil memang praktis, tapi di sisi lain memakan biaya.",
+        "jp": "都会の生活は楽しい一方で、お金がかかる。",
+        "en": "City life is fun, but on the other hand it costs money.",
+        "fr": "La vie en ville est agréable, mais d'un autre côté, elle coûte cher.",
+        "es": "La vida en la ciudad es divertida, pero por otro lado cuesta dinero.",
+        "id": "Hidup di kota memang menyenangkan, tetapi di sisi lain butuh banyak uang.",
         "register": "casual"
       },
       {
-        "jp": "スマホは便利な一方で、目がつかれる。",
-        "en": "Smartphones are handy, but on the other hand they tire your eyes.",
-        "fr": "Le smartphone est pratique, mais d'un autre côté il fatigue les yeux.",
-        "es": "Los teléfonos inteligentes son prácticos, pero por otra parte cansan la vista.",
-        "id": "Ponsel pintar memang praktis, tapi di sisi lain membuat mata lelah.",
+        "jp": "この仕事は給料がいい一方で、休みが少ない。",
+        "en": "This job pays well, but on the other hand there are few days off.",
+        "fr": "Ce travail paie bien, mais d'un autre côté, il y a peu de jours de congé.",
+        "es": "Este trabajo paga bien, pero por otro lado tiene pocos días libres.",
+        "id": "Pekerjaan ini gajinya bagus, tetapi di sisi lain hari liburnya sedikit.",
         "register": "casual"
       }
     ],
@@ -12424,11 +12424,11 @@
         "contrast": true
       },
       {
-        "jp": "会議の最中に電話が鳴った。",
-        "en": "The phone rang right in the middle of the meeting.",
-        "fr": "Le téléphone a sonné en pleine réunion.",
-        "es": "El teléfono sonó en plena reunión.",
-        "id": "Telepon berdering tepat di tengah-tengah rapat.",
+        "jp": "会議の最中に眠ってしまった。",
+        "en": "I fell asleep right in the middle of the meeting.",
+        "fr": "Je me suis endormi en plein milieu de la réunion.",
+        "es": "Me quedé dormido justo en medio de la reunión.",
+        "id": "Saya tertidur tepat di tengah rapat.",
         "register": "casual",
         "contrast": true
       },
@@ -44688,11 +44688,11 @@
         "register": "casual"
       },
       {
-        "jp": "三時間の映画を、一度も休まずに見通す。",
-        "en": "I watch the three-hour film right through without a break.",
-        "fr": "Je regarde le film de trois heures d'une traite, sans pause.",
-        "es": "Veo de principio a fin la película de tres horas, sin una sola pausa.",
-        "id": "Aku akan menonton film tiga jam itu sampai habis tanpa sekali pun beristirahat.",
+        "jp": "東京までずっと立ち通すのは、さすがにつらい。",
+        "en": "Standing the whole way to Tokyo is really hard going.",
+        "fr": "Rester debout pendant tout le trajet jusqu'à Tokyo, c'est vraiment dur.",
+        "es": "Ir de pie todo el camino hasta Tokio es muy pesado.",
+        "id": "Berdiri terus sepanjang jalan sampai Tokyo itu benar-benar berat.",
         "register": "casual"
       }
     ],

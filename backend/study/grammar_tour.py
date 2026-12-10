@@ -55,7 +55,8 @@ from study.grammar_match import contains_pattern, verifiable
 from study.morphology import tokenize
 
 # Bumped when the payload's shape or its seeding changes.
-TOUR_REV = 32  # 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
+TOUR_REV = 33  # 33: the audit after feedback 27-35 -- の中で's quiz asks among three (どれ), not two
+# 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
 # 31: plan 346 -- the audit's tour fixes (a scene whose learner lectures, a twist's why)
 # 30: plan 334 -- what the corrected source still said
 #   (plan 312's findings §9): asks that presupposed their answer and
