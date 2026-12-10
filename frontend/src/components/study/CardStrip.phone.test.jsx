@@ -37,9 +37,16 @@ const apiFetch = vi.hoisted(() => vi.fn())
 vi.mock('../../lib/api', () => ({ apiFetch: (...a) => apiFetch(...a), apiJson: (...a) => apiJson(...a) }))
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } } }))
 const speak = vi.hoisted(() => vi.fn())
+const speakWord = vi.hoisted(() => vi.fn())
+// A sentence is said whole, through speakSentence (feedback 34: the
+// strip said 箱's sentence only up to its 、 through speakJapanese).
+vi.mock('../../lib/audio', async importOriginal => ({
+  ...(await importOriginal()),
+  speakSentence: (...a) => speak(...a),
+}))
 vi.mock('../dictionary/DictionaryDetail', () => ({
   SpeakIcon: () => <svg />,
-  speakJapanese: (...a) => speak(...a),
+  speakJapanese: (...a) => speakWord(...a),
   DictionaryLookupSheet: ({ term, category }) => <div className="test-sheet" data-term={term} data-category={category} />,
 }))
 vi.mock('./BreakdownSheet', () => ({
@@ -71,6 +78,7 @@ beforeEach(() => {
   apiFetch.mockReset()
   apiJson.mockReset()
   speak.mockReset()
+  speakWord.mockReset()
   apiFetch.mockImplementation(async () => ({ ok: true, json: async () => CHOSEN }))
   apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras') ? { extras: EXTRAS, chosen: CHOSEN } : {}))
 })
@@ -134,6 +142,18 @@ describe('the strip under the card', () => {
     await strip(word('vocab.flashcard.f2b'), true)
     $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
     expect(speak).toHaveBeenCalledWith('家に届けていただけますか。')
+  })
+
+  it('says a sentence whole, past its 、', async () => {
+    const jp = 'その取っ手を右にねじると、箱が開きます。'
+    apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras')
+      ? { extras: { vocab_N4_届ける_とどける: { ...EXTRAS.vocab_N4_届ける_とどける, example: { jp, segments: [{ text: jp }], tr: '' } } }, chosen: CHOSEN }
+      : {}))
+    await strip(word('vocab.flashcard.f2b'), true)
+    $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
+    expect(speak).toHaveBeenCalledWith(jp)
+    // Never the word's path, which cuts at the first 、.
+    expect(speakWord).not.toHaveBeenCalled()
   })
 
   it('asks for nothing when nothing was chosen', async () => {

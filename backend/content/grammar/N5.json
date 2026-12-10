@@ -9133,7 +9133,7 @@
     "examples": [
       {
         "jp": "ここでしゃしんをとってもいいです。",
-        "en": "You may take photos here.",
+        "en": "You're allowed to take photos here.",
         "fr": "Vous pouvez prendre des photos ici.",
         "es": "Puedes tomar fotos aquí.",
         "id": "Anda boleh memotret di sini.",
@@ -9160,7 +9160,7 @@
       },
       {
         "jp": "えんぴつで書いてもいいですよ。",
-        "en": "You may write in pencil.",
+        "en": "It's fine to write in pencil.",
         "fr": "Vous pouvez écrire au crayon.",
         "es": "Puedes escribir con lápiz.",
         "id": "Anda boleh menulis dengan pensil.",
@@ -16926,10 +16926,10 @@
       },
       {
         "kind": "use",
-        "en": "- Two qualities at once: このパンは安くておいしいです.\n- A description then a fact: 学生で、二十さいです.\n- A light reason: 高くて買えません (too expensive, so I can't buy it).",
-        "fr": "- Deux qualités à la fois : このパンは安くておいしいです.\n- Une description puis un fait : 学生で、二十さいです.\n- Une raison légère : 高くて買えません (trop cher, je ne peux pas l'acheter).",
-        "es": "- Dos cualidades a la vez: このパンは安くておいしいです.\n- Una descripción y luego un dato: 学生で、二十さいです.\n- Una razón ligera: 高くて買えません (es demasiado caro y no puedo comprarlo).",
-        "id": "- Dua sifat sekaligus: このパンは安くておいしいです.\n- Keterangan lalu fakta: 学生で、二十さいです.\n- Alasan ringan: 高くて買えません (terlalu mahal, jadi tidak bisa membelinya)."
+        "en": "- Two qualities at once: このパンは安くておいしいです.\n- A description then a fact: 学生で、二十さいです.\n- A light reason, before what happens rather than what you choose: 高くて買えません (too expensive, so I can't buy it). For a choice you make, から: 高いから買いません.",
+        "fr": "- Deux qualités à la fois : このパンは安くておいしいです.\n- Une description puis un fait : 学生で、二十さいです.\n- Une raison légère, devant ce qui arrive plutôt que ce qu'on choisit : 高くて買えません (trop cher, je ne peux pas l'acheter). Pour un choix, から : 高いから買いません.",
+        "es": "- Dos cualidades a la vez: このパンは安くておいしいです.\n- Una descripción y luego un dato: 学生で、二十さいです.\n- Una razón ligera, antes de lo que pasa y no de lo que eliges: 高くて買えません (es demasiado caro y no puedo comprarlo). Para una decisión tuya, から: 高いから買いません.",
+        "id": "- Dua sifat sekaligus: このパンは安くておいしいです.\n- Keterangan lalu fakta: 学生で、二十さいです.\n- Alasan ringan, sebelum hal yang terjadi, bukan yang kamu pilih: 高くて買えません (terlalu mahal, jadi tidak bisa membelinya). Untuk pilihanmu sendiri, pakai から: 高いから買いません."
       },
       {
         "kind": "careful",
@@ -17105,12 +17105,12 @@
             "es": "くて entre dos mitades",
             "id": "くて di antara dua bagian"
           },
-          "jp": "このかばんは高くて、買いませんでした。",
+          "jp": "このかばんは高くて、買えませんでした。",
           "tr": {
-            "en": "This bag was expensive, so I didn't buy it.",
-            "fr": "Ce sac était cher, alors je ne l'ai pas acheté.",
-            "es": "Este bolso era caro, así que no lo compré.",
-            "id": "Tas ini mahal, jadi saya tidak membelinya."
+            "en": "This bag was too expensive, so I couldn't buy it.",
+            "fr": "Ce sac était trop cher, alors je n'ai pas pu l'acheter.",
+            "es": "Este bolso era demasiado caro, así que no pude comprarlo.",
+            "id": "Tas ini terlalu mahal, jadi saya tidak bisa membelinya."
           },
           "ask": {
             "en": "What ties the two halves together here?",
@@ -17120,16 +17120,16 @@
           },
           "choices": [
             {
-              "en": "A reason: it was expensive, so I didn't buy it.",
-              "fr": "Une raison : il était cher, alors je ne l'ai pas acheté.",
-              "es": "Una razón: era caro, así que no lo compré.",
-              "id": "Alasan: mahal, jadi saya tidak membelinya."
+              "en": "A reason: it was expensive, so I couldn't buy it.",
+              "fr": "Une raison : il était cher, alors je n'ai pas pu l'acheter.",
+              "es": "Una razón: era caro, así que no pude comprarlo.",
+              "id": "Alasan: mahal, jadi saya tidak bisa membelinya."
             },
             {
-              "en": "A contrast: it was expensive, but I didn't buy it.",
-              "fr": "Une opposition : il était cher, mais je ne l'ai pas acheté.",
-              "es": "Un contraste: era caro, pero no lo compré.",
-              "id": "Pertentangan: mahal, tetapi saya tidak membelinya."
+              "en": "A contrast: it was expensive, but I couldn't buy it.",
+              "fr": "Une opposition : il était cher, mais je n'ai pas pu l'acheter.",
+              "es": "Un contraste: era caro, pero no pude comprarlo.",
+              "id": "Pertentangan: mahal, tetapi saya tidak bisa membelinya."
             },
             {
               "en": "Two qualities: expensive, and not for sale.",
@@ -17139,10 +17139,10 @@
             }
           ],
           "why": {
-            "en": "When the second half follows from the first, くて／で gives a light reason: 高くて, too expensive, so…",
-            "fr": "Quand la seconde moitié découle de la première, くて／で donne une raison légère : 高くて, trop cher, alors…",
-            "es": "Cuando la segunda mitad se sigue de la primera, くて／で da una razón ligera: 高くて, demasiado caro, así que…",
-            "id": "Jika bagian kedua merupakan akibat bagian pertama, くて／で memberi alasan ringan: 高くて, terlalu mahal, jadi…"
+            "en": "When the second half follows from the first, くて／で gives a light reason: 高くて, too expensive, so I couldn't. What follows is what happened, not a choice: for a choice, から (高いから買いませんでした).",
+            "fr": "Quand la seconde moitié découle de la première, くて／で donne une raison légère : 高くて, trop cher, alors je n'ai pas pu. La suite est ce qui est arrivé, pas un choix : pour un choix, から (高いから買いませんでした).",
+            "es": "Cuando la segunda mitad se sigue de la primera, くて／で da una razón ligera: 高くて, demasiado caro, así que no pude. Lo que sigue es lo que pasó, no una decisión: para una decisión, から (高いから買いませんでした).",
+            "id": "Jika bagian kedua merupakan akibat bagian pertama, くて／で memberi alasan ringan: 高くて, terlalu mahal, jadi tidak bisa. Bagian kedua adalah hal yang terjadi, bukan pilihan: untuk pilihan, pakai から (高いから買いませんでした)."
           },
           "kind": "usage"
         },

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useLang } from '../../LangContext'
-import { playClick } from '../../lib/audio'
+import { playClick, speakSentence } from '../../lib/audio'
 import { contentLang } from '../../lib/locale'
 import { useCardExtras } from '../../lib/cardExtras'
 import { useCardContents } from '../../stores/cardContents'
 import { choseAny, fieldsFor, hasStrip } from '../../domain/cardContents'
-import { DictionaryLookupSheet, SpeakIcon, speakJapanese } from '../dictionary/DictionaryDetail'
+import { DictionaryLookupSheet, SpeakIcon } from '../dictionary/DictionaryDetail'
 import { ChevronIcon, TextLinesIcon } from '../ui/Icons'
 import { BreakdownSheet } from './BreakdownSheet'
 
@@ -75,7 +75,10 @@ export function CardStrip({ card, revealed, session, next = [] }) {
         <span className="cstrip__acts">
           <button
             type="button" className="reveal-action-btn" aria-label={t.ccPlaySentence} title={t.ccPlaySentence}
-            onClick={e => { e.stopPropagation(); speakJapanese(example.jp) }}
+            // A sentence, said whole: speakJapanese is a word's, and cuts
+            // a packed reading at its first 、 (lib/audio/speech.js), so
+            // その取っ手を右にねじると、箱が開きます stopped halfway.
+            onClick={e => { e.stopPropagation(); speakSentence(example.jp) }}
           >
             <SpeakIcon />
           </button>
