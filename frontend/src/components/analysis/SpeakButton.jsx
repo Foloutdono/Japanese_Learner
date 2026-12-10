@@ -1,4 +1,4 @@
-import { speakJapanese } from '../../lib/audio'
+import { speakJapanese, speakSentence } from '../../lib/audio'
 import { useJapaneseVoice } from '../../hooks/useJapaneseVoice'
 
 // ── 音声 — hear it ────────────────────────────────────────
@@ -40,7 +40,10 @@ function SpeakerIcon() {
   )
 }
 
-export function SpeakButton({ text, label, size = 'md', t }) {
+// `sentence`: the text is a whole line, said through speakSentence. A
+// word goes through speakJapanese, which says a packed reading's first
+// part alone and so cut a sentence at its first 、.
+export function SpeakButton({ text, label, size = 'md', t, sentence = false }) {
   const hasVoice = useJapaneseVoice()
   if (!text || !hasVoice) return null
 
@@ -51,7 +54,8 @@ export function SpeakButton({ text, label, size = 'md', t }) {
       aria-label={label ?? t.hearThis}
       onClick={e => {
         e.stopPropagation()
-        speakJapanese(text)
+        if (sentence) speakSentence(text)
+        else speakJapanese(text)
       }}
     >
       <SpeakerIcon />

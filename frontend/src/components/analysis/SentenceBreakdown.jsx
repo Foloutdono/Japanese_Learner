@@ -330,7 +330,7 @@ export function SentenceBreakdown({
             t={t}
           />
           {speakable && (
-            <SpeakButton text={analysis.text} label={t.hearSentence} size="md" t={t} />
+            <SpeakButton text={analysis.text} label={t.hearSentence} size="md" t={t} sentence />
           )}
         </div>
         <GrammarChips grammar={analysis.grammar} t={t} mining={mining} onOpen={onGrammarOpen} />
