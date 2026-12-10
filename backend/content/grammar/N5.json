@@ -17975,10 +17975,10 @@
       },
       {
         "kind": "use",
-        "en": "- Facts: 電車より車のほうがはやいです.\n- Preferences: 魚よりにくのほうが好きです.\n- Answering a どちら question: 車のほうがはやいです (より part can be dropped).",
-        "fr": "- Des faits : 電車より車のほうがはやいです.\n- Des préférences : 魚よりにくのほうが好きです.\n- Répondre à une question en どちら : 車のほうがはやいです (la partie en より peut tomber).",
-        "es": "- Hechos: 電車より車のほうがはやいです.\n- Preferencias: 魚よりにくのほうが好きです.\n- Responder a una pregunta con どちら: 車のほうがはやいです (la parte con より puede omitirse).",
-        "id": "- Fakta: 電車より車のほうがはやいです.\n- Kesukaan: 魚よりにくのほうが好きです.\n- Menjawab pertanyaan dengan どちら: 車のほうがはやいです (bagian より boleh dihilangkan)."
+        "en": "- Facts: 月よりたいようのほうが大きいです.\n- Preferences: 魚よりにくのほうが好きです.\n- Answering a どちら question: 車のほうがはやいです (より part can be dropped).",
+        "fr": "- Des faits : 月よりたいようのほうが大きいです.\n- Des préférences : 魚よりにくのほうが好きです.\n- Répondre à une question en どちら : 車のほうがはやいです (la partie en より peut tomber).",
+        "es": "- Hechos: 月よりたいようのほうが大きいです.\n- Preferencias: 魚よりにくのほうが好きです.\n- Responder a una pregunta con どちら: 車のほうがはやいです (la parte con より puede omitirse).",
+        "id": "- Fakta: 月よりたいようのほうが大きいです.\n- Kesukaan: 魚よりにくのほうが好きです.\n- Menjawab pertanyaan dengan どちら: 車のほうがはやいです (bagian より boleh dihilangkan)."
       },
       {
         "kind": "careful",
@@ -18006,11 +18006,11 @@
     ],
     "examples": [
       {
-        "jp": "電車より車のほうがはやいです。",
-        "en": "A car is faster than a train.",
-        "fr": "La voiture est plus rapide que le train.",
-        "es": "El auto es más rápido que el tren.",
-        "id": "Mobil lebih cepat daripada kereta.",
+        "jp": "月よりたいようのほうが大きいです。",
+        "en": "The sun is bigger than the moon.",
+        "fr": "Le soleil est plus grand que la lune.",
+        "es": "El sol es más grande que la luna.",
+        "id": "Matahari lebih besar daripada bulan.",
         "register": "polite",
         "contrast": true
       },
@@ -25915,20 +25915,20 @@
     ],
     "examples": [
       {
-        "jp": "花を三本ずつ買いました。",
-        "en": "I bought three flowers each.",
-        "fr": "J'ai acheté trois fleurs de chaque.",
-        "es": "Compré tres flores de cada tipo.",
-        "id": "Saya membeli bunga, masing-masing tiga tangkai.",
+        "jp": "りんごとみかんを三つずつ買いました。",
+        "en": "I bought apples and mandarins, three of each.",
+        "fr": "J'ai acheté des pommes et des mandarines, trois de chaque.",
+        "es": "Compré manzanas y mandarinas, tres de cada una.",
+        "id": "Saya membeli apel dan jeruk mandarin, masing-masing tiga.",
         "register": "polite",
         "contrast": true
       },
       {
-        "jp": "少しずつ日本語を話します。",
-        "en": "I speak Japanese little by little.",
-        "fr": "Je parle japonais petit à petit.",
-        "es": "Hablo japonés poco a poco.",
-        "id": "Saya berbicara bahasa Jepang sedikit demi sedikit.",
+        "jp": "毎日少しずつ日本語をべんきょうします。",
+        "en": "Every day I study Japanese a little at a time.",
+        "fr": "Chaque jour, j'étudie le japonais petit à petit.",
+        "es": "Cada día estudio japonés poco a poco.",
+        "id": "Setiap hari saya belajar bahasa Jepang sedikit demi sedikit.",
         "register": "polite",
         "contrast": true
       },
@@ -29063,10 +29063,10 @@
     "steps": [
       {
         "kind": "rule",
-        "en": "**ない-form + で** means « without doing »: the first action does not happen while the second does. 休まないで来ました (came without resting).",
-        "fr": "**forme en ない + で** signifie « sans faire » : la première action n'a pas lieu pendant que la seconde se fait. 休まないで来ました (venu sans se reposer).",
-        "es": "**forma ない + で** significa «sin hacer»: la primera acción no ocurre mientras se hace la segunda. 休まないで来ました (vine sin descansar).",
-        "id": "**bentuk ない + で** berarti “tanpa melakukan”: tindakan pertama tidak terjadi sementara tindakan kedua terjadi. 休まないで来ました (datang tanpa beristirahat)."
+        "en": "**ない-form + で** means « without doing »: the first action does not happen while the second does. 休まないでのぼりました (climbed without resting).",
+        "fr": "**forme en ない + で** signifie « sans faire » : la première action n'a pas lieu pendant que la seconde se fait. 休まないでのぼりました (gravi sans se reposer).",
+        "es": "**forma ない + で** significa «sin hacer»: la primera acción no ocurre mientras se hace la segunda. 休まないでのぼりました (subí sin descansar).",
+        "id": "**bentuk ない + で** berarti “tanpa melakukan”: tindakan pertama tidak terjadi sementara tindakan kedua terjadi. 休まないでのぼりました (mendaki tanpa beristirahat)."
       },
       {
         "kind": "use",
@@ -29102,11 +29102,11 @@
     ],
     "examples": [
       {
-        "jp": "今日は休まないで来ました。",
-        "en": "I came today without taking a rest.",
-        "fr": "Aujourd'hui, je suis venu sans me reposer.",
-        "es": "Hoy vine sin descansar.",
-        "id": "Hari ini saya datang tanpa beristirahat.",
+        "jp": "休まないで山にのぼりました。",
+        "en": "I climbed the mountain without resting.",
+        "fr": "J'ai gravi la montagne sans me reposer.",
+        "es": "Subí la montaña sin descansar.",
+        "id": "Saya mendaki gunung tanpa beristirahat.",
         "register": "polite",
         "contrast": true
       },
@@ -30579,11 +30579,11 @@
         "contrast": true
       },
       {
-        "jp": "ごはんができましたよ。",
-        "en": "Dinner is ready.",
-        "fr": "Le repas est prêt.",
-        "es": "La comida ya está lista.",
-        "id": "Makanannya sudah siap.",
+        "jp": "あにはテニスができます。",
+        "en": "My older brother can play tennis.",
+        "fr": "Mon grand frère sait jouer au tennis.",
+        "es": "Mi hermano mayor sabe jugar al tenis.",
+        "id": "Kakak laki-laki saya bisa bermain tenis.",
         "register": "polite"
       }
     ],
@@ -31843,23 +31843,23 @@
             "es": "¿Qué forma completa la oración?",
             "id": "Bentuk mana yang melengkapi kalimat ini?"
           },
-          "jp": "コーヒーとおちゃの中で、＿＿＿がすきですか。",
+          "jp": "コーヒーとおちゃとジュースの中で、＿＿＿がいちばんすきですか。",
           "tr": {
-            "en": "Of coffee and tea, which one do you like?",
-            "fr": "Entre le café et le thé, lequel préfères-tu ?",
-            "es": "Entre el café y el té, ¿cuál te gusta?",
-            "id": "Di antara kopi dan teh, Anda suka yang mana?"
+            "en": "Of coffee, tea and juice, which do you like best?",
+            "fr": "Entre le café, le thé et le jus, lequel préfères-tu ?",
+            "es": "Entre el café, el té y el jugo, ¿cuál te gusta más?",
+            "id": "Di antara kopi, teh, dan jus, Anda paling suka yang mana?"
           },
           "choices": [
-            "どちら",
             "どれ",
+            "どちら",
             "だれ"
           ],
           "why": {
-            "en": "There are only two things to choose from, so the question word is どちら. どれ is for three or more, and だれ is for people.",
-            "fr": "Il n'y a que deux choses entre lesquelles choisir, donc le mot interrogatif est どちら. どれ est pour trois ou plus, et だれ pour les personnes.",
-            "es": "Solo hay dos cosas entre las que elegir, así que la palabra interrogativa es どちら. どれ es para tres o más, y だれ, para personas.",
-            "id": "Hanya ada dua pilihan, jadi kata tanyanya どちら. どれ untuk tiga atau lebih, dan だれ untuk orang."
+            "en": "There are three things to choose from, so the question word is どれ. どちら is only for two, and だれ is for people.",
+            "fr": "Il y a trois choses entre lesquelles choisir, donc le mot interrogatif est どれ. どちら ne sert que pour deux, et だれ pour les personnes.",
+            "es": "Hay tres cosas entre las que elegir, así que la palabra interrogativa es どれ. どちら es solo para dos, y だれ, para personas.",
+            "id": "Ada tiga pilihan, jadi kata tanyanya どれ. どちら hanya untuk dua, dan だれ untuk orang."
           }
         }
       ]

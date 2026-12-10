@@ -1119,11 +1119,11 @@
         "contrast": true
       },
       {
-        "jp": "人は考える。それゆえに、人は人である。",
-        "en": "Humans think. Therefore humans are human.",
-        "fr": "L'être humain pense. C'est pourquoi l'être humain est humain.",
-        "es": "El ser humano piensa. Por lo tanto, el ser humano es humano.",
-        "id": "Manusia berpikir. Oleh karena itu, manusia adalah manusia.",
+        "jp": "この地方は雨が少ない。それゆえに、水がとても大切にされてきた。",
+        "en": "This region gets little rain. For that reason, water has always been treasured.",
+        "fr": "Cette région reçoit peu de pluie. C'est pourquoi l'eau y a toujours été précieuse.",
+        "es": "Esta región recibe poca lluvia. Por lo tanto, el agua siempre ha sido muy valorada.",
+        "id": "Daerah ini jarang hujan. Oleh karena itu, air selalu sangat dihargai.",
         "register": "written"
       }
     ],
@@ -40391,9 +40391,9 @@
     "examples": [
       {
         "jp": "この書類は鉛筆で書いてもさしつかえない。",
-        "en": "This form may be filled in with pencil.",
-        "fr": "Ce formulaire peut être rempli au crayon.",
-        "es": "Este formulario se puede completar a lápiz.",
+        "en": "It is fine to fill in this form in pencil.",
+        "fr": "Rien ne vous empêche de remplir ce formulaire au crayon.",
+        "es": "No hay inconveniente en completar este formulario a lápiz.",
         "id": "Formulir ini boleh diisi dengan pensil.",
         "register": "formal"
       },
@@ -52452,10 +52452,10 @@
       },
       {
         "kind": "use",
-        "en": "- Towns: 彼は町きっての名医だ.\n- Countries: 日本きっての古い旅館.\n- Schools and companies: 学校きっての秀才.",
-        "fr": "- Villes : 彼は町きっての名医だ.\n- Pays : 日本きっての古い旅館.\n- Écoles et entreprises : 学校きっての秀才.",
-        "es": "- Ciudades: 彼は町きっての名医だ.\n- Países: 日本きっての古い旅館.\n- Escuelas y empresas: 学校きっての秀才.",
-        "id": "- Kota: 彼は町きっての名医だ.\n- Negara: 日本きっての古い旅館.\n- Sekolah dan perusahaan: 学校きっての秀才."
+        "en": "- Towns: 彼は町きっての名医だ.\n- Countries: 日本きっての名旅館.\n- Schools and companies: 学校きっての秀才.",
+        "fr": "- Villes : 彼は町きっての名医だ.\n- Pays : 日本きっての名旅館.\n- Écoles et entreprises : 学校きっての秀才.",
+        "es": "- Ciudades: 彼は町きっての名医だ.\n- Países: 日本きっての名旅館.\n- Escuelas y empresas: 学校きっての秀才.",
+        "id": "- Kota: 彼は町きっての名医だ.\n- Negara: 日本きっての名旅館.\n- Sekolah dan perusahaan: 学校きっての秀才."
       },
       {
         "kind": "careful",
@@ -52492,11 +52492,11 @@
         "contrast": true
       },
       {
-        "jp": "ここは日本きっての古い旅館です。",
-        "en": "This is the oldest inn in all Japan.",
-        "fr": "C'est la plus ancienne auberge de tout le Japon.",
-        "es": "Esta es la posada más antigua de todo Japón.",
-        "id": "Tempat ini adalah penginapan tradisional tertua di seluruh Jepang.",
+        "jp": "ここは日本きっての名旅館です。",
+        "en": "This is the finest inn in all Japan.",
+        "fr": "C'est la plus belle auberge de tout le Japon.",
+        "es": "Esta es la mejor posada de todo Japón.",
+        "id": "Tempat ini adalah penginapan tradisional terbaik di seluruh Jepang.",
         "register": "written",
         "contrast": true
       },
