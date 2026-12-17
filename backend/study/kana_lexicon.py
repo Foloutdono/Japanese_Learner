@@ -267,8 +267,8 @@ def rows(tagger) -> list[list[str]]:
                 if cost is None or not _hiragana(kana) or len(kana) < _MIN_KANA or kana in _NOT_ENTERED:
                     continue
                 parts = list(tagger(kanji))
-                # The cheap test first: a verb or an い-adjective is never
-                # entered, so it is never looked up for its homophones.
+                # The free check first: _homophone asks JMdict, and rows()
+                # runs on every boot (its output is the cache's digest).
                 if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
                                     for p in parts):
                     continue
@@ -336,8 +336,10 @@ def _quiet():
         for fd in (1, 2):
             saved.append((fd, os.dup(fd)))
             devnull = os.open(os.devnull, os.O_WRONLY)
-            os.dup2(devnull, fd)
-            os.close(devnull)
+            try:
+                os.dup2(devnull, fd)
+            finally:
+                os.close(devnull)
         yield
     finally:
         for fd, copy in saved:
