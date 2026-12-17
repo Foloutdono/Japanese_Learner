@@ -35,6 +35,7 @@ import hashlib
 import io
 import logging
 import os
+import re
 import tempfile
 
 logger = logging.getLogger(__name__)
@@ -123,7 +124,6 @@ _GLOSS_STOP = frozenset({"to", "the", "a", "an", "of", "in", "on", "at", "for", 
 
 
 def _gloss_words(text: str) -> set[str]:
-    import re
     words = {w.strip(".") for w in re.findall(r"[a-z][a-z'.]*", (text or "").lower())}
     return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
             for w in words if len(w) > 2 and w not in _GLOSS_STOP}
@@ -337,8 +337,10 @@ def _quiet():
         for fd in (1, 2):
             saved.append((fd, os.dup(fd)))
             devnull = os.open(os.devnull, os.O_WRONLY)
-            os.dup2(devnull, fd)
-            os.close(devnull)
+            try:
+                os.dup2(devnull, fd)
+            finally:
+                os.close(devnull)
         yield
     finally:
         for fd, copy in saved:
