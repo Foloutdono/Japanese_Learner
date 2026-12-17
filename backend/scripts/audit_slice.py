@@ -94,8 +94,9 @@ AREAS = tuple(area for area, _ in JOINS)
 # The first run (2026-10-30) dealt by JOINS; the runs before it keep the
 # rule they were dealt by, `_dealt_before_restart`.
 RESTART = 12
-# Runs that filed no issue: 2026-10-02, 10-09 and 10-23 (#439, #485).
-UNFILED = frozenset({4, 6, 10})
+# Runs that filed no issue: 2026-10-02, 10-09 and 10-23 (#439, #485),
+# and 2026-12-01, placement-placed-above-2 (#639).
+UNFILED = frozenset({4, 6, 10, 21})
 # Audited by a run beside its own slice: #439, dealt
 # placement-listed-not-here-1 a second time, audited tours-N5-1 instead.
 ALSO_AUDITED = frozenset({"tours-N5-1"})
