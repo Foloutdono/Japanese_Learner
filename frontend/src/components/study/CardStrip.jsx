@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLang } from '../../LangContext'
-import { playClick, speakSentence } from '../../lib/audio'
+import { deviceText, playClick, speakSentence } from '../../lib/audio'
 import { contentLang } from '../../lib/locale'
 import { useCardExtras } from '../../lib/cardExtras'
 import { useCardContents } from '../../stores/cardContents'
@@ -77,8 +77,10 @@ export function CardStrip({ card, revealed, session, next = [] }) {
             type="button" className="reveal-action-btn" aria-label={t.ccPlaySentence} title={t.ccPlaySentence}
             // A sentence, said whole: speakJapanese is a word's, and cuts
             // a packed reading at its first 、 (lib/audio/speech.js), so
-            // その取っ手を右にねじると、箱が開きます stopped halfway.
-            onClick={e => { e.stopPropagation(); speakSentence(example.jp) }}
+            // その取っ手を右にねじると、箱が開きます stopped halfway. The
+            // device is handed the card's word in its reading, so a
+            // phone's voice says 大勢 as the card does (feedback 37).
+            onClick={e => { e.stopPropagation(); speakSentence(example.jp, deviceText(example.segments)) }}
           >
             <SpeakIcon />
           </button>

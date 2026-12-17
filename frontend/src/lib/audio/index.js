@@ -38,7 +38,7 @@ export {
 } from './chimes'
 export { startAmbiance, stopAmbiance, holdAmbianceHour } from './ambiance'
 export { loadDuelAudio, releaseDuelAudio, startDuelRace, playDuelResult } from './duel'
-export { speakJapanese, speakSentence, speakLine, stopSpeaking, voicedUrl } from './speech'
+export { speakJapanese, speakSentence, deviceText, speakLine, stopSpeaking, voicedUrl } from './speech'
 // The palette itself is not part of the app's own surface — nothing
 // but the /dev/sounds screen picks a voice, and it imports voices.js
 // directly. Only `playVoice` is exported here, for a caller that

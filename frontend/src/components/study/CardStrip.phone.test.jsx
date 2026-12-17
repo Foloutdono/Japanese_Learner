@@ -141,7 +141,19 @@ describe('the strip under the card', () => {
   it('says the sentence', async () => {
     await strip(word('vocab.flashcard.f2b'), true)
     $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
-    expect(speak).toHaveBeenCalledWith('家に届けていただけますか。')
+    expect(speak.mock.calls.at(-1)[0]).toBe('家に届けていただけますか。')
+  })
+
+  // Feedback 37: Android's voice said 大勢 "taisei" in the 大勢 card's
+  // sentence. The device is handed the card's word in its reading.
+  it("hands the device the card's word in its reading", async () => {
+    const segments = [{ text: '家に' }, { text: '届', reading: 'とど', highlight: true }, { text: 'け', highlight: true }, { text: 'ていただけますか。' }]
+    apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras')
+      ? { extras: { vocab_N4_届ける_とどける: { ...EXTRAS.vocab_N4_届ける_とどける, example: { ...EXTRAS.vocab_N4_届ける_とどける.example, segments } } }, chosen: CHOSEN }
+      : {}))
+    await strip(word('vocab.flashcard.f2b'), true)
+    $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
+    expect(speak).toHaveBeenLastCalledWith('家に届けていただけますか。', '家にとどけていただけますか。')
   })
 
   it('says a sentence whole, past its 、', async () => {
@@ -151,7 +163,7 @@ describe('the strip under the card', () => {
       : {}))
     await strip(word('vocab.flashcard.f2b'), true)
     $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
-    expect(speak).toHaveBeenCalledWith(jp)
+    expect(speak.mock.calls.at(-1)[0]).toBe(jp)
     // Never the word's path, which cuts at the first 、.
     expect(speakWord).not.toHaveBeenCalled()
   })

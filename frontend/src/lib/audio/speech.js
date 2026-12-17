@@ -319,12 +319,34 @@ export function speakJapanese(text) {
 // server can say (an analysed sentence on a phone with no Japanese
 // voice) is silence, as an unknown word is. Not cut at its commas the
 // way spokenForm cuts a packed reading: a sentence's 、 is a pause.
-export function speakSentence(text) {
+//
+// `forDevice`, when given, is what the DEVICE is handed instead: the
+// same sentence with the card's own word written in its reading
+// (deviceText below). A phone's voice reads kanji by its own
+// dictionary, and Android's said 大勢の人 "taisei no hito" on the 大勢
+// (おおぜい) card (feedback 37), the one word the card is there to
+// teach. The server is always asked for `text` itself: it voices only
+// the sentences it holds, under their own spelling, and reads them
+// with the app's readings.
+export function speakSentence(text, forDevice) {
   const spoken = typeof text === 'string' ? text.trim() : ''
   if (!spoken || isMuted()) return
+  const told = (typeof forDevice === 'string' && forDevice.trim()) || spoken
   const mine = nextTurn()
-  if (!deviceSpeechBroken && speakOnDevice(spoken, sentenceClipPath(spoken), mine)) return
+  if (!deviceSpeechBroken && speakOnDevice(told, sentenceClipPath(spoken), mine)) return
   playServerClip(spoken, sentenceClipPath(spoken), mine)
+}
+
+/**
+ * A sentence as the device should read it, from its furigana segments
+ * ({ text, reading, highlight }): each segment of the marked word in
+ * its reading, the rest as written. Only the marked word, the card's:
+ * the rest keeps its kanji, which is what lets a voice cut the sentence
+ * into words and phrase it. Null when nothing is marked with a reading.
+ */
+export function deviceText(segments) {
+  if (!Array.isArray(segments) || !segments.some(s => s?.highlight && s.reading)) return null
+  return segments.map(s => (s?.highlight && s.reading ? s.reading : s?.text ?? '')).join('')
 }
 
 export function stopSpeaking() {
