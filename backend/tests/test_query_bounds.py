@@ -51,6 +51,8 @@ class TestQueryBounds:
         # cannot ask for unbounded work.
         ("/api/dictionary", "page", 1, 100000),
         ("/api/dictionary/favorites", "page", 0, 100000),
+        # A negative page was a negative OFFSET, which Postgres refuses (500).
+        ("/api/decks/library", "page", 0, 100000),
         ("/api/frequency/vocab/tiers", "tier_size", 200, 1),
         ("/api/frequency/vocab_jmdict/tiers", "tier_size", 500, 100000),
         ("/api/frequency/vocab/tiers/started", "tier_size", 100, 7),
@@ -72,6 +74,8 @@ class TestQueryBounds:
     def test_an_overlong_query_string_returns_422(self):
         assert client.get("/api/dictionary?q=" + "a" * 201).status_code == 422
         assert client.get("/api/dictionary?q=" + "a" * 20).status_code != 422
+        assert client.get("/api/decks/library?q=" + "a" * 201).status_code == 422
+        assert client.get("/api/decks/library?q=" + "a" * 20).status_code != 422
 
     def test_over_cap_value_returns_422(self):
         for path, param, _valid, over_cap in self.CASES:

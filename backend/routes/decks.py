@@ -1098,8 +1098,9 @@ class ReportPayload(BaseModel):
 
 
 @router.get("/api/decks/library")
-def get_library(page: int = 0, limit: int = Query(LIBRARY_LIMIT, ge=1, le=100),
-                sort: str = "new", q: str = "", type: str | None = None,
+def get_library(page: int = Query(0, ge=0, le=10000),
+                limit: int = Query(LIBRARY_LIMIT, ge=1, le=100),
+                sort: str = "new", q: str = Query("", max_length=200), type: str | None = None,
                 user_id: str = Depends(get_user_id)):
     """
     Published decks: newest or most-followed first, narrowed by a search
