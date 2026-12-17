@@ -12,6 +12,7 @@ import { Chip, Chips } from '../chrome/Console'
 import { SettingsPage, Slip } from './SettingsPage'
 import { useDesk } from '../../hooks/useDesk'
 import { useRadioWalk, radioTab } from '../../hooks/useRadioWalk'
+import { intlLocale } from '../../lib/locale'
 
 // A line's own name, the one its gate carries.
 const LINE_TITLE = { kana: t => t.kanaTitle, vocab: t => t.brdLine.vocab, kanji: t => t.brdLine.kanji }
@@ -160,7 +161,7 @@ function ModeSheet({ from, to, preview, t, lang, onConfirm, onClose }) {
       </p>
       {marked > 0 && (
         <div className="lvl-sheet__figs">
-          <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{marked.toLocaleString(lang)}</b><span className="lvl-sheet__fig-l">{t.levelMarkedKnown}</span></div>
+          <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{marked.toLocaleString(intlLocale(lang))}</b><span className="lvl-sheet__fig-l">{t.levelMarkedKnown}</span></div>
           <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{t.levelWeeks(weeks)}</b><span className="lvl-sheet__fig-l">{t.levelSpreadOver}</span></div>
         </div>
       )}

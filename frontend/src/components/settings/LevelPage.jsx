@@ -14,6 +14,7 @@ import { SettingsPage, Slip } from './SettingsPage'
 import { useLearningSave } from './learningSave'
 import { useDesk } from '../../hooks/useDesk'
 import { useRadioWalk, radioTab } from '../../hooks/useRadioWalk'
+import { intlLocale } from '../../lib/locale'
 
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
 
@@ -183,14 +184,14 @@ export function LevelSheet({ from, to, preview, t, lang, onConfirm, onClose, onS
       <div className="lvl-sheet__figs">
         {up ? (
           <>
-            <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{(preview.markedKnown ?? 0).toLocaleString(lang)}</b><span className="lvl-sheet__fig-l">{t.levelMarkedKnown}</span></div>
+            <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{(preview.markedKnown ?? 0).toLocaleString(intlLocale(lang))}</b><span className="lvl-sheet__fig-l">{t.levelMarkedKnown}</span></div>
             <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{t.levelWeeks(preview.spreadWeeks ?? 6)}</b><span className="lvl-sheet__fig-l">{t.levelSpreadOver}</span></div>
           </>
         ) : (
           <>
-            <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{(preview.setAside ?? 0).toLocaleString(lang)}</b><span className="lvl-sheet__fig-l">{t.levelSetAside}</span></div>
+            <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{(preview.setAside ?? 0).toLocaleString(intlLocale(lang))}</b><span className="lvl-sheet__fig-l">{t.levelSetAside}</span></div>
             {returned > 0
-              ? <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{returned.toLocaleString(lang)}</b><span className="lvl-sheet__fig-l">{t.levelBackToNew}</span></div>
+              ? <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">{returned.toLocaleString(intlLocale(lang))}</b><span className="lvl-sheet__fig-l">{t.levelBackToNew}</span></div>
               : <div className="lvl-sheet__fig"><b className="lvl-sheet__fig-v">0</b><span className="lvl-sheet__fig-l">{t.levelDeleted}</span></div>}
           </>
         )}

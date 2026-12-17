@@ -7,6 +7,7 @@ import { firstChallenge, nameOf } from '../../domain/duel'
 import { GateIcon } from '../chrome/GateIcon'
 import { ChevronIcon } from '../ui/Icons'
 import { DUELS_PATH } from './DuelsDoor'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — the duels on a day done (plan 287, E) ─────────────────
 // The day cleared, the gate is shut and the key with it: the departure
@@ -40,7 +41,7 @@ function DuelRow({ data }) {
   const { t, lang } = useLang()
   const navigate = useNavigate()
   const first = firstChallenge(data)
-  const fig = n => n.toLocaleString(lang)
+  const fig = n => n.toLocaleString(intlLocale(lang))
   function go() {
     playClick()
     countUse('duels_board', 'open')

@@ -5,6 +5,7 @@ import { ChevronIcon } from '../ui/Icons'
 import { apiJson } from '../../lib/api'
 import { besidePages, boardRows, bothRows, moveOf } from '../../domain/banzuke'
 import { LearnerSheet } from './LearnerSheet'
+import { intlLocale } from '../../lib/locale'
 
 // ── The ranking (canvas ProfileInserts, plan 074) ─────────────
 // One list of rows: the rank in a roundel (gold, silver and bronze for
@@ -54,7 +55,7 @@ export function Row({ e, isMe, lang, t, onPick, className = '', rowRef }) {
       </span>
       <Name e={e} t={t} onPick={onPick} />
       <Move e={e} t={t} />
-      <span className="leaderboard-row__xp">{e.xp.toLocaleString(lang)} XP</span>
+      <span className="leaderboard-row__xp">{e.xp.toLocaleString(intlLocale(lang))} XP</span>
     </div>
   )
 }
@@ -64,7 +65,7 @@ export function Row({ e, isMe, lang, t, onPick, className = '', rowRef }) {
 // sentence for a screen reader (plan 262's A1).
 function GapTo({ me, t, lang }) {
   if (!me?.gap) return <span className="bz__gap-to" />
-  const xp = me.gap.xp.toLocaleString(lang)
+  const xp = me.gap.xp.toLocaleString(intlLocale(lang))
   return (
     <p className="bz__gap-to">
       <span className="sr-only">{t.bzGapTo(xp, me.gap.username)}</span>
@@ -217,7 +218,7 @@ function SideCell({ e, me, lang, t, onPick, west = false }) {
     <span className={`desk-bz__cell${west ? ' desk-bz__cell--west' : ''}${isMe ? ' desk-bz__cell--me' : ''}`} role="cell">
       {e && <Name e={e} t={t} onPick={onPick} />}
       {e && <Move e={e} t={t} />}
-      {e && <span className="leaderboard-row__xp">{e.xp.toLocaleString(lang)} XP</span>}
+      {e && <span className="leaderboard-row__xp">{e.xp.toLocaleString(intlLocale(lang))} XP</span>}
     </span>
   )
 }

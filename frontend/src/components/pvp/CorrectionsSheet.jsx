@@ -3,6 +3,7 @@ import { Sheet } from '../chrome/Sheet'
 import { Loading } from '../ui/Loading'
 import { CheckCircleIcon } from '../ui/Icons'
 import { japaneseChoices } from '../../domain/duel'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — a duel's detail and corrections (plan 279) ──────────────
 // Bought for a credit once the duel is settled (study/duels.review):
@@ -12,7 +13,7 @@ import { japaneseChoices } from '../../domain/duel'
 // answer's words -- and under it the other player's answer and time.
 export function CorrectionsSheet({ open, onClose, review, error, them }) {
   const { t, lang } = useLang()
-  const secs = ms => (ms / 1000).toLocaleString(lang, { maximumFractionDigits: 1 })
+  const secs = ms => (ms / 1000).toLocaleString(intlLocale(lang), { maximumFractionDigits: 1 })
   return (
     <Sheet open={open} onClose={onClose} title={t.pvpCorrections} icon={CheckCircleIcon} className="pvp-fix">
       {error && <p className="pvp-sheet__help pvp-error" role="alert">{t[error]}</p>}

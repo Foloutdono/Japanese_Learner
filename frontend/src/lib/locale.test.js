@@ -98,3 +98,29 @@ describe('Indonesian, spoken to everyone', () => {
     expect((1234.5).toLocaleString(intlLocale('id'))).toBe('1.234,5')
   })
 })
+
+// A figure is written in intlLocale(lang), never in the bare content
+// language: `es` alone is Spain's (12.345, no group under 10,000), and
+// the app writes Latin America's Spanish (es-419: 12,345).
+describe('figures go through intlLocale', () => {
+  it('no source formats a number in the bare content language', async () => {
+    const { readdirSync, readFileSync, statSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const root = new URL('..', import.meta.url).pathname
+    const bare = []
+    const walk = dir => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name)
+        if (statSync(path).isDirectory()) walk(path)
+        else if (/\.jsx?$/.test(name) && !/\.test\./.test(name)
+          && /toLocale(String|DateString|TimeString)\(\s*lang\b/.test(readFileSync(path, 'utf8'))) bare.push(path.slice(root.length))
+      }
+    }
+    walk(root)
+    expect(bare).toEqual([])
+  })
+  it('writes a Spanish figure the Latin-American way', () => {
+    setInterfaceLocale('es')
+    expect((12345).toLocaleString(intlLocale('es'))).toBe('12,345')
+  })
+})

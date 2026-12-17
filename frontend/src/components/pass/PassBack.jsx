@@ -5,6 +5,7 @@ import { SettingsDoor } from '../settings/SettingsDoor'
 import { EditableUsername } from '../profile/EditableUsername'
 import { classLabel } from './cardScale'
 import { InfinitySign } from './InfinitySign'
+import { intlLocale } from '../../lib/locale'
 
 // ── 定期券 — the back of the card (plan 173) ─────────────────────────
 // Everything the old passes printed that the face no longer does, laid
@@ -80,7 +81,7 @@ function Meter({ onClick, label, className, children }) {
 export function PassBack({ tier, data, doors = {}, onTurn }) {
   const { t, lang } = useLang()
   const { settings, onBalance, onStatus, sign, open = null, onSign = null } = doors
-  const fmt = n => Number(n).toLocaleString(lang)
+  const fmt = n => Number(n).toLocaleString(intlLocale(lang))
   const unlimited = Boolean(data.unlimited)
   return (
     <div className={`pcb pcb--${tier}`}>

@@ -144,7 +144,7 @@ function Figure({ value, unit, label, lang }) {
   return (
     <div className="fig">
       <span className="fig__v">
-        {value.toLocaleString(lang)}
+        {value.toLocaleString(intlLocale(lang))}
         {unit && <span className="fig__u">{unit}</span>}
       </span>
       <span className="fig__l">{label}</span>
@@ -193,7 +193,7 @@ export function Records({ profile, t, lang, book = false }) {
       {figures.map(f => (
         <div key={f.key} className="record">
           <span className="record__value">
-            {typeof f.value === 'number' ? f.value.toLocaleString(lang) : '—'}
+            {typeof f.value === 'number' ? f.value.toLocaleString(intlLocale(lang)) : '—'}
             {f.unit && typeof f.value === 'number' && <span className="record__unit">{f.unit}</span>}
           </span>
           <span className="record__label">{f.label}</span>

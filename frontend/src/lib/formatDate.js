@@ -1,3 +1,5 @@
+import { intlLocale } from './locale'
+
 // ── Short review date ─────────────────────────────────────
 // "14 Aug" / "14 août", not "14/08/2025".
 //
@@ -17,7 +19,7 @@ export function shortDate(value, lang) {
   if (!value) return null
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(intlLocale(lang), { day: 'numeric', month: 'short' })
 }
 
 // ── Relative date ─────────────────────────────────────────
