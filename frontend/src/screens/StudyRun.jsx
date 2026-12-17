@@ -190,7 +190,6 @@ export default function StudyRun({ session }) {
 
     setShowRating(false)
     if (needTraining) setShowDrawing(true)
-    loadProgress(mode)
 
     // From this point on, any refill (even one already in flight) must
     // not be able to hand this exact card back.
@@ -199,6 +198,9 @@ export default function StudyRun({ session }) {
     // Fire-and-forget — the response isn't read for anything the UI
     // shows, same as every other run's review call.
     sendReview(`/api/decks/${deck_id}/review`, session, { card_id: card.card_id, mode, quality, prev_stage: card.stage }).catch(() => {})
+      // The bar is read once the review is in: asked before, it
+      // could be counted without it and sit one answer behind.
+      .finally(() => loadProgress(mode))
   }
 
   function onMCQAnswer(choice) {
