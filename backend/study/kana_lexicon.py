@@ -35,6 +35,7 @@ import hashlib
 import io
 import logging
 import os
+import re
 import tempfile
 
 logger = logging.getLogger(__name__)
@@ -123,7 +124,6 @@ _GLOSS_STOP = frozenset({"to", "the", "a", "an", "of", "in", "on", "at", "for", 
 
 
 def _gloss_words(text: str) -> set[str]:
-    import re
     words = {w.strip(".") for w in re.findall(r"[a-z][a-z'.]*", (text or "").lower())}
     return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
             for w in words if len(w) > 2 and w not in _GLOSS_STOP}
@@ -267,11 +267,13 @@ def rows(tagger) -> list[list[str]]:
                 if cost is None or not _hiragana(kana) or len(kana) < _MIN_KANA or kana in _NOT_ENTERED:
                     continue
                 parts = list(tagger(kanji))
-                if _homophone(kana, entry, spelled, spoken, strict=level in ("N2", "N1"),
-                              said=_said(kanji, parts, spoken)):
-                    continue
+                # The free check first: _homophone asks JMdict, and rows()
+                # runs on every boot (its output is the cache's digest).
                 if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
                                     for p in parts):
+                    continue
+                if _homophone(kana, entry, spelled, spoken, strict=level in ("N2", "N1"),
+                              said=_said(kanji, parts, spoken)):
                     continue
                 alone = list(tagger(kana))
                 if len(alone) == 1 and not alone[0].is_unk and not _voiced_otherwise(kana, alone[0]):
@@ -334,8 +336,10 @@ def _quiet():
         for fd in (1, 2):
             saved.append((fd, os.dup(fd)))
             devnull = os.open(os.devnull, os.O_WRONLY)
-            os.dup2(devnull, fd)
-            os.close(devnull)
+            try:
+                os.dup2(devnull, fd)
+            finally:
+                os.close(devnull)
         yield
     finally:
         for fd, copy in saved:
