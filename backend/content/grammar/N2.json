@@ -4837,11 +4837,11 @@
         "contrast": true
       },
       {
-        "jp": "この店は味はもとより、値段も安い。",
-        "en": "This restaurant is cheap, not to mention the taste.",
-        "fr": "Ce restaurant est bon marché, sans parler du goût.",
-        "es": "Este restaurante, por no hablar del sabor, también es barato.",
-        "id": "Di restoran ini, rasanya sudah tentu enak, harganya pun murah.",
+        "jp": "この店は料理はもとより、店のふんいきもいい。",
+        "en": "The atmosphere here is good too, not to mention the food.",
+        "fr": "L'ambiance y est bonne aussi, sans parler de la cuisine.",
+        "es": "El ambiente también es bueno, por no hablar de la comida.",
+        "id": "Suasananya juga bagus, apalagi makanannya.",
         "register": "neutral",
         "contrast": true
       },
@@ -16278,11 +16278,11 @@
         "contrast": true
       },
       {
-        "jp": "そのご要望にはお答えしかねます。",
-        "en": "We are unable to meet that request.",
-        "fr": "Nous ne sommes pas en mesure de répondre à cette demande.",
-        "es": "No estamos en condiciones de atender esa petición.",
-        "id": "Kami tidak dapat memenuhi permintaan tersebut.",
+        "jp": "その意見には賛成しかねます。",
+        "en": "I'm afraid I can't agree with that opinion.",
+        "fr": "Je ne peux guère me ranger à cet avis.",
+        "es": "Me temo que no puedo estar de acuerdo con esa opinión.",
+        "id": "Mohon maaf, saya tidak bisa menyetujui pendapat itu.",
         "register": "formal"
       }
     ],
@@ -19562,11 +19562,11 @@
     ],
     "examples": [
       {
-        "jp": "試験を受けるにあたって、計画を立てた。",
-        "en": "With the exam coming up, I made a plan.",
-        "fr": "À l'approche de l'examen, j'ai établi un plan.",
-        "es": "Con el examen a la vista, hice un plan.",
-        "id": "Dalam rangka menghadapi ujian, saya menyusun rencana.",
+        "jp": "留学するにあたって、両親と何度も話し合った。",
+        "en": "Before going to study abroad, I talked it over with my parents many times.",
+        "fr": "Avant de partir étudier à l'étranger, j'en ai parlé plusieurs fois avec mes parents.",
+        "es": "Antes de irme a estudiar al extranjero, lo hablé muchas veces con mis padres.",
+        "id": "Menjelang berangkat studi ke luar negeri, saya berkali-kali membicarakannya dengan orang tua.",
         "register": "neutral"
       },
       {
@@ -20585,11 +20585,11 @@
         "contrast": true
       },
       {
-        "jp": "悪い天気のもとで、彼らは働き続けた。",
-        "en": "They kept working in bad weather.",
-        "fr": "Ils ont continué à travailler sous un mauvais temps.",
-        "es": "Siguieron trabajando bajo el mal tiempo.",
-        "id": "Di bawah kondisi cuaca buruk, mereka terus bekerja.",
+        "jp": "限られた予算のもとで、計画を進めた。",
+        "en": "We went ahead with the plan on a limited budget.",
+        "fr": "Nous avons mené le projet avec un budget limité.",
+        "es": "Seguimos adelante con el plan con un presupuesto limitado.",
+        "id": "Kami menjalankan rencana itu dengan anggaran yang terbatas.",
         "register": "neutral",
         "contrast": true
       },
@@ -39162,11 +39162,11 @@
         "contrast": true
       },
       {
-        "jp": "残念ながらも、今回はあきらめることにした。",
-        "en": "Regretfully, I decided to give up this time.",
-        "fr": "À regret, j'ai décidé de renoncer cette fois.",
-        "es": "Muy a mi pesar, esta vez decidí renunciar.",
-        "id": "Dengan berat hati, kali ini saya memutuskan untuk menyerah.",
+        "jp": "新人ながらも、彼はよくがんばっている。",
+        "en": "New though he is, he is doing very well.",
+        "fr": "Tout nouveau qu'il soit, il se donne beaucoup de mal.",
+        "es": "Aunque es nuevo, se esfuerza mucho.",
+        "id": "Meskipun masih baru, dia bekerja dengan sangat baik.",
         "register": "written"
       }
     ],
@@ -52521,20 +52521,20 @@
         "contrast": true
       },
       {
-        "jp": "会社を休んでまでして、その試合を見に行った。",
-        "en": "They went so far as to take a day off work to see that match.",
-        "fr": "La personne est allée jusqu'à prendre un jour de congé pour voir ce match.",
-        "es": "Llegó al extremo de faltar al trabajo para ir a ver ese partido.",
-        "id": "Dia bahkan sampai mengambil cuti kerja untuk menonton pertandingan itu.",
+        "jp": "ずる休みまでして、その試合を見に行った。",
+        "en": "He went so far as to skip work on a pretext to see that match.",
+        "fr": "Il est allé jusqu'à sécher le travail pour aller voir ce match.",
+        "es": "Llegó al punto de faltar al trabajo con una excusa para ir a ver ese partido.",
+        "id": "Dia sampai bolos kerja demi menonton pertandingan itu.",
         "register": "neutral",
         "contrast": true
       },
       {
-        "jp": "親にお金を借りてまでして、旅行に行きたくない。",
-        "en": "I don't want to go so far as to borrow from my parents for a trip.",
-        "fr": "Je ne veux pas aller jusqu'à emprunter à mes parents pour un voyage.",
-        "es": "No quiero llegar al extremo de pedirles dinero a mis padres para irme de viaje.",
-        "id": "Aku tidak mau sampai meminjam uang dari orang tua hanya untuk bepergian.",
+        "jp": "けんかまでして、その席を取る必要はない。",
+        "en": "There's no need to go as far as fighting to get that seat.",
+        "fr": "Inutile d'aller jusqu'à se disputer pour avoir cette place.",
+        "es": "No hace falta llegar a pelear para conseguir ese asiento.",
+        "id": "Tidak perlu sampai bertengkar demi mendapatkan kursi itu.",
         "register": "neutral"
       }
     ],

@@ -656,11 +656,11 @@
         "register": "polite"
       },
       {
-        "jp": "この道をまっすぐ行けば、駅があります。",
-        "en": "If you go straight along this road, there's the station.",
-        "fr": "Si vous continuez tout droit, vous trouverez la gare.",
-        "es": "Si sigue derecho por esta calle, encontrará la estación.",
-        "id": "Kalau Anda berjalan lurus di jalan ini, Anda akan sampai di stasiun.",
+        "jp": "あと五分待てば、バスが来ますよ。",
+        "en": "If you wait five more minutes, the bus will come.",
+        "fr": "Si vous attendez encore cinq minutes, le bus va arriver.",
+        "es": "Si esperas cinco minutos más, va a llegar el autobús.",
+        "id": "Kalau kamu menunggu lima menit lagi, busnya akan datang.",
         "register": "polite"
       }
     ],
@@ -17384,11 +17384,11 @@
         "contrast": true
       },
       {
-        "jp": "旅行は来週になることになりました。",
-        "en": "It has been decided that the trip will be next week.",
-        "fr": "Il a été décidé que le voyage aurait lieu la semaine prochaine.",
-        "es": "Se ha decidido que el viaje será la semana que viene.",
-        "id": "Sudah diputuskan bahwa perjalanannya akan berlangsung minggu depan.",
+        "jp": "パーティーは土曜日にすることになりました。",
+        "en": "It has been decided that the party will be on Saturday.",
+        "fr": "Il a été décidé que la fête aurait lieu samedi.",
+        "es": "Se decidió que la fiesta será el sábado.",
+        "id": "Sudah diputuskan bahwa pestanya diadakan hari Sabtu.",
         "register": "polite",
         "contrast": true
       },
@@ -30417,11 +30417,11 @@
         "contrast": true
       },
       {
-        "jp": "その仕事は私に運転させてください。",
-        "en": "Please let me do the driving for that job.",
-        "fr": "Laissez-moi conduire pour ce travail.",
-        "es": "En ese trabajo, déjeme conducir a mí, por favor.",
-        "id": "Untuk pekerjaan itu, izinkan saya yang menyetir.",
+        "jp": "帰りは私に運転させてください。",
+        "en": "Please let me drive on the way back.",
+        "fr": "Laissez-moi conduire au retour, s'il vous plaît.",
+        "es": "Por favor, déjeme manejar a la vuelta.",
+        "id": "Tolong biarkan saya yang menyetir saat pulang.",
         "register": "polite"
       }
     ],
