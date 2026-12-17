@@ -93,6 +93,16 @@ def _fetch_a_link(client, monkeypatch, video_id=_VIDEO, **body):
     return response.json()["sessionId"]
 
 
+def _category_once_sorted(timeout=5.0):
+    """The library row's kind, waited for: a model sorts it in a thread."""
+    deadline = time.time() + timeout
+    category = _run("SELECT category FROM video_library")[0][0]
+    while category is None and time.time() < deadline:
+        time.sleep(0.05)
+        category = _run("SELECT category FROM video_library")[0][0]
+    return category
+
+
 def _library_ids():
     return {row[0] for row in _run("SELECT video_id FROM video_library")}
 
@@ -374,7 +384,7 @@ def test_a_model_sorts_a_new_video_once(client, monkeypatch, learners):
     )
     with acting_as(learners[0]):
         _fetch_a_link(client, monkeypatch)
-    assert _run("SELECT category FROM video_library")[0][0] == "music"
+    assert _category_once_sorted() == "music"
     assert asked == [(learners[0], ["私は学生です。", "今日は暑い！"])]
     # Sorted: opening it again asks nobody.
     with acting_as(learners[1]):
@@ -390,10 +400,7 @@ def test_an_unsorted_video_is_sorted_when_next_opened(client, monkeypatch, learn
     monkeypatch.setattr(video_category, "categorise", lambda user_id, lines: "podcast")
     with acting_as(learners[1]):
         assert client.post(f"/api/video/library/{_VIDEO}/open").status_code == 200
-    deadline = time.time() + 5
-    while time.time() < deadline and _run("SELECT category FROM video_library")[0][0] is None:
-        time.sleep(0.05)
-    assert _run("SELECT category FROM video_library")[0][0] == "podcast"
+    assert _category_once_sorted() == "podcast"
 
 
 def test_a_failed_sort_never_fails_the_session(client, monkeypatch, learners):
