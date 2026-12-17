@@ -290,9 +290,14 @@ def delete_account(user_id: str = Depends(get_user_id)):
     finally:
         conn.close()
     # The other players' cached XP and credits, which the duels' closing
-    # moved (study/duels.leave_all), forgotten now it is committed.
+    # moved (study/duels.leave_all), forgotten now it is committed. A
+    # cache that fails to forget must not stop the erasure halfway: the
+    # rows are gone, and the sign-in still has to follow them.
     for task in after:
-        task()
+        try:
+            task()
+        except Exception:
+            logger.exception("account delete: a duel's after-task failed user_id=%s", user_id)
     forget_stored_level(user_id)
     srs.forget_history(user_id)
     try:

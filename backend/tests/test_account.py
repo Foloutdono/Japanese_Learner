@@ -192,6 +192,25 @@ def test_route_erases_rows_then_the_auth_user(client, monkeypatch):
     assert [c[0] for c in calls] == ["rows", "auth"]
 
 
+def test_a_failing_after_task_does_not_stop_the_erasure(client, monkeypatch):
+    """The duels' after-tasks only forget another player's cache: one
+    that raises is logged, and the history is still forgotten and the
+    sign-in still removed, after rows already committed."""
+    calls = []
+
+    def rows(cur, uid, after=None):
+        after.append(lambda: (_ for _ in ()).throw(RuntimeError("cache")))
+        after.append(lambda: calls.append("second task"))
+        return {}
+
+    monkeypatch.setattr(account, "delete_user_rows", rows)
+    monkeypatch.setattr(account.srs, "forget_history", lambda uid: calls.append("forget"))
+    monkeypatch.setattr(account, "_delete_auth_user", lambda uid: calls.append("auth") or True)
+    r = client.delete("/api/account")
+    assert r.status_code == 200
+    assert calls == ["second task", "forget", "auth"]
+
+
 def test_route_reports_502_when_the_auth_user_survives(client, monkeypatch):
     calls = []
     monkeypatch.setattr(account, "delete_user_rows", lambda cur, uid, after=None: calls.append("rows") or {})
