@@ -363,9 +363,12 @@ def build(tagger, dicdir: str) -> str | None:
     for row in entries:
         writer.writerow(row)
     source = text.getvalue()
+    # The size alone keeps a dictionary updated to the same size on the
+    # old one's context ids; its modification time tells the two apart.
     try:
         with open(os.path.join(dicdir, "sys.dic"), "rb") as f:
-            stamp = str(os.fstat(f.fileno()).st_size)
+            info = os.fstat(f.fileno())
+            stamp = f"{info.st_size}:{info.st_mtime_ns}"
     except OSError:
         stamp = ""
     digest = hashlib.sha256((stamp + "\n" + source).encode("utf-8")).hexdigest()[:20]
