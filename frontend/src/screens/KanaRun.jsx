@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import { apiFetch, apiJson } from '../lib/api'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
@@ -117,13 +117,20 @@ export default function KanaRun({ session }) {
   // Deck progress (à apprendre / en cours / maîtrisé) for the current
   // set+mode. Fetched independently from the card so it never blocks
   // or slows down card navigation.
-  function loadProgress(slug, m) {
+  // Deck progress is asked again once a review has landed, never beside
+  // it: asked as the POST leaves, the stats were often read before the
+  // answer was written, and the bar lagged a card behind. `progressGen`
+  // moves with the deck shown, so a reply for the deck left behind
+  // (a level switched while it was on its way) is dropped.
+  const progressGen = useRef(0)
+  function loadProgress(slug, m, gen = progressGen.current) {
     apiFetch(`/api/kana/stats?set_name=${encodeURIComponent(slug)}&mode=${m}`, session)
       .then(r => r.json())
-      .then(data => setProgress(data?.error ? null : data))
+      .then(data => { if (gen === progressGen.current) setProgress(data?.error ? null : data) })
       .catch(() => {})
   }
   useEffect(() => {
+    progressGen.current += 1
     if (valid && !reviewing) loadProgress(selectedSet.slug, mode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [set, mode])
@@ -153,15 +160,16 @@ export default function KanaRun({ session }) {
     })) return
 
     setShowRating(false)
+    const gen = progressGen.current
+    const slug = selectedSet.slug
 
     // Fire-and-forget: this only has to persist the review — the
     // response is not read for anything the UI shows, so a slow or
     // dead request can no longer desync the toast or the stamp from
     // what is already happening.
-    sendReview('/api/kana/review', session, { card_id: card.card_id, mode, quality }, { first: card.stage === 'new' }).catch(() => {})
-      // The bar is read once the review is in: asked before, it
-      // could be counted without it and sit one answer behind.
-      .finally(() => loadProgress(selectedSet.slug, mode))
+    sendReview('/api/kana/review', session, { card_id: card.card_id, mode, quality }, { first: card.stage === 'new' })
+      .catch(() => {})
+      .finally(() => loadProgress(slug, mode, gen))
   }
 
   function onMCQAnswer(choice) {

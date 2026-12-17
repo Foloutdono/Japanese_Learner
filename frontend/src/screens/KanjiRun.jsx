@@ -180,7 +180,13 @@ export default function KanjiRun({ session }) {
 
   // Deck progress for the current source+mode, fetched independently
   // from the card so it never blocks card navigation.
-  function loadProgress(source, m) {
+  // Deck progress is asked again once a review has landed, never beside
+  // it: asked as the POST leaves, the stats were often read before the
+  // answer was written, and the bar lagged a card behind. `progressGen`
+  // moves with the deck shown, so a reply for the deck left behind
+  // (a level switched while it was on its way) is dropped.
+  const progressGen = useRef(0)
+  function loadProgress(source, m, gen = progressGen.current) {
     const url = 'level' in source
       ? `/api/kanji/stats?level=${encodeURIComponent(source.level)}&mode=${m}`
       : 'radical' in source
@@ -188,11 +194,12 @@ export default function KanjiRun({ session }) {
         : `/api/frequency/kanji/stats?tier=${source.tier}&tier_size=${source.tierSize}&mode=${m}`
     apiFetch(url, session)
       .then(r => r.json())
-      .then(data => setProgress(data?.error ? null : data))
+      .then(data => { if (gen === progressGen.current) setProgress(data?.error ? null : data) })
       .catch(() => {})
   }
   const source = studyBy === 'level' ? { level } : studyBy === 'radical' ? { radical } : { tier, tierSize }
   useEffect(() => {
+    progressGen.current += 1
     if (valid && !reviewing) loadProgress(source, mode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, tier, tierSize, radical, mode])
@@ -230,12 +237,12 @@ export default function KanjiRun({ session }) {
 
     setShowRating(false)
     if (needTraining) setShowDrawing(true)
+    const gen = progressGen.current
 
     // Fire-and-forget: this only has to persist the review.
-    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
-      // The bar is read once the review is in: asked before, it
-      // could be counted without it and sit one answer behind.
-      .finally(() => loadProgress(source, mode))
+    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' })
+      .catch(() => {})
+      .finally(() => loadProgress(source, mode, gen))
   }
 
   function onMCQAnswer(choice) {
