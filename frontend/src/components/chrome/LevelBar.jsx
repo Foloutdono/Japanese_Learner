@@ -2,6 +2,7 @@ import { useLang } from '../../LangContext'
 import { useProfileSummary } from '../../stores/profileSummary'
 import { useXpGain } from './useXpGain'
 import { FareFigure } from './Hud'
+import { intlLocale } from '../../lib/locale'
 
 // ── 運賃表示 — the level bar, docked on a run ─────────────────
 // The stage frame takes the HUD away, and with it the one object that
@@ -64,7 +65,7 @@ export function LevelBar() {
       </span>
       <span className="lvlbar__xp" aria-hidden="true">
         <FareFigure gain={gain} className="hud-fare hud-fare--bar" onEnd={clear} />
-        {summary ? `${into.toLocaleString(lang)} / ${span.toLocaleString(lang)}` : ''}
+        {summary ? `${into.toLocaleString(intlLocale(lang))} / ${span.toLocaleString(intlLocale(lang))}` : ''}
         <span className="lvlbar__unit">xp</span>
       </span>
     </div>

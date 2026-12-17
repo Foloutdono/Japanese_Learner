@@ -3,6 +3,7 @@ import { shareImage } from './platform'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
 import { ticketName, ticketRoute, ticketNumber, ticketDate, sealDate, weekdayKanji } from '../domain/dayClear'
 import { lineTotals } from '../domain/lineProgress'
+import { intlLocale } from './locale'
 
 // ── 記念乗車券 — a ticket, shared as an image (plan 191) ───────────────
 // The canvas's Share board, drawn as it is: 540×675 on the board, here
@@ -341,7 +342,7 @@ async function drawTicket({ days, day, stampDay, t }) {
 
 // ── The image ─────────────────────────────────────────────────
 function figureText(v, lang) {
-  return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString(lang) : String(v)
+  return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString(intlLocale(lang)) : String(v)
 }
 
 function todayUtc() {

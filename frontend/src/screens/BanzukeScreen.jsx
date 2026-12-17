@@ -13,6 +13,7 @@ import { stationFor } from '../config/stations'
 import { useProfileSummaryState } from '../stores/profileSummary'
 import { useDesk } from '../hooks/useDesk'
 import { playClick } from '../lib/audio'
+import { intlLocale } from '../lib/locale'
 
 // ── 番付 — the whole board (plan 262) ──────────────────────────────
 // /profile/banzuke, the door at the foot of the profile's board: every
@@ -269,7 +270,7 @@ export default function BanzukeScreen({ session }) {
             <span className="leaderboard-row__rank"><span className="bz-num">{me.rank}</span></span>
             <span className="leaderboard-row__name">{me.username}</span>
             {me.gap && <GapShort gap={me.gap} t={t} lang={lang} />}
-            <span className="leaderboard-row__xp">{me.xp.toLocaleString(lang)} XP</span>
+            <span className="leaderboard-row__xp">{me.xp.toLocaleString(intlLocale(lang))} XP</span>
           </div>
           <button type="button" className="bzp__jump" aria-label={t.bzJumpToMe} title={t.bzJumpToMe} onClick={jumpToMe} disabled={busy}>
             <ChevronIcon direction="down" size={16} />
@@ -277,7 +278,7 @@ export default function BanzukeScreen({ session }) {
         </div>
       )}
       {!desk && !division && !showBar && me?.gap && (
-        <p className="bzp__line">{t.bzGapTo(me.gap.xp.toLocaleString(lang), me.gap.username)}</p>
+        <p className="bzp__line">{t.bzGapTo(me.gap.xp.toLocaleString(intlLocale(lang)), me.gap.username)}</p>
       )}
 
       {/* The learner's card (F2, the owner's pick of the canvas's "le pied
@@ -324,8 +325,8 @@ function endsIn(end, t) {
 function GapShort({ gap, t, lang }) {
   return (
     <span className="bzp__me-gap">
-      <span className="sr-only">{t.bzGapTo(gap.xp.toLocaleString(lang), gap.username)}</span>
-      <span aria-hidden="true">+{gap.xp.toLocaleString(lang)} → {gap.username}</span>
+      <span className="sr-only">{t.bzGapTo(gap.xp.toLocaleString(intlLocale(lang)), gap.username)}</span>
+      <span aria-hidden="true">+{gap.xp.toLocaleString(intlLocale(lang))} → {gap.username}</span>
     </span>
   )
 }
@@ -334,12 +335,12 @@ function GapShort({ gap, t, lang }) {
 // -- on a division, the week's move (the XP to go up, the zone they stand
 // in, or the XP to stay) over the gap to the next place; elsewhere the gap.
 function MineCard({ me, division, t, lang }) {
-  const gap = me.gap && t.bzGapTo(me.gap.xp.toLocaleString(lang), me.gap.username)
+  const gap = me.gap && t.bzGapTo(me.gap.xp.toLocaleString(intlLocale(lang)), me.gap.username)
   const move = division && division.index === division.mine ? <ZoneLine division={division} t={t} lang={lang} /> : null
   return (
     <section className="banzuke bzp__mine">
       <span className="bzp__mine-rank">
-        {me.rank.toLocaleString(lang)}<small className="bzp__mine-ord">{t.bzOrdinal(me.rank)}</small>
+        {me.rank.toLocaleString(intlLocale(lang))}<small className="bzp__mine-ord">{t.bzOrdinal(me.rank)}</small>
       </span>
       <span className="bzp__mine-lines">
         {move ?? (gap && <span className="bzp__mine-lead">{gap}</span>)}
@@ -353,7 +354,7 @@ function MineCard({ me, division, t, lang }) {
 // the selection's gold: the XP to go up, the zone they stand in, or the
 // XP to stay.
 function ZoneLine({ division, t, lang }) {
-  const xp = n => <span className="bzp__mine-fig">+{n.toLocaleString(lang)} XP</span>
+  const xp = n => <span className="bzp__mine-fig">+{n.toLocaleString(intlLocale(lang))} XP</span>
   if (division.zone === 1) {
     return <span className="bzp__mine-lead"><span className="bzp__mine-up" aria-hidden="true">▲ </span>{t.bzInUp}</span>
   }
@@ -421,7 +422,7 @@ function Ladder({ division, t, lang, onBrowse }) {
           aria-current={d.index === division.index ? 'true' : undefined}
           onClick={() => { if (d.index !== division.index) { playClick(); onBrowse(d.index) } }}>
           <span className="bzp__rung-name">{d.latin}</span>
-          <span className="bzp__rung-n">{t.bzLearners(d.size.toLocaleString(lang))}</span>
+          <span className="bzp__rung-n">{t.bzLearners(d.size.toLocaleString(intlLocale(lang)))}</span>
         </button>
       ))}
     </nav>

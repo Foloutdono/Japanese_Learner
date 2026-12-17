@@ -1,4 +1,5 @@
 import { levelName } from '../../domain/duel'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — the small parts every duels screen draws (plan 279) ──────
 
@@ -68,7 +69,7 @@ export function EloCurve({ trend, start, label }) {
  */
 export function Mix({ mix, lang, t }) {
   const words = mix.length > 1
-    ? mix.map(m => `${levelName(t, m.level)} ${m.share.toLocaleString(lang, { style: 'percent', maximumFractionDigits: 0 })}`)
+    ? mix.map(m => `${levelName(t, m.level)} ${m.share.toLocaleString(intlLocale(lang), { style: 'percent', maximumFractionDigits: 0 })}`)
     : [levelName(t, mix[0].level)]
   return (
     <span className="pvp-mix">

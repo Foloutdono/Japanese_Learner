@@ -1,3 +1,4 @@
+import { intlLocale } from '../lib/locale'
 // ── 対戦 — the sprint's rules, as the client draws them (plan 279) ──
 // The server keeps the clock and the score (study/duel_*.py): every
 // answer is timed from when it served the question, so nothing here
@@ -77,7 +78,7 @@ export function comboOf(streak, tiers = []) {
 
 /** A multiplier as the run prints it: ×1,5 in French, ×1.5 in English. */
 export function multOf(mult, lang) {
-  return `×${mult.toLocaleString(lang)}`
+  return `×${mult.toLocaleString(intlLocale(lang))}`
 }
 
 /** A learner's name as another learner sees it: the handle, or « Voyageur » for one off the board. */

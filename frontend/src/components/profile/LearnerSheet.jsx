@@ -4,6 +4,7 @@ import { UserIcon } from '../ui/Icons'
 import { useLang } from '../../LangContext'
 import { useCachedJson } from '../../lib/cachedJson'
 import { DIVISIONS } from '../../domain/banzuke'
+import { intlLocale } from '../../lib/locale'
 
 // ── 番付 — a row's card (plan 262) ────────────────────────────────
 // What a name on the board opens: what the board already says about
@@ -22,7 +23,7 @@ export function LearnerSheet({ username, session, onClose }) {
   const failed = got === null
 
   const division = card ? DIVISIONS[card.division.index] : null
-  const figure = n => (n == null ? '—' : `#${n.toLocaleString(lang)}`)
+  const figure = n => (n == null ? '—' : `#${n.toLocaleString(intlLocale(lang))}`)
   return (
     <Sheet open onClose={onClose} title={username} icon={UserIcon} label={t.bzCardAria(username)} className="bz-card" dismiss>
       {failed && <p className="hint" role="alert">{t.bzCardFailed}</p>}
@@ -36,11 +37,11 @@ export function LearnerSheet({ username, session, onClose }) {
             </div>
             <div className="bz-card__fig">
               <dt>{t.periodWeek}</dt>
-              <dd>{figure(card.places.week)}<small>{card.weekXp.toLocaleString(lang)} XP</small></dd>
+              <dd>{figure(card.places.week)}<small>{card.weekXp.toLocaleString(intlLocale(lang))} XP</small></dd>
             </div>
             <div className="bz-card__fig">
               <dt>{t.periodAll}</dt>
-              <dd>{figure(card.places.all)}<small>{card.xp.toLocaleString(lang)} XP</small></dd>
+              <dd>{figure(card.places.all)}<small>{card.xp.toLocaleString(intlLocale(lang))} XP</small></dd>
             </div>
           </dl>
           <p className="bz-card__division">

@@ -1,4 +1,5 @@
 import { useLang } from '../../LangContext'
+import { intlLocale } from '../../lib/locale'
 
 // ── 強度 — the strength ladder (plan 085) ─────────────────
 // How far ahead the scheduler has pushed the cards: five rungs, each
@@ -26,7 +27,7 @@ export function StrengthLadder({ rungs, total }) {
             className={`rep-ladder__rung${r.count === 0 ? ' rep-ladder__rung--empty' : ''}`}
             style={{ '--tint': `${TINT[r.index]}%` }}
           />
-          <b className="rep-ladder__n">{r.count.toLocaleString(lang)}</b>
+          <b className="rep-ladder__n">{r.count.toLocaleString(intlLocale(lang))}</b>
           <span className="rep-ladder__reach">{labels[r.index]}</span>
         </span>
       ))}

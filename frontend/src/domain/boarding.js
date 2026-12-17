@@ -7,6 +7,7 @@
 // Settings never disagree by a rounding rule.
 import { NOVICE_GOAL, addDays, journeyIncludesKana, journeyLevels } from './goalMath'
 import { levelItems } from './journeyProjection'
+import { intlLocale } from '../lib/locale'
 
 export const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
 
@@ -165,7 +166,7 @@ const KANJI_SIGN = { N5: 100, N4: 300, N3: 650, N2: 1000, N1: 2000 }
 export function levelStop(t, lang, volumes, level) {
   if (level === 'novice') return { key: level, code: 'あ', name: t.brdNovice, desc: t.brdLevelDesc.novice }
   const kanji = volumes ? approx(kanjiThrough(volumes, level), 50) : KANJI_SIGN[level]
-  return { key: level, code: level, name: t.levelName[level], desc: t.brdLevelDesc[level](kanji.toLocaleString(lang)) }
+  return { key: level, code: level, name: t.levelName[level], desc: t.brdLevelDesc[level](kanji.toLocaleString(intlLocale(lang))) }
 }
 
 /** The kana signs an answer already covers, out of the journey's total. */

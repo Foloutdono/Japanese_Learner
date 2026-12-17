@@ -2,6 +2,7 @@ import { SplitRow } from '../selection/SplitRow'
 import { ChevronIcon } from '../ui/Icons'
 import { useDesk } from '../../hooks/useDesk'
 import { useDuels } from '../../stores/duels'
+import { intlLocale } from '../../lib/locale'
 
 export const DUELS_PATH = '/profile/duels'
 
@@ -32,7 +33,7 @@ export function DuelsDoor({ t, lang, navigate }) {
             {waiting > 0 && <span className="pvp-door__waiting">{t.pvpChallenges(waiting)}</span>}
           </span>
         </span>
-        {elo != null && <span className="record__value record__value--door">{elo.toLocaleString(lang)}</span>}
+        {elo != null && <span className="record__value record__value--door">{elo.toLocaleString(intlLocale(lang))}</span>}
         <ChevronIcon direction="right" size={15} className="record__chev" />
       </SplitRow>
     </div>

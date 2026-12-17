@@ -10,6 +10,7 @@ import { apiJson } from '../lib/api'
 import { playClick } from '../lib/audio'
 import { errorKey } from '../domain/duel'
 import { refreshDuels } from '../stores/duels'
+import { intlLocale } from '../lib/locale'
 
 // ── 友 — the friends (plan 279, F1) ──────────────────────────────
 // A page behind the hall: a learner is found by their exact handle,
@@ -119,7 +120,7 @@ export default function DuelFriendsScreen({ session }) {
                   <span className="pvp-person__names">
                     <button type="button" className="pvp-person__name bz-pick" onClick={() => setCard(f.username)}>{f.username}</button>
                     <span className="pvp-person__sub">
-                      {f.elo != null ? `${t.pvpElo} ${f.elo.toLocaleString(lang)}` : '—'} · {t.pvpYourDuels(f.wins, f.losses)}
+                      {f.elo != null ? `${t.pvpElo} ${f.elo.toLocaleString(intlLocale(lang))}` : '—'} · {t.pvpYourDuels(f.wins, f.losses)}
                     </span>
                   </span>
                   <button type="button" className="btn-secondary pvp-person__act" onClick={() => { playClick(); setChallenge(f.username) }}>{t.pvpChallengeShort}</button>
