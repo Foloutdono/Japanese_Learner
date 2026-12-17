@@ -118,6 +118,7 @@ PLAN = [
     ("frequency_overrides", "user_id = %(user)s",       "per-user frequency-tier tweaks"),
     ("daily_usage",         "user_id = %(user)s",       "the daily counters, per feature (the asking, the OCR, new exercises...)"),
     ("dictionary_favorites", "user_id = %(user)s",      "the dictionary's shelf of kept entries"),
+    ("mailbox_reads",        "user_id = %(user)s",      "the mailbox's letters read (plan 347)"),
     ("agenda_blocks",       "user_id = %(user)s",       "the weekly agenda: study blocks and their reminders"),
     ("grammar_tours",       "user_id = %(user)s",       "how each grammar point's first tour went (plan 187)"),
     ("glyph_tours",         "user_id = %(user)s",       "how each kana and kanji's first tour went (plan 216)"),

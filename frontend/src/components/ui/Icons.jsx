@@ -193,6 +193,16 @@ export function InboxIcon({ size = 18, className }) {
   )
 }
 
+// 郵便受け — the mailbox's envelope (plan 347), beside the HUD's gear.
+export function MailIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3.5 7 12 13l8.5-6" />
+    </svg>
+  )
+}
+
 export function ImageIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>

@@ -11,7 +11,9 @@ import { cardTier, xpClimb } from '../../domain/passCard'
 import { StruckMark } from '../offers/StruckMark'
 import { Wave } from '../offers/icons'
 import { InfinitySign } from '../pass/InfinitySign'
-import { GearIcon } from '../ui/Icons'
+import { GearIcon, MailIcon } from '../ui/Icons'
+import { openMailbox, useMailboxOpen, mailCount } from '../../stores/mailbox'
+import { countUse } from '../../lib/screenTrail'
 import { playClick } from '../../lib/audio'
 import { useDesk } from '../../hooks/useDesk'
 import { statusOf, showStatus } from './hudStatus'
@@ -263,6 +265,31 @@ function HudGear() {
   )
 }
 
+// 郵便受け — the envelope beside the gear (plan 347, the owner's pick
+// A+ of the canvas "Tsuji — mailbox"): the soft ink while nothing is
+// new, the gear's own ink and a count in the pass's metal while
+// letters wait, 9+ past nine. The count is the summary's, so the HUD
+// asks the mailbox nothing; the sheet (MailboxSheet) asks when opened.
+export function HudMail() {
+  const { t } = useLang()
+  const summary = useProfileSummary()
+  const open = useMailboxOpen()
+  const n = summary?.mailboxUnread ?? 0
+  const classes = ['mbx-hud', n > 0 ? 'mbx-hud--unread' : '', open ? 'mbx-hud--on' : ''].filter(Boolean).join(' ')
+  return (
+    <button
+      type="button"
+      className={classes}
+      aria-label={n > 0 ? `${t.mbxTitle} — ${t.mbxUnread(n)}` : t.mbxTitle}
+      aria-expanded={open}
+      onClick={() => { playClick(); countUse('mailbox', 'open'); openMailbox() }}
+    >
+      <MailIcon size={22} />
+      {n > 0 && <span className="mbx-hud__n" aria-hidden="true">{mailCount(n)}</span>}
+    </button>
+  )
+}
+
 // The HUD's three objects, in the order it prints them: the gear and
 // the station panel at the start, the strip at the end. The desk's rail
 // sets the panel's and the strip's doors at its foot (DeskPass.jsx, the
@@ -273,6 +300,7 @@ export function HudInstruments() {
     <>
       <div className="hud__lead">
         <HudGear />
+        <HudMail />
         {/* The panel opens the status sheet — the card's journey (plan
             074) — rather than walking to the card. */}
         <HudStatus onClick={() => { playClick(); showStatus() }} />

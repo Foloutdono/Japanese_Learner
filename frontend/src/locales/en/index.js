@@ -3603,6 +3603,29 @@ const recap = {
 // ── 345:recap end ──
 
 
+// ── 347:mailbox ──
+// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// and its sheet of letters.
+const mailbox = {
+  mbxTitle: 'Mailbox',
+  mbxUnread: n => `${n} unread`,
+  mbxAllRead: 'All read',
+  mbxFailed: 'The mailbox could not be loaded.',
+  mbxNew: 'New',
+  mbxNewOne: 'unread',
+  mbxEarlier: 'Earlier',
+  mbxMarkAll: 'Mark all read',
+  mbxRead: 'Read',
+  mbxKinds: { update: 'Update', event: 'Event', news: 'News' },
+  mbxOpensIn: n => (n === 1 ? 'Opens tomorrow' : `${n} days to go`),
+  mbxClosesIn: n => (n === 1 ? 'Ends tomorrow' : `Ends in ${n} days`),
+  mbxClosesToday: 'Ends today',
+  mbxOpens: 'Opens',
+  mbxCloses: 'Ends',
+}
+// ── 347:mailbox end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4121,6 +4144,7 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...recap,
+  ...mailbox,
   ...reviewPlan,
   ...rush,
   ...transfer,

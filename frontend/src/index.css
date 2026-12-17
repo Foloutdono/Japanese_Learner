@@ -4671,6 +4671,226 @@ textarea:focus-visible {
   border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
 }
 
+/* ── 郵便受け — the mailbox (plan 347, the owner's pick A+) ──
+   The envelope stands beside the gear, a rung closer than the panel,
+   and the gear's hairline moves after it: gear and envelope are the
+   chrome's two doors, the panel the journey. The soft ink while
+   nothing is new, the gear's full ink while letters wait, and their
+   count on the pass's metal (the one gold here). */
+.hud__gear:has(+ .mbx-hud)::after { content: none; }
+.mbx-hud {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-card);
+  color: var(--text-on-panel-soft);
+}
+.mbx-hud svg { flex: none; }
+.hud__gear + .mbx-hud { margin-left: calc(-1 * var(--sp-3)); }
+.mbx-hud:hover,
+.mbx-hud:focus-visible { color: var(--text-on-panel); filter: none; }
+.mbx-hud--unread { color: var(--text-on-panel); }
+.mbx-hud--on { color: var(--text-on-panel); background: color-mix(in srgb, var(--text-on-panel) 14%, transparent); }
+.mbx-hud:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-3);
+  bottom: var(--sp-3);
+  right: calc(-1 * var(--sp-1));
+  border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
+}
+.mbx-hud__n {
+  position: absolute;
+  top: var(--sp-1);
+  right: 0;
+  min-width: 16px;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: var(--metal);
+  color: var(--bg-panel);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+}
+
+/* The sheet: the featured letter set large on its art, then the rest
+   as a lattice of rows in two groups. The kind is its stamp's glyph,
+   never a pigment; the unread dot is the metal. */
+.mbx-body { display: flex; flex-direction: column; gap: var(--sp-5); }
+.mbx-body--wait { min-height: 240px; }
+.mbx-empty { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.mbx-feat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.mbx-feat__art,
+.mbx-letter__art {
+  position: relative;
+  flex: none;
+  height: 104px;
+  background-color: var(--paper);
+  background-size: cover;
+  background-position: center 64%;
+}
+.mbx-letter__art { height: 150px; border-radius: var(--r-panel); border: 1px solid var(--surface-line); }
+.mbx-feat__count {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+  color: var(--gate-gold-lit);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+.mbx-feat__seal,
+.mbx-letter__seal {
+  position: absolute;
+  right: var(--sp-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--stamp-ink);
+  color: var(--stamp-ink);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  transform: rotate(-8deg);
+}
+.mbx-feat__seal { bottom: calc(-1 * var(--sp-5)); width: 48px; height: 48px; font-size: var(--fs-title); }
+.mbx-letter__seal { bottom: var(--sp-4); width: 56px; height: 56px; font-size: var(--fs-heading); }
+.mbx-feat__body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); }
+.mbx-feat__title,
+.mbx-letter__title { margin: 0; font-family: var(--font-serif); font-weight: 900; line-height: 1.2; color: var(--text-primary); }
+.mbx-feat__title { font-size: var(--fs-title); }
+.mbx-letter__title { font-size: var(--fs-heading); line-height: 1.15; }
+.mbx-feat__lead { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-secondary); }
+.mbx-feat__row { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-2); }
+.mbx-feat__row > :last-child { margin-left: auto; }
+.mbx-when {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--surface-line);
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+.mbx-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+.mbx-group__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.mbx-group__cap { margin: 0; }
+.mbx-head-act {
+  padding: 0;
+  border-radius: var(--r-flat);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mbx-head-act:hover,
+.mbx-head-act:focus-visible { color: var(--text-primary); filter: none; }
+.mbx-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface-line);
+}
+.mbx-r {
+  display: grid;
+  grid-template-columns: 8px 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+  border-radius: var(--r-flat);
+  background: var(--surface);
+  text-align: left;
+  font-weight: 400;
+}
+.mbx-r:hover,
+.mbx-r:focus-visible { filter: none; background: color-mix(in srgb, var(--text-primary) 4%, var(--surface)); }
+.mbx-r__dot { width: 8px; height: 8px; border-radius: var(--r-pill); }
+.mbx-r--new .mbx-r__dot { background: var(--metal); }
+.mbx-r__stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid currentcolor;
+  color: var(--text-secondary);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: var(--fs-body);
+}
+.mbx-r--new .mbx-r__stamp { color: var(--stamp-ink); }
+.mbx-r__body { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.mbx-r__cap {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.mbx-r__title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.mbx-r--read .mbx-r__title { font-weight: 400; color: var(--text-secondary); }
+.mbx-letter { gap: var(--sp-3); }
+.mbx-back {
+  align-self: flex-start;
+  padding: 0;
+  border-radius: var(--r-flat);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.mbx-back:hover,
+.mbx-back:focus-visible { color: var(--text-primary); filter: none; }
+.mbx-letter__lead { margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--text-primary); }
+.mbx-letter__body { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-secondary); }
+.mbx-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface-line);
+}
+.mbx-facts > div { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); background: var(--surface); }
+.mbx-facts dt { margin: 0; }
+.mbx-facts dd { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; }
+.mbx-acts { display: grid; margin-top: var(--sp-3); }
+
 /* ── 改札口 — the tab bar. Sumi, docked, five gates. ── */
 /* The bar is over the page, and has to look it. A 1px hairline was the
    whole of the difference between its ground and the page's, so a card
@@ -45622,5 +45842,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* 問 as a page over a grammar run (plan 340): the asking is a reading
      column, as the dictionary's entry is, centred in the window. */
   .ask-page { width: 100%; max-width: var(--desk-entry-w); margin-inline: auto; }
+  /* 郵便受け (plan 347): the rail's mailbox row is a button that
+     opens the sheet, drawn as the places' links are. */
+  .desk-gate--mail { width: 100%; text-align: left; }
+  .desk-gate--mail:hover,
+  .desk-gate--mail:focus-visible { filter: none; }
 }
 /* ═══ 机 — end of the desk ═══════════════════════════════════════ */

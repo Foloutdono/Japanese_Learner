@@ -295,8 +295,14 @@ describe('the HUD\'s gear', () => {
     expect(getComputedStyle(gear).color).toBe(getComputedStyle(probe).color)
     probe.remove()
     expect(getComputedStyle(gear).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-    // The hairline between it and the panel.
-    expect(getComputedStyle(gear, '::after').borderRightWidth).toBe('1px')
+    // The hairline between the chrome's doors and the panel: after the
+    // envelope beside the gear since plan 347, never after the gear.
+    const mail = gear.nextElementSibling
+    expect(mail.classList.contains('mbx-hud')).toBe(true)
+    expect(getComputedStyle(gear, '::after').content).toBe('none')
+    expect(getComputedStyle(mail, '::after').content).not.toBe('none')
+    expect(getComputedStyle(mail, '::after').borderRightWidth).toBe('1px')
+    expect(mail.getBoundingClientRect().right).toBeLessThanOrEqual(pb.left)
   })
 
   it('is lit on every settings page, and loses its hairline with the panel', async () => {
@@ -309,6 +315,11 @@ describe('the HUD\'s gear', () => {
     // No contract: no panel, so nothing to part it from.
     expect(document.querySelector('.hud__status')).toBeNull()
     expect(getComputedStyle(gear, '::after').content).toBe('none')
+    // The envelope beside it (plan 347) carries the hairline now, and
+    // loses it the same way.
+    const mail = document.querySelector('.mbx-hud')
+    expect(gear.nextElementSibling).toBe(mail)
+    expect(getComputedStyle(mail, '::after').content).toBe('none')
   })
 
   it('is not lit on the profile it used to sit behind', async () => {
