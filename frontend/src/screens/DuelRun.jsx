@@ -14,6 +14,7 @@ import { loadDuelAudio, playClick, releaseDuelAudio, startDuelRace } from '../li
 import { SPEED, SPRINT_MS, clockOf, duelErrorKey, errorKey, japaneseChoices, levelName, points, questionWords, speedNote, totalAt } from '../domain/duel'
 import { refreshDuels } from '../stores/duels'
 import { applyXpGain } from '../stores/profileSummary'
+import { intlLocale } from '../lib/locale'
 
 // ── 対戦 — a duel, from its ticket to its result (plan 279) ────────
 // The stage, as the mock exam's paper is drawn: the run's head, the
@@ -499,7 +500,7 @@ function Ticket({ duel, them, t, lang, now, error, onLeave, onGo, onJoin, onDecl
           <dl className="pvp-ticket__facts">
             <div className="pvp-ticket__fact"><dt className="pvp-ticket__dt">{t.pvpDuelLevel}</dt><dd className="pvp-ticket__dd">{duel.mix ? <Mix mix={duel.mix} lang={lang} t={t} /> : levelName(t, duel.level)}</dd></div>
             <div className="pvp-ticket__fact"><dt className="pvp-ticket__dt">{t.pvpQuestions}</dt><dd className="pvp-ticket__dd">{questionWords(t, duel.mix)}</dd></div>
-            {duel.them?.score != null && <div className="pvp-ticket__fact"><dt className="pvp-ticket__dt">{t.pvpToBeat}</dt><dd className="pvp-ticket__dd">{duel.them.score.toLocaleString(lang)}</dd></div>}
+            {duel.them?.score != null && <div className="pvp-ticket__fact"><dt className="pvp-ticket__dt">{t.pvpToBeat}</dt><dd className="pvp-ticket__dd">{duel.them.score.toLocaleString(intlLocale(lang))}</dd></div>}
             {/* A run already paid and being picked up again has no price left to print. */}
             {!(ranked && duel.you.started) && <div className="pvp-ticket__fact"><dt className="pvp-ticket__dt">{t.pvpPrice}</dt><dd className="pvp-ticket__dd">{!ranked ? t.pvpFreeFriends : duel.price ? t.pvpCredits(duel.price) : t.pvpIncluded}</dd></div>}
           </dl>
@@ -584,7 +585,7 @@ const reachOf = (a, b) => Math.max(500, Math.ceil((Math.max(a, b) * 1.3) / 250) 
  *  stamped over the line, the rush's pill on the clock, and a change of
  *  hands over the train that went ahead. */
 function Line({ mine, theirs, racing, them, clock, t, lang, mult = 1, rush = false, go = false, finish = false, pass = null }) {
-  const fig = n => n.toLocaleString(lang)
+  const fig = n => n.toLocaleString(intlLocale(lang))
   const rows = racing
     ? [{ key: 'them', who: them, n: theirs, me: false }, { key: 'me', who: t.pvpYou, n: mine, me: true }]
     : [{ key: 'me', who: t.pvpYou, n: mine, me: true }]

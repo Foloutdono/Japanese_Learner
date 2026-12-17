@@ -11,6 +11,7 @@ import { apiJson } from '../lib/api'
 import { playClick } from '../lib/audio'
 import { useDesk } from '../hooks/useDesk'
 import { errorKey } from '../domain/duel'
+import { intlLocale } from '../lib/locale'
 
 // ── 対戦の番付 — the Elo board, apart from the 番付 (plan 279, L2) ──
 // The 番付 ranks XP, which pays study; the Elo ranks sprints, and the
@@ -44,7 +45,7 @@ function Row({ e, lang, t, onPick, rowRef }) {
             {e.username}
           </button>
         )}
-      <span className="leaderboard-row__xp">{e.elo.toLocaleString(lang)}{e.provisional && <span className="pvp-board__prov">?</span>}</span>
+      <span className="leaderboard-row__xp">{e.elo.toLocaleString(intlLocale(lang))}{e.provisional && <span className="pvp-board__prov">?</span>}</span>
     </div>
   )
 }
@@ -183,10 +184,10 @@ export default function DuelBoardScreen({ session }) {
                 {me.gap && (
                   <span className="bzp__me-gap">
                     <span className="sr-only">{t.pvpGapTo(me.gap.elo, me.gap.rank)}</span>
-                    <span aria-hidden="true">+{me.gap.elo.toLocaleString(lang)} → {t.pvpOrdinal(me.gap.rank)}</span>
+                    <span aria-hidden="true">+{me.gap.elo.toLocaleString(intlLocale(lang))} → {t.pvpOrdinal(me.gap.rank)}</span>
                   </span>
                 )}
-                <span className="leaderboard-row__xp">{me.elo.toLocaleString(lang)}</span>
+                <span className="leaderboard-row__xp">{me.elo.toLocaleString(intlLocale(lang))}</span>
               </div>
               <button type="button" className="bzp__jump" aria-label={t.bzJumpToMe} title={t.bzJumpToMe} onClick={jumpToMe} disabled={busy}>
                 <ChevronIcon direction="down" size={16} />

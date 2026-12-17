@@ -1,4 +1,5 @@
 import { comboOf, multOf } from '../../domain/duel'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — the race's moments (plan 285, the owner's C1) ────────────
 // What the run says as it goes, each a thing that leaves by itself and
@@ -97,7 +98,7 @@ export function AnswerFx({ fx, t, lang }) {
       {at.to && fx.scored > 0 && (
         <span className={`pvp-fly${fx.mult >= 2 || fx.rush ? ' pvp-fly--hot' : ''}`} aria-hidden="true"
           style={{ left: from, top: y, '--dx': at.to.x - from, '--dy': at.to.y - y }}>
-          +{fx.scored.toLocaleString(lang)}
+          +{fx.scored.toLocaleString(intlLocale(lang))}
           {fx.mult > 1 && <small className="pvp-fly__tag"> {multOf(fx.mult, lang)}</small>}
           {fx.rush && <small className="pvp-fly__tag"> {t.pvpRush.toLowerCase()}</small>}
         </span>

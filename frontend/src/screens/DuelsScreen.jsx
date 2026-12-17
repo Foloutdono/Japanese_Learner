@@ -8,6 +8,7 @@ import { Loading } from '../components/ui/Loading'
 import { stationFor } from '../config/stations'
 import { refreshDuels, useDuels } from '../stores/duels'
 import { apiJson } from '../lib/api'
+import { intlLocale } from '../lib/locale'
 import { playClick } from '../lib/audio'
 import { FriendSheet } from '../components/pvp/FriendSheet'
 import { EloCurve, EloMove, Verdict } from '../components/pvp/parts'
@@ -70,7 +71,7 @@ export default function DuelsScreen({ session }) {
 
 function Hall({ data, t, lang, go, error }) {
   const [view, setView] = useState('play')
-  const fig = n => n.toLocaleString(lang)
+  const fig = n => n.toLocaleString(intlLocale(lang))
   const { rating } = data
   const play = [...data.live, ...data.toPlay]
   // A hall read before plan 315 has none.
@@ -184,7 +185,7 @@ function Waiting({ d, fig, t, go }) {
  *  the last twenty ranked duels over the level's start. Before the first
  *  one, no curve: the level it starts from, and what moves it. */
 function EloHead({ rating, t, lang, go }) {
-  const fig = n => n.toLocaleString(lang)
+  const fig = n => n.toLocaleString(intlLocale(lang))
   return (
     <button type="button" className="pvp-curve" onClick={go.board} aria-label={`${t.pvpElo} ${fig(rating.elo)}, ${t.pvpEloBoard}`}>
       <span className="pvp-curve__head">

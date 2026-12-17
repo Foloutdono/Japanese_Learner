@@ -4,6 +4,7 @@ import { playDuelResult } from '../../lib/audio'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { Train } from './Train'
 import { Burst } from './RaceFx'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — the result, face to face (plan 285, the owner's E4) ───────
 // Both trains facing, VS between them, both totals counting up; then a
@@ -41,7 +42,7 @@ function useCountUp(target, { ms = 900, delay = 300, still = false } = {}) {
 }
 
 function Count({ n, lang, ms, delay, still }) {
-  return useCountUp(n, { ms, delay, still }).toLocaleString(lang)
+  return useCountUp(n, { ms, delay, still }).toLocaleString(intlLocale(lang))
 }
 
 const pc = (share, lang) => share.toLocaleString(lang, { style: 'percent', maximumFractionDigits: 0 })
@@ -124,7 +125,7 @@ export function Versus({ result, them, rules, xpLeft, xpShare, t, lang, sound = 
         {bars.map((x, i) => {
           const share = x.a + x.b > 0 ? x.a / (x.a + x.b) : 0.5
           const won = x.a === x.b ? 0 : x.a > x.b ? 1 : -1
-          const fig = v => (x.show ? x.show(v) : v.toLocaleString(lang))
+          const fig = v => (x.show ? x.show(v) : v.toLocaleString(intlLocale(lang)))
           return (
             <div className="pvp-vs__bar" key={x.k} style={{ '--d': `${BAR_AT + i * BAR_STEP}s`, '--share': share }}>
               <span className="pvp-vs__k">{x.k}{x.sub && <small className="pvp-vs__k-sub">{x.sub}</small>}</span>
@@ -162,11 +163,11 @@ export function Alone({ word, note, mine, lines, them, rules, xp, xpLeft, xpShar
   const still = useReducedMotion()
   const share = lines ? lines.rights / Math.max(1, lines.answered) : 0
   const rows = lines ? [
-    { k: t.pvpLines.speed, v: lines.speed.toLocaleString(lang) },
-    rules && { k: t.pvpLines.combo, v: `+${lines.combo.toLocaleString(lang)}` },
-    rules && { k: t.pvpLines.rush, v: `+${lines.rush.toLocaleString(lang)}` },
+    { k: t.pvpLines.speed, v: lines.speed.toLocaleString(intlLocale(lang)) },
+    rules && { k: t.pvpLines.combo, v: `+${lines.combo.toLocaleString(intlLocale(lang))}` },
+    rules && { k: t.pvpLines.rush, v: `+${lines.rush.toLocaleString(intlLocale(lang))}` },
     { k: t.pvpLines.accuracy, v: `${pc(share, lang)} · ${t.pvpRightsOf(lines.rights, lines.answered)}` },
-    { k: t.pvpLines.flashes, v: lines.flashes.toLocaleString(lang) },
+    { k: t.pvpLines.flashes, v: lines.flashes.toLocaleString(intlLocale(lang)) },
   ].filter(Boolean) : []
   return (
     <section className={`pvp-vs pvp-vs--alone${still ? ' pvp-vs--still' : ''}`} aria-label={word}>

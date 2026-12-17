@@ -8,6 +8,7 @@ import { apiJson } from '../lib/api'
 import { playClick } from '../lib/audio'
 import { CHOICES, SPRINT_MS, errorKey, questionWords } from '../domain/duel'
 import { refreshDuels, useDuels } from '../stores/duels'
+import { intlLocale } from '../lib/locale'
 
 // ── 対戦 — the departure (plan 279, D2) ──
 // Where the hall's « Sprint classé » leads, and only there: a friend's
@@ -30,7 +31,7 @@ export default function DuelDeparture({ session }) {
   const price = data?.prices?.ranked ?? 2
   const elo = data?.rating?.elo
   const ranked = data?.ranked
-  const fig = n => n.toLocaleString(lang)
+  const fig = n => n.toLocaleString(intlLocale(lang))
 
   function go() {
     if (busy.current) return
