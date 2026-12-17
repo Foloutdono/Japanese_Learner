@@ -262,15 +262,16 @@ def rows(tagger) -> list[list[str]]:
             # and the ちゅう of every 〜ちゅう), and a numeral's is its own.
             if len(kanji) < 2 or kanji[0] in _NUMERALS:
                 continue
+            # The kanji spelling's parts, once per word: a word that
+            # conjugates is never entered, and is told so before its
+            # homophones are looked up in JMdict.
+            parts = list(tagger(kanji))
+            if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
+                                for p in parts):
+                continue
             for kana in _readings(entry.get("kana") or ""):
                 cost = _cost(kana, level)
                 if cost is None or not _hiragana(kana) or len(kana) < _MIN_KANA or kana in _NOT_ENTERED:
-                    continue
-                parts = list(tagger(kanji))
-                # The free check first: _homophone asks JMdict, and rows()
-                # runs on every boot (its output is the cache's digest).
-                if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
-                                    for p in parts):
                     continue
                 if _homophone(kana, entry, spelled, spoken, strict=level in ("N2", "N1"),
                               said=_said(kanji, parts, spoken)):

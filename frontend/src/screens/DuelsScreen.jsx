@@ -13,7 +13,6 @@ import { playClick } from '../lib/audio'
 import { FriendSheet } from '../components/pvp/FriendSheet'
 import { EloCurve, EloMove, Verdict } from '../components/pvp/parts'
 import { errorKey, hoursLeft, levelName, nameOf } from '../domain/duel'
-import { intlLocale } from '../lib/locale'
 
 // ── 対戦 — the duels' hall (plan 279, H3) ──────────────────────────
 // Behind the holder's door: the two platforms as cards (a ranked sprint

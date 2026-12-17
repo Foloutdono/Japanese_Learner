@@ -46,7 +46,7 @@ import { useEscHeld } from '../../stores/escHold'
 // way back (the first ride's Passer).
 export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, remaining, pass = true, onPass, aside, keys = true, help = false }) {
   const desk = useDesk()
-  const lang = useLang()
+  const { t } = useLang() ?? {}
   const held = useEscHeld()
   const esc = desk && !held && keys
   const counts = sub || remaining != null
@@ -55,7 +55,7 @@ export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, 
       <span className="stage__end">
         <Leave onClick={onLeave} keys={esc ? 'Escape' : undefined} bare={!leaveWord} title={leaveWord ? undefined : leaveLabel}>
           {leaveWord ? leaveLabel : <span className="sr-only">{leaveLabel}</span>}
-          {esc && <kbd className="desk-kbd" aria-hidden="true">{lang?.t.keyEscape}</kbd>}
+          {esc && <kbd className="desk-kbd" aria-hidden="true">{t?.keyEscape}</kbd>}
         </Leave>
       </span>
       <LeaveKey onLeave={onLeave} />
