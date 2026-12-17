@@ -12,6 +12,7 @@ The script reads the content files with ast rather than importing them,
 so this suite needs nothing installed beyond the repo itself.
 """
 import datetime as dt
+import itertools
 import os
 import unittest
 
@@ -80,13 +81,18 @@ class RotationTests(unittest.TestCase):
 
     def test_what_the_runs_before_the_restart_missed_comes_first(self) -> None:
         """#439: a slice dealt twice, three never. From RESTART each area
-        deals what it was not audited on before it deals anything again."""
+        deals what it was not audited on before it deals anything again.
+        A run that filed no issue (UNFILED) dealt nothing, so its area's
+        next turn deals the same slice: it is skipped here."""
         audited = audit._audited_before_restart()
         for offset, area in enumerate(audit.AREAS):
             pool = audit.slices(area)
             missed = [s["id"] for s in pool if s["id"] not in audited]
-            dealt = [audit.slice_for(audit.RESTART + offset + n * len(audit.AREAS))["id"]
-                     for n in range(len(missed))]
+            runs = itertools.islice(
+                (n for n in itertools.count(audit.RESTART + offset, len(audit.AREAS))
+                 if n not in audit.UNFILED),
+                len(missed))
+            dealt = [audit.slice_for(n)["id"] for n in runs]
             with self.subTest(area=area):
                 self.assertEqual(dealt, missed)
         for slice_id in ("vocab-2", "tours-N5-2", "conversation-N5-1"):
