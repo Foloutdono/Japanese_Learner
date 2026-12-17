@@ -6,6 +6,7 @@ import { errorKey } from '../../domain/duel'
 import { Sheet } from '../chrome/Sheet'
 import { Loading } from '../ui/Loading'
 import { UserIcon } from '../ui/Icons'
+import { intlLocale } from '../../lib/locale'
 
 const REASONS = ['name', 'cheat', 'spam', 'other']
 
@@ -77,12 +78,12 @@ export function PlayerSheet({ username, onClose, onChanged, onChallenge, session
         <div className="pvp-card__facts">
           {elo != null && (
             <span className="pvp-card__fig">
-              <b className="pvp-card__num">{elo.toLocaleString(lang)}{(board?.provisional ?? card.provisional) && <span className="pvp-board__prov" title={t.pvpProvisional}>?</span>}</b>
+              <b className="pvp-card__num">{elo.toLocaleString(intlLocale(lang))}{(board?.provisional ?? card.provisional) && <span className="pvp-board__prov" title={t.pvpProvisional}>?</span>}</b>
               <span className="pvp-curve__cap">{t.pvpElo}</span>
             </span>
           )}
           {board?.rank != null && (
-            <span className="pvp-card__fig"><b className="pvp-card__num">{t.pvpOrdinal(board.rank)}</b><span className="pvp-curve__cap">{t.pvpOutOf(board.of.toLocaleString(lang))}</span></span>
+            <span className="pvp-card__fig"><b className="pvp-card__num">{t.pvpOrdinal(board.rank)}</b><span className="pvp-curve__cap">{t.pvpOutOf(board.of.toLocaleString(intlLocale(lang)))}</span></span>
           )}
           {friend && card.wins != null && (
             <span className="pvp-card__fig"><b className="pvp-card__num">{card.wins}–{card.losses}</b><span className="pvp-curve__cap">{t.pvpBetweenYou}</span></span>

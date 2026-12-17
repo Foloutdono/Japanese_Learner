@@ -2,6 +2,7 @@ import { ChevronIcon } from '../ui/Icons'
 import { useDuels } from '../../stores/duels'
 import { DUELS_PATH, DuelsDoor } from './DuelsDoor'
 import { Trend } from './parts'
+import { intlLocale } from '../../lib/locale'
 
 // ── 対戦 — the Elo, an insert in the holder (plan 279, L1) ─────────
 // The holder's inserts name themselves without a caption: this one is
@@ -27,7 +28,7 @@ export function DuelsInsert({ t, lang, navigate }) {
       </span>
       <span className="pvp-insert__elo">
         <span className="pvp-insert__fig">
-          <b className="pvp-insert__num">{rating.elo.toLocaleString(lang)}</b>
+          <b className="pvp-insert__num">{rating.elo.toLocaleString(intlLocale(lang))}</b>
           <span className="pvp-insert__cap">{t.pvpElo} · {rating.rank ? t.pvpRankOf(rating.rank, rating.of) : t.pvpNotRanked}</span>
         </span>
         <Trend points={rating.trend} width={132} height={36} label={t.pvpRecordLong(rating.wins, rating.draws, rating.losses)} />
