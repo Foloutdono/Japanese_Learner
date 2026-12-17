@@ -4286,7 +4286,7 @@
       {
         "jp": "これはわたしの本です。",
         "en": "This is my book.",
-        "fr": "C'est mon livre.",
+        "fr": "Ceci est mon livre.",
         "es": "Este es mi libro.",
         "id": "Ini buku saya.",
         "register": "polite"
@@ -17253,7 +17253,7 @@
           "choices": [
             "つめたくておいしいです。",
             "つめたいでおいしいです。",
-            "つめたいとおいしいです。"
+            "つめたいくておいしいです。"
           ],
           "why": {
             "en": "つめたい is an い-adjective: drop い and add くて.",
@@ -19121,10 +19121,10 @@
   },
   {
     "pattern": "〜ほうがいいです",
-    "structure": "verb た-form/ない-form + ほうがいいです",
-    "structure_fr": "verbe forme en た/forme en ない + ほうがいいです",
-    "structure_es": "verbo en forma た/forma ない + ほうがいいです",
-    "structure_id": "kata kerja bentuk た/bentuk ない + ほうがいいです",
+    "structure": "verb た-form + ほうがいいです",
+    "structure_fr": "verbe forme en た + ほうがいいです",
+    "structure_es": "verbo en forma た + ほうがいいです",
+    "structure_id": "kata kerja bentuk た + ほうがいいです",
     "meaning": {
       "en": "had better, it would be better to",
       "fr": "il vaut mieux, tu ferais mieux de",
@@ -19135,17 +19135,17 @@
     "steps": [
       {
         "kind": "rule",
-        "en": "**た-form + ほうがいいです** gives advice: « you had better ». The negative uses the ない-form: 〜ないほうがいいです.",
-        "fr": "**forme en た + ほうがいいです** donne un conseil : « tu ferais mieux de ». Le négatif prend la forme en ない : 〜ないほうがいいです.",
-        "es": "**forma た + ほうがいいです** da un consejo: «más vale que…». El negativo usa la forma ない: 〜ないほうがいいです.",
-        "id": "**Bentuk た + ほうがいいです** memberi nasihat: “sebaiknya kamu”. Untuk yang negatif, pakai bentuk ない: 〜ないほうがいいです."
+        "en": "**た-form + ほうがいいです** gives advice: « you had better ». Its negative, 〜ないほうがいい, is a point of its own (N4).",
+        "fr": "**forme en た + ほうがいいです** donne un conseil : « tu ferais mieux de ». Son négatif, 〜ないほうがいい, est un point à part (N4).",
+        "es": "**forma た + ほうがいいです** da un consejo: «más vale que…». Su negativo, 〜ないほうがいい, es un punto aparte (N4).",
+        "id": "**Bentuk た + ほうがいいです** memberi nasihat: “sebaiknya kamu”. Bentuk negatifnya, 〜ないほうがいい, adalah pokok tersendiri (N4)."
       },
       {
         "kind": "use",
-        "en": "- Health, safety: はやく休んだほうがいいです.\n- Not doing something: 雨だから、行かないほうがいいです.\n- Softer with と思います at the end.",
-        "fr": "- Santé, sécurité : はやく休んだほうがいいです.\n- Ne pas faire : 雨だから、行かないほうがいいです.\n- Plus doux avec と思います à la fin.",
-        "es": "- Salud, seguridad: はやく休んだほうがいいです.\n- No hacer algo: 雨だから、行かないほうがいいです.\n- Más suave con と思います al final.",
-        "id": "- Kesehatan, keselamatan: はやく休んだほうがいいです.\n- Untuk tidak melakukan sesuatu: 雨だから、行かないほうがいいです.\n- Lebih halus dengan と思います di akhir."
+        "en": "- Health, safety: はやく休んだほうがいいです.\n- Asking for advice: 何時に行ったほうがいいですか.\n- Softer with と思います at the end.",
+        "fr": "- Santé, sécurité : はやく休んだほうがいいです.\n- Demander conseil : 何時に行ったほうがいいですか.\n- Plus doux avec と思います à la fin.",
+        "es": "- Salud, seguridad: はやく休んだほうがいいです.\n- Pedir consejo: 何時に行ったほうがいいですか.\n- Más suave con と思います al final.",
+        "id": "- Kesehatan, keselamatan: はやく休んだほうがいいです.\n- Meminta nasihat: 何時に行ったほうがいいですか.\n- Lebih halus dengan と思います di akhir."
       },
       {
         "kind": "careful",
@@ -19182,11 +19182,11 @@
         "contrast": true
       },
       {
-        "jp": "雨だから、行かないほうがいいです。",
-        "en": "Since it is raining, you had better not go.",
-        "fr": "Comme il pleut, il vaut mieux ne pas y aller.",
-        "es": "Como llueve, será mejor que no vayas.",
-        "id": "Karena hujan, sebaiknya Anda tidak pergi.",
+        "jp": "日本へ行くまえに、日本語をべんきょうしたほうがいいです。",
+        "en": "You had better study Japanese before you go to Japan.",
+        "fr": "Tu ferais mieux d'étudier le japonais avant d'aller au Japon.",
+        "es": "Será mejor que estudies japonés antes de ir a Japón.",
+        "id": "Sebaiknya Anda belajar bahasa Jepang sebelum pergi ke Jepang.",
         "register": "polite",
         "contrast": true
       },
@@ -19419,38 +19419,38 @@
             "es": "¿Qué clase de oración es esta?",
             "id": "Kalimat ini termasuk jenis apa?"
           },
-          "jp": "この道はくらいから、よるは行かないほうがいいですよ。",
+          "jp": "この道はくらいから、よるはタクシーで行ったほうがいいですよ。",
           "tr": {
-            "en": "This road is dark, so you had better not go there at night.",
-            "fr": "Cette route est sombre, alors tu ferais mieux de ne pas y aller la nuit.",
-            "es": "Este camino está oscuro, así que más vale que no vayas de noche.",
-            "id": "Jalan ini gelap, jadi sebaiknya kamu tidak lewat sini pada malam hari."
+            "en": "This road is dark, so you had better take a taxi at night.",
+            "fr": "Cette route est sombre, alors tu ferais mieux d'y aller en taxi la nuit.",
+            "es": "Este camino está oscuro, así que más vale que vayas en taxi de noche.",
+            "id": "Jalan ini gelap, jadi sebaiknya kamu naik taksi pada malam hari."
           },
           "choices": [
             {
-              "en": "A piece of advice: better not to go at night.",
-              "fr": "Un conseil : mieux vaut ne pas y aller la nuit.",
-              "es": "Un consejo: es mejor no ir de noche.",
-              "id": "Sebuah nasihat: sebaiknya tidak pergi pada malam hari."
+              "en": "A piece of advice: better to go by taxi at night.",
+              "fr": "Un conseil : mieux vaut y aller en taxi la nuit.",
+              "es": "Un consejo: es mejor ir en taxi de noche.",
+              "id": "Sebuah nasihat: sebaiknya naik taksi pada malam hari."
             },
             {
-              "en": "A rule: going at night is forbidden.",
-              "fr": "Une règle : il est interdit d'y aller pendant la nuit.",
-              "es": "Una norma: está prohibido ir de noche.",
-              "id": "Aturan: dilarang pergi pada malam hari."
+              "en": "A rule: going by taxi is required at night.",
+              "fr": "Une règle : il est obligatoire d'y aller en taxi la nuit.",
+              "es": "Una norma: es obligatorio ir en taxi de noche.",
+              "id": "Aturan: wajib naik taksi pada malam hari."
             },
             {
-              "en": "A plan: the speaker will not go at night.",
-              "fr": "Un projet : la personne qui parle n'ira pas la nuit.",
-              "es": "Un plan: quien habla no irá de noche.",
-              "id": "Rencana: pembicara tidak akan pergi pada malam hari."
+              "en": "A plan: the speaker will go by taxi at night.",
+              "fr": "Un projet : la personne qui parle ira en taxi la nuit.",
+              "es": "Un plan: quien habla irá en taxi de noche.",
+              "id": "Rencana: pembicara akan naik taksi pada malam hari."
             }
           ],
           "why": {
-            "en": "ないほうがいい is advice: it recommends, it does not forbid (that would be てはいけません), and it does not say what the speaker will do.",
-            "fr": "ないほうがいい est un conseil : il recommande, il n'interdit pas (ce serait てはいけません) et ne dit pas ce que fera la personne qui parle.",
-            "es": "ないほうがいい es un consejo: recomienda, no prohíbe (eso sería てはいけません), y no dice qué hará quien habla.",
-            "id": "ないほうがいい adalah nasihat: menganjurkan, bukan melarang (itu てはいけません), dan tidak menyatakan apa yang akan dilakukan pembicara."
+            "en": "たほうがいい is advice: it recommends, it does not oblige (that would be なければなりません), and it does not say what the speaker will do.",
+            "fr": "たほうがいい est un conseil : il recommande, il n'oblige pas (ce serait なければなりません) et ne dit pas ce que fera la personne qui parle.",
+            "es": "たほうがいい es un consejo: recomienda, no obliga (eso sería なければなりません), y no dice qué hará quien habla.",
+            "id": "たほうがいい adalah nasihat: menganjurkan, bukan mewajibkan (itu なければなりません), dan tidak menyatakan apa yang akan dilakukan pembicara."
           }
         },
         {
@@ -19464,13 +19464,13 @@
           "choices": [
             "時間を、ノートに書いたほうがいいですよ。",
             "時間を、ノートに書かなければなりませんよ。",
-            "時間を、ノートに書かないほうがいいですよ。"
+            "時間を、ノートに書いたほうがいいですか。"
           ],
           "why": {
-            "en": "書いたほうがいいです is advice, which is what a friend gives. 書かなければなりません is an obligation, too strong here, and 書かないほうがいいです advises the opposite.",
-            "fr": "書いたほうがいいです est un conseil, ce que donne un ami. 書かなければなりません est une obligation, trop forte ici, et 書かないほうがいいです conseille le contraire.",
-            "es": "書いたほうがいいです es un consejo, lo que da un amigo. 書かなければなりません es una obligación, demasiado fuerte aquí, y 書かないほうがいいです aconseja lo contrario.",
-            "id": "書いたほうがいいです adalah nasihat, yang biasa diberikan seorang teman. 書かなければなりません adalah kewajiban, terlalu keras di sini, dan 書かないほうがいいです menyarankan kebalikannya."
+            "en": "書いたほうがいいですよ is advice, which is what a friend gives. 書かなければなりません is an obligation, too strong here, and 書いたほうがいいですか asks for advice instead of giving it.",
+            "fr": "書いたほうがいいですよ est un conseil, ce que donne un ami. 書かなければなりません est une obligation, trop forte ici, et 書いたほうがいいですか demande un conseil au lieu d'en donner un.",
+            "es": "書いたほうがいいですよ es un consejo, lo que da un amigo. 書かなければなりません es una obligación, demasiado fuerte aquí, y 書いたほうがいいですか pide un consejo en lugar de darlo.",
+            "id": "書いたほうがいいですよ adalah nasihat, yang biasa diberikan seorang teman. 書かなければなりません adalah kewajiban, terlalu keras di sini, dan 書いたほうがいいですか meminta nasihat, bukan memberinya."
           }
         },
         {
@@ -19481,23 +19481,23 @@
             "es": "¿Qué forma completa la oración?",
             "id": "Bentuk mana yang melengkapi kalimat ini?"
           },
-          "jp": "雨がつよいから、今日は学校に＿＿＿。",
+          "jp": "あしたは九時からテストだから、学校にはやく＿＿＿。",
           "tr": {
-            "en": "The rain is heavy, so you had better not come to school today.",
-            "fr": "La pluie est forte, alors tu ferais mieux de ne pas venir à l'école aujourd'hui.",
-            "es": "Llueve mucho, así que más vale que hoy no vengas a la escuela.",
-            "id": "Hujannya deras, jadi sebaiknya hari ini kamu tidak datang ke sekolah."
+            "en": "The test starts at nine tomorrow, so you had better come to school early.",
+            "fr": "Demain, l'examen commence à neuf heures, alors tu ferais mieux de venir tôt à l'école.",
+            "es": "Mañana el examen empieza a las nueve, así que más vale que vengas temprano a la escuela.",
+            "id": "Besok ujian mulai jam sembilan, jadi sebaiknya kamu datang ke sekolah lebih awal."
           },
           "choices": [
-            "来ないほうがいいですよ",
             "来たほうがいいですよ",
-            "来るないほうがいいですよ"
+            "来ったほうがいいですよ",
+            "来るたほうがいいですよ"
           ],
           "why": {
-            "en": "来る is irregular: its ない-form is 来ない, read こない. 来たほうが… advises the opposite, and 来るない keeps the る, as if it were a regular verb.",
-            "fr": "来る est irrégulier : sa forme en ない est 来ない, qui se lit こない. 来たほうが… conseille le contraire, et 来るない garde le る, comme pour un verbe ordinaire.",
-            "es": "来る es irregular: su forma ない es 来ない, que se lee こない. 来たほうが… aconseja lo contrario, y 来るない conserva el る, como si fuera un verbo regular.",
-            "id": "来る tidak beraturan: bentuk ない-nya 来ない, dibaca こない. 来たほうが… menyarankan kebalikannya, dan 来るない mempertahankan る, seolah-olah kata kerja beraturan."
+            "en": "来る is irregular: its た-form is 来た, read きた. 来った treats it as an ordinary う-verb, and 来るた keeps the る of the dictionary form.",
+            "fr": "来る est irrégulier : sa forme en た est 来た, qui se lit きた. 来った le traite comme un verbe en う ordinaire, et 来るた garde le る de la forme du dictionnaire.",
+            "es": "来る es irregular: su forma た es 来た, que se lee きた. 来った lo trata como un verbo en う normal, y 来るた conserva el る de la forma de diccionario.",
+            "id": "来る tidak beraturan: bentuk た-nya 来た, dibaca きた. 来った memperlakukannya seperti kata kerja う biasa, dan 来るた mempertahankan る dari bentuk kamus."
           }
         },
         {
@@ -20735,7 +20735,7 @@
           "choices": [
             "はい、のるまえに買います。",
             "はい、のってから買います。",
-            "はい、のったら買います。"
+            "はい、のったあとで買います。"
           ],
           "why": {
             "en": "Buying comes before boarding: the dictionary form のる with まえに.",
@@ -22551,12 +22551,12 @@
         }
       ],
       "scene": {
-        "place": "売店",
+        "place": "待合室",
         "them": {
-          "en": "Vendor",
-          "fr": "Vendeur",
-          "es": "Persona del quiosco",
-          "id": "Penjual"
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Seorang teman"
         },
         "lines": [
           {
@@ -39165,10 +39165,10 @@
     "compare": [
       {
         "pattern": "この／その／あの／どの",
-        "en": "これ stands alone; この needs a noun after it.",
-        "fr": "これ s'emploie seul ; この exige un nom derrière.",
-        "es": "これ va solo; この necesita un sustantivo detrás.",
-        "id": "これ berdiri sendiri; この memerlukan kata benda sesudahnya."
+        "en": "これ, それ, あれ stand alone; この, その, あの need a noun after them.",
+        "fr": "これ, それ, あれ s'emploient seuls ; この, その, あの exigent un nom derrière.",
+        "es": "これ, それ, あれ van solos; この, その, あの necesitan un sustantivo detrás.",
+        "id": "これ, それ, あれ berdiri sendiri; この, その, あの memerlukan kata benda sesudahnya."
       },
       {
         "pattern": "の",
@@ -39182,7 +39182,7 @@
       {
         "jp": "これはわたしの本です。",
         "en": "This is my book.",
-        "fr": "C'est mon livre.",
+        "fr": "Ceci est mon livre.",
         "es": "Este es mi libro.",
         "id": "Ini buku saya.",
         "register": "polite",
@@ -39200,7 +39200,7 @@
       {
         "jp": "それは何ですか。",
         "en": "What is that?",
-        "fr": "Qu'est-ce que c'est ?",
+        "fr": "Qu'est-ce que c'est, ça ?",
         "es": "¿Qué es eso?",
         "id": "Itu apa?",
         "register": "polite",
@@ -39395,7 +39395,7 @@
             "who": "me",
             "jp": "すみません、それは何ですか。",
             "en": "Excuse me, what is that?",
-            "fr": "Excusez-moi, qu'est-ce que c'est ?",
+            "fr": "Excusez-moi, qu'est-ce que c'est, ça ?",
             "es": "Perdone, ¿qué es eso?",
             "id": "Permisi, itu apa?"
           },
@@ -39403,7 +39403,7 @@
             "who": "them",
             "jp": "これですか。おにぎりです。",
             "en": "This one? It's a rice ball.",
-            "fr": "Ça ? C'est un onigiri.",
+            "fr": "Celui-ci ? C'est un onigiri.",
             "es": "¿Esto? Es una bola de arroz.",
             "id": "Yang ini? Ini onigiri."
           }
@@ -39636,17 +39636,17 @@
     "compare": [
       {
         "pattern": "これ／それ／あれ／どれ",
-        "en": "この + noun; これ alone.",
-        "fr": "この + nom ; これ seul.",
-        "es": "この + sustantivo; これ, sin sustantivo.",
-        "id": "この + kata benda; これ berdiri sendiri."
+        "en": "この, その, あの + noun; これ, それ, あれ alone.",
+        "fr": "この, その, あの + nom ; これ, それ, あれ seuls.",
+        "es": "この, その, あの + sustantivo; これ, それ, あれ, sin sustantivo.",
+        "id": "この, その, あの + kata benda; これ, それ, あれ berdiri sendiri."
       }
     ],
     "examples": [
       {
         "jp": "この本はおもしろいです。",
         "en": "This book is interesting.",
-        "fr": "Ce livre est intéressant.",
+        "fr": "Ce livre-ci est intéressant.",
         "es": "Este libro es interesante.",
         "id": "Buku ini menarik.",
         "register": "polite",
@@ -39664,7 +39664,7 @@
       {
         "jp": "そのかばんはいくらですか。",
         "en": "How much is that bag?",
-        "fr": "Combien coûte ce sac ?",
+        "fr": "Combien coûte ce sac-là ?",
         "es": "¿Cuánto cuesta ese bolso?",
         "id": "Tas itu berapa harganya?",
         "register": "polite",
@@ -39799,7 +39799,7 @@
             "who": "me",
             "jp": "すみません、この電車はとうきょうに行きますか。",
             "en": "Excuse me, does this train go to Tokyo?",
-            "fr": "Excusez-moi, ce train va à Tokyo ?",
+            "fr": "Excusez-moi, ce train-ci va à Tokyo ?",
             "es": "Perdone, ¿este tren va a Tokio?",
             "id": "Permisi, apakah kereta ini menuju Tokyo?"
           },
@@ -40326,10 +40326,10 @@
           "cue": {
             "who": "them",
             "jp": "はい。何枚ですか。",
-            "en": "Certainly. How many?",
-            "fr": "Bien. Combien ?",
-            "es": "Muy bien. ¿Cuántos?",
-            "id": "Baik. Berapa banyak?"
+            "en": "Certainly. How many tickets?",
+            "fr": "Bien. Combien de billets ?",
+            "es": "Muy bien. ¿Cuántos boletos?",
+            "id": "Baik. Berapa tiket?"
           },
           "task": {
             "en": "There are two of you. Ask for two tickets.",
@@ -40977,10 +40977,10 @@
       },
       {
         "kind": "careful",
-        "en": "Only a noun goes before this で, and the result is something that happened, never a request or a wish. For a verb or a request, から.",
-        "fr": "Seul un nom précède ce で, et le résultat est un fait survenu, jamais une demande ni un souhait. Pour un verbe ou une demande, から.",
-        "es": "Solo un sustantivo va delante de este で, y el resultado es algo que ocurrió, nunca una petición ni un deseo. Para un verbo o una petición, から.",
-        "id": "Hanya kata benda yang bisa diletakkan sebelum で ini, dan akibatnya berupa kenyataan, tidak pernah permintaan atau keinginan. Untuk kata kerja atau permintaan, pakai から."
+        "en": "Only a noun goes before this で, and the result is what the cause brought about, an event or a state (かぜで休みました, しごとでいそがしいです), never a wish, a request, an order or a choice you make: for those, から. 雨で行きません is wrong; 雨がふるから、行きません is right.",
+        "fr": "Seul un nom précède ce で, et le résultat est ce que la cause a entraîné, un fait ou un état (かぜで休みました, しごとでいそがしいです), jamais un souhait, une demande, un ordre ni un choix qu'on fait : pour cela, から. 雨で行きません est faux ; 雨がふるから、行きません est juste.",
+        "es": "Solo un sustantivo va delante de este で, y el resultado es lo que la causa provocó, un hecho o un estado (かぜで休みました, しごとでいそがしいです), nunca un deseo, una petición, una orden ni una decisión tuya: para eso, から. 雨で行きません está mal; 雨がふるから、行きません está bien.",
+        "id": "Hanya kata benda yang bisa diletakkan sebelum で ini, dan akibatnya adalah hal yang ditimbulkan oleh penyebab itu, berupa kejadian atau keadaan (かぜで休みました, しごとでいそがしいです), tidak pernah keinginan, permintaan, perintah, atau keputusanmu sendiri: untuk itu, pakai から. 雨で行きません salah; 雨がふるから、行きません benar."
       }
     ],
     "compare": [
