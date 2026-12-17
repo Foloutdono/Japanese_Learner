@@ -119,6 +119,21 @@ describe('RatingBar keeps its digit', () => {
     expect(field.element().value).toBe('')
   })
 
+  it('leaves every other key to the field', async () => {
+    const onRate = vi.fn()
+    const screen = await render(
+      <LangProvider>
+        <input aria-label="answer" autoFocus />
+        <RatingBar scale="full" active onRate={onRate} />
+      </LangProvider>,
+    )
+    const field = screen.getByRole('textbox', { name: 'answer' })
+    await expect.element(field).toHaveFocus()
+    await userEvent.keyboard('denki')
+    expect(onRate).not.toHaveBeenCalled()
+    expect(field.element().value).toBe('denki')
+  })
+
   it('out of the answered card\'s own field', async () => {
     const onRate = vi.fn()
     const screen = await render(
