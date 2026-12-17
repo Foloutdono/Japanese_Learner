@@ -111,7 +111,9 @@ def _with_kana_lexicon(plain):
         dicdir = os.path.dirname(plain.dictionary_info[0]["filename"])
         path = kana_lexicon.build(plain, dicdir)
         if path:
-            return fugashi.Tagger(f"-u {path}")
+            # Quoted: MeCab splits its arguments on spaces, and a temp
+            # directory with one in it would leave UniDic alone.
+            return fugashi.Tagger(f'-u "{path}"')
     except Exception:  # pragma: no cover - defensive only
         logger.warning("kana lexicon unavailable; UniDic alone", exc_info=True)
     return plain
