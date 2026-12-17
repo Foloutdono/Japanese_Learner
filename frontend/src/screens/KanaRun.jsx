@@ -153,13 +153,15 @@ export default function KanaRun({ session }) {
     })) return
 
     setShowRating(false)
-    loadProgress(selectedSet.slug, mode)
 
     // Fire-and-forget: this only has to persist the review — the
     // response is not read for anything the UI shows, so a slow or
     // dead request can no longer desync the toast or the stamp from
     // what is already happening.
     sendReview('/api/kana/review', session, { card_id: card.card_id, mode, quality }, { first: card.stage === 'new' }).catch(() => {})
+      // The bar is read once the review is in: asked before, it
+      // could be counted without it and sit one answer behind.
+      .finally(() => loadProgress(selectedSet.slug, mode))
   }
 
   function onMCQAnswer(choice) {

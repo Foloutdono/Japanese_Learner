@@ -230,10 +230,12 @@ export default function KanjiRun({ session }) {
 
     setShowRating(false)
     if (needTraining) setShowDrawing(true)
-    loadProgress(source, mode)
 
     // Fire-and-forget: this only has to persist the review.
     sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
+      // The bar is read once the review is in: asked before, it
+      // could be counted without it and sit one answer behind.
+      .finally(() => loadProgress(source, mode))
   }
 
   function onMCQAnswer(choice) {

@@ -193,10 +193,12 @@ export default function GrammarRun({ session }) {
     })) return
 
     setShowRating(false)
-    loadProgress(level, mode)
 
     // Fire-and-forget: this only has to persist the review.
     sendReview('/api/grammar/review', session, { card_id: card.card_id, mode, quality, prev_stage: card.stage }).catch(() => {})
+      // The bar is read once the review is in: asked before, it
+      // could be counted without it and sit one answer behind.
+      .finally(() => loadProgress(level, mode))
   }
 
   function onMCQAnswer(choice) {

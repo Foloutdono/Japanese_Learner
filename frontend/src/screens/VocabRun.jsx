@@ -239,12 +239,14 @@ export default function VocabRun({ session }) {
     })) return
 
     setShowRating(false)
-    loadProgress(source, mode)
 
     // Fire-and-forget: this only has to persist the review. A theme
     // card carries the same id shape a level card does, so it posts
     // here too — no separate endpoint.
     sendReview('/api/vocab/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
+      // The bar is read once the review is in: asked before, it
+      // could be counted without it and sit one answer behind.
+      .finally(() => loadProgress(source, mode))
   }
 
   function onMCQAnswer(choice) {
