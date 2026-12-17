@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { useLang } from '../../LangContext'
 import { apiJson } from '../../lib/api'
+import { intlLocale } from '../../lib/locale'
 import { playClick } from '../../lib/audio'
 import { buildPayload } from '../../lib/anki/collection'
 import { SOURCES } from '../../lib/transfer/bounds'
@@ -40,7 +41,8 @@ const KEYED = { wanikani: () => import('../../lib/transfer/wanikani.js'), renshu
 const LINES = ['vocab', 'kanji', 'kana']
 
 export function TransferPage({ session }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const fig = n => n.toLocaleString(intlLocale(lang))
   const fileRef = useRef(null)
   const asked = useRef(0)
   const [source, setSource] = useState('anki')
@@ -314,14 +316,14 @@ export function TransferPage({ session }) {
           <>
             <div className="tr-slot">
               <div className="tr-figure">
-                <span className="tr-figure__n" data-figure="cards">{preview.cards.toLocaleString()}</span>
+                <span className="tr-figure__n" data-figure="cards">{fig(preview.cards)}</span>
                 <span className="tr-figure__unit">{t.trFound(preview.cards)}</span>
               </div>
               {preview.cards > 0 && (
                 <div className="tr-lines">
                   {LINES.filter(l => preview.bySource[l]).map(l => (
                     <span key={l} className="tr-line" data-line={l}>
-                      {t.trLine[l]} <b>{preview.bySource[l].toLocaleString()}</b>
+                      {t.trLine[l]} <b>{fig(preview.bySource[l])}</b>
                     </span>
                   ))}
                 </div>
@@ -376,7 +378,7 @@ export function TransferPage({ session }) {
             <div className="tr-slot" role="status">
               <div className="tr-punched">
                 <div className="tr-figure">
-                  <span className="tr-figure__n" data-figure="written">{result.written.toLocaleString()}</span>
+                  <span className="tr-figure__n" data-figure="written">{fig(result.written)}</span>
                   <span className="tr-figure__unit">{t.trImported(result.written)}</span>
                 </div>
                 <span className="tr-stamp" role="img" aria-label={t.trPunched} lang="ja">済</span>
