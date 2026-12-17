@@ -205,6 +205,19 @@ def test_pages_walk_the_shelf_newest_first(client):
     assert second["has_more"] is False
 
 
+def test_a_page_before_the_first_is_refused(client):
+    # page=-2 once sliced the shelf from its end, rows[-100:-50].
+    for kana in "あいう":
+        _keep(client, "hiragana", kana)
+    r = client.get("/api/dictionary/favorites", params={"page": -2, "limit": 1})
+    assert r.status_code == 422
+
+
+def test_an_unknown_language_reads_as_english(client):
+    _keep(client, "kanji", "駅")
+    assert _shelf(client, lang="xx")["results"] == _shelf(client, lang="en")["results"]
+
+
 def test_bad_references_are_refused(client):
     assert _keep(client, "radical", "水").status_code == 422
     assert _keep(client, "kanji", "").status_code == 422
