@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { useLang } from '../../LangContext'
 import { stationFor } from '../../config/stations'
 import { modeLabel, groupLabel, deckCode, cardHeadword } from '../../domain/statsModel'
+import { intlLocale } from '../../lib/locale'
 
 // ── 路線別 — a line's plate (plan 138) ─────────────────────
 // The statistics are the four lines, one plate each (the owner's pick B
@@ -31,7 +32,7 @@ export const LineReport = memo(function LineReport({ section, grid, weakest, onS
         <span className="pf-line__roundel" aria-hidden="true">{stationFor(section.path).code}</span>
         <span className="rep-plate__names">
           <h2 className="rep-plate__name">{section.title}</h2>
-          {!empty && <span className="rep-cap">{t.reportLineReviews(grid.reviews.toLocaleString(lang))}</span>}
+          {!empty && <span className="rep-cap">{t.reportLineReviews(grid.reviews.toLocaleString(intlLocale(lang)))}</span>}
         </span>
         <span className="rep-fig rep-fig--heading rep-plate__fig">
           {grid.retention === null ? '—' : grid.retention}

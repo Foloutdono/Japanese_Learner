@@ -1,6 +1,7 @@
 import { useLang } from '../../LangContext'
 import { RetentionLine } from './RetentionLine'
 import { StrengthLadder } from './StrengthLadder'
+import { intlLocale } from '../../lib/locale'
 
 // ── 実績 — the record's strip (plan 138) ──────────────────
 // The four figures over the lines, as a hairline lattice: retention
@@ -53,11 +54,11 @@ export function ReportStrip({ series, asked, askedLabel, describe, selected, onS
         />
       </div>
       <div className="rep-strip__cell">
-        <span className="rep-fig rep-fig--heading">{(asked?.reviews ?? 0).toLocaleString(lang)}</span>
+        <span className="rep-fig rep-fig--heading">{(asked?.reviews ?? 0).toLocaleString(intlLocale(lang))}</span>
         <span className="rep-cap">{t.reportReviewsCap}</span>
       </div>
       <div className="rep-strip__cell">
-        <span className="rep-fig rep-fig--heading">{misses.toLocaleString(lang)}</span>
+        <span className="rep-fig rep-fig--heading">{misses.toLocaleString(intlLocale(lang))}</span>
         <span className="rep-cap">{t.reportMisses(misses, missWindow)}</span>
       </div>
       <div className="rep-strip__cell rep-strip__cell--ladder">

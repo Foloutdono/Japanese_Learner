@@ -45,7 +45,7 @@ function Count({ n, lang, ms, delay, still }) {
   return useCountUp(n, { ms, delay, still }).toLocaleString(intlLocale(lang))
 }
 
-const pc = (share, lang) => share.toLocaleString(lang, { style: 'percent', maximumFractionDigits: 0 })
+const pc = (share, lang) => share.toLocaleString(intlLocale(lang), { style: 'percent', maximumFractionDigits: 0 })
 
 /** The lines both runs are read on, each won by the larger figure. */
 function barsOf(mine, theirs, rules, t, lang) {

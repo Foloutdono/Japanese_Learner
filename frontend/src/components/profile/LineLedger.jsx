@@ -3,6 +3,7 @@ import { stationFor } from '../../config/stations'
 import { TRACKED_LINES, lineTotals, lineStops, deckItems } from '../../domain/lineProgress'
 import { SplitRow } from '../selection/SplitRow'
 import { useDesk } from '../../hooks/useDesk'
+import { intlLocale } from '../../lib/locale'
 
 // ── The ride ledger — how far down each line you have ridden ────
 // The map on the Learn tab draws the four SRS lines with a train on
@@ -101,8 +102,8 @@ export function LineLedger({ stats, t, lang, navigate }) {
               </span>
             )}
             <span className="pf-line__fig">
-              {learned.toLocaleString(lang)}
-              <span className="pf-line__of">/ {total.toLocaleString(lang)}</span>
+              {learned.toLocaleString(intlLocale(lang))}
+              <span className="pf-line__of">/ {total.toLocaleString(intlLocale(lang))}</span>
             </span>
           </SplitRow>
         )

@@ -14,6 +14,7 @@ import { FuriganaParts } from './Readings'
 import { joinRuns } from '../../domain/rubyRuns'
 import { inline, readUse, SHORT_RUN } from './lessonText'
 import { GrammarTour } from './GrammarTour'
+import { intlLocale } from '../../lib/locale'
 
 // ── 文法 — a grammar point, taught (plan 087) ───────────────────
 // One lesson, printed in four places: before a NEW card in a run
@@ -352,7 +353,7 @@ export function GrammarLesson({ point, variant = 'sheet', onCompare, onBoard, on
           {point.tour_record && (
             <p className="gl-tour__record">
               {t.tourRecord(
-                new Date(point.tour_record.done_at).toLocaleDateString(lang, { day: 'numeric', month: 'short' }),
+                new Date(point.tour_record.done_at).toLocaleDateString(intlLocale(lang), { day: 'numeric', month: 'short' }),
                 point.tour_record.tries, point.tour_record.helped,
               )}
             </p>
