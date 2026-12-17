@@ -564,6 +564,11 @@ def _recap_offer(user_id: str) -> dict | None:
     return offer_open(user_id)
 
 
+def _mailbox_unread(user_id: str) -> int:
+    from routes.mailbox import unread_count
+    return unread_count(user_id)
+
+
 def _ui_lang(user_id: str) -> str | None:
     """The interface language the learner chose, or None if never. Read
     apart from _profile_row, whose tuple half the server unpacks."""
@@ -1071,6 +1076,9 @@ def get_profile(user_id: str = Depends(get_user_id)):
         # 週報 · 月報 (plan 345): the period whose recap Today offers,
         # once, or None (routes/recap.offer_open).
         "recapOffer": _recap_offer(user_id),
+        # 郵便受け (plan 347): the letters the envelope beside the gear
+        # counts, so the HUD asks /api/mailbox nothing until it is opened.
+        "mailboxUnread": _mailbox_unread(user_id),
         # 足跡を残さない (plan 218): the account's answer, which App.jsx
         # copies onto this device's flag on boot so an opt-out made on
         # the phone also stops the desk.

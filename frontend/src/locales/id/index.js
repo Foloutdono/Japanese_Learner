@@ -3587,6 +3587,29 @@ const recap = {
 // ── 345:recap end ──
 
 
+// ── 347:mailbox ──
+// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// and its sheet of letters.
+const mailbox = {
+  mbxTitle: 'Kotak surat',
+  mbxUnread: n => `${n} belum dibaca`,
+  mbxAllRead: 'Semua sudah dibaca',
+  mbxFailed: 'Kotak surat tidak dapat dimuat.',
+  mbxNew: 'Baru',
+  mbxNewOne: 'belum dibaca',
+  mbxEarlier: 'Sebelumnya',
+  mbxMarkAll: 'Tandai semua sudah dibaca',
+  mbxRead: 'Baca',
+  mbxKinds: { update: 'Pembaruan', event: 'Acara', news: 'Kabar' },
+  mbxOpensIn: n => (n === 1 ? 'Mulai besok' : `${n} hari lagi`),
+  mbxClosesIn: n => (n === 1 ? 'Berakhir besok' : `Berakhir dalam ${n} hari`),
+  mbxClosesToday: 'Berakhir hari ini',
+  mbxOpens: 'Mulai',
+  mbxCloses: 'Berakhir',
+}
+// ── 347:mailbox end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4105,6 +4128,7 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...recap,
+  ...mailbox,
   ...reviewPlan,
   ...rush,
   ...transfer,

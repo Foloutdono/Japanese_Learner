@@ -1104,6 +1104,19 @@ CREATE TABLE dictionary_favorites (
 );
 ALTER TABLE dictionary_favorites ENABLE ROW LEVEL SECURITY;
 
+-- ── 郵便受け — the mailbox's letters read ─────────────────────────
+-- Owned by routes/mailbox.py (plan 347). One row per letter a learner
+-- has read; the letters themselves are content/mailbox.json. No cascade
+-- from auth (ADR 0010): DELETE /api/account and
+-- scripts/purge_orphans.py clear it.
+CREATE TABLE mailbox_reads (
+    user_id   TEXT NOT NULL,
+    letter_id TEXT NOT NULL,
+    read_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, letter_id)
+);
+ALTER TABLE mailbox_reads ENABLE ROW LEVEL SECURITY;
+
 -- ── 時間割 — the learner's weekly agenda ───────────────────────────
 -- Owned by routes/agenda.py (plan 181). One row per study block: a
 -- subject, the weekdays it repeats on (a bit mask, Monday = bit 0) and

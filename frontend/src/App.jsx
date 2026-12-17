@@ -8,6 +8,7 @@ import { RunOutSheet } from './components/credits/RunOutSheet'
 import { RefillMoment } from './components/credits/RefillMoment'
 import { OfferScreen } from './components/offers/OfferScreen'
 import { StatusSheet } from './components/journey/StatusSheet'
+import { MailboxSheet } from './components/mailbox/MailboxSheet'
 import { sectionFor, HOME_STATION } from './config/stations'
 import { getTabs, tabFor } from './config/tabs'
 import { Shell, StageFrame } from './components/chrome/Shell'
@@ -964,6 +965,9 @@ export default function App({ front = NO_FRONT }) {
             (plan 074): the pass's back, the ghost train and the two
             honest moves. */}
         <StatusSheet session={session} />
+        {/* 郵便受け — the mailbox off the envelope beside the HUD's gear
+            and the desk rail's row (plan 347). */}
+        <MailboxSheet session={session} />
 
         {/* 改札 — the departure cutscene. Beside <Routes/>, never
             inside it: the gate has to keep playing across the very

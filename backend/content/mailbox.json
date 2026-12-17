@@ -1,0 +1,161 @@
+{
+  "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
+  "letters": [
+    {
+      "id": "mailbox",
+      "kind": "news",
+      "date": "2026-12-17",
+      "title": {
+        "en": "A mailbox for Tsuji's news",
+        "fr": "Une boîte aux lettres pour les nouvelles de Tsuji",
+        "es": "Un buzón para las novedades de Tsuji",
+        "id": "Kotak surat untuk kabar dari Tsuji"
+      },
+      "lead": {
+        "en": "Updates, events and news now arrive here.",
+        "fr": "Les nouveautés, les événements et les nouvelles arrivent désormais ici.",
+        "es": "Las novedades, los eventos y las noticias llegan ahora aquí.",
+        "id": "Pembaruan, acara, dan kabar kini masuk ke sini."
+      },
+      "body": {
+        "en": "The number on the envelope counts the letters you have not read yet. Open one to read it, or mark them all read at once. Nothing here is a lesson: your study stays where it was.",
+        "fr": "Le nombre sur l'enveloppe compte les lettres que tu n'as pas encore lues. Ouvre-en une pour la lire, ou marque-les toutes comme lues d'un coup. Rien ici n'est une leçon : ton étude reste là où elle était.",
+        "es": "El número sobre el sobre cuenta las cartas que aún no has leído. Abre una para leerla, o márcalas todas como leídas de una vez. Nada aquí es una lección: tu estudio sigue donde estaba.",
+        "id": "Angka di amplop menghitung surat yang belum kamu baca. Buka satu untuk membacanya, atau tandai semuanya sudah dibaca sekaligus. Tidak ada pelajaran di sini: belajarmu tetap di tempatnya."
+      }
+    },
+    {
+      "id": "recap",
+      "kind": "update",
+      "date": "2026-12-01",
+      "title": {
+        "en": "Your week on one card",
+        "fr": "Ta semaine sur une carte",
+        "es": "Tu semana en una tarjeta",
+        "id": "Minggumu dalam satu kartu"
+      },
+      "lead": {
+        "en": "The recap counts the new words, kanji and grammar points of a week or a month, and how much of your level you have met.",
+        "fr": "Le bilan compte les nouveaux mots, kanji et points de grammaire d'une semaine ou d'un mois, et la part de ton niveau déjà rencontrée.",
+        "es": "El resumen cuenta las palabras, los kanji y los puntos de gramática nuevos de una semana o de un mes, y cuánto de tu nivel ya has visto.",
+        "id": "Rekap menghitung kata, kanji, dan pola tata bahasa baru dalam seminggu atau sebulan, serta seberapa banyak levelmu yang sudah kamu temui."
+      },
+      "body": {
+        "en": "On Sunday evening Today offers the week that ends, and on the first of the month the month before. You can also open it from your profile at any time, and share it as an image.",
+        "fr": "Le dimanche soir, Aujourd’hui propose la semaine qui se termine, et le premier du mois le mois précédent. Tu peux aussi l'ouvrir depuis ton profil à tout moment, et le partager en image.",
+        "es": "El domingo por la tarde, Hoy te ofrece la semana que termina, y el primero de cada mes, el mes anterior. También puedes abrirlo desde tu perfil cuando quieras y compartirlo como imagen.",
+        "id": "Setiap Minggu malam, Hari Ini menawarkan minggu yang baru selesai, dan pada tanggal satu, bulan sebelumnya. Kamu juga bisa membukanya dari profilmu kapan saja, dan membagikannya sebagai gambar."
+      },
+      "action": {
+        "to": "/profile/recap",
+        "label": {
+          "en": "Open the recap",
+          "fr": "Ouvrir le bilan",
+          "es": "Abrir el resumen",
+          "id": "Buka rekap"
+        }
+      }
+    },
+    {
+      "id": "audit-n5",
+      "kind": "news",
+      "date": "2026-12-01",
+      "title": {
+        "en": "Corrections to the course",
+        "fr": "Des corrections dans le cours",
+        "es": "Correcciones en el curso",
+        "id": "Koreksi pada kursus"
+      },
+      "lead": {
+        "en": "The content audit respelled a few cards, moved 箸 to N5 and added six new cards.",
+        "fr": "L'audit du contenu a corrigé l'écriture de quelques cartes, fait passer 箸 au N5 et ajouté six nouvelles cartes.",
+        "es": "La auditoría del contenido corrigió la escritura de algunas tarjetas, pasó 箸 al N5 y añadió seis tarjetas nuevas.",
+        "id": "Audit konten memperbaiki ejaan beberapa kartu, memindahkan 箸 ke N5, dan menambahkan enam kartu baru."
+      },
+      "body": {
+        "en": "Twice a week a review takes a slice of what Tsuji teaches and tries to prove it wrong. What it finds is checked by hand before anything changes. If a card looks wrong to you, its flag sends us a note.",
+        "fr": "Deux fois par semaine, une relecture prend une partie de ce que Tsuji enseigne et cherche à la prendre en défaut. Ce qu'elle trouve est vérifié à la main avant que rien ne change. Si une carte te semble fausse, son drapeau nous envoie un mot.",
+        "es": "Dos veces por semana, una revisión toma una parte de lo que Tsuji enseña e intenta demostrar que está mal. Lo que encuentra se comprueba a mano antes de cambiar nada. Si una tarjeta te parece incorrecta, su bandera nos envía una nota.",
+        "id": "Dua kali seminggu, sebuah pemeriksaan mengambil sebagian dari yang diajarkan Tsuji dan mencoba membuktikannya salah. Temuannya diperiksa dengan tangan sebelum ada yang diubah. Kalau sebuah kartu terlihat salah bagimu, benderanya mengirimkan catatan kepada kami."
+      }
+    },
+    {
+      "id": "duel-speed",
+      "kind": "update",
+      "date": "2026-11-30",
+      "title": {
+        "en": "In a duel, a quick answer counts",
+        "fr": "En duel, une réponse rapide compte",
+        "es": "En un duelo, una respuesta rápida cuenta",
+        "id": "Dalam duel, jawaban cepat lebih berharga"
+      },
+      "lead": {
+        "en": "A right answer is worth the full hundred points for two seconds, then less, down to 25 at seven seconds.",
+        "fr": "Une bonne réponse vaut les cent points pendant deux secondes, puis moins, jusqu'à 25 à sept secondes.",
+        "es": "Una respuesta correcta vale los cien puntos durante dos segundos, y luego menos, hasta 25 a los siete segundos.",
+        "id": "Jawaban yang benar bernilai penuh seratus poin selama dua detik, lalu berkurang, hingga 25 pada detik ketujuh."
+      },
+      "body": {
+        "en": "The worth of the question in front of you is shown as it falls, and your answer is timed from the moment your tap reaches the server, so a slow network costs you nothing.",
+        "fr": "La valeur de la question en cours s'affiche pendant qu'elle baisse, et ta réponse est chronométrée dès que ton geste arrive au serveur : un réseau lent ne te coûte rien.",
+        "es": "El valor de la pregunta que tienes delante se muestra mientras baja, y tu respuesta se cronometra desde que tu toque llega al servidor, así que una red lenta no te cuesta nada.",
+        "id": "Nilai soal di depanmu ditampilkan saat turun, dan jawabanmu dihitung sejak ketukanmu sampai di server, jadi jaringan yang lambat tidak merugikanmu."
+      },
+      "action": {
+        "to": "/profile/duels",
+        "label": {
+          "en": "Go to the duels",
+          "fr": "Aller aux duels",
+          "es": "Ir a los duelos",
+          "id": "Ke duel"
+        }
+      }
+    },
+    {
+      "id": "rush",
+      "kind": "update",
+      "date": "2026-11-30",
+      "title": {
+        "en": "After a catch-up, the new cards come back",
+        "fr": "Après un rattrapage, les nouvelles cartes reviennent",
+        "es": "Después de ponerte al día, vuelven las tarjetas nuevas",
+        "id": "Setelah mengejar ketertinggalan, kartu baru kembali"
+      },
+      "lead": {
+        "en": "A catch-up pauses new cards. When it ends, Today offers back the ones the pause left behind.",
+        "fr": "Un rattrapage met les nouvelles cartes en pause. Quand il se termine, Aujourd’hui te propose celles que la pause a laissées de côté.",
+        "es": "Ponerte al día pausa las tarjetas nuevas. Cuando termina, Hoy te ofrece las que la pausa dejó atrás.",
+        "id": "Mengejar ketertinggalan menjeda kartu baru. Saat selesai, Hari Ini menawarkan kembali kartu yang tertinggal selama jeda."
+      },
+      "body": {
+        "en": "The offer stays on Today for a few days, never during the catch-up, so the two loads never stack. Taken, the extra cards are added to your daily pace until they are met.",
+        "fr": "L'offre reste quelques jours sur Aujourd’hui, jamais pendant le rattrapage : les deux charges ne s'additionnent jamais. Acceptées, les cartes en plus s'ajoutent à ton rythme quotidien jusqu'à ce qu'elles soient vues.",
+        "es": "La oferta se queda unos días en Hoy, nunca durante la puesta al día, así que las dos cargas nunca se suman. Si la aceptas, las tarjetas extra se añaden a tu ritmo diario hasta que las veas.",
+        "id": "Tawaran itu tetap di Hari Ini selama beberapa hari, tidak pernah selama masa mengejar, jadi kedua beban tidak pernah menumpuk. Jika kamu terima, kartu tambahan ditambahkan ke tempo harianmu sampai semuanya kamu temui."
+      }
+    },
+    {
+      "id": "grammar-ask",
+      "kind": "update",
+      "date": "2026-11-29",
+      "title": {
+        "en": "Ask about a grammar card",
+        "fr": "Pose une question sur une carte de grammaire",
+        "es": "Pregunta sobre una tarjeta de gramática",
+        "id": "Bertanya tentang kartu tata bahasa"
+      },
+      "lead": {
+        "en": "A grammar card that shows a sentence now takes it apart once you have answered, and lets you ask the tutor about it.",
+        "fr": "Une carte de grammaire qui montre une phrase la décompose désormais une fois que tu as répondu, et te laisse interroger le tuteur à son sujet.",
+        "es": "Una tarjeta de gramática que muestra una oración ahora la descompone cuando ya has respondido, y te deja preguntarle al tutor sobre ella.",
+        "id": "Kartu tata bahasa yang menampilkan kalimat kini menguraikannya setelah kamu menjawab, dan kamu bisa bertanya kepada tutor tentang kalimat itu."
+      },
+      "body": {
+        "en": "Look for 問 in the card's corner. Before you answer, the sentence is the answer, so the question opens only after.",
+        "fr": "Cherche 問 dans le coin de la carte. Avant ta réponse, la phrase est la réponse : la question ne s'ouvre donc qu'après.",
+        "es": "Busca 問 en la esquina de la tarjeta. Antes de responder, la oración es la respuesta, así que la pregunta solo se abre después.",
+        "id": "Cari 問 di sudut kartu. Sebelum kamu menjawab, kalimat itu adalah jawabannya, jadi pertanyaan baru terbuka setelahnya."
+      }
+    }
+  ]
+}

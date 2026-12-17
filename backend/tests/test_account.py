@@ -100,6 +100,10 @@ def _seed(uid):
                 (uid,),
             )
             cur.execute(
+                "INSERT INTO mailbox_reads (user_id, letter_id) VALUES (%s, 'mailbox')",
+                (uid,),
+            )
+            cur.execute(
                 "INSERT INTO credit_ledger (user_id, delta, reason, ref) VALUES (%s, 30, 'grant', 'probe')",
                 (uid,),
             )
@@ -151,6 +155,7 @@ def test_delete_user_rows_empties_every_table_and_keeps_other_users():
                 assert seeded["review_log"] >= 1 and seeded["card_modes"] >= 1
                 assert seeded["user_profiles"] == 1 and seeded["daily_usage"] == 1
                 assert seeded["dictionary_favorites"] == 1
+                assert seeded["mailbox_reads"] == 1
                 assert seeded["phrase_history"] == 1
                 assert seeded["credit_ledger"] == 1
                 assert seeded["agenda_blocks"] == 1

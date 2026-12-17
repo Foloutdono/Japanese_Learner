@@ -459,11 +459,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # left behind -- its sheet opened, or the notice hidden for the day.
         # recap (plan 345): Today's stub of the period just ended -- the
         # recap opened from it, or the stub closed.
+        # mailbox (plan 347): the envelope beside the gear opened, and a
+        # letter's own door taken.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap"}),
+                              "rush", "recap", "mailbox"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose"}),
