@@ -50,7 +50,7 @@ class TestQueryBounds:
         # plan 211: a learner flicking a selector, or crafting a URL,
         # cannot ask for unbounded work.
         ("/api/dictionary", "page", 1, 100000),
-        ("/api/dictionary/favorites", "page", 1, 100000),
+        ("/api/dictionary/favorites", "page", 0, 100000),
         ("/api/frequency/vocab/tiers", "tier_size", 200, 1),
         ("/api/frequency/vocab_jmdict/tiers", "tier_size", 500, 100000),
         ("/api/frequency/vocab/tiers/started", "tier_size", 100, 7),
