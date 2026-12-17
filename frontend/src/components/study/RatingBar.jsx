@@ -95,7 +95,13 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || dialogOpen()) return
       if (e.target?.closest?.('[data-own-keys]')) return
       const idx = e.key in AZERTY_INDEX ? AZERTY_INDEX[e.key] : parseInt(e.key) - 1
-      if (idx >= 0 && idx < QUALITY_BTNS.length) handleRate(QUALITY_BTNS[idx].q)
+      if (idx < 0 || idx >= QUALITY_BTNS.length) return
+      // The key is the rating's, and nothing else's: rated, the next
+      // card is drawn before the browser types the key, and a fill-in
+      // card's field, focused as it mounts, took the digit (feedback
+      // 36). Its own field, still focused under the answer, took it too.
+      e.preventDefault()
+      handleRate(QUALITY_BTNS[idx].q)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
