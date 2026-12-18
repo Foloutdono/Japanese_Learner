@@ -320,11 +320,12 @@ export default function KanaRun({ session }) {
               onToggle={toggleHint}
               disabled={gates.locked}
               speaks
+              session={session}
             />
             <CardTransition
               className="specimen-card-stage"
               cardKey={card.card_id} stamp={gates.stamp} stage={card.stage} progress={card.progress ?? null}
-              onStampDone={gates.stampDone}>
+              revealed={answered} onStampDone={gates.stampDone}>
               {/* Flashcard, either direction — one face is the kana, the
                   other is its romaji, same as Kanji's card shows the
                   character on one face and the meaning on the other

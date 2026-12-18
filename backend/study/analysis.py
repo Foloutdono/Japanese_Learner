@@ -2601,7 +2601,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # たら is an "if"; 〜とき before a past copula (帰ろうとした時だった);
 # ことのない／ことのある; のかどうか; って for と in 〜という, 〜というのは and
 # 〜と言います; 学生のうちに; かと思う; ないとだめ; 道なり no 〜なりに.
-# 58: plan 349 -- わけない said without its が is 〜わけがない (帰るわけ
+# 58: plan 350 -- わけない said without its が is 〜わけがない (帰るわけ
 # なくない？), and the new N3 point 〜というと／〜といえば (育成っていうと,
 # 夏と言えば) takes the と and the という it was read as.
 LOCAL_REV = 58

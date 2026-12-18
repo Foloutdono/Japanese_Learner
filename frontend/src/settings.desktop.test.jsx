@@ -436,6 +436,7 @@ describe('the list under the pass (plan 182)', () => {
     await settle()
     const lists = [...document.querySelectorAll('.desk-settings__list .stg-list')]
     expect(lists.map(l => [...l.querySelectorAll('.stg-row')].map(r => r.dataset.page))).toEqual([
+      ['personalize'],
       ['display', 'sound'],
       ['agenda', 'reviews', 'modes', 'cards', 'aside', 'rating', 'reading', 'help', 'write'],
       ['account', 'transfer', 'credits'],

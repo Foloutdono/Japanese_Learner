@@ -27,7 +27,7 @@ export function SoundMeter({ volumes, muted }) {
     <span className="stg-meter" aria-hidden="true">
       {channels.map(k => {
         const v = k === 'master' ? volumes.master : volumes.master * volumes[k]
-        return <span key={k} className="stg-meter__bar" style={{ height: `${Math.max(12, Math.round((v ?? 0) * 100))}%` }} />
+        return <span key={k} className="stg-meter__bar" style={{ height: `${Math.min(100, Math.max(12, Math.round((v ?? 0) * 100)))}%` }} />
       })}
     </span>
   )

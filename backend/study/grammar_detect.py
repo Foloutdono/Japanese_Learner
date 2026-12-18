@@ -374,7 +374,7 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜というのは": (("というのは", ("っていうのは", "って言うのは")),),
     "〜という": (("という", ("っていう", "って言う")),),
     # (said short, 育成っていうと, 東京っていえば, and in the kanji
-    # writing gives "say" too, 夏と言えば: plan 349)
+    # writing gives "say" too, 夏と言えば: plan 350)
     "〜というと／〜といえば": (("というと", ("と言うと", "っていうと", "って言うと")),
                           ("といえば", ("と言えば", "っていえば", "って言えば"))),
     # (the written negative: 信用してはならぬ, plan 272)
@@ -391,7 +391,7 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜はずがない": (("はずがない", ("はずがなかろう", "はずはなかろう", "はずもない", "はずがありません")),),
     # (said without its が, as its lesson's "Spoken: わけない" says: 帰る
     # わけないよ, 帰るわけなくない？; held to a predicate by
-    # _wakenai_refused, plan 349)
+    # _wakenai_refused, plan 350)
     "〜わけがない": (("わけがな", ("わけな",)), ("訳がな", ("訳な",))),
     "〜くなる／〜になる": (("くなる", ("くなれ",)), ("になる", ("になれ",))),
     # (ご + a する-noun, as the lesson's own 足元にご注意ください; and the
@@ -2070,7 +2070,7 @@ _OWN_ENDINGS = {
     "〜ものだ": ("もんじゃ", "ものじゃ"),
     "〜はずがない": ("はずがなかろう", "はずはなかろう"),
     # (わけない said without its が: the tagger's ない is then the
-    # adjective, where わけがない's lessons end on an ending, plan 349)
+    # adjective, where わけがない's lessons end on an ending, plan 350)
     "〜わけがない": ("わけない", "わけなく", "わけなかっ", "訳ない", "訳なく", "訳なかっ"),
     "〜くなる／〜になる": ("くなれ", "になれ"),
     "〜に限って": ("に限り", "にかぎり"),
@@ -7469,7 +7469,7 @@ _SONNA = frozenset({"こんな", "そんな", "あんな", "どんな"})
 def _wakenai_refused(tokens, s, e, _g) -> bool:
     """わけがない said without its が (帰るわけないよ, そんなわけなくない？)
     stands after a predicate's plain form or そんな, as the lesson says
-    it (plan 349): after a noun or の, わけない is the adjective "easy"
+    it (plan 350): after a noun or の, わけない is the adjective "easy"
     (そんなのわけないよ, わけない仕事), and before a verb わけなく is
     "easily" (わけなく解いた)."""
     text = "".join(t.surface for t in tokens if s <= t.start < e)
@@ -7488,7 +7488,7 @@ _GOOD = frozenset({"いい", "よい", "良い", "よかっ", "良かっ", "よ�
 
 def _toiuto_refused(tokens, s, e, _g) -> bool:
     """〜というと／〜といえば puts a NOUN forward to say what it calls to
-    mind (夏といえば花火, 育成っていうと, plan 349). After a quote, a
+    mind (夏といえば花火, 育成っていうと, plan 350). After a quote, a
     clause or a cry, と言うと is the verb "say" and the と of "when"
     (「はい」と言うと、笑った, 帰ると言うと); どちらかといえば is "if
     anything", 私はといえば "as for me", 何と言えば "what to say", and

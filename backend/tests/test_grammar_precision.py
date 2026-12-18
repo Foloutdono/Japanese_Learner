@@ -4542,7 +4542,7 @@ class AnalyserHistoryTests(unittest.TestCase):
 
 
 class SpeakingOfAndNoWayTests(unittest.TestCase):
-    """Plan 349: わけがない said without its が, and the N3 point
+    """Plan 350: わけがない said without its が, and the N3 point
     〜というと／〜といえば (speaking of), each on sentences written for it
     and beside the lookalike it must leave alone (plan 272)."""
 
