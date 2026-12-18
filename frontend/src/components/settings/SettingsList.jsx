@@ -41,7 +41,7 @@ import { intlLocale } from '../../lib/locale'
 // gap between them rather than by captions (DESIGN.md: a block that needs
 // a heading to be legible is not finished):
 //
-//   yours       Personalize, the presets and switches (plan 348),
+//   yours       Personalize, the presets and switches (plan 349),
 //               first so it is found first
 //   the app     display, sound, reminders (a shell's only)
 //   the study   the agenda, the reviews, the main modes (plan 273),
@@ -80,7 +80,7 @@ function useGroups(session) {
 
   return [
     [
-      // First, on its own (plan 348, the owner's pick B): how a run
+      // First, on its own (plan 349, the owner's pick B): how a run
       // behaves is what a learner comes to Settings to change most.
       {
         id: 'personalize', Icon: CheckCircleIcon, label: t.settingsPrefs,

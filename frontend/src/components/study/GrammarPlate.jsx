@@ -77,7 +77,7 @@ function holdGaps(runs) {
  *  (in the miss's ink once missed), its number inside; the group named
  *  beside it in words. Mastered, the ring is whole round a star.
  *  `revealed` false (the question still stands) draws nothing for a
- *  learner who keeps the progress for after the answer (plan 348,
+ *  learner who keeps the progress for after the answer (plan 349,
  *  Réglages › Personalize). */
 export function PointLine({ card, missed = false, revealed = true, t: tProp }) {
   const t = useT(tProp)

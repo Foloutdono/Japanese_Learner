@@ -14,7 +14,7 @@ const VOLUME_KEY = 'jp-app-volumes'
 
 export const SOUND_CATEGORIES = ['kana', 'tts', 'sfx', 'ui', 'jingle', 'announcement', 'ambiance']
 
-// How far a slider goes (plan 348): past full, since full was still
+// How far a slider goes (plan 349): past full, since full was still
 // quiet beside a phone's other apps for some learners. The output
 // stage's limiter (mixer.js) holds what the boost pushes past full
 // scale, so a slider at 200% is louder, never clipped.
@@ -39,7 +39,7 @@ export const DEFAULT_VOLUMES = {
 export const BASE_GAIN = {
   kana: 0.8,
   // The card readings, dictation and the tours' lines: 1.1 since plan
-  // 348 (from 0.9, +1.7 dB), the owner's call that the voice sat a
+  // 349 (from 0.9, +1.7 dB), the owner's call that the voice sat a
   // shade under the rest at full volume.
   tts:  1.1,
   // ── Levelling the effects ───────────────────────────────

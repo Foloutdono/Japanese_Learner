@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { PREF_KEYS, PREF_DEFAULTS, AUTO_REVEAL_SECONDS, allowed, resolvePrefs, PRESETS, PRESET_IDS, presetOf } from './studyPrefs'
 
-describe('studyPrefs (plan 348)', () => {
+describe('studyPrefs (plan 349)', () => {
   it('reads every default when never chosen', () => {
     expect(resolvePrefs(null)).toEqual(PREF_DEFAULTS)
     expect(PREF_KEYS).toContain('auto_reveal')

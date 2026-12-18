@@ -264,7 +264,7 @@ function startUtterance(synth, voice, text, fallbackPath, mine) {
   // Master × category × trim, folded together — the buses that do this
   // for every other sound are downstream of an output this never
   // reaches. (The fallback clip above goes through them properly.)
-  // The device's voice takes 0 to 1: a slider past full (plan 348) is
+  // The device's voice takes 0 to 1: a slider past full (plan 349) is
   // as loud as it can say it.
   utterance.volume = Math.min(1, getVolume('master') * getVolume('tts') * trimFor('tts', text))
 

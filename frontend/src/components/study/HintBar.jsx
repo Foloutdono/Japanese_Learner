@@ -38,7 +38,7 @@ import { CardContentsSheet } from '../settings/CardContentsPage'
 //               a strip (plan 326, domain/cardContents), else null
 //   session   — given, the row's last pill, the sliders alone, opens the
 //               run's Personalize panel over the card (plan 327; since
-//               plan 348 on every card that stands the row): the card
+//               plan 349 on every card that stands the row): the card
 //               contents on `personalize`'s line where it has one, the
 //               volume and the language always, the queue and the card
 //               left as they stand. The pill joins a row; it never makes

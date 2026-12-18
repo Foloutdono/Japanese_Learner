@@ -188,7 +188,7 @@ describe('SettingsScreen — the card and the list', () => {
     const rows = [...root.querySelectorAll('.stg-row')]
     expect(rows.map(r => r.dataset.page)).toEqual(['personalize', 'display', 'sound', 'agenda', 'reviews', 'modes', 'cards', 'aside', 'rating', 'reading', 'help', 'write', 'account', 'transfer', 'credits', 'pass'])
     const value = i => rows[i].querySelector('.stg-row__value').textContent
-    // Personalize (plan 348), first: the preset the learner stands on,
+    // Personalize (plan 349), first: the preset the learner stands on,
     // the app as it comes until they choose.
     expect(value(0)).toBe(T.prefPreset.balanced)
     expect(value(3)).toBe(T.agdRowEmpty)
@@ -778,7 +778,7 @@ describe('SettingsScreen — the daily ride', () => {
   })
 })
 
-describe('SettingsScreen — personalize (plan 348)', () => {
+describe('SettingsScreen — personalize (plan 349)', () => {
   it('opens on the presets, folds the switches, and saves a preset in one request', async () => {
     profile = { ...PROFILE, studyPrefs: { stage_before_reveal: true, kanji_tour: false, kana_tour: true } }
     await refreshSummary()

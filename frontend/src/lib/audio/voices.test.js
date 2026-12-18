@@ -142,7 +142,7 @@ describe('levels', () => {
     // These are files, mastered once, and the ceiling change must not
     // have moved any of them.
     expect(trimFor('kana', 'a')).toBe(0.8)
-    // The voice was lifted on purpose (plan 348: 0.9 to 1.1).
+    // The voice was lifted on purpose (plan 349: 0.9 to 1.1).
     expect(trimFor('tts', 'anything')).toBe(1.1)
     expect(trimFor('jingle', 'jingle')).toBe(0.3)
     expect(trimFor('announcement', 'home')).toBe(1)

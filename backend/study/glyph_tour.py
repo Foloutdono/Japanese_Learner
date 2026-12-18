@@ -244,7 +244,7 @@ def mark_glyph_tours(cards: list[dict], user_id: str, lang: str) -> list[dict]:
 
     A card another line marked (grammar's mark_tutorials) is left as it
     was. A line whose tour the learner turned off in Réglages ›
-    Personalize (plan 348, `kanji_tour` / `kana_tour`) tours nothing: its
+    Personalize (plan 349, `kanji_tour` / `kana_tour`) tours nothing: its
     new cards go straight to their first exercise."""
     pending = []
     for c in cards:

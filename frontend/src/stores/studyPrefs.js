@@ -4,7 +4,7 @@ import { apiJson } from '../lib/api'
 import { useProfileSummary, refreshSummary } from './profileSummary'
 import { allowed, resolvePrefs, PRESETS } from '../domain/studyPrefs'
 
-// ── 好み — the learner's choices (plan 348) ───────────────────────
+// ── 好み — the learner's choices (plan 349) ───────────────────────
 // The rating bar's shape (stores/ratingScale.js): the profile is the
 // source of truth (user_profiles.study_prefs, on the /api/profile every
 // screen already fetches), so a choice follows the learner between

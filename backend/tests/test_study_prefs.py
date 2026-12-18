@@ -1,4 +1,4 @@
-"""好み — the learner's switches of how a run behaves (plan 348).
+"""好み — the learner's switches of how a run behaves (plan 349).
 
 A closed set of switches, each on until the learner turns it off, kept
 on the account, served on /api/profile, and read by the server where it

@@ -80,7 +80,7 @@ export function DisplayPage() {
 }
 
 /** The languages as cards, each saying the gates' names in itself: the
- *  page's picker, and since plan 348 the one Réglages › Personalize and
+ *  page's picker, and since plan 349 the one Réglages › Personalize and
  *  a run's panel offer too. The picker picks a locale: Spain's Spanish
  *  is one (plan 303); a language in preview is offered to the accounts
  *  the server lists for it alone (plan 312). */

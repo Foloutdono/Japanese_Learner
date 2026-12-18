@@ -207,12 +207,12 @@ describe('Personalize', () => {
     expect($('[role="dialog"].cc-sheet')).not.toBeNull()
     expect($('.test-card')).not.toBeNull()
     expect($$('.cc-sheet .cc-row').map(r => r.dataset.field)).toEqual(['words', 'radical', 'strokes'])
-    // And the volume and the language, at hand (plan 348).
+    // And the volume and the language, at hand (plan 349).
     expect($('.cc-sheet .sound-mixer')).not.toBeNull()
     expect($('.cc-sheet .lang-picks')).not.toBeNull()
   })
 
-  it('stands on a card with no strip too, its panel the volume and the language alone (plan 348)', async () => {
+  it('stands on a card with no strip too, its panel the volume and the language alone (plan 349)', async () => {
     await render(
       <LangProvider>
         <MemoryRouter>

@@ -1,4 +1,4 @@
-// ── 好み — the learner's choices of how a run behaves (plan 348) ──
+// ── 好み — the learner's choices of how a run behaves (plan 349) ──
 // The client's half of backend study/study_prefs.py, held equal by
 // tests/test_study_prefs.py: each choice reads its default until the
 // learner chooses in Réglages › Personalize, and every default is the
@@ -49,7 +49,7 @@ export function resolvePrefs(stored) {
   return Object.fromEntries(PREF_KEYS.map(k => [k, allowed(k, src[k]) ? src[k] : PREF_DEFAULTS[k]]))
 }
 
-// ── The presets (plan 348, the owner's pick B) ──────────────────
+// ── The presets (plan 349, the owner's pick B) ──────────────────
 // Réglages › Personalize opens on three ways of studying, each every
 // choice at once: Balanced is the app as it comes (the defaults), Guided
 // adds the breakdown's rōmaji, Focused takes the tours and the progress

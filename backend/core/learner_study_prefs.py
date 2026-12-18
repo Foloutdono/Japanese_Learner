@@ -1,4 +1,4 @@
-# ── 好み — a learner's choices, read off the account (plan 348) ──
+# ── 好み — a learner's choices, read off the account (plan 349) ──
 # study/study_prefs.py says what they mean; this reads the learner's
 # choice. A comfort like the card contents: a failed read answers with
 # every choice at its default, and never fails the request that asked.

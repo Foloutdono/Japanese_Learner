@@ -91,7 +91,7 @@ const OUTGOING_MS = 220
  *
  * `revealed` — whether the live card's answer is out. A learner who
  * turned off Réglages › Personalize's « progress before the answer »
- * (plan 348, stores/studyPrefs) sees neither the word nor the band
+ * (plan 349, stores/studyPrefs) sees neither the word nor the band
  * while the question stands: a card marked new or nearly mastered
  * tells how well it should be known before it is answered. A screen
  * with no answer to reveal (the browse) leaves it true.

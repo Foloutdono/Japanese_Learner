@@ -6,7 +6,7 @@ import tours from '../../testing/glyphTour.json'
 import cards from '../../testing/grammarLadder.json'
 import '../../index.css'
 
-// ── 好み: what each choice does where it acts (plan 348) ────────────
+// ── 好み: what each choice does where it acts (plan 349) ────────────
 // Réglages › Personalize's choices, read where a card is drawn: the
 // grammar ring before the answer, the flip card that turns by itself,
 // the tour without its tracing stop, the rōmaji in a breakdown's rows.

@@ -14,7 +14,7 @@ import { useStudyPrefs } from '../../stores/studyPrefs'
 // The record is a courtesy: a failed post never holds the run.
 export function GlyphGate({ card, session, onBoard }) {
   const desk = useDesk()
-  // The tracing stop is the learner's to leave out (plan 348).
+  // The tracing stop is the learner's to leave out (plan 349).
   const { tour_trace: trace } = useStudyPrefs()
   const board = result => {
     apiJson('/api/glyph/tour', session, {

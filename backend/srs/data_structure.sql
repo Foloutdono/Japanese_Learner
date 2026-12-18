@@ -317,7 +317,7 @@ CREATE TABLE user_profiles (
     -- {line: [field]}. NULL = never chosen, today's card
     -- (study/card_contents.py).
     card_contents JSONB,
-    -- 好み — the learner's choices, {key: value} (plan 348,
+    -- 好み — the learner's choices, {key: value} (plan 349,
     -- study/study_prefs.py). NULL is never chosen: every default.
     study_prefs JSONB,
     -- 署名 (plan 247): the first name the card prints, in any script, up

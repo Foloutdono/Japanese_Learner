@@ -10,7 +10,7 @@ import { LanguagePicks } from './DisplayPage'
 import { SettingsPage } from './SettingsPage'
 import { SoundMixer } from './QuickControls'
 
-// ── 好み — Réglages › Personalize (plan 348, the owner's pick B) ──
+// ── 好み — Réglages › Personalize (plan 349, the owner's pick B) ──
 // The page opens on three ways of studying (domain/studyPrefs.js's
 // PRESETS), each a card that sets every choice in one tap, so a learner
 // who wants the app quieter or more guided reads three lines rather

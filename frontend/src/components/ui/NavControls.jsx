@@ -13,7 +13,7 @@ const CATEGORY_LABEL_KEYS = {
   ambiance:     'volumeAmbiance',
 }
 
-/** One channel's slider, 0 to MAX_VOLUME (200%, plan 348), the fill
+/** One channel's slider, 0 to MAX_VOLUME (200%, plan 349), the fill
  *  drawn as a share of the track. */
 export function CategoryVolume({ label, value, onChange, disabled, master = false }) {
   const pct = Math.round(value * 100)

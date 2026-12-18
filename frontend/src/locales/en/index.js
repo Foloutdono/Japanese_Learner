@@ -934,7 +934,7 @@ const stats = {
   asideFull:          'You have set aside as many cards as you can. Take some back first.',
   settingsAside:      'Set aside',
   settingsAsideValue: 'The cards you don’t study',
-  // 好み — Réglages › Personalize (plan 348)
+  // 好み — Réglages › Personalize (plan 349)
   settingsPrefs:      'Personalize',
   prefGroup:          { card: 'On the card', meet: 'New cards', read: 'Breakdown', sound: 'Volume', soundLang: 'Sound and language' },
   prefName: {

@@ -36,7 +36,7 @@ import { firstGloss, formatGlossLine } from './gloss'
 // the card's first exercise follows.
 
 /** The stops a glyph's tour draws, in order; `trace` false leaves the
-    writing board out (plan 348, Réglages › Personalize). */
+    writing board out (plan 349, Réglages › Personalize). */
 function glyphStops(tour, trace = true) {
   return ['read', trace && tour.strokes?.length && 'write', tour.words?.length && 'use'].filter(Boolean)
 }

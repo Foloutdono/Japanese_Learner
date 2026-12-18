@@ -6,7 +6,7 @@ import { PREF_DEFAULTS } from '../../domain/studyPrefs'
 
 vi.mock('../../lib/audio', async (o) => ({ ...(await o()), playSfx: vi.fn() }))
 
-// ── 好み: the progress before the answer (plan 348) ──────────────
+// ── 好み: the progress before the answer (plan 349) ──────────────
 // A learner who turned the switch off sees neither the stage word nor
 // the band while the question stands, and both once it is answered;
 // the switch left on (never chosen) draws them as before.

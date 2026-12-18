@@ -337,7 +337,7 @@ def mark_tutorials(cards: list[dict], user_id: str) -> list[dict]:
     if not pending:
         return cards
     # A learner who turned the tour off in Réglages › Personalize (plan
-    # 348) meets a new point on its card; its lesson stays a tap away.
+    # 349) meets a new point on its card; its lesson stays a tap away.
     if not learner_study_prefs.read(user_id)["grammar_tour"]:
         return cards
     raw_ids = sorted({c["raw_id"] for c in pending})

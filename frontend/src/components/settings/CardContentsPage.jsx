@@ -137,7 +137,7 @@ export function CardContentsPage({ session }) {
 }
 
 /** The panel over a run (plan 327): the same fields in a sheet, the run
- *  and its card left as they stand beneath it. Since plan 348 it is the
+ *  and its card left as they stand beneath it. Since plan 349 it is the
  *  run's whole Personalize: the card contents where the card stands a
  *  strip (`line`, else null), then the volume and the language
  *  (QuickControls), on every card. */

@@ -936,7 +936,7 @@ function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana,
   const clickRef = useRef(handleClick)
   useEffect(() => { clickRef.current = handleClick })
 
-  // 好み (plan 348): a learner who asked for it sees the card turn by
+  // 好み (plan 349): a learner who asked for it sees the card turn by
   // itself once its seconds are up, as if tapped. The clock runs while
   // the card is on screen and nothing is over it: a hidden tab or an
   // open sheet holds the turn until the learner is back, a second at a

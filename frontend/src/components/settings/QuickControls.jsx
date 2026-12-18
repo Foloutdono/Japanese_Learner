@@ -3,7 +3,7 @@ import { useMuted, useVolumes, setVolume } from '../../lib/audio'
 import { CategoryVolume } from '../ui/NavControls'
 import { LanguagePicks } from './DisplayPage'
 
-// ── 好み — the language and the volume, at hand (plan 348) ──────────
+// ── 好み — the language and the volume, at hand (plan 349) ──────────
 // Two blocks Réglages › Personalize and a run's panel (HintBar's
 // Personalize, over the card) both draw, so a learner changes how loud
 // the voice is, or the language the app speaks, without leaving what

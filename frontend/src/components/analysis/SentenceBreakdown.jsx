@@ -153,7 +153,7 @@ export function WordRows({ analysis, t, onTokenClick }) {
   // in the tests, with no provider above them.
   const lang = useLang()?.lang
   // The rōmaji beside each word, for a learner who asked for it (plan
-  // 348, Réglages › Personalize): the card's reading where the row
+  // 349, Réglages › Personalize): the card's reading where the row
   // names a card, the sentence's own sound elsewhere.
   const { breakdown_romaji: withRomaji } = useStudyPrefs()
   const rows = wordRowsOf(analysis)

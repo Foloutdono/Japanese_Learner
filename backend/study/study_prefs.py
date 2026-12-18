@@ -1,5 +1,5 @@
 """
-好み — the small choices of how a run behaves (plan 348).
+好み — the small choices of how a run behaves (plan 349).
 
 Réglages › Personalize holds a learner's choices, kept on the account
 (user_profiles.study_prefs, NULL for never chosen) so they follow the

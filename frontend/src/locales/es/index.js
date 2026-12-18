@@ -938,7 +938,7 @@ const stats = {
   asideFull:          'Ya apartaste todas las tarjetas posibles. Recupera algunas primero.',
   settingsAside:      'Apartadas',
   settingsAsideValue: 'Las tarjetas que no estudias',
-  // 好み — Ajustes › Personalización (plan 348)
+  // 好み — Ajustes › Personalización (plan 349)
   settingsPrefs:      'Personalización',
   prefGroup:          { card: 'En la tarjeta', meet: 'Tarjetas nuevas', read: 'Desglose', sound: 'Volumen', soundLang: 'Sonido e idioma' },
   prefName: {

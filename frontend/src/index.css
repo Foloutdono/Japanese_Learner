@@ -14458,7 +14458,7 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
   letter-spacing: var(--tr-reading);
   color: var(--text-secondary);
 }
-/* 好み (plan 348): the word's rōmaji after its reading, in the Latin
+/* 好み (plan 349): the word's rōmaji after its reading, in the Latin
    face and untracked, for a learner who asked for it. */
 .bkd-row__romaji {
   font-family: var(--font-display);
@@ -25274,12 +25274,12 @@ form.stage__foot > .btn-primary {
   text-overflow: ellipsis;
 }
 .cc-row__sample--jp { font-family: var(--font-jp); }
-/* 好み (plan 348): a switch says what it does in a sentence, read whole. */
+/* 好み (plan 349): a switch says what it does in a sentence, read whole. */
 .cc-row__sample--say { white-space: normal; }
-/* The delay's segments (plan 348), under the row's words. */
+/* The delay's segments (plan 349), under the row's words. */
 .cc-row .pref-seg { margin-top: var(--sp-2); }
 .pref-seg .seg__opt { white-space: nowrap; }
-/* 好み's presets (plan 348, the owner's pick B): three ways of
+/* 好み's presets (plan 349, the owner's pick B): three ways of
    studying as cards, the learner's lit in the selection's gold (一選),
    then the switches folded under a caption, a group a row. */
 .prs-presets { display: flex; flex-direction: column; gap: var(--sp-4); }

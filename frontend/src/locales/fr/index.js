@@ -896,7 +896,7 @@ const stats = {
   asideFull:          'Tu as mis de côté autant de cartes que possible. Reprends-en d’abord.',
   settingsAside:      'De côté',
   settingsAsideValue: 'Les cartes que tu n’étudies pas',
-  // 好み — Réglages › Personnalisation (plan 348)
+  // 好み — Réglages › Personnalisation (plan 349)
   settingsPrefs:      'Personnalisation',
   prefGroup:          { card: 'Sur la carte', meet: 'Nouvelles cartes', read: 'Décomposition', sound: 'Volume', soundLang: 'Son et langue' },
   prefName: {

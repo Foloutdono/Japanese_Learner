@@ -942,7 +942,7 @@ const stats = {
   asideFull:          'Kamu sudah menyisihkan kartu sebanyak yang bisa. Ambil kembali beberapa dulu.',
   settingsAside:      'Disisihkan',
   settingsAsideValue: 'Kartu yang tidak kamu pelajari',
-  // 好み — Pengaturan › Personalisasi (plan 348)
+  // 好み — Pengaturan › Personalisasi (plan 349)
   settingsPrefs:      'Personalisasi',
   prefGroup:          { card: 'Di kartu', meet: 'Kartu baru', read: 'Rincian', sound: 'Volume', soundLang: 'Suara dan bahasa' },
   prefName: {
