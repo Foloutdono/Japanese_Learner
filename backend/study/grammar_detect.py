@@ -373,6 +373,10 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     # (said short, as speech says it: 機長っていうのは, 猫っていう名前, plan 348)
     "〜というのは": (("というのは", ("っていうのは", "って言うのは")),),
     "〜という": (("という", ("っていう", "って言う")),),
+    # (said short, 育成っていうと, 東京っていえば, and in the kanji
+    # writing gives "say" too, 夏と言えば: plan 350)
+    "〜というと／〜といえば": (("というと", ("と言うと", "っていうと", "って言うと")),
+                          ("といえば", ("と言えば", "っていえば", "って言えば"))),
     # (the written negative: 信用してはならぬ, plan 272)
     "〜てはならない": (("てはならない", ("てはならぬ", "てはならず", "てはなるまい")),
                     ("ではならない", ("ではならぬ", "ではならず", "ではなるまい"))),
@@ -385,6 +389,10 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜もので": (("もので", ("もんで",)),),
     "〜ものだから": (("ものだから", ("もんだから",)),),
     "〜はずがない": (("はずがない", ("はずがなかろう", "はずはなかろう", "はずもない", "はずがありません")),),
+    # (said without its が, as its lesson's "Spoken: わけない" says: 帰る
+    # わけないよ, 帰るわけなくない？; held to a predicate by
+    # _wakenai_refused, plan 350)
+    "〜わけがない": (("わけがな", ("わけな",)), ("訳がな", ("訳な",))),
     "〜くなる／〜になる": (("くなる", ("くなれ",)), ("になる", ("になれ",))),
     # (ご + a する-noun, as the lesson's own 足元にご注意ください; and the
     # old imperative, おやめくだされ, plan 272)
@@ -2055,12 +2063,15 @@ def _shaped(sentence, tokens, level, pattern, parts):
 
 # The short forms whose ending is their own, not their lessons' (plan
 # 272): に伴い ends on a verb's stem where に伴って ends on て, もんじゃ
-# on the old copula, はずがなかろう on the old volitional, and
-# 優しくなれる inside なる's potential.
+# on the old copula, はずがなかろう on the old volitional,
+# 優しくなれる inside なる's potential, and わけない on the adjective.
 _OWN_ENDINGS = {
     "〜に伴って": ("に伴い", "にともない"),
     "〜ものだ": ("もんじゃ", "ものじゃ"),
     "〜はずがない": ("はずがなかろう", "はずはなかろう"),
+    # (わけない said without its が: the tagger's ない is then the
+    # adjective, where わけがない's lessons end on an ending, plan 350)
+    "〜わけがない": ("わけない", "わけなく", "わけなかっ", "訳ない", "訳なく", "訳なかっ"),
     "〜くなる／〜になる": ("くなれ", "になれ"),
     "〜に限って": ("に限り", "にかぎり"),
     "〜通りに": ("どおり",),
@@ -7452,6 +7463,46 @@ def _toiu_refused(tokens, s, e, _g) -> bool:
     return text.endswith(("いわ", "いえ", "いっ", "言わ", "言え", "言っ")) or _said_by(tokens, s, e)
 
 
+_SONNA = frozenset({"こんな", "そんな", "あんな", "どんな"})
+
+
+def _wakenai_refused(tokens, s, e, _g) -> bool:
+    """わけがない said without its が (帰るわけないよ, そんなわけなくない？)
+    stands after a predicate's plain form or そんな, as the lesson says
+    it (plan 350): after a noun or の, わけない is the adjective "easy"
+    (そんなのわけないよ, わけない仕事), and before a verb わけなく is
+    "easily" (わけなく解いた)."""
+    text = "".join(t.surface for t in tokens if s <= t.start < e)
+    if not text.startswith(("わけな", "訳な")):
+        return False
+    prev = _prev_word(tokens, s)
+    if prev is None or prev.end != s:
+        return True
+    if prev.pos == "adnominal":
+        return prev.surface not in _SONNA
+    return prev.pos not in _PREDICATE or not prev.cform.startswith(("連体形", "終止形"))
+
+
+_GOOD = frozenset({"いい", "よい", "良い", "よかっ", "良かっ", "よろしい"})
+
+
+def _toiuto_refused(tokens, s, e, _g) -> bool:
+    """〜というと／〜といえば puts a NOUN forward to say what it calls to
+    mind (夏といえば花火, 育成っていうと, plan 350). After a quote, a
+    clause or a cry, と言うと is the verb "say" and the と of "when"
+    (「はい」と言うと、笑った, 帰ると言うと); どちらかといえば is "if
+    anything", 私はといえば "as for me", 何と言えば "what to say", and
+    ごめんと言えばいい "you just have to say sorry". Nor where a verb
+    follows at once, what the saying sets off (バカって言うと怒るよ,
+    "say 'idiot' and he gets angry"): what a topic calls to mind follows
+    a pause, a noun or a judgment (冬といえば寒いよね)."""
+    prev = _prev_word(tokens, s)
+    if prev is None or prev.pos not in ("noun", "pronoun", "suffix") or prev.surface in _QUESTION_WORDS:
+        return True
+    nxt = _next_word(tokens, e)
+    return nxt is not None and (nxt.surface in _GOOD or nxt.lemma in ("良い", "いい", "よい") or nxt.pos == "verb")
+
+
 def _said_by(tokens, s: int, e: int) -> bool:
     """Whether a quotation + と + 言う in kanji stands before the person
     who says it (plan 272): 「遅かったな」と言う兄 is "my brother, who
@@ -7898,6 +7949,8 @@ def _pattern_refusals():
         "〜ところだった": lambda t, s, e, g: (p := _prev_word(t, s)) is not None and p.lemma == "た",
         "〜ことは〜が": _koto_wa_ga_refused,
         "〜という": _toiu_refused,
+        "〜わけがない": _wakenai_refused,
+        "〜というと／〜といえば": _toiuto_refused,
         "〜ように": _youni_refused,
         "〜にします": _niwaka_refused,
         # (駅につきますか: 着く conjugating, "arrive" -- no "because of", plan 272)
