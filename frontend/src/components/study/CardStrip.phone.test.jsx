@@ -197,7 +197,7 @@ describe('Personalize', () => {
     const go = row.lastElementChild
     expect(go.dataset.action).toBe('personalize')
     expect(go.textContent).toBe('')
-    expect(go.getAttribute('aria-label')).toBe(fr.ccPersonalize)
+    expect(go.getAttribute('aria-label')).toBe(fr.settingsPrefs)
     // One row in French too: the hints say their register alone.
     const top = new Set([...row.children].map(c => Math.round(c.getBoundingClientRect().top)))
     expect(top.size).toBe(1)
@@ -207,6 +207,33 @@ describe('Personalize', () => {
     expect($('[role="dialog"].cc-sheet')).not.toBeNull()
     expect($('.test-card')).not.toBeNull()
     expect($$('.cc-sheet .cc-row').map(r => r.dataset.field)).toEqual(['words', 'radical', 'strokes'])
+    // And the volume and the language, at hand (plan 348).
+    expect($('.cc-sheet .sound-mixer')).not.toBeNull()
+    expect($('.cc-sheet .lang-picks')).not.toBeNull()
+  })
+
+  it('stands on a card with no strip too, its panel the volume and the language alone (plan 348)', async () => {
+    await render(
+      <LangProvider>
+        <MemoryRouter>
+          <HintBar available={['indice_1']} active={[]} onToggle={() => {}} session={session} />
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    await settle()
+    const go = $('.study-assist [data-action="personalize"]')
+    expect(go).not.toBeNull()
+    go.click()
+    await settle()
+    expect($$('.cc-sheet .cc-row')).toHaveLength(0)
+    expect($$('.cc-sheet .sound-mixer input[type="range"]')).toHaveLength(2)
+    expect($$('.cc-sheet .lang-pick').length).toBeGreaterThan(1)
+  })
+
+  it('makes no row of its own on a card that offers nothing else', async () => {
+    await render(<LangProvider><MemoryRouter><HintBar available={[]} active={[]} onToggle={() => {}} session={session} /></MemoryRouter></LangProvider>)
+    await settle()
+    expect($('.study-assist')).toBeNull()
   })
 })
 

@@ -780,6 +780,10 @@ describe('SettingsScreen — personalize (plan 348)', () => {
   it('draws each switch as served and flips one through the learning PATCH', async () => {
     profile = { ...PROFILE, studyPrefs: { stage_before_reveal: true, kanji_tour: false, kana_tour: true } }
     await refreshSummary()
+    // The background sound is the ambiance's channel, which the presets
+    // above may have left at zero in this browser.
+    const { setVolume } = await import('../lib/audio')
+    setVolume('ambiance', 1)
     // The server keeps what it was sent, so the refetch after the save
     // reads the switch back as flipped.
     apiJson.mockImplementation(async (path, _s, init) => {
@@ -790,12 +794,27 @@ describe('SettingsScreen — personalize (plan 348)', () => {
     const screen = await mount('/profile/settings/personalize')
     await settle()
     const rows = [...screen.container.querySelectorAll('[data-pref]')]
-    expect(rows.map(r => r.dataset.pref)).toEqual(['stage_before_reveal', 'kanji_tour', 'kana_tour'])
-    const switches = rows.map(r => r.querySelector('[role="switch"]'))
-    expect(switches.map(b => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true'])
+    expect(rows.map(r => r.dataset.pref)).toEqual([
+      'stage_before_reveal', 'auto_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour',
+      'breakdown_romaji', 'ambiance',
+    ])
+    const switches = rows.filter(r => r.dataset.pref !== 'auto_reveal').map(r => r.querySelector('[role="switch"]'))
+    // As served, the unsent ones at their defaults: rōmaji off.
+    expect(switches.map(b => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true', 'true', 'true', 'false', 'true'])
+    // The delay, never chosen: off.
+    const delay = rows[1].querySelector('[role="radiogroup"]')
+    expect(delay.querySelector('[aria-checked="true"]').textContent).toBe(T.prefOff)
+    // The volume and the language stand on the page too.
+    expect(screen.container.querySelectorAll('.sound-mixer input[type="range"]')).toHaveLength(2)
+    expect(screen.container.querySelector('.lang-picks')).not.toBeNull()
     switches[0].click()   // the progress before the answer, off
     await vi.waitFor(() => expect(switches[0].getAttribute('aria-checked')).toBe('false'))
     const call = apiJson.mock.calls.find(c => c[0] === '/api/profile/learning')
     expect(JSON.parse(call[2].body)).toEqual({ studyPrefs: { stage_before_reveal: false } })
+    // A delay is a number on the wire.
+    delay.querySelectorAll('[role="radio"]')[2].click()
+    await vi.waitFor(() => expect(apiJson.mock.calls.filter(c => c[0] === '/api/profile/learning')).toHaveLength(2))
+    const last = apiJson.mock.calls.filter(c => c[0] === '/api/profile/learning')[1]
+    expect(JSON.parse(last[2].body)).toEqual({ studyPrefs: { auto_reveal: 10 } })
   })
 })

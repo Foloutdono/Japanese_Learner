@@ -324,6 +324,7 @@ export default function StudyRun({ session }) {
               active={activeHints}
               onToggle={toggleHint}
               disabled={gates.locked}
+              session={session}
             />
 
             <CardTransition

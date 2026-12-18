@@ -18,6 +18,8 @@ import { LookupWatchContext } from './lookupWatch'
 import { publishEntry, withdrawEntry } from '../../stores/deskEntry'
 import { EnterKey } from '../chrome/DeskKeys'
 import { composing, runKey } from '../../lib/keyGuards'
+import { dialogOpen } from '../../lib/dialogOpen'
+import { useStudyPrefs } from '../../stores/studyPrefs'
 
 // ── Is the page actually cramped? ──────────────────────────
 // Replaces a blind `window.innerWidth < 480` check: that treated
@@ -933,6 +935,24 @@ function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana,
   // Held by Flashcard.keys.browser.test.jsx.
   const clickRef = useRef(handleClick)
   useEffect(() => { clickRef.current = handleClick })
+
+  // 好み (plan 348): a learner who asked for it sees the card turn by
+  // itself once its seconds are up, as if tapped. The clock runs while
+  // the card is on screen and nothing is over it: a hidden tab or an
+  // open sheet holds the turn until the learner is back, a second at a
+  // time. A card turned by hand first is left alone.
+  const { auto_reveal: autoSeconds } = useStudyPrefs()
+  useEffect(() => {
+    if (!autoSeconds || revealed) return undefined
+    let timer = setTimeout(function turn() {
+      if (document.visibilityState !== 'visible' || dialogOpen()) {
+        timer = setTimeout(turn, 1000)
+        return
+      }
+      clickRef.current()
+    }, autoSeconds * 1000)
+    return () => clearTimeout(timer)
+  }, [autoSeconds, revealed])
   useEffect(() => {
     const handler = e => {
       if (!runKey(e)) return

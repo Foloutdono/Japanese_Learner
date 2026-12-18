@@ -11,6 +11,7 @@ import { choiceAnswer } from '../../domain/cardShape'
 import { bare, lineOf, mapOf } from '../../domain/ladderLine'
 import { ArrowIcon, CheckIcon, CrossIcon, RetryIcon } from '../ui/Icons'
 import { GrammarAnswer } from './GrammarPieces'
+import { useStudyPrefs } from '../../stores/studyPrefs'
 
 // ── 194 — Choisir and Construire, the point's roundel ──────────────
 // The ladder's two exercises on the run's own card, as the owner picked
@@ -74,12 +75,16 @@ function holdGaps(runs) {
  *  the group in hand (Choisir's three, Construire's four, one in a
  *  relapse), passed ones in the line's pigment and the one asked in ink
  *  (in the miss's ink once missed), its number inside; the group named
- *  beside it in words. Mastered, the ring is whole round a star. */
-export function PointLine({ card, missed = false, t: tProp }) {
+ *  beside it in words. Mastered, the ring is whole round a star.
+ *  `revealed` false (the question still stands) draws nothing for a
+ *  learner who keeps the progress for after the answer (plan 348,
+ *  Réglages › Personalize). */
+export function PointLine({ card, missed = false, revealed = true, t: tProp }) {
   const t = useT(tProp)
+  const { stage_before_reveal: stageBefore } = useStudyPrefs()
   const step = card?.step
   const line = lineOf(step)
-  if (!line) return null
+  if (!line || (!revealed && !stageBefore)) return null
   const here = step.group
   const mastered = here === 'mastered'
   const arcs = mastered ? ['on'] : here === 'choose' ? line.choose : line.build
@@ -288,7 +293,7 @@ export function GrammarChoose({ card, revealed = false, selected = null, t: tPro
   )
   return (
     <div className="gl-choose">
-      <PointLine card={card} missed={trap} t={t} />
+      <PointLine card={card} missed={trap} revealed={revealed} t={t} />
       <TurnCard key={card.card_id} turned={revealed} front={front} back={back} />
     </div>
   )
@@ -481,7 +486,7 @@ export function GrammarConstruire({ card, answered, entry: held, onDone, session
   )
   return (
     <div className="gl-build">
-      <PointLine card={card} missed={answered && (whole === 'wrong' || whole === 'close')} t={t} />
+      <PointLine card={card} missed={answered && (whole === 'wrong' || whole === 'close')} revealed={Boolean(answered)} t={t} />
       <TurnCard key={card.card_id} turned={Boolean(answered && verdict)} front={front} back={back} />
       {!held && !answered && <BuildEntry entry={entry} t={t} />}
     </div>

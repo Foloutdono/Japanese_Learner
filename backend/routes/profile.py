@@ -216,9 +216,9 @@ def _init_db() -> None:
                 # {line: [field]} (plan 326, study/card_contents.py).
                 # NULL is never chosen: today's card, nothing added.
                 ("card_contents", "JSONB"),
-                # 好み — the learner's switches, {key: bool} (plan 348,
+                # 好み — the learner's choices, {key: value} (plan 348,
                 # study/study_prefs.py). NULL is never chosen: every
-                # switch at its default.
+                # choice at its default.
                 ("study_prefs", "JSONB"),
                 # 署名 — the first name the card prints (plan 247), in
                 # any script: not the username, which stays the public
@@ -742,9 +742,9 @@ class LearningPayload(BaseModel):
     # {line: [field]}, from Réglages › Card contents. Each line sent
     # replaces that line alone.
     cardContents: dict[str, list[str]] | None = None
-    # 好み (plan 348): the learner's switches, {key: bool}, from Réglages
-    # › Personalize. Each key sent replaces that switch alone.
-    studyPrefs: dict[str, bool] | None = None
+    # 好み (plan 348): the learner's choices, {key: value}, from Réglages
+    # › Personalize. Each key sent replaces that choice alone.
+    studyPrefs: dict[str, bool | int] | None = None
     # With a main mode changed: False starts the new mode from zero
     # rather than marking what the old one mastered known in it.
     # Unsent is True, the carry the confirm sheet leads with.
@@ -1049,7 +1049,7 @@ def get_profile(user_id: str = Depends(get_user_id)):
         # How long the reading exercises leave the text up, resolved
         # the same way: never chosen reads as the standard pace.
         "readingPace": reading_pace or DEFAULT_READING_PACE,
-        # 好み (plan 348): the learner's switches, every one answered
+        # 好み (plan 348): the learner's choices, every one answered
         # (study/study_prefs.py), never chosen reading as the default.
         "studyPrefs": learner_study_prefs.read(user_id),
         # The boarding's answers (plan 075): what the plan screen and the
@@ -1382,7 +1382,7 @@ def update_learning(payload: LearningPayload, user_id: str = Depends(get_user_id
         "mainSwitch": switched,
         # 札の中身 (plan 326): what the flip cards show, as it now stands.
         "cardContents": learner_card_contents.read(user_id) if payload.cardContents is not None else None,
-        # 好み (plan 348): every switch as it now stands.
+        # 好み (plan 348): every choice as it now stands.
         "studyPrefs": learner_study_prefs.read(user_id) if payload.studyPrefs is not None else None,
     }
 

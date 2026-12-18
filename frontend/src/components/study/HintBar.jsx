@@ -35,10 +35,15 @@ import { CardContentsSheet } from '../settings/CardContentsPage'
 //               speak-on-reveal switch (SpeakToggle) then stands last in
 //               the row, and the row shows even with no hint to offer
 //   personalize — the line ('vocab' | 'kanji') of a card that can stand
-//               a strip (plan 326, domain/cardContents), else null: its
-//               last pill, the sliders alone, opens the Card contents
-//               panel over the run on that line (plan 327), the queue
-//               and the card left as they stand; `session` writes it
+//               a strip (plan 326, domain/cardContents), else null
+//   session   — given, the row's last pill, the sliders alone, opens the
+//               run's Personalize panel over the card (plan 327; since
+//               plan 348 on every card that stands the row): the card
+//               contents on `personalize`'s line where it has one, the
+//               volume and the language always, the queue and the card
+//               left as they stand. The pill joins a row; it never makes
+//               one, so a card that offered nothing (a grammar point on
+//               the ladder, measured to the desk's height) keeps its room
 //
 // On the desk (plan 115) C shows and hides the choices, the one hint a
 // learner reaches for card after card — never Ctrl+C, never from a
@@ -105,19 +110,19 @@ export default function HintBar({ available = [], active = [], onToggle, disable
         )
       })}
       {speaks && <SpeakToggle />}
-      {personalize && (
+      {session && (
         <button
           type="button"
           className="study-assist__toggle study-assist__toggle--icon study-assist__toggle--go"
-          aria-label={t.ccPersonalize}
-          title={t.ccPersonalize}
+          aria-label={t.settingsPrefs}
+          title={t.settingsPrefs}
           data-action="personalize"
           onClick={() => { playClick(); setPersonalizing(true) }}
         >
           <SlidersIcon size={14} />
         </button>
       )}
-      {personalizing && personalize && (
+      {personalizing && session && (
         <CardContentsSheet session={session} line={personalize} onClose={() => setPersonalizing(false)} />
       )}
     </div>

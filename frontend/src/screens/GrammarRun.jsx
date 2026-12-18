@@ -386,7 +386,7 @@ export default function GrammarRun({ session }) {
         {card && !loading && !gated && (
           <>
             <HintBar available={availableHints} active={activeHints}
-                     onToggle={toggleHint} disabled={gates.locked} />
+                     onToggle={toggleHint} disabled={gates.locked} session={session} />
 
             <CardTransition
               className="grammar-card-boost"
@@ -401,7 +401,7 @@ export default function GrammarRun({ session }) {
               <PromptCard className="grammar-prompt" foot={cardFoot}>
                 {/* The point's steps in the card's corner (plan 194);
                     Choisir and Construire draw their own. */}
-                {step && !isContrast && !isBuild && <PointLine card={card} t={t} />}
+                {step && !isContrast && !isBuild && <PointLine card={card} revealed={answered} t={t} />}
                 {/* Every mode here is the same card with a different
                     front: a rule, a meaning, or a sentence. The flip is
                     the reveal in all three, and switching the choices on

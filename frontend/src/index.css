@@ -14458,6 +14458,13 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
   letter-spacing: var(--tr-reading);
   color: var(--text-secondary);
 }
+/* 好み (plan 348): the word's rōmaji after its reading, in the Latin
+   face and untracked, for a learner who asked for it. */
+.bkd-row__romaji {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+.bkd-row__reading > .bkd-row__romaji:not(:first-child) { margin-left: var(--sp-2); }
 .bkd-row__meaning {
   grid-area: meaning;
   min-width: 0;
@@ -25269,6 +25276,9 @@ form.stage__foot > .btn-primary {
 .cc-row__sample--jp { font-family: var(--font-jp); }
 /* 好み (plan 348): a switch says what it does in a sentence, read whole. */
 .cc-row__sample--say { white-space: normal; }
+/* The delay's segments (plan 348), under the row's words. */
+.cc-row .pref-seg { margin-top: var(--sp-2); }
+.pref-seg .seg__opt { white-space: nowrap; }
 .cc-row__sample rt { font-size: var(--fs-caption-xs); }
 /* The panel over a run (plan 327): the page's fields in a sheet, the
    rows on the card's own ground so they stand off the sheet's. */

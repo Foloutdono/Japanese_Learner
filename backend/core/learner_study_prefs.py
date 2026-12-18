@@ -1,7 +1,7 @@
-# ── 好み — a learner's switches, read off the account (plan 348) ──
+# ── 好み — a learner's choices, read off the account (plan 348) ──
 # study/study_prefs.py says what they mean; this reads the learner's
 # choice. A comfort like the card contents: a failed read answers with
-# every switch at its default, and never fails the request that asked.
+# every choice at its default, and never fails the request that asked.
 import logging
 
 from study import study_prefs
@@ -9,8 +9,8 @@ from study import study_prefs
 logger = logging.getLogger(__name__)
 
 
-def read(user_id: str) -> dict[str, bool]:
-    """The learner's switches, every one answered (study_prefs.resolve)."""
+def read(user_id: str) -> dict:
+    """The learner's choices, every one answered (study_prefs.resolve)."""
     from core.db import db_conn
 
     try:

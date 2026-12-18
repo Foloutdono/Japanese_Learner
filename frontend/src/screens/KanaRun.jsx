@@ -320,6 +320,7 @@ export default function KanaRun({ session }) {
               onToggle={toggleHint}
               disabled={gates.locked}
               speaks
+              session={session}
             />
             <CardTransition
               className="specimen-card-stage"

@@ -11,7 +11,9 @@ import { Frame } from './Frame'
 import { wordRowsOf } from './rows'
 import { grammarGloss } from './grammarGloss'
 import { coversToken, numberedPointsOf } from './grammarSpans'
-import { isUnknownToken, lineState, tokFurigana, tokState, wordGloss } from './tokens'
+import { isUnknownToken, lineState, tokFurigana, tokRomaji, tokState, wordGloss } from './tokens'
+import { useStudyPrefs } from '../../stores/studyPrefs'
+import { kanaToRomaji } from '../../lib/romaji'
 import { useLight } from './useLight'
 
 export function Legend({ t }) {
@@ -150,6 +152,10 @@ export function WordRows({ analysis, t, onTokenClick }) {
   // Guarded like GrammarPoints': the rows are drawn under a bare render
   // in the tests, with no provider above them.
   const lang = useLang()?.lang
+  // The rōmaji beside each word, for a learner who asked for it (plan
+  // 348, Réglages › Personalize): the card's reading where the row
+  // names a card, the sentence's own sound elsewhere.
+  const { breakdown_romaji: withRomaji } = useStudyPrefs()
   const rows = wordRowsOf(analysis)
   if (!rows.length) return null
   return (
@@ -166,6 +172,9 @@ export function WordRows({ analysis, t, onTokenClick }) {
           ? (entry.kana !== name ? entry.kana : '')
           : (row.reading !== row.surface ? tokFurigana(row) : '')
         const meaning = wordGloss(head, lang)
+        const romaji = withRomaji
+          ? (entry?.kana ? kanaToRomaji(entry.kana) : tokRomaji({ ...head, surface: row.surface, reading: row.reading }))
+          : ''
         const level = head.vocab_match?.level ?? null
         // The ending as the sentence wrote it (ます, ませんでした), its
         // rule's gloss said to a screen reader in the row's name.
@@ -182,7 +191,12 @@ export function WordRows({ analysis, t, onTokenClick }) {
             >
               {name}
             </span>
-            {reading && <span className="bkd-row__reading" lang="ja">{reading}</span>}
+            {(reading || romaji) && (
+              <span className="bkd-row__reading" lang="ja">
+                {reading}
+                {romaji && <span className="bkd-row__romaji" lang="ja-Latn">{romaji}</span>}
+              </span>
+            )}
             <span className="bkd-row__meaning">
               {meaning}
               {endings.map((e, k) => (
@@ -199,7 +213,7 @@ export function WordRows({ analysis, t, onTokenClick }) {
         // the old word button and read as such -- have to be said here
         // or they are lost to a screen reader entirely.
         const label = [
-          t.detailsForToken(row.surface), reading, meaning,
+          t.detailsForToken(row.surface), reading, romaji, meaning,
           ...endings.map(e => [e.text, e.gloss].filter(Boolean).join(' : ')), level,
         ].filter(Boolean).join(' — ')
         return (
