@@ -938,6 +938,21 @@ const stats = {
   asideFull:          'Ya apartaste todas las tarjetas posibles. Recupera algunas primero.',
   settingsAside:      'Apartadas',
   settingsAsideValue: 'Las tarjetas que no estudias',
+  // 好み — Ajustes › Personalización (plan 348)
+  settingsPrefs:      'Personalización',
+  settingsPrefsValueNone: 'Predeterminado',
+  settingsPrefsValue: n => `${n} cambiado${n === 1 ? '' : 's'}`,
+  prefGroup:          { card: 'En la tarjeta', meet: 'Caracteres nuevos' },
+  prefName: {
+    stage_before_reveal: 'Progreso antes de la respuesta',
+    kanji_tour: 'Recorrido de un kanji nuevo',
+    kana_tour: 'Recorrido de un kana nuevo',
+  },
+  prefHint: {
+    stage_before_reveal: 'Su etapa y su barra mientras respondes. Desactivado: después de responder.',
+    kanji_tour: 'Leerlo, trazarlo y ver sus palabras primero. Desactivado: directo a la tarjeta.',
+    kana_tour: 'Oírlo, trazarlo y ver sus palabras primero. Desactivado: directo a la tarjeta.',
+  },
   asideEmpty:         'No hay tarjetas apartadas. En una tarjeta, una vez que se muestra su respuesta, el ojo junto a la bandera la aparta.',
   asideCount:         n => `${n} ${n === 1 ? 'tarjeta apartada' : 'tarjetas apartadas'}`,
   asideTakeBack:      'Recuperar',

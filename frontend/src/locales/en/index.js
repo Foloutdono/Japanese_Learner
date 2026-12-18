@@ -934,6 +934,21 @@ const stats = {
   asideFull:          'You have set aside as many cards as you can. Take some back first.',
   settingsAside:      'Set aside',
   settingsAsideValue: 'The cards you don’t study',
+  // 好み — Réglages › Personalize (plan 348)
+  settingsPrefs:      'Personalize',
+  settingsPrefsValueNone: 'As it comes',
+  settingsPrefsValue: n => `${n} changed`,
+  prefGroup:          { card: 'On the card', meet: 'New characters' },
+  prefName: {
+    stage_before_reveal: 'Progress before the answer',
+    kanji_tour: 'Tour of a new kanji',
+    kana_tour: 'Tour of a new kana',
+  },
+  prefHint: {
+    stage_before_reveal: 'Its stage and bar while you answer. Off: once answered.',
+    kanji_tour: 'Read it, trace it, meet its words first. Off: straight to the card.',
+    kana_tour: 'Hear it, trace it, meet its words first. Off: straight to the card.',
+  },
   asideEmpty:         'No card set aside. On a card, once its answer shows, the eye beside the flag sets it aside.',
   asideCount:         n => `${n} ${n === 1 ? 'card' : 'cards'} set aside`,
   asideTakeBack:      'Take back',

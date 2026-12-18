@@ -395,6 +395,7 @@ export default function GrammarRun({ session }) {
               stage={card.stage}
               progress={card.progress ?? null}
               ladder={Boolean(card.step)}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               <PromptCard className="grammar-prompt" foot={cardFoot}>

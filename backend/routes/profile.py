@@ -17,11 +17,11 @@ from core.rls import enable_rls
 from core.auth import get_user_id, prefixed
 from core.srs_instance import srs
 from core.user_level import LEVELS, note_stored_level
-from core import content_filter, credits, events, learner_card_contents, learner_modes, review_plan, rush
+from core import content_filter, credits, events, learner_card_contents, learner_modes, learner_study_prefs, review_plan, rush
 from core.lines import clean_lines
 from content.kana_data import KANA_SETS
 from srs.xp import level_progress, next_milestone
-from study import banzuke, card_contents, level_fit, level_rule, main_modes
+from study import banzuke, card_contents, level_fit, level_rule, main_modes, study_prefs
 from study import modes as study_modes
 from routes import feedback as feedback_routes
 from routes import transfer as transfer_routes
@@ -216,6 +216,10 @@ def _init_db() -> None:
                 # {line: [field]} (plan 326, study/card_contents.py).
                 # NULL is never chosen: today's card, nothing added.
                 ("card_contents", "JSONB"),
+                # 好み — the learner's switches, {key: bool} (plan 348,
+                # study/study_prefs.py). NULL is never chosen: every
+                # switch at its default.
+                ("study_prefs", "JSONB"),
                 # 署名 — the first name the card prints (plan 247), in
                 # any script: not the username, which stays the public
                 # handle. NULL = never asked (an account boarded before
@@ -738,6 +742,9 @@ class LearningPayload(BaseModel):
     # {line: [field]}, from Réglages › Card contents. Each line sent
     # replaces that line alone.
     cardContents: dict[str, list[str]] | None = None
+    # 好み (plan 348): the learner's switches, {key: bool}, from Réglages
+    # › Personalize. Each key sent replaces that switch alone.
+    studyPrefs: dict[str, bool] | None = None
     # With a main mode changed: False starts the new mode from zero
     # rather than marking what the old one mastered known in it.
     # Unsent is True, the carry the confirm sheet leads with.
@@ -757,6 +764,11 @@ class LearningPayload(BaseModel):
     @classmethod
     def valid_card_contents(cls, v):
         return card_contents.clean(v)
+
+    @field_validator("studyPrefs", mode="before")
+    @classmethod
+    def valid_study_prefs(cls, v):
+        return study_prefs.clean(v)
 
     @field_validator("uiLang")
     @classmethod
@@ -1037,6 +1049,9 @@ def get_profile(user_id: str = Depends(get_user_id)):
         # How long the reading exercises leave the text up, resolved
         # the same way: never chosen reads as the standard pace.
         "readingPace": reading_pace or DEFAULT_READING_PACE,
+        # 好み (plan 348): the learner's switches, every one answered
+        # (study/study_prefs.py), never chosen reading as the default.
+        "studyPrefs": learner_study_prefs.read(user_id),
         # The boarding's answers (plan 075): what the plan screen and the
         # native shell's daily reminder read back. All NULL/false until
         # the boarding runs; an account boarded before plan 075 simply
@@ -1309,6 +1324,9 @@ def update_learning(payload: LearningPayload, user_id: str = Depends(get_user_id
     if payload.cardContents is not None:
         sets.append("card_contents = COALESCE(card_contents, '{}'::jsonb) || %s::jsonb")
         args.append(json.dumps(payload.cardContents))
+    if payload.studyPrefs is not None:
+        sets.append("study_prefs = COALESCE(study_prefs, '{}'::jsonb) || %s::jsonb")
+        args.append(json.dumps(payload.studyPrefs))
     if not sets:
         raise HTTPException(status_code=422, detail="Nothing to update")
     conn = db_conn()
@@ -1364,6 +1382,8 @@ def update_learning(payload: LearningPayload, user_id: str = Depends(get_user_id
         "mainSwitch": switched,
         # 札の中身 (plan 326): what the flip cards show, as it now stands.
         "cardContents": learner_card_contents.read(user_id) if payload.cardContents is not None else None,
+        # 好み (plan 348): every switch as it now stands.
+        "studyPrefs": learner_study_prefs.read(user_id) if payload.studyPrefs is not None else None,
     }
 
 

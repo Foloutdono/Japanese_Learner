@@ -137,7 +137,10 @@ let profile = PROFILE
 // A pace picked here is mirrored into this browser's localStorage
 // (stores/readingPace), which every later file in the lane shares: the
 // first ride's test would read the untimed pace chosen below.
-afterEach(() => { window.localStorage.removeItem('jl.readingPace') })
+afterEach(() => {
+  window.localStorage.removeItem('jl.readingPace')
+  window.localStorage.removeItem('tsuji.studyPrefs')
+})
 
 beforeEach(async () => {
   journey = NO_GOAL
@@ -161,7 +164,7 @@ beforeEach(async () => {
 })
 
 describe('SettingsScreen — the card and the list', () => {
-  it('prints the card\'s contract and thirteen rows plus the pass, each printing its value', async () => {
+  it('prints the card\'s contract and fourteen rows plus the pass, each printing its value', async () => {
     const screen = await mount()
     await settle()
     const root = screen.container
@@ -179,10 +182,10 @@ describe('SettingsScreen — the card and the list', () => {
     // No destination, so no date to be valid until.
     expect(root.querySelector('.pcb__valid')).toBeNull()
 
-    // Fourteen doors to pages, then the pass — which opens the offer sheet
+    // Fifteen doors to pages, then the pass — which opens the offer sheet
     // rather than navigating, so it is last and is not one of PAGES.
     const rows = [...root.querySelectorAll('.stg-row')]
-    expect(rows.map(r => r.dataset.page)).toEqual(['display', 'sound', 'agenda', 'reviews', 'modes', 'cards', 'aside', 'rating', 'reading', 'help', 'write', 'account', 'transfer', 'credits', 'pass'])
+    expect(rows.map(r => r.dataset.page)).toEqual(['display', 'sound', 'agenda', 'reviews', 'modes', 'cards', 'personalize', 'aside', 'rating', 'reading', 'help', 'write', 'account', 'transfer', 'credits', 'pass'])
     const value = i => rows[i].querySelector('.stg-row__value').textContent
     expect(value(2)).toBe(T.agdRowEmpty)
     // The review plan (plan 217): no ceiling, no catch-up, no absence.
@@ -191,32 +194,34 @@ describe('SettingsScreen — the card and the list', () => {
     expect(value(4)).toBe(T.settingsModesValue)
     // Card contents (plan 326): what the cards add, nothing until asked.
     expect(rows[5].querySelector('.stg-row__value')).not.toBeNull()
+    // Personalize (plan 348): every switch at its default.
+    expect(value(6)).toBe(T.settingsPrefsValueNone)
     // Set aside (plan 328): a door, its value what it is for.
-    expect(value(6)).toBe(T.settingsAsideValue)
-    expect(value(7)).toBe(T.settingsRatingScaleOption.simple)
-    expect(value(8)).toBe(T.readingPaceOption.standard)
+    expect(value(7)).toBe(T.settingsAsideValue)
+    expect(value(8)).toBe(T.settingsRatingScaleOption.simple)
+    expect(value(9)).toBe(T.readingPaceOption.standard)
     // Nous écrire (plan 222): a door, its value what it is for.
-    expect(value(10)).toBe(T.settingsWriteValue)
-    expect(value(11)).toBe('dev@…')
+    expect(value(11)).toBe(T.settingsWriteValue)
+    expect(value(12)).toBe('dev@…')
     // Anki (plan 243): a door, its value what it is for.
-    expect(value(12)).toBe(T.trRowValue)
-    expect(value(13)).toBe(T.settingsCreditsCount(ATTRIBUTIONS.length))
+    expect(value(13)).toBe(T.trRowValue)
+    expect(value(14)).toBe(T.settingsCreditsCount(ATTRIBUTIONS.length))
     // What can be seen is drawn beside the words: the served bar's dots,
     // and the standard pace's clock, half the slowest one's.
-    expect(rows[7].querySelectorAll('.stg-dots__dot')).toHaveLength(4)
+    expect(rows[8].querySelectorAll('.stg-dots__dot')).toHaveLength(4)
     expect(rows[0].querySelector('.stg-swatch')).not.toBeNull()
-    expect(rows[8].querySelector('.stg-pace__fill').style.width).toBe('50%')
+    expect(rows[9].querySelector('.stg-pace__fill').style.width).toBe('50%')
 
     // A door navigates, and React Router renders a navigation as a
     // transition: the page arrives when React gets to it, not after a
     // fixed pause, so each arrival is waited for rather than timed (a
     // 30ms settle lost that race on a loaded CI runner).
     const title = () => screen.container.querySelector('h1.bar__title')?.textContent
-    rows[11].click()
+    rows[12].click()
     await vi.waitFor(() => expect(title()).toBe(T.account))
     // ‹ Settings brings the column back.
     screen.container.querySelector('.stage__leave').click()
-    await vi.waitFor(() => expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(15))
+    await vi.waitFor(() => expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(16))
 
     screen.container.querySelector('.pcard-slot--settings .stg-door[data-page="service"]').click()
     await vi.waitFor(() => expect(title()).toBe(T.destService))
@@ -236,7 +241,7 @@ describe('SettingsScreen — the card and the list', () => {
   it('an unknown page falls back to the list', async () => {
     const screen = await mount('/profile/settings/nothing')
     await settle()
-    expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(15)
+    expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(16)
   })
 
   // Learning went to the pass's fields and Data into the account page
@@ -277,7 +282,7 @@ describe('SettingsScreen — the card and the list', () => {
     const screen = await mount()
     await settle()
     expect(screen.container.querySelector('.stg-row[data-page="pass"]')).toBeNull()
-    expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(14)
+    expect(screen.container.querySelectorAll('.stg-row')).toHaveLength(15)
 
     // The credits store is module state: leave it as the rest of this
     // file expects to find it, or the pass row vanishes from every
@@ -768,5 +773,29 @@ describe('SettingsScreen — the daily ride', () => {
     const call = apiJson.mock.calls.find(c => c[0] === '/api/journey/reprint')
     expect(call, 'the hour is a reprint, not a new contract').toBeTruthy()
     expect(JSON.parse(call[2].body)).toEqual({ dailyDeparture: 'am' })
+  })
+})
+
+describe('SettingsScreen — personalize (plan 348)', () => {
+  it('draws each switch as served and flips one through the learning PATCH', async () => {
+    profile = { ...PROFILE, studyPrefs: { stage_before_reveal: true, kanji_tour: false, kana_tour: true } }
+    await refreshSummary()
+    // The server keeps what it was sent, so the refetch after the save
+    // reads the switch back as flipped.
+    apiJson.mockImplementation(async (path, _s, init) => {
+      const sent = JSON.parse(init?.body ?? '{}').studyPrefs
+      if (path === '/api/profile/learning' && sent) profile = { ...profile, studyPrefs: { ...profile.studyPrefs, ...sent } }
+      return {}
+    })
+    const screen = await mount('/profile/settings/personalize')
+    await settle()
+    const rows = [...screen.container.querySelectorAll('[data-pref]')]
+    expect(rows.map(r => r.dataset.pref)).toEqual(['stage_before_reveal', 'kanji_tour', 'kana_tour'])
+    const switches = rows.map(r => r.querySelector('[role="switch"]'))
+    expect(switches.map(b => b.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true'])
+    switches[0].click()   // the progress before the answer, off
+    await vi.waitFor(() => expect(switches[0].getAttribute('aria-checked')).toBe('false'))
+    const call = apiJson.mock.calls.find(c => c[0] === '/api/profile/learning')
+    expect(JSON.parse(call[2].body)).toEqual({ studyPrefs: { stage_before_reveal: false } })
   })
 })

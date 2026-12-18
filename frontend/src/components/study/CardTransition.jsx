@@ -2,6 +2,7 @@ import { useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { CardStamp } from './CardStamp'
 import { CardBand, StageMark } from './StageMark'
 import { playSfx } from '../../lib/audio'
+import { useStudyPrefs } from '../../stores/studyPrefs'
 
 // How long the outgoing card's own exit animation runs — must match
 // the `card-transition-exit` duration in index.css exactly, since
@@ -87,9 +88,18 @@ const OUTGOING_MS = 220
  * (GrammarPlate's PointLine) stands in the word's corner and says how
  * far the point has come, so the card draws neither the word nor the
  * band. A press still plays.
+ *
+ * `revealed` — whether the live card's answer is out. A learner who
+ * turned off Réglages › Personalize's « progress before the answer »
+ * (plan 348, stores/studyPrefs) sees neither the word nor the band
+ * while the question stands: a card marked new or nearly mastered
+ * tells how well it should be known before it is answered. A screen
+ * with no answer to reveal (the browse) leaves it true.
  */
-export function CardTransition({ cardKey, contentKey, stamp, onStampDone, stage, progress, ladder = false, className, guide, children }) {
+export function CardTransition({ cardKey, contentKey, stamp, onStampDone, stage, progress, ladder = false, revealed = true, className, guide, children }) {
   const effectiveContentKey = contentKey ?? cardKey
+  const { stage_before_reveal: stageBefore } = useStudyPrefs()
+  const showProgress = !ladder && (revealed || stageBefore)
 
   const [liveKey, setLiveKey] = useState(cardKey)
   const [liveContentKey, setLiveContentKey] = useState(effectiveContentKey)
@@ -215,8 +225,8 @@ export function CardTransition({ cardKey, contentKey, stamp, onStampDone, stage,
         )}
       </div>
       {showStamp && <CardStamp transition={stamp} onDone={onStampDone} />}
-      {!ladder && <StageMark stage={stage} pressed={showStamp} />}
-      {!ladder && progress !== undefined && <CardBand
+      {showProgress && <StageMark stage={stage} pressed={showStamp} />}
+      {showProgress && progress !== undefined && <CardBand
         key={liveKey}
         stage={showStamp && stamp.to ? stamp.to : stage}
         progress={showStamp && typeof stamp.progress === 'number' ? stamp.progress : progress}

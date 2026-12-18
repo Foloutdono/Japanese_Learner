@@ -896,6 +896,21 @@ const stats = {
   asideFull:          'Tu as mis de côté autant de cartes que possible. Reprends-en d’abord.',
   settingsAside:      'De côté',
   settingsAsideValue: 'Les cartes que tu n’étudies pas',
+  // 好み — Réglages › Personnalisation (plan 348)
+  settingsPrefs:      'Personnalisation',
+  settingsPrefsValueNone: 'Par défaut',
+  settingsPrefsValue: n => `${n} modifié${n > 1 ? 's' : ''}`,
+  prefGroup:          { card: 'Sur la carte', meet: 'Nouveaux caractères' },
+  prefName: {
+    stage_before_reveal: 'Progression avant la réponse',
+    kanji_tour: 'Visite d’un nouveau kanji',
+    kana_tour: 'Visite d’un nouveau kana',
+  },
+  prefHint: {
+    stage_before_reveal: 'Son stade et sa barre pendant la question. Désactivé : après la réponse.',
+    kanji_tour: 'Le lire, le tracer, voir ses mots d’abord. Désactivé : directement la carte.',
+    kana_tour: 'L’entendre, le tracer, voir ses mots d’abord. Désactivé : directement la carte.',
+  },
   asideEmpty:         'Aucune carte de côté. Sur une carte, une fois sa réponse affichée, l’œil à côté du drapeau la met de côté.',
   asideCount:         n => `${n} ${n === 1 ? 'carte' : 'cartes'} de côté`,
   asideTakeBack:      'Reprendre',

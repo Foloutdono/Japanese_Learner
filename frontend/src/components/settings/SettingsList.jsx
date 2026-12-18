@@ -12,6 +12,8 @@ import { useAgenda } from '../../stores/agenda'
 import { useTodaySummary } from '../../stores/today'
 import { useCardContents } from '../../stores/cardContents'
 import { CARD_LINES } from '../../domain/cardContents'
+import { useStudyPrefs } from '../../stores/studyPrefs'
+import { changedCount } from '../../domain/studyPrefs'
 import { openPaywall } from '../../stores/credits'
 import { useOfferable } from '../../hooks/useOfferable'
 import { paceFactor } from '../../domain/readingPace'
@@ -20,7 +22,7 @@ import { SOURCES } from '../../domain/paywall'
 import {
   ChevronIcon, MonitorIcon, SpeakerIcon, BellIcon, StarIcon, HourglassIcon,
   InfoIcon, UserIcon, BooksIcon, CalendarIcon, CardIcon, MessageIcon, ImportIcon, SlidersIcon,
-  PageIcon, EyeOffIcon,
+  PageIcon, EyeOffIcon, CheckCircleIcon,
 } from '../ui/Icons'
 import { SettingsDoor } from './SettingsDoor'
 import { ThemeSwatch, SoundMeter, RatingDots, PaceLine } from './RowSpecimens'
@@ -41,7 +43,8 @@ import { intlLocale } from '../../lib/locale'
 //
 //   the app     display, sound, reminders (a shell's only)
 //   the study   the agenda, the reviews, the main modes (plan 273),
-//               the card contents, the cards set aside (plan 328),
+//               the card contents, the switches (plan 348), the
+//               cards set aside (plan 328),
 //               the rating bar, the reading pace, help
 //   the learner the account, what Anki taught them (plan 243), the
 //               credits
@@ -63,6 +66,8 @@ function useGroups(session) {
   const { blocks } = useAgenda()
   const review = useTodaySummary().data?.review
   const cards = useCardContents().data
+  const prefs = useStudyPrefs()
+  const prefsChanged = changedCount(prefs)
 
   const langLabel = LANGUAGES.find(l => l.code === locale)?.label ?? locale
   const themeLabel = { auto: t.themeAuto, dark: t.themeDark, light: t.themeLight }[theme]
@@ -88,6 +93,7 @@ function useGroups(session) {
       { id: 'reviews', Icon: CardIcon, label: t.settingsReviews, value: reviewsValue(review, t, lang) },
       { id: 'modes', Icon: SlidersIcon, label: t.settingsModes, value: t.settingsModesValue },
       { id: 'cards', Icon: PageIcon, label: t.settingsCards, value: cardsValue(cards, t) },
+      { id: 'personalize', Icon: CheckCircleIcon, label: t.settingsPrefs, value: prefsChanged ? t.settingsPrefsValue(prefsChanged) : t.settingsPrefsValueNone },
       { id: 'aside', Icon: EyeOffIcon, label: t.settingsAside, value: t.settingsAsideValue },
       { id: 'rating', Icon: StarIcon, iconProps: { filled: false }, label: t.settingsRatingShort, value: t.settingsRatingScaleOption[scale] ?? '', spec: <RatingDots scale={scale} /> },
       { id: 'reading', Icon: HourglassIcon, label: t.settingsReadingPace, value: t.readingPaceOption[pace], spec: <PaceLine factor={paceFactor(pace)} /> },

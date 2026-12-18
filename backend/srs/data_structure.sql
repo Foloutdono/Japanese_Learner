@@ -317,6 +317,9 @@ CREATE TABLE user_profiles (
     -- {line: [field]}. NULL = never chosen, today's card
     -- (study/card_contents.py).
     card_contents JSONB,
+    -- 好み — the learner's switches, {key: bool} (plan 348,
+    -- study/study_prefs.py). NULL is never chosen: every switch on.
+    study_prefs JSONB,
     -- 署名 (plan 247): the first name the card prints, in any script, up
     -- to 24 characters -- not the username, which stays the public
     -- handle (番付, the library). NULL = never asked (an account boarded

@@ -333,6 +333,7 @@ export default function StudyRun({ session }) {
               stage={nc.stage}
               progress={nc.progress ?? null}
               ladder={Boolean(nc.step)}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               <CardPrompt

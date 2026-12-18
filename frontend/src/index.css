@@ -25267,6 +25267,8 @@ form.stage__foot > .btn-primary {
   text-overflow: ellipsis;
 }
 .cc-row__sample--jp { font-family: var(--font-jp); }
+/* 好み (plan 348): a switch says what it does in a sentence, read whole. */
+.cc-row__sample--say { white-space: normal; }
 .cc-row__sample rt { font-size: var(--fs-caption-xs); }
 /* The panel over a run (plan 327): the page's fields in a sheet, the
    rows on the card's own ground so they stand off the sheet's. */

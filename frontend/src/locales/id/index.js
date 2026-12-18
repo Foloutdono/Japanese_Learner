@@ -942,6 +942,21 @@ const stats = {
   asideFull:          'Kamu sudah menyisihkan kartu sebanyak yang bisa. Ambil kembali beberapa dulu.',
   settingsAside:      'Disisihkan',
   settingsAsideValue: 'Kartu yang tidak kamu pelajari',
+  // 好み — Pengaturan › Personalisasi (plan 348)
+  settingsPrefs:      'Personalisasi',
+  settingsPrefsValueNone: 'Bawaan',
+  settingsPrefsValue: n => `${n} diubah`,
+  prefGroup:          { card: 'Di kartu', meet: 'Karakter baru' },
+  prefName: {
+    stage_before_reveal: 'Progres sebelum jawaban',
+    kanji_tour: 'Tur kanji baru',
+    kana_tour: 'Tur kana baru',
+  },
+  prefHint: {
+    stage_before_reveal: 'Tahap dan bilahnya selagi kamu menjawab. Mati: setelah dijawab.',
+    kanji_tour: 'Membaca, menelusuri, dan mengenal kata-katanya dulu. Mati: langsung ke kartu.',
+    kana_tour: 'Mendengar, menelusuri, dan mengenal kata-katanya dulu. Mati: langsung ke kartu.',
+  },
   asideEmpty:         'Belum ada kartu yang disisihkan. Di sebuah kartu, setelah jawabannya muncul, ikon mata di samping bendera menyisihkannya.',
   asideCount:         n => `${n} kartu disisihkan`,
   asideTakeBack:      'Ambil kembali',
