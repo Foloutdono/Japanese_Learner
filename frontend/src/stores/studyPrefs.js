@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { track } from '../lib/track'
 import { apiJson } from '../lib/api'
 import { useProfileSummary, refreshSummary } from './profileSummary'
-import { allowed, resolvePrefs } from '../domain/studyPrefs'
+import { allowed, resolvePrefs, PRESETS } from '../domain/studyPrefs'
 
 // ── 好み — the learner's choices (plan 348) ───────────────────────
 // The rating bar's shape (stores/ratingScale.js): the profile is the
@@ -61,12 +61,24 @@ export function setStudyPref(key, value, session) {
   if (!allowed(key, value)) throw new Error(`${key} cannot be ${value}`)
   // A delay is counted as on or off: the trail's values are a closed set.
   track('setting_change', { setting: key, value: value ? 'on' : 'off' })   // plan 218
-  const mine = { ...(pending ?? {}), [key]: value }
-  mirror({ ...resolvePrefs(mirrored), [key]: value })
+  return save({ [key]: value }, session)
+}
+
+/** Every choice of a preset (domain/studyPrefs.js's PRESETS), in one
+ *  request, so the page never stands half one preset, half another. */
+export function choosePreset(id, session) {
+  if (!PRESETS[id]) throw new Error(`no preset ${id}`)
+  track('setting_change', { setting: 'study_preset', value: id })   // plan 218
+  return save({ ...PRESETS[id] }, session)
+}
+
+function save(choices, session) {
+  const mine = { ...(pending ?? {}), ...choices }
+  mirror({ ...resolvePrefs(mirrored), ...choices })
   setPending(mine)
   const saved = saving.then(() => apiJson('/api/profile/learning', session, {
     method: 'PATCH',
-    body: JSON.stringify({ studyPrefs: { [key]: value } }),
+    body: JSON.stringify({ studyPrefs: choices }),
   }))
   saving = saved.catch(() => {})
   return saved

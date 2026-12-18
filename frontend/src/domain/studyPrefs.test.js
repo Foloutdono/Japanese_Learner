@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { PREF_KEYS, PREF_DEFAULTS, AUTO_REVEAL_SECONDS, allowed, resolvePrefs, changedCount } from './studyPrefs'
+import { PREF_KEYS, PREF_DEFAULTS, AUTO_REVEAL_SECONDS, allowed, resolvePrefs, PRESETS, PRESET_IDS, presetOf } from './studyPrefs'
 
 describe('studyPrefs (plan 348)', () => {
   it('reads every default when never chosen', () => {
@@ -22,8 +22,24 @@ describe('studyPrefs (plan 348)', () => {
     expect(allowed('nope', true)).toBe(false)
   })
 
-  it('counts the choices off their default', () => {
-    expect(changedCount(PREF_DEFAULTS)).toBe(0)
-    expect(changedCount({ ...PREF_DEFAULTS, kanji_tour: false, auto_reveal: 5 })).toBe(2)
+  it('holds every preset to choices the server takes', () => {
+    expect(PRESET_IDS).toEqual(Object.keys(PRESETS))
+    for (const id of PRESET_IDS) {
+      expect(resolvePrefs(PRESETS[id])).toEqual(PRESETS[id])
+    }
+    expect(PRESETS.balanced).toEqual(PREF_DEFAULTS)
+    // No two presets alike, or one of them could never be chosen.
+    const seen = new Set(PRESET_IDS.map(id => JSON.stringify(PRESETS[id])))
+    expect(seen.size).toBe(PRESET_IDS.length)
+  })
+
+  it('reads the preset a learner stands on, and what they changed', () => {
+    expect(presetOf(null)).toEqual({ id: 'balanced', changed: [] })
+    expect(presetOf(PRESETS.focused)).toEqual({ id: 'focused', changed: [] })
+    expect(presetOf(PRESETS.guided)).toEqual({ id: 'guided', changed: [] })
+    expect(presetOf({ ...PREF_DEFAULTS, kana_tour: false }))
+      .toEqual({ id: 'balanced', changed: ['kana_tour'] })
+    expect(presetOf({ ...PRESETS.focused, auto_reveal: 0 }))
+      .toEqual({ id: 'focused', changed: ['auto_reveal'] })
   })
 })

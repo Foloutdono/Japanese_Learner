@@ -49,7 +49,40 @@ export function resolvePrefs(stored) {
   return Object.fromEntries(PREF_KEYS.map(k => [k, allowed(k, src[k]) ? src[k] : PREF_DEFAULTS[k]]))
 }
 
-/** How many choices stand off their default: the settings row's value. */
-export function changedCount(prefs) {
-  return PREF_KEYS.filter(k => prefs?.[k] !== undefined && prefs[k] !== PREF_DEFAULTS[k]).length
+// ── The presets (plan 348, the owner's pick B) ──────────────────
+// Réglages › Personalize opens on three ways of studying, each every
+// choice at once: Balanced is the app as it comes (the defaults), Guided
+// adds the breakdown's rōmaji, Focused takes the tours and the progress
+// before the answer away and turns a card after ten seconds. The page's
+// lines say exactly this, in every language: a change here is a change
+// there.
+export const PRESETS = Object.freeze({
+  guided: Object.freeze({ ...PREF_DEFAULTS, breakdown_romaji: true }),
+  balanced: PREF_DEFAULTS,
+  focused: Object.freeze({
+    stage_before_reveal: false,
+    kanji_tour: false,
+    kana_tour: false,
+    tour_trace: false,
+    grammar_tour: false,
+    breakdown_romaji: false,
+    auto_reveal: 10,
+  }),
+})
+
+export const PRESET_IDS = ['guided', 'balanced', 'focused']
+
+// Which preset a learner's choices stand on: the one they differ from
+// least, a tie going to the app as it comes. `changed` lists the keys
+// that differ from it, in PREF_KEYS' order; empty, the preset is theirs.
+const NEAREST_FIRST = ['balanced', 'guided', 'focused']
+
+export function presetOf(prefs) {
+  const mine = resolvePrefs(prefs)
+  let best = null
+  for (const id of NEAREST_FIRST) {
+    const changed = PREF_KEYS.filter(k => mine[k] !== PRESETS[id][k])
+    if (!best || changed.length < best.changed.length) best = { id, changed }
+  }
+  return best
 }

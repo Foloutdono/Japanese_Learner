@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider, useLang } from '../LangContext'
 import * as credits from '../stores/credits'
+import { PRESETS } from '../domain/studyPrefs'
 import { ATTRIBUTIONS } from '../domain/attributions'
 import '../index.css'
 
@@ -185,17 +186,18 @@ describe('SettingsScreen — the card and the list', () => {
     // Fifteen doors to pages, then the pass — which opens the offer sheet
     // rather than navigating, so it is last and is not one of PAGES.
     const rows = [...root.querySelectorAll('.stg-row')]
-    expect(rows.map(r => r.dataset.page)).toEqual(['display', 'sound', 'agenda', 'reviews', 'modes', 'cards', 'personalize', 'aside', 'rating', 'reading', 'help', 'write', 'account', 'transfer', 'credits', 'pass'])
+    expect(rows.map(r => r.dataset.page)).toEqual(['personalize', 'display', 'sound', 'agenda', 'reviews', 'modes', 'cards', 'aside', 'rating', 'reading', 'help', 'write', 'account', 'transfer', 'credits', 'pass'])
     const value = i => rows[i].querySelector('.stg-row__value').textContent
-    expect(value(2)).toBe(T.agdRowEmpty)
+    // Personalize (plan 348), first: the preset the learner stands on,
+    // the app as it comes until they choose.
+    expect(value(0)).toBe(T.prefPreset.balanced)
+    expect(value(3)).toBe(T.agdRowEmpty)
     // The review plan (plan 217): no ceiling, no catch-up, no absence.
-    expect(value(3)).toBe(T.rvRowNone)
+    expect(value(4)).toBe(T.rvRowNone)
     // The main modes (plan 273): one per line.
-    expect(value(4)).toBe(T.settingsModesValue)
+    expect(value(5)).toBe(T.settingsModesValue)
     // Card contents (plan 326): what the cards add, nothing until asked.
-    expect(rows[5].querySelector('.stg-row__value')).not.toBeNull()
-    // Personalize (plan 348): every switch at its default.
-    expect(value(6)).toBe(T.settingsPrefsValueNone)
+    expect(rows[6].querySelector('.stg-row__value')).not.toBeNull()
     // Set aside (plan 328): a door, its value what it is for.
     expect(value(7)).toBe(T.settingsAsideValue)
     expect(value(8)).toBe(T.settingsRatingScaleOption.simple)
@@ -209,7 +211,7 @@ describe('SettingsScreen — the card and the list', () => {
     // What can be seen is drawn beside the words: the served bar's dots,
     // and the standard pace's clock, half the slowest one's.
     expect(rows[8].querySelectorAll('.stg-dots__dot')).toHaveLength(4)
-    expect(rows[0].querySelector('.stg-swatch')).not.toBeNull()
+    expect(rows[1].querySelector('.stg-swatch')).not.toBeNull()
     expect(rows[9].querySelector('.stg-pace__fill').style.width).toBe('50%')
 
     // A door navigates, and React Router renders a navigation as a
@@ -777,7 +779,7 @@ describe('SettingsScreen — the daily ride', () => {
 })
 
 describe('SettingsScreen — personalize (plan 348)', () => {
-  it('draws each switch as served and flips one through the learning PATCH', async () => {
+  it('opens on the presets, folds the switches, and saves a preset in one request', async () => {
     profile = { ...PROFILE, studyPrefs: { stage_before_reveal: true, kanji_tour: false, kana_tour: true } }
     await refreshSummary()
     // The background sound is the ambiance's channel, which the presets
@@ -793,7 +795,30 @@ describe('SettingsScreen — personalize (plan 348)', () => {
     })
     const screen = await mount('/profile/settings/personalize')
     await settle()
-    const rows = [...screen.container.querySelectorAll('[data-pref]')]
+    const root = screen.container
+    const presets = () => [...root.querySelectorAll('.prs-card')]
+    const patches = () => apiJson.mock.calls.filter(c => c[0] === '/api/profile/learning')
+
+    // One switch off Balanced: that preset alone, marked custom, with
+    // what changed; the other two a tap away.
+    expect(presets().map(c => c.dataset.preset)).toEqual(['balanced'])
+    expect(presets()[0].getAttribute('aria-pressed')).toBe('true')
+    expect(presets()[0].querySelector('.prs-card__badge').textContent).toBe(T.prefCustom)
+    expect(presets()[0].textContent).toContain(T.prefChanges(1))
+    expect(presets()[0].textContent).toContain(T.prefName.kanji_tour)
+
+    // The switches are folded, each group saying how it stands.
+    const folds = [...root.querySelectorAll('.prs-fold')]
+    expect(folds.map(f => f.dataset.fold)).toEqual(['card', 'meet', 'read', 'sound'])
+    const valueOf = f => f.querySelector('.prs-fold__value').textContent
+    expect(folds.slice(0, 3).map(valueOf)).toEqual([T.prefAsPreset, T.prefChanges(1), T.prefAsPreset])
+    expect(valueOf(folds[3])).toMatch(/%/)
+    expect(root.querySelector('[data-pref]')).toBeNull()
+    for (const f of folds) f.querySelector('.prs-fold__head').click()
+    await vi.waitFor(() => expect(root.querySelectorAll('[data-pref]').length).toBe(8))
+    expect(folds.map(f => f.querySelector('.prs-fold__head').getAttribute('aria-expanded'))).toEqual(['true', 'true', 'true', 'true'])
+
+    const rows = [...root.querySelectorAll('[data-pref]')]
     expect(rows.map(r => r.dataset.pref)).toEqual([
       'stage_before_reveal', 'auto_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour',
       'breakdown_romaji', 'ambiance',
@@ -804,17 +829,27 @@ describe('SettingsScreen — personalize (plan 348)', () => {
     // The delay, never chosen: off.
     const delay = rows[1].querySelector('[role="radiogroup"]')
     expect(delay.querySelector('[aria-checked="true"]').textContent).toBe(T.prefOff)
-    // The volume and the language stand on the page too.
-    expect(screen.container.querySelectorAll('.sound-mixer input[type="range"]')).toHaveLength(2)
-    expect(screen.container.querySelector('.lang-picks')).not.toBeNull()
+    // The volume and the language stand in the last fold.
+    expect(root.querySelectorAll('.sound-mixer input[type="range"]')).toHaveLength(2)
+    expect(root.querySelector('.lang-picks')).not.toBeNull()
+
     switches[0].click()   // the progress before the answer, off
     await vi.waitFor(() => expect(switches[0].getAttribute('aria-checked')).toBe('false'))
-    const call = apiJson.mock.calls.find(c => c[0] === '/api/profile/learning')
-    expect(JSON.parse(call[2].body)).toEqual({ studyPrefs: { stage_before_reveal: false } })
+    expect(JSON.parse(patches()[0][2].body)).toEqual({ studyPrefs: { stage_before_reveal: false } })
     // A delay is a number on the wire.
     delay.querySelectorAll('[role="radio"]')[2].click()
-    await vi.waitFor(() => expect(apiJson.mock.calls.filter(c => c[0] === '/api/profile/learning')).toHaveLength(2))
-    const last = apiJson.mock.calls.filter(c => c[0] === '/api/profile/learning')[1]
-    expect(JSON.parse(last[2].body)).toEqual({ studyPrefs: { auto_reveal: 10 } })
+    await vi.waitFor(() => expect(patches()).toHaveLength(2))
+    expect(JSON.parse(patches()[1][2].body)).toEqual({ studyPrefs: { auto_reveal: 10 } })
+
+    // The other presets, then Focused: every choice in one request, and
+    // the page stands on it, all three offered again.
+    root.querySelector('.prs-more').click()
+    await vi.waitFor(() => expect(presets().map(c => c.dataset.preset)).toEqual(['guided', 'balanced', 'focused']))
+    presets()[2].click()
+    await vi.waitFor(() => expect(patches()).toHaveLength(3))
+    expect(JSON.parse(patches()[2][2].body)).toEqual({ studyPrefs: { ...PRESETS.focused } })
+    await vi.waitFor(() => expect(root.querySelector('.prs-card[aria-pressed="true"]').dataset.preset).toBe('focused'))
+    expect(presets()).toHaveLength(3)
+    expect(root.querySelector('.prs-card__badge')).toBeNull()
   })
 })

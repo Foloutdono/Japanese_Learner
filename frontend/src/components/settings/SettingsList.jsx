@@ -13,7 +13,7 @@ import { useTodaySummary } from '../../stores/today'
 import { useCardContents } from '../../stores/cardContents'
 import { CARD_LINES } from '../../domain/cardContents'
 import { useStudyPrefs } from '../../stores/studyPrefs'
-import { changedCount } from '../../domain/studyPrefs'
+import { presetOf } from '../../domain/studyPrefs'
 import { openPaywall } from '../../stores/credits'
 import { useOfferable } from '../../hooks/useOfferable'
 import { paceFactor } from '../../domain/readingPace'
@@ -41,10 +41,11 @@ import { intlLocale } from '../../lib/locale'
 // gap between them rather than by captions (DESIGN.md: a block that needs
 // a heading to be legible is not finished):
 //
+//   yours       Personalize, the presets and switches (plan 348),
+//               first so it is found first
 //   the app     display, sound, reminders (a shell's only)
 //   the study   the agenda, the reviews, the main modes (plan 273),
-//               the card contents, the switches (plan 348), the
-//               cards set aside (plan 328),
+//               the card contents, the cards set aside (plan 328),
 //               the rating bar, the reading pace, help
 //   the learner the account, what Anki taught them (plan 243), the
 //               credits
@@ -67,7 +68,7 @@ function useGroups(session) {
   const review = useTodaySummary().data?.review
   const cards = useCardContents().data
   const prefs = useStudyPrefs()
-  const prefsChanged = changedCount(prefs)
+  const preset = presetOf(prefs)
 
   const langLabel = LANGUAGES.find(l => l.code === locale)?.label ?? locale
   const themeLabel = { auto: t.themeAuto, dark: t.themeDark, light: t.themeLight }[theme]
@@ -78,6 +79,14 @@ function useGroups(session) {
   const accountValue = email ? `${email.split('@')[0]}@…` : (isGuest(session) ? t.guestLabel : '')
 
   return [
+    [
+      // First, on its own (plan 348, the owner's pick B): how a run
+      // behaves is what a learner comes to Settings to change most.
+      {
+        id: 'personalize', Icon: CheckCircleIcon, label: t.settingsPrefs,
+        value: preset.changed.length ? `${t.prefPreset[preset.id]} · ${t.prefCustom}` : t.prefPreset[preset.id],
+      },
+    ],
     [
       { id: 'display', Icon: MonitorIcon, label: t.settingsEnvShort, value: themeLabel ? `${themeLabel} · ${langLabel}` : langLabel, spec: <ThemeSwatch theme={theme} /> },
       { id: 'sound', Icon: SpeakerIcon, label: t.sound, value: soundValue, spec: <SoundMeter volumes={volumes} muted={muted} /> },
@@ -93,7 +102,6 @@ function useGroups(session) {
       { id: 'reviews', Icon: CardIcon, label: t.settingsReviews, value: reviewsValue(review, t, lang) },
       { id: 'modes', Icon: SlidersIcon, label: t.settingsModes, value: t.settingsModesValue },
       { id: 'cards', Icon: PageIcon, label: t.settingsCards, value: cardsValue(cards, t) },
-      { id: 'personalize', Icon: CheckCircleIcon, label: t.settingsPrefs, value: prefsChanged ? t.settingsPrefsValue(prefsChanged) : t.settingsPrefsValueNone },
       { id: 'aside', Icon: EyeOffIcon, label: t.settingsAside, value: t.settingsAsideValue },
       { id: 'rating', Icon: StarIcon, iconProps: { filled: false }, label: t.settingsRatingShort, value: t.settingsRatingScaleOption[scale] ?? '', spec: <RatingDots scale={scale} /> },
       { id: 'reading', Icon: HourglassIcon, label: t.settingsReadingPace, value: t.readingPaceOption[pace], spec: <PaceLine factor={paceFactor(pace)} /> },

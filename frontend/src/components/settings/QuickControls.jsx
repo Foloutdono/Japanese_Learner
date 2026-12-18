@@ -22,19 +22,28 @@ export function GroupHead({ id, seal, title }) {
   )
 }
 
-/** The whole app's volume and the voice's, up to 200%. `children` is
- *  anything the page adds under them (the page's ambiance switch). */
-export function VolumeGroup({ children = null }) {
+/** The whole app's volume and the voice's, up to 200%: the sliders
+ *  alone, for a page that names them itself (Personalize's fold). */
+export function SoundMixer() {
   const { t } = useLang()
   const volumes = useVolumes()
   const muted = useMuted()
   return (
+    <div className="sound-mixer">
+      <CategoryVolume master label={t.volumeMaster} value={volumes.master} onChange={v => setVolume('master', v)} disabled={muted} />
+      <CategoryVolume label={t.volumeVoice} value={volumes.tts} onChange={v => setVolume('tts', v)} disabled={muted} />
+    </div>
+  )
+}
+
+/** The mixer under its head. `children` is anything the page adds under
+ *  it. */
+export function VolumeGroup({ children = null }) {
+  const { t } = useLang()
+  return (
     <section className="cc-group" aria-labelledby="pref-sound">
       <GroupHead id="pref-sound" seal="音" title={t.prefGroup.sound} />
-      <div className="sound-mixer">
-        <CategoryVolume master label={t.volumeMaster} value={volumes.master} onChange={v => setVolume('master', v)} disabled={muted} />
-        <CategoryVolume label={t.volumeVoice} value={volumes.tts} onChange={v => setVolume('tts', v)} disabled={muted} />
-      </div>
+      <SoundMixer />
       {children}
     </section>
   )

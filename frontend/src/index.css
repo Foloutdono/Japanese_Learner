@@ -25279,6 +25279,97 @@ form.stage__foot > .btn-primary {
 /* The delay's segments (plan 348), under the row's words. */
 .cc-row .pref-seg { margin-top: var(--sp-2); }
 .pref-seg .seg__opt { white-space: nowrap; }
+/* 好み's presets (plan 348, the owner's pick B): three ways of
+   studying as cards, the learner's lit in the selection's gold (一選),
+   then the switches folded under a caption, a group a row. */
+.prs-presets { display: flex; flex-direction: column; gap: var(--sp-4); }
+.prs-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.prs-card:hover { border-color: var(--sel-line); transform: translateY(-1px); }
+.prs-card:focus-visible { border-color: var(--sel-line); outline: 2px solid var(--sel-line); outline-offset: 2px; }
+.prs-card--on { background: var(--sel-wash); border-color: var(--sel-line); }
+.prs-card__ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  border: 2px solid var(--text-secondary);
+  border-radius: var(--r-pill);
+  font-family: var(--font-jp);
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.prs-card--on .prs-card__ring { border-color: var(--accent2); color: var(--sel-ink); }
+.prs-card__words { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; min-width: 0; }
+.prs-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.prs-card__badge {
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--sel-line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  color: var(--sel-ink);
+}
+.prs-card__line { font-size: var(--fs-sm); line-height: 1.4; color: var(--text-secondary); text-wrap: pretty; }
+.prs-card__check { flex: none; align-self: center; color: var(--sel-ink); }
+.prs-more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--sel-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prs-more:hover, .prs-more:focus-visible { text-decoration: underline; }
+.prs-tune { display: flex; flex-direction: column; gap: var(--sp-3); }
+.prs-tune__title {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-indent: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.prs-fold + .prs-fold { border-top: 1px solid var(--surface-line); }
+.prs-fold__head { width: 100%; cursor: pointer; }
+.prs-fold__title { flex: 1; min-width: 0; }
+.prs-fold__value { flex: none; font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
+.prs-fold__chev { flex: none; color: var(--sel-ink); transition: transform 0.15s ease; }
+.prs-fold__head[aria-expanded="true"] .prs-fold__chev { transform: rotate(90deg); }
+.prs-fold__pad { padding: var(--sp-4); border-top: 1px solid var(--surface-line); }
+@media (prefers-reduced-motion: reduce) {
+  .prs-card, .prs-fold__chev { transition: none; }
+  .prs-card:hover { transform: none; }
+}
 .cc-row__sample rt { font-size: var(--fs-caption-xs); }
 /* The panel over a run (plan 327): the page's fields in a sheet, the
    rows on the card's own ground so they stand off the sheet's. */
