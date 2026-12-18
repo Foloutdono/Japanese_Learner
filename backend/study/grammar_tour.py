@@ -55,7 +55,7 @@ from study.grammar_match import contains_pattern, verifiable
 from study.morphology import tokenize
 
 # Bumped when the payload's shape or its seeding changes.
-TOUR_REV = 34  # 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
+TOUR_REV = 35  # 35: plan 349 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
 # 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
 # 31: plan 346 -- the audit's tour fixes (a scene whose learner lectures, a twist's why)
 # 30: plan 334 -- what the corrected source still said

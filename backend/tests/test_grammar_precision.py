@@ -4539,3 +4539,66 @@ class AnalyserHistoryTests(unittest.TestCase):
         self.assertFound((("もう帰らないとだめだよ", "〜ないといけない"),))
         # "If you don't go, it will be ruined."
         self.assertFound((("行かないとだめになる", "〜ないといけない"),), found=False)
+
+
+class SpeakingOfAndNoWayTests(unittest.TestCase):
+    """Plan 349: わけがない said without its が, and the N3 point
+    〜というと／〜といえば (speaking of), each on sentences written for it
+    and beside the lookalike it must leave alone (plan 272)."""
+
+    def assertFound(self, pairs, found=True) -> None:
+        for sentence, pattern in pairs:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                (self.assertIn if found else self.assertNotIn)(pattern, found_in(sentence))
+
+    def test_wakenai_is_wakeganai_said_short(self) -> None:
+        # After a predicate's plain form or そんな, as its lesson's "Spoken:
+        # わけない" says; in the past, and asked back with なくない.
+        self.assertFound((("帰るわけなくない？", "〜わけがない"), ("そんなわけないでしょう。", "〜わけがない"),
+                          ("あいつが来るわけないじゃん。", "〜わけがない"), ("高いわけない。", "〜わけがない"),
+                          ("簡単なわけない。", "〜わけがない"), ("知らないわけないよ。", "〜わけがない"),
+                          ("行けるわけなかった。", "〜わけがない"), ("帰る訳ない。", "〜わけがない"),
+                          ("あいつが帰るわけなくね？", "〜わけがない")))
+        # After の or a noun, わけない is the adjective "easy" (そんなのわけ
+        # ないよ, わけない仕事), before a verb "easily" (わけなく解いた); 申し訳
+        # ない is a word of its own, わけないで 分ける's.
+        self.assertFound((("そんなのわけないよ。", "〜わけがない"), ("わけない仕事だ。", "〜わけがない"),
+                          ("問題をわけなく解いた。", "〜わけがない"), ("申し訳ない。", "〜わけがない"),
+                          ("申し訳なくない？", "〜わけがない"), ("お菓子をわけないで食べた。", "〜わけがない"),
+                          ("こんなのわけなくできる。", "〜わけがない")), found=False)
+
+    def test_a_noun_put_forward(self) -> None:
+        self.assertFound((("育成っていうと、何ですか。", "〜というと／〜といえば"),
+                          ("日本の夏といえば、花火だね。", "〜というと／〜といえば"),
+                          ("東京というと人が多い。", "〜というと／〜といえば"),
+                          ("夏と言えば花火だ。", "〜というと／〜といえば"),
+                          ("東京って言えば、人が多いよね。", "〜というと／〜といえば"),
+                          ("後ろというと、ロッカーですか。", "〜というと／〜といえば"),
+                          ("山田さんというと、あの人ですか。", "〜というと／〜といえば"),
+                          ("それっていえば、明日だね。", "〜というと／〜といえば")))
+        # ...whose と is no "when" and whose という names nothing.
+        self.assertFound((("東京というと人が多い。", "〜と"), ("東京というと人が多い。", "〜という"),
+                          ("日本といえば、すしです。", "〜ば")), found=False)
+
+    def test_what_is_said_is_no_topic(self) -> None:
+        # A quote, a clause or a cry before と言うと is "when (I) say"; a
+        # verb at once is what the saying sets off; どちらかといえば is "if
+        # anything", 私はといえば "as for me", 何と言えば "what to say",
+        # と言えばいい "just say", and というとき, というところ name a time
+        # and a place.
+        self.assertFound((("「おはよう」と言うと、弟はわらった。", "〜というと／〜といえば"),
+                          ("私が早く帰ると言うと、みんな残念がった。", "〜というと／〜といえば"),
+                          ("ありがとうと言うと、笑った。", "〜というと／〜といえば"),
+                          ("バカって言うと怒るよ。", "〜というと／〜といえば"),
+                          ("どちらかといえば好きだ。", "〜というと／〜といえば"),
+                          ("どちらかというと牛肉が好きだ。", "〜というと／〜といえば"),
+                          ("わたしはといえば、家にいた。", "〜というと／〜といえば"),
+                          ("何と言えばいいか分からない。", "〜というと／〜といえば"),
+                          ("ごめんと言えばいい。", "〜というと／〜といえば"),
+                          ("荷物は、多かったといえば、多かったよ。", "〜というと／〜といえば"),
+                          ("いざというときに困る。", "〜というと／〜といえば"),
+                          ("幼稚園というところは楽しい。", "〜というと／〜といえば"),
+                          ("そういえば、明日は休みだ。", "〜というと／〜といえば"),
+                          ("というと、明日は休みですか。", "〜というと／〜といえば")), found=False)
+        # (the quote's と is still the conditional's)
+        self.assertFound((("「おはよう」と言うと、弟はわらった。", "〜と"),))

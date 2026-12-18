@@ -38441,6 +38441,552 @@
     }
   },
   {
+    "pattern": "〜というと／〜といえば",
+    "structure": "noun + というと／といえば",
+    "structure_fr": "nom + というと／といえば",
+    "structure_es": "sustantivo + というと／といえば",
+    "structure_id": "kata benda + というと／といえば",
+    "meaning": {
+      "en": "speaking of, when it comes to; by … do you mean",
+      "fr": "à propos de, quand on parle de ; par …, tu veux dire",
+      "es": "hablando de, cuando se trata de; con …, ¿te refieres a…?",
+      "id": "omong-omong soal, kalau bicara soal; maksudnya … itu"
+    },
+    "register": "neutral",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**noun + というと／といえば** puts a topic forward and says what it brings to mind: 夏といえば、すいかだ (speaking of summer, it's watermelon). In speech: っていうと, っていえば.",
+        "fr": "**nom + というと／といえば** avance un sujet et dit ce qu'il évoque : 夏といえば、すいかだ (l'été, ça fait penser à la pastèque). À l'oral : っていうと, っていえば.",
+        "es": "**sustantivo + というと／といえば** plantea un tema y dice lo que trae a la mente: 夏といえば、すいかだ (hablando del verano, la sandía). Al hablar: っていうと, っていえば.",
+        "id": "**kata benda + というと／といえば** mengangkat sebuah topik lalu menyebut apa yang teringat: 夏といえば、すいかだ (kalau bicara musim panas, ya semangka). Dalam bahasa lisan: っていうと, っていえば."
+      },
+      {
+        "kind": "use",
+        "en": "- What a word calls to mind: 京都というと、古いおてらだ.\n- Checking what someone meant: 山田さんというと、あの人ですか.\n- Picking up a word just said, to move on: 旅行といえば、….\n- Spoken: ラーメンっていうと….\n- Checking takes というと (or っていうと), never といえば.",
+        "fr": "- Ce qu'un mot évoque : 京都というと、古いおてらだ.\n- Vérifier ce que l'autre voulait dire : 山田さんというと、あの人ですか.\n- Reprendre un mot qu'on vient d'entendre, pour passer à autre chose : 旅行といえば、….\n- À l'oral : ラーメンっていうと….\n- Pour vérifier, on prend というと (ou っていうと), jamais といえば.",
+        "es": "- Lo que una palabra trae a la mente: 京都というと、古いおてらだ.\n- Comprobar qué quiso decir alguien: 山田さんというと、あの人ですか.\n- Retomar una palabra recién dicha, para pasar a otra cosa: 旅行といえば、….\n- Al hablar: ラーメンっていうと….\n- Para comprobar se usa というと (o っていうと), nunca といえば.",
+        "id": "- Apa yang teringat dari sebuah kata: 京都というと、古いおてらだ.\n- Memastikan maksud seseorang: 山田さんというと、あの人ですか.\n- Mengambil kata yang baru diucapkan, untuk beralih topik: 旅行といえば、….\n- Lisan: ラーメンっていうと….\n- Untuk memastikan, pakai というと (atau っていうと), bukan といえば."
+      },
+      {
+        "kind": "careful",
+        "en": "Here it follows a noun. Where what follows is what happened next, と言うと is the verb « say » and the と of « when »: 「はい」と言うと、笑った. そういえば (« that reminds me ») and どちらかといえば (« if anything ») are set phrases.",
+        "fr": "Ici, il suit un nom. Quand la suite dit ce qui s'est passé ensuite, と言うと, c'est le verbe « dire » et le と de « quand » : 「はい」と言うと、笑った. そういえば (« ça me fait penser ») et どちらかといえば (« plutôt ») sont des expressions figées.",
+        "es": "Aquí sigue a un sustantivo. Cuando lo que sigue es lo que pasó después, と言うと es el verbo «decir» y el と de «cuando»: 「はい」と言うと、笑った. そういえば («ahora que lo pienso») y どちらかといえば («más bien») son frases hechas.",
+        "id": "Di sini ia mengikuti kata benda. Jika yang menyusul adalah apa yang terjadi kemudian, と言うと adalah kata kerja “berkata” dengan と “ketika”: 「はい」と言うと、笑った. そういえば (“ngomong-ngomong”) dan どちらかといえば (“cenderung”) adalah ungkapan tetap."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜というのは",
+        "en": "というと／といえば: what a word brings to mind; というのは: what a word means.",
+        "fr": "というと／といえば : ce qu'un mot évoque ; というのは : ce qu'un mot veut dire.",
+        "es": "というと／といえば: lo que una palabra trae a la mente; というのは: lo que una palabra significa.",
+        "id": "というと／といえば: apa yang teringat dari sebuah kata; というのは: apa arti sebuah kata."
+      },
+      {
+        "pattern": "〜という",
+        "en": "という names a thing before a noun (すしという料理); というと stands alone and opens a comment.",
+        "fr": "という nomme une chose devant un nom (すしという料理) ; というと se suffit à lui-même et ouvre un commentaire.",
+        "es": "という nombra algo ante un sustantivo (すしという料理); というと va solo y abre un comentario.",
+        "id": "という menamai sesuatu sebelum kata benda (すしという料理); というと berdiri sendiri dan membuka komentar."
+      },
+      {
+        "pattern": "〜について",
+        "en": "について says what a talk or a text is about; といえば raises a topic to say what comes to mind.",
+        "fr": "について dit de quoi parle un discours ou un texte ; といえば avance un sujet pour dire ce qu'il évoque.",
+        "es": "について dice de qué trata una charla o un texto; といえば plantea un tema para decir lo que trae a la mente.",
+        "id": "について menyatakan isi suatu pembicaraan atau tulisan; といえば mengangkat topik untuk menyebut apa yang teringat."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "日本の夏といえば、やっぱり花火だね。",
+        "en": "Speaking of summer in Japan, it has to be fireworks.",
+        "fr": "L'été au Japon, ça fait tout de suite penser aux feux d'artifice.",
+        "es": "Hablando del verano en Japón, lo primero son los fuegos artificiales.",
+        "id": "Kalau bicara soal musim panas di Jepang, pasti kembang api.",
+        "register": "casual"
+      },
+      {
+        "jp": "京都というと、古いおてらを思い出します。",
+        "en": "Kyoto makes me think of old temples.",
+        "fr": "Kyoto, ça me fait penser aux vieux temples.",
+        "es": "Kioto me hace pensar en templos antiguos.",
+        "id": "Kalau Kyoto, saya teringat kuil-kuil tua.",
+        "register": "polite"
+      },
+      {
+        "jp": "山田さんというと、あのめがねをかけた人ですか。",
+        "en": "By Yamada, do you mean the person wearing glasses?",
+        "fr": "Par Yamada, vous voulez dire la personne qui porte des lunettes ?",
+        "es": "¿Con Yamada se refiere a la persona de lentes?",
+        "id": "Yamada yang dimaksud itu orang yang berkacamata itu?",
+        "register": "polite"
+      },
+      {
+        "jp": "旅行といえば、来月の予定はもう決まった？",
+        "en": "Speaking of trips, have you settled your plans for next month?",
+        "fr": "À propos de voyage, tu as déjà fixé ton programme du mois prochain ?",
+        "es": "Hablando de viajes, ¿ya decidiste tus planes para el mes que viene?",
+        "id": "Omong-omong soal jalan-jalan, rencana bulan depan sudah pasti?",
+        "register": "casual"
+      },
+      {
+        "jp": "北海道というと、多くの人が雪を思いうかべる。",
+        "en": "Hokkaido brings snow to many people's minds.",
+        "fr": "Hokkaidô évoque la neige pour beaucoup de gens.",
+        "es": "Hokkaido hace pensar en la nieve a mucha gente.",
+        "id": "Kalau disebut Hokkaido, banyak orang langsung membayangkan salju.",
+        "register": "written"
+      }
+    ],
+    "choose": [
+      {
+        "jp": "冬＿＿＿、やっぱりなべ料理ですね。",
+        "tr": {
+          "en": "Speaking of winter, it's got to be a hot pot, hasn't it?",
+          "fr": "L'hiver, ça fait forcément penser à un plat chaud en marmite, non ?",
+          "es": "Hablando del invierno, lo que toca es un guiso en olla, ¿no?",
+          "id": "Kalau musim dingin, pasti masakan panci panas, ya?"
+        },
+        "choices": [
+          "といえば",
+          "について",
+          "にとって",
+          "といっても"
+        ],
+        "why": {
+          "en": "といえば raises winter as a topic and names what it brings to mind. について, « about », needs a verb of telling or thinking after it, にとって, « for », someone it matters to, and といっても, « even if one says », a concession.",
+          "fr": "といえば avance l'hiver comme sujet et nomme ce qu'il évoque. について, « au sujet de », demande ensuite un verbe comme dire, にとって, « pour », quelqu'un pour qui cela compte, et といっても, « même si on dit », est une concession.",
+          "es": "といえば plantea el invierno como tema y nombra lo que evoca. について, «sobre», pide después un verbo como decir, にとって, «para», a alguien a quien le importe, y といっても, «aunque se diga», es una concesión.",
+          "id": "といえば mengangkat musim dingin sebagai topik dan menyebut apa yang teringat. について, “tentang”, perlu kata kerja seperti berkata, にとって, “bagi”, perlu orang yang berkepentingan, dan といっても, “meski disebut”, berupa pengakuan."
+        }
+      },
+      {
+        "jp": "テスト＿＿＿、来週の数学は何時からだっけ？",
+        "tr": {
+          "en": "Speaking of tests, what time does next week's math one start again?",
+          "fr": "À propos d'examens, celui de maths de la semaine prochaine commence à quelle heure, déjà ?",
+          "es": "Hablando de exámenes, ¿a qué hora empieza el de matemáticas de la semana que viene?",
+          "id": "Omong-omong soal ujian, ujian matematika minggu depan mulai jam berapa, ya?"
+        },
+        "choices": [
+          "といえば",
+          "について",
+          "という"
+        ],
+        "why": {
+          "en": "といえば picks up the word « test » to move on to a question of one's own. について would need a verb such as 話す after it, and という must be followed by the noun it names (テストという名前).",
+          "fr": "といえば reprend le mot « examen » pour passer à sa propre question. について demanderait ensuite un verbe comme 話す, et という doit être suivi du nom qu'il nomme (テストという名前).",
+          "es": "といえば retoma la palabra «examen» para pasar a una pregunta propia. について pediría después un verbo como 話す, y という debe ir seguido del sustantivo que nombra (テストという名前).",
+          "id": "といえば mengambil kata “ujian” untuk beralih ke pertanyaan sendiri. について perlu kata kerja seperti 話す sesudahnya, dan という harus diikuti kata benda yang dinamainya (テストという名前)."
+        }
+      },
+      {
+        "jp": "みどりの窓口＿＿＿、きっぷ売り場のことですか。",
+        "tr": {
+          "en": "By the « green window », do you mean the ticket office?",
+          "fr": "Le « guichet vert », c'est la billetterie ?",
+          "es": "Con la «ventanilla verde», ¿te refieres a la taquilla?",
+          "id": "“Loket hijau” itu maksudnya loket penjualan tiket?"
+        },
+        "choices": [
+          "というと",
+          "にとって",
+          "によって",
+          "といっても"
+        ],
+        "why": {
+          "en": "というと takes up the name just heard to check what it points to. にとって, « for », needs someone it matters to, によって, « depending on », a thing that varies, and といっても, « even if one says », grants a point instead of asking.",
+          "fr": "というと reprend le nom qu'on vient d'entendre pour vérifier ce qu'il désigne. にとって, « pour », demande quelqu'un pour qui cela compte, によって, « selon », une chose qui varie, et といっても concède au lieu de demander.",
+          "es": "というと retoma el nombre recién oído para comprobar a qué se refiere. にとって, «para», pide a alguien a quien le importe, によって, «según», algo que varía, y といっても, «aunque se diga», concede en vez de preguntar.",
+          "id": "というと mengambil nama yang baru didengar untuk memastikan apa yang dimaksud. にとって, “bagi”, perlu orang yang berkepentingan, によって, “tergantung”, perlu hal yang berubah, dan といっても mengakui alih-alih bertanya."
+        }
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "Checking what was meant",
+            "fr": "Vérifier ce qu'on a voulu dire",
+            "es": "Comprobar qué se quiso decir",
+            "id": "Memastikan maksud"
+          },
+          "jp": "来週の会議というと、月曜日のですか。",
+          "tr": {
+            "en": "By next week's meeting, do you mean Monday's?",
+            "fr": "La réunion de la semaine prochaine, c'est celle de lundi ?",
+            "es": "Con la reunión de la semana que viene, ¿te refieres a la del lunes?",
+            "id": "Rapat minggu depan itu maksudnya yang hari Senin?"
+          },
+          "ask": {
+            "en": "The speaker repeats 来週の会議 with というと. What are they doing?",
+            "fr": "La personne reprend 来週の会議 avec というと. Que fait-elle ?",
+            "es": "Quien habla repite 来週の会議 con というと. ¿Qué hace?",
+            "id": "Pembicara mengulang 来週の会議 dengan というと. Apa yang sedang dilakukannya?"
+          },
+          "choices": [
+            {
+              "en": "Checking which meeting the other person meant: the one on Monday?",
+              "fr": "Elle vérifie de quelle réunion l'autre parlait : celle de lundi ?",
+              "es": "Comprueba de qué reunión hablaba la otra persona: ¿la del lunes?",
+              "id": "Memastikan rapat mana yang dimaksud lawan bicara: yang hari Senin?"
+            },
+            {
+              "en": "Asking what the word « meeting » means, as a dictionary would say.",
+              "fr": "Elle demande ce que veut dire le mot « réunion », comme un dictionnaire.",
+              "es": "Pregunta qué significa la palabra «reunión», como en un diccionario.",
+              "id": "Menanyakan arti kata “rapat”, seperti di kamus."
+            },
+            {
+              "en": "Saying that next week's meeting is on Monday.",
+              "fr": "Elle affirme que la réunion de la semaine prochaine est lundi.",
+              "es": "Afirma que la reunión de la semana que viene es el lunes.",
+              "id": "Menyatakan bahwa rapat minggu depan hari Senin."
+            }
+          ],
+          "why": {
+            "en": "Xというと takes up words just heard to check what they point to: next week's meeting, Monday's? It asks which meeting, not what the word means, and ですか makes it a question, not a claim.",
+            "fr": "Xというと reprend des mots qu'on vient d'entendre pour vérifier ce qu'ils désignent : la réunion de la semaine prochaine, celle de lundi ? On demande laquelle, pas ce que le mot veut dire, et ですか en fait une question.",
+            "es": "Xというと retoma palabras recién oídas para comprobar a qué se refieren: la reunión de la semana que viene, ¿la del lunes? Pregunta cuál, no qué significa la palabra, y ですか la vuelve pregunta.",
+            "id": "Xというと mengambil kata yang baru didengar untuk memastikan maksudnya: rapat minggu depan, yang hari Senin? Yang ditanyakan rapat yang mana, bukan arti katanya, dan ですか membuatnya jadi pertanyaan."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "Spoken: っていうと",
+            "fr": "À l'oral : っていうと",
+            "es": "Al hablar: っていうと",
+            "id": "Lisan: っていうと"
+          },
+          "jp": "カレーっていうと、母の作るのがいちばんだな。",
+          "tr": {
+            "en": "When it comes to curry, my mom's is the best.",
+            "fr": "Le curry, rien ne vaut celui de ma mère.",
+            "es": "Si de curry se trata, el de mi mamá es el mejor.",
+            "id": "Kalau soal kare, buatan ibuku yang paling enak."
+          },
+          "ask": {
+            "en": "っていうと, not というと. What does it do here?",
+            "fr": "っていうと, et non というと. Que fait-il ici ?",
+            "es": "っていうと, no というと. ¿Qué hace aquí?",
+            "id": "っていうと, bukan というと. Apa fungsinya di sini?"
+          },
+          "choices": [
+            {
+              "en": "The same as というと, said casually: curry brings Mom's to mind.",
+              "fr": "Comme というと, en familier : le curry fait penser à celui de sa mère.",
+              "es": "Lo mismo que というと, en familiar: el curry evoca el de mamá.",
+              "id": "Sama dengan というと, versi santai: kare mengingatkan pada buatan ibu."
+            },
+            {
+              "en": "It quotes Mom: she is the one who just said « curry ».",
+              "fr": "Il cite sa mère : c'est elle qui vient de dire « curry ».",
+              "es": "Cita a mamá: es ella quien acaba de decir «curry».",
+              "id": "Mengutip ibu: dialah yang baru saja mengucapkan “kare”."
+            },
+            {
+              "en": "It asks what curry is.",
+              "fr": "Il demande ce qu'est le curry.",
+              "es": "Pregunta qué es el curry.",
+              "id": "Menanyakan apa itu kare."
+            }
+          ],
+          "why": {
+            "en": "In talk, というと often becomes っていうと: the same « when it comes to curry », with what it calls to mind after it. Nobody is quoted.",
+            "fr": "À l'oral, というと devient souvent っていうと : le même « quand on parle de curry », suivi de ce qu'il évoque. On ne cite personne.",
+            "es": "Al hablar, というと suele volverse っていうと: el mismo «si de curry se trata», seguido de lo que evoca. No se cita a nadie.",
+            "id": "Dalam percakapan, というと sering menjadi っていうと: “kalau soal kare” yang sama, diikuti apa yang teringat. Tidak ada yang dikutip."
+          },
+          "pair": [
+            "カレーというと",
+            "カレーっていうと"
+          ],
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "Against a quote + と言うと",
+            "fr": "Face à citation + と言うと",
+            "es": "Frente a cita + と言うと",
+            "id": "Dibanding kutipan + と言うと"
+          },
+          "jp": "「おはよう」と言うと、弟はにっこりわらった。",
+          "tr": {
+            "en": "When I said « good morning », my little brother smiled.",
+            "fr": "Quand j'ai dit « bonjour », mon petit frère a souri.",
+            "es": "Cuando dije «buenos días», mi hermano menor sonrió.",
+            "id": "Waktu aku bilang “selamat pagi”, adikku tersenyum."
+          },
+          "ask": {
+            "en": "A quote before と言うと. Is this « speaking of »?",
+            "fr": "Une citation devant と言うと. Est-ce « à propos de » ?",
+            "es": "Una cita antes de と言うと. ¿Es «hablando de»?",
+            "id": "Ada kutipan sebelum と言うと. Apakah ini “omong-omong soal”?"
+          },
+          "choices": [
+            {
+              "en": "No: it says what happened when I said those words.",
+              "fr": "Non : elle dit ce qui s'est passé quand j'ai dit ces mots.",
+              "es": "No: dice qué pasó cuando dije esas palabras.",
+              "id": "Bukan: kalimat ini menceritakan apa yang terjadi saat aku mengucapkannya."
+            },
+            {
+              "en": "Yes: it raises « good morning » as a topic to comment on.",
+              "fr": "Oui : elle avance « bonjour » comme sujet à commenter.",
+              "es": "Sí: plantea «buenos días» como tema para comentarlo.",
+              "id": "Ya: kalimat ini mengangkat “selamat pagi” sebagai topik untuk dikomentari."
+            },
+            {
+              "en": "Yes: it explains what « good morning » means.",
+              "fr": "Oui : elle explique ce que veut dire « bonjour ».",
+              "es": "Sí: explica qué significa «buenos días».",
+              "id": "Ya: kalimat ini menjelaskan arti “selamat pagi”."
+            }
+          ],
+          "why": {
+            "en": "After a quote, と言うと is the verb « say » with the と of « when »: I said it, then my brother smiled. « Speaking of » is followed by what the word brings to mind, not by what happened next.",
+            "fr": "Après une citation, と言うと, c'est le verbe « dire » avec le と de « quand » : je l'ai dit, puis mon frère a souri. « À propos de » est suivi de ce que le mot évoque, pas de ce qui s'est passé ensuite.",
+            "es": "Tras una cita, と言うと es el verbo «decir» con el と de «cuando»: lo dije y luego mi hermano sonrió. «Hablando de» va seguido de lo que la palabra evoca, no de lo que pasó después.",
+            "id": "Setelah kutipan, と言うと adalah kata kerja “berkata” dengan と “ketika”: aku mengucapkannya, lalu adikku tersenyum. “Omong-omong soal” diikuti apa yang teringat dari kata itu, bukan apa yang terjadi kemudian."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "them": {
+          "en": "Clerk",
+          "fr": "Agent",
+          "es": "Personal de taquilla",
+          "id": "Petugas loket"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "jp": "バスは南口から出ていますよ。",
+            "en": "The buses leave from the south exit.",
+            "fr": "Les bus partent de la sortie sud.",
+            "es": "Los autobuses salen por la salida sur.",
+            "id": "Bus berangkat dari pintu selatan."
+          },
+          {
+            "who": "me",
+            "jp": "南口というと、デパートがある方ですか。",
+            "en": "By the south exit, do you mean the side with the department store?",
+            "fr": "La sortie sud, c'est le côté du grand magasin ?",
+            "es": "¿La salida sur es la del lado de la tienda departamental?",
+            "id": "Pintu selatan itu yang ada toserbanya?"
+          },
+          {
+            "who": "them",
+            "jp": "はい。デパートの前がバス乗り場です。",
+            "en": "Yes. The bus stop is in front of the department store.",
+            "fr": "Oui. L'arrêt de bus est devant le grand magasin.",
+            "es": "Sí. La parada está frente a la tienda departamental.",
+            "id": "Ya. Halte busnya di depan toserba itu."
+          }
+        ],
+        "note": {
+          "en": "南口というと takes up the clerk's word to check which side is meant, and ですか leaves the answer to the clerk. Checking takes というと, never といえば.",
+          "fr": "南口というと reprend le mot de l'agent pour vérifier de quel côté il s'agit, et ですか lui laisse la réponse. Pour vérifier, on prend というと, jamais といえば.",
+          "es": "南口というと retoma la palabra del personal para comprobar de qué lado se trata, y ですか le deja la respuesta. Para comprobar se usa というと, nunca といえば.",
+          "id": "南口というと mengambil kata petugas untuk memastikan sisi mana yang dimaksud, dan ですか menyerahkan jawabannya kepada petugas. Untuk memastikan, pakai というと, bukan といえば."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "急行に乗れば、早く着きますよ。",
+            "en": "If you take the express, you'll get there sooner.",
+            "fr": "Si vous prenez l'express, vous arriverez plus tôt.",
+            "es": "Si toma el expreso, llegará más temprano.",
+            "id": "Kalau naik kereta ekspres, Anda akan sampai lebih cepat."
+          },
+          "task": {
+            "en": "Check that by « the express » the clerk means the ten o'clock train.",
+            "fr": "Vérifie que par « l'express », l'agent veut dire le train de dix heures.",
+            "es": "Comprueba que con «el expreso» se refiere al tren de las diez.",
+            "id": "Pastikan bahwa yang dimaksud petugas dengan “kereta ekspres” adalah kereta jam sepuluh."
+          },
+          "choices": [
+            "急行というと、十時の電車ですか。",
+            "急行って、どんな電車ですか。",
+            "急行といえば、十時の電車がいいですね。"
+          ],
+          "why": {
+            "en": "急行というと checks that the express is the ten o'clock train. 急行って、どんな電車ですか asks what an express is, and 急行といえば… only remarks that the ten o'clock one is nice.",
+            "fr": "急行というと vérifie que l'express est bien le train de dix heures. 急行って、どんな電車ですか demande ce qu'est un express, et 急行といえば… remarque seulement que celui de dix heures est bien.",
+            "es": "急行というと comprueba que el expreso es el tren de las diez. 急行って、どんな電車ですか pregunta qué es un expreso, y 急行といえば… solo comenta que el de las diez está bien.",
+            "id": "急行というと memastikan bahwa kereta ekspres itu kereta jam sepuluh. 急行って、どんな電車ですか menanyakan kereta ekspres itu apa, dan 急行といえば… hanya berkomentar bahwa kereta jam sepuluh itu bagus."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What is the speaker saying about winter?",
+            "fr": "Que dit la personne à propos de l'hiver ?",
+            "es": "¿Qué dice quien habla sobre el invierno?",
+            "id": "Apa yang dikatakan pembicara tentang musim dingin?"
+          },
+          "jp": "冬というと、こたつとみかんだね。",
+          "tr": {
+            "en": "When it comes to winter, it's the kotatsu and mandarins, isn't it?",
+            "fr": "L'hiver, c'est le kotatsu et les mandarines, pas vrai ?",
+            "es": "Hablando del invierno, son el kotatsu y las mandarinas, ¿no?",
+            "id": "Kalau musim dingin, ya kotatsu dan jeruk, kan?"
+          },
+          "choices": [
+            {
+              "en": "What winter brings to mind: the kotatsu and mandarins.",
+              "fr": "Ce que l'hiver évoque : le kotatsu et les mandarines.",
+              "es": "Lo que el invierno trae a la mente: el kotatsu y las mandarinas.",
+              "id": "Apa yang teringat soal musim dingin: kotatsu dan jeruk."
+            },
+            {
+              "en": "What the word « winter » means, as a dictionary would say.",
+              "fr": "Ce que veut dire le mot « hiver », comme un dictionnaire.",
+              "es": "Lo que significa la palabra «invierno», como un diccionario.",
+              "id": "Arti kata “musim dingin”, seperti di kamus."
+            },
+            {
+              "en": "That winter is coming soon, so it's time for mandarins.",
+              "fr": "Que l'hiver arrive bientôt, et qu'il est temps de manger des mandarines.",
+              "es": "Que pronto llega el invierno y ya es hora de comer mandarinas.",
+              "id": "Bahwa musim dingin segera tiba, jadi saatnya makan jeruk."
+            }
+          ],
+          "why": {
+            "en": "冬というと puts winter forward and says what it calls to mind; こたつとみかん is that picture. It is no definition (that is というのは), and nothing says winter is near.",
+            "fr": "冬というと avance l'hiver et dit ce qu'il évoque ; こたつとみかん est cette image. Ce n'est pas une définition (ce serait というのは), et rien ne dit que l'hiver approche.",
+            "es": "冬というと plantea el invierno y dice lo que evoca; こたつとみかん es esa imagen. No es una definición (eso sería というのは), y nada dice que el invierno se acerque.",
+            "id": "冬というと mengangkat musim dingin dan menyebut apa yang teringat; こたつとみかん adalah gambaran itu. Ini bukan definisi (itu というのは), dan tidak ada yang bilang musim dingin sudah dekat."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "日本の古い町＿＿＿、やっぱり京都でしょう。",
+          "tr": {
+            "en": "When it comes to old towns in Japan, it has to be Kyoto.",
+            "fr": "Les vieilles villes du Japon ? Kyoto, forcément.",
+            "es": "Hablando de ciudades antiguas de Japón, tiene que ser Kioto.",
+            "id": "Kalau soal kota tua di Jepang, pasti Kyoto."
+          },
+          "choices": [
+            "といえば",
+            "といって",
+            "といった"
+          ],
+          "why": {
+            "en": "といえば, the ば form of いう, raises the topic: « if one says old towns… ». といって links saying to a next act, and といった must sit before a noun (京都といった町).",
+            "fr": "といえば, la forme en ば de いう, avance le sujet : « si on dit vieilles villes… ». といって relie le fait de dire à une action suivante, et といった doit précéder un nom (京都といった町).",
+            "es": "といえば, la forma en ば de いう, plantea el tema: «si se dice ciudades antiguas…». といって une el decir con una acción siguiente, y といった debe ir antes de un sustantivo (京都といった町).",
+            "id": "といえば, bentuk ば dari いう, mengangkat topik: “kalau disebut kota tua…”. といって menyambung tindakan berkata dengan tindakan berikutnya, dan といった harus diikuti kata benda (京都といった町)."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your friend mentions summer vacation, which reminds you of the festival next week. Bring it up, casually.",
+            "fr": "Ton ami parle des vacances d'été, et ça te rappelle la fête de la semaine prochaine. Parles-en, entre amis.",
+            "es": "Tu amigo menciona las vacaciones de verano y te recuerda el festival de la semana que viene. Menciónalo, en tono coloquial.",
+            "id": "Temanmu menyebut liburan musim panas, dan itu mengingatkanmu pada festival minggu depan. Ungkitlah dengan santai."
+          },
+          "choices": [
+            "夏休みといえば、来週おまつりがあるよ。",
+            "夏休みというのは、来週おまつりがあることだよ。",
+            "夏休みというと、来週のおまつりのこと？"
+          ],
+          "why": {
+            "en": "といえば takes up the word your friend just said to bring in what it reminds you of. というのは would define the vacation, and というと…のこと？ would ask what your friend meant, when you are the one bringing it up.",
+            "fr": "といえば reprend le mot de ton ami pour amener ce qu'il te rappelle. というのは définirait les vacances, et というと…のこと？ demanderait ce que ton ami voulait dire, alors que c'est toi qui en parles.",
+            "es": "といえば retoma la palabra de tu amigo para sacar lo que te recuerda. というのは definiría las vacaciones, y というと…のこと？ preguntaría qué quiso decir tu amigo, cuando eres tú quien lo menciona.",
+            "id": "といえば mengambil kata yang baru diucapkan temanmu untuk mengangkat hal yang teringat. というのは akan mendefinisikan liburan, dan というと…のこと？ akan menanyakan maksud temanmu, padahal kamulah yang mengungkitnya."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does 九時というと do in this line?",
+            "fr": "Que fait 九時というと dans cette phrase ?",
+            "es": "¿Qué hace 九時というと en esta frase?",
+            "id": "Apa fungsi 九時というと dalam kalimat ini?"
+          },
+          "jp": "九時というと、会議が始まる前ですね。",
+          "tr": {
+            "en": "Nine o'clock: that's before the meeting starts, right?",
+            "fr": "Neuf heures, c'est avant le début de la réunion, n'est-ce pas ?",
+            "es": "Las nueve es antes de que empiece la reunión, ¿verdad?",
+            "id": "Jam sembilan itu sebelum rapat dimulai, ya?"
+          },
+          "choices": [
+            {
+              "en": "It takes up « nine » to check: before the meeting, then?",
+              "fr": "Il reprend « neuf heures » pour vérifier : avant la réunion, donc ?",
+              "es": "Retoma «las nueve» para comprobar: ¿antes de la reunión, entonces?",
+              "id": "Mengambil “jam sembilan” untuk memastikan: berarti sebelum rapat?"
+            },
+            {
+              "en": "It tells what happened when someone said « nine ».",
+              "fr": "Il raconte ce qui s'est passé quand on a dit « neuf heures ».",
+              "es": "Cuenta qué pasó cuando alguien dijo «las nueve».",
+              "id": "Menceritakan apa yang terjadi saat seseorang menyebut “jam sembilan”."
+            },
+            {
+              "en": "It sets nine o'clock as the time the meeting starts.",
+              "fr": "Il fixe neuf heures comme l'heure où commence la réunion.",
+              "es": "Fija las nueve como la hora en que empieza la reunión.",
+              "id": "Menetapkan jam sembilan sebagai waktu rapat dimulai."
+            }
+          ],
+          "why": {
+            "en": "Xというと takes up a time just mentioned to check what it means for them; ですね asks for a yes. Nothing happened when nine was said, and the meeting starts after nine, not at it.",
+            "fr": "Xというと reprend une heure qu'on vient de dire pour vérifier ce qu'elle implique ; ですね attend un oui. Rien ne s'est passé quand on a dit neuf heures, et la réunion commence après, pas à neuf heures.",
+            "es": "Xというと retoma una hora recién dicha para comprobar qué implica; ですね espera un sí. Nada pasó cuando se dijo «las nueve», y la reunión empieza después, no a las nueve.",
+            "id": "Xというと mengambil jam yang baru disebut untuk memastikan artinya; ですね meminta jawaban ya. Tidak ada yang terjadi saat jam sembilan disebut, dan rapat dimulai setelahnya, bukan tepat jam sembilan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes this casual line?",
+            "fr": "Quelle forme complète cette réplique familière ?",
+            "es": "¿Qué forma completa esta frase coloquial?",
+            "id": "Bentuk mana yang melengkapi kalimat santai ini?"
+          },
+          "jp": "すし＿＿＿、やっぱりこの店だよ。",
+          "tr": {
+            "en": "When it comes to sushi, this place is the one.",
+            "fr": "Les sushis ? C'est ce restaurant, sans hésiter.",
+            "es": "Si de sushi se trata, este lugar es el mejor.",
+            "id": "Kalau soal sushi, ya restoran ini."
+          },
+          "choices": [
+            "っていうと",
+            "っていう",
+            "って言って"
+          ],
+          "why": {
+            "en": "っていうと is というと in speech: sushi brings this place to mind. っていう must be followed by the noun it names (すしっていう店), and って言って, « saying… », leads to an act.",
+            "fr": "っていうと, c'est というと à l'oral : les sushis font penser à ce restaurant. っていう doit être suivi du nom qu'il nomme (すしっていう店), et って言って, « en disant… », mène à une action.",
+            "es": "っていうと es というと al hablar: el sushi trae a la mente este lugar. っていう debe ir seguido del sustantivo que nombra (すしっていう店), y って言って, «diciendo…», lleva a una acción.",
+            "id": "っていうと adalah というと versi lisan: sushi mengingatkan pada restoran ini. っていう harus diikuti kata benda yang dinamainya (すしっていう店), dan って言って, “sambil berkata…”, mengarah ke suatu tindakan."
+          }
+        }
+      ]
+    }
+  },
+  {
     "pattern": "から〜にかけて",
     "structure": "A + から + B + にかけて",
     "structure_fr": "A + から + B + にかけて",
