@@ -758,6 +758,10 @@ def fetch_youtube_track(video_id: str, translations: dict | None = None) -> list
     cues = _srv3_cues(transcript, video_id)
     if cues is None:
         cues = _plain_cues(transcript, video_id)
+    if manual is None:
+        # The recogniser's own (plan 348): its cues end where its window
+        # did, not where a word does, which study/cue_tidy.rejoin mends.
+        cues = [{**cue, "recognised": True} for cue in cues]
     if manual is not None and generated is not None:
         heard = _srv3_cues(generated, video_id)
         if heard:

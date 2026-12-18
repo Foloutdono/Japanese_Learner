@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **348** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox). `git ls-tree HEAD plans/` under-reports
+  The next free number is **349** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -72,7 +72,7 @@ runtime purpose.
   sceneries, plan 309; `PRINTS_REV` in `carousel/sceneries.js` is held equal),
   `SORT_REV` in `study/lyrics_sort.py` (which lines of a song are sung,
   plan 264), `CUT_REV` in `study/line_cut.py` (what a stored video
-  session's lines are cut into), `PAPER_REV` in `study/duel_paper.py`
+  session's lines are, tidied and cut, plan 348), `PAPER_REV` in `study/duel_paper.py`
   (a duel's sprint, plan 279: a duel keeps the paper it was dealt),
   `REV` in `frontend/scripts/duel-music/build.mjs` (a duel's music and
   sounds, plan 285).
@@ -277,6 +277,24 @@ runtime purpose.
   song and that no lesson taught (ほど, より, の for が) is a point of its own,
   not a gloss: its refusals are its counter-cases, pinned in
   `tests/test_grammar_precision.py`.
+- **A subtitle is tidied before it is studied (plan 348).**
+  `study/cue_tidy.py` reads a track as the lines it means to show, in
+  `routes/video._materialize` and, once a `CUT_REV`, over a stored
+  session in `_current`: a note in square brackets ([音楽], anywhere,
+  inside a word too) or a sound in round ones (（笑）) is taken out, and a
+  cue left with nothing is no line; a space is closed only where it cuts
+  a word or a chain (郵便 局, 知って いる), never a phrase's breath (plan
+  335); a romaji tail that spells its line out is dropped. Two cues are
+  one line again where their boundary cuts a word: a STRONG cut (a form
+  only an ending completes, an ending or a chain's verb opening the
+  line, two nouns the dictionary writes as one, a figure and its
+  counter, a mark) on any track, a WEAK one (a particle opening the line,
+  a modifier closing one) only on a recogniser's track, which the link
+  fetch marks (`recognised`) and a stored one shows by its strong cuts; a
+  song's lines (`_sung`) are never joined. A rule is believed only where
+  the line joined and its pieces read apart agree on the words either
+  side (なるんだ | からくり is no だから), and is pinned in
+  `tests/test_cue_tidy.py` beside the lyric it must leave alone.
 - **A run of the deck's nouns is the dictionary's word (plan 280).**
   Where JMdict writes a run of deck nouns as one word (電話番号, 観光客,
   記者会見), the breakdown reads that word, as the dictionary reads it
