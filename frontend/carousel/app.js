@@ -1701,10 +1701,12 @@ export function duelPage(ctx, p, x, y, w, h, u, { kind, worth, share = 0, prompt
 }
 
 /** The answers docked under the thumb (.exam-tiles in .pvp-dock): a word's
- *  meanings one under another, a reading or a spelling two by two; the
- *  picked one, once answered, in the verdict's ink, never the right one
- *  shown. Each tile's centre is returned with the height. */
-export function duelTiles(ctx, p, x, y, w, u, { choices, two, picked = null, verdict = null }) {
+ *  meanings one under another, a reading, a spelling or a kana's romaji
+ *  two by two, in the Japanese face where `jp` (a romaji in the Latin
+ *  one, plan 289); the picked one, once answered, in the verdict's ink,
+ *  never the right one shown. Each tile's centre is returned with the
+ *  height. */
+export function duelTiles(ctx, p, x, y, w, u, { choices, two, jp = two, picked = null, verdict = null }) {
   const c = duelInks(p)
   const cols = two ? 2 : 1
   const gap = (two ? 8 : 6) * u
@@ -1736,9 +1738,10 @@ export function duelTiles(ctx, p, x, y, w, u, { choices, two, picked = null, ver
     text(ctx, String(i + 1), cx, cy + 15.2 * u * 0.36, { f: font(700, 15.2 * u, 'latin'), color: ink ? c.panel : c.soft, align: 'center' })
     const room = tw - 47 * u - 8 * u
     if (two) {
+      const face = jp ? 'jp' : 'latin'
       let z = 17.92 * u
-      while (z > 11 * u && measure(ctx, label, font(600, z, 'jp')) > room) z -= 0.5 * u
-      text(ctx, label, tx + 47 * u, cy + z * 0.38, { f: font(600, z, 'jp'), color: c.onPanel })
+      while (z > 11 * u && measure(ctx, label, font(600, z, face)) > room) z -= 0.5 * u
+      text(ctx, label, tx + 47 * u, cy + z * (jp ? 0.38 : 0.36), { f: font(600, z, face), color: c.onPanel })
     } else {
       let z = 13.12 * u
       while (z > 10 * u && measure(ctx, label, font(500, z, 'latin')) > room) z -= 0.5 * u
