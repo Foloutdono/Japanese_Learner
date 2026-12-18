@@ -355,6 +355,7 @@ export default function KanjiRun({ session }) {
               stamp={gates.stamp}
               stage={card.stage}
               progress={card.progress ?? null}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               {renderer === RENDER.TYPE ? (

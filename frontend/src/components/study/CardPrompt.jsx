@@ -338,7 +338,7 @@ export default function CardPrompt({
       <PromptCard className="grammar-prompt" foot={foot}>
         {/* A ladder card shows the point's steps in its corner (plan
             194); Choisir and Construire draw their own. */}
-        {step && !isContrast && !isBuild && <PointLine card={c} t={t} />}
+        {step && !isContrast && !isBuild && <PointLine card={c} revealed={Boolean(answered)} t={t} />}
         {/* Every mode here is the same card with a different front: a
             rule, a meaning, or a sentence. The flip is the reveal in
             all three, and switching the choices on replaces the flip

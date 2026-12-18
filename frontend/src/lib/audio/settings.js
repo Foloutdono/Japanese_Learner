@@ -14,6 +14,12 @@ const VOLUME_KEY = 'jp-app-volumes'
 
 export const SOUND_CATEGORIES = ['kana', 'tts', 'sfx', 'ui', 'jingle', 'announcement', 'ambiance']
 
+// How far a slider goes (plan 349): past full, since full was still
+// quiet beside a phone's other apps for some learners. The output
+// stage's limiter (mixer.js) holds what the boost pushes past full
+// scale, so a slider at 200% is louder, never clipped.
+export const MAX_VOLUME = 2
+
 export const DEFAULT_VOLUMES = {
   master:       1,
   kana:         1,
@@ -32,7 +38,10 @@ export const DEFAULT_VOLUMES = {
 // or a per-sound map.
 export const BASE_GAIN = {
   kana: 0.8,
-  tts:  0.9,
+  // The card readings, dictation and the tours' lines: 1.1 since plan
+  // 349 (from 0.9, +1.7 dB), the owner's call that the voice sat a
+  // shade under the rest at full volume.
+  tts:  1.1,
   // ── Levelling the effects ───────────────────────────────
   // Measured, not guessed: each number is target ÷ measured, where
   // "measured" is the loudest 42ms window of RMS at the bus. That
@@ -188,7 +197,7 @@ export function getVolume(category) {
 }
 
 export function setVolume(category, value) {
-  const next = clamp01(value)
+  const next = Math.min(MAX_VOLUME, Math.max(0, Number(value) || 0))
   if (volumes[category] === next) return
   volumes = { ...volumes, [category]: next }
   try { window.localStorage.setItem(VOLUME_KEY, JSON.stringify(volumes)) } catch { /* not persisted */ }

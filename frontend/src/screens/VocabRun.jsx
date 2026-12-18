@@ -370,6 +370,7 @@ export default function VocabRun({ session }) {
               stamp={gates.stamp}
               stage={card.stage}
               progress={card.progress ?? null}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               {/* Study.dc.html's footer strip: what this card is, and

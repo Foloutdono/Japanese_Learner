@@ -2,7 +2,7 @@ import logging
 import random
 from fastapi import APIRouter, Depends, HTTPException, Query
 from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits
+from core import credits, learner_study_prefs
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -335,6 +335,10 @@ def mark_tutorials(cards: list[dict], user_id: str) -> list[dict]:
     for c in cards:
         c.setdefault("tutorial", False)
     if not pending:
+        return cards
+    # A learner who turned the tour off in Réglages › Personalize (plan
+    # 349) meets a new point on its card; its lesson stays a tap away.
+    if not learner_study_prefs.read(user_id)["grammar_tour"]:
         return cards
     raw_ids = sorted({c["raw_id"] for c in pending})
     conn = db_conn()

@@ -324,6 +324,7 @@ export default function StudyRun({ session }) {
               active={activeHints}
               onToggle={toggleHint}
               disabled={gates.locked}
+              session={session}
             />
 
             <CardTransition
@@ -333,6 +334,7 @@ export default function StudyRun({ session }) {
               stage={nc.stage}
               progress={nc.progress ?? null}
               ladder={Boolean(nc.step)}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               <CardPrompt

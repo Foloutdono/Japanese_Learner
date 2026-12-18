@@ -24,7 +24,7 @@
 // makes a volume slider move sounds that are already playing.
 import './mixer'
 
-export { SOUND_CATEGORIES, DEFAULT_VOLUMES, toggleMute, useMuted, setVolume, useVolumes } from './settings'
+export { SOUND_CATEGORIES, DEFAULT_VOLUMES, MAX_VOLUME, toggleMute, useMuted, setVolume, useVolumes } from './settings'
 export { isSpeakOnReveal, toggleSpeakOnReveal, useSpeakOnReveal } from './reveal'
 export { preload } from './context'
 // playClick/playToggle come from chimes, not playback: chimes is the
