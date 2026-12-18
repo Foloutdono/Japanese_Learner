@@ -31,14 +31,14 @@ from core.rls import enable_rls
 from core.auth import get_user_id
 from core.history import HISTORY_LIMIT, LIBRARY_SESSION, trim_history
 from core.srs_instance import srs
-from study import line_translate, lyrics_sort, morphology, song_transcribe
+from study import cue_tidy, line_translate, lyrics_sort, morphology, song_transcribe
 from study.llm_shared import LLMUnavailable, hears_audio
 from study.analysis import LOCAL_REV, analyze_local, attach_user_state
 from study.captions import (
     parse_track, parse_pasted_transcript, parse_video_id, fetch_youtube_track,
-    proxy_configured, CaptionParseError, CaptionFetchError,
+    proxy_configured, CaptionParseError, CaptionFetchError, _LYRIC_FORMATS,
 )
-from study.cue_sentences import sentences_from_cues
+from study.cue_sentences import is_japanese, sentences_from_cues
 from study.line_cut import CUT_REV, TARGET_LINE_WIDTH, cut_line, line_width
 from study.word_timing import align_cues
 from study.sentences import MAX_SENTENCES
@@ -345,7 +345,8 @@ def _video_worker(session_id: int, source: str, source_ref: str, content: str | 
     # and its job 'running' until the stale cutoff, holding one of the
     # learner's _MAX_PREPARING_PER_USER slots the whole time.
     try:
-        _materialize(session_id, cues, translated, timing, tracks, window_start, window_end)
+        _materialize(session_id, cues, translated, timing, tracks, window_start, window_end,
+                     sung=_sung(source, filename))
     except Exception:
         logger.exception("Unexpected error preparing session %s", session_id)
         try:
@@ -357,10 +358,39 @@ def _video_worker(session_id: int, source: str, source_ref: str, content: str | 
             logger.exception("Could not mark session %s failed", session_id)
 
 
+def _sung(source: str, name: str | None) -> bool:
+    """Whether a session's lines are a song's sung lines: a song heard
+    (plan 317) or a lyrics file (study/captions._LYRIC_FORMATS). A sung
+    line is the line the singer stopped on, and is never joined to the
+    next (study/cue_tidy.rejoin, plan 348)."""
+    if source == "song":
+        return True
+    return source == "upload" and (name or "").rsplit(".", 1)[-1].lower() in _LYRIC_FORMATS
+
+
+def _curated(cues: list[dict], sung: bool) -> list[dict]:
+    """`cues` as the lines they mean to show (plan 348, study/cue_tidy):
+    the notes, the spaces inside a word and the romaji tails taken out,
+    and, but in a song, two cues cut through a word one line again. A
+    track the link fetch knows is the recogniser's says so on its cues;
+    any other is read off its cuts."""
+    tidied = cue_tidy.tidy_track(cues)
+    if not tidied:
+        # Nothing but notes: shown as the file has them, not as nothing.
+        return cues
+    cues = tidied
+    if sung:
+        return cues
+    heard = True if cues and all(c.get("recognised") for c in cues) else None
+    return cue_tidy.rejoin(cues, heard)
+
+
 def _materialize(session_id: int, cues: list[dict], translated: dict, timing: str | None,
-                 tracks: dict | None, window_start: float | None, window_end: float | None) -> None:
+                 tracks: dict | None, window_start: float | None, window_end: float | None,
+                 sung: bool = False) -> None:
     """The session's lines, from its read track: timed, translated where
-    a track carries them, analysed by the local tier and stored."""
+    a track carries them, tidied (_curated), analysed by the local tier
+    and stored."""
     # The recognised track beside a hand-written one (the grab sends
     # both; the link fetch reads both itself and returns its lines
     # timed, plan 221): its word times lent to the lines it agrees with.
@@ -384,6 +414,9 @@ def _materialize(session_id: int, cues: list[dict], translated: dict, timing: st
         cues = _with_translations(cues, translated)
     except Exception:
         logger.warning("The translations of session %s were skipped", session_id, exc_info=True)
+    # After the timing and the translations, which are lined up with the
+    # track as its file has it; a joined line carries both its halves'.
+    cues = _curated(cues, sung)
 
     all_sentences = sentences_from_cues(cues, window_start, window_end)
     truncated = max(0, len(all_sentences) - MAX_SENTENCES)
@@ -501,7 +534,7 @@ def _hear_song(session_id: int, wav: bytes, lyrics: list[str], user_id: str) -> 
         _fail_session(session_id, "Something went wrong hearing this song. Please try again.", "song_failed")
         return
     try:
-        _materialize(session_id, cues, {}, None, None, None, None)
+        _materialize(session_id, cues, {}, None, None, None, None, sung=True)
     except Exception:
         logger.exception("Unexpected error preparing song session %s", session_id)
         try:
@@ -891,7 +924,7 @@ def _neighbours(lines: list[dict], k: int) -> dict:
     return {"before": text(k - 1), "after": text(k + 1)}
 
 
-def _current(session_id: int, sentences: list[dict]) -> list[dict]:
+def _current(session_id: int, sentences: list[dict], sung: bool = False) -> list[dict]:
     """The session's lines, each analysed by the local tier as it reads
     today -- a line stored under another LOCAL_REV is analysed again,
     and the session saved with it so that is paid once.
@@ -906,35 +939,50 @@ def _current(session_id: int, sentences: list[dict]) -> list[dict]:
     tokenizer nothing is remade -- "analysis unavailable" is no
     improvement on an older analysis.
 
-    A line wider than study/line_cut.TARGET_LINE_WIDTH, stored before
-    the lines were held to today's rule (plan 235, then two rows on a
-    phone, 2026-10-20), is cut as a new session's would be, each piece
-    analysed and timed on its own, and carries the rule's CUT_REV after,
-    cut or not, so a line with nowhere clean to cut is tried once. The
-    session's indices move with it, which is why every route that reads
-    a line by its index reads it through here."""
+    A session stored under another CUT_REV is read again as a new one's
+    track would be: tidied and joined where a cue cut through a word
+    (plan 348, _curated; `sung` as _sung says), and a line wider than
+    study/line_cut.TARGET_LINE_WIDTH cut (plan 235, then two rows on a
+    phone, 2026-10-20), each new line analysed and timed on its own. A
+    line the curation leaves as it was keeps its analysis, and every
+    line carries the rule's CUT_REV after, so a session is curated once.
+    The session's indices move with it, which is why every route that
+    reads a line by its index reads it through here."""
     if not morphology.MORPHOLOGY_AVAILABLE:
         return sentences
 
     def wide(s):
-        return (not s.get("foreign") and s.get("cut_rev") != CUT_REV
-                and line_width(s.get("text") or "") > TARGET_LINE_WIDTH)
+        return not s.get("foreign") and line_width(s.get("text") or "") > TARGET_LINE_WIDTH
 
-    if all(s.get("local_rev") == LOCAL_REV and not wide(s) for s in sentences):
+    if all(s.get("local_rev") == LOCAL_REV and s.get("cut_rev") == CUT_REV for s in sentences):
         return sentences
-    # The lines first, cut where they are cut, so that each is read with
-    # the lines either side of it as they will stand (_neighbours).
+    recut = any(s.get("cut_rev") != CUT_REV for s in sentences)
+    # The lines first, as they will stand, so that each is read with the
+    # lines either side of it (_neighbours).
     lines = []
     changed = False
-    for s in sentences:
-        if s.get("foreign"):
-            changed |= s.get("local_rev") != LOCAL_REV
-            lines.append(({**s, "local_rev": LOCAL_REV}, None))
+    for s, cue in _stored_cues(sentences, sung) if recut else ((s, None) for s in sentences):
+        if s is None:
+            # A line the curation made: cut and analysed as a new one is.
+            changed = True
+            if not is_japanese(cue["text"]):
+                lines.append(({"text": cue["text"], "tokens": [], "grammar": [], "level": None, "grade": None,
+                               "available": True, "foreign": True, "cue_start": cue.get("start"),
+                               "cue_end": cue.get("end"), "local_rev": LOCAL_REV, "cut_rev": CUT_REV,
+                               **({"word_times": cue["words"]} if cue.get("words") else {})}, None))
+                continue
+            for piece in cut_line(cue["text"], cue.get("start"), cue.get("end"), cue.get("words")):
+                lines.append((None, piece))
             continue
-        pieces = cut_line(s["text"], s.get("cue_start"), s.get("cue_end"), s.get("word_times")) if wide(s) else None
+        if s.get("foreign"):
+            changed |= s.get("local_rev") != LOCAL_REV or s.get("cut_rev") != CUT_REV
+            lines.append(({**s, "local_rev": LOCAL_REV, "cut_rev": CUT_REV}, None))
+            continue
+        pieces = (cut_line(s["text"], s.get("cue_start"), s.get("cue_end"), s.get("word_times"))
+                  if s.get("cut_rev") != CUT_REV and wide(s) else None)
         if s.get("local_rev") == LOCAL_REV and (pieces is None or len(pieces) == 1):
             # Current, and nowhere to cut it: kept, and marked tried.
-            if pieces is not None:
+            if s.get("cut_rev") != CUT_REV:
                 changed = True
                 s = {**s, "cut_rev": CUT_REV}
             lines.append((s, None))
@@ -974,6 +1022,21 @@ def _current(session_id: int, sentences: list[dict]) -> list[dict]:
     except Exception:
         logger.exception("Could not store the re-analysed lines of video session %s", session_id)
     return fresh
+
+
+def _stored_cues(sentences: list[dict], sung: bool):
+    """A stored session's lines read again as its track (_curated): each
+    (line, None) for a stored line the curation left as it was, (None,
+    cue) for one it changed or made."""
+    cues = [{"text": s.get("text") or "", "start": s.get("cue_start"), "end": s.get("cue_end"),
+             **({"words": s["word_times"]} if s.get("word_times") else {}), "line": k}
+            for k, s in enumerate(sentences)]
+    for cue in _curated(cues, sung):
+        stored = sentences[cue["line"]]
+        if cue["text"] == (stored.get("text") or "") and cue.get("end") == stored.get("cue_end"):
+            yield stored, None
+        else:
+            yield None, cue
 
 
 def _job_state(session_id: int) -> str:
@@ -1052,7 +1115,8 @@ def get_video_session(session_id: int, user_id: str = Depends(get_user_id)):
         )
 
     states = srs.get_user_states(user_id)
-    sentences = [attach_user_state(s, states, user_id) for s in _current(session_id, session["sentences"] or [])]
+    lines = _current(session_id, session["sentences"] or [], _sung(session["source"], session["source_ref"]))
+    sentences = [attach_user_state(s, states, user_id) for s in lines]
     return {
         "status": "ready",
         "source": session["source"],
@@ -1239,7 +1303,7 @@ def explain_video_sentence(session_id: int, index: int, payload: ExplainPayload,
         raise HTTPException(status_code=409, detail="Session is not ready yet")
 
     # Through _current, as GET read them: the indices the client holds.
-    sentences = _current(session_id, session["sentences"] or [])
+    sentences = _current(session_id, session["sentences"] or [], _sung(session["source"], session["source_ref"]))
     if index < 0 or index >= len(sentences):
         raise HTTPException(status_code=404, detail="No such sentence in this session")
 
@@ -1286,7 +1350,7 @@ def translate_video_lines(session_id: int, payload: TranslationsPayload,
         raise HTTPException(status_code=404, detail="Session not found")
     if session["status"] != "ready":
         raise HTTPException(status_code=409, detail="Session is not ready yet")
-    sentences = _current(session_id, session["sentences"] or [])
+    sentences = _current(session_id, session["sentences"] or [], _sung(session["source"], session["source_ref"]))
     return translated_block(user_id, "video_sessions", session_id, sentences,
                             session["translations"], payload, "video")
 
@@ -1319,7 +1383,7 @@ def sort_video_lyrics(session_id: int, user_id: str = Depends(get_user_id)):
         raise HTTPException(status_code=404, detail="Session not found")
     if session["status"] != "ready":
         raise HTTPException(status_code=409, detail="Session is not ready yet")
-    sentences = _current(session_id, session["sentences"] or [])
+    sentences = _current(session_id, session["sentences"] or [], _sung(session["source"], session["source_ref"]))
     known = _stored_kinds(_load_lyrics_sort(session_id))
     # The file's name says which song it is more often than not
     # ("YOASOBI - 夜に駆ける.srt"); a link's video id says nothing.

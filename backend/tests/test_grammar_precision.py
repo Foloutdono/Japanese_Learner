@@ -4479,3 +4479,63 @@ class LineEndsOnAConnectiveTests(unittest.TestCase):
         for sentence in ("さよならさえ言えずに", "ありがとうさえ言えない"):
             with self.subTest(sentence=sentence):
                 self.assertEqual(found_in(sentence).get("〜さえ"), "さえ")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class AnalyserHistoryTests(unittest.TestCase):
+    """Plan 348: what the analyser's history showed unread, each point on
+    sentences written for it and beside the lookalike it must leave alone
+    (plan 272). A subtitle's line stops where its cue did, and speech says
+    って for と."""
+
+    def assertFound(self, pairs, found=True) -> None:
+        for sentence, pattern in pairs:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                (self.assertIn if found else self.assertNotIn)(pattern, found_in(sentence))
+
+    def test_a_line_left_on_tara_is_an_if(self) -> None:
+        # The result is the next line's; closing what is said, it suggests.
+        self.assertFound((("この本が気に入ったら", "〜たら"), ("もし時間があったら", "〜たら"),
+                          ("少し休んだら。", "〜たらどうですか")))
+        self.assertFound((("少し休んだら。", "〜たら"),), found=False)
+
+    def test_a_when_told_in_the_past(self) -> None:
+        self.assertFound((("駅に着いた時だった。", "〜とき"), ("十歳の時でした。", "〜とき")))
+        # The time a thing is due is no "when" (plan 152).
+        self.assertFound((("もう帰るべき時だ。", "〜とき"), ("もう寝るべき時だった。", "〜とき")), found=False)
+
+    def test_an_experience_before_its_noun(self) -> None:
+        self.assertFound((("一度も見たことのない景色", "〜ことがある"), ("前に行ったことのある店", "〜ことがある")))
+        self.assertFound((("今日は話すことのない日だ", "〜ことがある"),), found=False)
+
+    def test_whether_after_the_explaining_no(self) -> None:
+        self.assertFound((("本当に来るのかどうか分からない", "〜かどうか"),))
+        self.assertFound((("どうかお願いします", "〜かどうか"),), found=False)
+
+    def test_tte_said_for_to(self) -> None:
+        self.assertFound((("母は来ないって言ってた", "〜と言います"), ("明日行くって言うよ", "〜と言います"),
+                          ("猫っていう名前の店", "〜という"), ("先生っていうのは大変な仕事だ", "〜というのは")))
+        # What was said is no name; 持っていった is 持って行った.
+        self.assertFound((("明日行くって言うよ", "〜という"), ("荷物を持っていった", "〜という"),
+                          ("荷物を持っていった", "〜と言います"), ("それっていえば", "〜と言います")), found=False)
+
+    def test_while_still_a_student(self) -> None:
+        self.assertFound((("学生のうちに旅行したい", "〜うちに"),))
+        # The teacher's house.
+        self.assertFound((("先生のうちに遊びに行った", "〜うちに"),), found=False)
+
+    def test_a_thought_that_closes_on_ka(self) -> None:
+        self.assertFound((("旅行に行こうかと思っています", "〜と思います"), ("ちょっと待って", "〜て／〜ないで（依頼）")))
+        # "Thinking …" goes on in the next line; the west's や is a copula.
+        self.assertFound((("いいかなと思って", "〜て／〜ないで（依頼）"), ("そうやと思う", "や")), found=False)
+        self.assertFound((("本やノートを買った", "や"),))
+
+    def test_nari_of_ones_own_way_and_a_word_of_its_own(self) -> None:
+        self.assertFound((("子供なりに考えた", "〜なりに"), ("私なりに頑張った", "〜なりに")))
+        # 道なり is "following the road".
+        self.assertFound((("道なりに進んでください", "〜なりに"),), found=False)
+
+    def test_naito_dame_is_a_must(self) -> None:
+        self.assertFound((("もう帰らないとだめだよ", "〜ないといけない"),))
+        # "If you don't go, it will be ruined."
+        self.assertFound((("行かないとだめになる", "〜ないといけない"),), found=False)

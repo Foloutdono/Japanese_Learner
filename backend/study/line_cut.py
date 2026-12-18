@@ -57,11 +57,16 @@ MAX_LINE_WIDTH = 22
 TARGET_LINE_WIDTH = 16
 # A stored line cut by today's rule carries it (`cut_rev`), so a line
 # with nowhere clean to cut is not tried again at every opening
-# (routes/video._current). Bumped when what a line is cut into changes.
+# (routes/video._current). Bumped when what a line is cut into changes,
+# or what a track's lines are before they are cut.
 # 3: plan 314's breakdown -- the tokens and the points a line is never
 # cut through moved (にすぎない, ことがない, とは限らない whole; ほどで; 五、六
 # two numbers, their comma no breath).
-CUT_REV = 3
+# 4: plan 348 -- a track is tidied before it is cut (study/cue_tidy: its
+# notes, the spaces inside a word, a romaji tail) and two cues cut
+# through a word are one line again, so a stored session is read again
+# as its track once (routes/video._current).
+CUT_REV = 4
 # A piece narrower than this is a scrap (a ね！ on its own), dearer
 # than a less even cut.
 MIN_PIECE_WIDTH = 4
