@@ -2088,6 +2088,15 @@ def _resolve_morpheme(morphemes, i: int):
     by_weather = _by_weather(morphemes, i)
     if by_weather is not None:
         return by_weather
+    if m.lemma == "下さる" and m.cform.startswith("命令形") and not (
+            i and morphemes[i - 1].pos == "particle" and morphemes[i - 1].surface in ("て", "で")):
+        # (水をください, ご注意ください: the request, the deck's N5 ください
+        # "please (give me)", never the N4 くださる "to give (honorific)",
+        # which くださいました and くださった keep; 〜てください is the
+        # point's, plan 352)
+        for level, entry in _VOCAB_BY_KANA.get("ください", ()):
+            if not entry.get("kanji") and entry.get("kana") == "ください":
+                return level, entry, vocab_to_id(entry, level)
     if m.lemma == "亀" and m.surface == "かめ":
         return None                        # (the pool's 亀; the deck's かめ is 瓶, a jar)
     if m.surface == "ワン" and i + 1 < len(morphemes) and _katakana_written(morphemes[i + 1].surface) \
@@ -3435,6 +3444,45 @@ def resolve_please(morphemes, i: int):
     for level, entry in _VOCAB_BY_KANA.get("おねがいします", ()):
         if entry.get("kanji") == "お願いします":
             return level, entry, vocab_to_id(entry, level), 4
+    return None
+
+
+def resolve_visit(morphemes, i: int):
+    """(level, entry, raw_id, n) for お邪魔します or お邪魔しました closing
+    what is said: the deck's set phrase of a visit, said on stepping into
+    someone's home and, in the past, on leaving it (plan 352). UniDic cuts
+    it into お, the noun 邪魔, する and ます, and the breakdown read 邪魔
+    "hindrance" (N3) under the line a learner says at a friend's door.
+    As お願いします is (resolve_please): only where it ends its utterance,
+    a closing particle after it at most (お邪魔しますね), or quoted
+    (「お邪魔します」と言った without its brackets: お邪魔しますって). お邪魔
+    になる, 仕事の邪魔をする and お邪魔してもいいですか keep their parts:
+    there 邪魔 is the word itself."""
+    if i + 3 >= len(morphemes):
+        return None
+    o, nuisance, do = morphemes[i:i + 3]
+    if not (o.pos == "prefix" and o.surface in ("お", "御") and nuisance.pos == "noun"
+            and nuisance.surface in ("邪魔", "じゃま") and do.lemma in ("為る", "する") and do.surface == "し"):
+        return None
+    k = i + 3
+    if morphemes[k].lemma == "ます" and morphemes[k].surface == "ます":
+        k += 1
+    elif (morphemes[k].lemma == "ます" and morphemes[k].surface == "まし" and k + 1 < len(morphemes)
+          and morphemes[k + 1].surface == "た" and morphemes[k + 1].pos == "auxiliary"):
+        k += 2
+    else:
+        return None
+    rest = list(morphemes[k:])
+    while rest and rest[0].pos == "particle" and rest[0].surface in _CLOSING:
+        rest = rest[1:]
+    quoted = bool(rest) and rest[0].pos == "particle" and (
+        rest[0].surface == "って" or (rest[0].surface == "と" and len(rest) > 1 and rest[1].pos == "verb"
+                                      and rest[1].lemma in morphology._SAID_OR_HEARD))
+    if rest and rest[0].pos != "symbol" and not quoted:
+        return None
+    for level, entry in _VOCAB_BY_KANA.get("おじゃまします", ()):
+        if entry.get("kanji") == "お邪魔します":
+            return level, entry, vocab_to_id(entry, level), k - i
     return None
 
 

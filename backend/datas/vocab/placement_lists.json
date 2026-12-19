@@ -289,7 +289,7 @@
   },
   {
    "key": "::ほっと",
-   "level": "N1",
+   "level": "N2",
    "lists_say": "N3",
    "meaning": "(feeling) relieved, with a sigh of relief",
    "rank": 1669
@@ -393,13 +393,6 @@
    "rank": 2014
   },
   {
-   "key": "押さえる::おさえる",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to hold down, to press down; to cover (with one's hand); to seize, to secure",
-   "rank": 2031
-  },
-  {
    "key": "動揺::どうよう",
    "level": "N1",
    "lists_say": "N3",
@@ -421,17 +414,10 @@
    "rank": 2082
   },
   {
-   "key": "外れる::はずれる",
+   "key": "同士::どうし",
    "level": "N2",
    "lists_say": "N3",
-   "meaning": "to come off; to miss (the mark), to be wrong (guess); to be excluded",
-   "rank": 2088
-  },
-  {
-   "key": "同士::どうし",
-   "level": "N1",
-   "lists_say": "N3",
-   "meaning": "fellow, companion, comrade",
+   "meaning": "fellow, companion; (after a noun) … among themselves, fellow … (友だち同士, 町同士)",
    "rank": 2120
   },
   {
@@ -468,13 +454,6 @@
    "lists_say": "N3",
    "meaning": "election",
    "rank": 2300
-  },
-  {
-   "key": "挑戦::ちょうせん",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "challenge, defiance",
-   "rank": 2375
   },
   {
    "key": "::ダウン",
@@ -540,13 +519,6 @@
    "rank": 2591
   },
   {
-   "key": "園::えん",
-   "level": "N1",
-   "lists_say": "N2",
-   "meaning": "garden, park (esp. man-made); a kindergarten, nursery school or zoo (the place one goes to)",
-   "rank": 2610
-  },
-  {
    "key": "票::ひょう",
    "level": "N1",
    "lists_say": "N3",
@@ -555,7 +527,7 @@
   },
   {
    "key": "::ストレス",
-   "level": "N1",
+   "level": "N2",
    "lists_say": "N3",
    "meaning": "stress",
    "rank": 2720
@@ -820,13 +792,6 @@
    "rank": 3855
   },
   {
-   "key": "写る::うつる",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to be photographed, to be projected",
-   "rank": 4024
-  },
-  {
    "key": "::デザイン",
    "level": "N2",
    "lists_say": "N3",
@@ -897,13 +862,6 @@
    "rank": 4403
   },
   {
-   "key": "分かれる::わかれる",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to branch off, to fork, to diverge; to split, to be divided; to scatter",
-   "rank": 4432
-  },
-  {
    "key": "群::ぐん",
    "level": "N1",
    "lists_say": "N3",
@@ -912,7 +870,7 @@
   },
   {
    "key": "課題::かだい",
-   "level": "N1",
+   "level": "N2",
    "lists_say": "N3",
    "meaning": "subject, theme, task",
    "rank": 4491
@@ -1058,13 +1016,6 @@
    "rank": 5099
   },
   {
-   "key": "寄せる::よせる",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to bring near, to draw closer; to gather, to collect; to send (an opinion, a letter)",
-   "rank": 5126
-  },
-  {
    "key": "活躍::かつやく",
    "level": "N2",
    "lists_say": "N3",
@@ -1091,13 +1042,6 @@
    "lists_say": "N3",
    "meaning": "to succeed (to), to inherit, to take over; to patch, to mend",
    "rank": 5333
-  },
-  {
-   "key": "冷やす::ひやす",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to cool, to refrigerate",
-   "rank": 5413
   },
   {
    "key": "規制::きせい",
@@ -1352,13 +1296,6 @@
    "rank": 7125
   },
   {
-   "key": "::ラベル",
-   "level": "N1",
-   "lists_say": "N3",
-   "meaning": "label",
-   "rank": 7125
-  },
-  {
    "key": "協議::きょうぎ",
    "level": "N1",
    "lists_say": "N3",
@@ -1590,13 +1527,6 @@
    "rank": 9022
   },
   {
-   "key": "見掛ける::みかける",
-   "level": "N1",
-   "lists_say": "N3",
-   "meaning": "to (happen to) see, to notice, to catch sight of",
-   "rank": 9022
-  },
-  {
    "key": "::がる",
    "level": "N4",
    "lists_say": "N5",
@@ -1674,13 +1604,6 @@
    "rank": 9712
   },
   {
-   "key": "::チャイム",
-   "level": "N1",
-   "lists_say": "N3",
-   "meaning": "chime",
-   "rank": 9712
-  },
-  {
    "key": "名詞::めいし",
    "level": "N2",
    "lists_say": "N3",
@@ -1727,13 +1650,6 @@
    "level": "N2",
    "lists_say": "N3",
    "meaning": "to pierce, to stab, to prick, to thrust",
-   "rank": 10235
-  },
-  {
-   "key": "通勤::つうきん",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "commuting to work",
    "rank": 10235
   },
   {
@@ -2087,13 +2003,6 @@
    "rank": 14266
   },
   {
-   "key": "増やす::ふやす",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to increase, to add to, to augment",
-   "rank": 14266
-  },
-  {
    "key": "::まぶしい",
    "level": "N2",
    "lists_say": "N3",
@@ -2409,13 +2318,6 @@
    "rank": 21240
   },
   {
-   "key": "炒める::いためる",
-   "level": "N1",
-   "lists_say": "N3",
-   "meaning": "to stir-fry",
-   "rank": 21240
-  },
-  {
    "key": "年鑑::ねんかん",
    "level": "N1",
    "lists_say": "N3",
@@ -2546,13 +2448,6 @@
    "level": "N2",
    "lists_say": "N3",
    "meaning": "to boil, to cook, to be cooked",
-   "rank": 29080
-  },
-  {
-   "key": "::アンケート",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "questionnaire, survey",
    "rank": 29080
   },
   {
@@ -2714,13 +2609,6 @@
    "level": "N2",
    "lists_say": "N3",
    "meaning": "to fold (clothes, an umbrella); to close (a business)",
-   "rank": null
-  },
-  {
-   "key": "教わる::おそわる",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to be taught",
    "rank": null
   },
   {
@@ -2924,13 +2812,6 @@
    "level": "N2",
    "lists_say": "N3",
    "meaning": "wasteful, a waste; too good for, more than one deserves",
-   "rank": null
-  },
-  {
-   "key": "乾かす::かわかす",
-   "level": "N2",
-   "lists_say": "N3",
-   "meaning": "to dry (clothes, etc.), to desiccate",
    "rank": null
   },
   {
@@ -3183,13 +3064,6 @@
    "level": "N1",
    "lists_say": "N3",
    "meaning": "in advance, beforehand, previously",
-   "rank": null
-  },
-  {
-   "key": "お邪魔します::おじゃまします",
-   "level": "N1",
-   "lists_say": "N2",
-   "meaning": "excuse me for intruding (said on entering someone's home)",
    "rank": null
   },
   {

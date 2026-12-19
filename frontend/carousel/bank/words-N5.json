@@ -729,4 +729,5 @@
 {"t":"十分","r":"じゅっぷん","ro":"juppun","en":["10 minutes"],"fr":["dix minutes"],"fu":[["十","じゅっ"],["分","ぷん"]]},
 {"t":"もしもし","r":"もしもし","ro":"moshimoshi","en":["hello (on the phone)"],"fr":["allô (au téléphone)"]},
 {"t":"ただいま","r":"ただいま","ro":"tadaima","en":["I'm home! (on coming home)","right now, at the moment (formal)"],"fr":["me voilà ! (en rentrant à la maison)","en ce moment, tout de suite (soutenu)"]},
-{"t":"お願いします","r":"おねがいします","ro":"onegaishimasu","en":["please (asking for something, or a favour)"],"fr":["s'il vous plaît (pour demander quelque chose, un service)"],"fu":[["お",""],["願","ねが"],["いします",""]]}]}
+{"t":"お願いします","r":"おねがいします","ro":"onegaishimasu","en":["please (asking for something, or a favour)"],"fr":["s'il vous plaît (pour demander quelque chose, un service)"],"fu":[["お",""],["願","ねが"],["いします",""]]},
+{"t":"お邪魔します","r":"おじゃまします","ro":"ojamashimasu","en":["excuse me for intruding (said on entering someone's home","お邪魔しました on leaving it)"],"fr":["excusez-moi de vous déranger (en entrant chez quelqu'un","お邪魔しました en repartant)"],"fu":[["お",""],["邪","じゃ"],["魔","ま"],["します",""]],"hy":["お写魔します","お邪磨します","お耶魔します"]}]}

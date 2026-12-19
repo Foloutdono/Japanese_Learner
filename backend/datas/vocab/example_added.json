@@ -967,20 +967,6 @@
     "es": "En el parque hablé con un anciano al que no conocía."
    }
   ],
-  "::おじゃまします": [
-   {
-    "jp": "「どうぞ、上がって。」「じゃあ、おじゃまします。」",
-    "en": "\"Come on in.\" \"Thanks, sorry to intrude.\"",
-    "fr": "« Entre, je t'en prie. » « Merci, excuse-moi de déranger. »",
-    "es": "«Pasa, por favor». «Bueno, perdona la molestia»."
-   },
-   {
-    "jp": "友だちの家に入るときは、「おじゃまします」と言いましょう。",
-    "en": "When you go into a friend's house, say \"Sorry to intrude.\"",
-    "fr": "Quand vous entrez chez un ami, dites « Excusez-moi de vous déranger ».",
-    "es": "Al entrar en casa de un amigo, hay que decir «Perdona la molestia»."
-   }
-  ],
   "::おそらく": [
    {
     "jp": "この様子では、おそらく会議は長引くだろう。",
@@ -5057,7 +5043,7 @@
   ],
   "お邪魔します::おじゃまします": [
    {
-    "jp": "玄関で靴を脱ぎながら、「お邪魔します」とあいさつした。",
+    "jp": "げんかんでくつをぬぎながら、「お邪魔します」とあいさつした。",
     "en": "Taking off my shoes in the entrance hall, I said, \"Sorry to intrude.\"",
     "fr": "En retirant mes chaussures dans l'entrée, j'ai dit : « Excusez-moi de vous déranger. »",
     "es": "Mientras me quitaba los zapatos en la entrada, saludé con un «perdón por la molestia»."

@@ -225,8 +225,8 @@ MOVES: dict[str, str] = {
     "vocab_N1_年寄り_としより": "vocab_N3_年寄り_としより",
     "vocab_N1_ご馳走_ごちそう": "vocab_N2_御馳走_ごちそう",
     "vocab_N1_ご無沙汰_ごぶさた": "vocab_N2_御無沙汰_ごぶさた",
-    "vocab_N2_押える_おさえる": "vocab_N2_押さえる_おさえる",
-    "vocab_N1_押さえる_おさえる": "vocab_N2_押さえる_おさえる",
+    "vocab_N2_押える_おさえる": "vocab_N3_押さえる_おさえる",
+    "vocab_N1_押さえる_おさえる": "vocab_N3_押さえる_おさえる",
     "vocab_N1_浮かぶ_うかぶ": "vocab_N2_浮かぶ_うかぶ",
     "vocab_N2_浮ぶ_うかぶ": "vocab_N2_浮かぶ_うかぶ",
     "vocab_N2_受取_うけとり": "vocab_N2_受け取り_うけとり",
@@ -949,11 +949,11 @@ MOVES: dict[str, str] = {
     "vocab_N1_契機_けいき": "vocab_N2_契機_けいき",
     "vocab_N1_遅れ_おくれ": "vocab_N2_遅れ_おくれ",
     "vocab_N1__ショック": "vocab_N2__ショック",
-    "vocab_N1_挑戦_ちょうせん": "vocab_N2_挑戦_ちょうせん",
+    "vocab_N1_挑戦_ちょうせん": "vocab_N3_挑戦_ちょうせん",
     "vocab_N1__デザイン": "vocab_N2__デザイン",
     "vocab_N1_驚き_おどろき": "vocab_N2_驚き_おどろき",
     "vocab_N1_問う_とう": "vocab_N2_問う_とう",
-    "vocab_N1__アンケート": "vocab_N2__アンケート",
+    "vocab_N1__アンケート": "vocab_N3__アンケート",
     "vocab_N1_広まる_ひろまる": "vocab_N2_広まる_ひろまる",
     "vocab_N1_一部_いちぶ": "vocab_N2_一部_いちぶ",
     "vocab_N1__クラブ": "vocab_N2__クラブ",
@@ -1047,6 +1047,43 @@ MOVES: dict[str, str] = {
     # sentence write, as お願いします was (plan 314).
     "vocab_N2_箸_はし": "vocab_N5_箸_はし",
     "vocab_N5__はし": "vocab_N5_箸_はし",
+    # ── Plan 352: the content audit's #669 and #672 ──────────────
+    # Plan 260's two signals, over the texts it did not read: its corpus
+    # was the reading bank, the catalogue, the tours, the conversation
+    # bank and dictation, and left out the comprehension seeds and the
+    # exam seeds, which a learner reads at their level as surely. Each
+    # line below was read by hand in one of them (issue 669 names the
+    # sentence) and goes, as plan 260's did, to the lists' level or the
+    # app's when that is higher. 外れる joins 外す at N3, its pair.
+    "vocab_N2_外れる_はずれる": "vocab_N3_外れる_はずれる",
+    "vocab_N1_同士_どうし": "vocab_N2_同士_どうし",
+    "vocab_N1_園_えん": "vocab_N2_園_えん",
+    "vocab_N2_押さえる_おさえる": "vocab_N3_押さえる_おさえる",
+    "vocab_N1__ほっと": "vocab_N2__ほっと",
+    "vocab_N2_挑戦_ちょうせん": "vocab_N3_挑戦_ちょうせん",
+    "vocab_N1__ストレス": "vocab_N2__ストレス",
+    "vocab_N1_課題_かだい": "vocab_N2_課題_かだい",
+    "vocab_N1__チャイム": "vocab_N3__チャイム",
+    "vocab_N1__ラベル": "vocab_N3__ラベル",
+    "vocab_N1_見掛ける_みかける": "vocab_N3_見掛ける_みかける",
+    "vocab_N1_炒める_いためる": "vocab_N3_炒める_いためる",
+    "vocab_N2_写る_うつる": "vocab_N3_写る_うつる",
+    "vocab_N2_分かれる_わかれる": "vocab_N3_分かれる_わかれる",
+    "vocab_N2_教わる_おそわる": "vocab_N3_教わる_おそわる",
+    "vocab_N2_冷やす_ひやす": "vocab_N3_冷やす_ひやす",
+    "vocab_N2_通勤_つうきん": "vocab_N3_通勤_つうきん",
+    "vocab_N2__アンケート": "vocab_N3__アンケート",
+    "vocab_N2_寄せる_よせる": "vocab_N3_寄せる_よせる",
+    "vocab_N2_増やす_ふやす": "vocab_N3_増やす_ふやす",
+    "vocab_N2_乾かす_かわかす": "vocab_N3_乾かす_かわかす",
+    # お邪魔します, held twice as お願いします was (plan 314): in kanji at
+    # N1 and in kana at N2. The lists say N2, so plan 260's two signals
+    # stop there; the owner chose N5, as for お願いします: the N5
+    # friend-home scene asks a learner to say it, the phrase on stepping
+    # into any home. One card, in the kanji the pages write: a card's
+    # level is the word's, not its kanji's (邪 and 魔 are above N5).
+    "vocab_N1_お邪魔します_おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
+    "vocab_N2__おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
 }
 
 # MOVES keys that are not a spelling of their target. The move carries

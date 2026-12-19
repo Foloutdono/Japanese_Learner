@@ -46792,38 +46792,38 @@
             "es": "¿Cómo se unen las dos mitades de la frase?",
             "id": "Bagaimana kedua bagian kalimat ini berhubungan?"
           },
-          "jp": "へんじが来なくて、電話をかけてみました。",
+          "jp": "へんじが来なくて、しんぱいしました。",
           "tr": {
-            "en": "No reply came, so I tried phoning.",
-            "fr": "Aucune réponse n'est arrivée, alors j'ai essayé d'appeler.",
-            "es": "No llegó respuesta, así que intenté llamar por teléfono.",
-            "id": "Balasan tidak kunjung datang, jadi saya mencoba menelepon."
+            "en": "No reply came, so I got worried.",
+            "fr": "Aucune réponse n'est arrivée, alors ça m'a inquiété.",
+            "es": "No llegó respuesta, así que me preocupé.",
+            "id": "Balasan tidak kunjung datang, jadi saya khawatir."
           },
           "choices": [
             {
-              "en": "No reply came, and that is why the speaker phoned.",
-              "fr": "Aucune réponse n'est venue, et c'est pour cela que la personne qui parle a téléphoné.",
-              "es": "No llegó respuesta, y por eso quien habla llamó.",
-              "id": "Tidak ada balasan, karena itu pembicara menelepon."
+              "en": "No reply came, and that is why the speaker got worried.",
+              "fr": "Aucune réponse n'est venue, et c'est pour cela que la personne qui parle s'est inquiétée.",
+              "es": "No llegó respuesta, y por eso quien habla se preocupó.",
+              "id": "Tidak ada balasan, karena itu pembicara menjadi khawatir."
             },
             {
-              "en": "The speaker phoned without waiting for a reply.",
-              "fr": "La personne qui parle a téléphoné sans attendre de réponse.",
-              "es": "Quien habla llamó sin esperar respuesta.",
-              "id": "Pembicara menelepon tanpa menunggu balasan."
+              "en": "No reply came, but the speaker was not worried at all.",
+              "fr": "Aucune réponse n'est venue, mais la personne qui parle ne s'est pas inquiétée du tout.",
+              "es": "No llegó respuesta, pero quien habla no se preocupó nada.",
+              "id": "Tidak ada balasan, tetapi pembicara sama sekali tidak khawatir."
             },
             {
-              "en": "The speaker phoned, and that is why no reply came.",
-              "fr": "La personne qui parle a téléphoné, et c'est pour cela qu'aucune réponse n'est venue.",
-              "es": "Quien habla llamó, y por eso no llegó respuesta.",
-              "id": "Pembicara menelepon, karena itu tidak ada balasan."
+              "en": "The speaker got worried, and that is why no reply came.",
+              "fr": "La personne qui parle s'est inquiétée, et c'est pour cela qu'aucune réponse n'est venue.",
+              "es": "Quien habla se preocupó, y por eso no llegó respuesta.",
+              "id": "Pembicara menjadi khawatir, karena itu tidak ada balasan."
             }
           ],
           "why": {
-            "en": "なくて gives the reason: the reply did not come, so I phoned. « Without waiting » would be ないで, and the reason never runs backwards, from the call to the missing reply.",
-            "fr": "なくて donne la raison : la réponse n'est pas venue, donc j'ai appelé. « Sans attendre » serait ないで, et la raison ne va jamais à l'envers, de l'appel vers la réponse manquante.",
-            "es": "なくて da la razón: la respuesta no llegó, así que llamé. «Sin esperar» sería ないで, y la razón nunca va al revés, de la llamada a la respuesta que falta.",
-            "id": "なくて memberi alasannya: balasan tidak datang, jadi saya menelepon. “Tanpa menunggu” adalah ないで, dan alasannya tidak pernah berbalik arah, dari telepon ke balasan yang tidak datang."
+            "en": "なくて gives the reason: the reply did not come, so I got worried. The reason never runs backwards, from the worry to the missing reply, and て adds no « but ».",
+            "fr": "なくて donne la raison : la réponse n'est pas venue, donc ça m'a inquiété. La raison ne va jamais à l'envers, de l'inquiétude vers la réponse manquante, et て n'ajoute aucun « mais ».",
+            "es": "なくて da la razón: la respuesta no llegó, así que me preocupé. La razón nunca va al revés, de la preocupación a la respuesta que falta, y て no añade ningún «pero».",
+            "id": "なくて memberi alasannya: balasan tidak datang, jadi saya khawatir. Alasannya tidak pernah berbalik arah, dari rasa khawatir ke balasan yang tidak datang, dan て tidak menambahkan arti “tetapi”."
           }
         },
         {

@@ -305,8 +305,9 @@ def test_volumes_counts_items_not_cards(client):
     # plan 260: 22 down (the counters 枚, 冊, 匹, 歳, the suffix さん,
     # どんな, ひらがな, カタカナ, よろしく, また...); #360: もしもし and
     # ただいま, which the course's N5 sentences say; plan 314: お願いします,
-    # the N1 and N2 cards made one N5 card (the owner's call).
-    assert body["vocab"]["N5"] == 729
+    # the N1 and N2 cards made one N5 card (the owner's call); plan 352:
+    # お邪魔します, the same, its two cards one N5 card.
+    assert body["vocab"]["N5"] == 730
     # plan 226: the 93 jōyō characters the deck lacked at N1.
     assert body["kanji"]["N1"] == 1325
     # 238: the gojūon and the yōon of both scripts, and the fourteen
