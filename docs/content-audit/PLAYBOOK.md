@@ -52,8 +52,10 @@ that do not exist: a kanji is vouched for by the word that carries it,
 and the tokenizer is what finds the word. And pytest cannot collect
 without Postgres, since `tests/conftest.py` imports the app. The
 container has Postgres 16, as CI does; this is CI's own setup, about a
-minute. `$S` is the session's scratchpad. Shell variables do not survive
-between commands, so they go in a file that every later command sources.
+minute. Shell variables do not survive between commands, so they go in a
+file that every later command sources, and `$S` below stands for the
+session's scratchpad directory: write its absolute path out in each
+command rather than setting a variable that the next command loses.
 
 ```bash
 cd backend
