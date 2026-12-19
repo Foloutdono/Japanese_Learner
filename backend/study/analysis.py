@@ -2621,7 +2621,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # set phrase (resolve_visit), not 邪魔 "hindrance"; 水をください's
 # ください is the N5 card, not くださる; 21 cards the
 # comprehension and exam seeds read lower move down (外れる, 園, 同士 ...),
-# and お邪魔します is one N2 card.
+# and お邪魔します is one N5 card (the owner's call).
 LOCAL_REV = 59
 
 

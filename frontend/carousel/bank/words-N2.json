@@ -1751,5 +1751,4 @@
 {"t":"園","r":"えん","ro":"en","en":["garden, park (esp. man-made)","a kindergarten, nursery school or zoo (the place one goes to)"],"fr":["jardin, parc (aménagé)","une école maternelle, une crèche ou un zoo (le lieu où l'on va)"],"fu":[["園","えん"]],"hy":["演","延","媛"]},
 {"t":"ほっと","r":"ほっと","ro":"hotto","en":["(feeling) relieved, with a sigh of relief"],"fr":["(se sentir) soulagé, avec un soupir de soulagement"]},
 {"t":"ストレス","r":"ストレス","ro":"sutoresu","en":["stress"],"fr":["stress"]},
-{"t":"課題","r":"かだい","ro":"kadai","en":["subject, theme, task"],"fr":["sujet, thème, tâche"],"fu":[["課","か"],["題","だい"]],"hy":["下題","課大","何題"],"ex":["N1.139"]},
-{"t":"お邪魔します","r":"おじゃまします","ro":"ojamashimasu","en":["excuse me for intruding (said on entering someone's home","お邪魔しました on leaving it)"],"fr":["excusez-moi de vous déranger (en entrant chez quelqu'un","お邪魔しました en repartant)"],"fu":[["お",""],["邪","じゃ"],["魔","ま"],["します",""]],"hy":["お写魔します","お邪磨します","お耶魔します"]}]}
+{"t":"課題","r":"かだい","ro":"kadai","en":["subject, theme, task"],"fr":["sujet, thème, tâche"],"fu":[["課","か"],["題","だい"]],"hy":["下題","課大","何題"],"ex":["N1.139"]}]}

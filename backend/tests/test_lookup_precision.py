@@ -5308,12 +5308,13 @@ class AVisitIsOnePhraseTests(unittest.TestCase):
     """Plan 352 (issue 672): お邪魔します closing what is said, and its
     past お邪魔しました on leaving, is the deck's set phrase of a visit,
     in kanji or in kana, quoted too -- never お + 邪魔 "hindrance" + する.
-    Its card is one, at N2 (the kanji card was N1, the kana one N2), and
+    Its card is one, at N5 (the owner's call: the kanji card was N1, the
+    kana one N2), and
     the past is read as said. Where 邪魔 is the word itself (お邪魔になる,
     仕事の邪魔をする, お邪魔してもいいですか, the question お邪魔しますか)
     it keeps its parts."""
 
-    CARD = "vocab_N2_お邪魔します_おじゃまします"
+    CARD = "vocab_N5_お邪魔します_おじゃまします"
 
     def test_the_phrase(self) -> None:
         for sentence, surface in (("お邪魔します。", "お邪魔します"),

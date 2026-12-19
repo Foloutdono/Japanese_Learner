@@ -1086,12 +1086,14 @@ level, or the app's when that is higher; the issue names the sentence):
   "comrade" before.
 
 Issue 672: **お邪魔します was held twice**, in kanji at N1 and in kana
-at N2, the pair plan 314 merged for お願いします. It is one card at N2,
-in the kanji the pages write (two `MOVES` lines), its gloss naming the
+at N2, the pair plan 314 merged for お願いします. It is one card at N5,
+the owner's call over plan 260's rule (the lists say N2, where two
+signals would have stopped), as for お願いします: the N5 friend-home
+scene asks a learner to *say* it, the phrase on stepping into any home.
+It is written in the kanji the pages write (two `MOVES` lines; 邪 and 魔
+are above N5, and a card's level is the word's), its gloss names the
 pair お邪魔しました, and the kana card's written sentences went, as
-お願いします's did. The lists say N2, and the N5 friend-home scene asks a
-learner to *say* it: N5 is open to the owner's call, as it was for
-お願いします; plan 260's rule alone stops at N2. The breakdown reads it
+お願いします's did; the kanji card's own are in N5's kanji. The breakdown reads it
 as the card (`card_lookup.resolve_visit`), where it read お + 邪魔
 "hindrance" + する. And 水をください's ください is the N5 card "please
 (give me)", where it was the N4 verb くださる (`resolve_morpheme`; the

@@ -1077,12 +1077,13 @@ MOVES: dict[str, str] = {
     "vocab_N2_増やす_ふやす": "vocab_N3_増やす_ふやす",
     "vocab_N2_乾かす_かわかす": "vocab_N3_乾かす_かわかす",
     # お邪魔します, held twice as お願いします was (plan 314): in kanji at
-    # N1 and in kana at N2. The lists say N2 and the app says it from
-    # N5, so plan 260 stops at N2; N5, where the friend-home scene asks
-    # a learner to say it, is the owner's call, as it was for お願いします.
-    # One card, in the kanji the pages write.
-    "vocab_N1_お邪魔します_おじゃまします": "vocab_N2_お邪魔します_おじゃまします",
-    "vocab_N2__おじゃまします": "vocab_N2_お邪魔します_おじゃまします",
+    # N1 and in kana at N2. The lists say N2, so plan 260's two signals
+    # stop there; the owner chose N5, as for お願いします: the N5
+    # friend-home scene asks a learner to say it, the phrase on stepping
+    # into any home. One card, in the kanji the pages write: a card's
+    # level is the word's, not its kanji's (邪 and 魔 are above N5).
+    "vocab_N1_お邪魔します_おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
+    "vocab_N2__おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
 }
 
 # MOVES keys that are not a spelling of their target. The move carries
