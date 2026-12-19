@@ -1,6 +1,7 @@
 """郵便受け — the mailbox (plan 347): the letters are whole and well
 formed, a letter is news only to whom it can be, and what a learner has
 read is theirs alone."""
+import re
 from datetime import date, datetime, timezone
 
 import pytest
@@ -47,11 +48,23 @@ def test_every_letter_is_whole_and_well_formed():
     assert mailbox.letters(), "the mailbox has letters"
 
 
+def _declared_routes():
+    """The paths App.jsx declares, each a pattern: a `:param` stands for
+    one segment (/profile/settings/:page reaches .../personalize)."""
+    app = (mailbox.PATH.parent.parent.parent / "frontend" / "src" / "App.jsx").read_text(encoding="utf-8")
+    return [
+        re.compile("^" + re.sub(r":[A-Za-z_]+", "[^/]+", path) + "$")
+        for path in re.findall(r'<Route path="([^"]+)"', app)
+    ]
+
+
 def test_an_action_leads_to_a_path_the_app_declares():
-    app = open(mailbox.PATH.parent.parent.parent / "frontend" / "src" / "App.jsx", encoding="utf-8").read()
+    routes = _declared_routes()
+    assert any(r.match("/profile/settings/personalize") for r in routes)
+    assert not any(r.match("/profile/settings/personalize/extra") for r in routes)
     for row in mailbox.letters():
         if "action" in row:
-            assert f'path="{row["action"]["to"]}"' in app, row["id"]
+            assert any(r.match(row["action"]["to"]) for r in routes), row["id"]
 
 
 def test_problems_names_what_is_wrong():

@@ -2,6 +2,70 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "personalize",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Set Tsuji up your way",
+        "fr": "Règle Tsuji à ta façon",
+        "es": "Ajusta Tsuji a tu manera",
+        "id": "Atur Tsuji sesuai caramu"
+      },
+      "lead": {
+        "en": "Settings › Personalize opens on three presets, Guided, Balanced and Focused, and lets you fine-tune each choice.",
+        "fr": "Réglages › Personnalisation s’ouvre sur trois préréglages, Guidé, Équilibré et Concentré, et te laisse ajuster chaque choix.",
+        "es": "Ajustes › Personalización se abre con tres perfiles, Guiado, Equilibrado y Concentrado, y te deja ajustar cada opción.",
+        "id": "Pengaturan › Personalisasi dibuka dengan tiga preset, Terpandu, Seimbang, dan Fokus, dan kamu bisa menyesuaikan setiap pilihan."
+      },
+      "body": {
+        "en": "You can hide a card's progress until you answer, switch the tours of new kana, kanji and grammar points on or off, show rōmaji beside each word of a breakdown, let a flip card turn by itself, and turn the background sound off. In a run, the Personalize button opens the card's contents, the volume and the language without leaving the card, and volumes now go up to 200%. Nothing changes until you choose.",
+        "fr": "Tu peux masquer la progression d’une carte jusqu’à ta réponse, activer ou couper les visites des nouveaux kana, kanji et points de grammaire, afficher le rōmaji à côté de chaque mot d’une décomposition, laisser une carte se retourner toute seule et couper le son d’ambiance. Pendant une session, le bouton Personnalisation ouvre le contenu de la carte, le volume et la langue sans quitter la carte, et les volumes montent désormais jusqu’à 200 %. Rien ne change tant que tu ne choisis pas.",
+        "es": "Puedes ocultar el progreso de una tarjeta hasta que respondas, activar o desactivar los recorridos de los nuevos kana, kanji y puntos de gramática, mostrar el rōmaji junto a cada palabra de un desglose, dejar que una tarjeta se voltee sola y apagar el sonido de fondo. Durante una sesión, el botón Personalización abre el contenido de la tarjeta, el volumen y el idioma sin salir de la tarjeta, y ahora los volúmenes llegan hasta el 200 %. Nada cambia hasta que tú elijas.",
+        "id": "Kamu bisa menyembunyikan progres kartu sampai kamu menjawab, menyalakan atau mematikan tur kana, kanji, dan pola tata bahasa baru, menampilkan rōmaji di samping setiap kata dalam uraian, membiarkan kartu terbalik sendiri, dan mematikan suara latar. Saat sesi berjalan, tombol Personalisasi membuka isi kartu, volume, dan bahasa tanpa meninggalkan kartu, dan volume kini bisa sampai 200%. Tidak ada yang berubah sampai kamu memilih."
+      },
+      "action": {
+        "to": "/profile/settings/personalize",
+        "label": {
+          "en": "Open Personalize",
+          "fr": "Ouvrir Personnalisation",
+          "es": "Abrir Personalización",
+          "id": "Buka Personalisasi"
+        }
+      }
+    },
+    {
+      "id": "video-subtitles",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Cleaner subtitles in the analyzer",
+        "fr": "Des sous-titres plus propres dans l’analyseur",
+        "es": "Subtítulos más limpios en el analizador",
+        "id": "Subtitel lebih rapi di penganalisis"
+      },
+      "lead": {
+        "en": "A video's subtitles no longer carry sound notes like [音楽], and a line cut in the middle of a word is joined back.",
+        "fr": "Les sous-titres d’une vidéo ne contiennent plus les notes de son comme [音楽], et une ligne coupée au milieu d’un mot est recollée.",
+        "es": "Los subtítulos de un video ya no llevan notas de sonido como [音楽], y una línea cortada en medio de una palabra se vuelve a unir.",
+        "id": "Subtitel video tidak lagi berisi catatan suara seperti [音楽], dan baris yang terpotong di tengah kata disambung kembali."
+      },
+      "body": {
+        "en": "A space that splits a word is closed, and the rōmaji some songs repeat after each line is removed. The breakdown also reads more of everyday speech, such as って in place of と and ないとだめ. A video you analyzed before is tidied the next time you open it.",
+        "fr": "Un espace qui coupe un mot est refermé, et le rōmaji que certaines chansons répètent après chaque ligne est retiré. La décomposition reconnaît aussi davantage le langage de tous les jours, comme って à la place de と et ないとだめ. Une vidéo déjà analysée est remise en ordre la prochaine fois que tu l’ouvres.",
+        "es": "Un espacio que parte una palabra se cierra, y se quita el rōmaji que algunas canciones repiten después de cada línea. El desglose también reconoce más del habla cotidiana, como って en lugar de と y ないとだめ. Un video que ya analizaste se ordena la próxima vez que lo abras.",
+        "id": "Spasi yang memotong kata ditutup, dan rōmaji yang diulang beberapa lagu setelah setiap baris dihapus. Uraian juga lebih banyak mengenali bahasa sehari-hari, seperti って sebagai ganti と dan ないとだめ. Video yang pernah kamu analisis dirapikan saat kamu membukanya lagi."
+      },
+      "action": {
+        "to": "/dictionary/analyzer",
+        "label": {
+          "en": "Open the analyzer",
+          "fr": "Ouvrir l’analyseur",
+          "es": "Abrir el analizador",
+          "id": "Buka penganalisis"
+        }
+      }
+    },
+    {
       "id": "mailbox",
       "kind": "news",
       "date": "2026-12-17",
