@@ -25028,19 +25028,19 @@
       },
       {
         "kind": "careful",
-        "en": "くらい and ぐらい are the same word; both are fine after any number. For a time on the clock, « about three o'clock » is ごろ, not くらい.",
-        "fr": "くらい et ぐらい sont le même mot ; les deux vont après n'importe quel nombre. Pour une heure de la montre, « vers trois heures » se dit ごろ, pas くらい.",
-        "es": "くらい y ぐらい son la misma palabra; las dos valen tras cualquier número. Para una hora del reloj, «hacia las tres» es ごろ, no くらい.",
-        "id": "くらい dan ぐらい adalah kata yang sama; keduanya bisa dipakai setelah angka apa pun. Untuk waktu pada jam, “sekitar pukul tiga” adalah ごろ, bukan くらい."
+        "en": "くらい and ぐらい are the same word; both are fine after any number. After a clock time ごろ is the usual choice (三時ごろ), though 三時くらい is heard in conversation too.",
+        "fr": "くらい et ぐらい sont le même mot ; les deux vont après n'importe quel nombre. Après une heure de la montre, on dit plutôt ごろ (三時ごろ), même si 三時くらい s'entend aussi à l'oral.",
+        "es": "くらい y ぐらい son la misma palabra; las dos valen tras cualquier número. Tras una hora del reloj se suele usar ごろ (三時ごろ), aunque 三時くらい también se oye al hablar.",
+        "id": "くらい dan ぐらい adalah kata yang sama; keduanya bisa dipakai setelah angka apa pun. Setelah waktu pada jam, yang biasa dipakai adalah ごろ (三時ごろ), meskipun 三時くらい juga terdengar dalam percakapan."
       }
     ],
     "compare": [
       {
         "pattern": "〜ごろ",
-        "en": "くらい rounds an amount or a duration; ごろ rounds a point in time.",
-        "fr": "くらい arrondit une quantité ou une durée ; ごろ arrondit un moment.",
-        "es": "くらい redondea una cantidad o una duración; ごろ redondea un momento.",
-        "id": "くらい membulatkan jumlah atau lama waktu; ごろ membulatkan titik waktu."
+        "en": "くらい rounds an amount or a duration, and a clock time in speech; ごろ rounds only a point in time.",
+        "fr": "くらい arrondit une quantité ou une durée, et à l'oral une heure ; ごろ n'arrondit qu'un moment.",
+        "es": "くらい redondea una cantidad o una duración, y al hablar una hora; ごろ solo redondea un momento.",
+        "id": "くらい membulatkan jumlah atau lama waktu, dan dalam percakapan juga waktu pada jam; ごろ hanya membulatkan titik waktu."
       },
       {
         "pattern": "〜だけ",
@@ -25156,10 +25156,10 @@
             "id": "Tolong datang ke stasiun sekitar pukul tiga."
           },
           "ask": {
-            "en": "Here it is ごろ, not くらい. Why?",
-            "fr": "Ici, ごろ et pas くらい. Pourquoi ?",
-            "es": "Aquí es ごろ, no くらい. ¿Por qué?",
-            "id": "Di sini ごろ, bukan くらい. Mengapa?"
+            "en": "Here ごろ follows 三時. What does it round?",
+            "fr": "Ici, ごろ suit 三時. Qu'arrondit-il ?",
+            "es": "Aquí ごろ va tras 三時. ¿Qué redondea?",
+            "id": "Di sini ごろ ada setelah 三時. Apa yang dibulatkannya?"
           },
           "choices": [
             {
@@ -25182,10 +25182,10 @@
             }
           ],
           "why": {
-            "en": "くらい rounds an amount or a length of time; for a time on the clock, it is ごろ.",
-            "fr": "くらい arrondit une quantité ou une durée ; pour une heure précise, c'est ごろ.",
-            "es": "くらい redondea una cantidad o una duración; para una hora del reloj, es ごろ.",
-            "id": "くらい membulatkan jumlah atau lamanya waktu; untuk waktu pada jam, pakai ごろ."
+            "en": "ごろ rounds a point on the clock, never a length: three hours is 三時間くらい. After a clock time ごろ is the usual word.",
+            "fr": "ごろ arrondit un moment de la montre, jamais une durée : trois heures de temps, c'est 三時間くらい. Après une heure, ごろ est le mot habituel.",
+            "es": "ごろ redondea un momento del reloj, nunca una duración: tres horas es 三時間くらい. Tras una hora del reloj, ごろ es lo habitual.",
+            "id": "ごろ membulatkan titik waktu pada jam, tidak pernah lamanya waktu: tiga jam adalah 三時間くらい. Setelah waktu pada jam, ごろ yang biasa dipakai."
           },
           "pair": [
             "三時ごろ",
@@ -25463,10 +25463,10 @@
     "compare": [
       {
         "pattern": "〜くらい／〜ぐらい",
-        "en": "ごろ: around a moment; くらい: around an amount.",
-        "fr": "ごろ : vers un moment ; くらい : environ une quantité.",
-        "es": "ごろ: hacia un momento; くらい: alrededor de una cantidad.",
-        "id": "ごろ: sekitar suatu saat; くらい: kira-kira suatu jumlah.",
+        "en": "ごろ and くらい both blur a clock time; only くらい blurs an amount or a duration.",
+        "fr": "ごろ et くらい rendent tous deux une heure approximative ; seul くらい vaut pour une quantité ou une durée.",
+        "es": "ごろ y くらい vuelven aproximada una hora del reloj; solo くらい sirve para una cantidad o una duración.",
+        "id": "ごろ dan くらい sama-sama membuat waktu pada jam menjadi kira-kira; hanya くらい untuk jumlah atau lamanya waktu.",
         "same": true
       },
       {
@@ -25667,13 +25667,13 @@
           "choices": [
             "五時ごろにつきます。",
             "五時からつきます。",
-            "五時までにつきます。"
+            "五時ちょうどにつきます。"
           ],
           "why": {
-            "en": "A moment, roughly: 五時ごろ, around five.",
-            "fr": "Un moment, à peu près : 五時ごろ, vers cinq heures.",
-            "es": "Un momento, más o menos: 五時ごろ, hacia las cinco.",
-            "id": "Titik waktu, kurang lebih: 五時ごろ, sekitar pukul lima."
+            "en": "A moment, roughly: 五時ごろ, around five. ちょうど would make it five exactly, and から says from when, not when you arrive.",
+            "fr": "Un moment, à peu près : 五時ごろ, vers cinq heures. ちょうど en ferait cinq heures pile, et から dit à partir de quand, pas quand on arrive.",
+            "es": "Un momento, más o menos: 五時ごろ, hacia las cinco. ちょうど lo haría a las cinco en punto, y から dice desde cuándo, no cuándo llegas.",
+            "id": "Titik waktu, kurang lebih: 五時ごろ, sekitar pukul lima. ちょうど berarti tepat pukul lima, dan から menyatakan sejak kapan, bukan kapan kamu sampai."
           }
         }
       },
@@ -26321,10 +26321,10 @@
     "steps": [
       {
         "kind": "rule",
-        "en": "**noun or quantity + だけ** means « only, just »: 水だけ (only water), 少しだけ (just a little). The sentence stays positive.",
-        "fr": "**nom ou quantité + だけ** signifie « seulement » : 水だけ (rien que de l'eau), 少しだけ (juste un peu). La phrase reste affirmative.",
-        "es": "**sustantivo o cantidad + だけ** significa «solo, nada más»: 水だけ (solo agua), 少しだけ (solo un poco). La frase sigue siendo afirmativa.",
-        "id": "**kata benda atau jumlah + だけ** berarti “hanya, saja”: 水だけ (hanya air), 少しだけ (sedikit saja). Kalimatnya tetap positif."
+        "en": "**noun or quantity + だけ** means « only, just »: 水だけ (only water), 少しだけ (just a little). Unlike しか, it asks for no negative verb.",
+        "fr": "**nom ou quantité + だけ** signifie « seulement » : 水だけ (rien que de l'eau), 少しだけ (juste un peu). Contrairement à しか, il n'exige aucun verbe négatif.",
+        "es": "**sustantivo o cantidad + だけ** significa «solo, nada más»: 水だけ (solo agua), 少しだけ (solo un poco). A diferencia de しか, no pide un verbo negativo.",
+        "id": "**kata benda atau jumlah + だけ** berarti “hanya, saja”: 水だけ (hanya air), 少しだけ (sedikit saja). Berbeda dengan しか, pola ini tidak memerlukan kata kerja negatif."
       },
       {
         "kind": "use",
@@ -26489,10 +26489,10 @@
             }
           ],
           "why": {
-            "en": "だけ takes the place of が and を, but sits before the other particles: 駅だけに, only at the stations.",
-            "fr": "だけ prend la place de が et de を, mais se place avant les autres particules : 駅だけに, seulement aux gares.",
-            "es": "だけ ocupa el lugar de が y de を, pero va antes de las demás partículas: 駅だけに, solo en las estaciones.",
-            "id": "だけ menggantikan が dan を, tetapi diletakkan sebelum partikel lain: 駅だけに, hanya di stasiun."
+            "en": "だけ can take the place of が and を, and sits before the other particles: 駅だけに, only at the stations.",
+            "fr": "だけ peut prendre la place de が et de を, et se place avant les autres particules : 駅だけに, seulement aux gares.",
+            "es": "だけ puede ocupar el lugar de が y de を, y va antes de las demás partículas: 駅だけに, solo en las estaciones.",
+            "id": "だけ bisa menggantikan が dan を, dan diletakkan sebelum partikel lain: 駅だけに, hanya di stasiun."
           },
           "kind": "usage"
         },
@@ -26537,10 +26537,10 @@
             }
           ],
           "why": {
-            "en": "だけ says « only » plainly, with a positive verb; しか〜ない (N4) needs a negative and finds it too little.",
-            "fr": "だけ dit « seulement » simplement, avec un verbe affirmatif ; しか〜ない (N4) exige un négatif et trouve que c'est trop peu.",
-            "es": "だけ dice «solo» sin más, con un verbo afirmativo; しか〜ない (N4) pide un negativo y lo encuentra poco.",
-            "id": "だけ menyatakan “hanya” apa adanya, dengan kata kerja positif; しか〜ない (N4) memerlukan negatif dan menganggapnya terlalu sedikit."
+            "en": "だけ says « only » plainly and needs no negative verb; しか〜ない (N4) needs one and finds it too little.",
+            "fr": "だけ dit « seulement » simplement, sans exiger de verbe négatif ; しか〜ない (N4) en exige un et trouve que c'est trop peu.",
+            "es": "だけ dice «solo» sin más y no pide un verbo negativo; しか〜ない (N4) pide uno y lo encuentra poco.",
+            "id": "だけ menyatakan “hanya” apa adanya dan tidak memerlukan kata kerja negatif; しか〜ない (N4) memerlukannya dan menganggapnya terlalu sedikit."
           },
           "pair": [
             "水だけ飲みました",
@@ -26584,10 +26584,10 @@
           }
         ],
         "note": {
-          "en": "だけ: only that, said plainly, and the verb stays positive.",
-          "fr": "だけ : seulement cela, dit tel quel, et le verbe reste positif.",
-          "es": "だけ: solo eso, dicho sin más, y el verbo sigue en afirmativo.",
-          "id": "だけ: hanya itu, dikatakan apa adanya, dan kata kerjanya tetap positif."
+          "en": "だけ: only that, said plainly, with no negative verb needed.",
+          "fr": "だけ : seulement cela, dit tel quel, sans verbe négatif à ajouter.",
+          "es": "だけ: solo eso, dicho sin más, sin necesidad de un verbo negativo.",
+          "id": "だけ: hanya itu, dikatakan apa adanya, tanpa perlu kata kerja negatif."
         },
         "ask": {
           "cue": {
@@ -26728,10 +26728,10 @@
             "も"
           ],
           "why": {
-            "en": "だけ keeps the verb positive: コンビニだけあります. しか needs a negative verb (コンビニしかありません), and も would add a store to the others.",
-            "fr": "だけ garde le verbe affirmatif : コンビニだけあります. しか demande un verbe négatif (コンビニしかありません), et も ajouterait une supérette aux autres.",
-            "es": "だけ mantiene el verbo en afirmativo: コンビニだけあります. しか pide un verbo negativo (コンビニしかありません), y も agregaría una tienda a las demás.",
-            "id": "だけ membuat kata kerjanya tetap positif: コンビニだけあります. しか memerlukan kata kerja negatif (コンビニしかありません), dan も akan menambahkan toko itu ke toko-toko lain."
+            "en": "だけ needs no negative verb: コンビニだけあります. しか needs a negative verb (コンビニしかありません), and も would add a store to the others.",
+            "fr": "だけ n'exige pas de verbe négatif : コンビニだけあります. しか demande un verbe négatif (コンビニしかありません), et も ajouterait une supérette aux autres.",
+            "es": "だけ no pide un verbo negativo: コンビニだけあります. しか pide un verbo negativo (コンビニしかありません), y も agregaría una tienda a las demás.",
+            "id": "だけ tidak memerlukan kata kerja negatif: コンビニだけあります. しか memerlukan kata kerja negatif (コンビニしかありません), dan も akan menambahkan toko itu ke toko-toko lain."
           }
         },
         {
@@ -29194,12 +29194,12 @@
             "es": "Frente a なくて",
             "id": "Dibanding なくて"
           },
-          "jp": "お金がなくて、何も買いませんでした。",
+          "jp": "お金がなくて、何も買えませんでした。",
           "tr": {
-            "en": "I had no money, so I didn't buy anything.",
-            "fr": "Je n'avais pas d'argent, alors je n'ai rien acheté.",
-            "es": "No tenía dinero, así que no compré nada.",
-            "id": "Tadi saya tidak punya uang, jadi saya tidak membeli apa-apa."
+            "en": "I had no money, so I couldn't buy anything.",
+            "fr": "Je n'avais pas d'argent, alors je n'ai rien pu acheter.",
+            "es": "No tenía dinero, así que no pude comprar nada.",
+            "id": "Tadi saya tidak punya uang, jadi saya tidak bisa membeli apa-apa."
           },
           "ask": {
             "en": "なくて here, not ないで. What does it give?",
@@ -29209,10 +29209,10 @@
           },
           "choices": [
             {
-              "en": "A reason: there was no money, so nothing was bought.",
-              "fr": "Une raison : faute d'argent, je n'ai rien acheté.",
-              "es": "Una razón: no había dinero, así que no se compró nada.",
-              "id": "Alasan: tidak ada uang, jadi tidak ada yang dibeli."
+              "en": "A reason: there was no money, so nothing could be bought.",
+              "fr": "Une raison : faute d'argent, je n'ai rien pu acheter.",
+              "es": "Una razón: no había dinero, así que no se pudo comprar nada.",
+              "id": "Alasan: tidak ada uang, jadi tidak ada yang bisa dibeli."
             },
             {
               "en": "A manner: things were bought without money.",
