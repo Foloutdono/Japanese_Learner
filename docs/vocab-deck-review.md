@@ -1066,6 +1066,39 @@ pass, each finding on its own evidence, none by count.
 The deck is 7,984. Deploy, then `migrate_vocab_ids --yes` and
 `migrate_pool_cards --yes`.
 
+### 352 — the seeds plan 260 did not read, お邪魔します, ください (2026-12-19)
+
+Issue 669 found that plan 260's corpus (above: the reading bank, the
+catalogue, its tours, the conversation bank and dictation) left out the
+comprehension seeds (`content/comprehension/`) and the exam seeds
+(`content/exam_seed/`), which a learner reads at their level as surely.
+**The corpus of a placement review is every text the app shows a
+learner: those two banks as well.** Read by hand there, 21 cards have
+both signals, and each goes where plan 260's rule sends it (the lists'
+level, or the app's when that is higher; the issue names the sentence):
+
+- **To N3**: 外れる (beside its pair 外す), 押さえる, 挑戦 (the rest of
+  the way 260 left open), チャイム, ラベル, 見掛ける, 炒める, 写る,
+  分かれる, 教わる, 冷やす, 通勤, アンケート, 寄せる, 増やす, 乾かす.
+- **To N2**: 同士, 園 (alone, the zoo of the sentence before), ほっと,
+  ストレス, 課題. 同士's gloss gains the suffix the app's N2 text uses
+  (町どうし, "the towns among themselves"), which read as 同志's
+  "comrade" before.
+
+Issue 672: **お邪魔します was held twice**, in kanji at N1 and in kana
+at N2, the pair plan 314 merged for お願いします. It is one card at N2,
+in the kanji the pages write (two `MOVES` lines), its gloss naming the
+pair お邪魔しました, and the kana card's written sentences went, as
+お願いします's did. The lists say N2, and the N5 friend-home scene asks a
+learner to *say* it: N5 is open to the owner's call, as it was for
+お願いします; plan 260's rule alone stops at N2. The breakdown reads it
+as the card (`card_lookup.resolve_visit`), where it read お + 邪魔
+"hindrance" + する. And 水をください's ください is the N5 card "please
+(give me)", where it was the N4 verb くださる (`resolve_morpheme`; the
+verb's own forms keep くださる). `LOCAL_REV` 59.
+
+The deck is 7,983. Deploy, then `migrate_vocab_ids --yes`.
+
 ## Order and dependencies
 
 103 → 104 → 105 → (106, 107, 108 in any order) → 109 → 110. 103 and 104

@@ -4704,7 +4704,7 @@ class NakiAndALoneKanjiTests(unittest.TestCase):
                 ("都会に暮らす妹が亡き姉の日記をたどる形で描いている。", "亡き", "なき", None),
                 ("その話を聞いたとたんに、母はなき出しました。", "なき", "なき", "vocab_N4_泣く_なく"),
                 ("「名もなき家事」という言葉がある。", "名", "な", "vocab_N3_名_な"),
-                ("しかし園は、のびのびと動く様子こそが自然の大切さを伝えると考えている。", "園", "えん", "vocab_N1_園_えん"),
+                ("しかし園は、のびのびと動く様子こそが自然の大切さを伝えると考えている。", "園", "えん", "vocab_N2_園_えん"),
                 ("エデンの園", "園", "その", "vocab_N1_園_その"),
                 ("三名の参加者。", "名", "めい", None)):
             with self.subTest(sentence=sentence):
@@ -5281,6 +5281,55 @@ class PleaseIsOnePhraseTests(unittest.TestCase):
                 surfaces = [t["surface"] for t in analysis.analyze_local(sentence)["tokens"]]
                 self.assertNotIn("お願いします", surfaces)
                 self.assertEqual(card_of(sentence, "願い"), "vocab_N3_願う_ねがう")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class GiveMeIsTheRequestTests(unittest.TestCase):
+    """Plan 352 (issue 672): the ください that asks for a thing (水を
+    ください, 下さい in kanji, ご注意ください) is the deck's N5 ください,
+    "please (give me)", not the N4 verb くださる it conjugates; the verb's
+    own forms (くださいました, くださった) keep くださる, and 〜てください's
+    ください is the point's, no card."""
+
+    def test_the_request(self) -> None:
+        for sentence, surface in (("コーヒーとチーズケーキをください。", "ください"), ("水を下さい。", "下さい"),
+                                  ("ご注意ください。", "ください"), ("りんごを三つくださいね。", "ください")):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, surface), "vocab_N5__ください")
+
+    def test_the_verb(self) -> None:
+        self.assertEqual(card_of("先生が本をくださいました。", "ください"), "vocab_N4__くださる")
+        self.assertEqual(card_of("先生がくださった本。", "くださっ"), "vocab_N4__くださる")
+        self.assertIsNone(token_of("ちょっと待ってください。", "ください").get("vocab_match"))
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class AVisitIsOnePhraseTests(unittest.TestCase):
+    """Plan 352 (issue 672): お邪魔します closing what is said, and its
+    past お邪魔しました on leaving, is the deck's set phrase of a visit,
+    in kanji or in kana, quoted too -- never お + 邪魔 "hindrance" + する.
+    Its card is one, at N2 (the kanji card was N1, the kana one N2), and
+    the past is read as said. Where 邪魔 is the word itself (お邪魔になる,
+    仕事の邪魔をする, お邪魔してもいいですか, the question お邪魔しますか)
+    it keeps its parts."""
+
+    CARD = "vocab_N2_お邪魔します_おじゃまします"
+
+    def test_the_phrase(self) -> None:
+        for sentence, surface in (("お邪魔します。", "お邪魔します"),
+                                  ("はい、おじゃまします。", "おじゃまします"),
+                                  ("じゃあ、お邪魔しますね。", "お邪魔します"),
+                                  ("うん、お邪魔しました！", "お邪魔しました"),
+                                  ("「お邪魔します」と言って、入った。", "お邪魔します"),
+                                  ("お邪魔しますって言った。", "お邪魔します")):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, surface), self.CARD)
+        self.assertEqual(token_of("うん、お邪魔しました！", "お邪魔しました")["reading"], "おじゃましました")
+
+    def test_the_word_itself(self) -> None:
+        for sentence in ("お邪魔になる。", "仕事の邪魔をする。", "お邪魔してもいいですか。", "お邪魔しますか。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, "邪魔"), "vocab_N3_邪魔_じゃま")
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
