@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useParams, useSearchParams, Navigate } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate, Navigate } from 'react-router-dom'
+import { board } from '../stores/boarding'
+import { drillPath } from '../domain/drill'
 import { tierLabelFor } from '../domain/tiers'
 import { apiFetch, apiJson } from '../lib/api'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
@@ -78,6 +80,10 @@ export default function KanjiRun({ session }) {
   const leave = useRunExit(platforms)
 
   const [answered, setAnswered]       = useState(false)
+  // The kanji answered in this run, the latest first: the end offers
+  // them as a drill sheet (plan 353).
+  const [met, setMet] = useState([])
+  const navigate = useNavigate()
   const [selected, setSelected]       = useState(null)
   const [showRating, setShowRating]   = useState(false)
   const [showDrawing, setShowDrawing] = useState(false)
@@ -239,6 +245,7 @@ export default function KanjiRun({ session }) {
     if (needTraining) setShowDrawing(true)
     const gen = progressGen.current
 
+    if (card.kanji) setMet(m => [card.kanji, ...m.filter(k => k !== card.kanji)])
     // Fire-and-forget: this only has to persist the review.
     sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' })
       .catch(() => {})
@@ -337,7 +344,11 @@ export default function KanjiRun({ session }) {
         {loading && <Loading />}
         {error && !card && <SessionError error={error} onRetry={retry} session={session} />}
         {done    && <DoneMessage onBack={leave} pace={paceCtl.pace}
-          onExtra={paceCtl.pacedOut ? () => paceCtl.boardExtra(retry) : undefined} />}
+          onExtra={paceCtl.pacedOut ? () => paceCtl.boardExtra(retry) : undefined}
+          then={met.length ? {
+            label: met.length > 1 ? t.drillThese : t.drillThis,
+            onClick: () => board(() => navigate(drillPath({ chars: met.join('') }), { state: { from: platforms } })),
+          } : null} />}
 
         {card && !loading && glyphing && (
           <div className="gt-gate">

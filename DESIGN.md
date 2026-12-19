@@ -1506,7 +1506,7 @@ gate", improved).
 
 - **Three groups, one order** (plan 290). What a learner takes in
   (*Comprendre*: reading, comprehension, dictation), what they make
-  (*S'exprimer*: translation, composition, 会話) and the paper that tests
+  (*S'exprimer*: translation, composition, 会話, the kanji drill) and the paper that tests
   both (*S'évaluer*: the mock exam). The registry carries the group on
   each section (`config/tabs.js`, `PRACTICE_GROUPS`) and is the order
   everywhere, the desk's rail and plates included. The phone captions
@@ -1549,13 +1549,16 @@ gate", improved).
   240px for it; under 300px tall or 340px wide the well takes its compact
   face and loses its caption (comprehension its question, 会話 its scene's
   name, its plate and line set closer).
-- **Seven make no lattice, so they wrap**: four to a row where four fit at
-  a desk column's least width (`--desk-run-col-min`), three where they do
-  not, two on the narrowest desk. The exam's paper is the last plate and
-  two plates wide, so with four to a row it takes the two cells the second
-  row leaves and with three or two the whole last row: no row is ever
-  short. A plate's basis leaves a gutter for flex to share out, and the
-  paper grows twice as fast, so its edges stay on the columns above it.
+- **The plates wrap, and no row is short**: four to a row where four fit
+  at a desk column's least width (`--desk-run-col-min`), three where they
+  do not, two on the narrowest desk. The exam's paper is the last plate.
+  Eight plates since the drill (plan 353): with three to a row the paper
+  is two plates wide and takes the two cells the drill's row leaves; with
+  four or two it is one plate, and eight make whole rows. The container's
+  two widths are written out from the tokens (a container query reads no
+  custom property): a change to the column floor or `--sp-4` moves them.
+  A plate's basis leaves a gutter for flex to share out, and the paper
+  grows twice as fast, so its edges stay on the columns above it.
   The rows share the window, never below two thirds of a side column, the
   room a compact card needs: the short desk and the narrowest scroll by a
   row. The gate takes the window's width.
@@ -1563,6 +1566,43 @@ gate", improved).
   is cut, measured in the app's own faces
   (`PracticeScreen.desktop.test.jsx`, `gates.wide.test.jsx`,
   `gates.short.test.jsx`).
+
+### The drill sheet (練習帳, plan 353)
+
+**The learner's own hand is the picture.** A sheet is five kanji, sixteen
+cells each: the kanji watched, two cells traced over the glyph, fourteen
+written from memory, then a sheet to keep and share
+(`screens/DrillRun.jsx`, `components/drill/DrillDone.jsx`,
+`lib/drillSheet.js`). It wears the kanji line's pigment (`--line-kanji`):
+what it makes is the kanji line's writing, on a practice platform of its
+own (the owner's pick A of the canvas "Tsuji — Kanji drill sheet
+options", refined on its second page).
+
+- **The board is the tour's** (`.gt-board`, `TraceBoard`): a traced cell
+  on the sumi slab as every writing board is; a memory cell on paper
+  (`.drl-board--paper`: `--paper`, its 田 in `--paper-deep`, the ink
+  `--text-on-fill`), the blind board drawing nothing ahead and judging at
+  wider tolerances (`domain/drill.BLIND_TOL`). Over it, the kanji's card
+  (its model numbered, gloss, readings) and its sixteen cells, two lines
+  of eight paper squares, filling with the learner's strokes as a brush
+  draws them (`lib/brush.js`: heavy where it lands, thin where it lifts).
+  The clock in the head is engaged time (`lib/dwell`).
+- **Three images, the desk first** (the owner's pick). The desk is the
+  page laid on a desk with the time and the strokes beside it; the page
+  (also what Print prints, on A4) is the sheet itself; the effort is the
+  figures: the time, the first cell beside the last, the week's minutes.
+  All three are drawn on a canvas at the share ticket's sizes, in the
+  app's inks and the learner's own lines, and what the screen shows is
+  the file sent.
+- **The teacher's marks** are red ink (`--stamp-ink`) read off the tracing
+  check alone (`domain/drill.marks`), on the memory cells: はなまる on
+  the row's quickest clean cell, ◎ on the rest of the quickest quarter of
+  the clean cells, △ on a cell where a stroke was redone: a few rings a
+  row, never half of it. A switch takes them off before the sheet is
+  sent.
+- **Nothing the learner drew leaves the device**: the server is told the
+  kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
+  XP and a studied day, and no fare on any plan.
 
 ### The duel (対戦, plans 279, 284, 285)
 

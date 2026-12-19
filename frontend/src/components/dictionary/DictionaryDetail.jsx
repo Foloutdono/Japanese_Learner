@@ -27,7 +27,7 @@ import { dialogOpen } from '../../lib/dialogOpen'
 import { composing } from '../../lib/keyGuards'
 import { useDesk } from '../../hooks/useDesk'
 import { holdEsc } from '../../stores/escHold'
-import { speakJapanese, playKana, kanaSound } from '../../lib/audio'
+import { speakJapanese, playKana, kanaSound, playClick } from '../../lib/audio'
 import { intlLocale } from '../../lib/locale'
 
 // ── 見出し語 — the entry, as a plate ──────────────────────────
@@ -923,7 +923,7 @@ function headwordSize(text) {
 // without `favorites`, no deck row without `mining` and a card — and
 // with neither there is no ＋ at all: a sheet over a quiz files
 // nowhere.
-export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, mining, favorites, band = false }) {
+export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, onDrill, mining, favorites, band = false }) {
   const { t, lang, contentMaps } = useLang()
   const map = entry.type === 'vocab' ? contentMaps?.vocab
     : entry.type === 'kanji' ? contentMaps?.kanji
@@ -1586,6 +1586,16 @@ export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKan
                 />
               )}
             </div>
+            {/* 練習帳 (plan 353): the character written sixteen times, on
+                a sheet of its own. Only where the screen offers the way
+                (the dictionary's, never an entry over a run) and only a
+                deck kanji, which a sheet can hold. */}
+            {onDrill && isKanji && (
+              <button type="button" className="drl-door" onClick={() => { playClick(); onDrill() }}>
+                <span className="drl-door__glyph" lang="ja" aria-hidden="true">練</span>
+                <span>{t.drillThis}</span>
+              </button>
+            )}
           </section>
         )}
 

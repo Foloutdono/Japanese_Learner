@@ -51,6 +51,7 @@ from routes.glyph           import router as glyph_router
 from routes.phrase           import router as phrase_router
 from routes.reading          import router as reading_router
 from routes.dictation        import router as dictation_router
+from routes.drill            import router as drill_router
 from routes.composition      import router as composition_router
 from routes.conversation     import router as conversation_router
 from routes.ask              import router as ask_router
@@ -220,6 +221,7 @@ app.include_router(glyph_router)
 app.include_router(phrase_router)
 app.include_router(reading_router)
 app.include_router(dictation_router)
+app.include_router(drill_router)
 app.include_router(composition_router)
 app.include_router(conversation_router)
 app.include_router(ask_router)

@@ -11,6 +11,8 @@ import { KIND_ORDER, kindMeta } from '../../exam/examKinds'
 import { welded } from '../../locales/frenchSpacing'
 import { LEVELS } from '../../domain/sentenceSource'
 import { MODES, runPath, stationPath } from '../../domain/conversation'
+import { drillPath } from '../../domain/drill'
+import { DrillSpecimen } from '../drill/DrillSpecimen'
 import { UNIT, platformOf, isSourced, runAt, shareRight, nextPaper, nextScene } from '../../domain/practiceGate'
 
 // ── 引き上げ — a platform raised as a sheet (plan 290) ──────────────
@@ -53,6 +55,9 @@ import { UNIT, platformOf, isSourced, runAt, shareRight, nextPaper, nextScene } 
 export function RecordLine({ platform, grade, rec, guide }) {
   const { t } = useLang()
   if (!grade) return null
+  // The drill keeps no record at a grade (plan 353): its grade alone,
+  // the one its Embarquer boards.
+  if (!UNIT[platform]) return <span className="prc-record" data-guide={guide}><b className="prc-record__grade">{grade}</b></span>
   const right = shareRight(rec)
   return (
     <span className="prc-record" data-guide={guide}>
@@ -125,6 +130,7 @@ function Page(props) {
   const platform = platformOf(props.section.path)
   if (platform === 'exam') return <ExamPage {...props} />
   if (platform === 'conversation') return <TalkPage {...props} />
+  if (platform === 'drill') return <DrillPage {...props} />
   return <SentencePage {...props} platform={platform} />
 }
 
@@ -296,6 +302,28 @@ function TalkPage({ section, near, grade, records, session, onBoard, onStation }
         <Ticket name={t.practiceAllScenes} value="›" kind="more" onClick={() => onStation(section, stationPath(level, mode))} />
       </div>
       {next && <Go what={next.title} onClick={() => onBoard(runPath(next.id, mode))} />}
+    </>
+  )
+}
+
+// ── 練習帳 (plan 353): the latest kanji, then a grade's ──
+// No record line: a sheet is kept by the learner, not counted at a
+// grade. The latest kanji board first; each grade's ticket boards five
+// of its kanji met, and Embarquer the learner's own grade.
+function DrillPage({ section, grade, onBoard }) {
+  const { t } = useLang()
+  const from = { from: '/practice' }
+  return (
+    <>
+      <Head section={section} platform="drill" grade={grade} records={null} />
+      <span className="prc-card" aria-hidden="true"><DrillSpecimen compact /></span>
+      <div className="prc-page__row">
+        <Ticket name={t.drillRecent} value="›" kind="source" onClick={() => onBoard(drillPath(), from)} />
+        {LEVELS.filter(g => g !== grade).map(g => (
+          <Ticket key={g} name={g} onClick={() => onBoard(drillPath({ level: g }), from)} />
+        ))}
+      </div>
+      {grade && <Go what={grade} onClick={() => onBoard(drillPath({ level: grade }), from)} />}
     </>
   )
 }

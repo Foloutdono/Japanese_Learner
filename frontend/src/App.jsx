@@ -86,6 +86,8 @@ import SentenceStation from './screens/SentenceStation'
 import ReadingRun from './screens/ReadingRun'
 import ComprehensionRun from './screens/ComprehensionRun'
 import DictationRun from './screens/DictationRun'
+import DrillRun from './screens/DrillRun'
+import DrillStation from './screens/DrillStation'
 import CompositionRun from './screens/CompositionRun'
 import ConversationStation from './screens/ConversationStation'
 import ConversationRun from './screens/ConversationRun'
@@ -834,6 +836,8 @@ export default function App({ front = NO_FRONT }) {
             {/* 会話 (plan 217): chosen by scene and by grade, so its
                 station is its own rather than SentenceStation's. */}
             <Route path="/practice/conversation" element={<ConversationStation session={session} />} />
+            {/* 練習帳 (plan 353): the sheet's source, chosen once. */}
+            <Route path="/practice/drill" element={<DrillStation />} />
             <Route path="/dictionary"           element={<DictionaryScreen session={session} />} />
             <Route path="/dictionary/analyzer"  element={<AnalyzerScreen session={session} />} />
             <Route path="/profile"              element={<ProfileScreen session={session} />} />
@@ -882,6 +886,7 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/dictation/:level"          element={<DictationRun session={session} />} />
             <Route path="/practice/composition/:level"        element={<CompositionRun session={session} />} />
             <Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={session} />} />
+            <Route path="/practice/drill/run"                  element={<DrillRun session={session} />} />
             <Route path="/practice/translation/level/:level" element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/tier/:tier"   element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/mastery"      element={<TranslationRun session={session} />} />

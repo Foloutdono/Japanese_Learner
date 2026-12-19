@@ -485,6 +485,7 @@ def stand_in(client):
         "/api/decks/{deck_id}/export": f"/api/decks/{deck}/export",
         "/api/decks/{deck_id}/study": f"/api/decks/{deck}/study?mode=vocab.flashcard.f2b&count=20",
         "/api/dictionary": "/api/dictionary?category=vocab&q=water",
+        "/api/drill/kanji": "/api/drill/kanji?source=list&chars=" + quote("人口"),
         "/api/dictionary/favorites": "/api/dictionary/favorites",
         "/api/mailbox": "/api/mailbox",
         "/api/frequency/{domain}/card": "/api/frequency/vocab/card?tier=1&mode=vocab.flashcard.f2b",
