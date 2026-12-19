@@ -472,6 +472,11 @@ runtime purpose.
   `/api/mailbox` until the sheet opens; a letter read, or all of them
   marked, is a row of `mailbox_reads`, and opening the sheet alone reads
   nothing. A letter's id is never reused: its readers have read it.
+  A plan that gives learners something new to do, or changes how
+  something they use works, adds its letter in the same change (an
+  update, dated the day it merges, its action the screen it is on); a
+  fix, a content correction or internal work does not, and an event is
+  written only when the owner names one, with its real dates.
 - **One progress number.** A card's progress is `srs._progress`, 0 (new) to
   1 (mastered); every `learned / total`, bar and figure sums it. Never add a
   second curve beside it.
