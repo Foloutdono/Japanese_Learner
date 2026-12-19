@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **351** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば). `git ls-tree HEAD plans/` under-reports
+  The next free number is **352** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -1632,20 +1632,34 @@ transcribes the jp. **Nothing in CI asks whether what we teach is true.**
 A wrong gloss passes every check and is then memorised by someone who has
 no way to know better, which is why it is worth a scheduled job of its own.
 
-A Routine ("Tsuji content audit", Tuesdays and Fridays) wakes a session
-that takes one slice of the taught content, tries to disprove it, and files
-a single GitHub issue labelled `content-audit`. **The audit never edits
-content** — a wrong correction arriving with a citation attached is worse
-than the original error. `docs/content-audit/PLAYBOOK.md` is the method,
-including the evidence bar and what must never be filed.
+A Routine ("Tsuji content audit", Tuesdays and Fridays, and run by hand
+as often as the owner likes) wakes a session that takes one slice of the
+taught content, tries to disprove it, and files a single GitHub issue
+labelled `content-audit`. **The audit never edits content** — a wrong
+correction arriving with a citation attached is worse than the original
+error. `docs/content-audit/PLAYBOOK.md` is the method, including the
+evidence bar and what must never be filed.
 
 ```bash
 cd backend
-python -m scripts.audit_slice                  # what today's run audits
-python -m scripts.audit_slice --dump           # ... and the entries, as JSON
-python -m scripts.audit_slice --schedule 12    # the next twelve runs
-python -m scripts.audit_slice --on 2026-10-06  # reproduce a past run's slice
+python -m scripts.audit_claim                  # the ledger: filed, claimed, abandoned, the next free deals
+python -m scripts.audit_claim --claim          # take the next free deal (opens its issue)
+python -m scripts.audit_slice --deal 27 --dump # what a deal audits, and its entries, as JSON
+python -m scripts.audit_slice --schedule 12    # twelve deals from the first claimed one
+python -m scripts.audit_slice --on 2026-10-06  # reproduce a calendar run's slice
 ```
+
+**Any number of runs can audit at once (plan 351).** The slices are
+dealt in one order, the rotation's (deal n is `audit_slice.slice_for(n)`);
+before deal 27 the calendar took one a Tuesday or Friday, and from it a
+run claims the lowest deal no other run holds (`scripts/audit_claim.py`).
+The claim is the run's own issue, opened at once as a stub whose first
+line is a marker (`<!-- content-audit deal=27 state=claimed -->`) and
+filled with the report at the end (`state=filed`): the issues are the
+whole ledger, so a run that dies leaves its deal free for the next, and a
+race between two runs costs a closed stub, never a slice audited twice.
+An issue's first line is not edited by hand. A new area joins `JOINS` at
+a deal number past the highest one taken.
 
 The basics course (plan 186, `content/basics.json`) has a read-only
 report of its own: every lesson example of a course point, with what it
@@ -1745,13 +1759,13 @@ python -m scripts.placement_report --rebuild-order  # vocab_frequency.json, in r
 python -m scripts.placement_report --write-lists    # placement_lists.json, for the audit's rotation
 ```
 
-The slice is a pure function of the date — grammar, vocab, sentences,
+The slice is a pure function of the deal — grammar, vocab, sentences,
 since plan 109 placement (the three candidate lists, read from
 `datas/vocab/placement_lists.json`, which `placement_report --write-lists`
 writes), since plan 187g tours (each grammar point's written twist and
 scene) and since plan 217 conversation (the 会話 bank's scenarios) in
-rotation, each area walking its own list — so there is no
-ledger to keep in sync and no state to corrupt. Read-only, no database, no `.env`, no network:
+rotation, each area walking its own list — so `audit_slice` keeps no
+ledger and no state (who took a deal is the issues', above). Read-only, no database, no `.env`, no network:
 it parses the content modules with `ast` rather than importing them, so it
 runs in a fresh clone (`content/listening_clips.py` needs pykakasi; this does
 not). `tests/test_audit_slice.py` holds the rotation to the playbook's
