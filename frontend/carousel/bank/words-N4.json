@@ -602,7 +602,7 @@
 {"t":"丁寧","r":"ていねい","ro":"teinei","en":["polite, careful (thorough)"],"fr":["poli, soigneux"],"fu":[["丁","てい"],["寧","ねい"]],"hy":["体寧","弟寧","定寧"],"ex":["N4.83","N4.102"]},
 {"t":"複雑","r":"ふくざつ","ro":"fukuzatsu","en":["complex, complicated"],"fr":["complexe, compliqué"],"fu":[["複","ふく"],["雑","ざつ"]],"hy":["服雑","福雑","腹雑"]},
 {"t":"最初","r":"さいしょ","ro":"saisho","en":["beginning, first"],"fr":["début, premier"],"fu":[["最","さい"],["初","しょ"]],"hy":["西初","最書","切初"],"ex":["N4.135"]},
-{"t":"くださる","r":"くださる","ro":"kudasaru","en":["to give (honorific, someone gives me)"],"fr":["donner (honorifique, quelqu'un me donne)"],"ex":["N4.161","N4.165"]},
+{"t":"くださる","r":"くださる","ro":"kudasaru","en":["to give (honorific, someone gives me)"],"fr":["donner (honorifique, quelqu'un me donne)"]},
 {"t":"会議","r":"かいぎ","ro":"kaigi","en":["meeting"],"fr":["réunion"],"fu":[["会","かい"],["議","ぎ"]],"hy":["海議","会疑","画議"],"ex":["N4.4","N4.35"]},
 {"t":"優しい","r":"やさしい","ro":"yasashii","en":["kind, gentle"],"fr":["gentil, doux"],"fu":[["優","やさ"],["しい",""]],"ex":["N2.144"]},
 {"t":"小学校","r":"しょうがっこう","ro":"shougakkou","en":["elementary school"],"fr":["école primaire"],"fu":[["小","しょう"],["学","がっ"],["校","こう"]],"hy":["上学校","小合校","小学口"],"ex":["N2.224"]},
