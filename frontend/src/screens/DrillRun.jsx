@@ -7,7 +7,7 @@ import { cellPaths } from '../lib/brush'
 import { playClick } from '../lib/audio'
 import { track } from '../lib/track'
 import { sampleStroke } from '../domain/strokePath'
-import { BLIND_TOL, CELLS, SHEET, cellMode, clock, finishPayload } from '../domain/drill'
+import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, finishPayload } from '../domain/drill'
 import { useTraceRun } from '../hooks/useTraceRun'
 import { usePracticeXp } from '../hooks/usePracticeXp'
 import { startTally } from '../stores/runTally'
@@ -49,6 +49,7 @@ export default function DrillRun({ session }) {
   const chars = params.get('k') ?? ''
   const level = params.get('level')
   const source = chars ? 'list' : level ? 'level' : 'recent'
+  const count = clampCount(params.get('n') ?? SHEET)
   const back = location.state?.from ?? '/practice/drill'
 
   const [kanji, setKanji] = useState(null)
@@ -70,6 +71,7 @@ export default function DrillRun({ session }) {
     const q = new URLSearchParams({ source, lang })
     if (chars) q.set('chars', chars)
     if (level) q.set('level', level)
+    if (!chars) q.set('count', String(count))
     apiJson(`/api/drill/kanji?${q}`, session, { signal: controller.signal })
       .then(body => {
         const list = (body?.kanji ?? []).slice(0, SHEET)
@@ -82,7 +84,7 @@ export default function DrillRun({ session }) {
       })
       .catch(err => { if (err?.name !== 'AbortError') setFailed(true) })
     return () => controller.abort()
-  }, [session, source, chars, level, lang])
+  }, [session, source, chars, level, count, lang])
 
   // The clocks: the sheet's engaged time, and a lap per cell.
   useEffect(() => {

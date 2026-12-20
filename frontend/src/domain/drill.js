@@ -17,12 +17,19 @@ export const BLIND_TOL = { reach: 22, near: 16, look: 20, done: 0.94 }
 
 export const DRILL_RUN = '/practice/drill/run'
 
+/** How many kanji a dealt sheet holds, kept between two (plan 353b). */
+export const clampCount = n => Math.max(1, Math.min(SHEET, Math.round(Number(n)) || SHEET))
+
 /** The run's address: chosen kanji (`chars`, a string of them, at most
-    the sheet's five), a grade's, or the learner's latest. */
-export function drillPath({ level = null, chars = '' } = {}) {
+    the sheet's five), or `count` dealt from a grade or the learner's
+    latest. */
+export function drillPath({ level = null, chars = '', count = SHEET } = {}) {
   const q = new URLSearchParams()
   if (chars) q.set('k', [...chars].slice(0, SHEET).join(''))
-  else if (level) q.set('level', level)
+  else {
+    if (level) q.set('level', level)
+    if (clampCount(count) !== SHEET) q.set('n', String(clampCount(count)))
+  }
   const s = q.toString()
   return s ? `${DRILL_RUN}?${s}` : DRILL_RUN
 }

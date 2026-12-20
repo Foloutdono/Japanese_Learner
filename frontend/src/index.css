@@ -36332,6 +36332,102 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-family: var(--font-jp);
   font-size: var(--fs-sm);
 }
+/* The picker (DrillStation, plan 353b): the source's kanji as tiles,
+   the met ones marked by a dot in the line's pigment, a chosen one
+   ringed with its place on the sheet; at the foot, how many to deal or
+   the kanji chosen, and the departure. */
+.drl-pick__head {
+  margin: var(--sp-4) 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.drl-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-9) + var(--sp-5)), 1fr));
+  gap: var(--sp-2);
+  padding-block-end: var(--sp-5);
+}
+.drl-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--sp-3) var(--sp-1) var(--sp-2);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.drl-tile:disabled { opacity: 0.4; cursor: default; }
+.drl-tile:focus-visible,
+.drl-tile:not(:disabled):hover { border-color: var(--line-kanji); }
+.drl-tile.is-on {
+  border-color: var(--line-kanji);
+  box-shadow: inset 0 0 0 1px var(--line-kanji);
+  background: color-mix(in srgb, var(--line-kanji) 14%, var(--surface));
+}
+.drl-tile.is-met::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--line-kanji);
+}
+.drl-tile__glyph {
+  font-family: var(--font-jp);
+  font-size: var(--fs-heading);
+  line-height: 1;
+}
+.drl-tile__gloss {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drl-tile__n {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-1);
+  display: grid;
+  place-items: center;
+  width: var(--sp-5);
+  height: var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--line-kanji);
+  color: var(--text-on-panel);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+.drl-foot {
+  position: sticky;
+  bottom: var(--dock-bottom, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--surface-line);
+  background: var(--bg-main);
+}
+.drl-foot .seg { flex: 1 1 100%; }
+.drl-foot__chosen {
+  flex: 1 1 auto;
+  font-family: var(--font-jp);
+  font-size: var(--fs-title);
+  letter-spacing: var(--tr-term);
+}
+.drl-foot__go { flex: 1 1 100%; }
 /* Print's frame: off the page, the browser's print dialog reads it. */
 .drl-print-frame {
   position: fixed;

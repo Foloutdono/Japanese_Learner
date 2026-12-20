@@ -72,6 +72,35 @@ def test_a_level_deals_the_met_first_then_the_deck(client, uid):
     assert all(k["level"] == "N5" for k in body["kanji"])
 
 
+def test_a_sheet_holds_as_many_kanji_as_asked(client, uid):
+    """One to five (plan 353b): the deal stops at the count asked."""
+    _met(uid, ["木", "水"])
+    with acting_as(uid):
+        one = client.get("/api/drill/kanji", params={"source": "level", "level": "N5", "count": 1}).json()
+        three = client.get("/api/drill/kanji", params={"source": "level", "level": "N5", "count": 3}).json()
+    # The met, the latest answered first, both never on a sheet.
+    assert [k["char"] for k in one["kanji"]] == ["水"]
+    assert len(three["kanji"]) == 3
+
+
+def test_the_picker_lists_the_met_first_and_says_so(client, uid):
+    _met(uid, ["木"])
+    with acting_as(uid):
+        body = client.get("/api/drill/candidates", params={"source": "level", "level": "N5"}).json()
+    tiles = body["kanji"]
+    assert body["most"] == 5
+    assert tiles[0] == {**tiles[0], "char": "木", "met": True}
+    assert tiles[0]["meaning"] and "strokes" not in tiles[0]
+    assert not any(t["met"] for t in tiles[1:])
+    assert len({t["char"] for t in tiles}) == len(tiles) > 20
+    assert len(tiles) <= drill.CANDIDATES
+
+
+def test_the_picker_of_a_learner_with_nothing_met_recently_is_empty(client, uid):
+    with acting_as(uid):
+        assert client.get("/api/drill/candidates", params={"source": "recent"}).json()["kanji"] == []
+
+
 def test_a_sheet_pays_xp_and_keeps_its_figures(client, uid):
     with acting_as(uid):
         r = client.post("/api/drill/finish", json={
@@ -115,3 +144,6 @@ def test_the_kanji_route_is_bounded(client, uid):
     with acting_as(uid):
         assert client.get("/api/drill/kanji", params={"source": "list", "chars": "人" * 40}).status_code == 422
         assert client.get("/api/drill/kanji", params={"source": "nope"}).status_code == 422
+        assert client.get("/api/drill/kanji", params={"source": "level", "count": 0}).status_code == 422
+        assert client.get("/api/drill/kanji", params={"source": "level", "count": 6}).status_code == 422
+        assert client.get("/api/drill/candidates", params={"source": "list"}).status_code == 422

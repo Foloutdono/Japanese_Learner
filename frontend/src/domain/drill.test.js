@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELLS, TRACED, cellMode, clock, finishPayload, marks, minutes, rowFigures, sheetFigures, weekBars } from './drill'
+import { CELLS, TRACED, cellMode, clampCount, clock, drillPath, finishPayload, marks, minutes, rowFigures, sheetFigures, weekBars } from './drill'
 
 const cell = (ms, misses = 0, given = []) => ({ lines: [], ms, misses, given })
 
@@ -66,5 +66,21 @@ describe('the drill sheet (plan 353)', () => {
     const bars = weekBars(week, sat)
     expect(bars.map(b => b.minutes)).toEqual([18, 0, 0, 0, 0, 24, null])
     expect(bars[5].today).toBe(true)
+  })
+})
+
+describe('a sheet of one to five (plan 353b)', () => {
+  it('addresses the count dealt, and chosen kanji whatever the count', () => {
+    expect(drillPath()).toBe('/practice/drill/run')
+    expect(drillPath({ count: 5 })).toBe('/practice/drill/run')
+    expect(drillPath({ level: 'N4', count: 2 })).toBe('/practice/drill/run?level=N4&n=2')
+    expect(drillPath({ count: 1 })).toBe('/practice/drill/run?n=1')
+    expect(drillPath({ chars: '山川', count: 4 })).toBe('/practice/drill/run?k=%E5%B1%B1%E5%B7%9D')
+    expect(drillPath({ chars: '一二三四五六' })).toBe(`/practice/drill/run?k=${encodeURIComponent('一二三四五')}`)
+  })
+
+  it('holds a count between one and five', () => {
+    // A count that is none (0, a word) is the full sheet.
+    expect([0, 1, 3, 5, 9, 'x', '2', -2].map(clampCount)).toEqual([5, 1, 3, 5, 5, 5, 2, 1])
   })
 })

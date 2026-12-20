@@ -3127,7 +3127,7 @@ const onboarding = {
     dictation: 'Two listens, no more: write in rōmaji what you hear.',
     composition: 'You are given a grammar point: write a sentence that uses it, and a tutor reads it.',
     conversation: 'Someone speaks to you in a scene: choose your reply, write it, or answer freely.',
-    drill: 'Five kanji, sixteen cells each: traced twice, then written from memory, and a sheet to share.',
+    drill: 'One to five kanji, chosen or dealt, sixteen cells each: traced twice, then written from memory, and a sheet to share.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
     exam: 'A question in the JLPT’s format, here 漢字読み: the reading of the underlined word.',
@@ -4150,7 +4150,7 @@ const referral = {
 const drill = {
   // 練習帳 (plan 353): the kanji drill sheet.
   drillTitle:        'Kanji drill',
-  drillDesc:         'Five kanji, sixteen times each\nTraced twice, then from memory\nA sheet to keep and share',
+  drillDesc:         'One to five kanji, sixteen times each\nTraced twice, then from memory\nA sheet to keep and share',
   drillWatch:        'Watch',
   drillTrace:        'Trace',
   drillMemory:       'From memory',
@@ -4186,15 +4186,26 @@ const drill = {
   drillSheetName:    'Kanji drill',
   drillSheetNo:      n => `sheet ${n}`,
   drillFirstLast:    g => `${g}, first cell → last`,
-  drillHardest:      (time, strokes, redone) => `The hardest of the five: ${time}, ${strokes} strokes, ${redone} redone`,
+  drillHardest:      (time, strokes, redone) => `Written in ${time} · ${strokes} strokes · ${redone} redone`,
   drillWritten:      (cells, strokes) => `${cells} kanji written by hand · ${strokes} strokes`,
   drillDay:          n => `Day ${n}`,
   drillPaidFailed:   'Your sheet is here, but its XP could not be counted.',
   drillThese:        'Drill these kanji',
   drillThis:         'Drill this kanji',
   drillRecent:       'Your latest kanji',
-  drillRecentSub:    'The five you answered last',
-  drillLevelSub:     'Five of the level, the ones you met first',
+  drillRecentSub:    'The ones you answered last',
+  drillLevelSub:     'Of the level, the ones you met first',
+  drillCountLabel:  'Kanji on the sheet',
+  drillKanjiCount:  n => `${n} kanji`,
+  drillSourceLabel: 'Where the kanji come from',
+  drillPickHint:    'Tap kanji to choose up to five, or let Tsuji deal them.',
+  drillPicked:      (n, most) => `${n} of ${most} chosen`,
+  drillFull:        'Five chosen: a sheet holds no more.',
+  drillWriteChosen: n => (n === 1 ? 'Write this kanji' : `Write these ${n} kanji`),
+  drillDeal:        n => (n === 1 ? 'Deal me one kanji' : `Deal me ${n} kanji`),
+  drillClear:       'Clear',
+  drillChoose:      'Choose the kanji',
+  drillMetMark:     'met',
 }
 
 export default {

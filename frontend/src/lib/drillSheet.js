@@ -4,7 +4,7 @@ import { intlLocale } from './locale'
 import { cellPaths } from './brush'
 import { track } from './track'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
-import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures } from '../domain/drill'
+import { CELLS, SHEET, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures } from '../domain/drill'
 
 // ── 練習帳 — the drill sheet as an image (plan 353) ────────────────
 // The owner's pick of the canvas "Tsuji — Kanji drill sheet options",
@@ -12,7 +12,7 @@ import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFi
 // below is the board's, in CSS px) and scaled for the file:
 //
 //   page    the sheet itself, A4's shape (600×848 on the board, the
-//           file at twice that): five rows of sixteen cells in the
+//           file at twice that): one to five rows of sixteen cells in the
 //           learner's own hand, each row's time, strokes and strokes
 //           redone at its end, the teacher's red marks over the cells,
 //           and the session under them: its timeline by kanji, a tick
@@ -337,9 +337,13 @@ export function drawPage(ctx, d) {
   const top = 118
   const bottom = 702
   const rowH = 78
-  const slot = (bottom - top) / Math.max(1, d.rows.length)
+  // A row's slot is a fifth of the page's whatever the sheet holds
+  // (plan 353b): a sheet of one or three kanji keeps the rows' size and
+  // stands in the middle of the page rather than stretching.
+  const slot = (bottom - top) / SHEET
+  const lead = (bottom - top - slot * d.rows.length) / 2
   d.rows.forEach((row, r) => {
-    const y = top + slot * r + (slot - rowH) / 2
+    const y = top + lead + slot * r + (slot - rowH) / 2
     model(ctx, row.kanji, 26, y + 10, 58)
     const gloss = row.kanji.meaning.split(/[;,]/)[0]
     text(ctx, gloss, 94, y + 28, { size: fit(ctx, gloss, 74, { size: 14, min: 9 }), weight: 700 })

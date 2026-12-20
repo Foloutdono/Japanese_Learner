@@ -3136,7 +3136,7 @@ const onboarding = {
     dictation: 'Dua kali dengar, tidak lebih: tulis dalam rōmaji apa yang kamu dengar.',
     composition: 'Kamu diberi satu poin tata bahasa: tulis kalimat yang memakainya, lalu tutor membacanya.',
     conversation: 'Seseorang berbicara kepadamu dalam sebuah adegan: pilih balasanmu, tuliskan, atau jawab dengan bebas.',
-    drill: 'Lima kanji, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
+    drill: 'Satu sampai lima kanji, dipilih sendiri atau dipilihkan, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
     exam: 'Soal berformat JLPT, di sini 漢字読み: cara baca kata yang digarisbawahi.',
@@ -4134,7 +4134,7 @@ const referral = {
 const drill = {
   // 練習帳 (plan 353): buku latihan kanji.
   drillTitle:        'Latihan menulis kanji',
-  drillDesc:         'Lima kanji, masing-masing enam belas kali\nDijiplak dua kali, lalu dari ingatan\nSatu lembar untuk disimpan dan dibagikan',
+  drillDesc:         'Satu sampai lima kanji, masing-masing enam belas kali\nDijiplak dua kali, lalu dari ingatan\nSatu lembar untuk disimpan dan dibagikan',
   drillWatch:        'Lihat',
   drillTrace:        'Jiplak',
   drillMemory:       'Dari ingatan',
@@ -4170,15 +4170,26 @@ const drill = {
   drillSheetName:    'Latihan menulis kanji',
   drillSheetNo:      n => `lembar ${n}`,
   drillFirstLast:    g => `${g}, kotak pertama → terakhir`,
-  drillHardest:      (time, strokes, redone) => `Yang tersulit dari lima: ${time}, ${strokes} goresan, ${redone} diulang`,
+  drillHardest:      (time, strokes, redone) => `Ditulis dalam ${time} · ${strokes} goresan · ${redone} diulang`,
   drillWritten:      (cells, strokes) => `${cells} kanji ditulis tangan · ${strokes} goresan`,
   drillDay:          n => `Hari ke-${n}`,
   drillPaidFailed:   'Lembarmu ada di sini, tetapi XP-nya tidak dapat dihitung.',
   drillThese:        'Latih kanji ini',
   drillThis:         'Latih kanji ini',
   drillRecent:       'Kanji terbarumu',
-  drillRecentSub:    'Lima yang terakhir kamu jawab',
-  drillLevelSub:     'Lima dari level ini, yang pertama kamu temui',
+  drillRecentSub:    'Yang terakhir kamu jawab',
+  drillLevelSub:     'Dari level ini, yang pertama kamu temui',
+  drillCountLabel:  'Kanji di lembar',
+  drillKanjiCount:  n => `${n} kanji`,
+  drillSourceLabel: 'Asal kanji',
+  drillPickHint:    'Ketuk kanji untuk memilih hingga lima, atau biarkan Tsuji memilihkannya.',
+  drillPicked:      (n, most) => `${n} dari ${most} dipilih`,
+  drillFull:        'Lima dipilih: satu lembar tidak memuat lebih.',
+  drillWriteChosen: n => (n === 1 ? 'Tulis kanji ini' : `Tulis ${n} kanji ini`),
+  drillDeal:        n => (n === 1 ? 'Pilihkan satu kanji' : `Pilihkan ${n} kanji`),
+  drillClear:       'Hapus',
+  drillChoose:      'Pilih kanji',
+  drillMetMark:     'sudah ditemui',
 }
 
 export default {

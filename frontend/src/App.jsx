@@ -837,7 +837,7 @@ export default function App({ front = NO_FRONT }) {
                 station is its own rather than SentenceStation's. */}
             <Route path="/practice/conversation" element={<ConversationStation session={session} />} />
             {/* 練習帳 (plan 353): the sheet's source, chosen once. */}
-            <Route path="/practice/drill" element={<DrillStation />} />
+            <Route path="/practice/drill" element={<DrillStation session={session} />} />
             <Route path="/dictionary"           element={<DictionaryScreen session={session} />} />
             <Route path="/dictionary/analyzer"  element={<AnalyzerScreen session={session} />} />
             <Route path="/profile"              element={<ProfileScreen session={session} />} />

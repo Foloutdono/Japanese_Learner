@@ -11,7 +11,8 @@ import { KIND_ORDER, kindMeta } from '../../exam/examKinds'
 import { welded } from '../../locales/frenchSpacing'
 import { LEVELS } from '../../domain/sentenceSource'
 import { MODES, runPath, stationPath } from '../../domain/conversation'
-import { drillPath } from '../../domain/drill'
+import { SHEET, drillPath } from '../../domain/drill'
+import { useDrillCount } from '../../stores/drillCount'
 import { DrillSpecimen } from '../drill/DrillSpecimen'
 import { UNIT, platformOf, isSourced, runAt, shareRight, nextPaper, nextScene } from '../../domain/practiceGate'
 
@@ -306,24 +307,35 @@ function TalkPage({ section, near, grade, records, session, onBoard, onStation }
   )
 }
 
-// ── 練習帳 (plan 353): the latest kanji, then a grade's ──
+// ── 練習帳 (plans 353, 353b): how many, then where from ──
 // No record line: a sheet is kept by the learner, not counted at a
-// grade. The latest kanji board first; each grade's ticket boards five
-// of its kanji met, and Embarquer the learner's own grade.
-function DrillPage({ section, grade, onBoard }) {
+// grade. How many kanji a dealt sheet holds (one to five, kept on the
+// device), the latest kanji and each grade's tickets dealing that many,
+// the picker at the row's end (the station), and Embarquer the
+// learner's own grade.
+function DrillPage({ section, grade, onBoard, onStation }) {
   const { t } = useLang()
+  const [count, setCount] = useDrillCount()
   const from = { from: '/practice' }
   return (
     <>
       <Head section={section} platform="drill" grade={grade} records={null} />
       <span className="prc-card" aria-hidden="true"><DrillSpecimen compact /></span>
+      <Seg
+        full
+        label={t.drillCountLabel}
+        value={count}
+        onChange={setCount}
+        options={Array.from({ length: SHEET }, (_, i) => ({ key: i + 1, label: String(i + 1) }))}
+      />
       <div className="prc-page__row">
-        <Ticket name={t.drillRecent} value="›" kind="source" onClick={() => onBoard(drillPath(), from)} />
+        <Ticket name={t.drillRecent} kind="source" onClick={() => onBoard(drillPath({ count }), from)} />
         {LEVELS.filter(g => g !== grade).map(g => (
-          <Ticket key={g} name={g} onClick={() => onBoard(drillPath({ level: g }), from)} />
+          <Ticket key={g} name={g} onClick={() => onBoard(drillPath({ level: g, count }), from)} />
         ))}
+        <Ticket name={t.drillChoose} value="›" kind="more" onClick={() => onStation(section, '/practice/drill')} />
       </div>
-      {grade && <Go what={grade} onClick={() => onBoard(drillPath({ level: grade }), from)} />}
+      {grade && <Go what={`${grade} · ${t.drillKanjiCount(count)}`} onClick={() => onBoard(drillPath({ level: grade, count }), from)} />}
     </>
   )
 }

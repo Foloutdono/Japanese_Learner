@@ -44,7 +44,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # A sheet's kanji, and its cells: two traced with help, fourteen blind.
+# A sheet holds one to SHEET kanji, as many as the learner asks for
+# (plan 353b): dealt by the app, or chosen in the picker.
 SHEET = 5
+# The picker's tiles at most: a level's met kanji first, then its others.
+CANDIDATES = 120
 TRACED, BLIND = 2, 14
 CELLS = TRACED + BLIND
 
@@ -159,8 +163,8 @@ def _drilled(user_id: str) -> dict[str, datetime]:
     return last
 
 
-def pick(user_id: str, source: str, level: str | None, chars: str) -> list[str]:
-    """The sheet's kanji, at most SHEET of them.
+def pick(user_id: str, source: str, level: str | None, chars: str, count: int = SHEET) -> list[str]:
+    """The sheet's kanji, `count` of them at most (SHEET at most).
 
     `list`   the characters asked for (a kanji run's, a dictionary
              entry's), the deck's alone, in their order;
@@ -168,18 +172,27 @@ def pick(user_id: str, source: str, level: str | None, chars: str) -> list[str]:
     `level`  the level's kanji the learner has met, the ones longest off
              a sheet first, then the level's others in the deck's order.
     """
+    count = max(1, min(count, SHEET))
     if source == "list":
         out = [c for c in dict.fromkeys(chars) if c in DECK_BY_CHAR and strokes(c)]
         return out[:SHEET]
+    return [c for c, _ in candidates(user_id, source, level)][:count]
+
+
+def candidates(user_id: str, source: str, level: str | None) -> list[tuple[str, bool]]:
+    """The kanji a sheet may be dealt from, in the order it deals them,
+    each with whether the learner has met it: `recent`, the kanji
+    answered last; `level`, the level's met ones longest off a sheet
+    first, then its others in the deck's order."""
     if source == "recent":
-        return [c for c in _met(user_id) if strokes(c)][:SHEET]
+        return [(c, True) for c in _met(user_id) if strokes(c)][:CANDIDATES]
     lv = level if level in LEVELS else "N5"
     met = [c for c in _met(user_id, lv) if strokes(c)]
     drilled = _drilled(user_id)
     never = datetime.min.replace(tzinfo=timezone.utc)
     met.sort(key=lambda c: drilled.get(c, never))
     rest = [e["kanji"] for e in get_kanji(lv) if e["kanji"] not in met and strokes(e["kanji"])]
-    return (met + rest)[:SHEET]
+    return ([(c, True) for c in met] + [(c, False) for c in rest])[:CANDIDATES]
 
 
 @router.get("/api/drill/kanji")
@@ -187,12 +200,34 @@ def drill_kanji(
     source: Literal["recent", "level", "list"] = "level",
     level: Literal["N5", "N4", "N3", "N2", "N1"] | None = None,
     chars: str = Query("", max_length=SHEET * 4),
+    count: int = Query(SHEET, ge=1, le=SHEET),
     lang: str = Query("en", max_length=8),
     user_id: str = Depends(get_user_id),
 ):
     lang = spoken(lang)
-    cards = [c for c in (_card(ch, lang) for ch in pick(user_id, source, level, chars)) if c]
+    cards = [c for c in (_card(ch, lang) for ch in pick(user_id, source, level, chars, count)) if c]
     return {"kanji": cards, "cells": CELLS, "traced": TRACED}
+
+
+@router.get("/api/drill/candidates")
+def drill_candidates(
+    source: Literal["recent", "level"] = "level",
+    level: Literal["N5", "N4", "N3", "N2", "N1"] | None = None,
+    lang: str = Query("en", max_length=8),
+    user_id: str = Depends(get_user_id),
+):
+    """The picker's tiles (plan 353b): each kanji's glyph, its gloss and
+    whether it was met, never its strokes, which the sheet asks for once
+    chosen."""
+    lang = spoken(lang)
+    out = []
+    for char, met in candidates(user_id, source, level):
+        found = DECK_BY_CHAR.get(char)
+        if found is None:
+            continue
+        lv, entry = found
+        out.append({"char": char, "level": lv, "meaning": get_meaning(entry, lang, KANJI_GLOSSES), "met": met})
+    return {"kanji": out, "most": SHEET}
 
 
 # ── A sheet written ──────────────────────────────────────────────────

@@ -1569,9 +1569,9 @@ gate", improved).
 
 ### The drill sheet (練習帳, plan 353)
 
-**The learner's own hand is the picture.** A sheet is five kanji, sixteen
-cells each: the kanji watched, two cells traced over the glyph, fourteen
-written from memory, then a sheet to keep and share
+**The learner's own hand is the picture.** A sheet is one to five kanji
+(plan 353b), sixteen cells each: the kanji watched, two cells traced over
+the glyph, fourteen written from memory, then a sheet to keep and share
 (`screens/DrillRun.jsx`, `components/drill/DrillDone.jsx`,
 `lib/drillSheet.js`). It wears the kanji line's pigment (`--line-kanji`):
 what it makes is the kanji line's writing, on a practice platform of its
@@ -1600,6 +1600,16 @@ options", refined on its second page).
   the clean cells, △ on a cell where a stroke was redone: a few rings a
   row, never half of it. A switch takes them off before the sheet is
   sent.
+- **Chosen or dealt** (plan 353b). The station (`screens/DrillStation.jsx`)
+  sets the source in its console (the latest answered, or a grade, the
+  learner's own first) over that source's kanji as tiles, the met ones
+  dotted in the line's pigment. A tile tapped is chosen, ringed with its
+  place on the sheet, five at most, the choice kept across sources; the
+  foot then writes those. With nothing chosen the foot asks how many to
+  deal, one to five (kept on the device, `stores/drillCount`), as the
+  practice sheet's page does over its tickets, whose row ends on the
+  picker. A sheet of fewer kanji keeps the page's row size and stands
+  in its middle.
 - **Nothing the learner drew leaves the device**: the server is told the
   kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
   XP and a studied day, and no fare on any plan.
