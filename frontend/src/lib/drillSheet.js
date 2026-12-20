@@ -4,7 +4,7 @@ import { intlLocale } from './locale'
 import { cellPaths } from './brush'
 import { track } from './track'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
-import { CELLS, SHEET, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures } from '../domain/drill'
+import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures } from '../domain/drill'
 
 // ── 練習帳 — the drill sheet as an image (plan 353) ────────────────
 // The owner's pick of the canvas "Tsuji — Kanji drill sheet options",
@@ -317,6 +317,92 @@ function subline(d) {
   return [d.t.drillSheetName, levels, d.sheet ? d.t.drillSheetNo(d.sheet) : null].filter(Boolean).join(' · ')
 }
 
+/** The largest cell a row's sixteen fit in, `w` wide and `h` tall: a
+    line of 16, 8, 4 or 2 cells (plan 353b), the cells' side at most
+    `most`. A narrower grid must win by more than two pixels, so a near
+    tie keeps the wider one, which fills the row. {perLine, s, w, h} of
+    the grid drawn. */
+export function bestGrid(w, h, most = 96, lines = [16, 8, 4, 2]) {
+  let best = null
+  for (const perLine of lines) {
+    const rows = Math.ceil(CELLS / perLine)
+    const s = Math.floor(Math.min((w - 1) / perLine + 1, (h - 1) / rows + 1, most))
+    if (!best || s > best.s + 2) best = { perLine, s, w: perLine * (s - 1) + 1, h: rows * (s - 1) + 1 }
+  }
+  return best
+}
+
+/** A row's figures, right-aligned at `right`, centred on `cy`. */
+function rowFigs(ctx, d, row, right, cy, big = 18) {
+  const rf = rowFigures(row.cells, row.kanji.strokes.length)
+  text(ctx, clock(rf.ms), right, cy - 4, { size: big, align: 'right' })
+  text(ctx, d.t.drillRowStrokes(rf.strokes), right, cy + 14, { size: 11, weight: 400, color: INK.soft, align: 'right' })
+  text(ctx, d.t.drillRowRedone(rf.redone), right, cy + 28, { size: 11, weight: 400, color: INK.soft, align: 'right' })
+}
+
+/** A kanji's gloss and readings in a column `w` wide from (x, y). */
+function legend(ctx, kanji, x, y, w, { size = 14, reading = 12, count = 3, gap = 14 } = {}) {
+  const gloss = kanji.meaning.split(/[;,]/)[0]
+  text(ctx, gloss, x, y, { size: fit(ctx, gloss, w, { size, min: 9 }), weight: 700 })
+  kanji.readings.split('・').slice(0, count).forEach((rd, i) => {
+    text(ctx, rd, x, y + size * 0.4 + reading + 2 + i * gap, { size: fit(ctx, rd, w, { size: reading, min: 8, weight: 400, family: JP }), weight: 400, family: JP, color: INK.soft })
+  })
+}
+
+/**
+ * The page's rows, laid out by how many kanji the sheet holds (plan
+ * 353b), between `top` and `bottom`, so that a shorter sheet fills the
+ * page with larger cells rather than standing in its middle:
+ *   one     a head (the model large, the gloss, the readings and the
+ *           figures beside it) over the sixteen cells, four by four,
+ *           across the page;
+ *   two to four  the model over its gloss and readings in a left column,
+ *           the cells as large as the row allows, the figures at the
+ *           right, a hairline between the rows;
+ *   five    the model beside its legend, two lines of eight.
+ */
+function pageRows(ctx, d, top, bottom) {
+  const n = d.rows.length
+  const L = 26
+  const R = 574
+  if (n === 1) {
+    const row = d.rows[0]
+    const ms = 150
+    model(ctx, row.kanji, L, top + 12, ms)
+    legend(ctx, row.kanji, L + ms + 22, top + 46, R - L - ms - 22 - 110, { size: 28, reading: 17, count: 3, gap: 24 })
+    rowFigs(ctx, d, row, R, top + 70, 30)
+    const head = ms + 30
+    hair(ctx, L, top + head + 0.5, R, top + head + 0.5, INK.edge)
+    const g = bestGrid(R - L, bottom - top - head - 24, 132, [8, 4])
+    cellGrid(ctx, row, L + (R - L - g.w) / 2, top + head + (bottom - top - head - g.h) / 2, g.s, { perLine: g.perLine, withMarks: d.marks })
+    return
+  }
+  const slot = (bottom - top) / n
+  const stacked = n <= 4
+  const ms = stacked ? Math.min(112, Math.round(slot * 0.45)) : 58
+  const left = stacked ? Math.max(ms, 92) : 142
+  const figsW = 92
+  d.rows.forEach((row, r) => {
+    const y = top + slot * r
+    const cy = y + slot / 2
+    if (r > 0 && stacked) hair(ctx, L, y + 0.5, R, y + 0.5, INK.edge)
+    if (stacked) {
+      const legendH = 60
+      const y0 = cy - (ms + legendH) / 2
+      model(ctx, row.kanji, L, y0, ms)
+      legend(ctx, row.kanji, L, y0 + ms + 20, left, { size: 14, reading: 11, count: 2, gap: 13 })
+    } else {
+      model(ctx, row.kanji, L, cy - ms / 2, ms)
+      legend(ctx, row.kanji, L + ms + 10, cy - 11, left - ms - 10)
+    }
+    const gx = L + left + 16
+    const gw = R - figsW - gx
+    const g = bestGrid(gw, slot - 16, 96, stacked ? [8, 4] : [8])
+    cellGrid(ctx, row, gx + (gw - g.w) / 2, cy - g.h / 2, g.s, { perLine: g.perLine, withMarks: d.marks })
+    rowFigs(ctx, d, row, R, cy - 10)
+  })
+}
+
 // ── The page ─────────────────────────────────────────────────────────
 /** The sheet at (0, 0), PAGE_W × PAGE_H. */
 export function drawPage(ctx, d) {
@@ -334,29 +420,7 @@ export function drawPage(ctx, d) {
   text(ctx, `${w.day} · ${w.from} → ${w.to}`, 574, 90, { size: 12, weight: 500, color: INK.soft, align: 'right' })
   hair(ctx, 26, 108.5, 574, 108.5, INK.deep)
 
-  const top = 118
-  const bottom = 702
-  const rowH = 78
-  // A row's slot is a fifth of the page's whatever the sheet holds
-  // (plan 353b): a sheet of one or three kanji keeps the rows' size and
-  // stands in the middle of the page rather than stretching.
-  const slot = (bottom - top) / SHEET
-  const lead = (bottom - top - slot * d.rows.length) / 2
-  d.rows.forEach((row, r) => {
-    const y = top + lead + slot * r + (slot - rowH) / 2
-    model(ctx, row.kanji, 26, y + 10, 58)
-    const gloss = row.kanji.meaning.split(/[;,]/)[0]
-    text(ctx, gloss, 94, y + 28, { size: fit(ctx, gloss, 74, { size: 14, min: 9 }), weight: 700 })
-    const readings = row.kanji.readings.split('・')
-    readings.slice(0, 3).forEach((rd, i) => {
-      text(ctx, rd, 94, y + 45 + i * 14, { size: fit(ctx, rd, 74, { size: 12, min: 8, weight: 400, family: JP }), weight: 400, family: JP, color: INK.soft })
-    })
-    cellGrid(ctx, row, 176, y + 2, 38, { withMarks: d.marks })
-    const rf = rowFigures(row.cells, row.kanji.strokes.length)
-    text(ctx, clock(rf.ms), 574, y + 26, { size: 18, align: 'right' })
-    text(ctx, t.drillRowStrokes(rf.strokes), 574, y + 44, { size: 11, weight: 400, color: INK.soft, align: 'right' })
-    text(ctx, t.drillRowRedone(rf.redone), 574, y + 58, { size: 11, weight: 400, color: INK.soft, align: 'right' })
-  })
+  pageRows(ctx, d, 118, 702)
 
   hair(ctx, 26, 702.5, 574, 702.5, INK.deep)
   timeline(ctx, d.rows, 26, 728, 548, 10)
@@ -474,15 +538,26 @@ export function drawEffort(ctx, d) {
   text(ctx, when(d, d.lang).day, 574, 74, { size: 12, weight: 500, color: INK.soft, align: 'right' })
   seal(ctx, 552, 110, 40)
 
+  // The rows fill the same band whatever the sheet holds (plan 353b):
+  // a shorter sheet takes larger cells, two lines of eight or four of
+  // four, the glyph beside them grown with them.
   const gridTop = 156
-  const rowGap = 42
+  const band = 210
+  const slot = band / d.rows.length
+  // The glyph grows with the cells, its column with it; the time keeps
+  // the right edge.
+  const glyph = Math.round(Math.max(22, Math.min(44, slot * 0.45)))
+  const gx0 = 26 + glyph + 12
+  const room = 574 - 52 - gx0
+  const g = bestGrid(room, slot - 8, 64, [16, 8, 4])
+  const gx = gx0 + (room - g.w) / 2
   d.rows.forEach((row, r) => {
-    const y = gridTop + r * rowGap
-    text(ctx, row.kanji.char, 39, y + 23, { size: 22, family: JP, align: 'center' })
-    cellGrid(ctx, row, 60, y, 30, { perLine: 16, withMarks: false })
-    text(ctx, clock(rowFigures(row.cells, row.kanji.strokes.length).ms), 574, y + 20, { size: 14, align: 'right' })
+    const cy = gridTop + slot * r + slot / 2
+    text(ctx, row.kanji.char, 26 + glyph / 2, cy + glyph * 0.36, { size: glyph, family: JP, align: 'center' })
+    cellGrid(ctx, row, gx, cy - g.h / 2, g.s, { perLine: g.perLine, withMarks: false })
+    text(ctx, clock(rowFigures(row.cells, row.kanji.strokes.length).ms), 574, cy + 5, { size: 14, align: 'right' })
   })
-  const tlY = gridTop + d.rows.length * rowGap + 8
+  const tlY = gridTop + band + 8
   timeline(ctx, d.rows, 26, tlY, 548, 8, { labels: false })
   const w = when(d, d.lang)
   text(ctx, w.from, 26, tlY + 24, { size: 11, weight: 500, color: INK.soft })

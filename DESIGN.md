@@ -1608,8 +1608,12 @@ options", refined on its second page).
   foot then writes those. With nothing chosen the foot asks how many to
   deal, one to five (kept on the device, `stores/drillCount`), as the
   practice sheet's page does over its tickets, whose row ends on the
-  picker. A sheet of fewer kanji keeps the page's row size and stands
-  in its middle.
+  picker. A sheet of fewer kanji fills its page with larger cells
+  (`drillSheet.bestGrid`: the largest of a line of 16, 8, 4 or 2 cells
+  the row holds, a near tie kept wide): one kanji is a head over its
+  sixteen cells four by four; two to four, the model over its legend in
+  a left column, a hairline between the rows; five, two lines of eight.
+  The effort's rows fill one band, the glyph growing with them.
 - **Nothing the learner drew leaves the device**: the server is told the
   kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
   XP and a studied day, and no fare on any plan.
