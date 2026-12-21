@@ -179,7 +179,7 @@ export const VALUES = {
     source: ['recent', 'level', 'list'],
   },
   drill_share: {
-    how: ['share', 'save', 'print'],
+    how: ['share', 'save', 'print', 'save_blank', 'print_blank'],
   },
   boot_timeout: {
     reason: ['timeout', 'server', 'network'],

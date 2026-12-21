@@ -1611,6 +1611,11 @@ options", refined on its second page).
   spiral run on into its petals in one stroke) where three memory cells
   in four were clean, a large ○ where two in five were. A switch takes
   them all off before the sheet is sent.
+- **White paper, for printing** (plan 353e). Washi is the sheet's own
+  ground on the screen, and a tint a printer spends ink on: a second
+  switch under the marks' draws the written page on white for the
+  preview and every file it makes. The device keeps the choice
+  (`stores/drillPaper`), as it keeps the count.
 - **Chosen or dealt** (plan 353b). The station (`screens/DrillStation.jsx`)
   sets the source in its console (the latest answered, or a grade, the
   learner's own first) over that source's kanji as tiles, the met ones
@@ -1625,6 +1630,13 @@ options", refined on its second page).
   across the frame over the cells (one, four by four); three to five,
   the model beside the text and the cells, two lines of eight, the
   strokes one by one in a column beside them where the cells leave room.
+- **A blank sheet** (plan 353d). Under the station's departure, a quiet
+  link prints the same page blank (saves it as an image in the native
+  shell, which has no print dialog) for the kanji chosen, or the count
+  the foot deals: white rather than washi, since it is printed, the
+  cells empty but for the grey glyph of the two traced ones, the name
+  and the date left on their lines, no figures and no marks. It counts
+  no study: nothing is written in the app.
 - **Nothing the learner drew leaves the device**: the server is told the
   kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
   XP and a studied day, and no fare on any plan.

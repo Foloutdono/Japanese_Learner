@@ -34,6 +34,17 @@ export function drillPath({ level = null, chars = '', count = SHEET } = {}) {
   return s ? `${DRILL_RUN}?${s}` : DRILL_RUN
 }
 
+/** /api/drill/kanji's query for a sheet: its kanji where it names them,
+    else a grade's or the latest answered, `count` of them. The run and
+    the station's blank sheet (plan 353d) ask it alike. */
+export function drillQuery({ chars = '', level = null, count = SHEET, lang = 'en' } = {}) {
+  const q = new URLSearchParams({ source: chars ? 'list' : level ? 'level' : 'recent', lang })
+  if (chars) q.set('chars', [...chars].slice(0, SHEET).join(''))
+  if (level) q.set('level', level)
+  if (!chars) q.set('count', String(clampCount(count)))
+  return q
+}
+
 /** 'trace' for a cell written over the glyph, 'memory' for a blind one. */
 export const cellMode = i => (i < TRACED ? 'trace' : 'memory')
 

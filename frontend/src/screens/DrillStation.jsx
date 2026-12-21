@@ -12,7 +12,10 @@ import SelectionScreen from '../components/selection/SelectionScreen'
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 import { LEVELS } from '../domain/sentenceSource'
-import { SHEET, drillPath } from '../domain/drill'
+import { SHEET, drillPath, drillQuery } from '../domain/drill'
+import { printSheet, saveSheet } from '../lib/drillSheet'
+import { isNative } from '../lib/platform'
+import { DownloadIcon, PrintIcon } from '../components/ui/Icons'
 
 // ── 練習帳 — the drill's station (plans 353, 353b) ──────────────────
 // Where the desk's plate, the practice sheet's « Choose the kanji », the
@@ -27,6 +30,11 @@ import { SHEET, drillPath } from '../domain/drill'
 //   - at the foot, with nothing chosen, how many to deal (kept on the
 //     device: stores/drillCount) and the departure that deals them;
 //     with kanji chosen, the departure that writes those.
+//
+// Under the departure, a blank sheet (plan 353d): the same kanji, chosen
+// or dealt, as an empty page to print and write by hand (saved as an
+// image in the native shell, which has no print dialog). It counts no
+// study: nothing is written in the app.
 //
 // The run is on the stage (screens/DrillRun.jsx); the sheet's kanji are
 // its address. A sheet from a kanji run or a dictionary entry boards
@@ -46,6 +54,8 @@ export default function DrillStation({ session }) {
   const [picked, setPicked] = useState([])
   const [tiles, setTiles] = useState({})
   const [failed, setFailed] = useState(false)
+  const [blank, setBlank] = useState(null)
+  const native = isNative()
 
   useEffect(() => {
     if (tiles[src]) return undefined
@@ -64,6 +74,27 @@ export default function DrillStation({ session }) {
   function toggle(char) {
     playClick()
     setPicked(list => (list.includes(char) ? list.filter(c => c !== char) : list.length < SHEET ? [...list, char] : list))
+  }
+  async function makeBlank() {
+    if (blank === 'busy') return
+    playClick()
+    setBlank('busy')
+    try {
+      const q = drillQuery(picked.length ? { chars: picked.join(''), lang } : { level: src === 'recent' ? null : src, count, lang })
+      const body = await apiJson(`/api/drill/kanji?${q}`, session)
+      const list = (body?.kanji ?? []).slice(0, SHEET)
+      if (!list.length) throw new Error('no kanji')
+      const now = new Date()
+      const d = {
+        rows: list.map(kanji => ({ kanji, cells: [] })),
+        ms: 0, start: now, end: now, name: null, sheet: null, streak: null,
+        marks: false, blank: true, t, lang,
+      }
+      const done = native ? await saveSheet(d) : await printSheet(d)
+      setBlank(done === 'failed' ? 'failed' : null)
+    } catch {
+      setBlank('failed')
+    }
   }
   function go(path) {
     board(() => navigate(path, FROM))
@@ -143,6 +174,16 @@ export default function DrillStation({ session }) {
             </button>
           </>
         )}
+        <button
+          type="button"
+          className="brd__link drl-foot__blank"
+          disabled={blank === 'busy' || (!picked.length && list?.length === 0)}
+          onClick={makeBlank}
+        >
+          {native ? <DownloadIcon size={16} /> : <PrintIcon size={16} />}
+          <span>{native ? t.drillBlankSave : t.drillBlankPrint}</span>
+        </button>
+        {blank === 'failed' && <p className="drl-note drl-foot__note" role="status">{t.drillBlankFailed}</p>}
       </div>
     </SelectionScreen>
   )

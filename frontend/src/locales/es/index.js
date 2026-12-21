@@ -4177,6 +4177,7 @@ const drill = {
   drillRowRedone:    n => `${n} repetidos`,
   drillSheetImage:   'La hoja de práctica, escrita',
   drillMarks:        'Marcas del profesor',
+  drillWhitePaper:   'Fondo blanco, para imprimir',
   drillShare:        'Compartir',
   drillSave:         'Guardar imagen',
   drillPrint:        'Imprimir',
@@ -4199,6 +4200,9 @@ const drill = {
   drillWriteChosen: n => (n === 1 ? 'Escribir este kanji' : `Escribir estos ${n} kanji`),
   drillDeal:        n => (n === 1 ? 'Dame un kanji' : `Dame ${n} kanji`),
   drillClear:       'Borrar',
+  drillBlankPrint:  'Imprimir una hoja en blanco',
+  drillBlankSave:   'Guardar una hoja en blanco',
+  drillBlankFailed: 'No se pudo preparar la hoja en blanco. Inténtalo de nuevo.',
   drillChoose:      'Elegir los kanji',
   drillMetMark:     'ya visto',
 }

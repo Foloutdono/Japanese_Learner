@@ -422,7 +422,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         "source": frozenset({"recent", "level", "list"}),
     },
     "drill_share": {
-        "how": frozenset({"share", "save", "print"}),
+        "how": frozenset({"share", "save", "print", "save_blank", "print_blank"}),
     },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLang } from '../../LangContext'
 import { useProfileSummary } from '../../stores/profileSummary'
+import { useDrillWhite } from '../../stores/drillPaper'
 import { holderName } from '../../domain/passCard'
 import { minutes, sheetFigures } from '../../domain/drill'
 import { drawSheet, printSheet, saveSheet, shareSheet } from '../../lib/drillSheet'
@@ -14,7 +15,8 @@ import { DownloadIcon, PrintIcon, ShareIcon } from '../ui/Icons'
 // what is shared, printed or saved: the page, the one look since plan
 // 353c (the owner's call). The teacher's red marks can be taken off (the
 // owner's answer: from the tracing check, the learner free to remove
-// them). The figures under it are the sheet's own; the streak and the
+// them), and the washi can be white for a printer (plan 353e, kept on the
+// device: stores/drillPaper). The figures under it are the sheet's own; the streak and the
 // name are the profile's, the sheet's number the server's answer once
 // the sheet is counted, drawn in when it comes.
 
@@ -22,6 +24,8 @@ export function DrillDone({ result, onAgain }) {
   const { t, lang } = useLang()
   const summary = useProfileSummary()
   const [withMarks, setWithMarks] = useState(true)
+  const [white, setWhite] = useDrillWhite()
+  const whiteId = useId()
   const [busy, setBusy] = useState(null)
   const canvas = useRef(null)
   const marksId = useId()
@@ -37,10 +41,11 @@ export function DrillDone({ result, onAgain }) {
       sheet: result.sheet,
       streak: summary?.streak > 0 ? summary.streak : null,
       marks: withMarks,
+      white,
       t,
       lang,
     }
-  }, [result, summary, withMarks, t, lang])
+  }, [result, summary, withMarks, white, t, lang])
 
   useEffect(() => {
     if (canvas.current) drawSheet(canvas.current, data).catch(() => {})
@@ -73,14 +78,25 @@ export function DrillDone({ result, onAgain }) {
         <div><dt>{t.drillFigStrokes}</dt><dd>{f.strokes}</dd></div>
       </dl>
       {result.paid === false && <p className="drl-note">{t.drillPaidFailed}</p>}
-      <div className="drl-done__marks">
-        <span id={marksId}>{t.drillMarks}</span>
-        <button
-          type="button" role="switch" className="bz-switch" aria-checked={withMarks}
-          aria-labelledby={marksId} onClick={() => { playClick(); setWithMarks(m => !m) }}
-        >
-          <span className="bz-switch__knob" aria-hidden="true" />
-        </button>
+      <div className="drl-done__switches">
+        <div className="drl-done__switch">
+          <span id={marksId}>{t.drillMarks}</span>
+          <button
+            type="button" role="switch" className="bz-switch" aria-checked={withMarks}
+            aria-labelledby={marksId} onClick={() => { playClick(); setWithMarks(m => !m) }}
+          >
+            <span className="bz-switch__knob" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="drl-done__switch">
+          <span id={whiteId}>{t.drillWhitePaper}</span>
+          <button
+            type="button" role="switch" className="bz-switch" aria-checked={white}
+            aria-labelledby={whiteId} onClick={() => { playClick(); setWhite(!white) }}
+          >
+            <span className="bz-switch__knob" aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div className="drl-done__acts">
         <button type="button" className="btn-primary drl-done__btn" onClick={() => act('share')} disabled={busy != null}>

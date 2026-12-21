@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELLS, TRACED, cellMode, clampCount, clock, drillPath, finishPayload, marks, minutes, rowFigures, sheetFigures, sheetMark } from './drill'
+import { CELLS, TRACED, cellMode, clampCount, clock, drillPath, drillQuery, finishPayload, marks, minutes, rowFigures, sheetFigures, sheetMark } from './drill'
 
 const cell = (ms, misses = 0, given = []) => ({ lines: [], ms, misses, given })
 
@@ -77,5 +77,10 @@ describe('a sheet of one to five (plan 353b)', () => {
   it('holds a count between one and five', () => {
     // A count that is none (0, a word) is the full sheet.
     expect([0, 1, 3, 5, 9, 'x', '2', -2].map(clampCount)).toEqual([5, 1, 3, 5, 5, 5, 2, 1])
+  })
+  it('asks the run and the blank sheet the same kanji (plan 353d)', () => {
+    expect(Object.fromEntries(drillQuery({ chars: '山川日人本口', lang: 'fr' }))).toEqual({ source: 'list', lang: 'fr', chars: '山川日人本' })
+    expect(Object.fromEntries(drillQuery({ level: 'N4', count: 3, lang: 'en' }))).toEqual({ source: 'level', lang: 'en', level: 'N4', count: '3' })
+    expect(Object.fromEntries(drillQuery({ count: 9 }))).toEqual({ source: 'recent', lang: 'en', count: '5' })
   })
 })
