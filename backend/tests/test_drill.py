@@ -47,6 +47,9 @@ def test_a_list_keeps_the_decks_kanji_in_their_order(client, uid):
     first = body["kanji"][0]
     assert first["meaning"] and first["readings"]
     assert len(first["strokes"]) == 6
+    # The words the sheet prints under the readings (plan 353c).
+    assert first["words"] and all(w["kanji"] and w["kana"] for w in first["words"])
+    assert len(first["words"]) <= 3
     assert body["cells"] == 16 and body["traced"] == 2
 
 
@@ -110,7 +113,7 @@ def test_a_sheet_pays_xp_and_keeps_its_figures(client, uid):
     body = r.json()
     assert body["xp_earned"] > 0
     assert body["sheet"] == 1
-    assert len(body["week"]) == 1 and body["week"][0]["seconds"] == 400
+    assert "week" not in body
     conn = db_conn()
     try:
         with conn.cursor() as cur:

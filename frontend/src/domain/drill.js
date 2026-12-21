@@ -42,12 +42,12 @@ export const cellMode = i => (i < TRACED ? 'trace' : 'memory')
 export const redone = cell => (cell?.misses ?? 0) > 0 || (cell?.given?.length ?? 0) > 0
 
 /**
- * The teacher's red marks over a row's cells (the owner's pick: from the
- * tracing check). Only a memory cell is marked:
- *   'hana'   はなまる, the row's best -- clean, and the quickest clean one
- *            (the later of two as quick);
- *   'quick'  ◎, clean and among the quickest quarter of the clean cells
- *            (so the red stays a few rings, not half the row);
+ * The teacher's red pen over a row's cells (the owner's pick: from the
+ * tracing check; plan 353c drew it as a teacher does). Only a memory cell
+ * is marked:
+ *   'maru'   ○, clean and among the quickest quarter of the clean cells,
+ *            or the quickest clean one (so a row with anything clean has
+ *            its ○, and the red stays a few circles, not half the row);
  *   'redone' △, a stroke redone;
  * and null for the rest (a traced cell, a clean but slow one).
  */
@@ -64,9 +64,30 @@ export function marks(cells) {
   const quarter = times[Math.floor((times.length - 1) / 4)]
   let best = clean[0]
   for (const i of clean) if (cells[i].ms <= cells[best].ms) best = i
-  for (const i of clean) if (cells[i].ms <= quarter) out[i] = 'quick'
-  out[best] = 'hana'
+  for (const i of clean) if (cells[i].ms <= quarter) out[i] = 'maru'
+  out[best] = 'maru'
   return out
+}
+
+/**
+ * The one mark the teacher gives the whole sheet, at its head: a
+ * はなまる ('hana') where three memory cells in four were written clean,
+ * a large ○ ('maru') where two in five were, and nothing below that.
+ */
+export function sheetMark(rows) {
+  let memory = 0
+  let clean = 0
+  for (const row of rows) {
+    row.cells.forEach((cell, i) => {
+      if (cellMode(i) !== 'memory' || !cell) return
+      memory++
+      if (!redone(cell)) clean++
+    })
+  }
+  if (!memory) return null
+  if (clean / memory >= 0.75) return 'hana'
+  if (clean / memory >= 0.4) return 'maru'
+  return null
 }
 
 /** A row's figures: its time, the strokes written in it and the tries
@@ -108,29 +129,6 @@ export function clock(ms) {
 
 /** Whole minutes, never under one for a sheet that took any time. */
 export const minutes = ms => (ms > 0 ? Math.max(1, Math.round(ms / 60000)) : 0)
-
-/**
- * The learner's week, Monday to Sunday in their own time: the minutes
- * written each day, from /api/drill/finish's `week` ({at, seconds}).
- * `now` is the day the sheet was finished. Days to come are null.
- */
-export function weekBars(week, now = new Date()) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const monday = new Date(today)
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7))
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday)
-    d.setDate(monday.getDate() + i)
-    return { date: d, seconds: 0, future: d > today }
-  })
-  for (const { at, seconds } of week ?? []) {
-    const t = new Date(at)
-    const day = new Date(t.getFullYear(), t.getMonth(), t.getDate())
-    const i = Math.round((day - monday) / 86400000)
-    if (i >= 0 && i < 7) days[i].seconds += seconds
-  }
-  return days.map(d => ({ date: d.date, minutes: d.future ? null : minutes(d.seconds * 1000), today: +d.date === +today }))
-}
 
 /** The grade /api/drill/finish is told per kanji: its strokes redone. */
 export function finishPayload(rows, ms) {

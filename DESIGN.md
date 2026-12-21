@@ -1587,19 +1587,30 @@ options", refined on its second page).
   of eight paper squares, filling with the learner's strokes as a brush
   draws them (`lib/brush.js`: heavy where it lands, thin where it lifts).
   The clock in the head is engaged time (`lib/dwell`).
-- **Three images, the desk first** (the owner's pick). The desk is the
-  page laid on a desk with the time and the strokes beside it; the page
-  (also what Print prints, on A4) is the sheet itself; the effort is the
-  figures: the time, the first cell beside the last, the week's minutes.
-  All three are drawn on a canvas at the share ticket's sizes, in the
-  app's inks and the learner's own lines, and what the screen shows is
-  the file sent.
-- **The teacher's marks** are red ink (`--stamp-ink`) read off the tracing
-  check alone (`domain/drill.marks`), on the memory cells: はなまる on
-  the row's quickest clean cell, ◎ on the rest of the quickest quarter of
-  the clean cells, △ on a cell where a stroke was redone: a few rings a
-  row, never half of it. A switch takes them off before the sheet is
-  sent.
+- **One image, the page, as a school's worksheet** (plan 353c, the
+  owner's call: the desk and the effort images are gone). A4's shape,
+  drawn on a canvas in the app's inks and the learner's own lines, and
+  what the screen shows is the file shared, saved and printed. The head
+  is 漢字練習帳 over its levels and number, the name and the date written
+  on ruled lines (名前, 日付). A kanji is a numbered frame, its time,
+  strokes and strokes redone set on the frame's line: the model over a
+  dashed cross, each stroke in a line's pigment beside its number; the
+  meaning in the serif; the on'yomi in ink and the kun'yomi in pine
+  (`--line-grammar`), okurigana in brackets (く(る)), each behind its
+  boxed 音 or 訓; the words the kanji's tour shows; its strokes one by
+  one, the new one in ink, and their count; then the sixteen cells in a
+  pale wisteria rule with a dashed cross, the two traced over a grey
+  glyph. The foot is the figures, the seal and KanjiVG's credit.
+- **The teacher's marks are a red pen, not a stamp** (plan 353c),
+  read off the tracing check alone (`domain/drill.marks`, `sheetMark`):
+  thin, pressed down and lifted (`drillSheet.pen`), a little off round
+  and seeded so a sheet redraws the same. ○ over the memory cells
+  written clean and quickest (a quarter of the clean ones, and the
+  quickest), a small △ in the corner of a cell where a stroke was
+  redone, and one mark for the whole sheet at its head: a はなまる (a
+  spiral run on into its petals in one stroke) where three memory cells
+  in four were clean, a large ○ where two in five were. A switch takes
+  them all off before the sheet is sent.
 - **Chosen or dealt** (plan 353b). The station (`screens/DrillStation.jsx`)
   sets the source in its console (the latest answered, or a grade, the
   learner's own first) over that source's kanji as tiles, the met ones
@@ -1610,10 +1621,10 @@ options", refined on its second page).
   practice sheet's page does over its tickets, whose row ends on the
   picker. A sheet of fewer kanji fills its page with larger cells
   (`drillSheet.bestGrid`: the largest of a line of 16, 8, 4 or 2 cells
-  the row holds, a near tie kept wide): one kanji is a head over its
-  sixteen cells four by four; two to four, the model over its legend in
-  a left column, a hairline between the rows; five, two lines of eight.
-  The effort's rows fill one band, the glyph growing with them.
+  the frame holds, a near tie kept wide): one or two kanji are a head
+  across the frame over the cells (one, four by four); three to five,
+  the model beside the text and the cells, two lines of eight, the
+  strokes one by one in a column beside them where the cells leave room.
 - **Nothing the learner drew leaves the device**: the server is told the
   kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
   XP and a studied day, and no fare on any plan.

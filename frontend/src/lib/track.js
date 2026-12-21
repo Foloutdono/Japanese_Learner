@@ -110,7 +110,7 @@ export const EVENTS = {
   // 練習帳 (plan 353): begun, finished, sent; counts and closed values.
   drill_start: ['source', 'count'],
   drill_finish: ['cells', 'kanji'],
-  drill_share: ['look', 'how'],
+  drill_share: ['how'],
   // Missions (plan 331): written by the server; the scope and the catalogue's id.
   mission_done: ['scope', 'kind'],
   mission_claimed: ['scope', 'kind'],
@@ -179,7 +179,6 @@ export const VALUES = {
     source: ['recent', 'level', 'list'],
   },
   drill_share: {
-    look: ['desk', 'page', 'effort'],
     how: ['share', 'save', 'print'],
   },
   boot_timeout: {

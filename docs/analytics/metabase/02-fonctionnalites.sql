@@ -237,9 +237,9 @@ GROUP BY 1 ORDER BY 3 DESC, 2 DESC;
 -- title: Cahiers de kanji (練習帳)
 -- display: table
 -- size: 12x7
--- description: plan 353 : les feuilles commencées (d'où viennent leurs kanji), finies, et envoyées (quelle image, comment). Jamais un kanji ni l'image.
+-- description: plan 353 : les feuilles commencées (d'où viennent leurs kanji), finies, et envoyées (comment). Jamais un kanji ni l'image.
 SELECT name AS "Événement",
-       coalesce(props->>'source', props->>'look', '—') AS "Source / image",
+       coalesce(props->>'source', '—') AS "Source",
        coalesce(props->>'how', '—') AS "Comment",
        count(*) AS "Fois", count(DISTINCT user_id) AS "Apprenants"
 FROM event_log

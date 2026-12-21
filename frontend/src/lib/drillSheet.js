@@ -4,45 +4,47 @@ import { intlLocale } from './locale'
 import { cellPaths } from './brush'
 import { track } from './track'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
-import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures } from '../domain/drill'
+import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures, sheetMark } from '../domain/drill'
 
-// ── 練習帳 — the drill sheet as an image (plan 353) ────────────────
-// The owner's pick of the canvas "Tsuji — Kanji drill sheet options",
-// page "A · Notebook, refined", drawn as it is there (every measure
-// below is the board's, in CSS px) and scaled for the file:
+// ── 練習帳 — the drill sheet as an image (plan 353, 353c) ─────────────
+// One look, the page (the owner's call, plan 353c: the desk and the
+// effort are gone), drawn as a school's kanji worksheet is: A4's shape,
+// 600×848 in the board's units and the file at twice that.
 //
-//   page    the sheet itself, A4's shape (600×848 on the board, the
-//           file at twice that): one to five rows of sixteen cells in the
-//           learner's own hand, each row's time, strokes and strokes
-//           redone at its end, the teacher's red marks over the cells,
-//           and the session under them: its timeline by kanji, a tick
-//           a cell, and the time, the cells, the strokes, the streak;
-//   desk    the default (the owner's pick): the page lying tilted on
-//           the dark desk under the 辻 mark, the session's ticket over
-//           its corner (start → end, the figures, the day of the
-//           streak, the day's stamp). 4:5, 1080×1350, as the share
-//           ticket (lib/shareTicket);
-//   effort  the minutes as the figure, the eighty cells in one grid,
-//           the timeline, the hardest kanji's first memory cell beside
-//           its last, and the week's minutes. 4:5.
+//   the head    漢字練習帳, the levels and the sheet's number, and the
+//               name and the date written on their lines;
+//   a block     a kanji, numbered in its frame: the model with its
+//               strokes numbered in colour over a dashed cross, its
+//               meaning, its on'yomi (ink) and kun'yomi (pine), the words
+//               it is read in, its strokes one by one and their count,
+//               then the sixteen cells in the learner's own hand, the two
+//               traced over the grey glyph; the kanji's time on its frame;
+//   the foot    the time, the cells, the strokes, the streak, the seal,
+//               and KanjiVG's credit for the stroke order.
 //
-// A canvas cannot read the sheet's custom properties, and the images are
+// The teacher's marks are a red pen's, never a stamp's: thin, its
+// pressure rising and lifting, a little off round, ○ over the cells
+// written well and quick, a small △ in the corner of one redone, and one
+// はなまる (or a large ○) for the whole sheet at its head. They can be
+// taken off (the owner's answer).
+//
+// A canvas cannot read the sheet's custom properties, and the image is
 // the same whatever the learner's theme: the values below are
-// index.css's (the paper's, the stamp's, the kanji line's on washi).
+// index.css's (the paper's, the stamp's, the lines' on washi).
 
-export const LOOKS = ['desk', 'page', 'effort']
 export const PAGE_W = 600
 export const PAGE_H = 848
-export const SHARE_W = 1080
-export const SHARE_H = 1350
-const BOARD_W = 600
-const BOARD_H = 750
 
 const INK = {
   paper: '#f3ecdf', print: '#1c1811', soft: '#665c4a', edge: '#e2d8c4', deep: '#cfc2aa',
-  well: '#fbf6ea', ghost: '#e7dccb', ink: '#1a1610', stamp: '#c33a2c', line: '#64518a',
-  bgMain: '#17151a', bgDeep: '#0f0d12', lit: '#2a2630', onPanel: '#f3ecdf', bar: '#8a7f6a', seg: '#4a4236',
+  well: '#fbf6ea', ghost: '#e2d6c3', ink: '#1a1610', stamp: '#c33a2c', line: '#64518a',
+  frame: '#3a3226', kun: '#4a682e', rule: '#bdb3cf', guide: '#d8d0e2', before: '#c4b8a4',
+  pen: '#c3312a',
 }
+
+// The model's strokes, each in a line's colour on washi (index.css), so
+// that a stroke and its number read as one.
+const STROKE_INKS = ['#9d3625', '#25638d', '#4a682e', '#64518a', '#186b6a', '#9e653e', '#995e84', '#2c8096', '#8a6f51', '#a15d6e']
 
 const SANS = '"Space Grotesk", "Noto Sans JP", system-ui, sans-serif'
 const JP = '"Noto Sans JP", sans-serif'
@@ -51,7 +53,7 @@ const SERIF = '"Tsuji Share Serif", "Noto Serif JP", serif'
 async function loadFonts(texts) {
   await privateFaces()
   const all = texts.join('')
-  const wants = [`700 30px ${SANS}`, `500 30px ${SANS}`, `400 30px ${SANS}`, `700 30px ${JP}`, `400 30px ${JP}`, `900 60px ${SERIF}`]
+  const wants = [`700 30px ${SANS}`, `500 30px ${SANS}`, `400 30px ${SANS}`, `700 30px ${JP}`, `500 30px ${JP}`, `400 30px ${JP}`, `900 60px ${SERIF}`, `700 30px ${SERIF}`]
   await Promise.all(wants.map(font => document.fonts.load(font, all).catch(() => [])))
 }
 
@@ -129,9 +131,30 @@ function seal(ctx, cx, cy, size, rot = -0.07) {
   ctx.restore()
 }
 
-function guides(ctx, x, y, s) {
-  hair(ctx, x + s / 2, y + 1, x + s / 2, y + s - 1, INK.edge, 0.8, [2.5, 2.5])
-  hair(ctx, x + 1, y + s / 2, x + s - 1, y + s / 2, INK.edge, 0.8, [2.5, 2.5])
+
+// ── The kanji's text ─────────────────────────────────────────────────
+const isOn = r => /^[\u30a0-\u30ff]/.test(r.replace(/^[-~]/, ''))
+/** く.る as a worksheet prints it, く(る). */
+const okurigana = r => {
+  const [stem, tail] = r.split('.')
+  return tail ? `${stem}(${tail})` : stem
+}
+
+/** {on, kun}: the deck's packed readings, split by script, the first
+    three and four of each: a sheet prints what a learner meets first. */
+export function readingsOf(packed) {
+  const all = String(packed ?? '').split('・').map(r => r.trim()).filter(Boolean)
+  const on = all.filter(isOn).map(r => r.replace(/^[-~]|[-~]$/g, ''))
+  const kun = all.filter(r => !isOn(r)).map(r => okurigana(r.replace(/^[-~]|[-~]$/g, '')))
+  return { on: [...new Set(on)].slice(0, 3), kun: [...new Set(kun)].slice(0, 4) }
+}
+
+const glossOf = kanji => String(kanji.meaning ?? '').split(/[;,]/)[0].trim()
+
+// ── The squares ──────────────────────────────────────────────────────
+function guides(ctx, x, y, s, color = INK.guide) {
+  hair(ctx, x + s / 2, y + 1, x + s / 2, y + s - 1, color, 0.7, [2.2, 2.2])
+  hair(ctx, x + 1, y + s / 2, x + s - 1, y + s / 2, color, 0.7, [2.2, 2.2])
 }
 
 /** A written cell's ink, inside the square at (x, y) of side `s`. */
@@ -154,167 +177,173 @@ function cellInk(ctx, kanji, cell, index, x, y, s) {
   ctx.restore()
 }
 
-/** The model: the glyph drawn thin, its strokes numbered in the line's ink. */
+const startOf = d => {
+  const m = /M\s*([\d.]+)[ ,]+([\d.]+)/.exec(d)
+  return m ? [+m[1], +m[2]] : null
+}
+
+/** The model: the glyph in its square over a dashed cross, each stroke in
+    its own colour with its number by where it begins. */
 function model(ctx, kanji, x, y, s) {
   ctx.fillStyle = INK.well
   ctx.fillRect(x, y, s, s)
-  ctx.strokeStyle = INK.soft
+  ctx.strokeStyle = INK.rule
   ctx.lineWidth = 1
   ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1)
   guides(ctx, x, y, s)
   ctx.save()
-  ctx.translate(x + 4, y + 4)
-  const k = (s - 8) / 109
+  ctx.translate(x + 5, y + 5)
+  const k = (s - 10) / 109
   ctx.scale(k, k)
-  ctx.strokeStyle = INK.print
-  ctx.lineWidth = 3.6
+  ctx.lineWidth = 3.4
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  kanji.strokes.forEach(d => ctx.stroke(new Path2D(d)))
   kanji.strokes.forEach((d, i) => {
-    const m = /M\s*([\d.]+)[ ,]+([\d.]+)/.exec(d)
-    if (!m) return
-    const cx = +m[1] - 6
-    const cy = +m[2] - 5
-    ctx.fillStyle = INK.line
-    ctx.beginPath()
-    ctx.arc(cx, cy, 5.6, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.font = `700 7px ${SANS}`
-    ctx.fillStyle = INK.paper
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText(String(i + 1), cx, cy + 0.3)
+    ctx.strokeStyle = STROKE_INKS[i % STROKE_INKS.length]
+    ctx.stroke(new Path2D(d))
+  })
+  // The numbers last, haloed in the square's paper so a stroke never
+  // crosses one.
+  const size = Math.max(7, Math.min(10, 9 / Math.max(k, 0.5)))
+  ctx.font = `700 ${size}px ${SANS}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.lineJoin = 'round'
+  kanji.strokes.forEach((d, i) => {
+    const at = startOf(d)
+    if (!at) return
+    const nx = Math.max(size / 2, Math.min(109 - size / 2, at[0] - size * 0.75))
+    const ny = Math.max(size / 2, Math.min(109 - size / 2, at[1] - size * 0.55))
+    ctx.strokeStyle = INK.well
+    ctx.lineWidth = size * 0.45
+    ctx.strokeText(String(i + 1), nx, ny)
+    ctx.fillStyle = STROKE_INKS[i % STROKE_INKS.length]
+    ctx.fillText(String(i + 1), nx, ny)
   })
   ctx.restore()
 }
 
-// The teacher's red marks (domain/drill's marks).
-function hanamaru(ctx, cx, cy, r) {
-  ctx.save()
-  ctx.strokeStyle = INK.stamp
-  ctx.globalAlpha = 0.9
-  ctx.lineWidth = r * 0.05
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  for (let i = 0; i <= 160; i++) {
-    const a = (i / 160) * 2.6 * 2 * Math.PI
-    const rr = r * (0.12 + (a / (2.6 * 2 * Math.PI)) * 0.7)
-    const px = cx + rr * Math.cos(a)
-    const py = cy + rr * Math.sin(a) * 0.92
-    if (i) ctx.lineTo(px, py)
-    else ctx.moveTo(px, py)
+/** How the strokes one by one fit `room`: on one row, the count after
+    them, if each figure can keep most of its size there, else on as many
+    rows as it takes, up to `rows`. {ps, gap, perRow, rows, room} */
+function progressionFit(count, room, most, rows = 1) {
+  const countW = most * 1.7
+  const gap = Math.max(1.5, most * 0.14)
+  let fit = null
+  for (let r = 1; r <= rows; r++) {
+    const perRow = Math.ceil(count / r)
+    const ps = Math.max(8, Math.min(most, (room - (r === 1 ? countW : 0)) / perRow - gap))
+    fit = { ps, gap, perRow, rows: r, room, w: Math.min(room, perRow * (ps + gap) + (r === 1 ? countW : 0)) }
+    if (ps >= most * 0.8) break
   }
-  ctx.stroke()
-  ctx.lineWidth = r * 0.045
-  for (let j = 0; j < 8; j++) {
-    const a = (j / 8) * Math.PI * 2
-    ctx.beginPath()
-    ctx.ellipse(cx + r * 0.8 * Math.cos(a), cy + r * 0.76 * Math.sin(a), r * 0.17, r * 0.12, a, 0, Math.PI * 2)
-    ctx.stroke()
+  return fit
+}
+
+/** The strokes one by one, as a worksheet shows them: each figure the
+    strokes so far, the new one in ink, the ones before it pale; then the
+    count, after the last (or under it, where the row is full). */
+function progression(ctx, kanji, x, y, fit) {
+  const n = kanji.strokes.length
+  const { ps, gap, perRow } = fit
+  let end = [x, y]
+  for (let i = 0; i < n; i++) {
+    const px = x + (i % perRow) * (ps + gap)
+    const py = y + Math.floor(i / perRow) * (ps + gap * 2)
+    ctx.save()
+    ctx.translate(px, py)
+    ctx.scale(ps / 109, ps / 109)
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = ps < 14 ? 7.5 : 6
+    for (let j = 0; j <= i; j++) {
+      ctx.strokeStyle = j === i ? INK.print : INK.before
+      ctx.stroke(new Path2D(kanji.strokes[j]))
+    }
+    ctx.restore()
+    end = [px + ps + gap, py]
   }
-  ctx.restore()
+  const size = Math.max(9, Math.min(13, ps * 0.75))
+  ctx.font = `500 ${size}px ${SANS}`
+  if (end[0] + ctx.measureText(`(${n})`).width + 2 > x + fit.room) end = [x, end[1] + ps + gap * 2]
+  text(ctx, `(${n})`, end[0] + 2, end[1] + ps * 0.8, { size, weight: 500, color: INK.soft })
 }
 
-function ring(ctx, cx, cy, r, double) {
-  ctx.save()
-  ctx.strokeStyle = INK.stamp
-  ctx.globalAlpha = 0.9
-  ctx.lineWidth = r * 0.07
-  ctx.lineCap = 'round'
-  ctx.beginPath()
-  ctx.arc(cx, cy, r, -1.4, 2 * Math.PI - 1.55)
-  ctx.stroke()
-  if (double) {
-    ctx.beginPath()
-    ctx.arc(cx, cy, r * 0.62, -1.3, 2 * Math.PI - 1.5)
-    ctx.stroke()
+/** A label of a reading, 音 or 訓, in a small square. */
+function readingTag(ctx, label, x, y, size, color) {
+  const b = size * 1.15
+  ctx.strokeStyle = color
+  ctx.lineWidth = 0.8
+  ctx.strokeRect(x + 0.4, y - b * 0.84 + 0.4, b - 0.8, b - 0.8)
+  text(ctx, label, x + b / 2, y - b * 0.18, { size: size * 0.78, weight: 500, family: JP, color, align: 'center' })
+  return b + size * 0.45
+}
+
+/** A line of readings after its tag, shrunk to fit `room`. */
+function readingLine(ctx, label, list, x, y, room, size, color) {
+  if (!list.length) return 0
+  const tag = readingTag(ctx, label, x, y, size, color)
+  const str = list.join('・')
+  const fs = fit(ctx, str, room - tag, { size, min: Math.min(size, 8), weight: 500, family: JP })
+  const w = text(ctx, str, x + tag, y, { size: fs, weight: 500, family: JP, color })
+  return tag + w
+}
+
+/** The words the kanji is read in, one line each, or a single line. */
+function wordLines(ctx, words, x, y, room, { size, lines }) {
+  const take = words.slice(0, lines > 1 ? lines : 2)
+  if (!take.length) return
+  const one = w => [w.kanji || w.kana, w.kanji ? w.kana : '', String(w.meaning ?? '').split(/[;,]/)[0]]
+  if (lines > 1) {
+    take.forEach((w, i) => {
+      const [a, b, c] = one(w)
+      const yy = y + i * size * 1.55
+      let at = x + text(ctx, a, x, yy, { size, weight: 500, family: JP })
+      if (b) at += text(ctx, ` ${b}`, at, yy, { size: size * 0.8, weight: 400, family: JP, color: INK.soft })
+      const left = x + room - at - size * 0.6
+      if (c && left > 20) text(ctx, c, at + size * 0.6, yy, { size: fit(ctx, c, left, { size: size * 0.8, min: 7, weight: 400 }), weight: 400, color: INK.soft })
+    })
+    return
   }
-  ctx.restore()
+  let at = x
+  for (const w of take) {
+    const [a, b] = one(w)
+    if (at + size * 4 > x + room) break
+    at += text(ctx, a, at, y, { size, weight: 500, family: JP })
+    if (b) at += text(ctx, ` ${b}`, at, y, { size: size * 0.8, weight: 400, family: JP, color: INK.soft })
+    at += size * 1.1
+  }
 }
 
-function tri(ctx, x, y, s) {
-  ctx.save()
-  ctx.strokeStyle = INK.stamp
-  ctx.globalAlpha = 0.9
-  ctx.lineWidth = s * 0.08
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  ctx.moveTo(x, y - s / 2)
-  ctx.lineTo(x + s * 0.48, y + s * 0.4)
-  ctx.lineTo(x - s * 0.48, y + s * 0.38)
-  ctx.closePath()
-  ctx.stroke()
-  ctx.restore()
-}
-
-function drawMark(ctx, kind, x, y, s) {
-  const cx = x + s / 2
-  const cy = y + s / 2
-  if (kind === 'hana') hanamaru(ctx, cx, cy, s * 0.72)
-  else if (kind === 'quick') ring(ctx, cx, cy, s * 0.56, true)
-  else if (kind === 'redone') tri(ctx, x + s - 2, y + 2, s * 0.42)
-}
-
-/** A row's cells: `perLine` a line, the marks over them. */
-function cellGrid(ctx, row, x, y, s, { perLine = 8, withMarks = true } = {}) {
-  const lines = Math.ceil(CELLS / perLine)
-  const m = withMarks ? rowMarks(row.cells) : []
+/** A row's cells: `perLine` a line, in the worksheet's pale rule. */
+function cellGrid(ctx, row, x, y, s, perLine) {
   for (let i = 0; i < CELLS; i++) {
     const cx = x + (i % perLine) * (s - 1)
     const cy = y + Math.floor(i / perLine) * (s - 1)
-    ctx.strokeStyle = INK.deep
-    ctx.lineWidth = 1
-    ctx.strokeRect(cx + 0.5, cy + 0.5, s - 1, s - 1)
+    ctx.fillStyle = INK.well
+    ctx.fillRect(cx, cy, s, s)
     guides(ctx, cx, cy, s)
-    if (row.cells[i]) cellInk(ctx, row.kanji, row.cells[i], i, cx, cy, s)
+  }
+  ctx.strokeStyle = INK.rule
+  ctx.lineWidth = 1
+  for (let i = 0; i < CELLS; i++) {
+    const cx = x + (i % perLine) * (s - 1)
+    const cy = y + Math.floor(i / perLine) * (s - 1)
+    ctx.strokeRect(cx + 0.5, cy + 0.5, s - 1, s - 1)
   }
   for (let i = 0; i < CELLS; i++) {
-    if (!m[i]) continue
-    drawMark(ctx, m[i], x + (i % perLine) * (s - 1), y + Math.floor(i / perLine) * (s - 1), s)
+    if (row.cells[i]) cellInk(ctx, row.kanji, row.cells[i], i, x + (i % perLine) * (s - 1), y + Math.floor(i / perLine) * (s - 1), s)
   }
-  return lines * (s - 1) + 1
 }
 
-/** The session's timeline: a segment a kanji, as long as its time, a
-    tick a cell. */
-function timeline(ctx, rows, x, y, w, h, { labels = true } = {}) {
-  const times = rows.map(r => rowFigures(r.cells, r.kanji.strokes.length).ms)
-  const sum = times.reduce((a, b) => a + b, 0) || 1
-  const gap = 2
-  const room = w - gap * (rows.length - 1)
-  let at = x
-  rows.forEach((row, i) => {
-    const sw = Math.max(4, (times[i] / sum) * room)
-    if (labels) {
-      text(ctx, row.kanji.char, at, y - 5, { size: 11, family: JP, color: INK.soft })
-      text(ctx, clock(times[i]), at + 14, y - 5, { size: 10.5, weight: 500, color: INK.soft })
-    }
-    ctx.fillStyle = i % 2 ? INK.seg : INK.print
-    ctx.fillRect(at, y, sw, h)
-    ctx.fillStyle = 'rgba(243, 236, 223, 0.35)'
-    const n = row.cells.filter(Boolean).length || CELLS
-    for (let k = 1; k < n; k++) ctx.fillRect(at + (sw / n) * k, y, 0.8, h)
-    at += sw + gap
+function cellMarks(ctx, row, x, y, s, perLine) {
+  rowMarks(row.cells).forEach((m, i) => {
+    if (!m) return
+    const cx = x + (i % perLine) * (s - 1)
+    const cy = y + Math.floor(i / perLine) * (s - 1)
+    const seed = row.kanji.char.codePointAt(0) * 97 + i * 13
+    if (m === 'maru') penCircle(ctx, cx + s / 2, cy + s / 2, s * 0.41, seed)
+    else if (m === 'redone') penTriangle(ctx, cx + s * 0.8, cy + s * 0.21, s * 0.25, seed)
   })
-}
-
-function figure(ctx, value, unit, label, x, y, size = 28) {
-  const w = text(ctx, value, x, y, { size })
-  if (unit) text(ctx, ` ${unit}`, x + w, y, { size: size * 0.5, weight: 500, color: INK.soft })
-  caption(ctx, label, x, y + 18)
-}
-
-function when(d, lang) {
-  const loc = intlLocale(lang)
-  const day = d.end.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-  const time = x => x.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
-  return { day, from: time(d.start), to: time(d.end) }
-}
-
-function subline(d) {
-  const levels = [...new Set(d.rows.map(r => r.kanji.level).filter(Boolean))].join(' · ')
-  return [d.t.drillSheetName, levels, d.sheet ? d.t.drillSheetNo(d.sheet) : null].filter(Boolean).join(' · ')
 }
 
 /** The largest cell a row's sixteen fit in, `w` wide and `h` tall: a
@@ -332,329 +361,400 @@ export function bestGrid(w, h, most = 96, lines = [16, 8, 4, 2]) {
   return best
 }
 
-/** A row's figures, right-aligned at `right`, centred on `cy`. */
-function rowFigs(ctx, d, row, right, cy, big = 18) {
-  const rf = rowFigures(row.cells, row.kanji.strokes.length)
-  text(ctx, clock(rf.ms), right, cy - 4, { size: big, align: 'right' })
-  text(ctx, d.t.drillRowStrokes(rf.strokes), right, cy + 14, { size: 11, weight: 400, color: INK.soft, align: 'right' })
-  text(ctx, d.t.drillRowRedone(rf.redone), right, cy + 28, { size: 11, weight: 400, color: INK.soft, align: 'right' })
-}
-
-/** A kanji's gloss and readings in a column `w` wide from (x, y). */
-function legend(ctx, kanji, x, y, w, { size = 14, reading = 12, count = 3, gap = 14 } = {}) {
-  const gloss = kanji.meaning.split(/[;,]/)[0]
-  text(ctx, gloss, x, y, { size: fit(ctx, gloss, w, { size, min: 9 }), weight: 700 })
-  kanji.readings.split('・').slice(0, count).forEach((rd, i) => {
-    text(ctx, rd, x, y + size * 0.4 + reading + 2 + i * gap, { size: fit(ctx, rd, w, { size: reading, min: 8, weight: 400, family: JP }), weight: 400, family: JP, color: INK.soft })
-  })
-}
-
-/**
- * The page's rows, laid out by how many kanji the sheet holds (plan
- * 353b), between `top` and `bottom`, so that a shorter sheet fills the
- * page with larger cells rather than standing in its middle:
- *   one     a head (the model large, the gloss, the readings and the
- *           figures beside it) over the sixteen cells, four by four,
- *           across the page;
- *   two to four  the model over its gloss and readings in a left column,
- *           the cells as large as the row allows, the figures at the
- *           right, a hairline between the rows;
- *   five    the model beside its legend, two lines of eight.
- */
-function pageRows(ctx, d, top, bottom) {
-  const n = d.rows.length
-  const L = 26
-  const R = 574
-  if (n === 1) {
-    const row = d.rows[0]
-    const ms = 150
-    model(ctx, row.kanji, L, top + 12, ms)
-    legend(ctx, row.kanji, L + ms + 22, top + 46, R - L - ms - 22 - 110, { size: 28, reading: 17, count: 3, gap: 24 })
-    rowFigs(ctx, d, row, R, top + 70, 30)
-    const head = ms + 30
-    hair(ctx, L, top + head + 0.5, R, top + head + 0.5, INK.edge)
-    const g = bestGrid(R - L, bottom - top - head - 24, 132, [8, 4])
-    cellGrid(ctx, row, L + (R - L - g.w) / 2, top + head + (bottom - top - head - g.h) / 2, g.s, { perLine: g.perLine, withMarks: d.marks })
-    return
+// ── The teacher's red pen ────────────────────────────────────────────
+// A seeded hand, so a sheet drawn twice is drawn the same.
+function hand(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const slot = (bottom - top) / n
-  const stacked = n <= 4
-  const ms = stacked ? Math.min(112, Math.round(slot * 0.45)) : 58
-  const left = stacked ? Math.max(ms, 92) : 142
-  const figsW = 92
-  d.rows.forEach((row, r) => {
-    const y = top + slot * r
-    const cy = y + slot / 2
-    if (r > 0 && stacked) hair(ctx, L, y + 0.5, R, y + 0.5, INK.edge)
-    if (stacked) {
-      const legendH = 60
-      const y0 = cy - (ms + legendH) / 2
-      model(ctx, row.kanji, L, y0, ms)
-      legend(ctx, row.kanji, L, y0 + ms + 20, left, { size: 14, reading: 11, count: 2, gap: 13 })
-    } else {
-      model(ctx, row.kanji, L, cy - ms / 2, ms)
-      legend(ctx, row.kanji, L + ms + 10, cy - 11, left - ms - 10)
-    }
-    const gx = L + left + 16
-    const gw = R - figsW - gx
-    const g = bestGrid(gw, slot - 16, 96, stacked ? [8, 4] : [8])
-    cellGrid(ctx, row, gx + (gw - g.w) / 2, cy - g.h / 2, g.s, { perLine: g.perLine, withMarks: d.marks })
-    rowFigs(ctx, d, row, R, cy - 10)
+}
+
+/** A slow wander in [-1, 1] along a stroke. */
+function wander(r) {
+  const p1 = r() * 6.283
+  const p2 = r() * 6.283
+  const f1 = 0.8 + r() * 1.2
+  const f2 = 2.5 + r() * 2.5
+  return t => 0.65 * Math.sin(t * 6.283 * f1 + p1) + 0.35 * Math.sin(t * 6.283 * f2 + p2)
+}
+
+const smooth = (a, b, t) => {
+  const u = Math.max(0, Math.min(1, (t - a) / (b - a)))
+  return u * u * (3 - 2 * u)
+}
+
+/** A pen's line through `pts`: the nib pressed down quickly, a breath of
+    pressure along the way, lifted at the end. Filled as one shape, in the
+    red ink over the paper and the learner's ink alike. */
+function pen(ctx, pts, width, r) {
+  if (pts.length < 2) return
+  const lens = [0]
+  for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  const total = lens[lens.length - 1] || 1
+  const breath = wander(r)
+  const half = lens.map(l => {
+    const t = l / total
+    const press = (0.4 + 0.6 * smooth(0, 0.07, t)) * (1 - 0.6 * smooth(0.72, 1, t))
+    return (width / 2) * press * (1 + 0.14 * breath(t))
   })
+  const left = []
+  const right = []
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)]
+    const b = pts[Math.min(pts.length - 1, i + 1)]
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const n = Math.hypot(dx, dy) || 1
+    left.push([p[0] - (dy / n) * half[i], p[1] + (dx / n) * half[i]])
+    right.push([p[0] + (dy / n) * half[i], p[1] - (dx / n) * half[i]])
+  })
+  ctx.save()
+  ctx.globalCompositeOperation = 'multiply'
+  ctx.globalAlpha = 0.86
+  ctx.fillStyle = INK.pen
+  ctx.beginPath()
+  ctx.moveTo(left[0][0], left[0][1])
+  for (const p of left) ctx.lineTo(p[0], p[1])
+  for (let i = right.length - 1; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1])
+  ctx.closePath()
+  ctx.fill()
+  ctx.beginPath()
+  ctx.arc(pts[0][0], pts[0][1], half[0], 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+}
+
+/** ○, as a hand draws it: begun near the top, round anticlockwise, a
+    little off true, its end running past its start and out. */
+function penCircle(ctx, cx, cy, R, seed, width = Math.max(1.1, Math.min(2.1, R * 0.075))) {
+  const r = hand(seed)
+  const drift = wander(r)
+  const ox = cx + (r() - 0.5) * R * 0.1
+  const oy = cy + (r() - 0.5) * R * 0.1
+  const ry = 0.9 + r() * 0.08
+  const tilt = (r() - 0.5) * 0.6
+  const a0 = -Math.PI * (0.58 + r() * 0.12)
+  const sweep = Math.PI * 2 * (1.07 + r() * 0.07)
+  const pts = []
+  for (let i = 0; i <= 72; i++) {
+    const t = i / 72
+    const a = a0 - t * sweep
+    const k = 1 + 0.035 * drift(t) - 0.03 * (1 - smooth(0, 0.15, t)) + 0.09 * smooth(0.82, 1, t)
+    const X = R * k * Math.cos(a)
+    const Y = R * ry * k * Math.sin(a)
+    pts.push([ox + X * Math.cos(tilt) - Y * Math.sin(tilt), oy + X * Math.sin(tilt) + Y * Math.cos(tilt)])
+  }
+  pen(ctx, pts, width, r)
+}
+
+/** △, small, in a cell's corner: from its apex down to the left, across,
+    and back up past where it began. */
+function penTriangle(ctx, cx, cy, h, seed) {
+  const r = hand(seed)
+  const tilt = (r() - 0.5) * 0.25
+  const v = [[0, -h * 0.56], [-h * 0.54, h * 0.4], [h * 0.52, h * 0.38], [0, -h * 0.56]]
+  const pts = []
+  for (let side = 0; side < 3; side++) {
+    const [a, b] = [v[side], v[side + 1]]
+    const bow = (r() - 0.5) * h * 0.08
+    const nx = -(b[1] - a[1])
+    const ny = b[0] - a[0]
+    const n = Math.hypot(nx, ny) || 1
+    for (let i = side ? 1 : 0; i <= 12; i++) {
+      const u = i / 12
+      const k = Math.sin(Math.PI * u) * bow
+      pts.push([a[0] + (b[0] - a[0]) * u + (nx / n) * k, a[1] + (b[1] - a[1]) * u + (ny / n) * k])
+    }
+  }
+  // past the apex, as the pen lifts
+  const last = pts[pts.length - 1]
+  pts.push([last[0] + h * 0.08, last[1] - h * 0.1])
+  const turned = pts.map(([x, y]) => [cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)])
+  pen(ctx, turned, Math.max(1, Math.min(1.8, h * 0.1)), r)
+}
+
+/** はなまる: a spiral wound out from the middle, run on into the petals
+    round it in one stroke. */
+function penHanamaru(ctx, cx, cy, R, seed) {
+  const r = hand(seed)
+  const drift = wander(r)
+  const petals = 7
+  const lean = r() * Math.PI * 2
+  const a0 = -Math.PI * (0.4 + r() * 0.2)
+  const turns = 2.1 + r() * 0.3
+  const inner = R * 0.42
+  const pts = []
+  const spiralN = 110
+  for (let i = 0; i <= spiralN; i++) {
+    const t = i / spiralN
+    const a = a0 - t * turns * Math.PI * 2
+    const rr = (R * 0.05 + (inner - R * 0.05) * t) * (1 + 0.04 * drift(t))
+    pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a) * 0.94])
+  }
+  const aS = a0 - turns * Math.PI * 2
+  // Round once and a little past, so the pen comes back onto the line it
+  // ran out of the spiral on, at the first petal's crown, and stops there.
+  const over = 0.035
+  const ring = Math.PI * 2 * (1 + over)
+  const petalN = 260
+  for (let i = 1; i <= petalN; i++) {
+    const u = i / petalN
+    const a = aS - u * ring
+    const frac = (u * (1 + over) * petals + 0.5) % 1
+    const bump = Math.pow(Math.sin(Math.PI * frac), 0.62)
+    // a wobble that repeats each turn, so the end lands where it began
+    const petal = R * (0.66 + 0.34 * bump) * (1 + 0.03 * Math.sin(u * (1 + over) * Math.PI * 4 + lean))
+    const rr = inner + (petal - inner) * smooth(0, over / (1 + over), u)
+    pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a) * 0.94])
+  }
+  pen(ctx, pts, Math.max(1.3, Math.min(2.2, R * 0.055)), r)
 }
 
 // ── The page ─────────────────────────────────────────────────────────
+const L = 30
+const R = 570
+const TOP = 116
+const BOTTOM = 758
+const GAP = 12
+const PAD = 12
+
+function when(d, lang) {
+  const loc = intlLocale(lang)
+  const day = d.end.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  const time = x => x.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+  return { day, from: time(d.start), to: time(d.end) }
+}
+
+function subline(d) {
+  const levels = [...new Set(d.rows.map(r => r.kanji.level).filter(Boolean))].join(' · ')
+  return [levels, d.t.drillSheetName, d.sheet ? d.t.drillSheetNo(d.sheet) : null].filter(Boolean).join(' · ')
+}
+
+/** A label on a block's frame, the frame's line broken under it. */
+function frameTab(ctx, str, x, y, { align = 'left', size = 10, color = INK.soft, weight = 500 } = {}) {
+  ctx.font = `${weight} ${size}px ${SANS}`
+  const w = ctx.measureText(str).width
+  const left = align === 'right' ? x - w - 12 : x
+  ctx.fillStyle = INK.paper
+  ctx.fillRect(left, y - 2, w + 12, 4)
+  text(ctx, str, left + 6, y + size * 0.36, { size, weight, color })
+}
+
+function numberTab(ctx, n, x, y) {
+  const w = 20
+  ctx.fillStyle = INK.frame
+  ctx.fillRect(x, y - 9, w, 18)
+  text(ctx, String(n), x + w / 2, y + 4.5, { size: 12, weight: 700, color: INK.paper, align: 'center' })
+}
+
+/** How a block is laid out at a block's height `h`: the model above the
+    cells, across the page (one or two kanji), or beside them (three to
+    five), and the lines of the kanji's text the room allows. */
+function layoutFor(n, h) {
+  const inner = R - L - PAD * 2
+  if (n <= 2) {
+    // The cells first, then the head takes what they leave, so a grid
+    // the page's width bounds grows the model rather than a margin.
+    const least = n === 1 ? 180 : 122
+    const g = bestGrid(inner, h - least - PAD * 2 - 10, 130, n === 1 ? [4, 8] : [8, 4])
+    const head = Math.min(n === 1 ? 210 : 160, Math.max(least, h - PAD * 2 - 10 - g.h - 8))
+    return { side: false, head, ms: head - PAD - 6, g }
+  }
+  const ms = Math.min(112, h - PAD * 2)
+  const lines = h >= 190 ? 3 : h >= 140 ? 2 : 1
+  const strip = lines === 3 ? 66 : lines === 2 ? 46 : 22
+  const room = inner - ms - 16
+  const g = bestGrid(room, h - PAD * 2 - strip - 4, 96, [8, 16, 4])
+  return { side: true, ms, lines, strip, room, g }
+}
+
+function drawBlock(ctx, d, row, index, y, h, lay) {
+  const k = row.kanji
+  const w = R - L
+  ctx.strokeStyle = INK.frame
+  ctx.lineWidth = 1
+  roundRect(ctx, L + 0.5, y + 0.5, w - 1, h - 1, 3)
+  ctx.stroke()
+  numberTab(ctx, index + 1, L + 12, y)
+  const rf = rowFigures(row.cells, k.strokes.length)
+  frameTab(ctx, `${clock(rf.ms)} · ${d.t.drillRowStrokes(rf.strokes)} · ${d.t.drillRowRedone(rf.redone)}`, R - 12, y, { align: 'right' })
+
+  const { on, kun } = readingsOf(k.readings)
+  const words = k.words ?? []
+  const gloss = glossOf(k)
+  const mx = L + PAD
+  const my = y + PAD + 4
+
+  if (!lay.side) {
+    const big = d.rows.length === 1
+    model(ctx, k, mx, my, lay.ms)
+    const ix = mx + lay.ms + 18
+    const room = R - PAD - ix
+    const gs = big ? 26 : 20
+    const gw = text(ctx, gloss, ix, my + gs * 0.92, { size: fit(ctx, gloss, room * 0.45, { size: gs, min: 12, family: SERIF }), weight: 700, family: SERIF })
+    // The strokes one by one at the right of the meaning's line.
+    const pf = progressionFit(k.strokes.length, room - gw - 24, big ? 24 : 18, 2)
+    progression(ctx, k, ix + room - pf.w, my + (pf.rows > 1 ? -2 : gs * 0.92 - pf.ps * 0.86), pf)
+    const rs = big ? 15 : 13
+    let ly = my + gs + rs + (big ? 14 : 10) + (pf.rows > 1 && !big ? 6 : 0)
+    if (on.length) { readingLine(ctx, '音', on, ix, ly, room, rs, INK.print); ly += rs * 1.75 }
+    if (kun.length) { readingLine(ctx, '訓', kun, ix, ly, room, rs, INK.kun); ly += rs * 1.75 }
+    if (big) wordLines(ctx, words, ix, ly + 6, room, { size: 13, lines: 3 })
+    else wordLines(ctx, words, ix, ly + 2, room, { size: 11.5, lines: 1 })
+    const top = y + lay.head + PAD
+    hair(ctx, mx, top - 8.5, R - PAD, top - 8.5, INK.edge, 1, [3, 3])
+    const gx = L + (w - lay.g.w) / 2
+    const gy = top + (y + h - PAD - top - lay.g.h) / 2
+    cellGrid(ctx, row, gx, gy, lay.g.s, lay.g.perLine)
+    if (d.marks) cellMarks(ctx, row, gx, gy, lay.g.s, lay.g.perLine)
+    return
+  }
+
+  model(ctx, k, mx, y + (h - lay.ms) / 2, lay.ms)
+  const ix = mx + lay.ms + 16
+  const room = lay.room
+  // Where the cells leave room beside them, the strokes one by one stand
+  // there in a column; else they take a line of the strip.
+  const slack = room - lay.g.w
+  const column = slack >= 70
+  const ly = y + PAD + 15
+  const gs = lay.lines === 3 ? 17 : lay.lines === 2 ? 15 : 14
+  const rs = lay.lines === 3 ? 12.5 : 11.5
+  const gw = text(ctx, gloss, ix, ly, { size: fit(ctx, gloss, room * 0.3, { size: gs, min: 10, family: SERIF }), weight: 700, family: SERIF })
+  let at = ix + gw + 12
+  const progOnLine = !column && lay.lines === 1
+  const lineEnd = ix + room - (progOnLine ? Math.min(room * 0.4, k.strokes.length * 16 + 26) + 10 : 0)
+  const half = (lineEnd - at) / (on.length && kun.length ? 2 : 1)
+  if (on.length) at += readingLine(ctx, '音', on, at, ly, half - 8, rs, INK.print) + 10
+  if (kun.length) readingLine(ctx, '訓', kun, at, ly, lineEnd - at, rs, INK.kun)
+  if (progOnLine) {
+    const pf = progressionFit(k.strokes.length, ix + room - lineEnd - 10, 14, 1)
+    progression(ctx, k, ix + room - pf.w, ly - 12, pf)
+  } else if (!column) {
+    const ps = lay.lines === 3 ? 18 : 16
+    const pf = progressionFit(k.strokes.length, lay.lines === 3 ? room : room * 0.6, ps, lay.lines === 3 ? 2 : 1)
+    progression(ctx, k, ix, ly + 9, pf)
+    if (lay.lines === 3 && pf.rows === 1) wordLines(ctx, words, ix, ly + 9 + ps + 18, room, { size: 11.5, lines: 1 })
+    else if (lay.lines === 2) wordLines(ctx, words, ix + pf.w + 18, ly + 9 + ps * 0.8, room - pf.w - 18, { size: 11, lines: 1 })
+  } else if (lay.lines >= 2) {
+    wordLines(ctx, words, ix, ly + 22, room, { size: 11.5, lines: 1 })
+  }
+  const top = y + PAD + lay.strip + 4
+  const gx = column ? ix : ix + (room - lay.g.w) / 2
+  const gy = top + (y + h - PAD - top - lay.g.h) / 2
+  cellGrid(ctx, row, gx, gy, lay.g.s, lay.g.perLine)
+  if (d.marks) cellMarks(ctx, row, gx, gy, lay.g.s, lay.g.perLine)
+  if (column) {
+    const rows = Math.max(1, Math.floor((lay.g.h + 6) / (15 * 0.8 + 6)))
+    const pf = progressionFit(k.strokes.length, slack - 18, 15, rows)
+    progression(ctx, k, gx + lay.g.w + 18, gy + 2, pf)
+  }
+}
+
+function figure(ctx, value, unit, label, x, y, size = 22) {
+  const w = text(ctx, value, x, y, { size })
+  if (unit) text(ctx, ` ${unit}`, x + w, y, { size: size * 0.55, weight: 500, color: INK.soft })
+  caption(ctx, label, x, y + 15)
+}
+
 /** The sheet at (0, 0), PAGE_W × PAGE_H. */
 export function drawPage(ctx, d) {
   const { t } = d
   const f = sheetFigures(d.rows)
   ctx.fillStyle = INK.paper
   ctx.fillRect(0, 0, PAGE_W, PAGE_H)
-  ctx.fillStyle = INK.line
-  ctx.fillRect(0, 0, PAGE_W, 6)
 
-  text(ctx, '練習帳', 26, 68, { size: 34, weight: 900, family: SERIF })
-  text(ctx, subline(d), 26, 92, { size: 13, weight: 400, color: INK.soft })
+  // The head: the title, and the name and the date on their lines.
+  text(ctx, '漢字練習帳', L, 60, { size: 30, weight: 900, family: SERIF })
+  text(ctx, subline(d), L, 84, { size: 11.5, weight: 400, color: INK.soft })
+  const fx = 316
+  const fr = 500
   const w = when(d, d.lang)
-  if (d.name) text(ctx, d.name, 574, 64, { size: fit(ctx, d.name, 220, { size: 20, min: 12, family: SERIF }), weight: 900, family: SERIF, align: 'right' })
-  text(ctx, `${w.day} · ${w.from} → ${w.to}`, 574, 90, { size: 12, weight: 500, color: INK.soft, align: 'right' })
-  hair(ctx, 26, 108.5, 574, 108.5, INK.deep)
+  text(ctx, '名前', fx, 52, { size: 10.5, weight: 500, family: JP, color: INK.soft })
+  hair(ctx, fx + 30, 55.5, fr, 55.5, INK.deep)
+  if (d.name) text(ctx, d.name, fx + 36, 51, { size: fit(ctx, d.name, fr - fx - 40, { size: 17, min: 10, family: SERIF }), weight: 700, family: SERIF })
+  text(ctx, '日付', fx, 82, { size: 10.5, weight: 500, family: JP, color: INK.soft })
+  hair(ctx, fx + 30, 85.5, fr, 85.5, INK.deep)
+  const date = `${w.day} · ${w.from}–${w.to}`
+  text(ctx, date, fx + 36, 81, { size: fit(ctx, date, fr - fx - 40, { size: 11.5, min: 8, weight: 500 }), weight: 500 })
+  hair(ctx, L, 99, R, 99, INK.frame, 1.2)
+  hair(ctx, L, 102.5, R, 102.5, INK.frame, 0.5)
 
-  pageRows(ctx, d, 118, 702)
+  // The blocks, as tall as the page lets them be.
+  const n = d.rows.length
+  const h = (BOTTOM - TOP - GAP * (n - 1)) / n
+  const lay = layoutFor(n, h)
+  d.rows.forEach((row, i) => drawBlock(ctx, d, row, i, TOP + i * (h + GAP), h, lay))
 
-  hair(ctx, 26, 702.5, 574, 702.5, INK.deep)
-  timeline(ctx, d.rows, 26, 728, 548, 10)
+  // The foot.
+  hair(ctx, L, 772.5, R, 772.5, INK.deep)
   const figs = [
     [String(minutes(d.ms)), t.drillMin, t.drillFigTime],
     [String(f.cells), '', t.drillFigCells],
     [String(f.strokes), '', t.drillFigStrokes],
   ]
   if (d.streak) figs.push([String(d.streak), '', t.drillFigStreak])
-  let x = 26
+  let x = L
   for (const [v, u, l] of figs) {
-    figure(ctx, v, u, l, x, 794)
-    ctx.font = `700 28px ${SANS}`
-    x += Math.max(ctx.measureText(v).width + (u ? 34 : 0), 60) + 30
+    figure(ctx, v, u, l, x, 804)
+    ctx.font = `700 22px ${SANS}`
+    x += Math.max(ctx.measureText(v).width + (u ? 28 : 0), 56) + 28
   }
-  text(ctx, 'Tsuji', 516, 792, { size: 12, weight: 400, color: INK.soft, align: 'right' })
-  seal(ctx, 549, 786, 46)
-}
+  seal(ctx, R - 20, 798, 38)
+  text(ctx, 'Tsuji', R - 48, 802, { size: 11, weight: 400, color: INK.soft, align: 'right' })
+  text(ctx, '筆順 KanjiVG · CC BY-SA 3.0', L, 838, { size: 8, weight: 400, color: INK.soft })
 
-// ── The desk ─────────────────────────────────────────────────────────
-function ticket(ctx, d, x, y, w, h) {
-  const { t } = d
-  const f = sheetFigures(d.rows)
-  const w2 = when(d, d.lang)
-  ctx.save()
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'
-  ctx.shadowBlur = 30
-  ctx.shadowOffsetY = 14
-  ctx.fillStyle = INK.paper
-  roundRect(ctx, x, y, w, h, 6)
-  ctx.fill()
-  ctx.restore()
-  ctx.save()
-  roundRect(ctx, x, y, w, h, 6)
-  ctx.clip()
-  ctx.fillStyle = '#4a4452'
-  ctx.fillRect(x, y, 6, h)
-  ctx.restore()
-  // the notches punched in its sides
-  ctx.save()
-  ctx.globalCompositeOperation = 'destination-out'
-  ctx.beginPath()
-  ctx.arc(x, y + h / 2, 9, 0, Math.PI * 2)
-  ctx.arc(x + w, y + h / 2, 9, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-
-  text(ctx, '練習帳', x + 24, y + 30, { size: 15, weight: 900, family: SERIF })
-  if (d.sheet) text(ctx, t.drillSheetNo(d.sheet), x + w - 20, y + 30, { size: 12, weight: 500, color: INK.soft, align: 'right' })
-  const fw = text(ctx, w2.from, x + 24, y + 72, { size: 30 })
-  text(ctx, '→', x + 24 + fw + 12, y + 70, { size: 16, weight: 400, color: INK.soft })
-  text(ctx, w2.to, x + 24 + fw + 38, y + 72, { size: 30 })
-  text(ctx, `${minutes(d.ms)} ${t.drillMin} · ${f.cells} ${t.drillFigCells.toLowerCase()} · ${f.strokes} ${t.drillFigStrokes.toLowerCase()}`, x + 24, y + 98, { size: 13, weight: 400, color: INK.soft })
-  if (d.streak) text(ctx, t.drillDay(d.streak), x + 24, y + 118, { size: 13 })
-  // the day's stamp
-  ctx.save()
-  ctx.translate(x + w - 52, y + h - 46)
-  ctx.rotate(0.2)
-  ctx.globalAlpha = 0.88
-  ctx.strokeStyle = INK.stamp
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.arc(0, 0, 31, 0, Math.PI * 2)
-  ctx.stroke()
-  mark(ctx, -11, -19, 22, INK.stamp)
-  const stamp = d.end.toLocaleDateString(intlLocale(d.lang), { day: '2-digit', month: '2-digit', year: '2-digit' })
-  text(ctx, stamp, 0, 17, { size: 8.5, weight: 500, color: INK.stamp, align: 'center' })
-  ctx.restore()
-}
-
-export function drawDesk(ctx, d) {
-  const g = ctx.createRadialGradient(240, 260, 20, 240, 260, 560)
-  g.addColorStop(0, INK.lit)
-  g.addColorStop(0.6, INK.bgMain)
-  g.addColorStop(1, INK.bgDeep)
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, BOARD_W, BOARD_H)
-  mark(ctx, 36, 30, 24, INK.onPanel, '#c99a3e')
-  text(ctx, 'TSUJI', 70, 48, { size: 12, color: INK.onPanel, ls: 3.6 })
-
-  ctx.save()
-  ctx.translate(86, 78)
-  ctx.rotate(-0.061)
-  ctx.scale(0.66, 0.66)
-  ctx.save()
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)'
-  ctx.shadowBlur = 50
-  ctx.shadowOffsetY = 24
-  ctx.fillStyle = INK.paper
-  ctx.fillRect(0, 0, PAGE_W, PAGE_H)
-  ctx.restore()
-  drawPage(ctx, d)
-  ctx.restore()
-
-  ctx.save()
-  ctx.translate(270, 552)
-  ctx.rotate(0.07)
-  ticket(ctx, d, 0, 0, 300, 158)
-  ctx.restore()
-}
-
-// ── The effort ───────────────────────────────────────────────────────
-export function drawEffort(ctx, d) {
-  const { t } = d
-  const f = sheetFigures(d.rows)
-  ctx.fillStyle = INK.paper
-  ctx.fillRect(0, 0, BOARD_W, BOARD_H)
-  ctx.fillStyle = INK.line
-  ctx.fillRect(0, 0, BOARD_W, 6)
-
-  const mw = text(ctx, String(minutes(d.ms)), 26, 96, { size: 72 })
-  text(ctx, t.drillMin, 26 + mw + 10, 96, { size: 24, weight: 500, color: INK.soft })
-  text(ctx, t.drillWritten(f.cells, f.strokes), 26, 126, { size: 15, weight: 400, color: INK.soft })
-  if (d.name) text(ctx, d.name, 574, 52, { size: fit(ctx, d.name, 220, { size: 20, min: 12, family: SERIF }), weight: 900, family: SERIF, align: 'right' })
-  text(ctx, when(d, d.lang).day, 574, 74, { size: 12, weight: 500, color: INK.soft, align: 'right' })
-  seal(ctx, 552, 110, 40)
-
-  // The rows fill the same band whatever the sheet holds (plan 353b):
-  // a shorter sheet takes larger cells, two lines of eight or four of
-  // four, the glyph beside them grown with them.
-  const gridTop = 156
-  const band = 210
-  const slot = band / d.rows.length
-  // The glyph grows with the cells, its column with it; the time keeps
-  // the right edge.
-  const glyph = Math.round(Math.max(22, Math.min(44, slot * 0.45)))
-  const gx0 = 26 + glyph + 12
-  const room = 574 - 52 - gx0
-  const g = bestGrid(room, slot - 8, 64, [16, 8, 4])
-  const gx = gx0 + (room - g.w) / 2
-  d.rows.forEach((row, r) => {
-    const cy = gridTop + slot * r + slot / 2
-    text(ctx, row.kanji.char, 26 + glyph / 2, cy + glyph * 0.36, { size: glyph, family: JP, align: 'center' })
-    cellGrid(ctx, row, gx, cy - g.h / 2, g.s, { perLine: g.perLine, withMarks: false })
-    text(ctx, clock(rowFigures(row.cells, row.kanji.strokes.length).ms), 574, cy + 5, { size: 14, align: 'right' })
-  })
-  const tlY = gridTop + band + 8
-  timeline(ctx, d.rows, 26, tlY, 548, 8, { labels: false })
-  const w = when(d, d.lang)
-  text(ctx, w.from, 26, tlY + 24, { size: 11, weight: 500, color: INK.soft })
-  text(ctx, w.to, 574, tlY + 24, { size: 11, weight: 500, color: INK.soft, align: 'right' })
-
-  // the hardest kanji: its first memory cell beside its last
-  const hardest = d.rows.reduce((a, b) => (rowFigures(b.cells, b.kanji.strokes.length).ms > rowFigures(a.cells, a.kanji.strokes.length).ms ? b : a))
-  const first = hardest.cells.findIndex((c, i) => c && cellMode(i) === 'memory')
-  const last = hardest.cells.length - 1
-  const baY = tlY + 50
-  if (first >= 0 && last > first) {
-    for (const [i, x] of [[first, 26], [last, 170]]) {
-      ctx.fillStyle = INK.well
-      ctx.fillRect(x, baY, 78, 78)
-      ctx.strokeStyle = INK.deep
-      ctx.strokeRect(x + 0.5, baY + 0.5, 77, 77)
-      guides(ctx, x, baY, 78)
-      cellInk(ctx, hardest.kanji, hardest.cells[i], i, x + 4, baY + 4, 70)
-    }
-    text(ctx, '→', 137, baY + 46, { size: 22, weight: 400, color: INK.soft, align: 'center' })
-    const rf = rowFigures(hardest.cells, hardest.kanji.strokes.length)
-    text(ctx, t.drillFirstLast(hardest.kanji.char), 270, baY + 26, { size: 14 })
-    const line = t.drillHardest(clock(rf.ms), hardest.kanji.strokes.length, rf.redone)
-    text(ctx, line, 270, baY + 48, { size: fit(ctx, line, 304, { size: 13, min: 9, weight: 400 }), weight: 400, color: INK.soft })
+  // The teacher's one mark for the sheet, at its head, over the lines.
+  if (d.marks) {
+    const m = sheetMark(d.rows)
+    const seed = Math.round(d.end.getTime() / 1000) % 100000
+    if (m === 'hana') penHanamaru(ctx, 538, 58, 30, seed)
+    else if (m === 'maru') penCircle(ctx, 538, 58, 26, seed, 2.2)
   }
-
-  // the week
-  hair(ctx, 26, 590.5, 574, 590.5, INK.deep)
-  const loc = intlLocale(d.lang)
-  const bars = d.week ?? []
-  const most = Math.max(1, ...bars.map(b => b.minutes ?? 0))
-  bars.forEach((b, i) => {
-    const cx = 52 + i * 50
-    const name = b.date.toLocaleDateString(loc, { weekday: 'short' })
-    text(ctx, name, cx, 712, { size: 11, weight: b.today ? 700 : 400, color: b.today ? INK.print : INK.soft, align: 'center' })
-    if (b.minutes) {
-      const h = 10 + (60 * b.minutes) / most
-      ctx.fillStyle = b.today ? INK.print : INK.bar
-      roundRect(ctx, cx - 11, 694 - h, 22, h, 2)
-      ctx.fill()
-      text(ctx, String(b.minutes), cx, 694 - h - 8, { size: 12, weight: b.today ? 700 : 500, color: b.today ? INK.print : INK.soft, align: 'center' })
-    } else if (b.minutes === 0) {
-      ctx.fillStyle = INK.deep
-      ctx.fillRect(cx - 11, 692, 22, 2)
-    }
-  })
-  const weekMin = bars.reduce((a, b) => a + (b.minutes ?? 0), 0)
-  figure(ctx, String(weekMin), t.drillMin, t.drillFigWeek, 420, 632, 26)
-  if (d.streak) figure(ctx, String(d.streak), '', t.drillFigStreak, 420, 686, 26)
-  text(ctx, subline(d), 26, 736, { size: 11, weight: 400, color: INK.soft })
-  text(ctx, 'Tsuji', 574, 736, { size: 11, weight: 400, color: INK.soft, align: 'right' })
 }
 
 // ── Files ────────────────────────────────────────────────────────────
-const SIZE = {
-  desk: [SHARE_W, SHARE_H, SHARE_W / BOARD_W, drawDesk],
-  effort: [SHARE_W, SHARE_H, SHARE_W / BOARD_W, drawEffort],
-  page: [PAGE_W * 2, PAGE_H * 2, 2, drawPage],
-}
-
-/** Draw the sheet's `look` on `canvas`. `d`: { rows, ms, start, end,
-    name, sheet, streak, week, marks, t, lang }. */
-export async function drawSheet(canvas, look, d) {
-  const [w, h, scale, draw] = SIZE[look] ?? SIZE.desk
-  await loadFonts([d.name ?? '', '練習帳', ...d.rows.map(r => r.kanji.char + r.kanji.readings + r.kanji.meaning)])
-  canvas.width = w
-  canvas.height = h
+/** Draw the page on `canvas`, at twice the board's size. `d`: { rows,
+    ms, start, end, name, sheet, streak, marks, t, lang }. */
+export async function drawSheet(canvas, d) {
+  const words = d.rows.flatMap(r => (r.kanji.words ?? []).map(w => `${w.kanji}${w.kana}${w.meaning}`))
+  await loadFonts([d.name ?? '', '漢字練習帳名前日付音訓筆順', ...words, ...d.rows.map(r => r.kanji.char + r.kanji.readings + r.kanji.meaning)])
+  canvas.width = PAGE_W * 2
+  canvas.height = PAGE_H * 2
   const ctx = canvas.getContext('2d')
-  ctx.setTransform(scale, 0, 0, scale, 0, 0)
-  draw(ctx, d)
+  ctx.setTransform(2, 0, 0, 2, 0, 0)
+  drawPage(ctx, d)
   return canvas
 }
 
-export async function renderSheetPng(look, d) {
-  const canvas = await drawSheet(document.createElement('canvas'), look, d)
+export async function renderSheetPng(d) {
+  const canvas = await drawSheet(document.createElement('canvas'), d)
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'))
 }
 
-const fileName = (look, d) => `tsuji-drill-${d.end.toISOString().slice(0, 10)}-${look}.png`
+const fileName = d => `tsuji-drill-${d.end.toISOString().slice(0, 10)}.png`
 
 /** Hand the image to the system's share sheet (a download where there is none). */
-export async function shareSheet(look, d) {
+export async function shareSheet(d) {
   let blob
   try {
-    blob = await renderSheetPng(look, d)
+    blob = await renderSheetPng(d)
   } catch {
     return 'failed'
   }
-  const result = await shareImage(blob, fileName(look, d), d.t.drillShareText)
-  if (result === 'shared' || result === 'downloaded') track('drill_share', { look, how: 'share' })
+  const result = await shareImage(blob, fileName(d), d.t.drillShareText)
+  if (result === 'shared' || result === 'downloaded') track('drill_share', { how: 'share' })
   return result
 }
 
-export async function saveSheet(look, d) {
+export async function saveSheet(d) {
   try {
-    await saveBlob(await renderSheetPng(look, d), fileName(look, d))
-    track('drill_share', { look, how: 'save' })
+    await saveBlob(await renderSheetPng(d), fileName(d))
+    track('drill_share', { how: 'save' })
     return 'saved'
   } catch {
     return 'failed'
@@ -666,7 +766,7 @@ export async function saveSheet(look, d) {
 export async function printSheet(d) {
   let url
   try {
-    url = URL.createObjectURL(await renderSheetPng('page', d))
+    url = URL.createObjectURL(await renderSheetPng(d))
   } catch {
     return 'failed'
   }
@@ -684,7 +784,7 @@ export async function printSheet(d) {
   await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; doc.body.appendChild(img) })
   frame.contentWindow.focus()
   frame.contentWindow.print()
-  track('drill_share', { look: 'page', how: 'print' })
+  track('drill_share', { how: 'print' })
   setTimeout(() => { frame.remove(); URL.revokeObjectURL(url) }, 60000)
   return 'printed'
 }

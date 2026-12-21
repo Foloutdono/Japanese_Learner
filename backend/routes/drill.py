@@ -24,7 +24,7 @@ the learner drew (the lines stay on the device, in the sheet they make)
 and nothing typed.
 """
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -35,7 +35,7 @@ from core.auth import get_user_id
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
-from study.glyph_tour import strokes
+from study.glyph_tour import kanji_words_at, strokes
 from translations import get_meaning, spoken
 from translations.course import KANJI_GLOSSES
 
@@ -56,10 +56,6 @@ CELLS = TRACED + BLIND
 # is 80 cells at most, and an hour is longer than any sheet is written.
 MAX_SECONDS = 3 * 60 * 60
 MAX_STROKES = SHEET * CELLS * 40
-
-# How far back the week the effort image draws reaches: eight days, so
-# that the learner's own Monday is in it whatever their offset.
-WEEK_DAYS = 8
 
 
 def _init_db() -> None:
@@ -112,6 +108,12 @@ def _card(char: str, lang: str) -> dict | None:
         # The deck's packed field, as a kanji card's reveal reads it.
         "readings": entry.get("kana", ""),
         "strokes": list(paths),
+        # The words the sheet prints under its readings, as the kanji's
+        # tour shows them: one a reading, at or under its level.
+        "words": [
+            {"kanji": w["kanji"], "kana": w["kana"], "meaning": w["meaning"]}
+            for w in kanji_words_at(char, level, lang)
+        ],
     }
 
 
@@ -269,14 +271,8 @@ def drill_finish(payload: FinishPayload, user_id: str = Depends(get_user_id)):
             log_id = cur.fetchone()[0]
             cur.execute("SELECT COUNT(*) FROM drill_log WHERE user_id = %s", (user_id,))
             sheet = cur.fetchone()[0]
-            since = datetime.now(timezone.utc) - timedelta(days=WEEK_DAYS)
-            cur.execute(
-                "SELECT created_at, seconds FROM drill_log WHERE user_id = %s AND created_at >= %s ORDER BY created_at",
-                (user_id, since),
-            )
-            week = [{"at": at.isoformat(), "seconds": s} for at, s in cur.fetchall()]
         conn.commit()
     finally:
         conn.close()
     fare = srs.award_practice(user_id, "drill", f"sheet:{log_id}", [quality(r) for r in redone])
-    return {**fare, "sheet": sheet, "week": week}
+    return {**fare, "sheet": sheet}

@@ -259,7 +259,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # (the look and the way out). Never a kanji, a line or the image.
     "drill_start":    frozenset({"source", "count"}),
     "drill_finish":   frozenset({"cells", "kanji"}),
-    "drill_share":    frozenset({"look", "how"}),
+    "drill_share":    frozenset({"how"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -422,8 +422,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         "source": frozenset({"recent", "level", "list"}),
     },
     "drill_share": {
-        "look": frozenset({"desk", "page", "effort"}),
-        "how":  frozenset({"share", "save", "print"}),
+        "how": frozenset({"share", "save", "print"}),
     },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.

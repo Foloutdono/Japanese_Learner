@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CELLS, TRACED, cellMode, clampCount, clock, drillPath, finishPayload, marks, minutes, rowFigures, sheetFigures, weekBars } from './drill'
+import { CELLS, TRACED, cellMode, clampCount, clock, drillPath, finishPayload, marks, minutes, rowFigures, sheetFigures, sheetMark } from './drill'
 
 const cell = (ms, misses = 0, given = []) => ({ lines: [], ms, misses, given })
 
@@ -9,36 +9,42 @@ describe('the drill sheet (plan 353)', () => {
     expect(Array.from({ length: CELLS }, (_, i) => cellMode(i)).filter(m => m === 'trace')).toHaveLength(TRACED)
   })
 
-  it('marks only memory cells: the quickest clean one best, the quick ones, the redone ones', () => {
+  it('marks only memory cells: the quickest clean ones circled, the redone ones', () => {
     const cells = [cell(1000), cell(900), cell(5000, 1), cell(4000), cell(3000), cell(2500), cell(2500, 0, [1])]
     const m = marks(cells)
     expect(m[0]).toBeNull()
     expect(m[1]).toBeNull()
     expect(m[2]).toBe('redone')
     expect(m[6]).toBe('redone')
-    expect(m[5]).toBe('hana')
+    expect(m[5]).toBe('maru')
     // Three clean cells: the quickest quarter is the quickest alone.
     expect(m[4]).toBeNull()
     expect(m[3]).toBeNull()
   })
 
-  it('rings the quickest quarter of the clean cells, no more', () => {
+  it('circles the quickest quarter of the clean cells, no more', () => {
     const times = [8000, 3000, 7000, 2000, 6000, 1000, 5000, 4000]
     const m = marks([cell(1), cell(1), ...times.map(ms => cell(ms))])
-    expect(m.filter(x => x === 'hana')).toHaveLength(1)
-    expect(m[7]).toBe('hana')
-    expect(m[5]).toBe('quick')
-    expect(m.filter(x => x === 'quick')).toHaveLength(1)
+    expect(m.filter(x => x === 'maru')).toHaveLength(2)
+    expect(m[7]).toBe('maru')
+    expect(m[5]).toBe('maru')
   })
 
-  it('gives the later of two equally quick cells the flower', () => {
+  it('circles the later of two equally quick cells', () => {
     const m = marks([cell(1), cell(1), cell(2000), cell(2000)])
-    expect(m[3]).toBe('hana')
-    expect(m[2]).toBe('quick')
+    expect(m[3]).toBe('maru')
   })
 
-  it('leaves a row with nothing clean without a flower', () => {
+  it('leaves a row with nothing clean without a circle', () => {
     expect(marks([cell(1), cell(1), cell(2000, 2)])).toEqual([null, null, 'redone'])
+  })
+
+  it('gives the sheet one mark at its head, by its clean memory cells', () => {
+    const row = cells => ({ kanji: { char: '人', strokes: ['a'] }, cells: [cell(1), cell(1), ...cells] })
+    expect(sheetMark([row([cell(9), cell(9), cell(9), cell(9, 1)])])).toBe('hana')
+    expect(sheetMark([row([cell(9), cell(9), cell(9, 1), cell(9, 1)])])).toBe('maru')
+    expect(sheetMark([row([cell(9), cell(9, 1), cell(9, 1), cell(9, 1)])])).toBeNull()
+    expect(sheetMark([row([])])).toBeNull()
   })
 
   it('counts a row and a sheet', () => {
@@ -56,17 +62,6 @@ describe('the drill sheet (plan 353)', () => {
     expect(minutes(24 * 60000 + 10000)).toBe(24)
   })
 
-  it('buckets the week Monday to Sunday, the days to come empty', () => {
-    const sat = new Date(2026, 11, 19, 20, 5)
-    const week = [
-      { at: new Date(2026, 11, 14, 9).toISOString(), seconds: 18 * 60 },
-      { at: new Date(2026, 11, 19, 19).toISOString(), seconds: 24 * 60 },
-      { at: new Date(2026, 11, 12, 9).toISOString(), seconds: 600 }, // the Saturday before
-    ]
-    const bars = weekBars(week, sat)
-    expect(bars.map(b => b.minutes)).toEqual([18, 0, 0, 0, 0, 24, null])
-    expect(bars[5].today).toBe(true)
-  })
 })
 
 describe('a sheet of one to five (plan 353b)', () => {

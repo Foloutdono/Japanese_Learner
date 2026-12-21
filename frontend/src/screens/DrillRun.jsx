@@ -127,12 +127,12 @@ export default function DrillRun({ session }) {
     lap.current?.stop()
     setPhase('done')
     const payload = finishPayload(done, ms)
-    setResult({ ms, end: new Date(), rows: done, sheet: null, week: [], paid: null })
+    setResult({ ms, end: new Date(), rows: done, sheet: null, paid: null })
     track('drill_finish', { cells: payload.cells, kanji: done.length })
     apiJson('/api/drill/finish', session, { method: 'POST', body: JSON.stringify(payload) })
       .then(res => {
         fare.pay(res, 4)
-        setResult(r => ({ ...r, sheet: res?.sheet ?? null, week: res?.week ?? [], paid: true }))
+        setResult(r => ({ ...r, sheet: res?.sheet ?? null, paid: true }))
       })
       .catch(() => setResult(r => ({ ...r, paid: false })))
   }

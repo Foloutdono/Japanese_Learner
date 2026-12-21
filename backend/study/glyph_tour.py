@@ -170,6 +170,17 @@ def _kanji_words(char: str, level: str, lang: str) -> list[dict]:
     return chosen
 
 
+@lru_cache(maxsize=1024)
+def _kanji_words_cached(char: str, level: str, lang: str) -> tuple[dict, ...]:
+    return tuple(_kanji_words(char, level, lang))
+
+
+def kanji_words_at(char: str, level: str, lang: str) -> list[dict]:
+    """The words a kanji's tour shows, for another screen that prints
+    them beside the glyph (the drill sheet, plan 353c)."""
+    return [dict(w) for w in _kanji_words_cached(char, level, lang)]
+
+
 def _kanji_entry(raw_id: str) -> tuple[str, dict] | None:
     """(level, entry) for a deck kanji's card id, else None."""
     parts = raw_id.split("_", 2)
