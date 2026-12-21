@@ -4182,6 +4182,9 @@ const drill = {
   drillWriteChosen: n => (n === 1 ? 'Tulis kanji ini' : `Tulis ${n} kanji ini`),
   drillDeal:        n => (n === 1 ? 'Pilihkan satu kanji' : `Pilihkan ${n} kanji`),
   drillClear:       'Hapus',
+  drillBlankPrint:  'Cetak lembar kosong',
+  drillBlankSave:   'Simpan lembar kosong',
+  drillBlankFailed: 'Lembar kosong tidak dapat dibuat. Coba lagi.',
   drillChoose:      'Pilih kanji',
   drillMetMark:     'sudah ditemui',
 }

@@ -36428,6 +36428,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   letter-spacing: var(--tr-term);
 }
 .drl-foot__go { flex: 1 1 100%; }
+.drl-foot__blank {
+  flex: 1 1 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.drl-foot__note { flex: 1 1 100%; }
 /* Print's frame: off the page, the browser's print dialog reads it. */
 .drl-print-frame {
   position: fixed;

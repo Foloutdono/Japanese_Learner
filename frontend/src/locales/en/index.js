@@ -4198,6 +4198,9 @@ const drill = {
   drillWriteChosen: n => (n === 1 ? 'Write this kanji' : `Write these ${n} kanji`),
   drillDeal:        n => (n === 1 ? 'Deal me one kanji' : `Deal me ${n} kanji`),
   drillClear:       'Clear',
+  drillBlankPrint:  'Print a blank sheet',
+  drillBlankSave:   'Save a blank sheet',
+  drillBlankFailed: 'The blank sheet could not be made. Try again.',
   drillChoose:      'Choose the kanji',
   drillMetMark:     'met',
 }

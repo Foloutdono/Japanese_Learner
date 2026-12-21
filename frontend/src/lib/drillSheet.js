@@ -22,6 +22,10 @@ import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFi
 //   the foot    the time, the cells, the strokes, the streak, the seal,
 //               and KanjiVG's credit for the stroke order.
 //
+// A blank sheet (plan 353d, from the station) is the same page for a
+// pen on paper: white, the cells empty but for the grey glyph of the two
+// traced ones, no name, date, figures or marks.
+//
 // The teacher's marks are a red pen's, never a stamp's: thin, its
 // pressure rising and lifting, a little off round, ○ over the cells
 // written well and quick, a small △ in the corner of one redone, and one
@@ -44,6 +48,13 @@ const INK = {
 
 // The model's strokes, each in a line's colour on washi (index.css), so
 // that a stroke and its number read as one.
+// The ground the page is drawn on: washi for a written sheet, white for
+// a blank one (plan 353d), which is printed and should spend no toner on
+// a tint. Set by drawPage before anything is drawn.
+const WASHI = { paper: INK.paper, well: INK.well, ghost: INK.ghost }
+const WHITE = { paper: '#ffffff', well: '#ffffff', ghost: '#d6cdbd' }
+let ground = WASHI
+
 const STROKE_INKS = ['#9d3625', '#25638d', '#4a682e', '#64518a', '#186b6a', '#9e653e', '#995e84', '#2c8096', '#8a6f51', '#a15d6e']
 
 const SANS = '"Space Grotesk", "Noto Sans JP", system-ui, sans-serif'
@@ -164,7 +175,7 @@ function cellInk(ctx, kanji, cell, index, x, y, s) {
   ctx.translate(x + 2, y + 2)
   ctx.scale(inner / 109, inner / 109)
   if (cellMode(index) === 'trace') {
-    ctx.strokeStyle = INK.ghost
+    ctx.strokeStyle = ground.ghost
     ctx.lineWidth = 5
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -185,7 +196,7 @@ const startOf = d => {
 /** The model: the glyph in its square over a dashed cross, each stroke in
     its own colour with its number by where it begins. */
 function model(ctx, kanji, x, y, s) {
-  ctx.fillStyle = INK.well
+  ctx.fillStyle = ground.well
   ctx.fillRect(x, y, s, s)
   ctx.strokeStyle = INK.rule
   ctx.lineWidth = 1
@@ -214,7 +225,7 @@ function model(ctx, kanji, x, y, s) {
     if (!at) return
     const nx = Math.max(size / 2, Math.min(109 - size / 2, at[0] - size * 0.75))
     const ny = Math.max(size / 2, Math.min(109 - size / 2, at[1] - size * 0.55))
-    ctx.strokeStyle = INK.well
+    ctx.strokeStyle = ground.well
     ctx.lineWidth = size * 0.45
     ctx.strokeText(String(i + 1), nx, ny)
     ctx.fillStyle = STROKE_INKS[i % STROKE_INKS.length]
@@ -319,7 +330,7 @@ function cellGrid(ctx, row, x, y, s, perLine) {
   for (let i = 0; i < CELLS; i++) {
     const cx = x + (i % perLine) * (s - 1)
     const cy = y + Math.floor(i / perLine) * (s - 1)
-    ctx.fillStyle = INK.well
+    ctx.fillStyle = ground.well
     ctx.fillRect(cx, cy, s, s)
     guides(ctx, cx, cy, s)
   }
@@ -331,8 +342,25 @@ function cellGrid(ctx, row, x, y, s, perLine) {
     ctx.strokeRect(cx + 0.5, cy + 0.5, s - 1, s - 1)
   }
   for (let i = 0; i < CELLS; i++) {
-    if (row.cells[i]) cellInk(ctx, row.kanji, row.cells[i], i, x + (i % perLine) * (s - 1), y + Math.floor(i / perLine) * (s - 1), s)
+    const cx = x + (i % perLine) * (s - 1)
+    const cy = y + Math.floor(i / perLine) * (s - 1)
+    if (row.cells[i]) cellInk(ctx, row.kanji, row.cells[i], i, cx, cy, s)
+    else if (cellMode(i) === 'trace') ghost(ctx, row.kanji, cx, cy, s)
   }
+}
+
+/** The grey glyph a blank sheet's traced cells are written over. */
+function ghost(ctx, kanji, x, y, s) {
+  const inner = s - 4
+  ctx.save()
+  ctx.translate(x + 2, y + 2)
+  ctx.scale(inner / 109, inner / 109)
+  ctx.strokeStyle = ground.ghost
+  ctx.lineWidth = 5
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  for (const d of kanji.strokes) ctx.stroke(new Path2D(d))
+  ctx.restore()
 }
 
 function cellMarks(ctx, row, x, y, s, perLine) {
@@ -539,7 +567,7 @@ function frameTab(ctx, str, x, y, { align = 'left', size = 10, color = INK.soft,
   ctx.font = `${weight} ${size}px ${SANS}`
   const w = ctx.measureText(str).width
   const left = align === 'right' ? x - w - 12 : x
-  ctx.fillStyle = INK.paper
+  ctx.fillStyle = ground.paper
   ctx.fillRect(left, y - 2, w + 12, 4)
   text(ctx, str, left + 6, y + size * 0.36, { size, weight, color })
 }
@@ -581,7 +609,7 @@ function drawBlock(ctx, d, row, index, y, h, lay) {
   ctx.stroke()
   numberTab(ctx, index + 1, L + 12, y)
   const rf = rowFigures(row.cells, k.strokes.length)
-  frameTab(ctx, `${clock(rf.ms)} · ${d.t.drillRowStrokes(rf.strokes)} · ${d.t.drillRowRedone(rf.redone)}`, R - 12, y, { align: 'right' })
+  if (!d.blank) frameTab(ctx, `${clock(rf.ms)} · ${d.t.drillRowStrokes(rf.strokes)} · ${d.t.drillRowRedone(rf.redone)}`, R - 12, y, { align: 'right' })
 
   const { on, kun } = readingsOf(k.readings)
   const words = k.words ?? []
@@ -665,7 +693,8 @@ function figure(ctx, value, unit, label, x, y, size = 22) {
 export function drawPage(ctx, d) {
   const { t } = d
   const f = sheetFigures(d.rows)
-  ctx.fillStyle = INK.paper
+  ground = d.blank ? WHITE : WASHI
+  ctx.fillStyle = ground.paper
   ctx.fillRect(0, 0, PAGE_W, PAGE_H)
 
   // The head: the title, and the name and the date on their lines.
@@ -680,7 +709,7 @@ export function drawPage(ctx, d) {
   text(ctx, '日付', fx, 82, { size: 10.5, weight: 500, family: JP, color: INK.soft })
   hair(ctx, fx + 30, 85.5, fr, 85.5, INK.deep)
   const date = `${w.day} · ${w.from}–${w.to}`
-  text(ctx, date, fx + 36, 81, { size: fit(ctx, date, fr - fx - 40, { size: 11.5, min: 8, weight: 500 }), weight: 500 })
+  if (!d.blank) text(ctx, date, fx + 36, 81, { size: fit(ctx, date, fr - fx - 40, { size: 11.5, min: 8, weight: 500 }), weight: 500 })
   hair(ctx, L, 99, R, 99, INK.frame, 1.2)
   hair(ctx, L, 102.5, R, 102.5, INK.frame, 0.5)
 
@@ -699,7 +728,8 @@ export function drawPage(ctx, d) {
   ]
   if (d.streak) figs.push([String(d.streak), '', t.drillFigStreak])
   let x = L
-  for (const [v, u, l] of figs) {
+  // A blank sheet has nothing counted yet: its foot is the seal alone.
+  for (const [v, u, l] of d.blank ? [] : figs) {
     figure(ctx, v, u, l, x, 804)
     ctx.font = `700 22px ${SANS}`
     x += Math.max(ctx.measureText(v).width + (u ? 28 : 0), 56) + 28
@@ -709,7 +739,7 @@ export function drawPage(ctx, d) {
   text(ctx, '筆順 KanjiVG · CC BY-SA 3.0', L, 838, { size: 8, weight: 400, color: INK.soft })
 
   // The teacher's one mark for the sheet, at its head, over the lines.
-  if (d.marks) {
+  if (d.marks && !d.blank) {
     const m = sheetMark(d.rows)
     const seed = Math.round(d.end.getTime() / 1000) % 100000
     if (m === 'hana') penHanamaru(ctx, 538, 58, 30, seed)
@@ -736,7 +766,8 @@ export async function renderSheetPng(d) {
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'))
 }
 
-const fileName = d => `tsuji-drill-${d.end.toISOString().slice(0, 10)}.png`
+const fileName = d => `tsuji-drill-${d.blank ? 'blank-' : ''}${d.end.toISOString().slice(0, 10)}.png`
+const how = (d, act) => (d.blank ? `${act}_blank` : act)
 
 /** Hand the image to the system's share sheet (a download where there is none). */
 export async function shareSheet(d) {
@@ -747,14 +778,14 @@ export async function shareSheet(d) {
     return 'failed'
   }
   const result = await shareImage(blob, fileName(d), d.t.drillShareText)
-  if (result === 'shared' || result === 'downloaded') track('drill_share', { how: 'share' })
+  if (result === 'shared' || result === 'downloaded') track('drill_share', { how: how(d, 'share') })
   return result
 }
 
 export async function saveSheet(d) {
   try {
     await saveBlob(await renderSheetPng(d), fileName(d))
-    track('drill_share', { how: 'save' })
+    track('drill_share', { how: how(d, 'save') })
     return 'saved'
   } catch {
     return 'failed'
@@ -784,7 +815,7 @@ export async function printSheet(d) {
   await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; doc.body.appendChild(img) })
   frame.contentWindow.focus()
   frame.contentWindow.print()
-  track('drill_share', { how: 'print' })
+  track('drill_share', { how: how(d, 'print') })
   setTimeout(() => { frame.remove(); URL.revokeObjectURL(url) }, 60000)
   return 'printed'
 }

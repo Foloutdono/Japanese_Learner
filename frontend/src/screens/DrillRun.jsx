@@ -7,7 +7,7 @@ import { cellPaths } from '../lib/brush'
 import { playClick } from '../lib/audio'
 import { track } from '../lib/track'
 import { sampleStroke } from '../domain/strokePath'
-import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, finishPayload } from '../domain/drill'
+import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, drillQuery, finishPayload } from '../domain/drill'
 import { useTraceRun } from '../hooks/useTraceRun'
 import { usePracticeXp } from '../hooks/usePracticeXp'
 import { startTally } from '../stores/runTally'
@@ -68,10 +68,7 @@ export default function DrillRun({ session }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    const q = new URLSearchParams({ source, lang })
-    if (chars) q.set('chars', chars)
-    if (level) q.set('level', level)
-    if (!chars) q.set('count', String(count))
+    const q = drillQuery({ chars, level, count, lang })
     apiJson(`/api/drill/kanji?${q}`, session, { signal: controller.signal })
       .then(body => {
         const list = (body?.kanji ?? []).slice(0, SHEET)
