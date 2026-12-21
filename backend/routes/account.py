@@ -112,6 +112,7 @@ PLAN = [
     ("comprehension_served", "user_id = %(user)s",      "which pooled exercises this learner has read"),
     ("translation_log",     "user_id = %(user)s",       "translation practice history"),
     ("dictation_log",       "user_id = %(user)s",       "dictation practice history"),
+    ("drill_log",           "user_id = %(user)s",       "the kanji drill sheets written: figures only (plan 353)"),
     ("composition_log",     "user_id = %(user)s",       "composition practice history"),
     ("conversation_log",    "user_id = %(user)s",       "conversation practice history (plan 217)"),
     ("exam_attempts",       "user_id = %(user)s",       "exam history (the papers are a shared pool and stay)"),

@@ -254,6 +254,12 @@ EVENTS: dict[str, frozenset[str]] = {
     # The recap shared as an image (plan 345): its period and the theme
     # it was drawn in, never the image or its figures.
     "recap_share":    frozenset({"period", "theme"}),
+    # 練習帳 (plan 353): a drill sheet begun (where its kanji came from,
+    # how many), finished (its cells and kanji, counts alone) and sent
+    # (the look and the way out). Never a kanji, a line or the image.
+    "drill_start":    frozenset({"source", "count"}),
+    "drill_finish":   frozenset({"cells", "kanji"}),
+    "drill_share":    frozenset({"how"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -411,6 +417,12 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
     "recap_share": {
         "period": frozenset({"week", "month"}),
         "theme":  frozenset({"light", "dark"}),
+    },
+    "drill_start": {
+        "source": frozenset({"recent", "level", "list"}),
+    },
+    "drill_share": {
+        "how": frozenset({"share", "save", "print"}),
     },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.

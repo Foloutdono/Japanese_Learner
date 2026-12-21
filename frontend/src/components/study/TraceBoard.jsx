@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sampleStroke } from '../../domain/strokePath'
-import { beginTrace, followTrace, runLengths, traceDone, traceMiss, traceProgress } from '../../domain/trace'
+import { TRACE, beginTrace, followTrace, runLengths, traceDone, traceMiss, traceProgress } from '../../domain/trace'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 
 // ── 初見 — the trace board (plans 216, 263) ────────────────────────
@@ -28,6 +28,13 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 //
 // What moves with the finger is painted on its element, not rendered:
 // the ink, the ring reached and the chevrons ahead of the ink.
+//
+// Blind (the drill sheet's memory cells, plan 353): nothing of the glyph
+// stands under the hand, not even faint, and no help is drawn; the
+// strokes are judged as ever, at the tolerance the caller hands over
+// (`tol`, domain/trace's TRACE by default). `onLine` is handed the
+// finger's own line of each stroke traced right, in the board's units,
+// for a caller that keeps the learner's hand (the drill's sheet).
 const BOX = 109
 const VIEW = `0 0 ${BOX} ${BOX}`
 // The chevrons, in KanjiVG units: their size, the gap between two, how
@@ -40,10 +47,11 @@ const WALK_MS = 1000
 // The share of the stroke at which the ring is seen reached.
 const REACHED = 0.9
 
-function strokeClass(i, { at, given, shownFrom, help }) {
+function strokeClass(i, { at, given, shownFrom, help, blind }) {
   if (shownFrom != null && i >= shownFrom) return 'shown'
   if (given.includes(i)) return 'given'
   if (i < at) return 'done'
+  if (blind) return 'hidden'
   // Without help the stroke asked is not picked out: it stands faint
   // among the ones ahead, as on tracing paper.
   if (i === at) return help ? 'here' : 'ahead'
@@ -69,11 +77,11 @@ function chevron({ x, y, ang }, size) {
   return `M${f(bx - s * size * 0.7)},${f(by + c * size * 0.7)}L${f(x + c * size * 0.5)},${f(y + s * size * 0.5)}L${f(bx + s * size * 0.7)},${f(by - c * size * 0.7)}`
 }
 
-export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = true, label, onVerdict }) {
+export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = true, blind = false, tol = TRACE, label, onVerdict, onLine }) {
   const live = at < strokes.length && shownFrom == null
   // What the board points out (the hollow, the dot and ring, the
   // chevrons) is the help; the ink and the judging stay without it.
-  const guided = live && help
+  const guided = live && help && !blind
   const guide = useMemo(() => (live ? sampleStroke(strokes[at]) : []), [strokes, at, live])
   const lengths = useMemo(() => runLengths(guide), [guide])
   const still = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -163,7 +171,7 @@ export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = t
     const p = unitsOf(e)
     line.current = [p]
     // Begun away from the dot, the line is still kept, to be shown.
-    run.current = beginTrace(guide, p)
+    run.current = beginTrace(guide, p, tol)
     if (run.current) paint(0)
   }
 
@@ -172,12 +180,14 @@ export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = t
     const p = unitsOf(e)
     line.current.push(p)
     if (!run.current) return
-    run.current = followTrace(run.current, guide, p)
-    if (traceDone(run.current, guide)) {
+    run.current = followTrace(run.current, guide, p, tol)
+    if (traceDone(run.current, guide, tol)) {
       // The ring reached: the stroke is whole, whatever the hand does next.
+      const drawn = line.current
       run.current = null
       line.current = null
       paint(1)
+      onLine?.(drawn)
       onVerdict?.('ok')
       return
     }
@@ -197,7 +207,7 @@ export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = t
     paint(0, true)
   }
 
-  const state = { at, given, shownFrom, help }
+  const state = { at, given, shownFrom, help, blind }
   const classes = strokes.map((_, i) => strokeClass(i, state))
   const stroke = i => (
     <path

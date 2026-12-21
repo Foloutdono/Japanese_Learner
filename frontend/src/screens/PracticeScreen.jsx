@@ -17,6 +17,7 @@ import { useDesk } from '../hooks/useDesk'
 import { useBoxSize } from '../hooks/useBoxWidth'
 import { useStationSamples } from '../stores/stationSamples'
 import { PracticeSpecimen } from '../components/practice/PracticeSpecimen'
+import { DrillSpecimen } from '../components/drill/DrillSpecimen'
 import { LEVELS } from '../domain/sentenceSource'
 
 // ── 実践 — the Practice gate: seven platforms (plan 068, plates since 094, 作文 since 125, 会話 since 217) ──
@@ -75,6 +76,7 @@ const PLATFORM = {
   '/practice/composition':   'composition',
   '/practice/exam':          'exam',
   '/practice/conversation':  'conversation',
+  '/practice/drill':         'drill',
 }
 // The caption over a platform's card on the desk.
 const TAG = {
@@ -240,6 +242,29 @@ const HOW_MIN = 240
 const TEXT_MIN = 300
 const FACE_W = 340
 function PlatformSpecimen({ platform, grade, howId }) {
+  if (platform === 'drill') return <DrillPlate howId={howId} />
+  return <SentenceSpecimen platform={platform} grade={grade} howId={howId} />
+}
+
+/** 練習帳's body on the desk (plan 353): what the run asks, over a
+ *  kanji's row of cells. It reads nothing: the sheet's kanji are the
+ *  learner's own, chosen at its station. */
+function DrillPlate({ howId }) {
+  const { t } = useLang()
+  const [boxRef, size] = useBoxSize(true)
+  const room = size?.height ?? Infinity
+  const compact = room < TEXT_MIN || (size?.width ?? Infinity) < FACE_W
+  return (
+    <span className="plate__fill" ref={boxRef}>
+      <span className="plate__how" id={howId} aria-hidden="true" hidden={room < HOW_MIN}>{t.practiceHow.drill}</span>
+      <span className={`prc-spec prc-spec--plate${compact ? ' prc-spec--compact' : ''}`} aria-hidden="true">
+        <DrillSpecimen compact={compact} />
+      </span>
+    </span>
+  )
+}
+
+function SentenceSpecimen({ platform, grade, howId }) {
   const { t } = useLang()
   const samples = useStationSamples(platform)
   const [boxRef, size] = useBoxSize(true)

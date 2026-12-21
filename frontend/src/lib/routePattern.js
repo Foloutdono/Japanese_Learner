@@ -108,6 +108,10 @@ export const ROUTES = [
   // and the way it is ridden.
   '/practice/conversation',
   '/practice/conversation/:scenario/:mode',
+  // 練習帳 (plan 353): the drill's station and its run (the kanji in
+  // the query, never in the path).
+  '/practice/drill',
+  '/practice/drill/run',
 
   '/dictionary',
   '/dictionary/analyzer',

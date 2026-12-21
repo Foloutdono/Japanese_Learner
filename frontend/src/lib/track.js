@@ -107,6 +107,10 @@ export const EVENTS = {
   ticket_share: ['days'],
   // The recap shared as an image (plan 345): its period and theme alone.
   recap_share: ['period', 'theme'],
+  // 練習帳 (plan 353): begun, finished, sent; counts and closed values.
+  drill_start: ['source', 'count'],
+  drill_finish: ['cells', 'kanji'],
+  drill_share: ['how'],
   // Missions (plan 331): written by the server; the scope and the catalogue's id.
   mission_done: ['scope', 'kind'],
   mission_claimed: ['scope', 'kind'],
@@ -170,6 +174,12 @@ export const VALUES = {
   recap_share: {
     period: ['week', 'month'],
     theme: ['light', 'dark'],
+  },
+  drill_start: {
+    source: ['recent', 'level', 'list'],
+  },
+  drill_share: {
+    how: ['share', 'save', 'print'],
   },
   boot_timeout: {
     reason: ['timeout', 'server', 'network'],

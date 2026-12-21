@@ -101,11 +101,14 @@ describe('the desk section of index.css', () => {
   // The short desk (plan 169) is the one height answer, written as the
   // string hooks/useDesk.js exports: nested inside the width, it can
   // only ever narrow the desk's door, never open another.
-  it('nests only a motion answer, a pointer answer, the short desk and its own keyframes', () => {
+  it('nests only a motion answer, a pointer answer, the short desk, the practice plates\' container and its own keyframes', () => {
     const allowed = [
       /^@media \(prefers-reduced-motion: reduce\)$/,
       /^@media \(pointer: fine\)$/,
       /^@keyframes desk-[a-z0-9-]+$/,
+      // The practice gate's plates (plan 353): the paper's width by how
+      // many plates a row holds, which only the row's own width says.
+      /^@container prc-plates \(min-width: 924px\) and \(max-width: 1235\.98px\)$/,
     ]
     const short = `@media ${DESK_SHORT_QUERY}`
     let shorts = 0

@@ -96,7 +96,7 @@ export function parseFaces(css) {
   return faces
 }
 
-function privateFaces() {
+export function privateFaces() {
   if (privateReady) return privateReady
   privateReady = Promise.all(PRIVATE.map(async ([family, weight, load]) => {
     try {

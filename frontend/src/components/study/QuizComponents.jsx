@@ -266,12 +266,19 @@ export function TypeInput({
 // plan (the onboarding projection was drawn from it), so meeting it
 // is arrival, and the 臨時列車 button is how a learner who wants more
 // boards the extra train anyway — the cap is a default, never a lock.
-export function DoneMessage({ onBack, pace, onExtra }) {
+// `then` is one more way on from the end, offered quietly over the way
+// back: a kanji run's « Drill these kanji » (plan 353).
+export function DoneMessage({ onBack, pace, onExtra, then = null }) {
   const { t } = useLang()
   const desk = useDesk()
   // 机 (plan 115): Enter takes the way back, the one filled action.
   const back = () => { playClick(); onBack() }
   const enterCap = desk && <kbd className="desk-kbd" aria-hidden="true">{t.keyEnter}</kbd>
+  const thenButton = then && (
+    <button type="button" onClick={() => { playClick(); then.onClick() }} className="btn-depart btn-depart--ghost quiz-done__extra">
+      <span className="btn-depart__jp">{then.label}</span>
+    </button>
+  )
 
   // The end of a session had no sound at all — the one moment in a
   // study run that is unambiguously an achievement. Guarded against
@@ -316,6 +323,7 @@ export function DoneMessage({ onBack, pace, onExtra }) {
           <button onClick={() => { playClick(); onExtra() }} className="btn-depart btn-depart--ghost quiz-done__extra">
             <span className="btn-depart__jp">{t.paceExtraTrain}</span>
           </button>
+          {thenButton}
           <button onClick={back} className="btn-primary quiz-done__back" aria-keyshortcuts={desk ? 'Enter' : undefined}>
             <ChevronIcon direction="left" size={14} /> {t.backToMenu}{enterCap}
           </button>
@@ -330,6 +338,7 @@ export function DoneMessage({ onBack, pace, onExtra }) {
       <span className="quiz-done__mark" aria-hidden="true"><CheckIcon size={26} /></span>
       <p className="quiz-done__msg">{t.quizComplete}</p>
       <div className="quiz-done__foot">
+        {thenButton}
         <button onClick={back} className="btn-primary quiz-done__back" aria-keyshortcuts={desk ? 'Enter' : undefined}>
           <ChevronIcon direction="left" size={14} /> {t.backToMenu}{enterCap}
         </button>

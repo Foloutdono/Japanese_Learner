@@ -14,8 +14,8 @@ import '@fontsource/noto-sans-jp/700.css'
 import './index.css'
 
 // ── 机 — the Practice gate on a laptop (plans 165, 254) ──────────────
-// The `wide` lane: a laptop's 1440×900. The seven plates stand three to
-// a row, the exam's paper the whole last row, and the gate holds the
+// The `wide` lane: a laptop's 1440×900. The eight plates stand three to
+// a row, the drill's and the exam's two-wide paper the last (plan 353), and the gate holds the
 // window whole: every name on its plate (a long one in two lines) and
 // every platform's card whole in its well at every grade. At the desk's
 // tightest (screens/PracticeScreen.desktop.test.jsx) the rows go two
@@ -66,7 +66,6 @@ const settle = async (ms = 400) => {
     .map(a => a.finished.catch(() => {})))
 }
 const box = el => el.getBoundingClientRect()
-const $ = sel => document.querySelector(sel)
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 const gate = () => render(
   <LangProvider>
@@ -81,7 +80,7 @@ const plates = () => $$('.practice > .plates > .plate')
 const nameOf = plate => plate.querySelector('.plate__title').textContent
 
 describe('the Practice gate on a laptop (plans 165, 254)', () => {
-  it('stands the seven three to a row in the window, every card whole at every grade', async () => {
+  it('stands the eight three to a row in the window, every card whole at every grade', async () => {
     try {
       for (const level of LEVELS) {
         learner.grade = level
@@ -89,15 +88,17 @@ describe('the Practice gate on a laptop (plans 165, 254)', () => {
         await settle()
         expect(document.scrollingElement.scrollHeight, level).toBeLessThanOrEqual(window.innerHeight + 1)
         const boxes = plates().map(box)
-        expect(boxes).toHaveLength(7)
-        // Three rows: the first two of three plates, the paper the third
+        expect(boxes).toHaveLength(8)
+        // Three rows: the first two of three plates, the drill's and the
+        // paper's the third, the paper two plates wide (plan 353)
         // (a row's plates within a pixel: the rows share the window).
         const rows = boxes.reduce((acc, b) => (acc.some(r => Math.abs(r - b.top) <= 1) ? acc : [...acc, b.top]), [])
         expect(rows).toHaveLength(3)
         expect(boxes.filter(b => Math.abs(b.top - rows[0]) <= 1)).toHaveLength(3)
         expect(boxes.filter(b => Math.abs(b.top - rows[1]) <= 1)).toHaveLength(3)
-        const whole = box($('.practice > .plates'))
-        expect(Math.abs(boxes[6].width - whole.width), level).toBeLessThanOrEqual(1)
+        expect(boxes.filter(b => Math.abs(b.top - rows[2]) <= 1)).toHaveLength(2)
+        expect(Math.abs(boxes[7].left - boxes[1].left), level).toBeLessThanOrEqual(1)
+        expect(Math.abs(boxes[7].right - boxes[2].right), level).toBeLessThanOrEqual(1)
         for (const plate of plates()) {
           const what = `${level} ${nameOf(plate)}`
           const well = plate.querySelector('.prc-spec--plate')

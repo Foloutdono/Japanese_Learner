@@ -998,6 +998,25 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
+-- 練習帳 (the kanji drill sheet, plan 353): one row per sheet written.
+-- Owned by routes/drill.py. Figures and the kanji the app dealt, never a
+-- line the learner drew: those stay on the device, in the sheet. `redone`
+-- is the strokes begun away from their start or lifted short, summed.
+CREATE TABLE drill_log (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    kanji       TEXT NOT NULL,
+    cells       SMALLINT NOT NULL,
+    seconds     INTEGER NOT NULL,
+    strokes     INTEGER NOT NULL,
+    redone      INTEGER NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE drill_log ENABLE ROW LEVEL SECURITY;
+
+CREATE INDEX idx_drill_log_user
+ON drill_log(user_id, created_at);
+
 -- 作文 (composition, plan 125): one row per sentence the learner wrote
 -- from a grammar point and graded. Owned by routes/composition.py,
 -- created there at import time.

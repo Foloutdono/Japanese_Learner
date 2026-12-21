@@ -1506,7 +1506,7 @@ gate", improved).
 
 - **Three groups, one order** (plan 290). What a learner takes in
   (*Comprendre*: reading, comprehension, dictation), what they make
-  (*S'exprimer*: translation, composition, 会話) and the paper that tests
+  (*S'exprimer*: translation, composition, 会話, the kanji drill) and the paper that tests
   both (*S'évaluer*: the mock exam). The registry carries the group on
   each section (`config/tabs.js`, `PRACTICE_GROUPS`) and is the order
   everywhere, the desk's rail and plates included. The phone captions
@@ -1549,13 +1549,16 @@ gate", improved).
   240px for it; under 300px tall or 340px wide the well takes its compact
   face and loses its caption (comprehension its question, 会話 its scene's
   name, its plate and line set closer).
-- **Seven make no lattice, so they wrap**: four to a row where four fit at
-  a desk column's least width (`--desk-run-col-min`), three where they do
-  not, two on the narrowest desk. The exam's paper is the last plate and
-  two plates wide, so with four to a row it takes the two cells the second
-  row leaves and with three or two the whole last row: no row is ever
-  short. A plate's basis leaves a gutter for flex to share out, and the
-  paper grows twice as fast, so its edges stay on the columns above it.
+- **The plates wrap, and no row is short**: four to a row where four fit
+  at a desk column's least width (`--desk-run-col-min`), three where they
+  do not, two on the narrowest desk. The exam's paper is the last plate.
+  Eight plates since the drill (plan 353): with three to a row the paper
+  is two plates wide and takes the two cells the drill's row leaves; with
+  four or two it is one plate, and eight make whole rows. The container's
+  two widths are written out from the tokens (a container query reads no
+  custom property): a change to the column floor or `--sp-4` moves them.
+  A plate's basis leaves a gutter for flex to share out, and the paper
+  grows twice as fast, so its edges stay on the columns above it.
   The rows share the window, never below two thirds of a side column, the
   room a compact card needs: the short desk and the narrowest scroll by a
   row. The gate takes the window's width.
@@ -1563,6 +1566,68 @@ gate", improved).
   is cut, measured in the app's own faces
   (`PracticeScreen.desktop.test.jsx`, `gates.wide.test.jsx`,
   `gates.short.test.jsx`).
+
+### The drill sheet (練習帳, plan 353)
+
+**The learner's own hand is the picture.** A sheet is one to five kanji
+(plan 353b), sixteen cells each: the kanji watched, two cells traced over
+the glyph, fourteen written from memory, then a sheet to keep and share
+(`screens/DrillRun.jsx`, `components/drill/DrillDone.jsx`,
+`lib/drillSheet.js`). It wears the kanji line's pigment (`--line-kanji`):
+what it makes is the kanji line's writing, on a practice platform of its
+own (the owner's pick A of the canvas "Tsuji — Kanji drill sheet
+options", refined on its second page).
+
+- **The board is the tour's** (`.gt-board`, `TraceBoard`): a traced cell
+  on the sumi slab as every writing board is; a memory cell on paper
+  (`.drl-board--paper`: `--paper`, its 田 in `--paper-deep`, the ink
+  `--text-on-fill`), the blind board drawing nothing ahead and judging at
+  wider tolerances (`domain/drill.BLIND_TOL`). Over it, the kanji's card
+  (its model numbered, gloss, readings) and its sixteen cells, two lines
+  of eight paper squares, filling with the learner's strokes as a brush
+  draws them (`lib/brush.js`: heavy where it lands, thin where it lifts).
+  The clock in the head is engaged time (`lib/dwell`).
+- **One image, the page, as a school's worksheet** (plan 353c, the
+  owner's call: the desk and the effort images are gone). A4's shape,
+  drawn on a canvas in the app's inks and the learner's own lines, and
+  what the screen shows is the file shared, saved and printed. The head
+  is 漢字練習帳 over its levels and number, the name and the date written
+  on ruled lines (名前, 日付). A kanji is a numbered frame, its time,
+  strokes and strokes redone set on the frame's line: the model over a
+  dashed cross, each stroke in a line's pigment beside its number; the
+  meaning in the serif; the on'yomi in ink and the kun'yomi in pine
+  (`--line-grammar`), okurigana in brackets (く(る)), each behind its
+  boxed 音 or 訓; the words the kanji's tour shows; its strokes one by
+  one, the new one in ink, and their count; then the sixteen cells in a
+  pale wisteria rule with a dashed cross, the two traced over a grey
+  glyph. The foot is the figures, the seal and KanjiVG's credit.
+- **The teacher's marks are a red pen, not a stamp** (plan 353c),
+  read off the tracing check alone (`domain/drill.marks`, `sheetMark`):
+  thin, pressed down and lifted (`drillSheet.pen`), a little off round
+  and seeded so a sheet redraws the same. ○ over the memory cells
+  written clean and quickest (a quarter of the clean ones, and the
+  quickest), a small △ in the corner of a cell where a stroke was
+  redone, and one mark for the whole sheet at its head: a はなまる (a
+  spiral run on into its petals in one stroke) where three memory cells
+  in four were clean, a large ○ where two in five were. A switch takes
+  them all off before the sheet is sent.
+- **Chosen or dealt** (plan 353b). The station (`screens/DrillStation.jsx`)
+  sets the source in its console (the latest answered, or a grade, the
+  learner's own first) over that source's kanji as tiles, the met ones
+  dotted in the line's pigment. A tile tapped is chosen, ringed with its
+  place on the sheet, five at most, the choice kept across sources; the
+  foot then writes those. With nothing chosen the foot asks how many to
+  deal, one to five (kept on the device, `stores/drillCount`), as the
+  practice sheet's page does over its tickets, whose row ends on the
+  picker. A sheet of fewer kanji fills its page with larger cells
+  (`drillSheet.bestGrid`: the largest of a line of 16, 8, 4 or 2 cells
+  the frame holds, a near tie kept wide): one or two kanji are a head
+  across the frame over the cells (one, four by four); three to five,
+  the model beside the text and the cells, two lines of eight, the
+  strokes one by one in a column beside them where the cells leave room.
+- **Nothing the learner drew leaves the device**: the server is told the
+  kanji and the figures (`/api/drill/finish`), never a line. A sheet pays
+  XP and a studied day, and no fare on any plan.
 
 ### The duel (対戦, plans 279, 284, 285)
 

@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "kanji-drill",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Kanji drill sheets",
+        "fr": "Le cahier de kanji",
+        "es": "El cuaderno de kanji",
+        "id": "Lembar latihan kanji"
+      },
+      "lead": {
+        "en": "Practice › Kanji drill gives you one to five kanji to write sixteen times each: traced twice, then from memory. Choose them yourself or let Tsuji deal them, and you end up with a sheet to keep and share.",
+        "fr": "Pratique › Cahier de kanji te donne de un à cinq kanji à écrire seize fois chacun : deux fois en suivant le tracé, puis de mémoire. Choisis-les toi-même ou laisse Tsuji les tirer, et tu finis avec une feuille à garder et à partager.",
+        "es": "Práctica › Cuaderno de kanji te da de uno a cinco kanji para escribir dieciséis veces cada uno: dos veces calcando, luego de memoria. Elígelos tú o deja que Tsuji los reparta, y al final tienes una hoja para guardar y compartir.",
+        "id": "Latihan › Latihan menulis kanji memberimu satu sampai lima kanji untuk ditulis enam belas kali masing-masing: dua kali dengan menjiplak, lalu dari ingatan. Pilih sendiri atau biarkan Tsuji memilihkannya, dan di akhir kamu mendapat satu lembar untuk disimpan dan dibagikan."
+      },
+      "body": {
+        "en": "The sheet shows your own strokes, the time you spent and the teacher's red marks, which you can switch off. Choose the desk photo, the page or the effort chart, then share it, save it or print it. A sheet earns XP and counts as a day studied, and it is free on every plan. You can also start one at the end of a kanji run or from a kanji in the dictionary.",
+        "fr": "La feuille montre tes propres traits, le temps passé et les annotations rouges du professeur, que tu peux masquer. Choisis la photo du bureau, la page ou le graphique de l'effort, puis partage-la, enregistre-la ou imprime-la. Une feuille rapporte de l'XP et compte comme un jour d'étude, et elle est gratuite avec chaque formule. Tu peux aussi en commencer une à la fin d'une session de kanji ou depuis un kanji du dictionnaire.",
+        "es": "La hoja muestra tus propios trazos, el tiempo que dedicaste y las marcas rojas del profesor, que puedes ocultar. Elige la foto del escritorio, la página o la gráfica del esfuerzo, y compártela, guárdala o imprímela. Una hoja da XP y cuenta como un día de estudio, y es gratis en todos los planes. También puedes empezar una al terminar una sesión de kanji o desde un kanji del diccionario.",
+        "id": "Lembar itu menampilkan goresanmu sendiri, waktu yang kamu habiskan, dan tanda merah guru, yang bisa kamu sembunyikan. Pilih foto meja, halaman, atau grafik usaha, lalu bagikan, simpan, atau cetak. Satu lembar memberi XP dan dihitung sebagai hari belajar, dan gratis di semua paket. Kamu juga bisa memulainya di akhir sesi kanji atau dari kanji di kamus."
+      },
+      "action": {
+        "to": "/practice/drill",
+        "label": {
+          "en": "Open the kanji drill",
+          "fr": "Ouvrir le cahier de kanji",
+          "es": "Abrir el cuaderno de kanji",
+          "id": "Buka latihan menulis kanji"
+        }
+      }
+    },
+    {
       "id": "personalize",
       "kind": "update",
       "date": "2026-12-19",
