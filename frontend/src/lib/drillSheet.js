@@ -49,8 +49,9 @@ const INK = {
 // The model's strokes, each in a line's colour on washi (index.css), so
 // that a stroke and its number read as one.
 // The ground the page is drawn on: washi for a written sheet, white for
-// a blank one (plan 353d), which is printed and should spend no toner on
-// a tint. Set by drawPage before anything is drawn.
+// a blank one (plan 353d) and for a written one the learner whitens to
+// print (`white`, plan 353e), so the printer spends no toner on a tint.
+// Set by drawPage before anything is drawn.
 const WASHI = { paper: INK.paper, well: INK.well, ghost: INK.ghost }
 const WHITE = { paper: '#ffffff', well: '#ffffff', ghost: '#d6cdbd' }
 let ground = WASHI
@@ -693,7 +694,7 @@ function figure(ctx, value, unit, label, x, y, size = 22) {
 export function drawPage(ctx, d) {
   const { t } = d
   const f = sheetFigures(d.rows)
-  ground = d.blank ? WHITE : WASHI
+  ground = d.blank || d.white ? WHITE : WASHI
   ctx.fillStyle = ground.paper
   ctx.fillRect(0, 0, PAGE_W, PAGE_H)
 
@@ -749,7 +750,7 @@ export function drawPage(ctx, d) {
 
 // ── Files ────────────────────────────────────────────────────────────
 /** Draw the page on `canvas`, at twice the board's size. `d`: { rows,
-    ms, start, end, name, sheet, streak, marks, t, lang }. */
+    ms, start, end, name, sheet, streak, marks, white, blank, t, lang }. */
 export async function drawSheet(canvas, d) {
   const words = d.rows.flatMap(r => (r.kanji.words ?? []).map(w => `${w.kanji}${w.kana}${w.meaning}`))
   await loadFonts([d.name ?? '', '漢字練習帳名前日付音訓筆順', ...words, ...d.rows.map(r => r.kanji.char + r.kanji.readings + r.kanji.meaning)])

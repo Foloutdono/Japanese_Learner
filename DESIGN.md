@@ -1611,6 +1611,11 @@ options", refined on its second page).
   spiral run on into its petals in one stroke) where three memory cells
   in four were clean, a large ○ where two in five were. A switch takes
   them all off before the sheet is sent.
+- **White paper, for printing** (plan 353e). Washi is the sheet's own
+  ground on the screen, and a tint a printer spends ink on: a second
+  switch under the marks' draws the written page on white for the
+  preview and every file it makes. The device keeps the choice
+  (`stores/drillPaper`), as it keeps the count.
 - **Chosen or dealt** (plan 353b). The station (`screens/DrillStation.jsx`)
   sets the source in its console (the latest answered, or a grade, the
   learner's own first) over that source's kanji as tiles, the met ones

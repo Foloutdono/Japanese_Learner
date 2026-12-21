@@ -4177,6 +4177,7 @@ const drill = {
   drillRowRedone:    n => `${n} repetidos`,
   drillSheetImage:   'La hoja de práctica, escrita',
   drillMarks:        'Marcas del profesor',
+  drillWhitePaper:   'Fondo blanco, para imprimir',
   drillShare:        'Compartir',
   drillSave:         'Guardar imagen',
   drillPrint:        'Imprimir',

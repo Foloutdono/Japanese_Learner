@@ -4176,6 +4176,7 @@ const drill = {
   drillRowRedone:    n => `${n} redone`,
   drillSheetImage:   'The drill sheet, written',
   drillMarks:        "Teacher's marks",
+  drillWhitePaper:   'White paper, for printing',
   drillShare:        'Share',
   drillSave:         'Save image',
   drillPrint:        'Print',

@@ -4160,6 +4160,7 @@ const drill = {
   drillRowRedone:    n => `${n} diulang`,
   drillSheetImage:   'Lembar latihan yang sudah ditulis',
   drillMarks:        'Tanda dari guru',
+  drillWhitePaper:   'Latar putih, untuk dicetak',
   drillShare:        'Bagikan',
   drillSave:         'Simpan gambar',
   drillPrint:        'Cetak',
