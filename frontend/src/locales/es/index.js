@@ -2616,6 +2616,7 @@ const exam = {
   examStudyChoices: 'Las opciones',
   examStudyPassage: 'El texto',
   examStudyNoWord: 'no es una palabra',
+  examStudyLater: 'Ya usaste las traducciones de hoy: vuelven mañana. La frase y su desglose están aquí.',
 
   // ── Answer sheet ──
   // The numbered grid under the question. Named for the real thing it

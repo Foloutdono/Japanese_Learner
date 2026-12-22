@@ -6,6 +6,7 @@ import json
 import pytest
 
 from core.db import db_conn
+from routes import exams
 from routes.exams import EXAM_GENERATORS, _select_paper
 from core.auth import DEV_USER_ID
 from study import exam_study
@@ -146,17 +147,48 @@ def test_no_question_by_that_id():
 
 # ── The endpoint ──────────────────────────────────────────────
 
-def test_the_route_translates_from_the_stored_paper_and_caches(client, papers, monkeypatch):
-    calls = []
+def _sat(revision=2, user_id=DEV_USER_ID):
+    _sql(
+        "INSERT INTO exam_attempts (user_id, exam_id, revision, section_id, answers, review, per_section,"
+        " correct, total, started_at, finished_at) VALUES (%s, %s, %s, 's', '{}', '[]', '{}', 0, 1, now(), now())",
+        (user_id, EXAM, revision),
+    )
 
+
+def _slots():
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COALESCE(SUM(count), 0) FROM daily_usage WHERE user_id = %s AND feature = %s",
+                        (DEV_USER_ID, exams.EXAM_STUDY_FEATURE))
+            return cur.fetchone()[0]
+    finally:
+        conn.close()
+
+
+@pytest.fixture
+def slots():
+    wipe = lambda: _sql("DELETE FROM daily_usage WHERE user_id = %s AND feature = %s",  # noqa: E731
+                        (DEV_USER_ID, exams.EXAM_STUDY_FEATURE))
+    wipe()
+    yield
+    wipe()
+
+
+def _fake_llm(calls):
     def fake_llm(prompt, user_message, task="exam"):
         calls.append(user_message)
         if "Choices:" in user_message:
             return {"sentence": "I go to the station.", "choices": ["to", "(object)", "(subject)", "of"]}
         return {"translation": "It is raining today."}
+    return fake_llm
 
-    monkeypatch.setattr(exam_study, "call_llm_json", fake_llm)
+
+def test_the_route_translates_from_the_stored_paper_and_caches(client, papers, slots, monkeypatch):
+    calls = []
+    monkeypatch.setattr(exam_study, "call_llm_json", _fake_llm(calls))
     _sql("DELETE FROM exam_translations")
+    _sat()
 
     r = client.get(f"/api/exams/{EXAM}/revisions/2/questions/fill/study?lang=en")
     assert r.status_code == 200
@@ -166,6 +198,7 @@ def test_the_route_translates_from_the_stored_paper_and_caches(client, papers, m
     assert [c["id"] for c in body["choices"]] == ["c1", "c2", "c3", "c4"]
     assert body["choices"][0]["translation"] == "to"
     assert body["context"] == ""
+    assert body["translated"] is True
 
     again = client.get(f"/api/exams/{EXAM}/revisions/2/questions/fill/study?lang=en")
     assert again.json() == body
@@ -178,7 +211,7 @@ def test_the_route_translates_from_the_stored_paper_and_caches(client, papers, m
     assert client.get(f"/api/exams/{EXAM}/revisions/9/questions/fill/study").status_code == 404
 
 
-def test_the_route_answers_503_when_no_model_can_translate(client, papers, monkeypatch):
+def test_the_route_answers_503_when_no_model_can_translate(client, papers, slots, monkeypatch):
     from study.llm_shared import LLMUnavailable
 
     def down(*_a, **_k):
@@ -186,5 +219,62 @@ def test_the_route_answers_503_when_no_model_can_translate(client, papers, monke
 
     monkeypatch.setattr(exam_study, "call_llm_json", down)
     _sql("DELETE FROM exam_translations")
+    _sat()
     r = client.get(f"/api/exams/{EXAM}/revisions/2/questions/usage/study?lang=fr")
     assert r.status_code == 503
+    # An outage paid no model: the slot it claimed is given back.
+    assert _slots() == 0
+
+
+# ── Plan 354: only a sat paper, and a miss is rationed ────────
+
+def test_a_revision_the_learner_has_not_sat_is_unknown(client, papers, slots, monkeypatch):
+    calls = []
+    monkeypatch.setattr(exam_study, "call_llm_json", _fake_llm(calls))
+    _sql("DELETE FROM exam_translations")
+    _sat(revision=1)  # another revision of the same exam does not open this one
+    _sat(revision=2, user_id="someone-else")
+    r = client.get(f"/api/exams/{EXAM}/revisions/2/questions/fill/study?lang=en")
+    assert r.status_code == 404
+    assert calls == [] and _slots() == 0
+
+
+def test_a_miss_claims_one_slot_and_a_cached_question_none(client, papers, slots, monkeypatch):
+    calls = []
+    monkeypatch.setattr(exam_study, "call_llm_json", _fake_llm(calls))
+    _sql("DELETE FROM exam_translations")
+    _sat()
+    # The reading question makes two calls (its choices and its passage):
+    # one question studied, one slot.
+    assert client.get(f"/api/exams/{EXAM}/revisions/2/questions/read/study?lang=en").status_code == 200
+    assert len(calls) == 2 and _slots() == 1
+    for _ in range(3):
+        assert client.get(f"/api/exams/{EXAM}/revisions/2/questions/read/study?lang=en").status_code == 200
+    assert len(calls) == 2 and _slots() == 1
+    # Another learner's translation is everyone's: cached, so free.
+    assert not exam_study.uncached(PAPER, "read", "en")
+    assert exam_study.uncached(PAPER, "read", "fr")
+    assert not exam_study.uncached(PAPER, "nope", "en")
+
+
+def test_past_the_allowance_the_panel_is_served_without_the_model(client, papers, slots, monkeypatch):
+    calls = []
+    monkeypatch.setattr(exam_study, "call_llm_json", _fake_llm(calls))
+    monkeypatch.setattr(exams, "EXAM_STUDY_DAILY_LIMIT", 1)
+    _sql("DELETE FROM exam_translations")
+    _sat()
+    assert client.get(f"/api/exams/{EXAM}/revisions/2/questions/fill/study?lang=en").json()["translated"]
+    assert len(calls) == 1
+
+    body = client.get(f"/api/exams/{EXAM}/revisions/2/questions/read/study?lang=en").json()
+    assert len(calls) == 1  # no model past the allowance
+    assert body["translated"] is False
+    assert body["sentence"] == "天気はどうですか。" and body["context"] == "きょうは雨です。"
+    assert body["translation"] == "" and body["contextTranslation"] == ""
+    assert [c["translation"] for c in body["choices"]] == ["", "", "", ""]
+
+    # What the cache holds is still served whole, and claims nothing.
+    before = _slots()
+    again = client.get(f"/api/exams/{EXAM}/revisions/2/questions/fill/study?lang=en").json()
+    assert again["translated"] is True and again["translation"] == "I go to the station."
+    assert _slots() == before

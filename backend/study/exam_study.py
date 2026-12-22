@@ -11,6 +11,13 @@
 # shared paper is translated once per language for everyone who sits
 # it, and a passage shared by three questions is translated once.
 # The table is created with the other exam tables (study/exam_schema.py).
+#
+# A translation the cache lacks is a model call, rationed per learner
+# (plan 354, routes/exams.get_question_study): `uncached` says whether a
+# question would make one, so a cached question claims no slot, and
+# `study_question(translate=False)` is the panel past the allowance --
+# the sentence, its context and whatever the cache already holds,
+# without the model.
 import hashlib
 import json
 import re
@@ -142,11 +149,14 @@ def _store(key: str, payload: dict) -> None:
         conn.close()
 
 
-def _translate_question(sentence: str, choices: list[str], lang: str, lang_name: str) -> dict:
+def _translate_question(sentence: str, choices: list[str], lang: str, lang_name: str,
+                        translate: bool = True) -> dict | None:
     key = _key("question", lang, [sentence, choices])
     hit = _cached(key)
     if hit is not None:
         return hit
+    if not translate:
+        return None
     listing = "\n".join(f"{i + 1}. {c}" for i, c in enumerate(choices))
     data = call_llm_json(
         _QUESTION_PROMPT.format(lang_name=lang_name),
@@ -165,11 +175,13 @@ def _translate_question(sentence: str, choices: list[str], lang: str, lang_name:
     return payload
 
 
-def _translate_context(text: str, lang: str, lang_name: str) -> str:
+def _translate_context(text: str, lang: str, lang_name: str, translate: bool = True) -> str | None:
     key = _key("context", lang, text)
     hit = _cached(key)
     if hit is not None:
         return hit.get("translation", "")
+    if not translate:
+        return None
     data = call_llm_json(_CONTEXT_PROMPT.format(lang_name=lang_name), text, task="exam-study")
     translation = data.get("translation") if isinstance(data, dict) else None
     if not isinstance(translation, str) or not translation.strip():
@@ -178,25 +190,64 @@ def _translate_context(text: str, lang: str, lang_name: str) -> str:
     return translation.strip()
 
 
-def study_question(paper: dict, question_id: str, lang: str, lang_name: str) -> dict | None:
-    """The study payload for one question, or None when the paper has no
-    such question. Raises LLMUnavailable / GenerationFailed when the
-    translation cannot be made; the caller turns those into a 503."""
+def _parts(paper: dict, question_id: str) -> tuple | None:
+    """(sentence, options, choice texts, context) of one question, or
+    None when the paper has no such question."""
     found = find_question(paper, question_id)
     if found is None:
         return None
     mondai, q, passage = found
-    sentence = study_sentence(mondai, q, passage)
     options = q.get("choices") or q.get("pieces") or []
     # Sentence order's pieces are fragments of the sentence itself, whose
     # translation alone means little; the sentence carries them.
     choice_texts = [] if "pieces" in q else [c.get("textJp") or "" for c in options]
+    return study_sentence(mondai, q, passage), options, choice_texts, study_context(mondai, q, passage)
+
+
+def uncached(paper: dict, question_id: str, lang: str) -> bool:
+    """Whether studying the question in `lang` would call a model: a
+    translation it needs is not in exam_translations yet. False for a
+    question the paper lacks (there is nothing to translate)."""
+    parts = _parts(paper, question_id)
+    if parts is None:
+        return False
+    sentence, _options, choice_texts, context = parts
+    keys = [_key("question", lang, [sentence, choice_texts]) if choice_texts
+            else _key("context", lang, sentence)]
+    if context:
+        keys.append(_key("context", lang, context))
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM exam_translations WHERE key = ANY(%s)", (keys,))
+            (found,) = cur.fetchone()
+    finally:
+        conn.close()
+    return found < len(set(keys))
+
+
+def study_question(paper: dict, question_id: str, lang: str, lang_name: str,
+                   translate: bool = True) -> dict | None:
+    """The study payload for one question, or None when the paper has no
+    such question. Raises LLMUnavailable / GenerationFailed when the
+    translation cannot be made; the caller turns those into a 503.
+
+    `translate=False` calls no model (plan 354, past the learner's
+    allowance): a translation the cache lacks is left empty and the
+    payload says so, `translated: False`."""
+    parts = _parts(paper, question_id)
+    if parts is None:
+        return None
+    sentence, options, choice_texts, context = parts
 
     translated = (
-        _translate_question(sentence, choice_texts, lang, lang_name)
-        if choice_texts else {"sentence": _translate_context(sentence, lang, lang_name), "choices": []}
+        _translate_question(sentence, choice_texts, lang, lang_name, translate)
+        if choice_texts
+        else _sentence_only(_translate_context(sentence, lang, lang_name, translate))
     )
-    context = study_context(mondai, q, passage)
+    context_translation = _translate_context(context, lang, lang_name, translate) if context else ""
+    complete = translated is not None and context_translation is not None
+    translated = translated or {"sentence": "", "choices": [""] * len(choice_texts)}
     return {
         "questionId": question_id,
         "sentence": sentence,
@@ -206,6 +257,10 @@ def study_question(paper: dict, question_id: str, lang: str, lang_name: str) -> 
             for c, t in zip(options, translated["choices"])
         ],
         "context": context,
-        "contextTranslation": _translate_context(context, lang, lang_name) if context else "",
+        "contextTranslation": context_translation or "",
+        "translated": complete,
     }
 
+
+def _sentence_only(translation: str | None) -> dict | None:
+    return None if translation is None else {"sentence": translation, "choices": []}

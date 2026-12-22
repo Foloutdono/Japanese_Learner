@@ -67,6 +67,7 @@ def test_the_table_is_the_owners():
         "ocr": {"free": 1, "pro": 5, "max": 15},
         "line_translation": {"free": 2, "pro": 8, "max": 20},
         "lyrics_sort": {"free": 0, "pro": 2, "max": 5},
+        "exam_study": {"free": 15, "pro": 40, "max": 80},
     }
     assert ai_limits.COST_CEILING_USD == {"free": 0.01, "pro": 0.08, "max": 0.10}
     # Every feature named is one daily_limit counts, and every plan is one.
