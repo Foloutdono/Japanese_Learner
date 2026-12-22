@@ -210,3 +210,13 @@ def unprefixed(card_id: str, user_id: str) -> str:
 # room for a custom or pool card and refuse a megabyte stored as an id.
 CARD_ID_MAX = 160
 MODE_MAX = 64
+# A card-batch route's `exclude` (plan 211): the ids a run holds or has
+# just answered, so the next batch does not hand them back. A run names
+# at most EXCLUDE_IDS_MAX of them, the most recent (useCardSession's
+# `excludeFor`, held equal by tests/test_query_bounds.py; the practice
+# runs send 40 or 250 ten-character keys); 64 characters an entry covers
+# an id and its mode with room (the longest the course serves, a grammar
+# point with its mode, is under 55). Held at the query, before a split
+# builds a set of a megabyte's entries.
+EXCLUDE_IDS_MAX = 200
+EXCLUDE_MAX = EXCLUDE_IDS_MAX * 64

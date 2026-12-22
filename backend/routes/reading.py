@@ -15,7 +15,7 @@ from core.db import db_conn
 from core.rls import enable_rls
 from core import credits
 from core import once
-from core.auth import get_user_id, unprefixed
+from core.auth import EXCLUDE_MAX, get_user_id, unprefixed
 from core.srs_instance import srs
 from core.user_level import resolve_level
 from study.card_lookup import (
@@ -683,7 +683,7 @@ def get_reading_batch(
     # its text or its `key`. Only the curated bank uses it (see
     # _pick_curated_phrases) -- the Tatoeba path varies by shuffling a
     # pool of thousands and does not need it.
-    exclude: str = "",
+    exclude: str = Query("", max_length=EXCLUDE_MAX),
     user_id: str = Depends(get_user_id),
 ):
     """

@@ -5,7 +5,10 @@ os.environ.setdefault("DEV_USER_ID", "test-user")
 
 from fastapi.testclient import TestClient
 from main import app
-from core.auth import CARD_ID_MAX
+from pathlib import Path
+import re
+
+from core.auth import CARD_ID_MAX, EXCLUDE_IDS_MAX, EXCLUDE_MAX
 from study import duel_paper
 
 client = TestClient(app)
@@ -182,3 +185,49 @@ def test_card_extras_ids_are_bounded():
     assert client.get("/api/card-extras", params={"ids": "x" * 3001}).status_code == 422
     assert client.get("/api/card-extras", params={"ids": "vocab_N4_届ける_とどける"}).status_code == 200
     assert client.get("/api/card-extras", params={"ids": "a", "lang": "x" * 9}).status_code == 422
+
+
+# plan 211: a card batch's `exclude` (the ids a run holds or has just
+# answered) is bounded at the query on every route that takes one.
+EXCLUDE_PATHS = [
+    "/api/kana/cards?set_name=hiragana&mode=kana.flashcard.f2b",
+    "/api/vocab/cards?level=N5&mode=vocab.flashcard.f2b",
+    "/api/vocab/theme/animaux/cards?mode=vocab.flashcard.f2b",
+    "/api/kanji/cards?level=N5&mode=kanji.flashcard.f2b",
+    "/api/grammar/cards?level=N5&mode=grammar.flashcard.f2b",
+    "/api/frequency/vocab/cards?tier=1&mode=vocab.flashcard.f2b",
+    "/api/decks/1/study",
+    "/api/today/cards",
+    "/api/reading/batch?source=level&level=N5",
+    "/api/translation/batch?source=level&level=N5",
+    "/api/dictation/batch?level=N5",
+    "/api/composition/batch?level=N5",
+]
+
+
+def test_a_card_batch_s_exclude_is_bounded():
+    for path in EXCLUDE_PATHS:
+        resp = client.get(path, params={"exclude": "a" * (EXCLUDE_MAX + 1)})
+        assert resp.status_code == 422, f"{path} accepted an overlong exclude: {resp.status_code}"
+        assert any(e["loc"][-1] == "exclude" for e in resp.json()["detail"]), f"{path}: {resp.text}"
+
+
+def test_the_longest_run_s_exclude_is_accepted():
+    """What a run can send at most -- EXCLUDE_IDS_MAX entries of the
+    longest id and mode the course serves -- is under the bound."""
+    entry = "grammar_N4_何でも／誰でも／いつでも／どこでも|grammar.flashcard.f2b"
+    full = ",".join([entry] * EXCLUDE_IDS_MAX)
+    assert len(full) <= EXCLUDE_MAX
+    for path in EXCLUDE_PATHS:
+        resp = client.get(path, params={"exclude": full})
+        assert resp.status_code != 422 or not any(
+            e["loc"][-1] == "exclude" for e in resp.json()["detail"]
+        ), f"{path} rejected a run's exclude: {resp.text}"
+
+
+def test_the_client_caps_exclude_at_the_server_s_bound():
+    """useCardSession keeps the list under the bound (excludeFor); the two
+    sides' figures are one."""
+    src = (Path(__file__).resolve().parents[2] / "frontend/src/hooks/useCardSession.js").read_text()
+    assert re.search(rf"export const EXCLUDE_IDS_MAX = {EXCLUDE_IDS_MAX}\n", src)
+    assert re.search(r"export const EXCLUDE_MAX = EXCLUDE_IDS_MAX \* (\d+)\n", src).group(1) == str(EXCLUDE_MAX // EXCLUDE_IDS_MAX)

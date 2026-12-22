@@ -28,7 +28,7 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
-from core.auth import get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, get_user_id, prefixed, unprefixed
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -338,7 +338,7 @@ def get_frequency_card(domain: str, tier: Annotated[int, Query(ge=1)], mode: str
 
 
 @router.get("/api/frequency/{domain}/cards")
-def get_frequency_cards(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = "",
+def get_frequency_cards(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                         tier_size: int = freq.DEFAULT_TIER_SIZE,
                         beyond_target: bool = Query(False),
                         user_id: str = Depends(get_user_id)):
