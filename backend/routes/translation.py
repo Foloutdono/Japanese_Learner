@@ -1,7 +1,7 @@
 import logging
 import os
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from core import daily_limit
 from core.credits import resets_at
 from pydantic import BaseModel, Field
@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from core.db import db_conn
 from core.rls import enable_rls
 from core import credits
+from core import once
 from core.auth import get_user_id
 import routes.reading as reading  # reused wholesale below — see get_translation_batch's docstring
 from study import romaji, tutor_review
@@ -432,7 +433,16 @@ class ResultPayload(BaseModel):
 
 
 @router.post("/api/translation/result")
-def post_translation_result(payload: ResultPayload, user_id: str = Depends(get_user_id)):
+def post_translation_result(
+    payload: ResultPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
+    # A retried post is written once (core/once.py, lib/postResult.js).
+    return once.run_once(user_id, "/api/translation/result", idempotency_key, lambda: _record_translation_result(payload, user_id))
+
+
+def _record_translation_result(payload: ResultPayload, user_id: str):
     # translation_log.level has no NOT NULL-without-default trap to
     # dodge (see reading.py's post_reading_result note) since this
     # table was created with DEFAULT '' from the start — still coalesce

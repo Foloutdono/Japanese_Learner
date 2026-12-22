@@ -273,12 +273,7 @@ def post_feedback(payload: FeedbackPayload, user_id: str = Depends(get_user_id))
     conn = db_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute(
-                "SELECT COUNT(*) FROM feedback "
-                "WHERE user_id = %s AND created_at > NOW() - INTERVAL '1 day'",
-                (user_id,),
-            )
-            (sent,) = cur.fetchone()
+            sent = _sent_today(cur, user_id)
     finally:
         conn.close()
     if sent >= DAILY_MAX:
@@ -294,6 +289,13 @@ def post_feedback(payload: FeedbackPayload, user_id: str = Depends(get_user_id))
     conn = db_conn()
     try:
         with conn.cursor() as cur:
+            # Counted again under the learner's lock, in the insert's own
+            # transaction: two messages sent at once both passed the count
+            # above, which ran before the address's round trip.
+            cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"feedback:{user_id}",))
+            if _sent_today(cur, user_id) >= DAILY_MAX:
+                conn.rollback()
+                _refuse(429, "feedback_limit", "Five messages a day")
             cur.execute(
                 """
                 INSERT INTO feedback (user_id, kind, body, reasons, card_id, exam_id, revision, question_id,
@@ -326,6 +328,16 @@ def post_feedback(payload: FeedbackPayload, user_id: str = Depends(get_user_id))
         route=route, area=area, status=status, reply=payload.reply,
     ))
     return {"ok": True, "at": at.isoformat()}
+
+
+def _sent_today(cur, user_id: str) -> int:
+    """The learner's messages in the last 24 hours (DAILY_MAX)."""
+    cur.execute(
+        "SELECT COUNT(*) FROM feedback "
+        "WHERE user_id = %s AND created_at > NOW() - INTERVAL '1 day'",
+        (user_id,),
+    )
+    return cur.fetchone()[0]
 
 
 def _stamp_offer(cur, user_id: str) -> None:
