@@ -57,6 +57,8 @@ describe('openPath', () => {
     expect(openPath('app.tsuji://auth-callback#access_token=x')).toBeNull()
     expect(openPath('https://example.com/open/today')).toBeNull()
     expect(openPath(null)).toBeNull()
+    // Nothing off the prototype: this was Object itself.
+    expect(openPath('app.tsuji://open/constructor')).toBeNull()
   })
 })
 

@@ -232,7 +232,7 @@
 {"t":"一昨年","r":"おととし","ro":"ototoshi","en":["year before last"],"fr":["il y a deux ans"],"fu":[["一昨年","おととし"]]},
 {"t":"箱","r":"はこ","ro":"hako","en":["box"],"fr":["boîte"],"fu":[["箱","はこ"]]},
 {"t":"同じ","r":"おなじ","ro":"onaji","en":["same"],"fr":["le même"],"fu":[["同","おな"],["じ",""]],"ex":["N5.72","N3.26"]},
-{"t":"困る","r":"こまる","ro":"komaru","en":["to be worried, to be in trouble (at a loss)"],"fr":["être embêté, être dans l'embarras"],"fu":[["困","こま"],["る",""]],"ex":["N3.28","N3.124"]},
+{"t":"困る","r":"こまる","ro":"komaru","en":["to be in trouble, to have difficulty (at a loss, inconvenienced)"],"fr":["être embêté, être dans l'embarras"],"fu":[["困","こま"],["る",""]],"ex":["N3.28","N3.124"]},
 {"t":"封筒","r":"ふうとう","ro":"fuutou","en":["envelope"],"fr":["enveloppe"],"fu":[["封","ふう"],["筒","とう"]],"hy":["風筒","封東","夫筒"]},
 {"t":"はい","r":"はい","ro":"hai","en":["yes (polite), that is correct, here you go (handing something over)"],"fr":["oui (poli), c'est exact, tenez (en tendant quelque chose)"]},
 {"t":"あの","r":"あの","ro":"ano","en":["that ... over there (+ noun, far from both of us)"],"fr":["ce ... là-bas (+ nom, loin de nous deux)"],"ex":["N5.21","N5.53"]},

@@ -67,6 +67,9 @@ describe('rating scales', () => {
     expect(scaleFor('sixish')).toBe(RATING_SCALES[DEFAULT_RATING_SCALE])
     expect(scaleFor(undefined)).toBe(RATING_SCALES[DEFAULT_RATING_SCALE])
     expect(scaleFor(null).qualities.length).toBeGreaterThan(0)
+    // A name every object inherits is not a scale.
+    expect(scaleFor('constructor')).toBe(RATING_SCALES[DEFAULT_RATING_SCALE])
+    expect(scaleFor('toString')).toBe(RATING_SCALES[DEFAULT_RATING_SCALE])
   })
 
   it('defaults to the four-button bar, not the shortest one', () => {

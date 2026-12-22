@@ -3602,12 +3602,6 @@
    "rank": 6984
   },
   {
-   "expression": "見上げる",
-   "reading": "みあげる",
-   "level": "N2",
-   "rank": 7125
-  },
-  {
    "expression": "陣",
    "reading": "じん",
    "level": "N1",
@@ -3620,22 +3614,10 @@
    "rank": 7188
   },
   {
-   "expression": "実家",
-   "reading": "じっか",
-   "level": "N1",
-   "rank": 7419
-  },
-  {
    "expression": "もてる",
    "reading": "もてる",
    "level": "N1",
    "rank": 7505
-  },
-  {
-   "expression": "さほど",
-   "reading": "さほど",
-   "level": "N1",
-   "rank": 7798
   },
   {
    "expression": "引取る",
@@ -3652,12 +3634,6 @@
   {
    "expression": "内蔵",
    "reading": "ないぞう",
-   "level": "N1",
-   "rank": 8308
-  },
-  {
-   "expression": "ありふれる",
-   "reading": "ありふれる",
    "level": "N1",
    "rank": 8308
   },
@@ -3686,58 +3662,16 @@
    "rank": 8779
   },
   {
-   "expression": "ふらふら",
-   "reading": "ふらふら",
-   "level": "N1",
-   "rank": 8779
-  },
-  {
-   "expression": "ありのまま",
-   "reading": "ありのまま",
-   "level": "N1",
-   "rank": 8893
-  },
-  {
-   "expression": "引き返す",
-   "reading": "ひきかえす",
-   "level": "N2",
-   "rank": 9022
-  },
-  {
    "expression": "咥える",
    "reading": "くわえる",
    "level": "N3",
    "rank": 9137
   },
   {
-   "expression": "水着",
-   "reading": "みずぎ",
-   "level": "N2",
-   "rank": 9280
-  },
-  {
-   "expression": "おむつ",
-   "reading": "おむつ",
-   "level": "N1",
-   "rank": 9429
-  },
-  {
    "expression": "抱っこ",
    "reading": "だっこ",
    "level": "N1",
    "rank": 9429
-  },
-  {
-   "expression": "水面",
-   "reading": "すいめん",
-   "level": "N2",
-   "rank": 9578
-  },
-  {
-   "expression": "包丁",
-   "reading": "ほうちょう",
-   "level": "N2",
-   "rank": 9578
   },
   {
    "expression": "立ち去る",
@@ -3761,12 +3695,6 @@
    "expression": "出場",
    "reading": "しゅつじょう",
    "level": "N3",
-   "rank": 10796
-  },
-  {
-   "expression": "古里",
-   "reading": "ふるさと",
-   "level": "N2",
    "rank": 10796
   },
   {

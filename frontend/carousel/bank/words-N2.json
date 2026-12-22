@@ -660,7 +660,7 @@
 {"t":"算盤","r":"そろばん","ro":"soroban","en":["abacus"],"fr":["boulier (japonais), abaque"],"fu":[["算","そろ"],["盤","ばん"]],"hy":["算万","算判","算晩"]},
 {"t":"日時","r":"にちじ","ro":"nichiji","en":["date and time"],"fr":["date et heure"],"fu":[["日","にち"],["時","じ"]],"hy":["日二","日耳","日事"],"ex":["N2.145"]},
 {"t":"前後","r":"ぜんご","ro":"zengo","en":["front and back","before and after","around, about (approximately)"],"fr":["devant et derrière","avant et après","environ, autour de"],"fu":[["前","ぜん"],["後","ご"]],"hy":["全後","前五","然後"]},
-{"t":"庖丁","r":"ほうちょう","ro":"houchou","en":["kitchen knife, carving knife"],"fr":["couteau de cuisine, couteau à découper"],"fu":[["庖","ほう"],["丁","ちょう"]],"hy":["庖長","庖場","庖朝"]},
+{"t":"包丁","r":"ほうちょう","ro":"houchou","en":["kitchen knife, carving knife"],"fr":["couteau de cuisine, couteau à découper"],"fu":[["包","ほう"],["丁","ちょう"]],"hy":["方丁","包長","報丁"]},
 {"t":"補う","r":"おぎなう","ro":"oginau","en":["to supplement, to make up for, to compensate for"],"fr":["compléter, combler, compenser"],"fu":[["補","おぎな"],["う",""]]},
 {"t":"各自","r":"かくじ","ro":"kakuji","en":["individual, each"],"fr":["individuellement, chacun"],"fu":[["各","かく"],["自","じ"]],"hy":["画自","各二","客自"],"ex":["N2.46"]},
 {"t":"膨らむ","r":"ふくらむ","ro":"fukuramu","en":["to expand, to swell (out), to get big, to become inflated"],"fr":["se dilater, gonfler, grossir, se gonfler"],"fu":[["膨","ふく"],["らむ",""]],"hy":["服らむ","福らむ","腹らむ"],"ex":["N2.102"]},
@@ -1425,7 +1425,7 @@
 {"t":"日用品","r":"にちようひん","ro":"nichiyouhin","en":["daily necessities"],"fr":["produits de première nécessité"],"fu":[["日","にち"],["用","よう"],["品","ひん"]],"hy":["日曜品","日用貧","日洋品"]},
 {"t":"功績","r":"こうせき","ro":"kouseki","en":["achievement, meritorious deed, distinguished service, contribution"],"fr":["réalisation, haut fait, services rendus, contribution"],"fu":[["功","こう"],["績","せき"]],"hy":["口績","功夕","後績"],"ex":["N2.28"]},
 {"t":"フライパン","r":"フライパン","ro":"furaipan","en":["fry pan, frying pan"],"fr":["poêle à frire"]},
-{"t":"引返す","r":"ひきかえす","ro":"hikikaesu","en":["to turn back, to go back, to return"],"fr":["rebrousser chemin, faire demi-tour, revenir sur ses pas"],"fu":[["引","ひき"],["返","かえ"],["す",""]]},
+{"t":"引き返す","r":"ひきかえす","ro":"hikikaesu","en":["to turn back, to go back, to return"],"fr":["rebrousser chemin, faire demi-tour, revenir sur ses pas"],"fu":[["引","ひ"],["き",""],["返","かえ"],["す",""]],"hy":["否き返す","彼き返す","悲き返す"]},
 {"t":"隔てる","r":"へだてる","ro":"hedateru","en":["to separate, to partition, to divide","to estrange"],"fr":["séparer, cloisonner","éloigner (qqn de qqn)"],"fu":[["隔","へだ"],["てる",""]]},
 {"t":"水産","r":"すいさん","ro":"suisan","en":["marine products, fisheries"],"fr":["produits de la mer, pêche"],"fu":[["水","すい"],["産","さん"]],"hy":["吹産","水三","剤産"]},
 {"t":"斬る","r":"きる","ro":"kiru","en":["to cut down (with a sword), to slash, to behead"],"fr":["trancher, frapper au sabre, décapiter"],"fu":[["斬","き"],["る",""]],"hy":["気る","危る","喜る"]},
@@ -1751,4 +1751,6 @@
 {"t":"園","r":"えん","ro":"en","en":["garden, park (esp. man-made)","a kindergarten, nursery school or zoo (the place one goes to)"],"fr":["jardin, parc (aménagé)","une école maternelle, une crèche ou un zoo (le lieu où l'on va)"],"fu":[["園","えん"]],"hy":["演","延","媛"]},
 {"t":"ほっと","r":"ほっと","ro":"hotto","en":["(feeling) relieved, with a sigh of relief"],"fr":["(se sentir) soulagé, avec un soupir de soulagement"]},
 {"t":"ストレス","r":"ストレス","ro":"sutoresu","en":["stress"],"fr":["stress"]},
-{"t":"課題","r":"かだい","ro":"kadai","en":["subject, theme, task"],"fr":["sujet, thème, tâche"],"fu":[["課","か"],["題","だい"]],"hy":["下題","課大","何題"],"ex":["N1.139"]}]}
+{"t":"課題","r":"かだい","ro":"kadai","en":["subject, theme, task"],"fr":["sujet, thème, tâche"],"fu":[["課","か"],["題","だい"]],"hy":["下題","課大","何題"],"ex":["N1.139"]},
+{"t":"見上げる","r":"みあげる","ro":"miageru","en":["to look up at","to look up to, to admire"],"fr":["lever les yeux vers, regarder en haut, admirer, respecter"],"fu":[["見","み"],["上","あ"],["げる",""]],"hy":["味上げる","見亜げる","未上げる"]},
+{"t":"水面","r":"すいめん","ro":"suimen","en":["surface of the water"],"fr":["surface de l'eau"],"fu":[["水","すい"],["面","めん"]],"hy":["出面","水麺","吹面"]}]}

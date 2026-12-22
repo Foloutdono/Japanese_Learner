@@ -32923,70 +32923,70 @@
         }
       ],
       "scene": {
-        "place": "窓口",
+        "place": "待合室",
         "them": {
-          "en": "Clerk",
-          "fr": "Agent",
-          "es": "Personal de taquilla",
-          "id": "Petugas loket"
+          "en": "A classmate",
+          "fr": "Quelqu'un de ta classe",
+          "es": "Alguien de tu clase",
+          "id": "Teman sekelas"
         },
         "lines": [
           {
+            "who": "them",
+            "jp": "何を書いていますか。",
+            "en": "What are you writing?",
+            "fr": "Qu'est-ce que tu écris ?",
+            "es": "¿Qué escribes?",
+            "id": "Kamu sedang menulis apa?"
+          },
+          {
             "who": "me",
-            "jp": "すみません、きょうとまでの電車はありますか。",
-            "en": "Excuse me, is there a train to Kyoto?",
-            "fr": "Excusez-moi, il y a un train pour Kyoto ?",
-            "es": "Disculpe, ¿hay tren a Kioto?",
-            "id": "Permisi, apakah ada kereta ke Kyoto?"
+            "jp": "日本語のさくぶんです。きのう、きょうとへ行きました。しかし、雨でした。",
+            "en": "My Japanese composition. « Yesterday I went to Kyoto. However, it rained. »",
+            "fr": "Ma rédaction de japonais. « Hier, j'ai visité Kyoto. Cependant, il a plu. »",
+            "es": "Mi redacción de japonés: «Ayer fui a Kioto. Sin embargo, llovió».",
+            "id": "Karangan bahasa Jepang saya. “Kemarin saya pergi ke Kyoto. Namun, hujan turun.”"
           },
           {
             "who": "them",
-            "jp": "はい、あります。しかし、とても高いですよ。",
-            "en": "Yes, there is. But it is very expensive.",
-            "fr": "Oui, il y en a un. Mais il est très cher.",
-            "es": "Sí, hay. Sin embargo, es muy caro.",
-            "id": "Ya, ada. Namun, harganya sangat mahal."
-          },
-          {
-            "who": "me",
-            "jp": "そうですか。",
-            "en": "I see.",
-            "fr": "Ah bon.",
-            "es": "Ya veo.",
-            "id": "Oh, begitu."
+            "jp": "いいですね。",
+            "en": "Nice.",
+            "fr": "C'est bien.",
+            "es": "Qué bien.",
+            "id": "Bagus."
           }
         ],
         "note": {
-          "en": "しかし opens a new, polite sentence that turns against the first. が would say it inside one sentence, けど more casually.",
-          "fr": "しかし ouvre une nouvelle phrase, polie, qui va contre la première. が le dirait dans une seule phrase, けど plus familièrement.",
-          "es": "しかし abre una frase nueva y cortés que va en contra de la primera. が lo diría dentro de una sola frase, y けど, de modo más coloquial.",
-          "id": "しかし membuka kalimat baru yang sopan dan berlawanan dengan kalimat pertama. が menyatakannya di dalam satu kalimat, けど dengan lebih santai."
+          "en": "しかし is the « but » of writing: in a composition it opens a sentence that turns against the one before. Said to a friend, でも is the usual word.",
+          "fr": "しかし est le « mais » de l'écrit : dans une rédaction, il ouvre une phrase qui va contre la précédente. À l'oral, avec un ami, on dit plutôt でも.",
+          "es": "しかし es el «pero» de lo escrito: en una redacción abre una frase que va en contra de la anterior. Hablando con un amigo, lo usual es でも.",
+          "id": "しかし adalah « tetapi » dalam tulisan: dalam karangan, kata ini membuka kalimat yang berlawanan dengan kalimat sebelumnya. Saat berbicara dengan teman, biasanya dipakai でも."
         },
         "ask": {
           "cue": {
             "who": "them",
-            "jp": "バスもありますよ。",
-            "en": "There is a bus too.",
-            "fr": "Il y a aussi un bus.",
-            "es": "También hay autobús.",
-            "id": "Ada bus juga."
+            "jp": "つぎは？",
+            "en": "And the next part?",
+            "fr": "Et la suite ?",
+            "es": "¿Y lo siguiente?",
+            "id": "Lalu berikutnya?"
           },
           "task": {
-            "en": "Tell the clerk: « The bus is cheap. But it is slow. »",
-            "fr": "Dis-lui : « Le bus est bon marché. Mais il est lent. »",
-            "es": "Dile: «El autobús es barato. Pero es lento».",
-            "id": "Katakan kepada petugas: “Busnya murah. Namun, lambat.”"
+            "en": "Read out the next two sentences you wrote: « The bus was cheap. But it was slow. »",
+            "fr": "Lis les deux phrases suivantes que tu as écrites : « Le bus était bon marché. Mais il était lent. »",
+            "es": "Lee las dos frases siguientes que escribiste: «El autobús era barato. Pero era lento».",
+            "id": "Bacakan dua kalimat berikutnya yang kamu tulis: “Busnya murah. Namun, lambat.”"
           },
           "choices": [
-            "バスは安いです。しかし、おそいです。",
-            "バスは安いです。そして、おそいです。",
-            "バスは安いです。だから、おそいです。"
+            "バスは安かったです。しかし、おそかったです。",
+            "バスは安かったです。そして、おそかったです。",
+            "バスは安かったです。だから、おそかったです。"
           ],
           "why": {
-            "en": "The second sentence goes against the first: しかし. そして only adds, だから gives a result.",
-            "fr": "La seconde phrase va contre la première : しかし. そして ajoute seulement, だから donne une conséquence.",
-            "es": "La segunda frase va en contra de la primera: しかし. そして solo agrega; だから da un resultado.",
-            "id": "Kalimat kedua berlawanan dengan yang pertama: しかし. そして hanya menambahkan, だから memberi akibat."
+            "en": "The second sentence goes against the first, in writing: しかし. そして only adds, だから gives a result.",
+            "fr": "La seconde phrase va contre la première, à l'écrit : しかし. そして ajoute seulement, だから donne une conséquence.",
+            "es": "La segunda frase va en contra de la primera, por escrito: しかし. そして solo agrega; だから da un resultado.",
+            "id": "Kalimat kedua berlawanan dengan yang pertama, dalam tulisan: しかし. そして hanya menambahkan, だから memberi akibat."
           }
         }
       },

@@ -1106,7 +1106,7 @@ THEMES = {
         "medium": """
             鍋 なべ | pot | marmite | olla
             フライパン | frying pan | poêle | sartén
-            庖丁 ほうちょう | kitchen knife | couteau de cuisine | cuchillo de cocina
+            包丁 ほうちょう | kitchen knife | couteau de cuisine | cuchillo de cocina
             薬缶 やかん | kettle | bouilloire | hervidor
             電子レンジ でんしレンジ | microwave oven | micro-ondes | horno microondas
             オーブン | oven | four | horno
