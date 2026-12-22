@@ -449,7 +449,10 @@ runtime purpose.
   Profile › Recap (`/api/recap`, `study/recap.py`) is the owner's pick
   C4 of the canvas: the period's new words, kanji and grammar points,
   and the share of the learner's level met at the period's start and
-  at its end, floored. Every figure is a count of first meetings
+  at its end, floored. The cards of the levels after it count too (plan
+  354, `recap.standing`): once as many are met as the level holds, the
+  recap stands at the next one on what is over, whichever cards of the
+  first are unmet; the declared level itself never moves. Every figure is a count of first meetings
   (`srs.get_firsts_by_kind`, the pace's own servable modes, kept checks
   and compacted firsts), never `srs._progress`, so a week gone by reads
   today what it read then; a figure the logs cannot rebuild for a past
