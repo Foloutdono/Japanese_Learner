@@ -5,12 +5,12 @@ import os
 import threading
 from contextlib import nullcontext
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from core import daily_limit
 from core.credits import resets_at
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from core.db import db_conn
 from core.srs_instance import srs
@@ -197,6 +197,73 @@ def _select_paper(exam_id: str, user_id: str, exclude: tuple[int, ...] = ()) -> 
         conn.close()
 
 
+def _catalogue_papers(user_id: str) -> dict[str, tuple[int, dict, bool]]:
+    """exam_id -> (revision, paper, again): for every exam id at once,
+    the paper GET /api/exams/{exam_id} with no `exclude` would serve this
+    learner -- the lowest revision of the current generator they have not
+    sat (_select_paper's rule), else the one they sat longest ago,
+    `again` (_repeat_paper's, plan 342). An exam id with no paper of its
+    generator is absent.
+
+    The catalogue's whole read in two queries over one connection, where
+    it was a query and a connection per exam id, each loading every
+    unsat paper's JSON to use the first: the candidates are ordered
+    without their papers, and only the first one of each exam id is
+    loaded. A paper that gives its answer away (paper_gives_answer_away)
+    is passed over for the next candidate, as both rules do."""
+    exam_ids = list(EXAM_GENERATORS)
+    versions = [EXAM_GENERATORS[e][0] for e in exam_ids]
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            # An unsat revision has no attempt, so its `last` is NULL and
+            # it comes first, by revision; then the sat ones, the one sat
+            # longest ago first.
+            cur.execute(
+                """
+                SELECT p.exam_id, p.revision, a.last IS NOT NULL
+                  FROM exam_papers p
+                  JOIN unnest(%s::text[], %s::text[]) AS g(exam_id, version)
+                    ON g.exam_id = p.exam_id AND g.version = p.generator_version
+                  LEFT JOIN (SELECT exam_id, revision, MAX(finished_at) AS last
+                               FROM exam_attempts
+                              WHERE user_id = %s
+                              GROUP BY exam_id, revision) a
+                    ON a.exam_id = p.exam_id AND a.revision = p.revision
+                 ORDER BY p.exam_id, a.last NULLS FIRST, p.revision
+                """,
+                (exam_ids, versions, user_id),
+            )
+            candidates: dict[str, list[tuple[int, bool]]] = {}
+            for exam_id, revision, again in cur.fetchall():
+                candidates.setdefault(exam_id, []).append((revision, again))
+
+            chosen: dict[str, tuple[int, dict, bool]] = {}
+            at = {exam_id: 0 for exam_id in candidates}
+            while at:
+                keys = [(e, candidates[e][i][0]) for e, i in at.items()]
+                cur.execute(
+                    """
+                    SELECT exam_id, revision, paper FROM exam_papers
+                     WHERE (exam_id, revision) IN (SELECT * FROM unnest(%s::text[], %s::int[]))
+                    """,
+                    ([e for e, _ in keys], [r for _, r in keys]),
+                )
+                papers = {(e, r): paper for e, r, paper in cur.fetchall()}
+                for exam_id, revision in keys:
+                    paper = papers.get((exam_id, revision))
+                    if paper is not None and not paper_gives_answer_away(paper):
+                        chosen[exam_id] = (revision, paper, candidates[exam_id][at[exam_id]][1])
+                        del at[exam_id]
+                    elif at[exam_id] + 1 < len(candidates[exam_id]):
+                        at[exam_id] += 1
+                    else:
+                        del at[exam_id]
+            return chosen
+    finally:
+        conn.close()
+
+
 def _load_paper(exam_id: str, revision: int) -> dict | None:
     """One exact revision, whoever has attempted it. Scoring and the
     result screen use this rather than _select_paper: an attempt must be
@@ -229,6 +296,11 @@ def _next_revision(exam_id: str) -> int:
             return cur.fetchone()[0]
     finally:
         conn.close()
+
+
+# `exclude` names the paper just sat, or a few skipped: bounded like
+# any query param (plan 211).
+_EXCLUDE_MAX = 200
 
 
 def _parse_exclude(exclude: str | None) -> tuple[int, ...]:
@@ -491,16 +563,16 @@ def list_exams(user_id: str = Depends(get_user_id)):
     # blueprint's names for what the paper holds) and `last` (this
     # learner's newest sitting, or null).
     last_attempts = _last_attempts(user_id)
+    served = _catalogue_papers(user_id)
     out = []
     for exam_id, (_generator_version, kind, level, _generate) in EXAM_GENERATORS.items():
         label, label_jp, _types = _KIND_META[kind]
         # The revision THIS user would be served, not "the" paper: the
-        # picker needs it both to say whether opening the exam costs a
-        # wait, and to pass as `exclude` when they ask for a different
-        # paper than the one they are being offered.
-        selected = _select_paper(exam_id, user_id)
+        # one they have not sat, else the one they sat longest ago
+        # (`again`, plan 342), as GET /api/exams/{exam_id} serves it.
+        selected = served.get(exam_id)
         if selected is not None:
-            revision, paper = selected
+            revision, paper, again = selected
             entry = {
                 "level": paper["level"],
                 "title": paper["title"],
@@ -508,6 +580,7 @@ def list_exams(user_id: str = Depends(get_user_id)):
                 "questionCount": len(flatten_questions(paper)),
                 "generated": True,
                 "revision": revision,
+                "again": again,
             }
         else:
             entry = {
@@ -515,15 +588,13 @@ def list_exams(user_id: str = Depends(get_user_id)):
                 "title": f"{level} {label}",
                 "titleJp": f"{level} {label_jp}",
                 "questionCount": _expected_question_count(level, kind),
-                # False means "opening this will generate it", which is
-                # slow (minutes, for the LLM-backed kinds) -- the picker
-                # screen warns before the learner commits to waiting
-                # rather than dropping them on a silent spinner. Note it
-                # can be False for an exam that HAS papers: this learner
-                # has sat all of them, so the next one is a generation
-                # for them even though the row count is not zero.
+                # False means the exam id has no paper of its current
+                # generator at all (opening it answers 503): a learner
+                # who has sat every paper is served one again, so it is
+                # never False for them.
                 "generated": False,
                 "revision": None,
+                "again": False,
             }
         entry["minutes"] = _paper_minutes(
             selected[1] if selected is not None else None, entry["level"], kind, entry["questionCount"],
@@ -539,7 +610,8 @@ def list_exams(user_id: str = Depends(get_user_id)):
 
 
 @router.get("/api/exams/{exam_id}")
-def get_exam(exam_id: str, revision: int | None = None, exclude: str | None = None,
+def get_exam(exam_id: str, revision: int | None = None,
+             exclude: str | None = Query(None, max_length=_EXCLUDE_MAX),
              user_id: str = Depends(get_user_id)):
     """200 + the paper: the first this learner has not sat, else the one
     they sat longest ago (`again`, plan 342). Nothing is generated on a
@@ -644,6 +716,16 @@ class SubmitAttemptPayload(BaseModel):
     # server falls back to the selection rule, which for a learner mid-
     # attempt still resolves to the paper they were given.
     revision: int | None = None
+
+    @model_validator(mode="after")
+    def _started_before_finished(self):
+        # Both instants are the client's clock; a clock set back during
+        # the paper put the start after the finish, which the result
+        # screen drew as a negative time. Clamped, never refused: a
+        # submit carries the learner's answers.
+        if self.started_at > self.finished_at:
+            self.started_at = self.finished_at
+        return self
 
 
 @router.post("/api/exams/{exam_id}/attempts")
@@ -778,7 +860,8 @@ def get_attempt(exam_id: str, attempt_id: int, user_id: str = Depends(get_user_i
 
 
 @router.get("/api/exams/{exam_id}/revisions/{revision}/questions/{question_id}/study")
-def get_question_study(exam_id: str, revision: int, question_id: str, lang: str = "en",
+def get_question_study(exam_id: str, revision: int,
+                       question_id: str = Path(max_length=_ATTEMPT_ID_MAX), lang: str = "en",
                        user_id: str = Depends(get_user_id)):
     """A sat question made something to study, for the result screen's
     review: its sentence with the answer in place (what the breakdown

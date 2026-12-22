@@ -132,6 +132,13 @@ class TestQueryBounds:
         resp = client.post("/api/decks/1/review", json={"card_id": "a" * (CARD_ID_MAX + 1), "mode": "m", "quality": 4})
         assert resp.status_code == 422
 
+    def test_an_exam_s_exclude_and_question_id_are_bounded(self):
+        from routes.exams import _ATTEMPT_ID_MAX, _EXCLUDE_MAX
+        assert client.get("/api/exams/n5-vocab-01?exclude=" + "1" * (_EXCLUDE_MAX + 1)).status_code == 422
+        assert client.get("/api/exams/n5-vocab-01?exclude=1,2").status_code != 422
+        long_id = "q" * (_ATTEMPT_ID_MAX + 1)
+        assert client.get(f"/api/exams/n5-vocab-01/revisions/1/questions/{long_id}/study").status_code == 422
+
     def test_an_exam_attempt_body_is_bounded(self):
         """A submit names a section, its answers and two instants: an
         overlong one is a 422, and an instant past Postgres's range is

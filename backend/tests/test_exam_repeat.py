@@ -62,3 +62,12 @@ def test_every_paper_sat_one_comes_back_and_none_is_generated(client, monkeypatc
             conn.commit()
         finally:
             conn.close()
+
+
+def test_a_start_after_the_finish_is_clamped_not_refused():
+    # A clock set back during the paper: the submit still scores, and the
+    # time it took is nothing rather than negative.
+    payload = exams.SubmitAttemptPayload(section_id="s", answers={}, started_at=2000, finished_at=1000)
+    assert (payload.started_at, payload.finished_at) == (1000, 1000)
+    payload = exams.SubmitAttemptPayload(section_id="s", answers={}, started_at=1000, finished_at=2000)
+    assert (payload.started_at, payload.finished_at) == (1000, 2000)
