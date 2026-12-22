@@ -161,8 +161,8 @@ def test_no_card_marks_another_cards_spelling():
     """Plan 297: a card showed sentences of another card read alike, its
     word marked in the other card's kanji -- 速い under 早い, 跳べ under
     飛ぶ, 作る under 造る, 延ばし under 伸ばす. A marked kanji the card's
-    spelling lacks may be a variant with no card of its own (包丁 under
-    庖丁, 5日 under 五日), never the spelling of a card read alike."""
+    spelling lacks may be a variant with no card of its own (5日 under
+    五日), never the spelling of a card read alike."""
     import re
     from content.vocab_extras import _readings
     kanji_of = lambda text: set(re.findall(r"[一-鿿々]", text))
