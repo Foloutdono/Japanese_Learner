@@ -4,6 +4,7 @@ from unittest.mock import patch, MagicMock
 
 os.environ.setdefault("DATABASE_URL", "postgresql://postgres:dev@localhost:5433/jp_test")
 
+import httpx
 import jwt
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import HTTPException
@@ -110,10 +111,32 @@ class LocalJwtVerificationTests(unittest.TestCase):
         token = _make_token(self.private_key)
         with patch("core.auth.httpx.get") as mock_get:
             mock_get.return_value = MagicMock(status_code=503)
-            with self.assertRaises(HTTPException):
+            with self.assertRaises(HTTPException) as ctx:
                 auth_mod.get_user_id(self._creds(token))
+            # A 503, never a 401: the client signs out on a 401.
+            self.assertEqual(ctx.exception.status_code, 503)
             mock_get.return_value = MagicMock(status_code=200, json=lambda: {"id": "fallback-user"})
             self.assertEqual(auth_mod.get_user_id(self._creds(token)), "fallback-user")
+
+    def test_an_unreachable_auth_service_is_a_503_not_a_401(self):
+        auth_mod._fallback.clear()
+        self.addCleanup(auth_mod._fallback.clear)
+        self.fake_jwks_client.get_signing_key_from_jwt.side_effect = jwt.PyJWKClientError("unreachable")
+        token = _make_token(self.private_key)
+        with patch("core.auth.httpx.get", side_effect=httpx.ConnectError("down")):
+            with self.assertRaises(HTTPException) as ctx:
+                auth_mod.get_user_id(self._creds(token))
+        self.assertEqual(ctx.exception.status_code, 503)
+
+    def test_a_refused_token_is_still_a_401(self):
+        auth_mod._fallback.clear()
+        self.addCleanup(auth_mod._fallback.clear)
+        self.fake_jwks_client.get_signing_key_from_jwt.side_effect = jwt.PyJWKClientError("unknown kid")
+        token = _make_token(self.private_key)
+        with patch("core.auth.httpx.get", return_value=MagicMock(status_code=401)):
+            with self.assertRaises(HTTPException) as ctx:
+                auth_mod.get_user_id(self._creds(token))
+        self.assertEqual(ctx.exception.status_code, 401)
 
     def test_missing_credentials_still_rejected(self):
         with self.assertRaises(HTTPException) as ctx:

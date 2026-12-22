@@ -188,14 +188,18 @@ def _ask_supabase(token: str) -> str:
             raise HTTPException(status_code=401, detail="Invalid token")
         if response.status_code != 200:
             # Supabase's own trouble says nothing about the token, so
-            # it is not remembered as a verdict (_network_check).
-            raise HTTPException(status_code=401, detail="Auth service unavailable")
+            # it is not remembered as a verdict (_network_check), and it
+            # is a 503, never a 401: lib/api.js answers a 401 by
+            # refreshing the session and, failing that, signing the
+            # learner out, so an auth outage read as a 401 logged
+            # everybody out of a session that was fine.
+            raise HTTPException(status_code=503, detail="Auth service unavailable")
         user_id = response.json().get("id")
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")
         return user_id
     except httpx.RequestError:
-        raise HTTPException(status_code=401, detail="Auth service unavailable")
+        raise HTTPException(status_code=503, detail="Auth service unavailable")
 
 
 def prefixed(card_ids: list[str], user_id: str) -> list[str]:
@@ -204,6 +208,8 @@ def prefixed(card_ids: list[str], user_id: str) -> list[str]:
 def unprefixed(card_id: str, user_id: str) -> str:
     prefix = f"{user_id}:"
     return card_id[len(prefix):] if card_id.startswith(prefix) else card_id
+
+
 # The bounds of a card id and a mode key a request body may carry (plan
 # 211: no text param without one). The longest id the course serves is
 # under thirty characters, a mode key under twenty-five; these leave
