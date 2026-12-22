@@ -7,13 +7,14 @@ import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from core.credits import resets_at
 from pydantic import BaseModel, Field
 
 from core.db import db_conn
 from core.rls import enable_rls
 from core import credits
+from core import once
 from core.auth import get_user_id, unprefixed
 from core.srs_instance import srs
 from core.user_level import resolve_level
@@ -919,7 +920,16 @@ def check_reading(payload: CheckPayload, user_id: str = Depends(get_user_id)):
 
 
 @router.post("/api/reading/result")
-def post_reading_result(payload: ResultPayload, user_id: str = Depends(get_user_id)):
+def post_reading_result(
+    payload: ResultPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
+    # A retried post is written once (core/once.py, lib/postResult.js).
+    return once.run_once(user_id, "/api/reading/result", idempotency_key, lambda: _record_reading_result(payload, user_id))
+
+
+def _record_reading_result(payload: ResultPayload, user_id: str):
     # Correctness is self-assessed by the user after seeing the reveal
     # (romaji auto-matching was too brittle — see normalize_romaji's
     # docstring; it's kept above only as an optional sanity-check helper).

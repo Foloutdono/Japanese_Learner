@@ -42,12 +42,13 @@ import random
 import re
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
 import routes.reading as reading  # _chat (LLMUnavailable -> 503), LANG_NAMES and known_lang, as composition does
 from core import daily_limit
 from core import credits
+from core import once
 from core.auth import get_user_id
 from core.credits import resets_at
 from core.db import db_conn
@@ -378,7 +379,16 @@ class ResultPayload(BaseModel):
 
 
 @router.post("/api/conversation/result")
-def post_result(payload: ResultPayload, user_id: str = Depends(get_user_id)):
+def post_result(
+    payload: ResultPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
+    # A retried post is written once (core/once.py, lib/postResult.js).
+    return once.run_once(user_id, "/api/conversation/result", idempotency_key, lambda: _record_result(payload, user_id))
+
+
+def _record_result(payload: ResultPayload, user_id: str):
     """One row per graded turn, and its fare at the practice rate. The
     level is the bank's, read off the id rather than trusted from the
     client. A pick is paid as comprehension pays a question -- 4 right,
