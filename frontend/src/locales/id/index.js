@@ -3682,6 +3682,7 @@ const reviewPlan = {
   todayCatchupShort: 'pemulihan',
   todayHeld: 'Menunggu',
   todayHeldGo: 'Ulangi',
+  todayBonus: 'Mode lain',
   settingsReviews: 'Pengulangan',
   rvRowNone: 'Tanpa batas',
   rvRowCap: n => `Maksimal ${n} per hari`,

@@ -63,6 +63,17 @@ CHECK_PASS = 3
 # starts as new (review above) and is the pace's like any other.
 _NOT_A_KEPT_CHECK = f" AND NOT (assumed AND quality >= {CHECK_PASS})"
 
+# The same rule for a reader that takes a card's FIRST answer (plan 357).
+# Dropping the kept check's row alone left the card's next review as its
+# earliest: a kana known since the boarding, checked in October, read as
+# met for the first time at its second review in December and spent a
+# new card's place (16 of one learner's 21 in a day). So the rows carry
+# whether each is a kept check, and a card (or a pair) that opened on
+# one was never met: group by it, with this HAVING.
+_KEPT = f"(assumed AND quality >= {CHECK_PASS}) AS kept"
+_MET = ("HAVING (MIN(at) FILTER (WHERE kept) IS NULL "
+        "OR MIN(at) FILTER (WHERE NOT kept) < MIN(at) FILTER (WHERE kept))")
+
 
 def seconds_per_review(times) -> int | None:
     """The median gap, in whole seconds, between consecutive reviews
@@ -2575,16 +2586,16 @@ class SRSEngine:
                 mode_sql, mode_params = self._servable_filter()
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, reviewed_at AS at
+                        SELECT card_id, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                         UNION ALL
-                        SELECT card_id, first_at AS at
+                        SELECT card_id, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                     ),
                     firsts AS (
-                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id {_MET}
                     )
                     SELECT COUNT(*) FROM firsts
                     WHERE first_at >= date_trunc('day', NOW())
@@ -2610,16 +2621,16 @@ class SRSEngine:
                 mode_sql, mode_params = self._servable_filter()
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, reviewed_at AS at
+                        SELECT card_id, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                         UNION ALL
-                        SELECT card_id, first_at AS at
+                        SELECT card_id, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                     ),
                     firsts AS (
-                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id {_MET}
                     )
                     SELECT (first_at AT TIME ZONE 'UTC')::date AS day, COUNT(*) FROM firsts
                     WHERE first_at >= %s::date AT TIME ZONE 'UTC'
@@ -2648,17 +2659,17 @@ class SRSEngine:
                 mode_sql, mode_params = self._servable_filter()
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, reviewed_at AS at
+                        SELECT card_id, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                         UNION ALL
-                        SELECT card_id, first_at AS at
+                        SELECT card_id, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                     ),
                     firsts AS (
                         SELECT substr(card_id, %s) AS raw, MIN(at) AS first_at
-                        FROM events GROUP BY card_id
+                        FROM events GROUP BY card_id {_MET}
                     )
                     SELECT CASE WHEN first_at < %s::date AT TIME ZONE 'UTC' THEN NULL
                                 ELSE (first_at AT TIME ZONE 'UTC')::date END AS day,
@@ -2695,24 +2706,25 @@ class SRSEngine:
                 mode_sql, mode_params = self._servable_filter()
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, mode, reviewed_at AS at
+                        SELECT card_id, mode, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                         UNION ALL
-                        SELECT card_id, mode, first_at AS at
+                        SELECT card_id, mode, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                     ),
                     pair_first AS (
                         SELECT card_id, mode, MIN(at) AS first_at FROM events
-                        WHERE mode = ANY(%s) GROUP BY card_id, mode
+                        WHERE mode = ANY(%s) GROUP BY card_id, mode {_MET}
                     ),
-                    card_first AS (
-                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                    met_today AS (
+                        SELECT card_id FROM events GROUP BY card_id {_MET}
+                        AND MIN(at) >= date_trunc('day', NOW())
                     )
-                    SELECT p.card_id, p.mode FROM pair_first p JOIN card_first c USING (card_id)
-                    WHERE p.first_at >= date_trunc('day', NOW())
-                      AND c.first_at < date_trunc('day', NOW())
+                    SELECT card_id, mode FROM pair_first
+                    WHERE first_at >= date_trunc('day', NOW())
+                      AND card_id NOT IN (SELECT card_id FROM met_today)
                 """
                 params = (pattern,) + mode_params + (pattern,) + mode_params + (modes,)
                 self._log_sql("get_mode_firsts_today", sql, params)
@@ -2820,16 +2832,16 @@ class SRSEngine:
                     return set(), set()
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, reviewed_at AS at
+                        SELECT card_id, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                         UNION ALL
-                        SELECT card_id, first_at AS at
+                        SELECT card_id, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                     ),
                     firsts AS (
-                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id {_MET}
                     )
                     SELECT card_id FROM firsts
                     WHERE first_at >= date_trunc('day', NOW())
@@ -3192,6 +3204,11 @@ class SRSEngine:
         off-journey levels never move the train — otherwise the promise
         would be payable in coin it never priced.
 
+        A card marked known and confirmed by its check (plan 357) is done
+        -- the total prices it, so leaving it out left the train short by
+        every kana the learner boarded with, for good -- and is not in
+        the window: it says nothing of the rate new cards are met at.
+
         `since` may be None (no goal set): the since-count then means
         "ever", which is what the pace-only pass back reports against.
 
@@ -3222,22 +3239,24 @@ class SRSEngine:
                 # card's FIRST sighting, which has to outlive the row.
                 sql = f"""
                     WITH events AS (
-                        SELECT card_id, reviewed_at AS at
+                        SELECT card_id, reviewed_at AS at, {_KEPT}
                         FROM review_log
-                        WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
+                        WHERE card_id LIKE %s{mode_sql}
                           AND ({scope})
                         UNION ALL
-                        SELECT card_id, first_at AS at
+                        SELECT card_id, first_at AS at, FALSE AS kept
                         FROM card_first_review
                         WHERE card_id LIKE %s{mode_sql}
                           AND ({scope})
                     ),
                     firsts AS (
-                        SELECT card_id, MIN(at) AS first_at FROM events GROUP BY card_id
+                        SELECT card_id, MIN(at) AS first_at,
+                               MIN(at) FILTER (WHERE kept) AS kept_at
+                        FROM events GROUP BY card_id
                     )
                     SELECT
                       COUNT(*) FILTER (WHERE first_at >= COALESCE(%s, '-infinity'::timestamptz)),
-                      COUNT(*) FILTER (WHERE first_at >=
+                      COUNT(*) FILTER (WHERE (kept_at IS NULL OR first_at < kept_at) AND first_at >=
                         date_trunc('day', NOW()) - make_interval(days => %s))
                     FROM firsts
                 """

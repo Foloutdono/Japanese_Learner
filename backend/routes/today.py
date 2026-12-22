@@ -518,7 +518,15 @@ def _new_pools(user_id: str, level: str, budget: int):
             kana_lanes[(daily_queue.SECTION, KANA, set_name, kana_mode)] = ids
 
     line_lanes = OrderedDict()
-    stops = LEVELS[:LEVELS.index(level) + 1]
+    # The stops the ration may deal: up to the learner's level, and past
+    # it to their goal (plan 357), the line whose reviews the day already
+    # serves (_hold_line). The level is only ever moved by the learner,
+    # so a ration that stopped at it dried up the day the level's last
+    # card was met: an N5 learner riding to N3 had met every N5 word and
+    # kanji, and Today went on dealing two rules a day and nothing else
+    # while the arrival slipped.
+    here = LEVELS.index(level)
+    stops = LEVELS[:LEVELS.index(_hold_line(user_id, level)) + 1]
     for source in lines:
         mode = primary_mode(source, modes)
         # A main mode the learner chose (plan 273) starts below their
@@ -526,8 +534,9 @@ def _new_pools(user_id: str, level: str, budget: int):
         # (the level rule), not in this one, unless the switch carried
         # them across. So its new cards come from the lowest stop that
         # still has any, as an added mode's do. The default mode keeps
-        # to the level, as it always has.
-        decks = stops if mode != main_modes.default_main(source) else [level]
+        # starts at the level, as it always has, and goes on to the next
+        # stop once the level has none left.
+        decks = stops if mode != main_modes.default_main(source) else stops[here:]
         for deck_key in decks:
             ids = fresh(source, deck_key, mode)
             if ids:
@@ -575,6 +584,13 @@ class DayQueue(NamedTuple):
         # cards -- see get_today.
         return sum(len(ids) for ids in self.lanes.values())
 
+    def main_total(self, modes: main_modes.Modes) -> int:
+        """The cards that make the day (plan 357, the owner's rule): the
+        lanes ridden in the learner's own modes (_label's `main`, the
+        gate's 主). Every other mode is a bonus: served, counted in
+        `total`, and never what a day waits on."""
+        return sum(len(ids) for key, ids in self.lanes.items() if _label(key, modes)["main"])
+
 
 def _day_queue(user_id: str) -> DayQueue:
     """The day's queue as the gate counts it. One function for GET
@@ -600,7 +616,7 @@ def _day_queue(user_id: str) -> DayQueue:
         plan = settled
         cut = review_plan.cut(user_id, due, due_rows, plan)
     # The day's ration of new cards rides beside the reviews (plan
-    # 098): at the learner's own level, so the hold never touches it.
+    # 098): never past the hold's own line, so the hold never touches it.
     lanes, fresh = daily_queue.merge_new(cut.lanes, _new_lanes(user_id, level, plan))
     return DayQueue(due_rows, level, lanes, fresh, plan, cut)
 
@@ -673,8 +689,9 @@ def get_today(user_id: str = Depends(get_user_id)):
     # so a countdown can still outlive its card. Narrowing that further
     # means asking the queue what it would actually build, which is a
     # bigger change than this one.
-    next_due = srs.get_next_due_at(user_id) if total == 0 else None
-    if total == 0 and queue.cut.held:
+    main_total = queue.main_total(modes)
+    next_due = srs.get_next_due_at(user_id) if main_total == 0 else None
+    if main_total == 0 and queue.cut.held:
         # A share spent with reviews still held back (plan 217): the
         # earliest of those is overdue, and "opens at" an hour gone by
         # would be a lie. The gate opens when the next share does, at
@@ -699,8 +716,10 @@ def get_today(user_id: str = Depends(get_user_id)):
     # 済 (plan 199): a gate with nothing due draws the day it closed --
     # what was reviewed today, by line -- and what tomorrow brings. Only
     # then, and never a reason to fail.
+    # The day is made by its main cards (plan 357), so a gate left with
+    # nothing but the other modes carries it too.
     done = {}
-    if total == 0:
+    if main_total == 0:
         try:
             done["reviewed"] = srs.get_reviews_today_by_line(user_id)
         except Exception:
@@ -723,6 +742,8 @@ def get_today(user_id: str = Depends(get_user_id)):
         # promising a card the queue cannot build is worse than
         # reporting a smaller number.
         "total": total,
+        # What the day waits on (plan 357): the rest of `total` is a bonus.
+        "main_total": main_total,
         "by_source": dict(by_source),
         "lanes": breakdown,
         # Only when nothing is due -- "next review in 3 hours" is what
@@ -771,7 +792,8 @@ def _review_status(user_id: str, queue: DayQueue) -> dict:
 
 # ── 終着 — the day cleared (plan 191) ────────────────────────────
 # The run's end asks POST /api/today/clear whether it emptied the day.
-# A day is cleared when the queue the gate counts is empty AND a card
+# A day is cleared when the gate holds no main card (plan 357,
+# DayQueue.main_total: a drill in another mode is a bonus) AND a card
 # was reviewed today (UTC, the streak's day): an empty gate on a day
 # nothing came due is no victory, and a run that leaves cards is a
 # partial one. Paid once a UTC day, the day_clears row's primary key
@@ -883,7 +905,7 @@ def post_today_clear(user_id: str = Depends(get_user_id)):
     """
     終着 (plan 191): the run is over -- is the day?
 
-    Not cleared while the gate still counts a card (a run of a chosen
+    Not cleared while the gate still counts a main card (a run of a chosen
     length, one lane, the balance spent) or before a card was reviewed
     today: what is left, how long it takes and what clearing would pay.
     Cleared, the day's bonus is paid once (`already` on every call after
@@ -894,7 +916,7 @@ def post_today_clear(user_id: str = Depends(get_user_id)):
     bridge_rest_days(user_id)
     today = datetime.now(timezone.utc).date()
     queue = _day_queue(user_id)
-    remaining = queue.total
+    remaining = queue.main_total(learner_modes.read(user_id))
     figures = srs.streak_figures(user_id)
 
     if remaining > 0 or srs.get_reviews_today(user_id) == 0:

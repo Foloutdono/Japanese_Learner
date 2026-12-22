@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { getTabs, tabFor, dueBadge } from '../../config/tabs'
 import { useTodaySummary } from '../../stores/today'
+import { mainLeft } from '../../domain/lanes'
 import { playClick } from '../../lib/audio'
 import { GateIcon } from './GateIcon'
 
@@ -70,7 +71,7 @@ export function TabBar({ away = false, arrive = false }) {
     leaving.current = null
   }
   useEffect(() => stay, [])
-  const due = useTodaySummary().data?.total ?? 0
+  const due = mainLeft(useTodaySummary().data)
 
   return (
     <nav className={away ? 'tabbar tabbar--away' : arrive ? 'tabbar tabbar--arrive' : 'tabbar'} aria-label={t.tabBarLabel} data-guide="tabbar">

@@ -62,6 +62,12 @@ export function runPathFor(lanes, off, take = null) {
   return `/today/run?lanes=${encodeURIComponent(chosen.map(l => l.id).join(','))}`
 }
 
+/** The main cards the day still waits on (plan 357): the server's count,
+ *  the whole queue's from a server that does not say it yet. */
+export function mainLeft(today) {
+  return today?.main_total ?? today?.total ?? 0
+}
+
 /** The run's path for the main cards alone (plan 341): what the gate
  *  boards with 主 on, whatever length it was last set to. Null when no
  *  main lane holds a card -- the caller opens the gate instead, since an

@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **357** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance). `git ls-tree HEAD plans/` under-reports
+  The next free number is **358** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -525,6 +525,21 @@ runtime purpose.
   `rush.first_reviews`) and only summed and drawn by the client
   (`domain/rushProjection`); the goal's date is the journey's straight
   line, never a promise.
+- **The ration goes on to the goal, and a day is its main cards (plan
+  357).** Only the learner moves their level, so the ration never stops at
+  it: a line whose level holds no unmet card deals the next stop's, up to
+  the goal (`_hold_line`, the line whose reviews the day already serves),
+  each line on its own. A day is cleared when no main card is left
+  (`DayQueue.main_total`, the lanes `_label` marks `main`: a line's main
+  mode and the modes added to Today); the other modes are a bonus, counted
+  in `total` and in `main_total` never, so what says whether the day is
+  done, or badges what it owes, reads `main_total` (`lanes.mainLeft`). A
+  day whose main cards were done without a run's end (a run left) is
+  cleared by the gate itself (`TodayScreen`'s `dayUnasked`). A reader of a
+  card's *first* answer groups by it with `srs._KEPT` and `srs._MET`: a
+  kept check's row dropped alone made the known card's second review a
+  first one, and it spent a new card's place. The journey counts a kept
+  check as done and not in its rate.
 - **A lesson waits its turn (plan 222).** A never-met rule opens on its
   tour, minutes long, so the day's ration opens at most
   `daily_queue.GRAMMAR_PER_DAY` rules, none before the learner has a

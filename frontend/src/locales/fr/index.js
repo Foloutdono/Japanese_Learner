@@ -3650,6 +3650,7 @@ const reviewPlan = {
   todayCatchupShort: 'rattrapage',
   todayHeld: 'En attente',
   todayHeldGo: 'Réviser',
+  todayBonus: 'Autres modes',
   settingsReviews: 'Révisions',
   rvRowNone: 'Sans plafond',
   rvRowCap: n => `${n} au plus par jour`,

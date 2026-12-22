@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { getDeskGates, getDeskSections, getDeskPlaces, deskPlaceFor, deskGateFor, inSection, dueBadge } from '../../config/tabs'
 import { useTodaySummary } from '../../stores/today'
+import { mainLeft } from '../../domain/lanes'
 import { playClick } from '../../lib/audio'
 import { GateIcon } from './GateIcon'
 import { MailIcon } from '../ui/Icons'
@@ -92,7 +93,7 @@ export function DeskRail() {
   // duels' gate (plan 279) does the same to the pass's.
   const place = deskPlaceFor(pathname, t)
   const active = place ? null : deskGateFor(pathname)
-  const due = useTodaySummary().data?.total ?? 0
+  const due = mainLeft(useTodaySummary().data)
   const tabs = getDeskGates(t)
   const places = getDeskPlaces(t)
   const activeLabel = tabs.find(tab => tab.id === active)?.label ?? ''
