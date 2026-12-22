@@ -28,8 +28,10 @@ describe('the Android shell', () => {
   const permissions = [...manifest.matchAll(/<uses-permission\s+android:name="([^"]+)"(?![^>]*tools:node="remove")/g)]
     .map(([, name]) => name)
 
-  it('asks for the network and the notifications, and nothing else', () => {
-    expect(permissions.sort()).toEqual(['android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS'])
+  it('asks for the network, the notifications and the store\'s billing, and nothing else', () => {
+    expect(permissions.sort()).toEqual([
+      'android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS', 'com.android.vending.BILLING',
+    ])
   })
 
   it('takes the exact-alarm permission the notifications plugin declares back out', () => {

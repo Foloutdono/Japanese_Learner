@@ -79,6 +79,7 @@ from routes.tts             import router as tts_router
 from routes.station         import router as station_router
 from routes.feedback        import router as feedback_router
 from routes.release         import router as release_router
+from routes.billing         import router as billing_router
 from routes.transfer        import router as transfer_router
 from routes.pvp             import router as pvp_router
 from routes.events          import router as events_router
@@ -246,6 +247,7 @@ app.include_router(feedback_router)
 app.include_router(transfer_router)
 app.include_router(pvp_router)
 app.include_router(release_router)
+app.include_router(billing_router)
 
 
 # ── 402 — the fare gate's three refusals (plan 069) ──

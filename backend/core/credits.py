@@ -8,9 +8,11 @@ REFILL_CAP), what a card costs (CARD_FARES), what a practice unit costs
 (PRACTICE_FARES). Three plans: `free`, `pro` and `max`, Max riding
 everything at no fare; a `pass` set by hand before plan 342 reads as
 `max` (PLAN_ALIASES). A plan with an expiry (`plan_until`) past it is
-`free` again. Nothing sells a plan yet: the payment's webhook is a task
-of its own (HAS_STORE in the frontend's domain/credits.js), so `plan`
-is only ever set by hand or by a referral's week of Max.
+`free` again. `plan` is set by hand or by a referral's week of Max; what
+a store sold is apart, in `store_plan`/`store_until` (plan 354,
+core/store_billing.py), and the learner rides the better of the two
+(_plan_of). Nothing is offered for sale until the app's store is on
+(HAS_STORE in the frontend's domain/credits.js).
 
 A card is paid twice in its life's worth of fares: once when it is met
 (`new_card`, its first answer in a mode) and once each time it comes back
@@ -366,6 +368,26 @@ def forget(user_id: str) -> None:
 
 # ── The rows ──────────────────────────────────────────────────
 
+# The plans in order, so the better of two can be told (plan 354).
+PLAN_RANK = {"free": 0, "pro": 1, "max": 2}
+# How long a bought plan is still read past its expiry: a renewal's
+# webhook can land after the moment the old period ends (RevenueCat
+# retries for some eighty minutes), and a learner who paid is not
+# dropped to Free in between. A refund or a lapse is read a day late,
+# which costs nothing worth a learner's trust.
+STORE_SLACK = timedelta(days=1)
+
+
+def store_plan_on(raw: str | None, until: datetime | None, now: datetime) -> str:
+    """The plan a store sold, now (user_profiles.store_plan and
+    store_until, written by core/store_billing.sync)."""
+    if raw not in PLANS or raw == "free":
+        return "free"
+    if until is not None and until + STORE_SLACK <= now:
+        return "free"
+    return raw
+
+
 def plan_on(raw: str | None, until: datetime | None, now: datetime) -> str:
     """The plan a profile's two columns say, now: a known plan (a `pass`
     read as `max`), and `free` for anything else or a paid plan whose
@@ -380,20 +402,21 @@ def plan_on(raw: str | None, until: datetime | None, now: datetime) -> str:
 
 def _profile_bits(cur, user_id: str) -> dict:
     cur.execute(
-        "SELECT plan, plan_until, credits_accrued_at, credits_refilled_on, tz_offset_min, credits_rule "
-        "FROM user_profiles WHERE user_id = %s",
+        "SELECT plan, plan_until, credits_accrued_at, credits_refilled_on, tz_offset_min, credits_rule, "
+        "store_plan, store_until FROM user_profiles WHERE user_id = %s",
         (user_id,),
     )
     row = cur.fetchone()
     if row is None:
         return {"plan": "free", "plan_until": None, "clock": None, "refilled_on": None,
-                "tz": None, "rule": None, "exists": False}
+                "tz": None, "rule": None, "store_plan": None, "store_until": None, "exists": False}
     # In UTC whatever the connection's TimeZone: the instants built on
     # it go out as ISO strings, and the client reads them as the same
     # moment either way, but one zone keeps them comparable at a glance.
     clock = row[2].astimezone(timezone.utc) if row[2] else None
     return {"plan": row[0] or "free", "plan_until": row[1], "clock": clock,
-            "refilled_on": row[3], "tz": row[4], "rule": row[5], "exists": True}
+            "refilled_on": row[3], "tz": row[4], "rule": row[5],
+            "store_plan": row[6], "store_until": row[7], "exists": True}
 
 
 def _ledger_sum(cur, user_id: str) -> int | None:
@@ -404,7 +427,13 @@ def _ledger_sum(cur, user_id: str) -> int | None:
 
 
 def _plan_of(bits: dict, now: datetime) -> str:
-    return plan_on(bits["plan"], bits["plan_until"], now)
+    """The better of the plan given (by hand, by a referral) and the
+    plan bought (core/store_billing.py, plan 354): two columns each, so
+    a week of Max over a paid Pro lapses back to Pro, and a purchase
+    never overwrites a plan given."""
+    given = plan_on(bits["plan"], bits["plan_until"], now)
+    bought = store_plan_on(bits.get("store_plan"), bits.get("store_until"), now)
+    return bought if PLAN_RANK[bought] > PLAN_RANK[given] else given
 
 
 def _move_clock(cur, user_id: str, seen: datetime | None, to: datetime) -> bool:

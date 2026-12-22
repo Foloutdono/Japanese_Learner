@@ -84,7 +84,11 @@
     </application>
 
     <!-- Permissions. INTERNET is the app, POST_NOTIFICATIONS the daily
-         nudge (@capacitor/local-notifications, plan 075). Nothing else:
+         nudge (@capacitor/local-notifications, plan 075), BILLING the
+         purchase of a plan through Google Play (plan 354,
+         @revenuecat/purchases-capacitor, whose billing library declares
+         it too: named here, so the manifest says what the app calls).
+         Nothing else:
          - No camera permission: the analyzer's Shoot (<input type=file
            capture>) hands the shot to the camera app, which needs none
            from us, and declaring it would only put a prompt before it.
@@ -99,6 +103,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 
     <!-- The camera app, made visible to Capacitor's chooser: since Android

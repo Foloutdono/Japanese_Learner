@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **354** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet). `git ls-tree HEAD plans/` under-reports
+  The next free number is **355** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the stores' purchase through RevenueCat). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -729,6 +729,17 @@ runtime purpose.
   the schedule and `review_log` stay as they were, and the card taken
   back resumes where it stood. The run drops it in every mode it holds
   (`stores/setAside`, read by `useCardSession`), unanswered.
+- **A plan bought is read from RevenueCat, never from the client (plan
+  354, ADR 0024).** The stores sell Pro and Max through RevenueCat's SDK
+  (`src/lib/billing.js`, the learner named by their Supabase user id and
+  nothing else); its webhook is kept as `store_events` and each learner
+  it names is read back from `GET /v1/subscribers` into
+  `user_profiles.store_plan`/`store_until` (`core/store_billing.py`),
+  never derived from the events. That plan is apart from `plan`/
+  `plan_until`, the hand's and the referral's: whatever reads a learner's
+  plan goes through `core/credits` (`_plan_of`, the better of the two),
+  never a column. A purchase is never trusted from the app's word: the
+  app asks the server to read RevenueCat (`POST /api/billing/sync`).
 - **XP and studied days are separate.** A card review goes to `review_log`, a
   practice answer pays through `srs.award_practice` into `xp_ledger`; both
   make a studied day. A bonus (`day_clear`) never does.

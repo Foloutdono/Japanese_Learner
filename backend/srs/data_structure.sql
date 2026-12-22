@@ -222,13 +222,20 @@ CREATE TABLE user_profiles (
     -- refill's clock -- the instant the next credit is counted from,
     -- and the lock on paying it out --, the entitlement ('free' |
     -- 'pro' | 'max', a 'pass' read as 'max', with an optional expiry --
-    -- set by hand until a purchase flow exists), the refill rule the
+    -- set by hand or by a referral's week; a purchase is store_plan
+    -- below), the refill rule the
     -- clock was set under (plan 342) and the device's UTC offset in
     -- minutes east, so the learner's day is theirs.
     credits_refilled_on DATE,
     credits_accrued_at TIMESTAMPTZ,
     plan TEXT DEFAULT 'free',
     plan_until TIMESTAMPTZ,
+    -- What a store sold the learner (plan 354, core/store_billing.py):
+    -- RevenueCat's entitlement as a plan ('pro' | 'max', NULL for none)
+    -- and when it lapses. Apart from plan/plan_until, the hand's and the
+    -- referral's: core/credits reads the better of the two.
+    store_plan TEXT,
+    store_until TIMESTAMPTZ,
     credits_rule INTEGER,
     tz_offset_min INTEGER,
     -- The boarding's own answers (plan 075, routes/onboarding.py): why
@@ -1466,6 +1473,34 @@ CREATE TABLE apple_grants (
     kept_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ALTER TABLE apple_grants ENABLE ROW LEVEL SECURITY;
+
+-- Owned by core/store_billing.py (plan 354) -- 課金. One row per
+-- RevenueCat webhook event and learner it names (a transfer names two):
+-- what was bought, renewed, cancelled or refunded, on which store, at
+-- what price, so the offer's conversion and the revenue are read here.
+-- Its primary key is what makes a retried delivery a no-op. The plan
+-- itself is never derived from these rows: it is RevenueCat's answer,
+-- kept in user_profiles.store_plan. No cascade from auth (ADR 0010):
+-- DELETE /api/account clears the rows; the stores keep the receipts.
+CREATE TABLE store_events (
+    event_id      TEXT NOT NULL,
+    user_id       TEXT NOT NULL,
+    type          TEXT NOT NULL,
+    store         TEXT,
+    environment   TEXT,
+    product_id    TEXT,
+    period_type   TEXT,
+    price_usd     NUMERIC(10, 2),
+    currency      TEXT,
+    price_local   NUMERIC(12, 2),
+    at            TIMESTAMPTZ NOT NULL,
+    received_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (event_id, user_id)
+);
+ALTER TABLE store_events ENABLE ROW LEVEL SECURITY;
+
+CREATE INDEX idx_store_events_user
+ON store_events(user_id, at);
 
 -- Owned by study/missions.py (plan 331) -- 任務. A row a mission assigned to
 -- a learner for a local day or week ('bonus' is the day's three done): the

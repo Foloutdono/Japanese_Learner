@@ -500,10 +500,10 @@ def grant_max_week(filleul_id: str, now: datetime | None = None) -> dict | None:
                 conn.rollback()
                 return None
             plan, until = prof
-            # A `pass` of before plan 342 is Max. A Pro parrain's week of
-            # Max replaces their plan for the week (plan_until is the plan's
-            # one expiry): the payment's webhook, which will set Pro, is
-            # where a Max week over a paid Pro gets its own column.
+            # A `pass` of before plan 342 is Max. A week of Max is written
+            # on the plan given; a plan bought is in its own columns
+            # (store_plan, plan 354), so a week of Max over a paid Pro
+            # ends on Pro (core/credits._plan_of reads the better).
             plan = credits_mod.PLAN_ALIASES.get(plan, plan)
             if plan == "max" and until is None:
                 srs.award_xp(sponsor, REFERRAL_SOURCE, f"max_week:{filleul_id}", MAX_WEEK_XP, cur=cur)

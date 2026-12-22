@@ -95,8 +95,9 @@ def _init_db() -> None:
             # read once, to start a clock that has never run where the
             # old rule left off; plan/plan_until are the entitlement
             # ('free' | 'pro' | 'max', a 'pass' of before plan 342 read
-            # as 'max', with an optional expiry — set by hand until a
-            # purchase flow exists); tz_offset_min is the
+            # as 'max', with an optional expiry — set by hand or by a
+            # referral's week; a purchase writes store_plan below);
+            # tz_offset_min is the
             # device's offset east of UTC, PATCHed on boot, so the
             # learner's day is theirs rather than the server's.
             #
@@ -124,6 +125,14 @@ def _init_db() -> None:
                 ("credits_accrued_at", "TIMESTAMPTZ"),
                 ("plan", "TEXT DEFAULT 'free'"),
                 ("plan_until", "TIMESTAMPTZ"),
+                # What a store sold the learner (plan 354,
+                # core/store_billing.py): the plan RevenueCat's
+                # entitlement gives ('pro' | 'max', NULL for none) and
+                # when it lapses. Apart from plan/plan_until, which stay
+                # the hand's and the referral's, so a week of Max over a
+                # paid Pro ends on Pro; core/credits reads the better.
+                ("store_plan", "TEXT"),
+                ("store_until", "TIMESTAMPTZ"),
                 # The refill rule the clock was last set under (plan 342,
                 # core/credits.RULE): a clock from an older one is moved
                 # to its first read under the new, NULL being the oldest.

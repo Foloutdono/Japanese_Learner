@@ -131,6 +131,7 @@ PLAN = [
     ("banzuke_rank",        "user_id = %(user)s",       "the board's place at the start of the day, for the moves"),
     ("feedback",            "user_id = %(user)s",       "the messages written to us: problems, ideas, cards reported (plan 222)"),
     ("apple_grants",        "user_id = %(user)s",       "the Sign in with Apple grant, kept to revoke it here (plan 321)"),
+    ("store_events",        "user_id = %(user)s",       "what the stores sold: purchases, renewals, refunds (plan 354; the stores keep the receipts)"),
     ("missions",            "user_id = %(user)s",       "the day's and the week's missions, their goals and what they paid (plan 331)"),
     ("mission_marks",       "user_id = %(user)s",       "the discoveries and the achievements reached (plan 331)"),
     ("referral_rewards",    "sponsor_id = %(user)s OR filleul_id = %(user)s",
