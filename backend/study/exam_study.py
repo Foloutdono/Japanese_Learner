@@ -13,7 +13,7 @@
 # The table is created with the other exam tables (study/exam_schema.py).
 #
 # A translation the cache lacks is a model call, rationed per learner
-# (plan 354, routes/exams.get_question_study): `uncached` says whether a
+# (plan 356, routes/exams.get_question_study): `uncached` says whether a
 # question would make one, so a cached question claims no slot, and
 # `study_question(translate=False)` is the panel past the allowance --
 # the sentence, its context and whatever the cache already holds,
@@ -232,7 +232,7 @@ def study_question(paper: dict, question_id: str, lang: str, lang_name: str,
     such question. Raises LLMUnavailable / GenerationFailed when the
     translation cannot be made; the caller turns those into a 503.
 
-    `translate=False` calls no model (plan 354, past the learner's
+    `translate=False` calls no model (plan 356, past the learner's
     allowance): a translation the cache lacks is left empty and the
     payload says so, `translated: False`."""
     parts = _parts(paper, question_id)

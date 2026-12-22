@@ -89,7 +89,7 @@ describe('ExamStudy', () => {
   })
 
   it('past the day’s allowance shows the text in Japanese and says when the rest comes back', async () => {
-    // Plan 354: the server answers without the model, `translated: false`.
+    // Plan 356: the server answers without the model, `translated: false`.
     study = {
       ...STUDY,
       translation: '',

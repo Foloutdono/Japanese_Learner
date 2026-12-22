@@ -226,7 +226,7 @@ def test_the_route_answers_503_when_no_model_can_translate(client, papers, slots
     assert _slots() == 0
 
 
-# ── Plan 354: only a sat paper, and a miss is rationed ────────
+# ── Plan 356: only a sat paper, and a miss is rationed ────────
 
 def test_a_revision_the_learner_has_not_sat_is_unknown(client, papers, slots, monkeypatch):
     calls = []

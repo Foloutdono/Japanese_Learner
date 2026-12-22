@@ -161,7 +161,7 @@ FEATURES = {
     ),
     "exam_study": (
         20, 450, 250,
-        "A sat question's translations on the result screen (plan 354): "
+        "A sat question's translations on the result screen (plan 356): "
         "its sentence and choices, and a reading passage or listening "
         "script, one call each, cached by content in exam_translations "
         "for every learner after. A learner opens ~10 questions of each "

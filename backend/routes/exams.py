@@ -860,7 +860,7 @@ def get_attempt(exam_id: str, attempt_id: int, user_id: str = Depends(get_user_i
 
 
 # A question's translations a learner may cause in a local day (plan
-# 354, the owner's pick: 15 free, 40 Pro, 80 Max in core/ai_limits.py,
+# 356, the owner's pick: 15 free, 40 Pro, 80 Max in core/ai_limits.py,
 # this the route's own ceiling until CREDITS_ENFORCE=1). Only a cache
 # miss claims: a question somebody already studied in that language is
 # free, whoever asks. Past it the panel is served without the model.
@@ -871,7 +871,7 @@ EXAM_STUDY_DAILY_LIMIT = int(os.environ.get("EXAM_STUDY_DAILY_LIMIT", "80"))
 def _has_sat(user_id: str, exam_id: str, revision: int) -> bool:
     """Whether the learner submitted an attempt of this revision: a
     paper's study is its result screen's, never a translator of papers
-    nobody sat (plan 354)."""
+    nobody sat (plan 356)."""
     conn = db_conn()
     try:
         with conn.cursor() as cur:
@@ -899,7 +899,7 @@ def get_question_study(exam_id: str, revision: int,
     Only a revision the learner has sat (an exam_attempts row), else the
     same 404 as an unknown one. A cache miss claims one of the day's
     `exam_study` slots; past the allowance the payload is served without
-    the model (`translated: False`, plan 354)."""
+    the model (`translated: False`, plan 356)."""
     if exam_id not in EXAM_GENERATORS:
         raise HTTPException(status_code=404, detail=f"Unknown exam id: {exam_id}")
     if not _has_sat(user_id, exam_id, revision):

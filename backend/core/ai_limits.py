@@ -43,7 +43,7 @@ AI_LIMITS = {
     "ocr":                 {"free": 1, "pro": 5, "max": 15},    # a photo read
     "line_translation":    {"free": 2, "pro": 8, "max": 20},    # a block of 20 lines translated
     "lyrics_sort":         {"free": 0, "pro": 2, "max": 5},     # a song's lines sorted
-    "exam_study":          {"free": 15, "pro": 40, "max": 80},  # a sat question translated (plan 354)
+    "exam_study":          {"free": 15, "pro": 40, "max": 80},  # a sat question translated (plan 356)
 }
 
 # What a learner's model calls may cost a local day, in dollars.

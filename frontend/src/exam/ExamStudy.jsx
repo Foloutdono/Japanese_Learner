@@ -23,7 +23,7 @@ import { QuestionReport } from '../components/feedback/FeedbackSheet'
 // ask for a question pays its translation (GET .../study, cached by
 // content for everyone after, backend/study/exam_study.py), and the
 // desk opens a question on arrival and on every ←/→. A translation the
-// cache lacks spends one of the learner's day (plan 354); past it the
+// cache lacks spends one of the learner's day (plan 356); past it the
 // server answers `translated: false`, and the panel is the sentence, its
 // breakdown and the text in Japanese, with a line saying when the rest
 // comes back.
