@@ -76,6 +76,9 @@ class TestQueryBounds:
         assert client.get("/api/dictionary?q=" + "a" * 20).status_code != 422
         assert client.get("/api/decks/library?q=" + "a" * 201).status_code == 422
         assert client.get("/api/decks/library?q=" + "a" * 20).status_code != 422
+        # plan 211: "a different paper" names revisions, a few at most.
+        assert client.get("/api/exams/n5-vocab-01?exclude=" + "1," * 200).status_code == 422
+        assert client.get("/api/exams/n5-vocab-01?exclude=1,2").status_code != 422
 
     def test_over_cap_value_returns_422(self):
         for path, param, _valid, over_cap in self.CASES:

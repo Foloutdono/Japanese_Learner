@@ -5,7 +5,7 @@ import os
 import threading
 from contextlib import nullcontext
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from core import daily_limit
 from core.credits import resets_at
 from typing import Annotated
@@ -145,7 +145,7 @@ def _last_attempts(user_id: str) -> dict[str, dict]:
         conn.close()
 
 
-def _select_paper(exam_id: str, user_id: str, exclude: tuple[int, ...] = ()) -> tuple[int, dict] | None:
+def _select_paper(exam_id: str, user_id: str, exclude: tuple[int, ...] = (), conn=None) -> tuple[int, dict] | None:
     """The paper this user should be served for exam_id, as
     (revision, paper) -- or None if they need a new one generated.
 
@@ -165,14 +165,22 @@ def _select_paper(exam_id: str, user_id: str, exclude: tuple[int, ...] = ()) -> 
     then -- causes a new one to be generated. `exclude` drops a specific
     revision on top of that, which is how "give me a different paper"
     works for someone who opened a paper but never submitted it (no
-    attempt row exists to exclude them by)."""
+    attempt row exists to exclude them by).
+
+    The revisions are read first and the papers one at a time after:
+    a paper is kilobytes of JSON, and the catalogue asks this of every
+    exam id, so reading every unsat paper to serve the first fetched
+    the whole pool on each visit. `conn` lets the catalogue ask it of
+    every exam id on one connection."""
     generator_version = EXAM_GENERATORS[exam_id][0]
-    conn = db_conn()
+    own = conn is None
+    if own:
+        conn = db_conn()
     try:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT revision, paper
+                SELECT revision
                   FROM exam_papers p
                  WHERE exam_id = %s
                    AND generator_version = %s
@@ -186,15 +194,22 @@ def _select_paper(exam_id: str, user_id: str, exclude: tuple[int, ...] = ()) -> 
                 """,
                 (exam_id, generator_version, list(exclude), user_id),
             )
+            revisions = [row[0] for row in cur.fetchall()]
             # A paper stored before a check existed that it fails is
             # passed over rather than served (paper_gives_answer_away:
             # the underlined word among its own choices).
-            for revision, paper in cur:
-                if not paper_gives_answer_away(paper):
-                    return revision, paper
+            for revision in revisions:
+                cur.execute(
+                    "SELECT paper FROM exam_papers WHERE exam_id = %s AND revision = %s",
+                    (exam_id, revision),
+                )
+                row = cur.fetchone()
+                if row is not None and not paper_gives_answer_away(row[0]):
+                    return revision, row[0]
             return None
     finally:
-        conn.close()
+        if own:
+            conn.close()
 
 
 def _load_paper(exam_id: str, revision: int) -> dict | None:
@@ -491,6 +506,15 @@ def list_exams(user_id: str = Depends(get_user_id)):
     # blueprint's names for what the paper holds) and `last` (this
     # learner's newest sitting, or null).
     last_attempts = _last_attempts(user_id)
+    conn = db_conn()
+    try:
+        return _catalogue(user_id, last_attempts, conn)
+    finally:
+        conn.close()
+
+
+def _catalogue(user_id: str, last_attempts: dict[str, dict], conn) -> list[dict]:
+    """list_exams's entries, every exam id's paper read on `conn`."""
     out = []
     for exam_id, (_generator_version, kind, level, _generate) in EXAM_GENERATORS.items():
         label, label_jp, _types = _KIND_META[kind]
@@ -498,7 +522,7 @@ def list_exams(user_id: str = Depends(get_user_id)):
         # picker needs it both to say whether opening the exam costs a
         # wait, and to pass as `exclude` when they ask for a different
         # paper than the one they are being offered.
-        selected = _select_paper(exam_id, user_id)
+        selected = _select_paper(exam_id, user_id, conn=conn)
         if selected is not None:
             revision, paper = selected
             entry = {
@@ -538,8 +562,14 @@ def list_exams(user_id: str = Depends(get_user_id)):
     return out
 
 
+# `exclude` is bounded like any query param (plan 211): the client sends
+# one revision, and a few dozen leave room to spare.
+_EXCLUDE_MAX = 256
+
+
 @router.get("/api/exams/{exam_id}")
-def get_exam(exam_id: str, revision: int | None = None, exclude: str | None = None,
+def get_exam(exam_id: str, revision: int | None = None,
+             exclude: str | None = Query(None, max_length=_EXCLUDE_MAX),
              user_id: str = Depends(get_user_id)):
     """200 + the paper: the first this learner has not sat, else the one
     they sat longest ago (`again`, plan 342). Nothing is generated on a

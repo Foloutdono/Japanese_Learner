@@ -249,7 +249,8 @@ const OPEN_PATHS = { today: '/today', run: '/today/run' }
  *  other link (the OAuth callback shares the scheme). */
 export function openPath(url) {
   const m = /^app\.tsuji:\/\/open\/([a-z]+)\/?$/.exec(String(url ?? ''))
-  return (m && OPEN_PATHS[m[1]]) || null
+  // Its own keys only: open/constructor named Object's own constructor.
+  return m && Object.hasOwn(OPEN_PATHS, m[1]) ? OPEN_PATHS[m[1]] : null
 }
 
 /** 'HH:MM' → { hour, minute }, or null for anything that is not a clock. */

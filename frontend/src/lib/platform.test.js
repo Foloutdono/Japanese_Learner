@@ -58,6 +58,11 @@ describe('openPath', () => {
     expect(openPath('https://example.com/open/today')).toBeNull()
     expect(openPath(null)).toBeNull()
   })
+  it('names no key the object inherits', () => {
+    for (const key of ['constructor', 'tostring', 'hasownproperty']) {
+      expect(openPath(`app.tsuji://open/${key}`)).toBeNull()
+    }
+  })
 })
 
 // Google Play (plan 307): the Android shell goes to the Play Store app
