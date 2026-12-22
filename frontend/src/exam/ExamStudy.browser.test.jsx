@@ -40,12 +40,14 @@ function respond(body, ok = true) {
 }
 
 let calls
+let study
 beforeEach(() => {
   calls = []
+  study = STUDY
   globalThis.fetch = vi.fn((url, opts) => {
     const path = String(url)
     calls.push(path)
-    if (path.includes('/study')) return respond(STUDY)
+    if (path.includes('/study')) return respond(study)
     if (path.includes('/api/phrase/analyze')) {
       return respond({ tokens: [], grammar: [], available: false, text: JSON.parse(opts.body).phrase })
     }
@@ -84,5 +86,34 @@ describe('ExamStudy', () => {
     expect(rows[1].querySelector('.exam-study__en').textContent).not.toBe('')
     expect(screen.container.textContent).toContain('I go to the station.')
     expect(screen.container.textContent).toContain('駅へ行きます。')
+  })
+
+  it('past the day’s allowance shows the text in Japanese and says when the rest comes back', async () => {
+    // Plan 356: the server answers without the model, `translated: false`.
+    study = {
+      ...STUDY,
+      translation: '',
+      choices: STUDY.choices.map(c => ({ ...c, translation: '' })),
+      context: 'きょうは雨です。',
+      contextTranslation: '',
+      translated: false,
+    }
+    const screen = await render(
+      <LangProvider>
+        <ExamStudy session={{}} examId="n5-grammar-01" revision={2} question={QUESTION} />
+      </LangProvider>,
+    )
+    screen.container.querySelector('.exam-study__toggle').click()
+    await settle()
+
+    const body = screen.container.querySelector('.exam-study__body')
+    expect(body.querySelector('.hint')).not.toBeNull()
+    const context = body.querySelector('.exam-study__context')
+    expect(context.textContent).toBe('きょうは雨です。')
+    expect(context.getAttribute('lang')).toBe('ja')
+    // Untranslated is not "not a word".
+    for (const row of body.querySelectorAll('.exam-study__choice')) {
+      expect(row.querySelector('.exam-study__en').textContent).toBe('')
+    }
   })
 })

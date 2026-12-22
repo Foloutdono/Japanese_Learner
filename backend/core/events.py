@@ -394,7 +394,7 @@ _RUN_DOORS = frozenset({"today", "learn", "practice", "deck", "ride", "exam", "o
 _AI_FEATURES = frozenset({"ask", "composition", "translation_review", "deep_analysis",
                           "exam_paper", "line_translation", "song_transcribe",
                           "conversation_talk", "conversation_review", "lyrics_sort",
-                          "video_category", "ocr", "comprehension"})
+                          "video_category", "ocr", "comprehension", "exam_study"})
 
 # core/credits.PLANS (a test holds them equal).
 _PLANS = frozenset({"free", "pro", "max"})

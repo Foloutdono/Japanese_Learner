@@ -22,7 +22,11 @@ import { QuestionReport } from '../components/feedback/FeedbackSheet'
 // Bought on a press, not on opening the question: the first learner to
 // ask for a question pays its translation (GET .../study, cached by
 // content for everyone after, backend/study/exam_study.py), and the
-// desk opens a question on arrival and on every ←/→.
+// desk opens a question on arrival and on every ←/→. A translation the
+// cache lacks spends one of the learner's day (plan 356); past it the
+// server answers `translated: false`, and the panel is the sentence, its
+// breakdown and the text in Japanese, with a line saying when the rest
+// comes back.
 export default function ExamStudy({ session, examId, revision, question }) {
   const { t, lang } = useLang()
   const desk = useDesk()
@@ -109,10 +113,13 @@ export default function ExamStudy({ session, examId, revision, question }) {
           <Loading />
         ) : (
           <div className="exam-study__body">
+            {study.translated === false && <span className="hint">{t.examStudyLater}</span>}
             {study.context && (
               <section className="exam-study__part" aria-label={t.examStudyPassage}>
                 <span className="cap">{t.examStudyPassage}</span>
-                <p className="exam-study__context">{study.contextTranslation}</p>
+                {study.contextTranslation
+                  ? <p className="exam-study__context">{study.contextTranslation}</p>
+                  : <p className="exam-study__context" lang="ja">{study.context}</p>}
               </section>
             )}
 
@@ -127,7 +134,8 @@ export default function ExamStudy({ session, examId, revision, question }) {
                     >
                       <span className="exam-study__no" aria-hidden="true">{i + 1}</span>
                       <span className="exam-study__jp" lang="ja">{c.textJp}</span>
-                      <span className="exam-study__en">{translated[c.id] || t.examStudyNoWord}</span>
+                      {/* Untranslated (past the day's allowance) is not "not a word". */}
+                      <span className="exam-study__en">{translated[c.id] || (study.translated === false ? '' : t.examStudyNoWord)}</span>
                     </li>
                   ))}
                 </ol>

@@ -2543,6 +2543,7 @@ const exam = {
   examStudyChoices:    'Les propositions',
   examStudyPassage:    'Le texte',
   examStudyNoWord:     'pas un mot',
+  examStudyLater:      'Les traductions du jour sont épuisées : elles reviennent demain. La phrase et sa décomposition sont là.',
 
   // ── Feuille de réponses ──
   // La grille numérotée sous la question. Nommée d'après ce qu'elle
