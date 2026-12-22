@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Response
 from pydantic import BaseModel, Field
-from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
 from core import bell, content_filter, credits
 from core.db import db_conn
 from core.pace import new_card_limit, resolve_pace
@@ -2736,7 +2736,7 @@ def _eligible(pool_entry: dict, mode: str, deck_type: str) -> bool:
 
 @router.get("/api/decks/{deck_id}/study")
 def get_deck_study_cards(deck_id: str, mode: str = "standard.flashcard.f2b", lang: str = "fr",
-                         count: int = Query(10, ge=1, le=100), exclude: str = "",
+                         count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                          beyond_target: bool = Query(False),
                          user_id: str = Depends(get_user_id)):
     """

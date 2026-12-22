@@ -2465,6 +2465,13 @@
    "es": "¿Hay algún buen restaurante por aquí?",
    "why": "keigo too hard for N5; ご存知"
   },
+  "いい加減に現実をみつめろ。": {
+   "jp": "そろそろ現実を見つめたほうがいい。",
+   "en": "It's about time you faced reality.",
+   "fr": "Il serait temps de regarder la réalité en face.",
+   "es": "Ya va siendo hora de que afrontes la realidad.",
+   "why": "the card's spelling, and not a rough command"
+  },
   "いかなる善意の考えもそれ自体はあくでありうる。": {
    "jp": "その映画では、善と悪の戦いが描かれている。",
    "en": "That film depicts the struggle between good and evil.",
@@ -11544,6 +11551,13 @@
    "es": "Tom les recomendó esa novela a sus amigos.",
    "why": "course spelling 勧める; 彼らに"
   },
+  "トムは故郷へと戻って行った。": {
+   "jp": "夏休みに、ふるさとへ帰りました。",
+   "en": "I went back to my hometown for the summer holidays.",
+   "fr": "Pendant les vacances d'été, je suis retourné dans ma ville natale.",
+   "es": "En las vacaciones de verano volví a mi tierra natal.",
+   "why": "the card's own spelling (故郷 reads こきょう on a page), at N4"
+  },
   "トムは知らない人に混じって居心地が悪かった。": {
    "jp": "トムは知らない人に混じって居心地が悪かった。",
    "en": "Tom felt ill at ease among strangers.",
@@ -18118,11 +18132,11 @@
    "why": "unusual 大声をたてる"
   },
   "彼は思いきって意見を発表しない。": {
-   "jp": "明日の授業で研究の結果を発表します。",
-   "en": "I'll present the results of my research in class tomorrow.",
-   "fr": "Je présenterai les résultats de mes recherches en cours demain.",
-   "es": "En la clase de mañana presentaré los resultados de la investigación.",
-   "why": "ungrammatical"
+   "jp": "彼は思い切って自分の意見を発表した。",
+   "en": "He took the plunge and gave his opinion.",
+   "fr": "Il a osé exprimer son opinion.",
+   "es": "Se animó a dar su opinión.",
+   "why": "ungrammatical; carries 発表 and 思い切って, in the card's spelling"
   },
   "彼は急に居直った。": {
    "jp": "彼は急に立ち上がって、部屋を出ていった。",
@@ -22345,6 +22359,13 @@
    "es": "Por favor, recoja la ropa tendida y métala dentro.",
    "why": "orthography 下さい"
   },
+  "洗面所の栓を抜くと、水がガバガバ流れ出した。": {
+   "jp": "朝起きると、まず洗面所で顔を洗う。",
+   "en": "When I get up in the morning, I first wash my face in the bathroom.",
+   "fr": "Le matin, en me levant, je vais d'abord me laver le visage dans le cabinet de toilette.",
+   "es": "Por la mañana, al levantarme, lo primero que hago es lavarme la cara en el baño.",
+   "why": "a drain's plug is 洗面台's; the room's everyday use"
+  },
   "洗髪とセットの予約をしたいのですが。": {
    "jp": "美容院で髪をセットしてもらった。",
    "en": "I had my hair styled at the salon.",
@@ -25907,6 +25928,13 @@
    "fr": "Nous croyons à son innocence.",
    "es": "Creemos en su inocencia.",
    "why": "classical calque of an English proverb"
+  },
+  "見上げると彼が入って来た。": {
+   "jp": "夜空を見上げると、星がたくさん見えた。",
+   "en": "When I looked up at the night sky, I could see lots of stars.",
+   "fr": "En levant les yeux vers le ciel nocturne, j'ai vu une multitude d'étoiles.",
+   "es": "Al mirar hacia el cielo nocturno, vi muchísimas estrellas.",
+   "why": "one does not look up (見上げる) at someone coming in"
   },
   "触らぬ神に祟りなし。": {
    "jp": "美術館の絵に触らないでください。",

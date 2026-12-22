@@ -2,6 +2,70 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "recap-next-level",
+      "kind": "update",
+      "date": "2026-12-22",
+      "title": {
+        "en": "Your recap moves on to the next level",
+        "fr": "Ton bilan passe au niveau suivant",
+        "es": "Tu resumen pasa al siguiente nivel",
+        "id": "Rekapmu berlanjut ke level berikutnya"
+      },
+      "lead": {
+        "en": "The recap now counts the cards you meet beyond your level, instead of stopping at the end of it.",
+        "fr": "Le bilan compte désormais les cartes que tu rencontres au-delà de ton niveau, au lieu de s’arrêter à la fin de celui-ci.",
+        "es": "El resumen ahora cuenta las tarjetas que ves más allá de tu nivel, en lugar de detenerse al final de este.",
+        "id": "Rekap kini menghitung kartu yang kamu temui di atas levelmu, tidak lagi berhenti di ujung level itu."
+      },
+      "body": {
+        "en": "They fill your level first. Once you have met as many cards as it holds, the recap shows the next level and your share of it, even if a few cards of the first are still waiting. The level you set in your profile does not change.",
+        "fr": "Elles remplissent d’abord ton niveau. Dès que tu as rencontré autant de cartes qu’il en contient, le bilan affiche le niveau suivant et la part que tu en as déjà, même s’il te reste quelques cartes du premier. Le niveau réglé dans ton profil ne change pas.",
+        "es": "Primero completan tu nivel. Cuando ya viste tantas tarjetas como contiene, el resumen muestra el siguiente nivel y cuánto llevas de él, aunque te queden algunas tarjetas del primero. El nivel que elegiste en tu perfil no cambia.",
+        "id": "Kartu itu mengisi levelmu lebih dulu. Setelah kamu menemui kartu sebanyak isi level itu, rekap menampilkan level berikutnya dan bagianmu di sana, meskipun masih ada beberapa kartu level pertama yang belum kamu temui. Level yang kamu atur di profil tidak berubah."
+      },
+      "action": {
+        "to": "/profile/recap",
+        "label": {
+          "en": "Open the recap",
+          "fr": "Ouvrir le bilan",
+          "es": "Abrir el resumen",
+          "id": "Buka rekap"
+        }
+      }
+    },
+    {
+      "id": "thanks-reports",
+      "kind": "news",
+      "date": "2026-12-22",
+      "title": {
+        "en": "Thank you to everyone who wrote to us",
+        "fr": "Merci à celles et ceux qui nous ont écrit",
+        "es": "Gracias a quienes nos escribieron",
+        "id": "Terima kasih kepada semua yang menulis kepada kami"
+      },
+      "lead": {
+        "en": "Several of the latest fixes began with a message from a learner. If you wrote to us, thank you.",
+        "fr": "Plusieurs des dernières corrections sont parties du message d'un apprenant. Si tu nous as écrit, merci.",
+        "es": "Varias de las últimas correcciones empezaron con el mensaje de un estudiante. Si nos escribiste, gracias.",
+        "id": "Beberapa perbaikan terakhir berawal dari pesan seorang pelajar. Kalau kamu pernah menulis kepada kami, terima kasih."
+      },
+      "body": {
+        "en": "Thanks to those messages, 出る now gives “to leave, to go out” first, a card's sentence is read aloud to its end, the number key that rates a card is no longer typed into the next one, and several grammar examples show their point more clearly. A person reads every message. If something looks wrong, tap the flag on the card or write to us from the settings.",
+        "fr": "Grâce à ces messages, 出る donne d'abord « sortir, partir », la phrase d'une carte est lue à voix haute jusqu'au bout, la touche qui note une carte ne s'écrit plus dans la suivante, et plusieurs exemples de grammaire montrent mieux leur point. Une personne lit chaque message. Si quelque chose te semble faux, touche le drapeau de la carte ou écris-nous depuis les réglages.",
+        "es": "Gracias a esos mensajes, 出る da primero «salir, irse», la oración de una tarjeta se lee en voz alta hasta el final, la tecla que califica una tarjeta ya no se escribe en la siguiente, y varios ejemplos de gramática muestran mejor su punto. Una persona lee cada mensaje. Si algo te parece incorrecto, toca la bandera de la tarjeta o escríbenos desde los ajustes.",
+        "id": "Berkat pesan-pesan itu, 出る kini menampilkan arti “keluar, pergi” lebih dulu, kalimat pada kartu dibacakan sampai selesai, tombol angka untuk menilai kartu tidak lagi ikut terketik di kartu berikutnya, dan beberapa contoh tata bahasa menunjukkan polanya dengan lebih jelas. Setiap pesan dibaca oleh manusia. Kalau ada yang terlihat salah, ketuk bendera pada kartu atau kirim pesan ke kami dari pengaturan."
+      },
+      "action": {
+        "to": "/profile/settings/write",
+        "label": {
+          "en": "Write to us",
+          "fr": "Nous écrire",
+          "es": "Escríbenos",
+          "id": "Kirim pesan ke kami"
+        }
+      }
+    },
+    {
       "id": "kanji-drill",
       "kind": "update",
       "date": "2026-12-19",

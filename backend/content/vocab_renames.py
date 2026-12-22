@@ -1084,6 +1084,16 @@ MOVES: dict[str, str] = {
     # level is the word's, not its kanji's (邪 and 魔 are above N5).
     "vocab_N1_お邪魔します_おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
     "vocab_N2__おじゃまします": "vocab_N5_お邪魔します_おじゃまします",
+    # ── Plan 355: the content audit's #679, five spellings ───────
+    # Three words JMdict marks usually kana, over a kanji form it flags
+    # rare and no text of the app writes (plan 260's spelling rule);
+    # 庖丁, whose 庖 is outside the jōyō list and whose own sentence
+    # writes 包丁; 引返す, whose card was an arrow to 引き返す.
+    "vocab_N1_お襁褓_おむつ": "vocab_N1__おむつ",
+    "vocab_N1_左程_さほど": "vocab_N1__さほど",
+    "vocab_N1_有りのまま_ありのまま": "vocab_N1__ありのまま",
+    "vocab_N2_庖丁_ほうちょう": "vocab_N2_包丁_ほうちょう",
+    "vocab_N2_引返す_ひきかえす": "vocab_N2_引き返す_ひきかえす",
 }
 
 # MOVES keys that are not a spelling of their target. The move carries
@@ -1389,11 +1399,14 @@ def folded_forms() -> dict[str, tuple[tuple[str, str], ...]]:
 # is read either way, and the page's 良い is mostly よい.
 #
 # And a kana card that took a pool row written in kanji: ただいま was the
-# pool's 只今 until the deck taught it (#360).
+# pool's 只今 until the deck taught it (#360), as さほど was its 然程 and
+# ふるさと its 故郷, read so (plan 355, #679; 故郷 こきょう is its own card).
 FOLDED_ONLY: dict[str, tuple[tuple[str, str], ...]] = {
     "vocab_N3_下ろす_おろす": (("下す", "おろす"),),
     "vocab_N5__いい/よい": (("良い", "よい"), ("好い", "いい")),
     "vocab_N5__ただいま": (("只今", "ただいま"),),
+    "vocab_N1__さほど": (("然程", "さほど"),),
+    "vocab_N4__ふるさと": (("故郷", "ふるさと"), ("古里", "ふるさと")),
 }
 
 

@@ -710,8 +710,9 @@ def chat(messages: list[dict], timeout: int = 60, max_tokens: int = 3000,
     """Multi-provider, multi-model fallback chat completion.
 
     Walks PROVIDERS in order and, within each, its models in order:
-    retry once per model on a network error, move to the next model on a
-    429/5xx (temporary), and stop on anything else. Two kinds of "stop"
+    retry once per model on a network error, a 429/5xx (temporary) or a
+    200 with no usable body, then move to the next model; stop on
+    anything else. Two kinds of "stop"
     are distinguished, and the difference is the whole point of this
     function:
 

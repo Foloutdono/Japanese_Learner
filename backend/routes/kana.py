@@ -2,7 +2,7 @@ import logging
 import random
 from fastapi import APIRouter, Depends, HTTPException, Query
 from content.kana_data import KANA_SETS, kana_to_id, sound_of
-from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
 from core import credits
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
@@ -218,7 +218,7 @@ def _select_cards(set_name: str, m: Mode, count: int, exclude_ids: set[str], use
 
 
 @router.get("/api/kana/cards")
-def get_kana_cards(set_name: str, count: int = Query(10, ge=1, le=100), exclude: str = "",
+def get_kana_cards(set_name: str, count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                     beyond_target: bool = Query(False), lang: str = Query("fr", max_length=8),
                     m: Mode = Depends(require_mode(KANA)),
                     user_id: str = Depends(get_user_id)):

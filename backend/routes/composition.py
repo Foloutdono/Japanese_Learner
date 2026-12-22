@@ -51,7 +51,7 @@ import routes.reading as reading  # _chat (LLMUnavailable -> 503) and LANG_NAMES
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, entry_by_id, gloss, grammar_to_id
 from core import daily_limit
 from core import credits
-from core.auth import get_user_id
+from core.auth import EXCLUDE_MAX, get_user_id
 from core.credits import resets_at
 from core.db import db_conn
 from core.rls import enable_rls
@@ -146,7 +146,7 @@ def get_composition_batch(
     # (no catalogue pattern contains "|"). Same arrangement as the other
     # practice batches, so a sitting works through the level before it
     # repeats a point.
-    exclude: str = "",
+    exclude: str = Query("", max_length=EXCLUDE_MAX),
     user_id: str = Depends(get_user_id),
 ):
     """The level's points, the ones the learner has studied first.

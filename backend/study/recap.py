@@ -12,10 +12,16 @@ read then:
 
   gains    the cards of each kind first met in the period, whatever
            their level (a pool word is a word);
-  level    the share of the level's deck cards met by the period's
-           start and by its end, per kind and over the three together:
-           met, not mastered -- the only progress the logs can give for
-           a day gone by. Floored, so a figure never claims a card;
+  level    the share of the level met by the period's start and by its
+           end, per kind and over the three together: met, not mastered
+           -- the only progress the logs can give for a day gone by.
+           Floored, so a figure never claims a card. The cards of the
+           levels after it count too (plan 354): they fill what is left
+           of the learner's level, and once as many are met as it holds
+           the recap stands at the next one, on what is over, whichever
+           cards of the first are still unmet (standing() below). The
+           declared level is only where the count starts, and is never
+           moved by it;
   days     the cards first met each day, None for a day still ahead.
 
 Days are UTC, as everywhere ("today" means one thing app-wide); a week
@@ -92,12 +98,26 @@ def _percent(met: int, total: int) -> int:
     return min(100, met * 100 // total) if total else 0
 
 
+def standing(met: int, level: str, sizes: dict[str, int]) -> str:
+    """The level `met` cards, counted from `level` up, stand at (plan
+    354): each level is passed once as many cards are met as it holds.
+    N1 is the last stop."""
+    while (after := next_level(level)) and met >= sizes[level] > 0:
+        met -= sizes[level]
+        level = after
+    return level
+
+
 def summarise(rows, *, level: str, start: date, end: date, today: date,
-              first_day: date | None, totals: dict[str, int] | None = None) -> dict:
-    """The recap's figures from get_firsts_by_kind's rows. `totals` is
-    each kind's card count at `level` (card_index's, by default)."""
+              first_day: date | None, totals: dict[str, dict[str, int]] | None = None) -> dict:
+    """The recap's figures from get_firsts_by_kind's rows, for a learner
+    whose level is `level`. `totals` is each kind's card count at each
+    level (card_index's, by default). The level answered is the one the
+    period's end stands at; a period that passed one started the next
+    from nothing."""
     if totals is None:
-        totals = {kind: card_index.item_total(kind, level) for kind in KINDS}
+        totals = {lvl: {kind: card_index.item_total(kind, lvl) for kind in KINDS} for lvl in LEVELS}
+    ahead = LEVELS[LEVELS.index(level):]
 
     gains = dict.fromkeys(KINDS, 0)
     before = dict.fromkeys(KINDS, 0)
@@ -107,26 +127,33 @@ def summarise(rows, *, level: str, start: date, end: date, today: date,
         if kind not in KINDS:
             continue
         if day is None:
-            if lvl == level:
+            if lvl in ahead:
                 before[kind] += count
             continue
         gains[kind] += count
         per_day[day] = per_day.get(day, 0) + count
-        if lvl == level:
+        if lvl in ahead:
             during[kind] += count
+
+    met_before = sum(before.values())
+    met_after = met_before + sum(during.values())
+    sizes = {lvl: sum(totals[lvl].values()) for lvl in ahead}
+    shown = standing(met_after, level, sizes)
+    # What the levels passed on the way hold, taken off every count.
+    passed = ahead[:ahead.index(shown)]
+
+    def share(met: int, size) -> int:
+        return _percent(max(0, met - sum(size(lvl) for lvl in passed)), size(shown))
 
     kinds = [
         {
             "kind": kind,
             "gain": gains[kind],
-            "before": _percent(before[kind], totals[kind]),
-            "after": _percent(before[kind] + during[kind], totals[kind]),
+            "before": share(before[kind], lambda lvl: totals[lvl][kind]),
+            "after": share(before[kind] + during[kind], lambda lvl: totals[lvl][kind]),
         }
         for kind in KINDS
     ]
-    whole = sum(totals.values())
-    met_before = sum(before.values())
-    met_after = met_before + sum(during.values())
 
     last = min(end - timedelta(days=1), today)
     days = []
@@ -138,10 +165,10 @@ def summarise(rows, *, level: str, start: date, end: date, today: date,
     return {
         "start": start.isoformat(),
         "end": (end - timedelta(days=1)).isoformat(),
-        "level": level,
-        "nextLevel": next_level(level),
-        "before": _percent(met_before, whole),
-        "after": _percent(met_after, whole),
+        "level": shown,
+        "nextLevel": next_level(shown),
+        "before": share(met_before, sizes.get),
+        "after": share(met_after, sizes.get),
         "kinds": kinds,
         "days": days,
         "dayOnTsuji": (last - first_day).days + 1 if first_day and first_day <= last else None,
