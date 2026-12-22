@@ -113,6 +113,9 @@ export function AgendaPage() {
   const open = index => setEditing({ index, block: blocks[index] })
   const addOn = d => { playClick(); setEditing({ index: -1, block: newBlock(blocks, 'kanji', [d]) }) }
   function addAt(d, start) {
+    // The week's own add button is disabled when full; a tap on a free
+    // slot must not open an editor whose save the server will refuse.
+    if (full) return
     setDay(d)
     const block = { ...newBlock(blocks, 'kanji', [d]), start, end: Math.min(start + 60, 24 * 60) }
     // A click on the free half hour before another block makes a block
@@ -149,7 +152,7 @@ export function AgendaPage() {
 
         <section className="agd-day" aria-label={dayLong}>
           <div className="agd-day__head">
-            <b className="agd-day__name">{dayName(day, lang, 'long')}</b>
+            <b className="agd-day__name">{dayLong}</b>
             {day === today && <span className="cap">{t.nudgeWhen.today}</span>}
           </div>
           {dayBlocks.length ? (

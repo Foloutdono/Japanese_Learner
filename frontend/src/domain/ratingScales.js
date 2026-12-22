@@ -65,7 +65,8 @@ export const QUALITY_LABEL_KEY = {
  *  localStorage value or an older backend must never leave the rating
  *  bar with nothing to draw. */
 export function scaleFor(id) {
-  return RATING_SCALES[id] ?? RATING_SCALES[DEFAULT_RATING_SCALE]
+  // Own keys only: RATING_SCALES['constructor'] is Object's, not a scale.
+  return Object.hasOwn(RATING_SCALES, id) ? RATING_SCALES[id] : RATING_SCALES[DEFAULT_RATING_SCALE]
 }
 
 /** The scale's buttons, best-first: `[{ q, key, label }]`. */
