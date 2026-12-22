@@ -19,7 +19,7 @@ import * as A from './app.js'
 import { STRINGS, count, weldIf } from './strings.js'
 import { gloss } from './common.js'
 import { sentenceQuizzes } from './quizzes.js'
-import { LIMIT_MS, SPRINT_MS, points } from '../src/domain/duel.js'
+import { LIMIT_MS, SPRINT_MS, japaneseChoices, points } from '../src/domain/duel.js'
 import { quotedFragments, sentenceFor } from '../src/domain/quotedFragments.js'
 
 export const STORIES = ['pitch', 'card', 'analyser', 'exam', 'comprehension', 'pass', 'duel']
@@ -404,7 +404,10 @@ function wrongPick(q) {
 export function duelRun(data, lang) {
   const R = DUEL_RUN
   const items = data.items.map(q => ({
-    n: q.n, kind: q.kind, prompt: q.prompt, reading: q.reading || '', two: q.kind !== 'word', answer: q.answer,
+    // A word's meanings one under another, the rest two by two; a
+    // reading's or a spelling's in the Japanese face, a kana's romaji
+    // (plan 289) in the Latin one, as the app sets them.
+    n: q.n, kind: q.kind, prompt: q.prompt, reading: q.reading || '', two: q.kind !== 'word', jp: japaneseChoices(q.kind), answer: q.answer,
     choices: Array.isArray(q.choices) ? q.choices : (q.choices[lang] || q.choices.en),
   }))
   // Served at once, answered after its ms, the next served after the
@@ -1547,7 +1550,7 @@ export function promoDeck(plan, fmt, opts) {
             // What it paid swells as the answer lands.
             pop: st.a && flash ? 0.35 * (1 - clamp((st.m - st.a.at) / 250)) : 0,
           })
-          const tiles = A.duelTiles(c, p, sx, dockTop + 12 * us, sw, us, { choices: q.choices, two: q.two, picked: flash?.pick ?? null, verdict: flash ? (flash.right ? 'right' : 'wrong') : null })
+          const tiles = A.duelTiles(c, p, sx, dockTop + 12 * us, sw, us, { choices: q.choices, two: q.two, jp: q.jp, picked: flash?.pick ?? null, verdict: flash ? (flash.right ? 'right' : 'wrong') : null })
           if (st.a && flash) tap(c, ...tiles.centres[st.a.pick], (st.m - st.a.at) / 1000)
         }, 0)
       }

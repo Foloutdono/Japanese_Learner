@@ -239,6 +239,20 @@ def test_a_generated_text_clear_of_the_grammar_beats_a_seed_that_is_not(
     assert not calls
 
 
+def test_the_clear_text_is_found_behind_a_level_of_seeds(
+    client, calls, empty_pool, monkeypatch
+):
+    """A level holds thirty seeds and more: the choice is made over every
+    unread text, not over the first few a seed-first draw reached, where
+    the generated text clear of the grammar was never among them."""
+    for i in range(20):
+        _make_seed(_seed_pool(f"手で書いた文{i}です。", grammar=[MASHITA["pattern"]]), f"seed:test-{i}:en")
+    _seed_pool("生成された文です。", grammar=[KUDASAI["pattern"]])
+    monkeypatch.setattr(reading, "_recent_grammar_patterns", lambda *a, **kw: {MASHITA["pattern"]})
+    assert _get(client)["text"] == "生成された文です。"
+    assert not calls
+
+
 def _answered(text, score, total):
     _sql(
         """

@@ -114,7 +114,11 @@ class LevelVocabularyTests(unittest.TestCase):
     # 挑戦, お客様...); N4 rose to 318.
     # Plan 346: 箸 is an N5 card now (the lists and the N5 konbini scene both
     # say N5), and the N2 bank had counted it: N2 399 to 398.
-    LEVEL_WORDS_FLOOR = {"N4": 318, "N3": 388, "N2": 398, "N1": 482}
+    # Plan 352: the cards the comprehension and exam seeds read lower went
+    # down, and the bank had counted four: N2 399 to 397 (分かれる, 寄せる
+    # and 通勤 to N3, less 職場, which the rewritten 〜くらいなら row took
+    # in) and N1 482 to 481 (課題 to N2); N3 rose to 392.
+    LEVEL_WORDS_FLOOR = {"N4": 318, "N3": 392, "N2": 397, "N1": 481}
     LEVEL_KANJI_FLOOR = {"N4": 106, "N3": 236, "N2": 145, "N1": 235}
 
     def test_every_graded_point_has_two_sentences(self) -> None:

@@ -18,18 +18,17 @@ customization endpoints. See frequency_data.py for the ordering/tier
 math and frequency_store_instance.py / srs/frequency_store.py for the
 per-user override persistence.
 
-Card-building logic below is a deliberate near-duplicate of
-kanji.py's _build_kanji_card/vocab.py's _build_vocab_card rather than a
-shared import, specifically so this file could be added without
-touching (and re-risking) those already-working endpoints. Worth
-consolidating into one shared module later if the three files drift.
+A card is built by the section's own builder (kanji.py's
+_build_kanji_card, vocab.py's _build_vocab_card), imported below, so a
+tier's card and a level's are the same shape.
 """
 import logging
+from typing import Annotated
 from functools import lru_cache
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from pydantic import BaseModel, Field
 
-from core.auth import get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, get_user_id, prefixed, unprefixed
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -291,7 +290,7 @@ def _ids_in_order(domain: str) -> tuple[tuple[str, str | None], ...]:
 
 
 @router.get("/api/frequency/{domain}/tier/{tier}/items")
-def get_tier_items(domain: str, tier: int, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_tier_items(domain: str, tier: Annotated[int, Path(ge=1)], lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
                    user_id: str = Depends(get_user_id)):
     """Lightweight, non-SRS listing of what's in a tier — meant for a
     browse/manage UI (e.g. to let the user see and reorder items),
@@ -323,7 +322,7 @@ def get_tier_items(domain: str, tier: int, lang: str = "fr", tier_size: int = fr
 
 
 @router.get("/api/frequency/{domain}/card")
-def get_frequency_card(domain: str, tier: int, mode: str, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_frequency_card(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", tier_size: int = freq.DEFAULT_TIER_SIZE,
                        user_id: str = Depends(get_user_id)):
     _require_domain(domain)
     _require_tier_size(tier_size)
@@ -339,7 +338,7 @@ def get_frequency_card(domain: str, tier: int, mode: str, lang: str = "fr", tier
 
 
 @router.get("/api/frequency/{domain}/cards")
-def get_frequency_cards(domain: str, tier: int, mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = "",
+def get_frequency_cards(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                         tier_size: int = freq.DEFAULT_TIER_SIZE,
                         beyond_target: bool = Query(False),
                         user_id: str = Depends(get_user_id)):
@@ -365,7 +364,7 @@ def get_frequency_cards(domain: str, tier: int, mode: str, lang: str = "fr", cou
 
 
 @router.get("/api/frequency/{domain}/stats")
-def get_frequency_stats(domain: str, tier: int, mode: str, tier_size: int = freq.DEFAULT_TIER_SIZE,
+def get_frequency_stats(domain: str, tier: Annotated[int, Query(ge=1)], mode: str, tier_size: int = freq.DEFAULT_TIER_SIZE,
                         user_id: str = Depends(get_user_id)):
     _require_domain(domain)
     _require_tier_size(tier_size)
@@ -408,31 +407,49 @@ def get_frequency_stats(domain: str, tier: int, mode: str, tier_size: int = freq
     }
 
 
+# How many overrides a learner may hold per domain, all requests
+# together: one request was bounded, but each added to the last, and
+# every tier read walks them all.
+OVERRIDES_MAX = 2000
+
+
+class OverrideEntry(BaseModel):
+    key: str = Field(min_length=1, max_length=160)
+    # Never past the INTEGER column; the route holds it to the tiers
+    # the domain has.
+    tier: int = Field(ge=1, le=2**31 - 1, strict=True)
+
+
 class CustomizePayload(BaseModel):
     # key: kanji char for domain="kanji", "kanji::kana" for domain="vocab"
     # (same key shape returned by /tier/{tier}/items). tier is always
     # interpreted under frequency_data.DEFAULT_TIER_SIZE — see that
     # module's docstring.
     # Bounded (plan 211): each is a lookup and an upsert, and every
-    # later tier read walks them.
-    overrides: list[dict] = Field(max_length=2000)
+    # later tier read walks them. Typed, so a key that is not a string
+    # or a tier past the INTEGER column is a 422 rather than a 500.
+    overrides: list[OverrideEntry] = Field(max_length=OVERRIDES_MAX)
 
 
 @router.post("/api/frequency/{domain}/customize")
 def customize_tiers(domain: str, payload: CustomizePayload, user_id: str = Depends(get_user_id)):
     _require_domain(domain)
 
+    # Any tier a request can name: the smallest size cuts the most.
+    last_tier = freq.tier_count(domain, min(freq.TIER_SIZES))
     updates = {}
     invalid_keys = []
     for item in payload.overrides:
-        key, tier = item.get("key"), item.get("tier")
-        if not key or not isinstance(tier, int) or isinstance(tier, bool) or tier < 1:
-            return {"error": f"Invalid override entry: {item!r}"}
-        if freq.resolve(domain, key) is None:
-            invalid_keys.append(key)
+        if item.tier > last_tier:
+            raise HTTPException(status_code=422, detail=f"tier must be at most {last_tier}")
+        if freq.resolve(domain, item.key) is None:
+            invalid_keys.append(item.key)
             continue
-        updates[key] = tier
+        updates[item.key] = item.tier
 
+    held = frequency_store.get_overrides(user_id, domain)
+    if len(held.keys() | updates.keys()) > OVERRIDES_MAX:
+        raise HTTPException(status_code=422, detail=f"at most {OVERRIDES_MAX} overrides per domain")
     frequency_store.set_overrides(user_id, domain, updates)
     return {
         "domain": domain,

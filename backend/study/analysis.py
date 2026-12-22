@@ -28,7 +28,7 @@ from content import jmdict_fr
 import content.vocab_jmdict_data as jmdict_db
 from study.card_lookup import _card  # noqa: E402  (the deck card spelled so, plan 306)
 from study.card_lookup import (
-    resolve_morpheme, resolve_compound, resolve_phrase, resolve_please, resolve_from_now, compound_reading,
+    resolve_morpheme, resolve_compound, resolve_phrase, resolve_please, resolve_visit, resolve_from_now, compound_reading,
     resolve_lemma,
     resolve_pool_morpheme, resolve_pool_compound, resolve_saying, pool_gloss,
     resolve_function_word, resolve_opening, resolve_pool_phrase, resolve_idiom,
@@ -1846,6 +1846,19 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             tokens.append(token)
             i += n
             continue
+        visit = resolve_visit(morphemes, i)
+        if visit:
+            # お邪魔します／お邪魔しました closing what is said (plan 352): the
+            # deck's set phrase of a visit, not お + 邪魔 "hindrance" + する.
+            # Its reading is the line's, since the past is not the card's.
+            level, entry, raw_id, n = visit
+            token = _compound_dict(morphemes[i:i + n], level, entry, raw_id)
+            token["reading"] = "".join(m.reading for m in morphemes[i:i + n])
+            token["furigana"] = align_deck(token["surface"], token["reading"])
+            token["pos"] = "interjection"
+            tokens.append(token)
+            i += n
+            continue
         phrase = resolve_phrase(morphemes, i)
         if phrase:
             level, entry, raw_id, n = phrase
@@ -2597,7 +2610,22 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # 56: plan 346 -- the deck's respelled cards (落ち着く, 近づく, 気をつける ...),
 # 箸 at N5 and six new cards (人々, 最悪, 温める, あいつ, ほら, 傷つける) badge
 # the words they name.
-LOCAL_REV = 56
+# 57: plan 348 -- what the analyser's history found unread: a line left on
+# たら is an "if"; 〜とき before a past copula (帰ろうとした時だった);
+# ことのない／ことのある; のかどうか; って for と in 〜という, 〜というのは and
+# 〜と言います; 学生のうちに; かと思う; ないとだめ; 道なり no 〜なりに.
+# 58: plan 350 -- わけない said without its が is 〜わけがない (帰るわけ
+# なくない？), and the new N3 point 〜というと／〜といえば (育成っていうと,
+# 夏と言えば) takes the と and the という it was read as.
+# 59: plan 352 -- お邪魔します／お邪魔しました closing a line is the deck's
+# set phrase (resolve_visit), not 邪魔 "hindrance"; 水をください's
+# ください is the N5 card, not くださる; 21 cards the
+# comprehension and exam seeds read lower move down (外れる, 園, 同士 ...),
+# and お邪魔します is one N5 card (the owner's call).
+# 60: plan 355 -- the audit's respelled cards (包丁, 引き返す, おむつ, さほど,
+# ありのまま) and ten new ones (ふるさと, 水着, 実家, 見つめる, 思い切って,
+# 見上げる, 水面, ありふれる, ふらふら, 洗面所) badge the words they name.
+LOCAL_REV = 60
 
 
 def analyze_local(text: str, level: str | None = None, before: str = "", after: str = "") -> dict:

@@ -133,18 +133,28 @@ jobs:
     # App Store Connect takes only builds made with the iOS 26 SDK or
     # later, which is Xcode 26's. macos-15's default Xcode is 16.4: v1.1.5
     # was signed, archived and exported there, then refused at the upload.
-    # macos-26's default is Xcode 26.
+    # macos-26's default is Xcode 26. From April 2027 it takes only the
+    # iOS 27 SDK (Xcode 27); build 1242 got ITMS-90725 as the notice. The
+    # newest Xcode the image has is selected below, so the day a runner
+    # image carries Xcode 27 the build uses it; raise MIN_XCODE to 27 then.
     runs-on: macos-26
+    env:
+      MIN_XCODE: 26
     steps:
       # Checked first, so a runner image that moves its default back costs
       # seconds, not a whole archive.
-      - name: Xcode 26 or later
+      - name: Newest Xcode, 26 or later
         run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
           major=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')
-          if [ "${major:-0}" -lt 26 ]; then
-            echo "::error::Xcode ${major} is too old: App Store Connect takes only builds made with Xcode 26 or later"
+          if [ "${major:-0}" -lt "$MIN_XCODE" ]; then
+            echo "::error::Xcode ${major} is too old: App Store Connect takes only builds made with Xcode ${MIN_XCODE} or later"
             exit 1
+          fi
+          if [ "${major:-0}" -lt 27 ]; then
+            echo "::warning::Built with Xcode ${major}: from April 2027 App Store Connect takes only the iOS 27 SDK (Xcode 27), ITMS-90725"
           fi
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

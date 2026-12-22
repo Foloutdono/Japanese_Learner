@@ -112,6 +112,8 @@ WITH routes(route) AS (VALUES
     ('/practice/composition/:level'),
     ('/practice/conversation'),
     ('/practice/conversation/:scenario/:mode'),
+    ('/practice/drill'),
+    ('/practice/drill/run'),
     ('/dictionary'),
     ('/dictionary/analyzer'),
     ('/profile'),
@@ -230,6 +232,21 @@ WHERE name IN ('favorite_toggle', 'deck_publish', 'deck_unpublish', 'deck_subscr
   AND at >= now() - ({{days}} || ' days')::interval
   AND user_id NOT IN {{snippet: internal_users}}
 GROUP BY 1 ORDER BY 3 DESC, 2 DESC;
+
+-- ==== question
+-- title: Cahiers de kanji (練習帳)
+-- display: table
+-- size: 12x7
+-- description: plan 353 : les feuilles commencées (d'où viennent leurs kanji), finies, et envoyées (comment). Jamais un kanji ni l'image.
+SELECT name AS "Événement",
+       coalesce(props->>'source', '—') AS "Source",
+       coalesce(props->>'how', '—') AS "Comment",
+       count(*) AS "Fois", count(DISTINCT user_id) AS "Apprenants"
+FROM event_log
+WHERE name IN ('drill_start', 'drill_finish', 'drill_share')
+  AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1, 2, 3 ORDER BY 1, 4 DESC;
 
 -- ==== question
 -- title: Chansons mises en decks (歌)

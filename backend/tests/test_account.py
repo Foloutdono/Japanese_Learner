@@ -100,6 +100,10 @@ def _seed(uid):
                 (uid,),
             )
             cur.execute(
+                "INSERT INTO mailbox_reads (user_id, letter_id) VALUES (%s, 'mailbox')",
+                (uid,),
+            )
+            cur.execute(
                 "INSERT INTO credit_ledger (user_id, delta, reason, ref) VALUES (%s, 30, 'grant', 'probe')",
                 (uid,),
             )
@@ -151,6 +155,7 @@ def test_delete_user_rows_empties_every_table_and_keeps_other_users():
                 assert seeded["review_log"] >= 1 and seeded["card_modes"] >= 1
                 assert seeded["user_profiles"] == 1 and seeded["daily_usage"] == 1
                 assert seeded["dictionary_favorites"] == 1
+                assert seeded["mailbox_reads"] == 1
                 assert seeded["phrase_history"] == 1
                 assert seeded["credit_ledger"] == 1
                 assert seeded["agenda_blocks"] == 1
@@ -185,6 +190,25 @@ def test_route_erases_rows_then_the_auth_user(client, monkeypatch):
     assert body["deleted"] == {"user_profiles": 1}
     # Rows first, auth second — the order the module docstring argues for.
     assert [c[0] for c in calls] == ["rows", "auth"]
+
+
+def test_a_failing_after_task_does_not_stop_the_erasure(client, monkeypatch):
+    """The duels' after-tasks only forget another player's cache: one
+    that raises is logged, and the history is still forgotten and the
+    sign-in still removed, after rows already committed."""
+    calls = []
+
+    def rows(cur, uid, after=None):
+        after.append(lambda: (_ for _ in ()).throw(RuntimeError("cache")))
+        after.append(lambda: calls.append("second task"))
+        return {}
+
+    monkeypatch.setattr(account, "delete_user_rows", rows)
+    monkeypatch.setattr(account.srs, "forget_history", lambda uid: calls.append("forget"))
+    monkeypatch.setattr(account, "_delete_auth_user", lambda uid: calls.append("auth") or True)
+    r = client.delete("/api/account")
+    assert r.status_code == 200
+    assert calls == ["second task", "forget", "auth"]
 
 
 def test_route_reports_502_when_the_auth_user_survives(client, monkeypatch):

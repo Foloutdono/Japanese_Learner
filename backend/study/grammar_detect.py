@@ -370,6 +370,13 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜なくてもいいです": (("なくてもいい", ("なくていい", "なくてもよい", "なくてよい")),),
     "〜といい／〜たらいい／〜ばいい": (("ばいい", ("ばよい",)), ("たらいい", ("たらよい",)), ("だらいい", ("だらよい",))),
     "〜ものなら": (("ものなら", ("もんなら",)),),
+    # (said short, as speech says it: 機長っていうのは, 猫っていう名前, plan 348)
+    "〜というのは": (("というのは", ("っていうのは", "って言うのは")),),
+    "〜という": (("という", ("っていう", "って言う")),),
+    # (said short, 育成っていうと, 東京っていえば, and in the kanji
+    # writing gives "say" too, 夏と言えば: plan 350)
+    "〜というと／〜といえば": (("というと", ("と言うと", "っていうと", "って言うと")),
+                          ("といえば", ("と言えば", "っていえば", "って言えば"))),
     # (the written negative: 信用してはならぬ, plan 272)
     "〜てはならない": (("てはならない", ("てはならぬ", "てはならず", "てはなるまい")),
                     ("ではならない", ("ではならぬ", "ではならず", "ではなるまい"))),
@@ -382,6 +389,10 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜もので": (("もので", ("もんで",)),),
     "〜ものだから": (("ものだから", ("もんだから",)),),
     "〜はずがない": (("はずがない", ("はずがなかろう", "はずはなかろう", "はずもない", "はずがありません")),),
+    # (said without its が, as its lesson's "Spoken: わけない" says: 帰る
+    # わけないよ, 帰るわけなくない？; held to a predicate by
+    # _wakenai_refused, plan 350)
+    "〜わけがない": (("わけがな", ("わけな",)), ("訳がな", ("訳な",))),
     "〜くなる／〜になる": (("くなる", ("くなれ",)), ("になる", ("になれ",))),
     # (ご + a する-noun, as the lesson's own 足元にご注意ください; and the
     # old imperative, おやめくだされ, plan 272)
@@ -404,7 +415,8 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜でなくてなんだろう": (("なんだろう", ("何だろう", "なんであろう", "何であろう")),),
     "〜とあれば": (("とあれば", ("とあらば",)),),
     "〜じゃないか": (("じゃないか", ("ではないか", "じゃありませんか", "ではありませんか")),),
-    "〜ことがある": (("ことがあ", ("ことはあ", "こともあ")), ("事があ", ("事はあ", "事もあ"))),
+    # (行ったことのある人: が as の in a clause before its noun, plan 348)
+    "〜ことがある": (("ことがあ", ("ことはあ", "こともあ", "ことのあ")), ("事があ", ("事はあ", "事もあ", "事のあ"))),
     # (old speech: なりませぬ, 叱られまするぞ; the west's じゃろう and
     # てまう, plan 272)
     "〜ます／〜ません": (("ません", ("ませぬ",)), ("ます", ("まする",))),
@@ -1603,14 +1615,20 @@ _ALSO_AFTER = {"〜か（間接疑問）": frozenset({"adjective", "other"}),
                "〜にわたって": frozenset({"adjective"}),
                # (金持ちが幸せとは限らない: a noun, its copula left out)
                "〜とは限らない": frozenset({"noun", "pronoun", "suffix", "other"}),
-               "〜といっても過言ではない": frozenset({"noun", "pronoun", "suffix"})}
+               "〜といっても過言ではない": frozenset({"noun", "pronoun", "suffix"}),
+               # (行こうかと思う, "I'm thinking of going"; the west's copula
+               # や, そうやと思う, plan 348: _thought_refused holds which)
+               "〜と思います": frozenset({"particle"})}
 
 
 # The nouns of time 〜うちに's の follows (今のうちに, 夏休みのうちに): 家の
 # うちに入る is "into the house".
 _TIMES_OF_UCHI = frozenset({"今", "朝", "昼", "夜", "夕方", "午前", "午前中", "午後", "今日", "今夜", "今週", "今月",
                             "今年", "一日", "夏", "冬", "春", "秋", "夏休み", "冬休み", "春休み", "休み", "若い頃",
-                            "学生時代", "子供", "子ども", "週末", "明日", "あした", "数日", "数年", "期間", "在学中"})
+                            "学生時代", "子供", "子ども", "週末", "明日", "あした", "数日", "数年", "期間", "在学中",
+                            # (a stage of a life, 学生のうちに: "while still a student", plan 348;
+                            # 先生のうちに is the teacher's house)
+                            "学生", "小学生", "中学生", "高校生", "大学生", "独身", "新婚"})
 
 
 def _noun_before_no_fits(pattern: str, tokens, no) -> bool:
@@ -1619,7 +1637,9 @@ def _noun_before_no_fits(pattern: str, tokens, no) -> bool:
     if pattern != "〜うちに":
         return True
     k = tokens.index(no)
-    return k > 0 and (tokens[k - 1].surface in _TIMES_OF_UCHI or tokens[k - 1].counter
+    # (the noun whole, its suffix with it: 小学 + 生)
+    whole = tokens[k - 2].surface + tokens[k - 1].surface if k > 1 and tokens[k - 1].pos == "suffix" else None
+    return k > 0 and (tokens[k - 1].surface in _TIMES_OF_UCHI or whole in _TIMES_OF_UCHI or tokens[k - 1].counter
                       or tokens[k - 1].surface.endswith(("中", "間", "時代")))
 
 
@@ -2043,12 +2063,15 @@ def _shaped(sentence, tokens, level, pattern, parts):
 
 # The short forms whose ending is their own, not their lessons' (plan
 # 272): に伴い ends on a verb's stem where に伴って ends on て, もんじゃ
-# on the old copula, はずがなかろう on the old volitional, and
-# 優しくなれる inside なる's potential.
+# on the old copula, はずがなかろう on the old volitional,
+# 優しくなれる inside なる's potential, and わけない on the adjective.
 _OWN_ENDINGS = {
     "〜に伴って": ("に伴い", "にともない"),
     "〜ものだ": ("もんじゃ", "ものじゃ"),
     "〜はずがない": ("はずがなかろう", "はずはなかろう"),
+    # (わけない said without its が: the tagger's ない is then the
+    # adjective, where わけがない's lessons end on an ending, plan 350)
+    "〜わけがない": ("わけない", "わけなく", "わけなかっ", "訳ない", "訳なく", "訳なかっ"),
     "〜くなる／〜になる": ("くなれ", "になれ"),
     "〜に限って": ("に限り", "にかぎり"),
     "〜通りに": ("どおり",),
@@ -4713,6 +4736,9 @@ def _casual_request_spans(tokens):
                                                            or tokens[i - 2].surface in ("ちょっと", "ちょ")))
         if prev.pos == "verb" and not prev.cform.startswith("連用形"):
             continue                    # (寝るで: the west's で after a plain verb, "you know", plan 272)
+        if prev.lemma in ("思う", "思える") and i >= 2 and tokens[i - 2].pos == "particle" \
+                and tokens[i - 2].surface in ("と", "って"):
+            continue                    # (見てみるかと思って: "thinking …", a line that goes on, plan 348)
         if not (prev.pos == "verb" or negative or kept) or not (_asks_and_ends(tokens, i) or twice or hold or (
                 again and i + 1 < len(tokens) and tokens[i + 1].pos == "symbol")):
             continue
@@ -5629,12 +5655,14 @@ def _sorede_refused(tokens, start: int, end: int, _segments) -> bool:
 def _kadouka_spans(tokens):
     """〜かどうか after a noun as after a predicate (本当かどうか, 学生か
     どうか): the lessons show only the second, and the letters were held
-    to them (plan 152)."""
+    to them (plan 152). And after the explaining の (降りられたのか
+    どうか, plan 348)."""
     out = []
     for i in range(1, len(tokens) - 2):
-        a, b, c = tokens[i], tokens[i + 1], tokens[i + 2]
+        a, b, c, p = tokens[i], tokens[i + 1], tokens[i + 2], tokens[i - 1]
         if (a.surface == "か" and a.pos == "particle" and b.surface == "どう" and c.surface == "か"
-                and tokens[i - 1].pos in ("noun", "pronoun", "suffix", "other", "verb", "adjective", "auxiliary")):
+                and (p.pos in ("noun", "pronoun", "suffix", "other", "verb", "adjective", "auxiliary")
+                     or (p.surface in ("の", "ん") and i >= 2 and tokens[i - 2].pos in ("verb", "adjective", "auxiliary")))):
             out.append((a.start, c.end))
     return out
 
@@ -6760,10 +6788,14 @@ def sentence_like(tokens, e, surfaces) -> bool:
 
 
 def _ya_refused(tokens, s, e, _g) -> bool:
-    """や lists nouns: not いまや, nor や否や."""
+    """や lists nouns: not いまや, nor や否や, nor the west's copula before
+    what is thought or said (その一棟やと思う, plan 348)."""
     prev = _prev_word(tokens, s)
     nxt = _next_word(tokens, e)
     if prev is None or prev.pos not in _NOMINAL or prev.surface in ("いま", "今"):
+        return True
+    if nxt is not None and nxt.surface == "と" and nxt.pos == "particle" \
+            and (v := _next_word(tokens, nxt.end)) is not None and v.lemma in ("思う", "言う"):
         return True
     return nxt is not None and nxt.surface.startswith("否")
 
@@ -7426,7 +7458,49 @@ def _toiu_refused(tokens, s, e, _g) -> bool:
     text = "".join(t.surface for t in tokens if s <= t.start < e)
     if any(s <= t.start < e and t.lemma in ("言う", "いう") and t.surface[:2] in ("いえ", "言え") for t in tokens):
         return True                     # 最大の失敗だといえよう: "one may say", 言える's (plan 272)
+    if text.startswith("って") and not ((n := _next_word(tokens, e)) is not None and n.pos in ("noun", "pronoun", "suffix")):
+        return True                     # 来るって言うよ: what was said, 〜と言います's (plan 348)
     return text.endswith(("いわ", "いえ", "いっ", "言わ", "言え", "言っ")) or _said_by(tokens, s, e)
+
+
+_SONNA = frozenset({"こんな", "そんな", "あんな", "どんな"})
+
+
+def _wakenai_refused(tokens, s, e, _g) -> bool:
+    """わけがない said without its が (帰るわけないよ, そんなわけなくない？)
+    stands after a predicate's plain form or そんな, as the lesson says
+    it (plan 350): after a noun or の, わけない is the adjective "easy"
+    (そんなのわけないよ, わけない仕事), and before a verb わけなく is
+    "easily" (わけなく解いた)."""
+    text = "".join(t.surface for t in tokens if s <= t.start < e)
+    if not text.startswith(("わけな", "訳な")):
+        return False
+    prev = _prev_word(tokens, s)
+    if prev is None or prev.end != s:
+        return True
+    if prev.pos == "adnominal":
+        return prev.surface not in _SONNA
+    return prev.pos not in _PREDICATE or not prev.cform.startswith(("連体形", "終止形"))
+
+
+_GOOD = frozenset({"いい", "よい", "良い", "よかっ", "良かっ", "よろしい"})
+
+
+def _toiuto_refused(tokens, s, e, _g) -> bool:
+    """〜というと／〜といえば puts a NOUN forward to say what it calls to
+    mind (夏といえば花火, 育成っていうと, plan 350). After a quote, a
+    clause or a cry, と言うと is the verb "say" and the と of "when"
+    (「はい」と言うと、笑った, 帰ると言うと); どちらかといえば is "if
+    anything", 私はといえば "as for me", 何と言えば "what to say", and
+    ごめんと言えばいい "you just have to say sorry". Nor where a verb
+    follows at once, what the saying sets off (バカって言うと怒るよ,
+    "say 'idiot' and he gets angry"): what a topic calls to mind follows
+    a pause, a noun or a judgment (冬といえば寒いよね)."""
+    prev = _prev_word(tokens, s)
+    if prev is None or prev.pos not in ("noun", "pronoun", "suffix") or prev.surface in _QUESTION_WORDS:
+        return True
+    nxt = _next_word(tokens, e)
+    return nxt is not None and (nxt.surface in _GOOD or nxt.lemma in ("良い", "いい", "よい") or nxt.pos == "verb")
 
 
 def _said_by(tokens, s: int, e: int) -> bool:
@@ -7567,11 +7641,17 @@ def _quoted_across_a_comma(tokens, k: int) -> bool:
 def _must_said_short(tokens, k: int) -> bool:
     """Whether the と at tokens[k] is 〜ないといけない said short: a verb's
     ない and と, then nothing but a mark or a softener (もうこんな時間だから、
-    帰らないと。, 早く行かないとね -- plan 306)."""
+    帰らないと。, 早く行かないとね -- plan 306); or だめ for いけない (帰らない
+    とだめだよ, plan 348)."""
     if k < 2 or tokens[k].surface != "と" or tokens[k - 1].lemma != "ない" or tokens[k - 1].pos != "auxiliary" \
             or tokens[k - 2].pos not in ("verb", "auxiliary"):
         return False
-    for u in tokens[k + 1:]:
+    rest = tokens[k + 1:]
+    if rest and rest[0].surface in ("だめ", "ダメ", "駄目"):
+        rest = rest[1:]
+        while rest and (_is_copula(rest[0]) or (rest[0].pos == "auxiliary" and rest[0].lemma in ("です", "た"))):
+            rest = rest[1:]
+    for u in rest:
         if u.pos == "symbol" and u.surface in _UTTERANCE_ENDS:
             return True
         if not (u.pos == "particle" and u.surface in _SOFTENERS):
@@ -7628,6 +7708,25 @@ def _passes_by_word(stem: str) -> bool:
         if "pass" in first or "go past" in first:
             return True
     return False
+
+
+@lru_cache(maxsize=512)
+def _a_nari_word(head: str) -> bool:
+    """Whether the dictionary writes head + なり as a word of its own that
+    is no "in one's own way": 道なり "following the road", 山なり "curved",
+    言いなり "doing as one is told" -- never 私なり "(in) my own way",
+    which is 〜なりに's (plan 348)."""
+    from content import vocab_jmdict_data as jmdict
+
+    word = head + "なり"
+    rows = jmdict.by_kanji(word, limit=3) if any(_is_kanji(c) for c in word) else jmdict.by_kana(word, limit=3)
+    meanings = [(row.get("meaning") or "").lower() for row in rows
+                if (row.get("kanji") or row.get("kana")) == word]
+    return bool(meanings) and not any(w in m for m in meanings for w in ("own", "itself", "way"))
+
+
+def _is_kanji(c: str) -> bool:
+    return "\u4e00" <= c <= "\u9fff" or c in "々〆"
 
 
 def _passes_by(verb) -> bool:
@@ -7745,7 +7844,26 @@ def _toki_refused(tokens, s, e, _g) -> bool:
     if prev is None or prev.pos == "symbol" or (prev.pos == "particle" and prev.surface != "の"):
         return True
     nxt = _next_word(tokens, e)
+    if nxt is not None and _is_copula(nxt) and nxt.surface in ("だっ", "でし") and (
+            prev.surface == "の" or (prev.pos == "auxiliary" and prev.lemma == "た")):
+        # "It was when ...": a time told after a past clause or a noun and
+        # の, in the past (帰ろうとした時だった, 五歳の時だったので, plan 348).
+        # The time a thing is due is no "when" (もう寝るべき時だ).
+        return False
     return nxt is not None and (nxt.surface in ("が", "を", "として") or _is_copula(nxt))
+
+
+# The particles a thought may close on before its と (plan 348): a
+# question wondered (行こうかと思う), what is said to oneself (いいよと
+# 思った), and the west's copula や (そうやと思う).
+_THOUGHT_CLOSERS = frozenset({"か", "かな", "かしら", "よ", "ね", "な", "わ", "ぞ", "ぜ", "や"})
+
+
+def _thought_refused(tokens, s, e, _g) -> bool:
+    """〜と思います after a particle only where a thought ends on it."""
+    prev = _prev_word(tokens, s)
+    return prev is not None and prev.pos == "particle" and not prev.conjunctive \
+        and prev.surface not in _THOUGHT_CLOSERS
 
 
 def _misread(tokens, s, e, kanji: str, readings: tuple[str, ...]) -> bool:
@@ -7831,6 +7949,8 @@ def _pattern_refusals():
         "〜ところだった": lambda t, s, e, g: (p := _prev_word(t, s)) is not None and p.lemma == "た",
         "〜ことは〜が": _koto_wa_ga_refused,
         "〜という": _toiu_refused,
+        "〜わけがない": _wakenai_refused,
+        "〜というと／〜といえば": _toiuto_refused,
         "〜ように": _youni_refused,
         "〜にします": _niwaka_refused,
         # (駅につきますか: 着く conjugating, "arrive" -- no "because of", plan 272)
@@ -7968,15 +8088,21 @@ def _pattern_refusals():
         # (どうやって行く: どうやって, "how", and 行く -- no going on, plan 306)
         "〜ていく／〜てくる": lambda t, s, e, g: (k := _index_at(t, s)) is not None and k >= 2
             and t[k - 1].lemma in ("遣る", "やる") and t[k - 2].surface in ("どう", "こう", "そう", "ああ"),
-        "〜たら": lambda t, s, e, g: (n := _next_word(t, e)) is None or (n.pos == "symbol" and n.surface in _UTTERANCE_ENDS)
+        # たら closing what is said is 〜たらどうですか's (少し気分を変えたら。);
+        # a line left on it, a subtitle's or a song's, is an "if" whose
+        # result is the next line (この動画が気に入ったら | ..., plan 348)
+        "〜たら": lambda t, s, e, g: (n := _next_word(t, e)) is not None and (
+            (n.pos == "symbol" and (n.surface in _UTTERANCE_ENDS or _ends_a_line(n)))
             # (あの日の＿＿＿といったらなかった: 〜といったらない's たら, plan 306)
             or (n.lemma in ("無い", "ない") or n.surface.startswith("ありゃ")) and (p := _prev_word(t, s)) is not None
-            and p.lemma == "言う" and (q := _prev_word(t, p.start)) is not None and q.surface == "と",
+            and p.lemma == "言う" and (q := _prev_word(t, p.start)) is not None and q.surface == "と"),
         "〜と": lambda t, s, e, g: _toka_to_refused(t, s, e, g) or _a_hakata_to(t, s),
         # なくては, なくても and なくていい are "must" and "need not";
         # なくちゃ is 〜なきゃ／〜なくちゃ's
         "〜なくて": lambda t, s, e, g: _followed_by(t, e, "は", "も", "いい", "よい", "よく", "良い", "かまわ", "構わ", "結構")
             or not "".join(x.surface for x in t if s <= x.start < e).endswith("て"),
+        "〜と思います": _thought_refused,
+        "〜なりに": lambda t, s, e, g: (p := _prev_word(t, s)) is not None and _a_nari_word(p.surface),
         "〜ば": lambda t, s, e, g: (p := _prev_word(t, s)) is not None and (
             p.lemma == "因る" or (p.surface in ("なけれ", "ね") and _followed_by(t, e, "いけ", "なら", "なり"))),
         "可能形 〜(ら)れる": lambda t, s, e, g: ("".join(x.surface for x in t if s <= x.start < e) == "いけ"
@@ -9099,7 +9225,8 @@ def _never_done_spans(tokens):
     """〜ことがある in its plain negative, which no lesson writes (plan
     314): 嘘をついたことがない, 行ったことはない, 見たこともない -- "have
     never done". ない is no form of ある to the tokenizer, and the lesson's
-    negative is 見たことがありません."""
+    negative is 見たことがありません. Before a noun its が is の (誰にも話
+    したことのない思い出, plan 348)."""
     out = []
     for i, t in enumerate(tokens):
         if not (t.surface in ("こと", "事") and t.pos == "noun" and i >= 1 and tokens[i - 1].lemma == "た"
@@ -9108,7 +9235,7 @@ def _never_done_spans(tokens):
         if i >= 2 and tokens[i - 2].lemma in ("越す", "超す", "こす"):
             continue                   # (早いに越したことはない: "nothing beats", 〜に越したことはない)
         particle, nai = tokens[i + 1], tokens[i + 2]
-        if particle.pos == "particle" and particle.surface in ("が", "は", "も") \
+        if particle.pos == "particle" and particle.surface in ("が", "は", "も", "の") \
                 and nai.lemma in ("無い", "ない") and nai.pos == "adjective":
             out.append((t.start, nai.end))
     return out
@@ -9232,6 +9359,31 @@ def _quoted_said_spans(tokens):
             if u.pos == "verb" and u.lemma in ("言う", "云う"):
                 out.append(((t.start, t.end), (u.start, u.end)))
                 break
+    return out
+
+
+def _tte_said_spans(tokens):
+    """〜と言います said short, its と said って (plan 348): 来ないって言って
+    た, 田中って言いました -- the quote's って before 言う in a form that
+    says it was said. Never before a noun or の, 〜という's and 〜という
+    のは's (猫っていう名前), nor 言える's いえ (っていえば), nor ても, 〜と
+    いっても's."""
+    out = []
+    for i in range(1, len(tokens) - 1):
+        t, say = tokens[i], tokens[i + 1]
+        if not (t.surface == "って" and t.pos == "particle" and tokens[i - 1].pos != "symbol"
+                and say.pos == "verb" and say.lemma in ("言う", "云う") and say.start == t.end):
+            continue
+        if say.surface[:2] in ("いえ", "言え"):
+            continue
+        after = tokens[i + 2] if i + 2 < len(tokens) else None
+        if after is not None and after.conjunctive and after.surface in ("て", "で") and i + 3 < len(tokens) \
+                and tokens[i + 3].surface == "も":
+            continue                   # (食べ放題って言っても: 〜といっても's "even if one says")
+        if say.cform.startswith(("連用形", "未然形")) or after is None or (
+                after.pos == "symbol" and after.surface in _UTTERANCE_ENDS) or (
+                after.pos == "particle" and after.surface in _SOFTENERS):
+            out.append(((t.start, t.end), (say.start, say.end)))
     return out
 
 
@@ -10173,6 +10325,7 @@ _EXTRA_RULES = (
     ("何も／誰も〜ない", _nothing_spans),
     ("〜より〜のほうが", _rather_than_spans),
     ("〜と言います", _quoted_said_spans),
+    ("〜と言います", _tte_said_spans),
     ("〜ために", _because_of_spans),
     *((p, partial(_ga_predicate_for, p)) for p in ("〜が好きです", "〜がきらいです", "〜が上手です／下手です",
                                                    "〜が分かります")),
@@ -10284,14 +10437,16 @@ _SELF_EVIDENT = frozenset({_humble_itasu_spans, _ppoi_spans, _temae_spans, _with
                            _sound_toiu_spans,
                            # (plan 314: the lessons write the polite negative,
                            # and といっても after a clause only)
-                           _never_done_spans, _that_said_spans})
+                           _never_done_spans, _that_said_spans,
+                           # (plan 348: the lessons write と; speech says って)
+                           _tte_said_spans})
 
 
 # Rules that read a point their lessons write otherwise, and so vouch for
 # no other rule of it (plan 272): 〜があります／います's stem rule on いる
 # stays dead whatever _existence_spans finds in its lessons.
 _CONFIRMS_NOTHING = frozenset({_existence_spans, _ask_for_spans, _without_spans, _nothing_spans,
-                               _rather_than_spans, _quoted_said_spans, _because_of_spans,
+                               _rather_than_spans, _quoted_said_spans, _tte_said_spans, _because_of_spans,
                                *(rule for _p, rule in _EXTRA_RULES if getattr(rule, "func", None) is _ga_predicate_for)})
 
 

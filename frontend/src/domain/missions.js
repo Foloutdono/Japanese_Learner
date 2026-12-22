@@ -44,9 +44,7 @@ export function doneCount(day) {
 
 /** The day's sum, as a learner is paid it: the three and their bonus. */
 export function daySum(day) {
-  const list = [...(day?.missions ?? []), ...(day?.bonus ? [day.bonus] : [])]
-  const credits = list.reduce((n, m) => n + m.credits, 0)
-  return credits > 0 ? `+${credits}` : `+${list.reduce((n, m) => n + m.xp, 0)} XP`
+  return rewardText(sumOf([...(day?.missions ?? []), ...(day?.bonus ? [day.bonus] : [])]))
 }
 
 /** Several rewards as one: what a "collect all" says it will pay. */

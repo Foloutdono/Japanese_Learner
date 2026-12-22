@@ -1,3 +1,0 @@
-dictionnary :
-- vary used in these word to capture more readings.
-- preselect kana to fill the space better

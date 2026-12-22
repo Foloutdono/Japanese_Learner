@@ -1,4 +1,4 @@
-import { isValidElement } from 'react'
+import { isValidElement, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialog } from '../../hooks/useDialog'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
@@ -57,8 +57,34 @@ function Mark({ icon: Icon, line }) {
   )
 }
 
+// While a sheet is up the page under it is not seen (the scrim is 55%
+// black), and Today's print under it is thousands of shapes on
+// compositor layers. A phone's WebView that keeps them rastered behind a
+// panel, a scrim and the bars drops tiles: the sheet's lower half and its
+// scrim go unpainted and the gate and the tab bar show through, flickering
+// (the owner's screenshots, 2026-12-02). So a sheet raises a flag on the
+// document, `data-sheet`, and the print lets its layers go while it is
+// there (index.css, "the print under a sheet"). A count, not a boolean: a
+// sheet over a sheet must not clear the flag when the top one closes.
+let sheetsUp = 0
+function useSheetFlag() {
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    sheetsUp += 1
+    root.dataset.sheet = ''
+    return () => {
+      sheetsUp -= 1
+      if (sheetsUp <= 0) {
+        sheetsUp = 0
+        delete root.dataset.sheet
+      }
+    }
+  }, [])
+}
+
 function Panel({ onClose, title, sub, icon, line, sumi, label, children, className, over = false, initialFocus = null, dismiss = false }) {
   const desk = useDesk()
+  useSheetFlag()
   // Only the desk's ✕ reads it: a sheet can stand outside a language
   // provider (a hook's own test), and must not need one to open.
   const t = useLang()?.t

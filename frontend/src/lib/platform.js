@@ -102,6 +102,37 @@ export async function saveBlob(blob, filename) {
   downloadBlob(blob, filename)
 }
 
+/** An image for the learner to send on (the recap, a ticket): the
+ *  shell's share sheet through its plugin; on the web the system's
+ *  sheet with the file where there is one, else a download. Resolves
+ *  'shared', 'downloaded', 'cancelled' or 'failed'. */
+export async function shareImage(blob, filename, text) {
+  if (isNative()) {
+    try {
+      const n = await native()
+      return await n.shareImage(blob, filename, text)
+    } catch {
+      return 'failed'
+    }
+  }
+  const file = typeof File === 'function' ? new File([blob], filename, { type: blob.type || 'image/png' }) : null
+  if (file && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], ...(text ? { text } : {}) })
+      return 'shared'
+    } catch (e) {
+      if (e?.name === 'AbortError') return 'cancelled'
+      // Refused (the tap forgotten, a policy): the download below.
+    }
+  }
+  try {
+    downloadBlob(blob, filename)
+  } catch {
+    return 'failed'
+  }
+  return 'downloaded'
+}
+
 /** The OS's notification prompt -- the system's own words, never a
  *  drawing of them. Resolves false where there is nothing to ask. */
 export async function requestNudgePermission() {
@@ -218,7 +249,9 @@ const OPEN_PATHS = { today: '/today', run: '/today/run' }
  *  other link (the OAuth callback shares the scheme). */
 export function openPath(url) {
   const m = /^app\.tsuji:\/\/open\/([a-z]+)\/?$/.exec(String(url ?? ''))
-  return (m && OPEN_PATHS[m[1]]) || null
+  // Own keys only: any app can fire the scheme, and /open/constructor
+  // read Object's own constructor off the prototype.
+  return (m && Object.hasOwn(OPEN_PATHS, m[1]) && OPEN_PATHS[m[1]]) || null
 }
 
 /** 'HH:MM' → { hour, minute }, or null for anything that is not a clock. */

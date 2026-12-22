@@ -11,7 +11,7 @@ import ThemeSelector from '../components/selection/ThemeSelector'
 import ThemeLevelSelector from '../components/selection/ThemeLevelSelector'
 import ModeSelector from '../components/selection/ModeSelector'
 import { MODES as STUDY_MODES, FAST_REVIEW, modePickerEntries } from '../domain/studyModes'
-import { tierLabelFor, tierAtSize } from '../domain/tiers'
+import { tierLabelFor, tierAtSize, DEFAULT_TIER_SIZE, TIER_SIZE_OPTIONS } from '../domain/tiers'
 import { THEME_LEVELS, themeLabelFor, themeLevelLabel, isThemeLevel } from '../domain/themes'
 import { useDesk } from '../hooks/useDesk'
 import { StationSplit, LevelRedirect } from '../components/selection/StationSplit'
@@ -69,7 +69,10 @@ export default function VocabScreen({ session }) {
   const levelsPage = page === 'levels'
   const tiersPage = page === 'tiers'
   const themesPage = page === 'themes'
-  const tierSize = Number(sp.get('size')) || 200
+  // A size the server does not cut tiers at (a hand-typed ?size=150)
+  // would 422 every list and figure: it reads as the default instead.
+  const askedSize = Number(sp.get('size'))
+  const tierSize = TIER_SIZE_OPTIONS.includes(askedSize) ? askedSize : DEFAULT_TIER_SIZE
   const jmdict = sp.get('domain') === 'jmdict'
   const freqDomain = jmdict ? 'vocab_jmdict' : 'vocab'
 
@@ -186,6 +189,11 @@ export default function VocabScreen({ session }) {
   // does not exist.
   if (level && !LEVELS.includes(level)) return <Navigate replace to={`${BASE}/levels`} />
   if (themeLevel && !isThemeLevel(themeLevel)) return <Navigate replace to={`${BASE}/theme/${theme}`} />
+  // A tier is a whole number from 1: /tier/abc would label its stop
+  // NaN–NaN and ask the stats for tier=NaN, so it goes back to the tiers.
+  if (tier && !/^[1-9]\d{0,5}$/.test(tier)) {
+    return <Navigate replace to={`${BASE}/tiers?size=${tierSize}${jmdict ? '&domain=jmdict' : ''}`} />
+  }
 
   // ── The platforms: a stop's modes ──
   const sub = level ? `${level} · ${t[`levelHint${level}`] ?? ''}`

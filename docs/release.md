@@ -32,7 +32,7 @@ reaches a tag.
 Two branches. **`main` is where work lands and is tested; `production` is
 what learners run.** Render (the backend) and Vercel (the frontend) deploy
 `production` only, and `.github/workflows/promote.yml` fast-forwards it to
-`main` once a day between 01:00 and 05:00 UTC, to the newest commit of
+`main` once a night, as the 01:00-05:00 UTC window opens, to the newest commit of
 `main` whose CI passed (the head, or the last one before a red or still
 running head) when that is ahead of it. So:
 
@@ -40,10 +40,21 @@ running head) when that is ahead of it. So:
 - Every deploy restarts the one-worker backend, and a learner opening the
   app meanwhile waits on the boot gate (the `boot_timeout` events in the
   trail). One restart a day, in the small hours, keeps that off the day.
-  GitHub starts a scheduled run late (the old 03:17 cron ran between 08:00
-  and 11:40 UTC), so the workflow is tried seven times from 16:17 UTC on
-  and ships only from a try that starts inside 01:00-05:00 UTC (plan 312).
-  A manual run ships whenever it is pressed.
+  GitHub starts a scheduled run late and drops some (the old 03:17 cron
+  ran between 08:00 and 11:40 UTC; seven crons from 16:17 gave about two
+  runs a day, and none started inside the window from 28 November to 2
+  December 2026, so nothing shipped). So a scheduled run no longer has to
+  start in the window: it is tried every four hours, and the first run
+  still under way waits for the window (the `wait` job, hops of 5h30
+  under GitHub's six-hour job limit, up to a day in all) and picks and
+  ships the newest green commit when it opens. Any later run finds it
+  waiting and steps aside (the `gate` job). A scheduled run therefore
+  shows as *in progress* for most of a day: that is the release waiting,
+  and cancelling it skips that night (the next try waits again). The
+  `promote` job checks the hour itself before it pushes, so a scheduled
+  run never ships outside the window whatever happened before it.
+  A manual run ships whenever it is pressed, and is never held behind a
+  waiting run.
 - **Learners are warned first (plan 265).** Before it pushes, the
   workflow tells the running backend the minute of the push
   (`POST /api/release/notice`), waits that long (10 minutes; a manual
@@ -52,7 +63,8 @@ running head) when that is ahead of it. So:
   at 03:27: the app may stall for a few minutes", then "under way". The
   restart clears it (the notice lives in the old process's memory), a
   failed push takes it down, and an orphan expires 30 minutes after its
-  minute. So the daily push lands at about 03:27 UTC.
+  minute. So the daily push lands at about 01:10 UTC (later only when a
+  scheduled run happens to start inside the window).
 - `production` never holds a commit `main` did not hold first, so there is
   nothing to merge back. Never push to it by hand: the workflow refuses to
   promote while it holds a commit `main` lacks.

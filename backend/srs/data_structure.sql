@@ -317,6 +317,9 @@ CREATE TABLE user_profiles (
     -- {line: [field]}. NULL = never chosen, today's card
     -- (study/card_contents.py).
     card_contents JSONB,
+    -- 好み — the learner's choices, {key: value} (plan 349,
+    -- study/study_prefs.py). NULL is never chosen: every default.
+    study_prefs JSONB,
     -- 署名 (plan 247): the first name the card prints, in any script, up
     -- to 24 characters -- not the username, which stays the public
     -- handle (番付, the library). NULL = never asked (an account boarded
@@ -995,6 +998,25 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
+-- 練習帳 (the kanji drill sheet, plan 353): one row per sheet written.
+-- Owned by routes/drill.py. Figures and the kanji the app dealt, never a
+-- line the learner drew: those stay on the device, in the sheet. `redone`
+-- is the strokes begun away from their start or lifted short, summed.
+CREATE TABLE drill_log (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    kanji       TEXT NOT NULL,
+    cells       SMALLINT NOT NULL,
+    seconds     INTEGER NOT NULL,
+    strokes     INTEGER NOT NULL,
+    redone      INTEGER NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE drill_log ENABLE ROW LEVEL SECURITY;
+
+CREATE INDEX idx_drill_log_user
+ON drill_log(user_id, created_at);
+
 -- 作文 (composition, plan 125): one row per sentence the learner wrote
 -- from a grammar point and graded. Owned by routes/composition.py,
 -- created there at import time.
@@ -1103,6 +1125,19 @@ CREATE TABLE dictionary_favorites (
     PRIMARY KEY (user_id, kind, key)
 );
 ALTER TABLE dictionary_favorites ENABLE ROW LEVEL SECURITY;
+
+-- ── 郵便受け — the mailbox's letters read ─────────────────────────
+-- Owned by routes/mailbox.py (plan 347). One row per letter a learner
+-- has read; the letters themselves are content/mailbox.json. No cascade
+-- from auth (ADR 0010): DELETE /api/account and
+-- scripts/purge_orphans.py clear it.
+CREATE TABLE mailbox_reads (
+    user_id   TEXT NOT NULL,
+    letter_id TEXT NOT NULL,
+    read_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, letter_id)
+);
+ALTER TABLE mailbox_reads ENABLE ROW LEVEL SECURITY;
 
 -- ── 時間割 — the learner's weekly agenda ───────────────────────────
 -- Owned by routes/agenda.py (plan 181). One row per study block: a

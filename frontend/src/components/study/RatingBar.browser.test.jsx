@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { userEvent } from 'vitest/browser'
+import { useState } from 'react'
 import { LangProvider } from '../../LangContext'
 import RatingBar from './RatingBar'
 
@@ -90,6 +92,61 @@ describe('RatingBar keyboard contract — six buttons', () => {
     press('1')
     press('6')
     expect(onRate).not.toHaveBeenCalled()
+  })
+})
+
+// Feedback 36: on a computer, the digit that rated a card was typed into
+// the next one's field. Rated, the next card is drawn before the browser
+// types the key, and a fill-in card's field takes focus as it mounts.
+// Real keys (userEvent), so the browser's own typing is what is tested.
+describe('RatingBar keeps its digit', () => {
+  function Run() {
+    const [rated, setRated] = useState(false)
+    return (
+      <LangProvider>
+        {rated
+          ? <input aria-label="next answer" autoFocus />
+          : <RatingBar scale="full" active onRate={() => setRated(true)} />}
+      </LangProvider>
+    )
+  }
+
+  it('out of the next card\'s field', async () => {
+    const screen = await render(<Run />)
+    await userEvent.keyboard('1')
+    const field = screen.getByRole('textbox', { name: 'next answer' })
+    await expect.element(field).toHaveFocus()
+    expect(field.element().value).toBe('')
+  })
+
+  it('leaves every other key to the field', async () => {
+    const onRate = vi.fn()
+    const screen = await render(
+      <LangProvider>
+        <input aria-label="answer" autoFocus />
+        <RatingBar scale="full" active onRate={onRate} />
+      </LangProvider>,
+    )
+    const field = screen.getByRole('textbox', { name: 'answer' })
+    await expect.element(field).toHaveFocus()
+    await userEvent.keyboard('denki')
+    expect(onRate).not.toHaveBeenCalled()
+    expect(field.element().value).toBe('denki')
+  })
+
+  it('out of the answered card\'s own field', async () => {
+    const onRate = vi.fn()
+    const screen = await render(
+      <LangProvider>
+        <input aria-label="answer" autoFocus />
+        <RatingBar scale="full" active onRate={onRate} />
+      </LangProvider>,
+    )
+    const field = screen.getByRole('textbox', { name: 'answer' })
+    await expect.element(field).toHaveFocus()
+    await userEvent.keyboard('2')
+    expect(onRate).toHaveBeenCalledWith(4)
+    expect(field.element().value).toBe('')
   })
 })
 

@@ -59,7 +59,7 @@ from pydantic import BaseModel, Field
 
 import psycopg2.extras
 
-from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
 from core import credits, events, learner_modes, review_plan, rush
 from core.db import db_conn
 from core.lines import lines_or_all
@@ -1176,7 +1176,7 @@ def get_today_ahead(at: str = Query(..., description="comma-separated ISO instan
 
 
 @router.get("/api/today/cards")
-def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = "", lanes: str = "", lang: str = "fr",
+def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = Query("", max_length=EXCLUDE_MAX), lanes: str = "", lang: str = "fr",
                     only: str = "", quota: str = "", unit: str = "", extra: bool = False,
                     user_id: str = Depends(get_user_id)):
     """

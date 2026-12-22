@@ -79,6 +79,15 @@ describe('SpeakButton', () => {
     expect(said).toEqual(['こんにちは'])
   })
 
+  it('says a sentence whole, past its 、, where it is told it is one', async () => {
+    const fake = installFake([{ lang: 'ja-JP' }])
+    const jp = 'その取っ手を右にねじると、箱が開きます。'
+    const screen = await render(<SpeakButton text={jp} t={t} sentence />)
+    screen.container.querySelector('button').click()
+    const said = fake.speak.mock.calls.map(([u]) => u.text).filter(text => text.trim())
+    expect(said).toEqual([jp])
+  })
+
   it('does not let the click bubble, so a wrapping click handler never fires', async () => {
     installFake([{ lang: 'ja-JP' }])
     const wrapperClick = vi.fn()

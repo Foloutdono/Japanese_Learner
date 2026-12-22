@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import { apiFetch, apiJson } from '../lib/api'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
@@ -158,13 +158,20 @@ export default function GrammarRun({ session }) {
 
   // Deck progress for the current level+mode, fetched independently
   // from the card so it never blocks card navigation.
-  function loadProgress(lvl, m) {
+  // Deck progress is asked again once a review has landed, never beside
+  // it: asked as the POST leaves, the stats were often read before the
+  // answer was written, and the bar lagged a card behind. `progressGen`
+  // moves with the deck shown, so a reply for the deck left behind
+  // (a level switched while it was on its way) is dropped.
+  const progressGen = useRef(0)
+  function loadProgress(lvl, m, gen = progressGen.current) {
     apiFetch(`/api/grammar/level-stats?level=${encodeURIComponent(lvl)}&mode=${m}`, session)
-      .then(r => r.json())
-      .then(data => setProgress(data?.error ? null : data))
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => { if (gen === progressGen.current) setProgress(data) })
       .catch(() => {})
   }
   useEffect(() => {
+    progressGen.current += 1
     if (valid && !reviewing) loadProgress(level, mode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, mode])
@@ -193,10 +200,12 @@ export default function GrammarRun({ session }) {
     })) return
 
     setShowRating(false)
-    loadProgress(level, mode)
+    const gen = progressGen.current
 
     // Fire-and-forget: this only has to persist the review.
-    sendReview('/api/grammar/review', session, { card_id: card.card_id, mode, quality, prev_stage: card.stage }).catch(() => {})
+    sendReview('/api/grammar/review', session, { card_id: card.card_id, mode, quality, prev_stage: card.stage })
+      .catch(() => {})
+      .finally(() => loadProgress(level, mode, gen))
   }
 
   function onMCQAnswer(choice) {
@@ -377,7 +386,7 @@ export default function GrammarRun({ session }) {
         {card && !loading && !gated && (
           <>
             <HintBar available={availableHints} active={activeHints}
-                     onToggle={toggleHint} disabled={gates.locked} />
+                     onToggle={toggleHint} disabled={gates.locked} session={session} />
 
             <CardTransition
               className="grammar-card-boost"
@@ -386,12 +395,13 @@ export default function GrammarRun({ session }) {
               stage={card.stage}
               progress={card.progress ?? null}
               ladder={Boolean(card.step)}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               <PromptCard className="grammar-prompt" foot={cardFoot}>
                 {/* The point's steps in the card's corner (plan 194);
                     Choisir and Construire draw their own. */}
-                {step && !isContrast && !isBuild && <PointLine card={card} t={t} />}
+                {step && !isContrast && !isBuild && <PointLine card={card} revealed={answered} t={t} />}
                 {/* Every mode here is the same card with a different
                     front: a rule, a meaning, or a sentence. The flip is
                     the reveal in all three, and switching the choices on

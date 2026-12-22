@@ -51,6 +51,9 @@ describe('formatTimecode', () => {
     expect(formatTimecode(5)).toBe('0:05')
     expect(formatTimecode(65)).toBe('1:05')
     expect(formatTimecode(0)).toBe('0:00')
+    expect(formatTimecode(3600)).toBe('1:00:00')
+    expect(formatTimecode(3723)).toBe('1:02:03')
+    expect(formatTimecode(6000)).toBe('1:40:00')
   })
 
   it('floors fractional seconds', () => {
@@ -64,7 +67,7 @@ describe('formatTimecode', () => {
   })
 
   it('round-trips with parseTimecode', () => {
-    for (const s of [0, 5, 59, 60, 65, 150, 3599]) {
+    for (const s of [0, 5, 59, 60, 65, 150, 3599, 3600, 3723, 6000, 36000]) {
       expect(parseTimecode(formatTimecode(s))).toBe(s)
     }
   })

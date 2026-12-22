@@ -4671,6 +4671,226 @@ textarea:focus-visible {
   border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
 }
 
+/* ── 郵便受け — the mailbox (plan 347, the owner's pick A+) ──
+   The envelope stands beside the gear, a rung closer than the panel,
+   and the gear's hairline moves after it: gear and envelope are the
+   chrome's two doors, the panel the journey. The soft ink while
+   nothing is new, the gear's full ink while letters wait, and their
+   count on the pass's metal (the one gold here). */
+.hud__gear:has(+ .mbx-hud)::after { content: none; }
+.mbx-hud {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--r-card);
+  color: var(--text-on-panel-soft);
+}
+.mbx-hud svg { flex: none; }
+.hud__gear + .mbx-hud { margin-left: calc(-1 * var(--sp-3)); }
+.mbx-hud:hover,
+.mbx-hud:focus-visible { color: var(--text-on-panel); filter: none; }
+.mbx-hud--unread { color: var(--text-on-panel); }
+.mbx-hud--on { color: var(--text-on-panel); background: color-mix(in srgb, var(--text-on-panel) 14%, transparent); }
+.mbx-hud:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-3);
+  bottom: var(--sp-3);
+  right: calc(-1 * var(--sp-1));
+  border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
+}
+.mbx-hud__n {
+  position: absolute;
+  top: var(--sp-1);
+  right: 0;
+  min-width: 16px;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: var(--metal);
+  color: var(--bg-panel);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+}
+
+/* The sheet: the featured letter set large on its art, then the rest
+   as a lattice of rows in two groups. The kind is its stamp's glyph,
+   never a pigment; the unread dot is the metal. */
+.mbx-body { display: flex; flex-direction: column; gap: var(--sp-5); }
+.mbx-body--wait { min-height: 240px; }
+.mbx-empty { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.mbx-feat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.mbx-feat__art,
+.mbx-letter__art {
+  position: relative;
+  flex: none;
+  height: 104px;
+  background-color: var(--paper);
+  background-size: cover;
+  background-position: center 64%;
+}
+.mbx-letter__art { height: 150px; border-radius: var(--r-panel); border: 1px solid var(--surface-line); }
+.mbx-feat__count {
+  position: absolute;
+  left: var(--sp-4);
+  bottom: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--bg-panel);
+  color: var(--gate-gold-lit);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+.mbx-feat__seal,
+.mbx-letter__seal {
+  position: absolute;
+  right: var(--sp-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--stamp-ink);
+  color: var(--stamp-ink);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  transform: rotate(-8deg);
+}
+.mbx-feat__seal { bottom: calc(-1 * var(--sp-5)); width: 48px; height: 48px; font-size: var(--fs-title); }
+.mbx-letter__seal { bottom: var(--sp-4); width: 56px; height: 56px; font-size: var(--fs-heading); }
+.mbx-feat__body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); }
+.mbx-feat__title,
+.mbx-letter__title { margin: 0; font-family: var(--font-serif); font-weight: 900; line-height: 1.2; color: var(--text-primary); }
+.mbx-feat__title { font-size: var(--fs-title); }
+.mbx-letter__title { font-size: var(--fs-heading); line-height: 1.15; }
+.mbx-feat__lead { margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-secondary); }
+.mbx-feat__row { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-2); }
+.mbx-feat__row > :last-child { margin-left: auto; }
+.mbx-when {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--surface-line);
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+}
+.mbx-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+.mbx-group__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.mbx-group__cap { margin: 0; }
+.mbx-head-act {
+  padding: 0;
+  border-radius: var(--r-flat);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mbx-head-act:hover,
+.mbx-head-act:focus-visible { color: var(--text-primary); filter: none; }
+.mbx-list {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface-line);
+}
+.mbx-r {
+  display: grid;
+  grid-template-columns: 8px 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+  border-radius: var(--r-flat);
+  background: var(--surface);
+  text-align: left;
+  font-weight: 400;
+}
+.mbx-r:hover,
+.mbx-r:focus-visible { filter: none; background: color-mix(in srgb, var(--text-primary) 4%, var(--surface)); }
+.mbx-r__dot { width: 8px; height: 8px; border-radius: var(--r-pill); }
+.mbx-r--new .mbx-r__dot { background: var(--metal); }
+.mbx-r__stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  border: 1.5px solid currentcolor;
+  color: var(--text-secondary);
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: var(--fs-body);
+}
+.mbx-r--new .mbx-r__stamp { color: var(--stamp-ink); }
+.mbx-r__body { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.mbx-r__cap {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.mbx-r__title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.mbx-r--read .mbx-r__title { font-weight: 400; color: var(--text-secondary); }
+.mbx-letter { gap: var(--sp-3); }
+.mbx-back {
+  align-self: flex-start;
+  padding: 0;
+  border-radius: var(--r-flat);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.mbx-back:hover,
+.mbx-back:focus-visible { color: var(--text-primary); filter: none; }
+.mbx-letter__lead { margin: 0; font-size: var(--fs-body); line-height: 1.55; color: var(--text-primary); }
+.mbx-letter__body { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-secondary); }
+.mbx-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface-line);
+}
+.mbx-facts > div { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); background: var(--surface); }
+.mbx-facts dt { margin: 0; }
+.mbx-facts dd { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; }
+.mbx-acts { display: grid; margin-top: var(--sp-3); }
+
 /* ── 改札口 — the tab bar. Sumi, docked, five gates. ── */
 /* The bar is over the page, and has to look it. A 1px hairline was the
    whole of the difference between its ground and the page's, so a card
@@ -9629,6 +9849,12 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
 }
+/* The print under a sheet (Sheet's `data-sheet` flag on the document):
+   its layers are let go while a panel and its scrim cover it, so a phone
+   has no tiles to lose under the sheet. The frame keeps its own colour
+   and its size, so nothing moves; the art comes back, still in step (its
+   loops were never stopped), when the sheet is shut. */
+:root[data-sheet] .tpr__art { visibility: hidden; }
 /* The two textures, tiles drawn once at the print's scale: the sky's
    wood grain under the clouds, the paper's fibre over everything (on a
    layer of its own, so the busy print under it never redraws it). */
@@ -14232,6 +14458,13 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
   letter-spacing: var(--tr-reading);
   color: var(--text-secondary);
 }
+/* 好み (plan 349): the word's rōmaji after its reading, in the Latin
+   face and untracked, for a learner who asked for it. */
+.bkd-row__romaji {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+.bkd-row__reading > .bkd-row__romaji:not(:first-child) { margin-left: var(--sp-2); }
 .bkd-row__meaning {
   grid-area: meaning;
   min-width: 0;
@@ -25041,6 +25274,102 @@ form.stage__foot > .btn-primary {
   text-overflow: ellipsis;
 }
 .cc-row__sample--jp { font-family: var(--font-jp); }
+/* 好み (plan 349): a switch says what it does in a sentence, read whole. */
+.cc-row__sample--say { white-space: normal; }
+/* The delay's segments (plan 349), under the row's words. */
+.cc-row .pref-seg { margin-top: var(--sp-2); }
+.pref-seg .seg__opt { white-space: nowrap; }
+/* 好み's presets (plan 349, the owner's pick B): three ways of
+   studying as cards, the learner's lit in the selection's gold (一選),
+   then the switches folded under a caption, a group a row. */
+.prs-presets { display: flex; flex-direction: column; gap: var(--sp-4); }
+.prs-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  width: 100%;
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.prs-card:hover { border-color: var(--sel-line); transform: translateY(-1px); }
+.prs-card:focus-visible { border-color: var(--sel-line); outline: 2px solid var(--sel-line); outline-offset: 2px; }
+.prs-card--on { background: var(--sel-wash); border-color: var(--sel-line); }
+.prs-card__ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  border: 2px solid var(--text-secondary);
+  border-radius: var(--r-pill);
+  font-family: var(--font-jp);
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+.prs-card--on .prs-card__ring { border-color: var(--accent2); color: var(--sel-ink); }
+.prs-card__words { display: flex; flex-direction: column; gap: var(--sp-1); flex: 1; min-width: 0; }
+.prs-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.prs-card__badge {
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--sel-line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  color: var(--sel-ink);
+}
+.prs-card__line { font-size: var(--fs-sm); line-height: 1.4; color: var(--text-secondary); text-wrap: pretty; }
+.prs-card__check { flex: none; align-self: center; color: var(--sel-ink); }
+.prs-more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--sp-8);
+  padding: 0 var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: var(--sel-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.prs-more:hover, .prs-more:focus-visible { text-decoration: underline; }
+.prs-tune { display: flex; flex-direction: column; gap: var(--sp-3); }
+.prs-tune__title {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-indent: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.prs-fold + .prs-fold { border-top: 1px solid var(--surface-line); }
+.prs-fold__head { width: 100%; cursor: pointer; }
+.prs-fold__title { flex: 1; min-width: 0; }
+.prs-fold__value { flex: none; font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
+.prs-fold__chev { flex: none; color: var(--sel-ink); transition: transform 0.15s ease; }
+.prs-fold__head[aria-expanded="true"] .prs-fold__chev { transform: rotate(90deg); }
+.prs-fold__pad { padding: var(--sp-4); border-top: 1px solid var(--surface-line); }
+@media (prefers-reduced-motion: reduce) {
+  .prs-card, .prs-fold__chev { transition: none; }
+  .prs-card:hover { transform: none; }
+}
 .cc-row__sample rt { font-size: var(--fs-caption-xs); }
 /* The panel over a run (plan 327): the page's fields in a sheet, the
    rows on the card's own ground so they stand off the sheet's. */
@@ -35699,6 +36028,428 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 }
 /* ── 対戦 end ── */
 
+/* ═══ 練習帳 — the kanji drill sheet (plan 353) ═════════════════════
+   A run on the kanji line's writing platform: the kanji asked on a card
+   (its model, the strokes numbered, gloss and readings), its sixteen
+   cells in two lines of eight filling with the learner's own hand, and
+   the board. The board is the tour's (.gt-board, TraceBoard); its
+   traced cells stand on the sumi slab as every writing board does, its
+   memory cells on paper, the sheet's own ground, so the learner sees
+   the page they are filling. The ink on paper is --text-on-fill, the
+   sheet's; the clock in the head is engaged time (lib/dwell). */
+.drl-run {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-4);
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+  padding-block: var(--sp-3) var(--sp-5);
+}
+.drl-clock {
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-on-panel);
+}
+.drl-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+.drl-card__model {
+  grid-row: span 2;
+  width: calc(var(--sp-8) + var(--sp-7));
+  height: calc(var(--sp-8) + var(--sp-7));
+  overflow: visible;
+}
+.drl-card__model path {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drl-card__n circle { fill: var(--line-kanji); }
+.drl-card__n text {
+  fill: var(--text-on-panel);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.drl-card__text { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.drl-card__gloss { font-size: var(--fs-body); font-weight: 700; color: var(--text-primary); }
+.drl-card__readings {
+  font-family: var(--font-jp);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--tr-term);
+  color: var(--text-secondary);
+}
+.drl-card__pips,
+.drl-board__pips { display: flex; gap: var(--sp-1); }
+.drl-card__pips span,
+.drl-board__pips span {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--surface-line);
+}
+.drl-card__pips .is-done,
+.drl-board__pips .is-done { background: color-mix(in srgb, var(--line-kanji) 55%, var(--surface-line)); }
+.drl-card__pips .is-here,
+.drl-board__pips .is-here { background: var(--line-kanji); }
+/* The row's sixteen cells: paper squares, the 田 faint in each, the one
+   being written ringed in the line's pigment. */
+.drl-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--sp-1);
+}
+.drl-strip__cell {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--paper-deep);
+  border-radius: var(--r-plate);
+  background:
+    linear-gradient(var(--paper-edge), var(--paper-edge)) center / 1px 100% no-repeat,
+    linear-gradient(var(--paper-edge), var(--paper-edge)) center / 100% 1px no-repeat,
+    var(--paper);
+}
+.drl-strip__cell.is-here { border-color: var(--line-kanji); box-shadow: 0 0 0 1px var(--line-kanji); }
+.drl-ink { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drl-ink__ghost {
+  fill: none;
+  stroke: var(--paper-deep);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drl-ink__brush { fill: var(--text-on-fill); }
+.drl-phase {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+.drl-phase__name {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--line-kanji);
+}
+.drl-phase__cell {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.drl-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.drl-board .gt-board { --line-color: var(--line-kanji); width: min(100%, 360px, 44dvh); }
+/* Memory: the board turns to paper, the ink to the sheet's. */
+.drl-board--paper .gt-board {
+  --brush-ink: var(--text-on-fill);
+  --bg-panel: var(--paper);
+  --surface-line: var(--paper-deep);
+  --gt-now: var(--line-kanji);
+  box-shadow: inset 0 0 0 1px var(--paper-edge);
+}
+.drl-board--paper .canvas-grid { --grid-ink: var(--paper-deep); }
+.drl-hint {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.drl-acts {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+.drl-act {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.drl-act:disabled { opacity: 0.45; cursor: default; }
+.drl-act:focus-visible,
+.drl-act:not(:disabled):hover { border-color: var(--line-kanji); }
+.drl-go { flex-basis: 100%; }
+.drl-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+/* The sheet written: the image as it will be sent, its figures, the
+   look and the marks, then Share in metal and the rest quiet. */
+.drl-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+  padding-block: var(--sp-4) var(--sp-7);
+}
+.drl-done__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-heading-fluid);
+}
+.drl-done__frame {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-3);
+  border-radius: var(--r-panel);
+  background: color-mix(in srgb, var(--bg-panel) 70%, var(--paper-ink-soft));
+}
+.drl-done__image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 62dvh;
+  object-fit: contain;
+  border-radius: var(--r-flat);
+  box-shadow: var(--elev-hang);
+}
+.drl-done__figs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin: 0;
+  text-align: center;
+}
+.drl-done__figs dt {
+  font-size: var(--fs-caption-xs);
+  letter-spacing: var(--tr-caption);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.drl-done__figs dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.drl-done__figs small { font-size: var(--fs-sm); font-weight: 400; color: var(--text-secondary); }
+.drl-done__switches { display: flex; flex-direction: column; gap: var(--sp-3); }
+.drl-done__switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: var(--fs-body);
+}
+.drl-done__acts { display: flex; flex-direction: column; gap: var(--sp-3); }
+.drl-done__btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.drl-done__pair { display: flex; gap: var(--sp-3); }
+.drl-done__pair .drl-done__btn { flex: 1 1 0; }
+.drl-done__again { align-self: center; }
+/* The specimen (DrillSpecimen): a kanji's row on paper, on the desk's
+   plate, in the practice sheet's well and over the station's sources. */
+.drl-spec {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--sp-1);
+  width: 100%;
+  padding: var(--sp-3);
+  border-radius: var(--r-card);
+  background: var(--paper-edge);
+}
+.drl-spec__cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--paper-deep);
+  border-radius: var(--r-plate);
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-size: var(--fs-title);
+  line-height: 1;
+  color: var(--text-on-fill);
+}
+.drl-spec__cell.is-traced { color: var(--paper-deep); }
+.drl-spec--compact { padding: var(--sp-2); }
+.drl-spec--compact .drl-spec__cell { font-size: var(--fs-body); }
+.drl-station__well { display: flex; justify-content: center; margin-block-end: var(--sp-5); }
+.drl-station__well .drl-spec { max-width: var(--offer-w); }
+/* The dictionary's door to a sheet of one kanji: a quiet row under the
+   stroke order, the drill's 練 in the kanji line's pigment. */
+.drl-door {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  margin-block-start: var(--sp-4);
+  padding: 0 var(--sp-4) 0 var(--sp-2);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.drl-door:focus-visible,
+.drl-door:hover { border-color: var(--line-kanji); }
+.drl-door__glyph {
+  display: grid;
+  place-items: center;
+  width: calc(var(--sp-7) + var(--sp-1));
+  height: calc(var(--sp-7) + var(--sp-1));
+  border-radius: var(--r-pill);
+  background: var(--line-kanji);
+  color: var(--text-on-panel);
+  font-family: var(--font-jp);
+  font-size: var(--fs-sm);
+}
+/* The picker (DrillStation, plan 353b): the source's kanji as tiles,
+   the met ones marked by a dot in the line's pigment, a chosen one
+   ringed with its place on the sheet; at the foot, how many to deal or
+   the kanji chosen, and the departure. */
+.drl-pick__head {
+  margin: var(--sp-4) 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+.drl-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--sp-9) + var(--sp-5)), 1fr));
+  gap: var(--sp-2);
+  padding-block-end: var(--sp-5);
+}
+.drl-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--sp-3) var(--sp-1) var(--sp-2);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.drl-tile:disabled { opacity: 0.4; cursor: default; }
+.drl-tile:focus-visible,
+.drl-tile:not(:disabled):hover { border-color: var(--line-kanji); }
+.drl-tile.is-on {
+  border-color: var(--line-kanji);
+  box-shadow: inset 0 0 0 1px var(--line-kanji);
+  background: color-mix(in srgb, var(--line-kanji) 14%, var(--surface));
+}
+.drl-tile.is-met::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--line-kanji);
+}
+.drl-tile__glyph {
+  font-family: var(--font-jp);
+  font-size: var(--fs-heading);
+  line-height: 1;
+}
+.drl-tile__gloss {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-caption);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drl-tile__n {
+  position: absolute;
+  top: var(--sp-1);
+  right: var(--sp-1);
+  display: grid;
+  place-items: center;
+  width: var(--sp-5);
+  height: var(--sp-5);
+  border-radius: var(--r-pill);
+  background: var(--line-kanji);
+  color: var(--text-on-panel);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+.drl-foot {
+  position: sticky;
+  bottom: var(--dock-bottom, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--surface-line);
+  background: var(--bg-main);
+}
+.drl-foot .seg { flex: 1 1 100%; }
+.drl-foot__chosen {
+  flex: 1 1 auto;
+  font-family: var(--font-jp);
+  font-size: var(--fs-title);
+  letter-spacing: var(--tr-term);
+}
+.drl-foot__go { flex: 1 1 100%; }
+.drl-foot__blank {
+  flex: 1 1 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.drl-foot__note { flex: 1 1 100%; }
+/* Print's frame: off the page, the browser's print dialog reads it. */
+.drl-print-frame {
+  position: fixed;
+  width: 0;
+  height: 0;
+  border: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drl-board .gt-stroke--shown,
+  .drl-board .gt-stroke--given { animation-duration: 1ms; }
+}
+
 /* ═══ 机 — the desk (plan 113) ═══════════════════════════════════
    The computer's design, at and above 1100px (hooks/useDesk.js's
    DESK_QUERY). Tsuji has two chromes: the phone's (車内, above), which
@@ -36555,13 +37306,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      (`.practice--gate`), the exam's result being a main.practice too,
      which keeps the canvas.
 
-     Seven plates make no lattice of their own, so they wrap: four to a
-     row where four fit at a desk column's least width each, three where
-     they do not, two on the narrowest desk, every row stretched to the
-     gate's width. The exam's paper is the last plate (PracticeScreen
-     puts it there) and two plates wide, so with four to a row it takes
-     the two cells the second row leaves, and with three or two the whole
-     last row: no row is ever short (DESIGN.md, "A lattice's column count
+     The plates wrap: four to a row where four fit at a desk column's
+     least width each, three where they do not, two on the narrowest
+     desk, every row stretched to the gate's width. The exam's paper is
+     the last plate (PracticeScreen puts it there), two plates wide where
+     the row holds three, so it takes the two cells the drill's row
+     leaves (plan 353, below): no row is ever short (DESIGN.md, "A lattice's column count
      must divide its content"). A plate's basis leaves a gutter of the
      row for flex to share out, so four that fit are never pushed to
      three by a rounding, and the paper grows twice as fast as a plate,
@@ -36574,13 +37324,25 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex: 1;
     flex-flow: row wrap;
     width: 100%;
+    container: prc-plates / inline-size;
   }
   .practice > .plates > .plate {
     flex: 1 1 max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4);
     min-height: calc(var(--desk-side-w) * 2 / 3);
   }
-  .practice > .plates > .plate--paper {
-    flex: 2 1 calc(2 * max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4) + var(--sp-4));
+  /* Eight since the drill sheet (plan 353): with the paper two plates
+     wide that is nine cells, a lattice of three alone, so the paper is
+     two wide only where the row holds three, and one plate where it
+     holds four or two (eight make two rows of four, four of two). The
+     container's widths are the plates' own floor: three fit from
+     3 × --desk-run-col-min + 2 × --sp-4 (924px), four from
+     4 × --desk-run-col-min + 3 × --sp-4 (1236px); a container query
+     cannot read a custom property, so the two are written out, and a
+     change to either token moves them. */
+  @container prc-plates (min-width: 924px) and (max-width: 1235.98px) {
+    .practice > .plates > .plate--paper {
+      flex: 2 1 calc(2 * max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4) + var(--sp-4));
+    }
   }
   .practice > .plates > .plate > .plate__head {
     grid-template-rows: auto minmax(0, 1fr);
@@ -45616,5 +46378,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* 問 as a page over a grammar run (plan 340): the asking is a reading
      column, as the dictionary's entry is, centred in the window. */
   .ask-page { width: 100%; max-width: var(--desk-entry-w); margin-inline: auto; }
+  /* 郵便受け (plan 347): the rail's mailbox row is a button that
+     opens the sheet, drawn as the places' links are. */
+  .desk-gate--mail { width: 100%; text-align: left; }
+  .desk-gate--mail:hover,
+  .desk-gate--mail:focus-visible { filter: none; }
 }
 /* ═══ 机 — end of the desk ═══════════════════════════════════════ */

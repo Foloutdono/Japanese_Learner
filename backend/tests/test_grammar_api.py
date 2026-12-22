@@ -257,3 +257,26 @@ def test_level_stats_are_sized_by_the_modes_own_pool(client):
         body = client.get("/api/grammar/level-stats", params={"level": "N5", "mode": mode}).json()
         assert body["total"] == card_index.total("grammar", "N5", mode), mode
         assert body["new"] + body["learning"] + body["mastered"] == body["total"]
+
+
+def test_an_unknown_level_or_mode_is_an_error_not_an_empty_deck(client):
+    """A 200 carrying {"error": ...} reads as a deck exhausted (lib/api.js
+    treats only a non-ok answer as an error)."""
+    f2b = "grammar.flashcard.f2b"
+    assert client.get("/api/grammar/cards", params={"level": "N9", "mode": f2b}).status_code == 404
+    assert client.get("/api/grammar/review-cards", params={"level": "N9"}).status_code == 404
+    assert client.get("/api/grammar/level-stats", params={"level": "N9", "mode": f2b}).status_code == 404
+    assert client.get("/api/grammar/level-stats", params={"level": "N5", "mode": "kana.x"}).status_code == 400
+
+
+def test_a_lang_outside_the_app_s_is_read_as_english(client, monkeypatch):
+    """`lang` keys the tour's cache (plan 211): never taken as sent, or
+    each junk value builds a tour and pushes a real one out."""
+    from routes import grammar
+    asked = []
+    monkeypatch.setattr(grammar, "tour_payload", lambda level, entry, lang: asked.append(lang))
+    entry = GRAMMAR_POINTS_BY_LEVEL["N5"][0]
+    raw_id = grammar_to_id(entry, "N5")
+    for lang in ("xx-junk", "fr-FR", "es"):
+        assert client.get("/api/grammar/point", params={"id": raw_id, "lang": lang}).status_code == 200
+    assert asked == ["en", "fr", "es"]

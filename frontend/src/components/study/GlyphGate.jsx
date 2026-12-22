@@ -1,6 +1,7 @@
 import { apiJson } from '../../lib/api'
 import { useDesk } from '../../hooks/useDesk'
 import { GlyphTour } from './GlyphTour'
+import { useStudyPrefs } from '../../stores/studyPrefs'
 
 // ── The gate before a never-met kana or kanji (plan 216) ──────────
 // What a run shows in the card's place the first time a character comes
@@ -13,6 +14,8 @@ import { GlyphTour } from './GlyphTour'
 // The record is a courtesy: a failed post never holds the run.
 export function GlyphGate({ card, session, onBoard }) {
   const desk = useDesk()
+  // The tracing stop is the learner's to leave out (plan 349).
+  const { tour_trace: trace } = useStudyPrefs()
   const board = result => {
     apiJson('/api/glyph/tour', session, {
       method: 'POST',
@@ -20,7 +23,7 @@ export function GlyphGate({ card, session, onBoard }) {
     }).catch(() => {})
     onBoard?.()
   }
-  return <GlyphTour tour={card.glyph_tour} onBoard={board} desk={desk} />
+  return <GlyphTour tour={card.glyph_tour} onBoard={board} desk={desk} trace={trace} />
 }
 
 /** Whether `card` opens on its glyph's tour: a kana or kanji card the

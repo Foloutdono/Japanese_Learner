@@ -8,6 +8,7 @@ import { BoardQuestion, Continue } from './BoardFrame'
 import { CheckMark, DeviceMark, MailMark } from './icons'
 import { LINES } from '../../domain/boarding'
 import { playClick } from '../../lib/audio'
+import { intlLocale } from '../../lib/locale'
 
 // ── 定期券 — the card, filled in (plan 247) ──────────────────────
 // The owner's pick C of the boarding's canvas: the boarding asks only
@@ -46,7 +47,7 @@ function issuedBack(t, lang, contract, credits) {
     balance,
     unlimited: balance == null,
     cap,
-    counted: balance == null ? null : balance.toLocaleString(lang),
+    counted: balance == null ? null : balance.toLocaleString(intlLocale(lang)),
     unit: balance == null ? '' : gift ? t.brdCreditsOffered : `${showsCap(balance, cap) ? `/ ${cap} ` : ''}${t.creditsUnit}`,
     // The rhythm rather than an hour: a welcome over the cap has no next
     // credit to name yet, and the rhythm is what it will be (plan 141).

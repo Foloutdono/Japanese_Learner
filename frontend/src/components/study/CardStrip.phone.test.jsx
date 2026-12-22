@@ -37,9 +37,16 @@ const apiFetch = vi.hoisted(() => vi.fn())
 vi.mock('../../lib/api', () => ({ apiFetch: (...a) => apiFetch(...a), apiJson: (...a) => apiJson(...a) }))
 vi.mock('../../lib/supabase', () => ({ supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 'tok' } } }) } } }))
 const speak = vi.hoisted(() => vi.fn())
+const speakWord = vi.hoisted(() => vi.fn())
+// A sentence is said whole, through speakSentence (feedback 34: the
+// strip said 箱's sentence only up to its 、 through speakJapanese).
+vi.mock('../../lib/audio', async importOriginal => ({
+  ...(await importOriginal()),
+  speakSentence: (...a) => speak(...a),
+}))
 vi.mock('../dictionary/DictionaryDetail', () => ({
   SpeakIcon: () => <svg />,
-  speakJapanese: (...a) => speak(...a),
+  speakJapanese: (...a) => speakWord(...a),
   DictionaryLookupSheet: ({ term, category }) => <div className="test-sheet" data-term={term} data-category={category} />,
 }))
 vi.mock('./BreakdownSheet', () => ({
@@ -71,6 +78,7 @@ beforeEach(() => {
   apiFetch.mockReset()
   apiJson.mockReset()
   speak.mockReset()
+  speakWord.mockReset()
   apiFetch.mockImplementation(async () => ({ ok: true, json: async () => CHOSEN }))
   apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras') ? { extras: EXTRAS, chosen: CHOSEN } : {}))
 })
@@ -133,7 +141,31 @@ describe('the strip under the card', () => {
   it('says the sentence', async () => {
     await strip(word('vocab.flashcard.f2b'), true)
     $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
-    expect(speak).toHaveBeenCalledWith('家に届けていただけますか。')
+    expect(speak.mock.calls.at(-1)[0]).toBe('家に届けていただけますか。')
+  })
+
+  // Feedback 37: Android's voice said 大勢 "taisei" in the 大勢 card's
+  // sentence. The device is handed the card's word in its reading.
+  it("hands the device the card's word in its reading", async () => {
+    const segments = [{ text: '家に' }, { text: '届', reading: 'とど', highlight: true }, { text: 'け', highlight: true }, { text: 'ていただけますか。' }]
+    apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras')
+      ? { extras: { vocab_N4_届ける_とどける: { ...EXTRAS.vocab_N4_届ける_とどける, example: { ...EXTRAS.vocab_N4_届ける_とどける.example, segments } } }, chosen: CHOSEN }
+      : {}))
+    await strip(word('vocab.flashcard.f2b'), true)
+    $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
+    expect(speak).toHaveBeenLastCalledWith('家に届けていただけますか。', '家にとどけていただけますか。')
+  })
+
+  it('says a sentence whole, past its 、', async () => {
+    const jp = 'その取っ手を右にねじると、箱が開きます。'
+    apiJson.mockImplementation(async path => (path.startsWith('/api/card-extras')
+      ? { extras: { vocab_N4_届ける_とどける: { ...EXTRAS.vocab_N4_届ける_とどける, example: { jp, segments: [{ text: jp }], tr: '' } } }, chosen: CHOSEN }
+      : {}))
+    await strip(word('vocab.flashcard.f2b'), true)
+    $(`button[aria-label="${fr.ccPlaySentence}"]`).click()
+    expect(speak.mock.calls.at(-1)[0]).toBe(jp)
+    // Never the word's path, which cuts at the first 、.
+    expect(speakWord).not.toHaveBeenCalled()
   })
 
   it('asks for nothing when nothing was chosen', async () => {
@@ -165,7 +197,7 @@ describe('Personalize', () => {
     const go = row.lastElementChild
     expect(go.dataset.action).toBe('personalize')
     expect(go.textContent).toBe('')
-    expect(go.getAttribute('aria-label')).toBe(fr.ccPersonalize)
+    expect(go.getAttribute('aria-label')).toBe(fr.settingsPrefs)
     // One row in French too: the hints say their register alone.
     const top = new Set([...row.children].map(c => Math.round(c.getBoundingClientRect().top)))
     expect(top.size).toBe(1)
@@ -175,6 +207,33 @@ describe('Personalize', () => {
     expect($('[role="dialog"].cc-sheet')).not.toBeNull()
     expect($('.test-card')).not.toBeNull()
     expect($$('.cc-sheet .cc-row').map(r => r.dataset.field)).toEqual(['words', 'radical', 'strokes'])
+    // And the volume and the language, at hand (plan 349).
+    expect($('.cc-sheet .sound-mixer')).not.toBeNull()
+    expect($('.cc-sheet .lang-picks')).not.toBeNull()
+  })
+
+  it('stands on a card with no strip too, its panel the volume and the language alone (plan 349)', async () => {
+    await render(
+      <LangProvider>
+        <MemoryRouter>
+          <HintBar available={['indice_1']} active={[]} onToggle={() => {}} session={session} />
+        </MemoryRouter>
+      </LangProvider>,
+    )
+    await settle()
+    const go = $('.study-assist [data-action="personalize"]')
+    expect(go).not.toBeNull()
+    go.click()
+    await settle()
+    expect($$('.cc-sheet .cc-row')).toHaveLength(0)
+    expect($$('.cc-sheet .sound-mixer input[type="range"]')).toHaveLength(2)
+    expect($$('.cc-sheet .lang-pick').length).toBeGreaterThan(1)
+  })
+
+  it('makes no row of its own on a card that offers nothing else', async () => {
+    await render(<LangProvider><MemoryRouter><HintBar available={[]} active={[]} onToggle={() => {}} session={session} /></MemoryRouter></LangProvider>)
+    await settle()
+    expect($('.study-assist')).toBeNull()
   })
 })
 

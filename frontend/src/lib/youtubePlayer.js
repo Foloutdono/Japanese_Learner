@@ -11,15 +11,23 @@ export function loadYouTubeIframeAPI() {
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
   if (apiPromise) return apiPromise
 
-  apiPromise = new Promise((resolve) => {
+  // A script that never arrives (offline, youtube.com blocked) rejects
+  // rather than leaving the player blank for good, and is forgotten, so
+  // the next mount asks again instead of being handed the same failure.
+  const script = document.createElement('script')
+  apiPromise = new Promise((resolve, reject) => {
     const previous = window.onYouTubeIframeAPIReady
     window.onYouTubeIframeAPIReady = () => {
       if (previous) previous()
       resolve(window.YT)
     }
-    const script = document.createElement('script')
+    script.onerror = () => reject(new Error('youtube iframe api failed to load'))
     script.src = 'https://www.youtube.com/iframe_api'
     document.head.appendChild(script)
+  })
+  apiPromise.catch(() => {
+    apiPromise = null
+    script.remove()
   })
   return apiPromise
 }

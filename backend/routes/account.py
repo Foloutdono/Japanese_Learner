@@ -112,12 +112,14 @@ PLAN = [
     ("comprehension_served", "user_id = %(user)s",      "which pooled exercises this learner has read"),
     ("translation_log",     "user_id = %(user)s",       "translation practice history"),
     ("dictation_log",       "user_id = %(user)s",       "dictation practice history"),
+    ("drill_log",           "user_id = %(user)s",       "the kanji drill sheets written: figures only (plan 353)"),
     ("composition_log",     "user_id = %(user)s",       "composition practice history"),
     ("conversation_log",    "user_id = %(user)s",       "conversation practice history (plan 217)"),
     ("exam_attempts",       "user_id = %(user)s",       "exam history (the papers are a shared pool and stay)"),
     ("frequency_overrides", "user_id = %(user)s",       "per-user frequency-tier tweaks"),
     ("daily_usage",         "user_id = %(user)s",       "the daily counters, per feature (the asking, the OCR, new exercises...)"),
     ("dictionary_favorites", "user_id = %(user)s",      "the dictionary's shelf of kept entries"),
+    ("mailbox_reads",        "user_id = %(user)s",      "the mailbox's letters read (plan 347)"),
     ("agenda_blocks",       "user_id = %(user)s",       "the weekly agenda: study blocks and their reminders"),
     ("grammar_tours",       "user_id = %(user)s",       "how each grammar point's first tour went (plan 187)"),
     ("glyph_tours",         "user_id = %(user)s",       "how each kana and kanji's first tour went (plan 216)"),
@@ -289,9 +291,14 @@ def delete_account(user_id: str = Depends(get_user_id)):
     finally:
         conn.close()
     # The other players' cached XP and credits, which the duels' closing
-    # moved (study/duels.leave_all), forgotten now it is committed.
+    # moved (study/duels.leave_all), forgotten now it is committed. A
+    # cache that fails to forget must not stop the erasure halfway: the
+    # rows are gone, and the sign-in still has to follow them.
     for task in after:
-        task()
+        try:
+            task()
+        except Exception:
+            logger.exception("account delete: a duel's after-task failed user_id=%s", user_id)
     forget_stored_level(user_id)
     srs.forget_history(user_id)
     try:

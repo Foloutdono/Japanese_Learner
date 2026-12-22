@@ -933,10 +933,18 @@ def explain_history_sentence(entry_id: int, index: int, payload: HistoryExplainP
 # A video session's lines and a typed Passage's sentences are translated
 # alike (study/line_translate.py): a block of lines at a time, kept on
 # the row the Passage is kept on, rationed by the same daily ceiling.
+# A subtitle cue cut to study/line_cut's width is a few pieces, so ten
+# times the kept lines is room, not a limit a real session meets.
+MAX_LINE_INDEX = 10 * MAX_SENTENCES
+
+
 class TranslationsPayload(BaseModel):
     lang: str = "en"
     # A line of the block wanted: the block is the BLOCK lines it falls in.
-    index: int = Field(0, ge=0)
+    # Bounded (plan 211). A Passage keeps MAX_SENTENCES lines, but a video
+    # session stored before today's line cut is cut on reading
+    # (routes/video._current) and can hold more, so the cap has room.
+    index: int = Field(0, ge=0, lt=MAX_LINE_INDEX)
     title: str = Field("", max_length=200)
     channel: str = Field("", max_length=120)
 

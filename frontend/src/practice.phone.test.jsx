@@ -99,7 +99,8 @@ describe('the practice sessions at phone width', () => {
       </main>
     )
     const body = screen.container.querySelector('.prompt-card__body--prose')
-    expect(getComputedStyle(body).justifyContent).toBe('flex-start')
+    // Newer Chromium reports flex-start as flow-start: the same value.
+    expect(getComputedStyle(body).justifyContent).toMatch(/^(flex|flow)-start$/)
     expect(getComputedStyle(body).alignItems).toBe('stretch')
     expect(getComputedStyle(screen.container.querySelector('.prose__en')).textAlign).toBe('left')
     expect(getComputedStyle(screen.container.querySelector('.prose__rule')).height).toBe('1px')

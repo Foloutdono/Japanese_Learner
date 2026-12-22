@@ -45,9 +45,9 @@
    "kana": "うし",
    "kanji": "牛",
    "level": "basic",
-   "meaning": "cow",
-   "meaning_es": "vaca",
-   "meaning_fr": "vache",
+   "meaning": "cow, cattle",
+   "meaning_es": "vaca, ganado vacuno",
+   "meaning_fr": "vache, bovin",
    "rank": 5
   },
   {
@@ -65,9 +65,9 @@
    "kana": "うさぎ",
    "kanji": "兎",
    "level": "basic",
-   "meaning": "rabbit",
-   "meaning_es": "conejo",
-   "meaning_fr": "lapin",
+   "meaning": "rabbit, hare",
+   "meaning_es": "conejo, liebre",
+   "meaning_fr": "lapin, lièvre",
    "rank": 7
   },
   {
@@ -75,9 +75,9 @@
    "kana": "ねずみ",
    "kanji": "鼠",
    "level": "basic",
-   "meaning": "mouse",
-   "meaning_es": "ratón",
-   "meaning_fr": "souris",
+   "meaning": "mouse, rat",
+   "meaning_es": "ratón, rata",
+   "meaning_fr": "souris, rat",
    "rank": 8
   },
   {
@@ -335,9 +335,9 @@
    "kana": "わに",
    "kanji": "鰐",
    "level": "advanced",
-   "meaning": "crocodile",
-   "meaning_es": "cocodrilo",
-   "meaning_fr": "crocodile",
+   "meaning": "crocodile, alligator",
+   "meaning_es": "cocodrilo, caimán",
+   "meaning_fr": "crocodile, alligator",
    "rank": 34
   },
   {
@@ -2089,7 +2089,7 @@
    "rank": 25
   },
   {
-   "domain": "vocab_jmdict",
+   "domain": "vocab",
    "kana": "みずぎ",
    "kanji": "水着",
    "level": "advanced",
@@ -6937,7 +6937,7 @@
   {
    "domain": "vocab",
    "kana": "ほうちょう",
-   "kanji": "庖丁",
+   "kanji": "包丁",
    "level": "medium",
    "meaning": "kitchen knife",
    "meaning_es": "cuchillo de cocina",
@@ -9829,7 +9829,7 @@
    "rank": 24
   },
   {
-   "domain": "vocab_jmdict",
+   "domain": "vocab",
    "kana": "せんめんじょ",
    "kanji": "洗面所",
    "level": "advanced",

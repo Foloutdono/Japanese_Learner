@@ -942,6 +942,43 @@ const stats = {
   asideFull:          'Kamu sudah menyisihkan kartu sebanyak yang bisa. Ambil kembali beberapa dulu.',
   settingsAside:      'Disisihkan',
   settingsAsideValue: 'Kartu yang tidak kamu pelajari',
+  // 好み — Pengaturan › Personalisasi (plan 349)
+  settingsPrefs:      'Personalisasi',
+  prefGroup:          { card: 'Di kartu', meet: 'Kartu baru', read: 'Rincian', sound: 'Volume', soundLang: 'Suara dan bahasa' },
+  prefName: {
+    stage_before_reveal: 'Progres sebelum jawaban',
+    auto_reveal: 'Balik kartu sendiri',
+    kanji_tour: 'Tur kanji baru',
+    kana_tour: 'Tur kana baru',
+    tour_trace: 'Menelusuri dalam tur',
+    grammar_tour: 'Tur poin tata bahasa baru',
+    breakdown_romaji: 'Romaji dalam rincian',
+    ambiance: 'Suara latar',
+  },
+  prefHint: {
+    stage_before_reveal: 'Tahap, bilah, atau cincinnya selagi kamu menjawab. Mati: setelah dijawab.',
+    auto_reveal: 'Kartu balik menampilkan jawabannya setelah beberapa detik.',
+    kanji_tour: 'Membaca, menelusuri, dan mengenal kata-katanya dulu. Mati: langsung ke kartu.',
+    kana_tour: 'Mendengar, menelusuri, dan mengenal kata-katanya dulu. Mati: langsung ke kartu.',
+    tour_trace: 'Menulis goresannya di papan. Mati: membacanya, lalu kata-katanya.',
+    grammar_tour: 'Pelajarannya sebelum kartu pertamanya. Mati: langsung ke kartu, pelajarannya tinggal diketuk.',
+    breakdown_romaji: 'Bunyi tiap kata dalam huruf Latin, di samping cara bacanya.',
+    ambiance: 'Danau di balik Hari Ini dan stasiun, serta musik duel.',
+  },
+  prefOff:            'Mati',
+  prefSeconds:        n => `${n} dtk`,
+  prefOn:             'Nyala',
+  prefPreset:         { guided: 'Terpandu', balanced: 'Seimbang', focused: 'Fokus' },
+  prefPresetLine: {
+    guided: 'Semua tur, dan romaji di samping tiap kata dalam rincian.',
+    balanced: 'Aplikasi apa adanya: semua tur, progres di kartu, tanpa pengatur waktu.',
+    focused: 'Tanpa tur, progres setelah dijawab, kartu terbalik setelah 10 dtk.',
+  },
+  prefCustom:         'Kustom',
+  prefFineTune:       'Sesuaikan',
+  prefOtherPresets:   'Profil lain',
+  prefAsPreset:       'Sesuai profil',
+  prefChanges:        n => `${n} perubahan`,
   asideEmpty:         'Belum ada kartu yang disisihkan. Di sebuah kartu, setelah jawabannya muncul, ikon mata di samping bendera menyisihkannya.',
   asideCount:         n => `${n} kartu disisihkan`,
   asideTakeBack:      'Ambil kembali',
@@ -968,7 +1005,6 @@ const stats = {
   ccForms:            'Bentuk',
   ccStrokes:          n => `${n} goresan`,
   ccPlaySentence:     'Putar kalimatnya',
-  ccPersonalize:      'Atur isi kartu',
   settingsModes:      'Mode utama',
   settingsModesValue: 'Satu per jalur',
   settingsModesHint:  'Hari Ini mengajarkan setiap jalur dalam mode utamanya. Tambahkan mode lainnya di sampingnya, di sini atau dari Hari Ini.',
@@ -3100,6 +3136,7 @@ const onboarding = {
     dictation: 'Dua kali dengar, tidak lebih: tulis dalam rōmaji apa yang kamu dengar.',
     composition: 'Kamu diberi satu poin tata bahasa: tulis kalimat yang memakainya, lalu tutor membacanya.',
     conversation: 'Seseorang berbicara kepadamu dalam sebuah adegan: pilih balasanmu, tuliskan, atau jawab dengan bebas.',
+    drill: 'Satu sampai lima kanji, dipilih sendiri atau dipilihkan, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
     exam: 'Soal berformat JLPT, di sini 漢字読み: cara baca kata yang digarisbawahi.',
@@ -3587,6 +3624,29 @@ const recap = {
 // ── 345:recap end ──
 
 
+// ── 347:mailbox ──
+// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// and its sheet of letters.
+const mailbox = {
+  mbxTitle: 'Kotak surat',
+  mbxUnread: n => `${n} belum dibaca`,
+  mbxAllRead: 'Semua sudah dibaca',
+  mbxFailed: 'Kotak surat tidak dapat dimuat.',
+  mbxNew: 'Baru',
+  mbxNewOne: 'belum dibaca',
+  mbxEarlier: 'Sebelumnya',
+  mbxMarkAll: 'Tandai semua sudah dibaca',
+  mbxRead: 'Baca',
+  mbxKinds: { update: 'Pembaruan', event: 'Acara', news: 'Kabar' },
+  mbxOpensIn: n => (n === 1 ? 'Mulai besok' : `${n} hari lagi`),
+  mbxClosesIn: n => (n === 1 ? 'Berakhir besok' : `Berakhir dalam ${n} hari`),
+  mbxClosesToday: 'Berakhir hari ini',
+  mbxOpens: 'Mulai',
+  mbxCloses: 'Berakhir',
+}
+// ── 347:mailbox end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4071,6 +4131,65 @@ const referral = {
   },
 }
 
+const drill = {
+  // 練習帳 (plan 353): buku latihan kanji.
+  drillTitle:        'Latihan menulis kanji',
+  drillDesc:         'Satu sampai lima kanji, masing-masing enam belas kali\nDijiplak dua kali, lalu dari ingatan\nSatu lembar untuk disimpan dan dibagikan',
+  drillWatch:        'Lihat',
+  drillTrace:        'Jiplak',
+  drillMemory:       'Dari ingatan',
+  drillStart:        'Jiplak',
+  drillReplay:       'Lihat lagi',
+  drillRedo:         'Ulangi kotak ini',
+  drillCell:         (n, total) => `Kotak ${n} dari ${total}`,
+  drillKanjiOf:      (n, total) => `Kanji ${n} dari ${total}`,
+  drillMemoryAria:   (g, n, total) => `Tulis ${g} dari ingatan, goresan ${n} dari ${total}`,
+  drillWatchAria:    g => `Goresan ${g}, sesuai urutan`,
+  drillTraceHint:    'Mulai dari titik dan ikuti panahnya',
+  drillMemoryHint:   'Tidak ada yang diikuti: tulis seperti yang kamu ingat',
+  drillTime:         'Waktu menulis',
+  drillNone:         'Belum ada kanji untuk ditulis di sini. Pelajari beberapa di jalur kanji dulu.',
+  drillLeave:        'Keluar dari lembar',
+  drillDoneTitle:    'Lembar selesai',
+  drillFigTime:      'Waktu',
+  drillFigCells:     'Kotak',
+  drillFigStrokes:   'Goresan',
+  drillFigStreak:    'Hari beruntun',
+  drillMin:          'mnt',
+  drillRowStrokes:   n => `${n} goresan`,
+  drillRowRedone:    n => `${n} diulang`,
+  drillSheetImage:   'Lembar latihan yang sudah ditulis',
+  drillMarks:        'Tanda dari guru',
+  drillWhitePaper:   'Latar putih, untuk dicetak',
+  drillShare:        'Bagikan',
+  drillSave:         'Simpan gambar',
+  drillPrint:        'Cetak',
+  drillAgain:        'Lembar lain',
+  drillShareText:    'Lembar latihan kanjiku di Tsuji',
+  drillSheetName:    'Latihan menulis kanji',
+  drillSheetNo:      n => `lembar ${n}`,
+  drillPaidFailed:   'Lembarmu ada di sini, tetapi XP-nya tidak dapat dihitung.',
+  drillThese:        'Latih kanji ini',
+  drillThis:         'Latih kanji ini',
+  drillRecent:       'Kanji terbarumu',
+  drillRecentSub:    'Yang terakhir kamu jawab',
+  drillLevelSub:     'Dari level ini, yang pertama kamu temui',
+  drillCountLabel:  'Kanji di lembar',
+  drillKanjiCount:  n => `${n} kanji`,
+  drillSourceLabel: 'Asal kanji',
+  drillPickHint:    'Ketuk kanji untuk memilih hingga lima, atau biarkan Tsuji memilihkannya.',
+  drillPicked:      (n, most) => `${n} dari ${most} dipilih`,
+  drillFull:        'Lima dipilih: satu lembar tidak memuat lebih.',
+  drillWriteChosen: n => (n === 1 ? 'Tulis kanji ini' : `Tulis ${n} kanji ini`),
+  drillDeal:        n => (n === 1 ? 'Pilihkan satu kanji' : `Pilihkan ${n} kanji`),
+  drillClear:       'Hapus',
+  drillBlankPrint:  'Cetak lembar kosong',
+  drillBlankSave:   'Simpan lembar kosong',
+  drillBlankFailed: 'Lembar kosong tidak dapat dibuat. Coba lagi.',
+  drillChoose:      'Pilih kanji',
+  drillMetMark:     'sudah ditemui',
+}
+
 export default {
   ...auth,
   ...landing,
@@ -4105,10 +4224,12 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...recap,
+  ...mailbox,
   ...reviewPlan,
   ...rush,
   ...transfer,
   ...pvp,
   ...missions,
   ...referral,
+  ...drill,
 }

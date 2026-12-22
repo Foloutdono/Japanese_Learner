@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { useParams, useSearchParams, Navigate } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate, Navigate } from 'react-router-dom'
+import { board } from '../stores/boarding'
+import { drillPath } from '../domain/drill'
 import { tierLabelFor } from '../domain/tiers'
 import { apiFetch, apiJson } from '../lib/api'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
@@ -78,6 +80,10 @@ export default function KanjiRun({ session }) {
   const leave = useRunExit(platforms)
 
   const [answered, setAnswered]       = useState(false)
+  // The kanji answered in this run, the latest first: the end offers
+  // them as a drill sheet (plan 353).
+  const [met, setMet] = useState([])
+  const navigate = useNavigate()
   const [selected, setSelected]       = useState(null)
   const [showRating, setShowRating]   = useState(false)
   const [showDrawing, setShowDrawing] = useState(false)
@@ -180,7 +186,13 @@ export default function KanjiRun({ session }) {
 
   // Deck progress for the current source+mode, fetched independently
   // from the card so it never blocks card navigation.
-  function loadProgress(source, m) {
+  // Deck progress is asked again once a review has landed, never beside
+  // it: asked as the POST leaves, the stats were often read before the
+  // answer was written, and the bar lagged a card behind. `progressGen`
+  // moves with the deck shown, so a reply for the deck left behind
+  // (a level switched while it was on its way) is dropped.
+  const progressGen = useRef(0)
+  function loadProgress(source, m, gen = progressGen.current) {
     const url = 'level' in source
       ? `/api/kanji/stats?level=${encodeURIComponent(source.level)}&mode=${m}`
       : 'radical' in source
@@ -188,11 +200,12 @@ export default function KanjiRun({ session }) {
         : `/api/frequency/kanji/stats?tier=${source.tier}&tier_size=${source.tierSize}&mode=${m}`
     apiFetch(url, session)
       .then(r => r.json())
-      .then(data => setProgress(data?.error ? null : data))
+      .then(data => { if (gen === progressGen.current) setProgress(data?.error ? null : data) })
       .catch(() => {})
   }
   const source = studyBy === 'level' ? { level } : studyBy === 'radical' ? { radical } : { tier, tierSize }
   useEffect(() => {
+    progressGen.current += 1
     if (valid && !reviewing) loadProgress(source, mode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, tier, tierSize, radical, mode])
@@ -230,10 +243,13 @@ export default function KanjiRun({ session }) {
 
     setShowRating(false)
     if (needTraining) setShowDrawing(true)
-    loadProgress(source, mode)
+    const gen = progressGen.current
 
+    if (card.kanji) setMet(m => [card.kanji, ...m.filter(k => k !== card.kanji)])
     // Fire-and-forget: this only has to persist the review.
-    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' }).catch(() => {})
+    sendReview('/api/kanji/review', session, { card_id: card.card_id, mode: card.mode, quality }, { first: card.stage === 'new' })
+      .catch(() => {})
+      .finally(() => loadProgress(source, mode, gen))
   }
 
   function onMCQAnswer(choice) {
@@ -328,7 +344,11 @@ export default function KanjiRun({ session }) {
         {loading && <Loading />}
         {error && !card && <SessionError error={error} onRetry={retry} session={session} />}
         {done    && <DoneMessage onBack={leave} pace={paceCtl.pace}
-          onExtra={paceCtl.pacedOut ? () => paceCtl.boardExtra(retry) : undefined} />}
+          onExtra={paceCtl.pacedOut ? () => paceCtl.boardExtra(retry) : undefined}
+          then={met.length ? {
+            label: met.length > 1 ? t.drillThese : t.drillThis,
+            onClick: () => board(() => navigate(drillPath({ chars: met.join('') }), { state: { from: platforms } })),
+          } : null} />}
 
         {card && !loading && glyphing && (
           <div className="gt-gate">
@@ -346,6 +366,7 @@ export default function KanjiRun({ session }) {
               stamp={gates.stamp}
               stage={card.stage}
               progress={card.progress ?? null}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               {renderer === RENDER.TYPE ? (

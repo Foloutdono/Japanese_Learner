@@ -8,6 +8,7 @@ import { RunOutSheet } from './components/credits/RunOutSheet'
 import { RefillMoment } from './components/credits/RefillMoment'
 import { OfferScreen } from './components/offers/OfferScreen'
 import { StatusSheet } from './components/journey/StatusSheet'
+import { MailboxSheet } from './components/mailbox/MailboxSheet'
 import { sectionFor, HOME_STATION } from './config/stations'
 import { getTabs, tabFor } from './config/tabs'
 import { Shell, StageFrame } from './components/chrome/Shell'
@@ -85,6 +86,8 @@ import SentenceStation from './screens/SentenceStation'
 import ReadingRun from './screens/ReadingRun'
 import ComprehensionRun from './screens/ComprehensionRun'
 import DictationRun from './screens/DictationRun'
+import DrillRun from './screens/DrillRun'
+import DrillStation from './screens/DrillStation'
 import CompositionRun from './screens/CompositionRun'
 import ConversationStation from './screens/ConversationStation'
 import ConversationRun from './screens/ConversationRun'
@@ -833,6 +836,8 @@ export default function App({ front = NO_FRONT }) {
             {/* 会話 (plan 217): chosen by scene and by grade, so its
                 station is its own rather than SentenceStation's. */}
             <Route path="/practice/conversation" element={<ConversationStation session={session} />} />
+            {/* 練習帳 (plan 353): the sheet's source, chosen once. */}
+            <Route path="/practice/drill" element={<DrillStation session={session} />} />
             <Route path="/dictionary"           element={<DictionaryScreen session={session} />} />
             <Route path="/dictionary/analyzer"  element={<AnalyzerScreen session={session} />} />
             <Route path="/profile"              element={<ProfileScreen session={session} />} />
@@ -881,6 +886,7 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/dictation/:level"          element={<DictationRun session={session} />} />
             <Route path="/practice/composition/:level"        element={<CompositionRun session={session} />} />
             <Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={session} />} />
+            <Route path="/practice/drill/run"                  element={<DrillRun session={session} />} />
             <Route path="/practice/translation/level/:level" element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/tier/:tier"   element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/mastery"      element={<TranslationRun session={session} />} />
@@ -964,6 +970,9 @@ export default function App({ front = NO_FRONT }) {
             (plan 074): the pass's back, the ghost train and the two
             honest moves. */}
         <StatusSheet session={session} />
+        {/* 郵便受け — the mailbox off the envelope beside the HUD's gear
+            and the desk rail's row (plan 347). */}
+        <MailboxSheet session={session} />
 
         {/* 改札 — the departure cutscene. Beside <Routes/>, never
             inside it: the gate has to keep playing across the very

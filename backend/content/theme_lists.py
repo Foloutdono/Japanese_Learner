@@ -541,10 +541,10 @@ THEMES = {
             犬 いぬ | dog | chien | perro
             猫 ねこ | cat | chat | gato
             馬 うま | horse | cheval | caballo
-            牛 うし | cow | vache | vaca
+            牛 うし | cow, cattle | vache, bovin | vaca, ganado vacuno
             豚 ぶた | pig | cochon | cerdo
-            兎 うさぎ | rabbit | lapin | conejo
-            鼠 ねずみ | mouse | souris | ratón
+            兎 うさぎ | rabbit, hare | lapin, lièvre | conejo, liebre
+            鼠 ねずみ | mouse, rat | souris, rat | ratón, rata
             猿 さる | monkey | singe | mono
             熊 くま | bear | ours | oso
             ライオン | lion | lion | león
@@ -574,7 +574,7 @@ THEMES = {
             コアラ | koala | koala | koala
             駱駝 らくだ | camel | chameau | camello
             ゴリラ | gorilla | gorille | gorila
-            鰐 わに | crocodile | crocodile | cocodrilo
+            鰐 わに | crocodile, alligator | crocodile, alligator | cocodrilo, caimán
             驢馬 ろば | donkey | âne | burro, asno
             猪 いのしし | wild boar | sanglier | jabalí
         """,
@@ -1106,7 +1106,7 @@ THEMES = {
         "medium": """
             鍋 なべ | pot | marmite | olla
             フライパン | frying pan | poêle | sartén
-            庖丁 ほうちょう | kitchen knife | couteau de cuisine | cuchillo de cocina
+            包丁 ほうちょう | kitchen knife | couteau de cuisine | cuchillo de cocina
             薬缶 やかん | kettle | bouilloire | hervidor
             電子レンジ でんしレンジ | microwave oven | micro-ondes | horno microondas
             オーブン | oven | four | horno

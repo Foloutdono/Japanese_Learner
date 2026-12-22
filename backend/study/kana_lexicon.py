@@ -35,6 +35,7 @@ import hashlib
 import io
 import logging
 import os
+import re
 import tempfile
 
 logger = logging.getLogger(__name__)
@@ -123,7 +124,6 @@ _GLOSS_STOP = frozenset({"to", "the", "a", "an", "of", "in", "on", "at", "for", 
 
 
 def _gloss_words(text: str) -> set[str]:
-    import re
     words = {w.strip(".") for w in re.findall(r"[a-z][a-z'.]*", (text or "").lower())}
     return {w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
             for w in words if len(w) > 2 and w not in _GLOSS_STOP}
@@ -262,16 +262,19 @@ def rows(tagger) -> list[list[str]]:
             # and the ちゅう of every 〜ちゅう), and a numeral's is its own.
             if len(kanji) < 2 or kanji[0] in _NUMERALS:
                 continue
+            # The kanji spelling's parts, once per word: a word that
+            # conjugates is never entered, and is told so before its
+            # homophones are looked up in JMdict.
+            parts = list(tagger(kanji))
+            if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
+                                for p in parts):
+                continue
             for kana in _readings(entry.get("kana") or ""):
                 cost = _cost(kana, level)
                 if cost is None or not _hiragana(kana) or len(kana) < _MIN_KANA or kana in _NOT_ENTERED:
                     continue
-                parts = list(tagger(kanji))
                 if _homophone(kana, entry, spelled, spoken, strict=level in ("N2", "N1"),
                               said=_said(kanji, parts, spoken)):
-                    continue
-                if not parts or any(p.feature.cType not in (None, "*") or p.feature.pos1 not in _ENTERED_POS
-                                    for p in parts):
                     continue
                 alone = list(tagger(kana))
                 if len(alone) == 1 and not alone[0].is_unk and not _voiced_otherwise(kana, alone[0]):
@@ -334,8 +337,10 @@ def _quiet():
         for fd in (1, 2):
             saved.append((fd, os.dup(fd)))
             devnull = os.open(os.devnull, os.O_WRONLY)
-            os.dup2(devnull, fd)
-            os.close(devnull)
+            try:
+                os.dup2(devnull, fd)
+            finally:
+                os.close(devnull)
         yield
     finally:
         for fd, copy in saved:
@@ -358,9 +363,12 @@ def build(tagger, dicdir: str) -> str | None:
     for row in entries:
         writer.writerow(row)
     source = text.getvalue()
+    # The size alone keeps a dictionary updated to the same size on the
+    # old one's context ids; its modification time tells the two apart.
     try:
         with open(os.path.join(dicdir, "sys.dic"), "rb") as f:
-            stamp = str(os.fstat(f.fileno()).st_size)
+            info = os.fstat(f.fileno())
+            stamp = f"{info.st_size}:{info.st_mtime_ns}"
     except OSError:
         stamp = ""
     digest = hashlib.sha256((stamp + "\n" + source).encode("utf-8")).hexdigest()[:20]

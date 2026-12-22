@@ -1378,7 +1378,6 @@ class SpokenWordTests(unittest.TestCase):
         # one common row read so is the word (plan 272).
         for sentence, surface, kanji in (
             ("すみません、えびのアレルギーがあるんです。", "えび", "海老"),      # UniDic's 蝦
-            ("「ふるさと」というのは、生まれた町のことだ。", "ふるさと", "故郷"),  # 古里
             ("遅刻を重ねたあげく、だまって休む。", "あげく", "挙句"),
             ("そうですか。いつごろ動きそうですか。", "いつごろ", "いつ頃"),
             ("ばんごはんは、やさいのぎょうざでした。", "ぎょうざ", "餃子"),      # UniDic's ギョーザ
@@ -4704,7 +4703,7 @@ class NakiAndALoneKanjiTests(unittest.TestCase):
                 ("都会に暮らす妹が亡き姉の日記をたどる形で描いている。", "亡き", "なき", None),
                 ("その話を聞いたとたんに、母はなき出しました。", "なき", "なき", "vocab_N4_泣く_なく"),
                 ("「名もなき家事」という言葉がある。", "名", "な", "vocab_N3_名_な"),
-                ("しかし園は、のびのびと動く様子こそが自然の大切さを伝えると考えている。", "園", "えん", "vocab_N1_園_えん"),
+                ("しかし園は、のびのびと動く様子こそが自然の大切さを伝えると考えている。", "園", "えん", "vocab_N2_園_えん"),
                 ("エデンの園", "園", "その", "vocab_N1_園_その"),
                 ("三名の参加者。", "名", "めい", None)):
             with self.subTest(sentence=sentence):
@@ -5284,6 +5283,56 @@ class PleaseIsOnePhraseTests(unittest.TestCase):
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class GiveMeIsTheRequestTests(unittest.TestCase):
+    """Plan 352 (issue 672): the ください that asks for a thing (水を
+    ください, 下さい in kanji, ご注意ください) is the deck's N5 ください,
+    "please (give me)", not the N4 verb くださる it conjugates; the verb's
+    own forms (くださいました, くださった) keep くださる, and 〜てください's
+    ください is the point's, no card."""
+
+    def test_the_request(self) -> None:
+        for sentence, surface in (("コーヒーとチーズケーキをください。", "ください"), ("水を下さい。", "下さい"),
+                                  ("ご注意ください。", "ください"), ("りんごを三つくださいね。", "ください")):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, surface), "vocab_N5__ください")
+
+    def test_the_verb(self) -> None:
+        self.assertEqual(card_of("先生が本をくださいました。", "ください"), "vocab_N4__くださる")
+        self.assertEqual(card_of("先生がくださった本。", "くださっ"), "vocab_N4__くださる")
+        self.assertIsNone(token_of("ちょっと待ってください。", "ください").get("vocab_match"))
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class AVisitIsOnePhraseTests(unittest.TestCase):
+    """Plan 352 (issue 672): お邪魔します closing what is said, and its
+    past お邪魔しました on leaving, is the deck's set phrase of a visit,
+    in kanji or in kana, quoted too -- never お + 邪魔 "hindrance" + する.
+    Its card is one, at N5 (the owner's call: the kanji card was N1, the
+    kana one N2), and
+    the past is read as said. Where 邪魔 is the word itself (お邪魔になる,
+    仕事の邪魔をする, お邪魔してもいいですか, the question お邪魔しますか)
+    it keeps its parts."""
+
+    CARD = "vocab_N5_お邪魔します_おじゃまします"
+
+    def test_the_phrase(self) -> None:
+        for sentence, surface in (("お邪魔します。", "お邪魔します"),
+                                  ("はい、おじゃまします。", "おじゃまします"),
+                                  ("じゃあ、お邪魔しますね。", "お邪魔します"),
+                                  ("うん、お邪魔しました！", "お邪魔しました"),
+                                  ("「お邪魔します」と言って、入った。", "お邪魔します"),
+                                  ("お邪魔しますって言った。", "お邪魔します")):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, surface), self.CARD)
+        self.assertEqual(token_of("うん、お邪魔しました！", "お邪魔しました")["reading"], "おじゃましました")
+
+    def test_the_word_itself(self) -> None:
+        for sentence in ("お邪魔になる。", "仕事の邪魔をする。", "お邪魔してもいいですか。", "お邪魔しますか。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(card_of(sentence, "邪魔"), "vocab_N3_邪魔_じゃま")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
 class FromNowOnIsOneWordTests(unittest.TestCase):
     """Plan 314: これ + から is the deck's これから, "from now on, after
     this", wherever it says so -- これからは, これからも, これからの, これから
@@ -5373,3 +5422,45 @@ class AdjectivalNounStemTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 match = token_of(sentence, surface)["vocab_match"]
                 self.assertFalse(match and match.get("entry", {}).get("kanji") == "暖か")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class ThePlacementAuditsCardsTests(unittest.TestCase):
+    """Plan 355 (#679): the respelled cards and the ten added ones are what
+    the page's words read, and the words beside them keep their own."""
+
+    def test_the_words_the_app_says(self) -> None:
+        for sentence, surface, raw_id in (
+            ("長い旅の末に、彼はふるさとに帰った。", "ふるさと", "vocab_N4__ふるさと"),
+            ("「ふるさと」というのは、生まれた町のことだ。", "ふるさと", "vocab_N4__ふるさと"),
+            ("水着とタオルを持ってくる。", "水着", "vocab_N4_水着_みずぎ"),
+            ("実家の大そうじを手伝った。", "実家", "vocab_N3_実家_じっか"),
+            ("雲をじっと見つめていた。", "見つめ", "vocab_N3_見つめる_みつめる"),
+            ("私を見上げた。", "見上げ", "vocab_N2_見上げる_みあげる"),
+            ("池の水面が光っている。", "水面", "vocab_N2_水面_すいめん"),
+            ("ありふれた自転車だ。", "ありふれ", "vocab_N1__ありふれる"),
+            ("ふらふらと歩いていた。", "ふらふらと", "vocab_N1__ふらふら"),
+            ("洗面所で顔を洗う。", "洗面所", "vocab_N1_洗面所_せんめんじょ"),
+            ("思い切って切ってみた。", "思い切って", "vocab_N3_思い切って_おもいきって"),
+            ("髪を思いきって短く切った。", "思いきって", "vocab_N3_思い切って_おもいきって"),
+            ("まだおむつが取れていない。", "おむつ", "vocab_N1__おむつ"),
+            ("包丁で切る。", "包丁", "vocab_N2_包丁_ほうちょう"),
+            ("途中で引き返した。", "引き返し", "vocab_N2_引き返す_ひきかえす"),
+            ("さほど気にしていない。", "さほど", "vocab_N1__さほど"),
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["raw_id"], raw_id)
+
+    def test_the_words_beside_them(self) -> None:
+        for sentence, surface, raw_id in (
+            ("故郷に帰る。", "故郷", "vocab_N3_故郷_こきょう"),
+            ("思い切り笑った。", "笑っ", "vocab_N4_笑う_わらう"),
+            ("本を見た。", "見", "vocab_N5_見る_みる"),
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["raw_id"], raw_id)
+
+    def test_the_verb_an_auxiliary_follows_is_no_adverb(self) -> None:
+        for sentence in ("思い切ってください。", "思い切っている。", "彼は悪い習慣を思い切った。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, "思い切っ")["vocab_match"]["entry"]["kanji"], "思い切る")

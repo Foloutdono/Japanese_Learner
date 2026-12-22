@@ -249,6 +249,13 @@ function sections(t) {
     // rather than the sentence platforms'. No `clip`, for dictation's
     // reason.
     { icon: '会話', title: t.conversationTitle, desc: t.conversationDesc, path: '/practice/conversation', color: 'var(--line-kaiwa)', tab: 'practice', group: 'express' },
+    // 練習帳 — the kanji drill sheet (plan 353): five kanji, sixteen
+    // cells each, traced then written from memory, and a sheet to keep
+    // and share. It wears the kanji line's pigment: what it makes is
+    // the kanji line's own writing, on a platform of its own. Chosen by
+    // the kanji's source alone (screens/DrillStation.jsx); no `clip`,
+    // for dictation's reason.
+    { icon: '練習', title: t.drillTitle, desc: t.drillDesc, path: '/practice/drill', color: 'var(--line-kanji)', tab: 'practice', group: 'express' },
     // ── test: the mock exam, last on both gates ──
     // Generated mock exams (vocab/grammar/reading/listening, built to
     // the official JLPT blueprint but never copied from a real past

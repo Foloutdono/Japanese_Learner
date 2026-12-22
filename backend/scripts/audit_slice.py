@@ -1,12 +1,18 @@
 """
-Pick the slice of the content the twice-weekly audit is to check, and dump it.
+The slices of the content the audit checks, in the order it deals them.
 
-    python -m scripts.audit_slice                     # what today's run audits
-    python -m scripts.audit_slice --dump              # ... and the entries, as JSON
-    python -m scripts.audit_slice --on 2026-10-06     # what that run audits
+    python -m scripts.audit_slice --deal 27           # the slice deal 27 audits
+    python -m scripts.audit_slice --deal 27 --dump    # ... and its entries, as JSON
+    python -m scripts.audit_slice --on 2026-10-06     # what that day's run audited
     python -m scripts.audit_slice --slice grammar-N5-2 --dump
-    python -m scripts.audit_slice --schedule 12       # the next twelve runs
+    python -m scripts.audit_slice --schedule 12       # twelve deals from the first claimed one
+    python -m scripts.audit_slice --schedule 12 --from 40
     python -m scripts.audit_slice --list              # every slice in the rotation
+
+Which deal a run audits is not this script's to say any more: since
+FIRST_CLAIMED (plan 351) a run claims the lowest deal no other run has,
+with scripts/audit_claim.py, so any number of runs can audit at once.
+This script stays what it was, a pure function: deal n is slice_for(n).
 
 Read-only, and like scripts/check_grammar.py it needs no database, no .env
 and no network: it reads the tracked content files and the JMdict database
@@ -15,9 +21,12 @@ rather than imported, so this runs in a fresh clone with nothing installed
 (content/listening_clips.py imports pykakasi; this does not).
 
 ── The rotation ──────────────────────────────────────────────
-Runs are Tuesday and Friday (ANCHOR is the first). Each area joined the
-rotation on a date (JOINS), and a run deals only the areas that had
-joined by its own date, in turn, so grammar, vocab, sentences,
+The rotation is one sequence of deals; deal n is slice_for(n). Deals 0
+to FIRST_CLAIMED - 1 were the calendar's runs, Tuesday and Friday
+(ANCHOR is the first), deal n the run of run_date(n), so --on still
+names what a past day audited. Each area joined the rotation on a date
+(JOINS), and a deal deals only the areas that had joined by then, in
+turn, so grammar, vocab, sentences,
 placement, tours and conversation advance in parallel — a whole area is
 never starved behind another's backlog. Within an area the cursor walks
 that area's slices in order, wrapping when it reaches the end, and it
@@ -30,19 +39,22 @@ whether a native speaker would say them. Conversation joined on
 2026-10-17, plan 217: the 会話 bank's scenarios, whose wrong replies no
 gate can tell from a second right answer.)
 
-So a new area is a line in JOINS dated after the last run, and moves no
-run before it. Until run RESTART the rule was AREAS[n % k], cursor n // k,
+So a new area is a line in JOINS that joins after the last deal taken,
+and moves no deal before it: since FIRST_CLAIMED, a deal number (an
+int) rather than a date, past the highest deal audit_claim reports. Until run RESTART the rule was AREAS[n % k], cursor n // k,
 over whatever k areas the code held that day: each join re-mapped every
 past run, which dealt placement-listed-not-here-1 twice (#360, #439) and
 left three slices never dealt (#439). Those runs are still answered by
 that rule (`_dealt_before_restart`), so --on names what each was dealt;
 from RESTART each area first deals what the runs before it did not audit.
 
-A firing that filed no issue is a run in UNFILED: its slice counts as
-not dealt, so its area deals it again at its next turn. Name such a run
-before its area comes round again, or the runs between are re-mapped.
-Otherwise nothing is stored: the slice is a function of the date, so a
-run can be reproduced (--on) and the next months inspected (--schedule).
+A calendar run that filed no issue is in UNFILED: its slice counts as
+not dealt, so its area deals it again at its next turn. UNFILED is
+closed since FIRST_CLAIMED: a claimed deal whose run dies stays free in
+the ledger, and the next run takes that same deal (audit_claim).
+Nothing is stored here: the slice is a function of the deal, so a run
+can be reproduced (--deal, --on) and the next deals inspected
+(--schedule).
 
 The one area that cannot be walked exhaustively is vocab: 8,405 deck
 entries at 40 a run is years. Its slices are therefore ordered
@@ -94,8 +106,17 @@ AREAS = tuple(area for area, _ in JOINS)
 # The first run (2026-10-30) dealt by JOINS; the runs before it keep the
 # rule they were dealt by, `_dealt_before_restart`.
 RESTART = 12
-# Runs that filed no issue: 2026-10-02, 10-09 and 10-23 (#439, #485).
-UNFILED = frozenset({4, 6, 10})
+# Runs that filed no issue: 2026-10-02, 10-09 and 10-23 (#439, #485),
+# and 2026-12-01, placement-placed-above-2 (#639). Closed: from
+# FIRST_CLAIMED a run that files nothing leaves its deal free in the
+# ledger, and the next run takes it again (scripts/audit_claim.py).
+UNFILED = frozenset({4, 6, 10, 21})
+# The first deal a run claims rather than takes by its date (plan 351):
+# the run of 2026-12-22, the first after the last dated one, 2026-12-18.
+# From it, deal n is still slice_for(n), but which run audits it is
+# settled by the ledger of issues, so runs launched together audit
+# different slices.
+FIRST_CLAIMED = 27
 # Audited by a run beside its own slice: #439, dealt
 # placement-listed-not-here-1 a second time, audited tours-N5-1 instead.
 ALSO_AUDITED = frozenset({"tours-N5-1"})
@@ -463,29 +484,36 @@ def slices(area: str) -> list[dict]:
             "conversation": _conversation_slices}[area]()
 
 
-def areas_on(on: dt.date) -> tuple[str, ...]:
-    """The areas that had joined the rotation by `on`."""
-    return tuple(area for area, joined in JOINS if joined <= on)
+def _joined_at(joined) -> int:
+    """The first deal an area is dealt at. A JOINS entry is a date (the
+    calendar's: the first run on or after it) or, since FIRST_CLAIMED,
+    a deal number, since a deal no longer has a date."""
+    if isinstance(joined, int):
+        return joined
+    first = run_index(joined)
+    return first + 1 if run_date(first) < joined else first
+
+
+def areas_at(index: int) -> tuple[str, ...]:
+    """The areas that had joined the rotation by deal `index`."""
+    return tuple(area for area, joined in JOINS if _joined_at(joined) <= index)
 
 
 def _dealt_before_restart(index: int) -> dict:
     """The rule runs before RESTART were dealt by: AREAS[n % k], cursor
     n // k, k the areas the code held that day."""
-    areas = areas_on(run_date(index))
+    areas = areas_at(index)
     pool = slices(areas[index % len(areas)])
     return pool[(index // len(areas)) % len(pool)]
 
 
 @functools.lru_cache(maxsize=None)
 def _area_of(index: int) -> str:
-    """Run `index`'s area, from RESTART on: the areas joined by its date,
-    in turn, counted from the run their last member joined at."""
-    on = run_date(index)
-    joined = max(day for _, day in JOINS if day <= on)
-    first = run_index(joined)
-    if run_date(first) < joined:
-        first += 1
-    areas = areas_on(on)
+    """Deal `index`'s area, from RESTART on: the areas joined by it, in
+    turn, counted from the deal their last member joined at."""
+    first = max(_joined_at(joined) for _, joined in JOINS
+                if _joined_at(joined) <= index)
+    areas = areas_at(index)
     return areas[(index - max(first, RESTART)) % len(areas)]
 
 
@@ -496,7 +524,9 @@ def _audited_before_restart() -> frozenset:
 
 
 def slice_for(index: int) -> dict:
-    """The slice run `index` audits."""
+    """The slice deal `index` audits. A calendar run (before
+    FIRST_CLAIMED) also carries its run number and date; a claimed deal
+    has no date, since any run may claim it on any day."""
     if index < RESTART:
         chosen = dict(_dealt_before_restart(index))
     else:
@@ -508,8 +538,10 @@ def slice_for(index: int) -> dict:
                      if n not in UNFILED and _area_of(n) == area)
         chosen = dict(first[cursor] if cursor < len(first)
                       else pool[(cursor - len(first)) % len(pool)])
-    chosen["run"] = index
-    chosen["date"] = run_date(index).isoformat()
+    chosen["deal"] = index
+    if index < FIRST_CLAIMED:
+        chosen["run"] = index
+        chosen["date"] = run_date(index).isoformat()
     return chosen
 
 
@@ -609,17 +641,33 @@ def payload(chosen: dict) -> dict:
 # ── cli ───────────────────────────────────────────────────────
 
 def _header(chosen: dict) -> str:
-    run = f"run {chosen['run']} ({chosen['date']})  " if "run" in chosen else ""
-    return f"{run}{chosen['id']}  [{chosen['area']}]  {chosen['title']}\n  {chosen['source']}"
+    if "date" in chosen:
+        where = f"run {chosen['run']} ({chosen['date']})  "
+    elif "deal" in chosen:
+        where = f"deal {chosen['deal']}  "
+    else:
+        where = ""
+    return f"{where}{chosen['id']}  [{chosen['area']}]  {chosen['title']}\n  {chosen['source']}"
+
+
+CLAIMED_NOTE = (f"Since deal {FIRST_CLAIMED} a run claims its slice rather than taking it by "
+                "date, so that runs can audit at once (plan 351):\n"
+                "  python -m scripts.audit_claim            # the ledger, and the next free deals\n"
+                "  python -m scripts.audit_claim --claim    # take the next free deal\n"
+                "  python -m scripts.audit_slice --deal N   # what deal N audits")
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--on", metavar="YYYY-MM-DD", help="the run covering this date (default: today)")
-    parser.add_argument("--slice", metavar="ID", help="a named slice instead of the scheduled one")
+    parser.add_argument("--deal", type=int, metavar="N", help="the slice deal N audits")
+    parser.add_argument("--on", metavar="YYYY-MM-DD",
+                        help=f"what the calendar's run of that date audited (before deal {FIRST_CLAIMED})")
+    parser.add_argument("--slice", metavar="ID", help="a named slice instead of a deal's")
     parser.add_argument("--dump", action="store_true", help="print the slice's entries as JSON")
-    parser.add_argument("--schedule", type=int, metavar="N", help="the next N runs and what each audits")
+    parser.add_argument("--schedule", type=int, metavar="N", help="N deals and what each audits")
+    parser.add_argument("--from", dest="start", type=int, metavar="DEAL",
+                        help=f"where --schedule starts (default: deal {FIRST_CLAIMED})")
     parser.add_argument("--list", action="store_true", help="every slice in the rotation")
     args = parser.parse_args(argv)
 
@@ -632,10 +680,11 @@ def main(argv=None) -> int:
         return 0
 
     if args.schedule:
-        start = run_index(dt.date.today())
+        start = FIRST_CLAIMED if args.start is None else args.start
         for index in range(start, start + args.schedule):
             chosen = slice_for(index)
-            print(f"{chosen['date']}  {chosen['id']:<24} {chosen['title']}")
+            when = chosen.get("date", "")
+            print(f"deal {index:<4} {when:<10}  {chosen['id']:<24} {chosen['title']}")
         return 0
 
     if args.slice:
@@ -644,9 +693,21 @@ def main(argv=None) -> int:
         except KeyError:
             print(f"no slice {args.slice!r} — try --list", file=sys.stderr)
             return 1
+    elif args.deal is not None:
+        if args.deal < 0:
+            print("a deal is 0 or more", file=sys.stderr)
+            return 1
+        chosen = slice_for(args.deal)
+    elif args.on:
+        index = run_index(dt.date.fromisoformat(args.on))
+        if index >= FIRST_CLAIMED:
+            print(f"{args.on} is past the calendar's last run "
+                  f"({run_date(FIRST_CLAIMED - 1).isoformat()}).\n{CLAIMED_NOTE}", file=sys.stderr)
+            return 2
+        chosen = slice_for(index)
     else:
-        on = dt.date.fromisoformat(args.on) if args.on else dt.date.today()
-        chosen = slice_for(run_index(on))
+        print(CLAIMED_NOTE)
+        return 0
 
     if args.dump:
         print(json.dumps(payload(chosen), ensure_ascii=False, indent=2))

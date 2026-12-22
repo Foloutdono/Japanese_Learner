@@ -29,19 +29,19 @@
       },
       {
         "kind": "careful",
-        "en": "たら is the safest conditional: the second half may be a request, a wish or an invitation (着いたら電話してください), which ば and と refuse.",
-        "fr": "たら est le conditionnel le plus sûr : la seconde moitié peut être une demande, un souhait ou une invitation (着いたら電話してください), ce que ば et と refusent.",
-        "es": "たら es el condicional más seguro: la segunda mitad puede ser una petición, un deseo o una invitación (着いたら電話してください), que ば y と no admiten.",
-        "id": "たら adalah kondisional yang paling aman: bagian kedua boleh berupa permintaan, keinginan, atau ajakan (着いたら電話してください), hal yang ditolak ば dan と."
+        "en": "たら is the safest conditional: the second half may be a request, a wish or an invitation (着いたら電話してください). と refuses these, and so does ば after an action (着けば電話してください is wrong; 時間があれば、来てください is fine).",
+        "fr": "たら est le conditionnel le plus sûr : la seconde moitié peut être une demande, un souhait ou une invitation (着いたら電話してください). と les refuse, et ば aussi après une action (着けば電話してください est faux ; 時間があれば、来てください passe).",
+        "es": "たら es el condicional más seguro: la segunda mitad puede ser una petición, un deseo o una invitación (着いたら電話してください). と no los admite, ni ば después de una acción (着けば電話してください está mal; 時間があれば、来てください está bien).",
+        "id": "たら adalah kondisional yang paling aman: bagian kedua boleh berupa permintaan, keinginan, atau ajakan (着いたら電話してください). と menolaknya, begitu juga ば setelah tindakan (着けば電話してください salah; 時間があれば、来てください benar)."
       }
     ],
     "compare": [
       {
         "pattern": "〜ば",
-        "en": "たら takes any ending; ば prefers a general truth and rejects a request after it.",
-        "fr": "たら accepte toute fin de phrase ; ば préfère une vérité générale et refuse une demande derrière.",
-        "es": "たら admite cualquier final; ば prefiere una verdad general y no admite una petición después.",
-        "id": "たら menerima akhir kalimat apa pun; ば lebih cocok untuk kebenaran umum dan tidak bisa diikuti permintaan."
+        "en": "たら takes any ending; ば prefers a general truth, and after an action it takes no request.",
+        "fr": "たら accepte toute fin de phrase ; ば préfère une vérité générale et, après une action, refuse une demande derrière.",
+        "es": "たら admite cualquier final; ば prefiere una verdad general y, después de una acción, no admite una petición.",
+        "id": "たら menerima akhir kalimat apa pun; ば lebih cocok untuk kebenaran umum, dan setelah tindakan tidak bisa diikuti permintaan."
       },
       {
         "pattern": "〜と",
@@ -656,11 +656,11 @@
         "register": "polite"
       },
       {
-        "jp": "この道をまっすぐ行けば、駅があります。",
-        "en": "If you go straight along this road, there's the station.",
-        "fr": "Si vous continuez tout droit, vous trouverez la gare.",
-        "es": "Si sigue derecho por esta calle, encontrará la estación.",
-        "id": "Kalau Anda berjalan lurus di jalan ini, Anda akan sampai di stasiun.",
+        "jp": "あと五分待てば、バスが来ますよ。",
+        "en": "If you wait five more minutes, the bus will come.",
+        "fr": "Si vous attendez encore cinq minutes, le bus va arriver.",
+        "es": "Si esperas cinco minutos más, va a llegar el autobús.",
+        "id": "Kalau kamu menunggu lima menit lagi, busnya akan datang.",
         "register": "polite"
       }
     ],
@@ -2280,7 +2280,8 @@
         "en": "のに carries surprise or complaint; けど is a neutral « but ».",
         "fr": "のに porte la surprise ou le reproche ; けど est un « mais » neutre.",
         "es": "のに lleva sorpresa o queja; けど es un «pero» neutro.",
-        "id": "のに membawa nada heran atau keluhan; けど adalah “tetapi” yang netral."
+        "id": "のに membawa nada heran atau keluhan; けど adalah “tetapi” yang netral.",
+        "same": true
       },
       {
         "pattern": "〜ても",
@@ -3316,10 +3317,10 @@
       },
       {
         "pattern": "〜みたいだ",
-        "en": "そうです guesses from looks; みたいだ compares to something (« like a… »).",
-        "fr": "そうです devine d'après l'aspect ; みたいだ compare à autre chose (« comme un… »).",
-        "es": "そうです adivina por el aspecto; みたいだ compara con otra cosa («como un…»).",
-        "id": "そうです menebak dari penampilan; みたいだ membandingkan dengan hal lain (“seperti…”)."
+        "en": "そうです guesses from looks; みたいだ compares (« like a… ») or, as ようです does, concludes from what you notice.",
+        "fr": "そうです devine d'après l'aspect ; みたいだ compare (« comme un… ») ou, comme ようです, conclut d'après ce qu'on remarque.",
+        "es": "そうです adivina por el aspecto; みたいだ compara («como un…») o, como ようです, concluye a partir de lo que notas.",
+        "id": "そうです menebak dari penampilan; みたいだ membandingkan (“seperti…”) atau, seperti ようです, menyimpulkan dari apa yang kamu perhatikan."
       }
     ],
     "examples": [
@@ -7769,7 +7770,7 @@
       },
       {
         "jp": "しゅうまつは何をするつもりですか。",
-        "en": "What do you plan to do at the weekend?",
+        "en": "What do you intend to do at the weekend?",
         "fr": "Que comptez-vous faire ce week-end ?",
         "es": "¿Qué piensa hacer el fin de semana?",
         "id": "Akhir pekan ini Anda berniat melakukan apa?",
@@ -17384,11 +17385,11 @@
         "contrast": true
       },
       {
-        "jp": "旅行は来週になることになりました。",
-        "en": "It has been decided that the trip will be next week.",
-        "fr": "Il a été décidé que le voyage aurait lieu la semaine prochaine.",
-        "es": "Se ha decidido que el viaje será la semana que viene.",
-        "id": "Sudah diputuskan bahwa perjalanannya akan berlangsung minggu depan.",
+        "jp": "パーティーは土曜日にすることになりました。",
+        "en": "It has been decided that the party will be on Saturday.",
+        "fr": "Il a été décidé que la fête aurait lieu samedi.",
+        "es": "Se decidió que la fiesta será el sábado.",
+        "id": "Sudah diputuskan bahwa pestanya diadakan hari Sabtu.",
         "register": "polite",
         "contrast": true
       },
@@ -30417,11 +30418,11 @@
         "contrast": true
       },
       {
-        "jp": "その仕事は私に運転させてください。",
-        "en": "Please let me do the driving for that job.",
-        "fr": "Laissez-moi conduire pour ce travail.",
-        "es": "En ese trabajo, déjeme conducir a mí, por favor.",
-        "id": "Untuk pekerjaan itu, izinkan saya yang menyetir.",
+        "jp": "帰りは私に運転させてください。",
+        "en": "Please let me drive on the way back.",
+        "fr": "Laissez-moi conduire au retour, s'il vous plaît.",
+        "es": "Por favor, déjeme manejar a la vuelta.",
+        "id": "Tolong biarkan saya yang menyetir saat pulang.",
         "register": "polite"
       }
     ],
@@ -46792,38 +46793,38 @@
             "es": "¿Cómo se unen las dos mitades de la frase?",
             "id": "Bagaimana kedua bagian kalimat ini berhubungan?"
           },
-          "jp": "へんじが来なくて、電話をかけてみました。",
+          "jp": "へんじが来なくて、しんぱいしました。",
           "tr": {
-            "en": "No reply came, so I tried phoning.",
-            "fr": "Aucune réponse n'est arrivée, alors j'ai essayé d'appeler.",
-            "es": "No llegó respuesta, así que intenté llamar por teléfono.",
-            "id": "Balasan tidak kunjung datang, jadi saya mencoba menelepon."
+            "en": "No reply came, so I got worried.",
+            "fr": "Aucune réponse n'est arrivée, alors ça m'a inquiété.",
+            "es": "No llegó respuesta, así que me preocupé.",
+            "id": "Balasan tidak kunjung datang, jadi saya khawatir."
           },
           "choices": [
             {
-              "en": "No reply came, and that is why the speaker phoned.",
-              "fr": "Aucune réponse n'est venue, et c'est pour cela que la personne qui parle a téléphoné.",
-              "es": "No llegó respuesta, y por eso quien habla llamó.",
-              "id": "Tidak ada balasan, karena itu pembicara menelepon."
+              "en": "No reply came, and that is why the speaker got worried.",
+              "fr": "Aucune réponse n'est venue, et c'est pour cela que la personne qui parle s'est inquiétée.",
+              "es": "No llegó respuesta, y por eso quien habla se preocupó.",
+              "id": "Tidak ada balasan, karena itu pembicara menjadi khawatir."
             },
             {
-              "en": "The speaker phoned without waiting for a reply.",
-              "fr": "La personne qui parle a téléphoné sans attendre de réponse.",
-              "es": "Quien habla llamó sin esperar respuesta.",
-              "id": "Pembicara menelepon tanpa menunggu balasan."
+              "en": "No reply came, but the speaker was not worried at all.",
+              "fr": "Aucune réponse n'est venue, mais la personne qui parle ne s'est pas inquiétée du tout.",
+              "es": "No llegó respuesta, pero quien habla no se preocupó nada.",
+              "id": "Tidak ada balasan, tetapi pembicara sama sekali tidak khawatir."
             },
             {
-              "en": "The speaker phoned, and that is why no reply came.",
-              "fr": "La personne qui parle a téléphoné, et c'est pour cela qu'aucune réponse n'est venue.",
-              "es": "Quien habla llamó, y por eso no llegó respuesta.",
-              "id": "Pembicara menelepon, karena itu tidak ada balasan."
+              "en": "The speaker got worried, and that is why no reply came.",
+              "fr": "La personne qui parle s'est inquiétée, et c'est pour cela qu'aucune réponse n'est venue.",
+              "es": "Quien habla se preocupó, y por eso no llegó respuesta.",
+              "id": "Pembicara menjadi khawatir, karena itu tidak ada balasan."
             }
           ],
           "why": {
-            "en": "なくて gives the reason: the reply did not come, so I phoned. « Without waiting » would be ないで, and the reason never runs backwards, from the call to the missing reply.",
-            "fr": "なくて donne la raison : la réponse n'est pas venue, donc j'ai appelé. « Sans attendre » serait ないで, et la raison ne va jamais à l'envers, de l'appel vers la réponse manquante.",
-            "es": "なくて da la razón: la respuesta no llegó, así que llamé. «Sin esperar» sería ないで, y la razón nunca va al revés, de la llamada a la respuesta que falta.",
-            "id": "なくて memberi alasannya: balasan tidak datang, jadi saya menelepon. “Tanpa menunggu” adalah ないで, dan alasannya tidak pernah berbalik arah, dari telepon ke balasan yang tidak datang."
+            "en": "なくて gives the reason: the reply did not come, so I got worried. The reason never runs backwards, from the worry to the missing reply, and て adds no « but ».",
+            "fr": "なくて donne la raison : la réponse n'est pas venue, donc ça m'a inquiété. La raison ne va jamais à l'envers, de l'inquiétude vers la réponse manquante, et て n'ajoute aucun « mais ».",
+            "es": "なくて da la razón: la respuesta no llegó, así que me preocupé. La razón nunca va al revés, de la preocupación a la respuesta que falta, y て no añade ningún «pero».",
+            "id": "なくて memberi alasannya: balasan tidak datang, jadi saya khawatir. Alasannya tidak pernah berbalik arah, dari rasa khawatir ke balasan yang tidak datang, dan て tidak menambahkan arti “tetapi”."
           }
         },
         {

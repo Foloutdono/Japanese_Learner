@@ -934,6 +934,43 @@ const stats = {
   asideFull:          'You have set aside as many cards as you can. Take some back first.',
   settingsAside:      'Set aside',
   settingsAsideValue: 'The cards you don’t study',
+  // 好み — Réglages › Personalize (plan 349)
+  settingsPrefs:      'Personalize',
+  prefGroup:          { card: 'On the card', meet: 'New cards', read: 'Breakdown', sound: 'Volume', soundLang: 'Sound and language' },
+  prefName: {
+    stage_before_reveal: 'Progress before the answer',
+    auto_reveal: 'Turn the card by itself',
+    kanji_tour: 'Tour of a new kanji',
+    kana_tour: 'Tour of a new kana',
+    tour_trace: 'Trace in the tour',
+    grammar_tour: 'Tour of a new grammar point',
+    breakdown_romaji: 'Rōmaji in the breakdown',
+    ambiance: 'Background sound',
+  },
+  prefHint: {
+    stage_before_reveal: 'Its stage, bar or ring while you answer. Off: once answered.',
+    auto_reveal: 'A flip card shows its answer after a few seconds.',
+    kanji_tour: 'Read it, trace it, meet its words first. Off: straight to the card.',
+    kana_tour: 'Hear it, trace it, meet its words first. Off: straight to the card.',
+    tour_trace: 'Write the strokes on the board. Off: read it, then its words.',
+    grammar_tour: 'Its lesson before its first card. Off: straight to the card, the lesson a tap away.',
+    breakdown_romaji: 'Each word’s sound in Latin letters, beside its reading.',
+    ambiance: 'The lake behind Today and the stations, and a duel’s music.',
+  },
+  prefOff:            'Off',
+  prefSeconds:        n => `${n} s`,
+  prefOn:             'On',
+  prefPreset:         { guided: 'Guided', balanced: 'Balanced', focused: 'Focused' },
+  prefPresetLine: {
+    guided: 'Every tour, and rōmaji beside each word of a breakdown.',
+    balanced: 'The app as it comes: every tour, the progress on the card, no timer.',
+    focused: 'No tours, the progress once answered, the card turns after 10 s.',
+  },
+  prefCustom:         'Custom',
+  prefFineTune:       'Fine-tune',
+  prefOtherPresets:   'Other presets',
+  prefAsPreset:       'As preset',
+  prefChanges:        n => n === 1 ? '1 change' : `${n} changes`,
   asideEmpty:         'No card set aside. On a card, once its answer shows, the eye beside the flag sets it aside.',
   asideCount:         n => `${n} ${n === 1 ? 'card' : 'cards'} set aside`,
   asideTakeBack:      'Take back',
@@ -960,7 +997,6 @@ const stats = {
   ccForms:            'Forms',
   ccStrokes:          n => `${n} strokes`,
   ccPlaySentence:     'Play the sentence',
-  ccPersonalize:      'Personalize the cards',
   settingsModes:      'Main modes',
   settingsModesValue: 'One per line',
   settingsModesHint:  'Today teaches each line in its main mode. Add more of its modes beside it, here or from Today.',
@@ -3091,6 +3127,7 @@ const onboarding = {
     dictation: 'Two listens, no more: write in rōmaji what you hear.',
     composition: 'You are given a grammar point: write a sentence that uses it, and a tutor reads it.',
     conversation: 'Someone speaks to you in a scene: choose your reply, write it, or answer freely.',
+    drill: 'One to five kanji, chosen or dealt, sixteen cells each: traced twice, then written from memory, and a sheet to share.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
     exam: 'A question in the JLPT’s format, here 漢字読み: the reading of the underlined word.',
@@ -3603,6 +3640,29 @@ const recap = {
 // ── 345:recap end ──
 
 
+// ── 347:mailbox ──
+// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// and its sheet of letters.
+const mailbox = {
+  mbxTitle: 'Mailbox',
+  mbxUnread: n => `${n} unread`,
+  mbxAllRead: 'All read',
+  mbxFailed: 'The mailbox could not be loaded.',
+  mbxNew: 'New',
+  mbxNewOne: 'unread',
+  mbxEarlier: 'Earlier',
+  mbxMarkAll: 'Mark all read',
+  mbxRead: 'Read',
+  mbxKinds: { update: 'Update', event: 'Event', news: 'News' },
+  mbxOpensIn: n => (n === 1 ? 'Opens tomorrow' : `${n} days to go`),
+  mbxClosesIn: n => (n === 1 ? 'Ends tomorrow' : `Ends in ${n} days`),
+  mbxClosesToday: 'Ends today',
+  mbxOpens: 'Opens',
+  mbxCloses: 'Ends',
+}
+// ── 347:mailbox end ──
+
+
 // ── 217:reviews ──
 // 回復運転 — the review plan (plan 217): the comeback notice on Today
 // and its sheet (plan 254), the catch-up's figure in the day, the run
@@ -4087,6 +4147,65 @@ const referral = {
   },
 }
 
+const drill = {
+  // 練習帳 (plan 353): the kanji drill sheet.
+  drillTitle:        'Kanji drill',
+  drillDesc:         'One to five kanji, sixteen times each\nTraced twice, then from memory\nA sheet to keep and share',
+  drillWatch:        'Watch',
+  drillTrace:        'Trace',
+  drillMemory:       'From memory',
+  drillStart:        'Trace it',
+  drillReplay:       'Watch again',
+  drillRedo:         'Start the cell again',
+  drillCell:         (n, total) => `Cell ${n} of ${total}`,
+  drillKanjiOf:      (n, total) => `Kanji ${n} of ${total}`,
+  drillMemoryAria:   (g, n, total) => `Write ${g} from memory, stroke ${n} of ${total}`,
+  drillWatchAria:    g => `The strokes of ${g}, in order`,
+  drillTraceHint:    'Start at the dot and follow the arrows',
+  drillMemoryHint:   'Nothing to follow: write it as you remember it',
+  drillTime:         'Time written',
+  drillNone:         'No kanji to write here yet. Meet a few on the kanji line first.',
+  drillLeave:        'Leave the sheet',
+  drillDoneTitle:    'Sheet complete',
+  drillFigTime:      'Time',
+  drillFigCells:     'Cells',
+  drillFigStrokes:   'Strokes',
+  drillFigStreak:    'Day of streak',
+  drillMin:          'min',
+  drillRowStrokes:   n => `${n} strokes`,
+  drillRowRedone:    n => `${n} redone`,
+  drillSheetImage:   'The drill sheet, written',
+  drillMarks:        "Teacher's marks",
+  drillWhitePaper:   'White paper, for printing',
+  drillShare:        'Share',
+  drillSave:         'Save image',
+  drillPrint:        'Print',
+  drillAgain:        'Another sheet',
+  drillShareText:    'My kanji drill sheet on Tsuji',
+  drillSheetName:    'Kanji drill',
+  drillSheetNo:      n => `sheet ${n}`,
+  drillPaidFailed:   'Your sheet is here, but its XP could not be counted.',
+  drillThese:        'Drill these kanji',
+  drillThis:         'Drill this kanji',
+  drillRecent:       'Your latest kanji',
+  drillRecentSub:    'The ones you answered last',
+  drillLevelSub:     'Of the level, the ones you met first',
+  drillCountLabel:  'Kanji on the sheet',
+  drillKanjiCount:  n => `${n} kanji`,
+  drillSourceLabel: 'Where the kanji come from',
+  drillPickHint:    'Tap kanji to choose up to five, or let Tsuji deal them.',
+  drillPicked:      (n, most) => `${n} of ${most} chosen`,
+  drillFull:        'Five chosen: a sheet holds no more.',
+  drillWriteChosen: n => (n === 1 ? 'Write this kanji' : `Write these ${n} kanji`),
+  drillDeal:        n => (n === 1 ? 'Deal me one kanji' : `Deal me ${n} kanji`),
+  drillClear:       'Clear',
+  drillBlankPrint:  'Print a blank sheet',
+  drillBlankSave:   'Save a blank sheet',
+  drillBlankFailed: 'The blank sheet could not be made. Try again.',
+  drillChoose:      'Choose the kanji',
+  drillMetMark:     'met',
+}
+
 export default {
   ...auth,
   ...landing,
@@ -4121,10 +4240,12 @@ export default {
   ...clrRestday,
   ...clrTickets,
   ...recap,
+  ...mailbox,
   ...reviewPlan,
   ...rush,
   ...transfer,
   ...pvp,
   ...missions,
   ...referral,
+  ...drill,
 }

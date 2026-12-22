@@ -178,4 +178,16 @@ describe('the JLPT stops still live one page down', () => {
     const s = await station('/learn/kanji/N9')
     await expect.poll(s.where).toBe('/learn/kanji/levels')
   })
+
+  it('sends a tier that is not a number back to the tiers', async () => {
+    const s = await station('/learn/vocab/tier/abc?size=500&domain=jmdict')
+    await expect.poll(s.where).toBe('/learn/vocab/tiers?size=500&domain=jmdict')
+  })
+
+  it('asks the server only for a size it cuts tiers at', async () => {
+    await station('/learn/vocab/tiers?size=150')
+    const asked = () => globalThis.fetch.mock.calls.map(([url]) => String(url))
+    await expect.poll(() => asked().some(u => u.includes('/tiers?tier_size=200'))).toBe(true)
+    expect(asked().some(u => u.includes('tier_size=150'))).toBe(false)
+  })
 })

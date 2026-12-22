@@ -25,13 +25,7 @@ import { SettingsPage, Slip, SlipRow } from './SettingsPage'
 // standalone the row is gone. Anywhere else the row does not exist,
 // so nothing on this page is a dead control.
 export function DisplayPage() {
-  // The picker picks a locale: Spain's Spanish is one (plan 303).
-  const { t, locale, switchLang } = useLang()
-  // A language in preview is offered to the accounts the server lists for
-  // it alone (plan 312).
-  const summary = useProfileSummary()
-  const offered = offeredLocales(summary?.previewLangs, locale)
-  const languages = LANGUAGES.filter(l => offered.includes(l.code))
+  const { t } = useLang()
   const [choice, setChoice] = useThemeChoice()
   // One tab stop a group on the desk, walked with the arrows (plan 123).
   const desk = useDesk()
@@ -76,31 +70,48 @@ export function DisplayPage() {
           </div>
         </Slip>
         <Slip label={t.language}>
-          <div className="lang-picks" role="radiogroup" aria-label={t.language} onKeyDown={onWalk}>
-            {languages.map((l, i) => {
-              const own = translations[l.code] ?? {}
-              return (
-                <button
-                  key={l.code}
-                  type="button"
-                  role="radio"
-                  aria-checked={locale === l.code}
-                  tabIndex={radioTab(desk, i, languages.findIndex(o => o.code === locale))}
-                  lang={l.code}
-                  className={`lang-pick${locale === l.code ? ' lang-pick--on' : ''}`}
-                  onClick={() => { if (locale !== l.code) { switchLang(l.code); playClick() } }}
-                >
-                  <span className="lang-pick__name"><Flag code={l.code} />{l.label}</span>
-                  <span className="lang-pick__sample">{own.languageSample}</span>
-                </button>
-              )
-            })}
-          </div>
+          <LanguagePicks />
         </Slip>
       </SlipRow>
 
       <InstallSlip t={t} />
     </SettingsPage>
+  )
+}
+
+/** The languages as cards, each saying the gates' names in itself: the
+ *  page's picker, and since plan 349 the one Réglages › Personalize and
+ *  a run's panel offer too. The picker picks a locale: Spain's Spanish
+ *  is one (plan 303); a language in preview is offered to the accounts
+ *  the server lists for it alone (plan 312). */
+export function LanguagePicks() {
+  const { t, locale, switchLang } = useLang()
+  const summary = useProfileSummary()
+  const offered = offeredLocales(summary?.previewLangs, locale)
+  const languages = LANGUAGES.filter(l => offered.includes(l.code))
+  const desk = useDesk()
+  const onWalk = useRadioWalk(desk)
+  return (
+    <div className="lang-picks" role="radiogroup" aria-label={t.language} onKeyDown={onWalk}>
+      {languages.map((l, i) => {
+        const own = translations[l.code] ?? {}
+        return (
+          <button
+            key={l.code}
+            type="button"
+            role="radio"
+            aria-checked={locale === l.code}
+            tabIndex={radioTab(desk, i, languages.findIndex(o => o.code === locale))}
+            lang={l.code}
+            className={`lang-pick${locale === l.code ? ' lang-pick--on' : ''}`}
+            onClick={() => { if (locale !== l.code) { switchLang(l.code); playClick() } }}
+          >
+            <span className="lang-pick__name"><Flag code={l.code} />{l.label}</span>
+            <span className="lang-pick__sample">{own.languageSample}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 

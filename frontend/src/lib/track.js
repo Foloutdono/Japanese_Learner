@@ -107,6 +107,10 @@ export const EVENTS = {
   ticket_share: ['days'],
   // The recap shared as an image (plan 345): its period and theme alone.
   recap_share: ['period', 'theme'],
+  // 練習帳 (plan 353): begun, finished, sent; counts and closed values.
+  drill_start: ['source', 'count'],
+  drill_finish: ['cells', 'kanji'],
+  drill_share: ['how'],
   // Missions (plan 331): written by the server; the scope and the catalogue's id.
   mission_done: ['scope', 'kind'],
   mission_claimed: ['scope', 'kind'],
@@ -171,6 +175,12 @@ export const VALUES = {
     period: ['week', 'month'],
     theme: ['light', 'dark'],
   },
+  drill_start: {
+    source: ['recent', 'level', 'list'],
+  },
+  drill_share: {
+    how: ['share', 'save', 'print', 'save_blank', 'print_blank'],
+  },
   boot_timeout: {
     reason: ['timeout', 'server', 'network'],
   },
@@ -192,7 +202,7 @@ export const VALUES = {
   run_complete: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   run_abandon: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   feature_use: {
-    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap'],
+    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap', 'mailbox'],
     action: ['play', 'text', 'photo', 'video', 'song', 'scan', 'send', 'open', 'search', 'progress', 'move', 'stay', 'hide', 'notice', 'share', 'choose'],
   },
   mission_done: { scope: ['day', 'week', 'bonus', 'discovery', 'achievement'], kind: ['due', 'new', 'practice', 'accuracy', 'write', 'duel', 'explain', 'analyze', 'comprehension', 'dictation', 'read', 'conversation', 'message', 'translation', 'composition', 'exam', 'in_out', 'ask', 'days5', 'volume', 'new_mode', 'exam_section', 'duels5', 'write10', 'all3', 'first_dictation', 'first_photo', 'first_conversation', 'first_exam', 'first_deck', 'first_friend', 'first_duel', 'arrival_date', 'first_import', 'first_video', 'kana_done', 'words_100', 'words_500', 'words_1000', 'grammar_n5', 'days_7', 'days_30', 'days_100', 'exam_passed', 'ranked_win'] },
@@ -201,8 +211,8 @@ export const VALUES = {
   transfer_import: { source: ['anki', 'wanikani', 'renshuu'] },
   transfer_offer: { choice: ['go', 'later'] },
   setting_change: {
-    setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents'],
-    value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed'],
+    setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents', 'stage_before_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour', 'breakdown_romaji', 'auto_reveal', 'ambiance', 'study_preset'],
+    value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed', 'guided', 'balanced', 'focused'],
   },
   ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'], plan: ['free', 'pro', 'max'] },
   ai_refund: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'] },

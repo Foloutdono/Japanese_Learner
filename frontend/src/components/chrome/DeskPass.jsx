@@ -15,6 +15,7 @@ import { CardFace } from '../pass/PassCard'
 import { InfinitySign } from '../pass/InfinitySign'
 import { playClick } from '../../lib/audio'
 import { RefillPrint } from '../credits/RefillCard'
+import { intlLocale } from '../../lib/locale'
 
 // ── 定期入れ — the holder at the rail's foot (plan 127; the holder, plan 173) ──
 // Plan 127 set the HUD's three instruments at the rail's foot as one
@@ -66,7 +67,7 @@ export function DeskPass() {
   const tier = cardTier(credits)
   const climb = xpClimb(summary)
   const pct = Math.round(climb.share * 100)
-  const figures = summary ? `${climb.into.toLocaleString(lang)} / ${climb.span.toLocaleString(lang)}` : ''
+  const figures = summary ? `${climb.into.toLocaleString(intlLocale(lang))} / ${climb.span.toLocaleString(intlLocale(lang))}` : ''
   const levelLabel = summary ? `${t.level} ${summary.level}` : t.profileTitle
 
   const unlimited = Boolean(credits?.unlimited)

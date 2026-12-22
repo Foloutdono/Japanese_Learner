@@ -1,4 +1,5 @@
 import { track } from './track'
+import { shareImage } from './platform'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
 import { recapHead, recapShare, recapGain, recapKinds, recapDayLabels, recapFoot } from '../domain/recap'
 
@@ -253,29 +254,7 @@ export async function shareRecap(input) {
   }
   const props = { period: data.period, theme }
   const name = `tsuji-${data.period}-${data.start}.png`
-  const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null
-  if (file && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: t?.rcpShareText?.(data.period) })
-      track('recap_share', props)
-      return 'shared'
-    } catch (e) {
-      if (e?.name === 'AbortError') return 'cancelled'
-      // Refused (the tap forgotten, a policy): the download below.
-    }
-  }
-  try {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  } catch {
-    return 'failed'
-  }
-  track('recap_share', props)
-  return 'downloaded'
+  const result = await shareImage(blob, name, t?.rcpShareText?.(data.period))
+  if (result === 'shared' || result === 'downloaded') track('recap_share', props)
+  return result
 }

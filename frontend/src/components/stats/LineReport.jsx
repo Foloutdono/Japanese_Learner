@@ -1,6 +1,8 @@
+import { memo } from 'react'
 import { useLang } from '../../LangContext'
 import { stationFor } from '../../config/stations'
 import { modeLabel, groupLabel, deckCode, cardHeadword } from '../../domain/statsModel'
+import { intlLocale } from '../../lib/locale'
 
 // ── 路線別 — a line's plate (plan 138) ─────────────────────
 // The statistics are the four lines, one plate each (the owner's pick B
@@ -21,7 +23,7 @@ import { modeLabel, groupLabel, deckCode, cardHeadword } from '../../domain/stat
 // the plate, a place's; everything about study state is ink, and the
 // leak is the state's danger. The grid's column heads are the decks'
 // short names (N5, あ); the full ones are in each cell's name.
-export function LineReport({ section, grid, weakest, onStartReview }) {
+export const LineReport = memo(function LineReport({ section, grid, weakest, onStartReview }) {
   const { t, lang } = useLang()
   const empty = grid.reviews === 0
   return (
@@ -30,7 +32,7 @@ export function LineReport({ section, grid, weakest, onStartReview }) {
         <span className="pf-line__roundel" aria-hidden="true">{stationFor(section.path).code}</span>
         <span className="rep-plate__names">
           <h2 className="rep-plate__name">{section.title}</h2>
-          {!empty && <span className="rep-cap">{t.reportLineReviews(grid.reviews.toLocaleString(lang))}</span>}
+          {!empty && <span className="rep-cap">{t.reportLineReviews(grid.reviews.toLocaleString(intlLocale(lang)))}</span>}
         </span>
         <span className="rep-fig rep-fig--heading rep-plate__fig">
           {grid.retention === null ? '—' : grid.retention}
@@ -62,7 +64,7 @@ export function LineReport({ section, grid, weakest, onStartReview }) {
       )}
     </section>
   )
-}
+})
 
 function ExerciseGrid({ grid, onStartReview }) {
   const { t } = useLang()

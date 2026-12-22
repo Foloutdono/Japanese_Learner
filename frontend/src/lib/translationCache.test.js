@@ -173,14 +173,14 @@ describe('getTranslations', () => {
     }
   })
 
-  it('keeps no error body as a table: a 4xx is a failure', async () => {
+  it('keeps no refusal as a table: a 429 or a 5xx parses, and is still not the maps', async () => {
     const real = globalThis.fetch
     try {
-      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 400, json: async () => ({ detail: 'Unsupported language' }) }))
-      await expect(getTranslations('zz')).rejects.toThrow('400')
+      globalThis.fetch = vi.fn(async () => ({ ok: false, status: 429, json: async () => ({ detail: 'too_many_requests' }) }))
+      await expect(getTranslations('zz')).rejects.toThrow('429')
       globalThis.fetch = vi.fn(async url => ({ ok: true, json: async () => ({ url }) }))
       const maps = await getTranslations('zz')
-      expect(maps.kanji.detail).toBeUndefined()
+      expect(maps.kanji).toEqual({ url: expect.stringContaining('/api/translations/kanji?lang=zz') })
       expect(globalThis.fetch).toHaveBeenCalledTimes(2)
     } finally {
       globalThis.fetch = real

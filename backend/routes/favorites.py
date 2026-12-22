@@ -52,7 +52,7 @@ from routes.dictionary import (
     _deck_kanji_result, _exact_vocab, _grammar_result, _kana_result,
     _pool_kanji_result,
 )
-from translations import get_meaning
+from translations import get_meaning, spoken
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -170,12 +170,13 @@ def list_favorite_keys(user_id: str = Depends(get_user_id)):
 
 
 @router.get("/api/dictionary/favorites")
-def list_favorites(page: int = 0, limit: int = Query(50, ge=1, le=200),
+def list_favorites(page: int = Query(0, ge=0, le=10000), limit: int = Query(50, ge=1, le=200),
                    lang: str = "fr", user_id: str = Depends(get_user_id)):
     """One page of the shelf as catalogue rows, newest first — the same
     shape /api/dictionary answers with, so the screen draws it with the
     grid it already has. `total` counts references; a page can come
     back short of `limit` where one of them no longer resolves."""
+    lang = spoken(lang)
     conn = db_conn()
     try:
         with conn.cursor() as cur:

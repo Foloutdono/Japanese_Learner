@@ -170,6 +170,17 @@ def _kanji_words(char: str, level: str, lang: str) -> list[dict]:
     return chosen
 
 
+@lru_cache(maxsize=1024)
+def _kanji_words_cached(char: str, level: str, lang: str) -> tuple[dict, ...]:
+    return tuple(_kanji_words(char, level, lang))
+
+
+def kanji_words_at(char: str, level: str, lang: str) -> list[dict]:
+    """The words a kanji's tour shows, for another screen that prints
+    them beside the glyph (the drill sheet, plan 353c)."""
+    return [dict(w) for w in _kanji_words_cached(char, level, lang)]
+
+
 def _kanji_entry(raw_id: str) -> tuple[str, dict] | None:
     """(level, entry) for a deck kanji's card id, else None."""
     parts = raw_id.split("_", 2)
@@ -243,7 +254,9 @@ def mark_glyph_tours(cards: list[dict], user_id: str, lang: str) -> list[dict]:
     about: two queries a batch, for its new cards alone.
 
     A card another line marked (grammar's mark_tutorials) is left as it
-    was."""
+    was. A line whose tour the learner turned off in Réglages ›
+    Personalize (plan 349, `kanji_tour` / `kana_tour`) tours nothing: its
+    new cards go straight to their first exercise."""
     pending = []
     for c in cards:
         raw_id = str(c.get("card_id", ""))
@@ -252,6 +265,11 @@ def mark_glyph_tours(cards: list[dict], user_id: str, lang: str) -> list[dict]:
         c["tutorial"] = False
         if c.get("stage") in (None, "new") and known(raw_id):
             pending.append(c)
+    if not pending:
+        return cards
+    from core import learner_study_prefs
+    prefs = learner_study_prefs.read(user_id)
+    pending = [c for c in pending if prefs.get(f"{_line(c['card_id'])}_tour", True)]
     if not pending:
         return cards
     raw_ids = sorted({c["card_id"] for c in pending})

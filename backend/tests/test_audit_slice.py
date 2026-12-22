@@ -1,9 +1,10 @@
 """The content audit's rotation, held to the promises the playbook makes.
 
-docs/content-audit/PLAYBOOK.md tells a twice-weekly session that the
-slice is a pure function of the date, that the areas advance in
-parallel, and that every entry in the banks is eventually audited. Those
-are three properties of scripts/audit_slice.py, and a content wave that
+docs/content-audit/PLAYBOOK.md tells a run that the slice is a pure
+function of its deal (since plan 351 a run claims the deal, with
+scripts/audit_claim.py, and tests/test_audit_claim.py holds that), that
+the areas advance in parallel, and that every entry in the banks is
+eventually audited. Those are three properties of scripts/audit_slice.py, and a content wave that
 renames a bank or adds a level can quietly break any of them -- a slice
 that resolves to nothing produces a run that reports nothing, which
 looks exactly like a clean run.
@@ -11,7 +12,11 @@ looks exactly like a clean run.
 The script reads the content files with ast rather than importing them,
 so this suite needs nothing installed beyond the repo itself.
 """
+import contextlib
 import datetime as dt
+import io
+import itertools
+import json
 import os
 import unittest
 
@@ -80,13 +85,18 @@ class RotationTests(unittest.TestCase):
 
     def test_what_the_runs_before_the_restart_missed_comes_first(self) -> None:
         """#439: a slice dealt twice, three never. From RESTART each area
-        deals what it was not audited on before it deals anything again."""
+        deals what it was not audited on before it deals anything again.
+        A run that filed no issue (UNFILED) dealt nothing, so its area's
+        next turn deals the same slice: it is skipped here."""
         audited = audit._audited_before_restart()
         for offset, area in enumerate(audit.AREAS):
             pool = audit.slices(area)
             missed = [s["id"] for s in pool if s["id"] not in audited]
-            dealt = [audit.slice_for(audit.RESTART + offset + n * len(audit.AREAS))["id"]
-                     for n in range(len(missed))]
+            runs = itertools.islice(
+                (n for n in itertools.count(audit.RESTART + offset, len(audit.AREAS))
+                 if n not in audit.UNFILED),
+                len(missed))
+            dealt = [audit.slice_for(n)["id"] for n in runs]
             with self.subTest(area=area):
                 self.assertEqual(dealt, missed)
         for slice_id in ("vocab-2", "tours-N5-2", "conversation-N5-1"):
@@ -99,6 +109,23 @@ class RotationTests(unittest.TestCase):
         joins, areas = audit.JOINS, audit.AREAS
         try:
             audit.JOINS = joins + (("grammar", audit.run_date(start)),)
+            audit.AREAS = tuple(area for area, _ in audit.JOINS)
+            audit._area_of.cache_clear()
+            after = [audit.slice_for(n)["id"] for n in range(start + 6)]
+        finally:
+            audit.JOINS, audit.AREAS = joins, areas
+            audit._area_of.cache_clear()
+        self.assertEqual(after[:start], before[:start])
+        self.assertNotEqual(after[start:], before[start:])
+
+    def test_an_area_can_join_at_a_deal(self) -> None:
+        """Since FIRST_CLAIMED a deal has no date, so a new area joins at
+        a deal number, and no deal before it moves."""
+        start = audit.FIRST_CLAIMED + 30
+        before = [audit.slice_for(n)["id"] for n in range(start + 6)]
+        joins, areas = audit.JOINS, audit.AREAS
+        try:
+            audit.JOINS = joins + (("grammar", start),)
             audit.AREAS = tuple(area for area, _ in audit.JOINS)
             audit._area_of.cache_clear()
             after = [audit.slice_for(n)["id"] for n in range(start + 6)]
@@ -141,13 +168,26 @@ class CalendarTests(unittest.TestCase):
     def test_a_date_before_the_first_run_is_the_first_run(self) -> None:
         self.assertEqual(audit.run_index(audit.ANCHOR - dt.timedelta(days=30)), 0)
 
-    def test_the_slice_is_a_function_of_the_date_alone(self) -> None:
-        """The playbook promises a run can be reproduced with --on, which
-        is only true while nothing about the choice is stateful."""
-        for index in (0, 5, 31):
+    def test_the_slice_is_a_function_of_the_deal_alone(self) -> None:
+        """The playbook promises a run can be reproduced with --deal (and
+        a calendar run with --on), which is only true while nothing about
+        the choice is stateful: the ledger says who took a deal, never
+        what the deal is."""
+        for index in (0, 5, audit.FIRST_CLAIMED - 1, audit.FIRST_CLAIMED, 31):
             first, second = audit.slice_for(index), audit.slice_for(index)
             self.assertEqual(first["id"], second["id"])
-            self.assertEqual(first["date"], audit.run_date(index).isoformat())
+            self.assertEqual(first["deal"], index)
+            if index < audit.FIRST_CLAIMED:
+                self.assertEqual(first["date"], audit.run_date(index).isoformat())
+            else:
+                self.assertNotIn("date", first)
+
+    def test_a_date_past_the_calendar_names_no_slice(self) -> None:
+        """A day after the last dated run has no slice of its own: runs
+        claim theirs. --on says so rather than invent one."""
+        last = audit.run_date(audit.FIRST_CLAIMED - 1)
+        self.assertEqual(audit.main(["--on", last.isoformat()]), 0)
+        self.assertEqual(audit.main(["--on", (last + dt.timedelta(days=4)).isoformat()]), 2)
 
 
 class VocabRankingTests(unittest.TestCase):
@@ -272,6 +312,11 @@ class DumpTests(unittest.TestCase):
     def test_the_cli_runs(self) -> None:
         self.assertEqual(audit.main([]), 0)
         self.assertEqual(audit.main(["--schedule", "3"]), 0)
+        self.assertEqual(audit.main(["--schedule", "3", "--from", "5"]), 0)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(audit.main(["--deal", str(audit.FIRST_CLAIMED), "--dump"]), 0)
+        self.assertEqual(json.loads(out.getvalue())["deal"], audit.FIRST_CLAIMED)
+        self.assertEqual(audit.main(["--deal", "-1"]), 1)
 
 
 if __name__ == "__main__":

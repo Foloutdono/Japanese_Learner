@@ -1,0 +1,289 @@
+{
+  "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
+  "letters": [
+    {
+      "id": "thanks-reports",
+      "kind": "news",
+      "date": "2026-12-22",
+      "title": {
+        "en": "Thank you to everyone who wrote to us",
+        "fr": "Merci à celles et ceux qui nous ont écrit",
+        "es": "Gracias a quienes nos escribieron",
+        "id": "Terima kasih kepada semua yang menulis kepada kami"
+      },
+      "lead": {
+        "en": "Several of the latest fixes began with a message from a learner. If you wrote to us, thank you.",
+        "fr": "Plusieurs des dernières corrections sont parties du message d'un apprenant. Si tu nous as écrit, merci.",
+        "es": "Varias de las últimas correcciones empezaron con el mensaje de un estudiante. Si nos escribiste, gracias.",
+        "id": "Beberapa perbaikan terakhir berawal dari pesan seorang pelajar. Kalau kamu pernah menulis kepada kami, terima kasih."
+      },
+      "body": {
+        "en": "Thanks to those messages, 出る now gives “to leave, to go out” first, a card's sentence is read aloud to its end, the number key that rates a card is no longer typed into the next one, and several grammar examples show their point more clearly. A person reads every message. If something looks wrong, tap the flag on the card or write to us from the settings.",
+        "fr": "Grâce à ces messages, 出る donne d'abord « sortir, partir », la phrase d'une carte est lue à voix haute jusqu'au bout, la touche qui note une carte ne s'écrit plus dans la suivante, et plusieurs exemples de grammaire montrent mieux leur point. Une personne lit chaque message. Si quelque chose te semble faux, touche le drapeau de la carte ou écris-nous depuis les réglages.",
+        "es": "Gracias a esos mensajes, 出る da primero «salir, irse», la oración de una tarjeta se lee en voz alta hasta el final, la tecla que califica una tarjeta ya no se escribe en la siguiente, y varios ejemplos de gramática muestran mejor su punto. Una persona lee cada mensaje. Si algo te parece incorrecto, toca la bandera de la tarjeta o escríbenos desde los ajustes.",
+        "id": "Berkat pesan-pesan itu, 出る kini menampilkan arti “keluar, pergi” lebih dulu, kalimat pada kartu dibacakan sampai selesai, tombol angka untuk menilai kartu tidak lagi ikut terketik di kartu berikutnya, dan beberapa contoh tata bahasa menunjukkan polanya dengan lebih jelas. Setiap pesan dibaca oleh manusia. Kalau ada yang terlihat salah, ketuk bendera pada kartu atau kirim pesan ke kami dari pengaturan."
+      },
+      "action": {
+        "to": "/profile/settings/write",
+        "label": {
+          "en": "Write to us",
+          "fr": "Nous écrire",
+          "es": "Escríbenos",
+          "id": "Kirim pesan ke kami"
+        }
+      }
+    },
+    {
+      "id": "kanji-drill",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Kanji drill sheets",
+        "fr": "Le cahier de kanji",
+        "es": "El cuaderno de kanji",
+        "id": "Lembar latihan kanji"
+      },
+      "lead": {
+        "en": "Practice › Kanji drill gives you one to five kanji to write sixteen times each: traced twice, then from memory. Choose them yourself or let Tsuji deal them, and you end up with a sheet to keep and share.",
+        "fr": "Pratique › Cahier de kanji te donne de un à cinq kanji à écrire seize fois chacun : deux fois en suivant le tracé, puis de mémoire. Choisis-les toi-même ou laisse Tsuji les tirer, et tu finis avec une feuille à garder et à partager.",
+        "es": "Práctica › Cuaderno de kanji te da de uno a cinco kanji para escribir dieciséis veces cada uno: dos veces calcando, luego de memoria. Elígelos tú o deja que Tsuji los reparta, y al final tienes una hoja para guardar y compartir.",
+        "id": "Latihan › Latihan menulis kanji memberimu satu sampai lima kanji untuk ditulis enam belas kali masing-masing: dua kali dengan menjiplak, lalu dari ingatan. Pilih sendiri atau biarkan Tsuji memilihkannya, dan di akhir kamu mendapat satu lembar untuk disimpan dan dibagikan."
+      },
+      "body": {
+        "en": "The sheet shows your own strokes, the time you spent and the teacher's red marks, which you can switch off. Share it, save it or print it. To write by hand on paper, print a blank sheet of the same kanji from the station. A sheet earns XP and counts as a day studied, and it is free on every plan. You can also start one at the end of a kanji run or from a kanji in the dictionary.",
+        "fr": "La feuille montre tes propres traits, le temps passé et les annotations rouges du professeur, que tu peux masquer. Partage-la, enregistre-la ou imprime-la. Pour écrire à la main sur papier, imprime une feuille vierge des mêmes kanji depuis la station. Une feuille rapporte de l'XP et compte comme un jour d'étude, et elle est gratuite avec chaque formule. Tu peux aussi en commencer une à la fin d'une session de kanji ou depuis un kanji du dictionnaire.",
+        "es": "La hoja muestra tus propios trazos, el tiempo que dedicaste y las marcas rojas del profesor, que puedes ocultar. Compártela, guárdala o imprímela. Para escribir a mano en papel, imprime una hoja en blanco con los mismos kanji desde la estación. Una hoja da XP y cuenta como un día de estudio, y es gratis en todos los planes. También puedes empezar una al terminar una sesión de kanji o desde un kanji del diccionario.",
+        "id": "Lembar itu menampilkan goresanmu sendiri, waktu yang kamu habiskan, dan tanda merah guru, yang bisa kamu sembunyikan. Bagikan, simpan, atau cetak lembar itu. Untuk menulis tangan di kertas, cetak lembar kosong dengan kanji yang sama dari stasiun. Satu lembar memberi XP dan dihitung sebagai hari belajar, dan gratis di semua paket. Kamu juga bisa memulainya di akhir sesi kanji atau dari kanji di kamus."
+      },
+      "action": {
+        "to": "/practice/drill",
+        "label": {
+          "en": "Open the kanji drill",
+          "fr": "Ouvrir le cahier de kanji",
+          "es": "Abrir el cuaderno de kanji",
+          "id": "Buka latihan menulis kanji"
+        }
+      }
+    },
+    {
+      "id": "personalize",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Set Tsuji up your way",
+        "fr": "Règle Tsuji à ta façon",
+        "es": "Ajusta Tsuji a tu manera",
+        "id": "Atur Tsuji sesuai caramu"
+      },
+      "lead": {
+        "en": "Settings › Personalize opens on three presets, Guided, Balanced and Focused, and lets you fine-tune each choice.",
+        "fr": "Réglages › Personnalisation s’ouvre sur trois préréglages, Guidé, Équilibré et Concentré, et te laisse ajuster chaque choix.",
+        "es": "Ajustes › Personalización se abre con tres perfiles, Guiado, Equilibrado y Concentrado, y te deja ajustar cada opción.",
+        "id": "Pengaturan › Personalisasi dibuka dengan tiga preset, Terpandu, Seimbang, dan Fokus, dan kamu bisa menyesuaikan setiap pilihan."
+      },
+      "body": {
+        "en": "You can hide a card's progress until you answer, switch the tours of new kana, kanji and grammar points on or off, show rōmaji beside each word of a breakdown, let a flip card turn by itself, and turn the background sound off. In a run, the Personalize button opens the card's contents, the volume and the language without leaving the card, and volumes now go up to 200%. Nothing changes until you choose.",
+        "fr": "Tu peux masquer la progression d’une carte jusqu’à ta réponse, activer ou couper les visites des nouveaux kana, kanji et points de grammaire, afficher le rōmaji à côté de chaque mot d’une décomposition, laisser une carte se retourner toute seule et couper le son d’ambiance. Pendant une session, le bouton Personnalisation ouvre le contenu de la carte, le volume et la langue sans quitter la carte, et les volumes montent désormais jusqu’à 200 %. Rien ne change tant que tu ne choisis pas.",
+        "es": "Puedes ocultar el progreso de una tarjeta hasta que respondas, activar o desactivar los recorridos de los nuevos kana, kanji y puntos de gramática, mostrar el rōmaji junto a cada palabra de un desglose, dejar que una tarjeta se voltee sola y apagar el sonido de fondo. Durante una sesión, el botón Personalización abre el contenido de la tarjeta, el volumen y el idioma sin salir de la tarjeta, y ahora los volúmenes llegan hasta el 200 %. Nada cambia hasta que tú elijas.",
+        "id": "Kamu bisa menyembunyikan progres kartu sampai kamu menjawab, menyalakan atau mematikan tur kana, kanji, dan pola tata bahasa baru, menampilkan rōmaji di samping setiap kata dalam uraian, membiarkan kartu terbalik sendiri, dan mematikan suara latar. Saat sesi berjalan, tombol Personalisasi membuka isi kartu, volume, dan bahasa tanpa meninggalkan kartu, dan volume kini bisa sampai 200%. Tidak ada yang berubah sampai kamu memilih."
+      },
+      "action": {
+        "to": "/profile/settings/personalize",
+        "label": {
+          "en": "Open Personalize",
+          "fr": "Ouvrir Personnalisation",
+          "es": "Abrir Personalización",
+          "id": "Buka Personalisasi"
+        }
+      }
+    },
+    {
+      "id": "video-subtitles",
+      "kind": "update",
+      "date": "2026-12-19",
+      "title": {
+        "en": "Cleaner subtitles in the analyzer",
+        "fr": "Des sous-titres plus propres dans l’analyseur",
+        "es": "Subtítulos más limpios en el analizador",
+        "id": "Subtitel lebih rapi di penganalisis"
+      },
+      "lead": {
+        "en": "A video's subtitles no longer carry sound notes like [音楽], and a line cut in the middle of a word is joined back.",
+        "fr": "Les sous-titres d’une vidéo ne contiennent plus les notes de son comme [音楽], et une ligne coupée au milieu d’un mot est recollée.",
+        "es": "Los subtítulos de un video ya no llevan notas de sonido como [音楽], y una línea cortada en medio de una palabra se vuelve a unir.",
+        "id": "Subtitel video tidak lagi berisi catatan suara seperti [音楽], dan baris yang terpotong di tengah kata disambung kembali."
+      },
+      "body": {
+        "en": "A space that splits a word is closed, and the rōmaji some songs repeat after each line is removed. The breakdown also reads more of everyday speech, such as って in place of と and ないとだめ. A video you analyzed before is tidied the next time you open it.",
+        "fr": "Un espace qui coupe un mot est refermé, et le rōmaji que certaines chansons répètent après chaque ligne est retiré. La décomposition reconnaît aussi davantage le langage de tous les jours, comme って à la place de と et ないとだめ. Une vidéo déjà analysée est remise en ordre la prochaine fois que tu l’ouvres.",
+        "es": "Un espacio que parte una palabra se cierra, y se quita el rōmaji que algunas canciones repiten después de cada línea. El desglose también reconoce más del habla cotidiana, como って en lugar de と y ないとだめ. Un video que ya analizaste se ordena la próxima vez que lo abras.",
+        "id": "Spasi yang memotong kata ditutup, dan rōmaji yang diulang beberapa lagu setelah setiap baris dihapus. Uraian juga lebih banyak mengenali bahasa sehari-hari, seperti って sebagai ganti と dan ないとだめ. Video yang pernah kamu analisis dirapikan saat kamu membukanya lagi."
+      },
+      "action": {
+        "to": "/dictionary/analyzer",
+        "label": {
+          "en": "Open the analyzer",
+          "fr": "Ouvrir l’analyseur",
+          "es": "Abrir el analizador",
+          "id": "Buka penganalisis"
+        }
+      }
+    },
+    {
+      "id": "mailbox",
+      "kind": "news",
+      "date": "2026-12-17",
+      "title": {
+        "en": "A mailbox for Tsuji's news",
+        "fr": "Une boîte aux lettres pour les nouvelles de Tsuji",
+        "es": "Un buzón para las novedades de Tsuji",
+        "id": "Kotak surat untuk kabar dari Tsuji"
+      },
+      "lead": {
+        "en": "Updates, events and news now arrive here.",
+        "fr": "Les nouveautés, les événements et les nouvelles arrivent désormais ici.",
+        "es": "Las novedades, los eventos y las noticias llegan ahora aquí.",
+        "id": "Pembaruan, acara, dan kabar kini masuk ke sini."
+      },
+      "body": {
+        "en": "The number on the envelope counts the letters you have not read yet. Open one to read it, or mark them all read at once. Nothing here is a lesson: your study stays where it was.",
+        "fr": "Le nombre sur l'enveloppe compte les lettres que tu n'as pas encore lues. Ouvre-en une pour la lire, ou marque-les toutes comme lues d'un coup. Rien ici n'est une leçon : ton étude reste là où elle était.",
+        "es": "El número sobre el sobre cuenta las cartas que aún no has leído. Abre una para leerla, o márcalas todas como leídas de una vez. Nada aquí es una lección: tu estudio sigue donde estaba.",
+        "id": "Angka di amplop menghitung surat yang belum kamu baca. Buka satu untuk membacanya, atau tandai semuanya sudah dibaca sekaligus. Tidak ada pelajaran di sini: belajarmu tetap di tempatnya."
+      }
+    },
+    {
+      "id": "recap",
+      "kind": "update",
+      "date": "2026-12-01",
+      "title": {
+        "en": "Your week on one card",
+        "fr": "Ta semaine sur une carte",
+        "es": "Tu semana en una tarjeta",
+        "id": "Minggumu dalam satu kartu"
+      },
+      "lead": {
+        "en": "The recap counts the new words, kanji and grammar points of a week or a month, and how much of your level you have met.",
+        "fr": "Le bilan compte les nouveaux mots, kanji et points de grammaire d'une semaine ou d'un mois, et la part de ton niveau déjà rencontrée.",
+        "es": "El resumen cuenta las palabras, los kanji y los puntos de gramática nuevos de una semana o de un mes, y cuánto de tu nivel ya has visto.",
+        "id": "Rekap menghitung kata, kanji, dan pola tata bahasa baru dalam seminggu atau sebulan, serta seberapa banyak levelmu yang sudah kamu temui."
+      },
+      "body": {
+        "en": "On Sunday evening Today offers the week that ends, and on the first of the month the month before. You can also open it from your profile at any time, and share it as an image.",
+        "fr": "Le dimanche soir, Aujourd’hui propose la semaine qui se termine, et le premier du mois le mois précédent. Tu peux aussi l'ouvrir depuis ton profil à tout moment, et le partager en image.",
+        "es": "El domingo por la tarde, Hoy te ofrece la semana que termina, y el primero de cada mes, el mes anterior. También puedes abrirlo desde tu perfil cuando quieras y compartirlo como imagen.",
+        "id": "Setiap Minggu malam, Hari Ini menawarkan minggu yang baru selesai, dan pada tanggal satu, bulan sebelumnya. Kamu juga bisa membukanya dari profilmu kapan saja, dan membagikannya sebagai gambar."
+      },
+      "action": {
+        "to": "/profile/recap",
+        "label": {
+          "en": "Open the recap",
+          "fr": "Ouvrir le bilan",
+          "es": "Abrir el resumen",
+          "id": "Buka rekap"
+        }
+      }
+    },
+    {
+      "id": "audit-n5",
+      "kind": "news",
+      "date": "2026-12-01",
+      "title": {
+        "en": "Corrections to the course",
+        "fr": "Des corrections dans le cours",
+        "es": "Correcciones en el curso",
+        "id": "Koreksi pada kursus"
+      },
+      "lead": {
+        "en": "The content audit respelled a few cards, moved 箸 to N5 and added six new cards.",
+        "fr": "L'audit du contenu a corrigé l'écriture de quelques cartes, fait passer 箸 au N5 et ajouté six nouvelles cartes.",
+        "es": "La auditoría del contenido corrigió la escritura de algunas tarjetas, pasó 箸 al N5 y añadió seis tarjetas nuevas.",
+        "id": "Audit konten memperbaiki ejaan beberapa kartu, memindahkan 箸 ke N5, dan menambahkan enam kartu baru."
+      },
+      "body": {
+        "en": "Twice a week a review takes a slice of what Tsuji teaches and tries to prove it wrong. What it finds is checked by hand before anything changes. If a card looks wrong to you, its flag sends us a note.",
+        "fr": "Deux fois par semaine, une relecture prend une partie de ce que Tsuji enseigne et cherche à la prendre en défaut. Ce qu'elle trouve est vérifié à la main avant que rien ne change. Si une carte te semble fausse, son drapeau nous envoie un mot.",
+        "es": "Dos veces por semana, una revisión toma una parte de lo que Tsuji enseña e intenta demostrar que está mal. Lo que encuentra se comprueba a mano antes de cambiar nada. Si una tarjeta te parece incorrecta, su bandera nos envía una nota.",
+        "id": "Dua kali seminggu, sebuah pemeriksaan mengambil sebagian dari yang diajarkan Tsuji dan mencoba membuktikannya salah. Temuannya diperiksa dengan tangan sebelum ada yang diubah. Kalau sebuah kartu terlihat salah bagimu, benderanya mengirimkan catatan kepada kami."
+      }
+    },
+    {
+      "id": "duel-speed",
+      "kind": "update",
+      "date": "2026-11-30",
+      "title": {
+        "en": "In a duel, a quick answer counts",
+        "fr": "En duel, une réponse rapide compte",
+        "es": "En un duelo, una respuesta rápida cuenta",
+        "id": "Dalam duel, jawaban cepat lebih berharga"
+      },
+      "lead": {
+        "en": "A right answer is worth the full hundred points for two seconds, then less, down to 25 at seven seconds.",
+        "fr": "Une bonne réponse vaut les cent points pendant deux secondes, puis moins, jusqu'à 25 à sept secondes.",
+        "es": "Una respuesta correcta vale los cien puntos durante dos segundos, y luego menos, hasta 25 a los siete segundos.",
+        "id": "Jawaban yang benar bernilai penuh seratus poin selama dua detik, lalu berkurang, hingga 25 pada detik ketujuh."
+      },
+      "body": {
+        "en": "The worth of the question in front of you is shown as it falls, and your answer is timed from the moment your tap reaches the server, so a slow network costs you nothing.",
+        "fr": "La valeur de la question en cours s'affiche pendant qu'elle baisse, et ta réponse est chronométrée dès que ton geste arrive au serveur : un réseau lent ne te coûte rien.",
+        "es": "El valor de la pregunta que tienes delante se muestra mientras baja, y tu respuesta se cronometra desde que tu toque llega al servidor, así que una red lenta no te cuesta nada.",
+        "id": "Nilai soal di depanmu ditampilkan saat turun, dan jawabanmu dihitung sejak ketukanmu sampai di server, jadi jaringan yang lambat tidak merugikanmu."
+      },
+      "action": {
+        "to": "/profile/duels",
+        "label": {
+          "en": "Go to the duels",
+          "fr": "Aller aux duels",
+          "es": "Ir a los duelos",
+          "id": "Ke duel"
+        }
+      }
+    },
+    {
+      "id": "rush",
+      "kind": "update",
+      "date": "2026-11-30",
+      "title": {
+        "en": "After a catch-up, the new cards come back",
+        "fr": "Après un rattrapage, les nouvelles cartes reviennent",
+        "es": "Después de ponerte al día, vuelven las tarjetas nuevas",
+        "id": "Setelah mengejar ketertinggalan, kartu baru kembali"
+      },
+      "lead": {
+        "en": "A catch-up pauses new cards. When it ends, Today offers back the ones the pause left behind.",
+        "fr": "Un rattrapage met les nouvelles cartes en pause. Quand il se termine, Aujourd’hui te propose celles que la pause a laissées de côté.",
+        "es": "Ponerte al día pausa las tarjetas nuevas. Cuando termina, Hoy te ofrece las que la pausa dejó atrás.",
+        "id": "Mengejar ketertinggalan menjeda kartu baru. Saat selesai, Hari Ini menawarkan kembali kartu yang tertinggal selama jeda."
+      },
+      "body": {
+        "en": "The offer stays on Today for a few days, never during the catch-up, so the two loads never stack. Taken, the extra cards are added to your daily pace until they are met.",
+        "fr": "L'offre reste quelques jours sur Aujourd’hui, jamais pendant le rattrapage : les deux charges ne s'additionnent jamais. Acceptées, les cartes en plus s'ajoutent à ton rythme quotidien jusqu'à ce qu'elles soient vues.",
+        "es": "La oferta se queda unos días en Hoy, nunca durante la puesta al día, así que las dos cargas nunca se suman. Si la aceptas, las tarjetas extra se añaden a tu ritmo diario hasta que las veas.",
+        "id": "Tawaran itu tetap di Hari Ini selama beberapa hari, tidak pernah selama masa mengejar, jadi kedua beban tidak pernah menumpuk. Jika kamu terima, kartu tambahan ditambahkan ke tempo harianmu sampai semuanya kamu temui."
+      }
+    },
+    {
+      "id": "grammar-ask",
+      "kind": "update",
+      "date": "2026-11-29",
+      "title": {
+        "en": "Ask about a grammar card",
+        "fr": "Pose une question sur une carte de grammaire",
+        "es": "Pregunta sobre una tarjeta de gramática",
+        "id": "Bertanya tentang kartu tata bahasa"
+      },
+      "lead": {
+        "en": "A grammar card that shows a sentence now takes it apart once you have answered, and lets you ask the tutor about it.",
+        "fr": "Une carte de grammaire qui montre une phrase la décompose désormais une fois que tu as répondu, et te laisse interroger le tuteur à son sujet.",
+        "es": "Una tarjeta de gramática que muestra una oración ahora la descompone cuando ya has respondido, y te deja preguntarle al tutor sobre ella.",
+        "id": "Kartu tata bahasa yang menampilkan kalimat kini menguraikannya setelah kamu menjawab, dan kamu bisa bertanya kepada tutor tentang kalimat itu."
+      },
+      "body": {
+        "en": "Look for 問 in the card's corner. Before you answer, the sentence is the answer, so the question opens only after.",
+        "fr": "Cherche 問 dans le coin de la carte. Avant ta réponse, la phrase est la réponse : la question ne s'ouvre donc qu'après.",
+        "es": "Busca 問 en la esquina de la tarjeta. Antes de responder, la oración es la respuesta, así que la pregunta solo se abre después.",
+        "id": "Cari 問 di sudut kartu. Sebelum kamu menjawab, kalimat itu adalah jawabannya, jadi pertanyaan baru terbuka setelahnya."
+      }
+    }
+  ]
+}

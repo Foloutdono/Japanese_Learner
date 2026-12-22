@@ -35,9 +35,10 @@ import { firstGloss, formatGlossLine } from './gloss'
 // tour grades no card: `onBoard` hands the run how the trace went, and
 // the card's first exercise follows.
 
-/** The stops a glyph's tour draws, in order. */
-function glyphStops(tour) {
-  return ['read', tour.strokes?.length && 'write', tour.words?.length && 'use'].filter(Boolean)
+/** The stops a glyph's tour draws, in order; `trace` false leaves the
+    writing board out (plan 349, Réglages › Personalize). */
+function glyphStops(tour, trace = true) {
+  return ['read', trace && tour.strokes?.length && 'write', tour.words?.length && 'use'].filter(Boolean)
 }
 
 function Speak({ onSpeak }) {
@@ -176,9 +177,9 @@ function useGateKey(ref, on) {
   }, [ref, on])
 }
 
-export function GlyphTour({ tour, onBoard, desk = false }) {
+export function GlyphTour({ tour, onBoard, desk = false, trace: withTrace = true }) {
   const { t } = useLang()
-  const stops = glyphStops(tour)
+  const stops = glyphStops(tour, withTrace)
   const [at, setAt] = useState(0)
   const { trace, verdict, show } = useTraceRun()
   const bodyRef = useRef(null)

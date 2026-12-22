@@ -653,7 +653,10 @@ def post_ask(payload: AskPayload, user_id: str = Depends(get_user_id)):
             else:
                 answer = answer_question(payload, question)
     except llm_shared.LLMUnavailable as e:
-        raise HTTPException(status_code=503, detail=str(e))
+        # The provider's own words stay in the log: the screen reads the
+        # status alone (useAsk's 'unavailable'), as /api/ocr's does.
+        logger.error("ask has no usable provider: %s", e)
+        raise HTTPException(status_code=503, detail="The tutor is unavailable right now") from e
     except WrongLanguage as e:
         raise HTTPException(status_code=502, detail=f"The answer was not in {e}")
 

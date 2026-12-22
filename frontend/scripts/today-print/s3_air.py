@@ -189,16 +189,26 @@ def snowfall(L, o):
     depth = L.H - top
     out = []
     k = 1.0 if L.W < 600 else 1.4
+    per = 12 if L.W < 600 else 36
+    # Each falling group is a moving box the width of the print, and a
+    # box the compositor moves is a texture it keeps. Round 1 drew the
+    # crowd as eighteen such sheets: seven and a half frames of moving
+    # texture on a phone, half again what any print before it asked, and
+    # a phone's WebView dropped tiles all over Today from the first
+    # evening of winter (2026-12-02). The same flakes, on two sheets a
+    # depth, staggered half a fall apart: the snow is as dense and
+    # the print within its budget (liftPrint.budget.browser.test.js).
+    SHEETS = 2
     for layer, (n, r0, r1, op, fall) in enumerate(((7, 0.7, 1.0, 0.6, 26), (6, 1.0, 1.5, 0.8, 20), (5, 1.5, 2.2, 0.92, 15))):
-        for g in range(n):
+        for g in range(SHEETS):
             flakes = []
-            for _ in range(12 if L.W < 600 else 36):
+            for _ in range(round(per * n / SHEETS)):
                 x = rng.uniform(-20, L.W + 40)
                 y = rng.uniform(top - 40, top + depth * 0.6)
                 flakes.append(f'M{f(x - r0)} {f(y)}a{f(r0)} {f(r0)} 0 1 0 {f(2 * r0)} 0a{f(r0)} {f(r0)} 0 1 0 {f(-2 * r0)} 0' if rng.random() < 0.5 else
                               f'M{f(x - r1)} {f(y)}a{f(r1)} {f(r1)} 0 1 0 {f(2 * r1)} 0a{f(r1)} {f(r1)} 0 1 0 {f(-2 * r1)} 0')
             dur = fall * rng.uniform(0.85, 1.15)
-            out.append(f'<g class="f5-fall s1-flake" style="--dx: {f(-depth * 0.18)}px; --dy: {f(depth * 0.75)}px; {anim(dur, dur * g / n + rng.uniform(0, 2))}">'
+            out.append(f'<g class="f5-fall s1-flake" style="--dx: {f(-depth * 0.18)}px; --dy: {f(depth * 0.75)}px; {anim(dur, dur * g / SHEETS + rng.uniform(0, 2))}">'
                        f'<g class="s1-sway" style="--sx: {f((2 + layer * 2) * k)}px; {anim(rng.uniform(3.5, 5.5), rng.uniform(0, 5))}">'
                        f'<path d="{"".join(flakes)}" fill="{o["cap"]}" opacity="{f(op)}"></path></g></g>')
     return ''.join(out)

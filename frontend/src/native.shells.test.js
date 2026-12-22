@@ -46,6 +46,16 @@ describe('the Android shell', () => {
     expect(manifest).toMatch(/<queries>[\s\S]*android\.media\.action\.IMAGE_CAPTURE[\s\S]*<\/queries>/)
   })
 
+  it('saves an image to the gallery through MediaStore, which needs no storage permission', () => {
+    expect(read('android/app/src/main/java/app/tsuji/MainActivity.java'))
+      .toContain('registerPlugin(TsujiSaveImagePlugin.class)')
+    const plugin = read('android/app/src/main/java/app/tsuji/TsujiSaveImagePlugin.java')
+    expect(plugin).toContain('@CapacitorPlugin(name = "TsujiSaveImage")')
+    // Below Android 10 the gallery takes WRITE_EXTERNAL_STORAGE: refused, so the web app shares instead.
+    expect(plugin).toMatch(/SDK_INT < Build\.VERSION_CODES\.Q\) \{\s*call\.reject\([^)]*"UNSUPPORTED"\)/)
+    expect(read('src/lib/native.js')).toContain("registerPlugin('TsujiSaveImage')")
+  })
+
   it('keeps the session out of backups and its files provider out of shared storage', () => {
     expect(manifest).toContain('android:allowBackup="false"')
     expect(read('android/app/src/main/res/xml/file_paths.xml')).not.toMatch(/<external-path\b/)

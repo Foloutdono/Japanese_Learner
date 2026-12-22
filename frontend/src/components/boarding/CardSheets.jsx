@@ -406,7 +406,7 @@ function LineChecks({ value, onChange, carries, stop, arrival, novice }) {
                 <span className="brd-line__ring" lang="ja" aria-hidden="true">{GLYPH[line]}</span>
                 <span className="brd-line__txt">
                   <span className="brd-line__name">{t.brdLine[line]}</span>
-                  {reach && n > 0 && <span className="brd-line__vol">{`~${ROUNDED(n).toLocaleString(lang)} ${t.brdLineCarries[line](reach)}`}</span>}
+                  {reach && n > 0 && <span className="brd-line__vol">{`~${ROUNDED(n).toLocaleString(intlLocale(lang))} ${t.brdLineCarries[line](reach)}`}</span>}
                 </span>
                 <span className="brd-line__chk" aria-hidden="true"><CheckMark /></span>
               </button>

@@ -565,6 +565,7 @@ export default function TodayRun({ session }) {
               stage={card.stage}
               progress={card.progress ?? null}
               ladder={Boolean(card.step)}
+              revealed={answered}
               onStampDone={gates.stampDone}
             >
               <CardPrompt

@@ -210,6 +210,10 @@ def test_the_record_refuses_what_is_no_point(client):
     raw_id = grammar_to_id(entry, level)
     assert client.post("/api/grammar/tour", json={"raw_id": raw_id, "tries": 10}).status_code == 422
     assert client.post("/api/grammar/tour", json={"raw_id": raw_id, "tries": -1}).status_code == 422
+    # The quiz is a score: both figures or neither, never more right than asked.
+    for quiz in ({"quiz_right": 3}, {"quiz_total": 3}, {"quiz_right": 4, "quiz_total": 3}):
+        body = {"raw_id": raw_id, "tries": 0, **quiz}
+        assert client.post("/api/grammar/tour", json=body).status_code == 422, quiz
 
 
 # ── The authored half (plan 187c) ─────────────────────────────

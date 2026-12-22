@@ -101,7 +101,7 @@ describe('the gates on a short window', () => {
         await settle(400)
         await document.fonts.ready
         const plates = $$('.practice > .plates > .plate')
-        expect(plates).toHaveLength(7)
+        expect(plates).toHaveLength(8)
         const tops = plates.map(p => box(p).top).reduce((acc, t) => (acc.some(r => Math.abs(r - t) <= 1) ? acc : [...acc, t]), [])
         expect(tops, grade).toHaveLength(3)
         // A row never gives a well less than its compact face: the

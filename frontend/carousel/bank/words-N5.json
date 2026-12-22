@@ -4,7 +4,7 @@
 {"t":"毎月","r":"まいげつ","ro":"maigetsu","en":["every month"],"fr":["chaque mois"],"fu":[["毎","まい"],["月","げつ"]],"hy":["妹月","米月","埋月"]},
 {"t":"太い","r":"ふとい","ro":"futoi","en":["fat, thick (round things: arm, line, tree)"],"fr":["épais (choses rondes: bras, trait, arbre), gros"],"fu":[["太","ふと"],["い",""]]},
 {"t":"五日","r":"いつか","ro":"itsuka","en":["five days, fifth day"],"fr":["cinq jours, cinquième jour"],"fu":[["五","いつ"],["日","か"]],"hy":["乙日","五下","壱日"],"ex":["N1.123"]},
-{"t":"出る","r":"でる","ro":"deru","en":["to appear, to leave (to go/come out by itself), to take part (in a match, event)"],"fr":["apparaître, sortir (de soi-même), participer (à un match, un événement)"],"fu":[["出","で"],["る",""]],"hy":["弟る","泥る"],"ex":["N5.44","N5.45"]},
+{"t":"出る","r":"でる","ro":"deru","en":["to leave, to go out (of a place), to come out","to appear","to take part (in a match, event)"],"fr":["sortir (d'un lieu), partir","apparaître","participer (à un match, un événement)"],"fu":[["出","で"],["る",""]],"hy":["弟る","泥る"],"ex":["N5.44","N5.45"]},
 {"t":"話","r":"はなし","ro":"hanashi","en":["talk, story"],"fr":["discussion, histoire"],"fu":[["話","はなし"]],"ex":["N5.40","N4.33"]},
 {"t":"写真","r":"しゃしん","ro":"shashin","en":["photograph"],"fr":["photo"],"fu":[["写","しゃ"],["真","しん"]],"hy":["左真","写新","社真"],"ex":["N5.143","N4.101"]},
 {"t":"大きな","r":"おおきな","ro":"ookina","en":["big (+ noun only)"],"fr":["grand (+ nom seulement)"],"fu":[["大","おお"],["きな",""]],"ex":["N4.209","N3.112"]},
@@ -232,7 +232,7 @@
 {"t":"一昨年","r":"おととし","ro":"ototoshi","en":["year before last"],"fr":["il y a deux ans"],"fu":[["一昨年","おととし"]]},
 {"t":"箱","r":"はこ","ro":"hako","en":["box"],"fr":["boîte"],"fu":[["箱","はこ"]]},
 {"t":"同じ","r":"おなじ","ro":"onaji","en":["same"],"fr":["le même"],"fu":[["同","おな"],["じ",""]],"ex":["N5.72","N3.26"]},
-{"t":"困る","r":"こまる","ro":"komaru","en":["to be worried, to be in trouble (at a loss)"],"fr":["être embêté, être dans l'embarras"],"fu":[["困","こま"],["る",""]],"ex":["N3.28","N3.124"]},
+{"t":"困る","r":"こまる","ro":"komaru","en":["to be in trouble, to have difficulty (at a loss, inconvenienced)"],"fr":["être embêté, être dans l'embarras"],"fu":[["困","こま"],["る",""]],"ex":["N3.28","N3.124"]},
 {"t":"封筒","r":"ふうとう","ro":"fuutou","en":["envelope"],"fr":["enveloppe"],"fu":[["封","ふう"],["筒","とう"]],"hy":["風筒","封東","夫筒"]},
 {"t":"はい","r":"はい","ro":"hai","en":["yes (polite), that is correct, here you go (handing something over)"],"fr":["oui (poli), c'est exact, tenez (en tendant quelque chose)"]},
 {"t":"あの","r":"あの","ro":"ano","en":["that ... over there (+ noun, far from both of us)"],"fr":["ce ... là-bas (+ nom, loin de nous deux)"],"ex":["N5.21","N5.53"]},
@@ -729,4 +729,5 @@
 {"t":"十分","r":"じゅっぷん","ro":"juppun","en":["10 minutes"],"fr":["dix minutes"],"fu":[["十","じゅっ"],["分","ぷん"]]},
 {"t":"もしもし","r":"もしもし","ro":"moshimoshi","en":["hello (on the phone)"],"fr":["allô (au téléphone)"]},
 {"t":"ただいま","r":"ただいま","ro":"tadaima","en":["I'm home! (on coming home)","right now, at the moment (formal)"],"fr":["me voilà ! (en rentrant à la maison)","en ce moment, tout de suite (soutenu)"]},
-{"t":"お願いします","r":"おねがいします","ro":"onegaishimasu","en":["please (asking for something, or a favour)"],"fr":["s'il vous plaît (pour demander quelque chose, un service)"],"fu":[["お",""],["願","ねが"],["いします",""]]}]}
+{"t":"お願いします","r":"おねがいします","ro":"onegaishimasu","en":["please (asking for something, or a favour)"],"fr":["s'il vous plaît (pour demander quelque chose, un service)"],"fu":[["お",""],["願","ねが"],["いします",""]]},
+{"t":"お邪魔します","r":"おじゃまします","ro":"ojamashimasu","en":["excuse me for intruding (said on entering someone's home","お邪魔しました on leaving it)"],"fr":["excusez-moi de vous déranger (en entrant chez quelqu'un","お邪魔しました en repartant)"],"fu":[["お",""],["邪","じゃ"],["魔","ま"],["します",""]],"hy":["お写魔します","お邪磨します","お耶魔します"]}]}

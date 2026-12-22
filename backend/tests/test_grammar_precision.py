@@ -4479,3 +4479,126 @@ class LineEndsOnAConnectiveTests(unittest.TestCase):
         for sentence in ("さよならさえ言えずに", "ありがとうさえ言えない"):
             with self.subTest(sentence=sentence):
                 self.assertEqual(found_in(sentence).get("〜さえ"), "さえ")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class AnalyserHistoryTests(unittest.TestCase):
+    """Plan 348: what the analyser's history showed unread, each point on
+    sentences written for it and beside the lookalike it must leave alone
+    (plan 272). A subtitle's line stops where its cue did, and speech says
+    って for と."""
+
+    def assertFound(self, pairs, found=True) -> None:
+        for sentence, pattern in pairs:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                (self.assertIn if found else self.assertNotIn)(pattern, found_in(sentence))
+
+    def test_a_line_left_on_tara_is_an_if(self) -> None:
+        # The result is the next line's; closing what is said, it suggests.
+        self.assertFound((("この本が気に入ったら", "〜たら"), ("もし時間があったら", "〜たら"),
+                          ("少し休んだら。", "〜たらどうですか")))
+        self.assertFound((("少し休んだら。", "〜たら"),), found=False)
+
+    def test_a_when_told_in_the_past(self) -> None:
+        self.assertFound((("駅に着いた時だった。", "〜とき"), ("十歳の時でした。", "〜とき")))
+        # The time a thing is due is no "when" (plan 152).
+        self.assertFound((("もう帰るべき時だ。", "〜とき"), ("もう寝るべき時だった。", "〜とき")), found=False)
+
+    def test_an_experience_before_its_noun(self) -> None:
+        self.assertFound((("一度も見たことのない景色", "〜ことがある"), ("前に行ったことのある店", "〜ことがある")))
+        self.assertFound((("今日は話すことのない日だ", "〜ことがある"),), found=False)
+
+    def test_whether_after_the_explaining_no(self) -> None:
+        self.assertFound((("本当に来るのかどうか分からない", "〜かどうか"),))
+        self.assertFound((("どうかお願いします", "〜かどうか"),), found=False)
+
+    def test_tte_said_for_to(self) -> None:
+        self.assertFound((("母は来ないって言ってた", "〜と言います"), ("明日行くって言うよ", "〜と言います"),
+                          ("猫っていう名前の店", "〜という"), ("先生っていうのは大変な仕事だ", "〜というのは")))
+        # What was said is no name; 持っていった is 持って行った.
+        self.assertFound((("明日行くって言うよ", "〜という"), ("荷物を持っていった", "〜という"),
+                          ("荷物を持っていった", "〜と言います"), ("それっていえば", "〜と言います")), found=False)
+
+    def test_while_still_a_student(self) -> None:
+        self.assertFound((("学生のうちに旅行したい", "〜うちに"),))
+        # The teacher's house.
+        self.assertFound((("先生のうちに遊びに行った", "〜うちに"),), found=False)
+
+    def test_a_thought_that_closes_on_ka(self) -> None:
+        self.assertFound((("旅行に行こうかと思っています", "〜と思います"), ("ちょっと待って", "〜て／〜ないで（依頼）")))
+        # "Thinking …" goes on in the next line; the west's や is a copula.
+        self.assertFound((("いいかなと思って", "〜て／〜ないで（依頼）"), ("そうやと思う", "や")), found=False)
+        self.assertFound((("本やノートを買った", "や"),))
+
+    def test_nari_of_ones_own_way_and_a_word_of_its_own(self) -> None:
+        self.assertFound((("子供なりに考えた", "〜なりに"), ("私なりに頑張った", "〜なりに")))
+        # 道なり is "following the road".
+        self.assertFound((("道なりに進んでください", "〜なりに"),), found=False)
+
+    def test_naito_dame_is_a_must(self) -> None:
+        self.assertFound((("もう帰らないとだめだよ", "〜ないといけない"),))
+        # "If you don't go, it will be ruined."
+        self.assertFound((("行かないとだめになる", "〜ないといけない"),), found=False)
+
+
+class SpeakingOfAndNoWayTests(unittest.TestCase):
+    """Plan 350: わけがない said without its が, and the N3 point
+    〜というと／〜といえば (speaking of), each on sentences written for it
+    and beside the lookalike it must leave alone (plan 272)."""
+
+    def assertFound(self, pairs, found=True) -> None:
+        for sentence, pattern in pairs:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                (self.assertIn if found else self.assertNotIn)(pattern, found_in(sentence))
+
+    def test_wakenai_is_wakeganai_said_short(self) -> None:
+        # After a predicate's plain form or そんな, as its lesson's "Spoken:
+        # わけない" says; in the past, and asked back with なくない.
+        self.assertFound((("帰るわけなくない？", "〜わけがない"), ("そんなわけないでしょう。", "〜わけがない"),
+                          ("あいつが来るわけないじゃん。", "〜わけがない"), ("高いわけない。", "〜わけがない"),
+                          ("簡単なわけない。", "〜わけがない"), ("知らないわけないよ。", "〜わけがない"),
+                          ("行けるわけなかった。", "〜わけがない"), ("帰る訳ない。", "〜わけがない"),
+                          ("あいつが帰るわけなくね？", "〜わけがない")))
+        # After の or a noun, わけない is the adjective "easy" (そんなのわけ
+        # ないよ, わけない仕事), before a verb "easily" (わけなく解いた); 申し訳
+        # ない is a word of its own, わけないで 分ける's.
+        self.assertFound((("そんなのわけないよ。", "〜わけがない"), ("わけない仕事だ。", "〜わけがない"),
+                          ("問題をわけなく解いた。", "〜わけがない"), ("申し訳ない。", "〜わけがない"),
+                          ("申し訳なくない？", "〜わけがない"), ("お菓子をわけないで食べた。", "〜わけがない"),
+                          ("こんなのわけなくできる。", "〜わけがない")), found=False)
+
+    def test_a_noun_put_forward(self) -> None:
+        self.assertFound((("育成っていうと、何ですか。", "〜というと／〜といえば"),
+                          ("日本の夏といえば、花火だね。", "〜というと／〜といえば"),
+                          ("東京というと人が多い。", "〜というと／〜といえば"),
+                          ("夏と言えば花火だ。", "〜というと／〜といえば"),
+                          ("東京って言えば、人が多いよね。", "〜というと／〜といえば"),
+                          ("後ろというと、ロッカーですか。", "〜というと／〜といえば"),
+                          ("山田さんというと、あの人ですか。", "〜というと／〜といえば"),
+                          ("それっていえば、明日だね。", "〜というと／〜といえば")))
+        # ...whose と is no "when" and whose という names nothing.
+        self.assertFound((("東京というと人が多い。", "〜と"), ("東京というと人が多い。", "〜という"),
+                          ("日本といえば、すしです。", "〜ば")), found=False)
+
+    def test_what_is_said_is_no_topic(self) -> None:
+        # A quote, a clause or a cry before と言うと is "when (I) say"; a
+        # verb at once is what the saying sets off; どちらかといえば is "if
+        # anything", 私はといえば "as for me", 何と言えば "what to say",
+        # と言えばいい "just say", and というとき, というところ name a time
+        # and a place.
+        self.assertFound((("「おはよう」と言うと、弟はわらった。", "〜というと／〜といえば"),
+                          ("私が早く帰ると言うと、みんな残念がった。", "〜というと／〜といえば"),
+                          ("ありがとうと言うと、笑った。", "〜というと／〜といえば"),
+                          ("バカって言うと怒るよ。", "〜というと／〜といえば"),
+                          ("どちらかといえば好きだ。", "〜というと／〜といえば"),
+                          ("どちらかというと牛肉が好きだ。", "〜というと／〜といえば"),
+                          ("わたしはといえば、家にいた。", "〜というと／〜といえば"),
+                          ("何と言えばいいか分からない。", "〜というと／〜といえば"),
+                          ("ごめんと言えばいい。", "〜というと／〜といえば"),
+                          ("荷物は、多かったといえば、多かったよ。", "〜というと／〜といえば"),
+                          ("いざというときに困る。", "〜というと／〜といえば"),
+                          ("幼稚園というところは楽しい。", "〜というと／〜といえば"),
+                          ("そういえば、明日は休みだ。", "〜というと／〜といえば"),
+                          ("というと、明日は休みですか。", "〜というと／〜といえば")), found=False)
+        # (the quote's と is still the conditional's)
+        self.assertFound((("「おはよう」と言うと、弟はわらった。", "〜と"),))

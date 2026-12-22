@@ -193,6 +193,16 @@ export function InboxIcon({ size = 18, className }) {
   )
 }
 
+// 郵便受け — the mailbox's envelope (plan 347), beside the HUD's gear.
+export function MailIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3.5 7 12 13l8.5-6" />
+    </svg>
+  )
+}
+
 export function ImageIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>
@@ -290,6 +300,47 @@ export function SearchIcon({ size = 16, className }) {
     <svg {...base} width={size} height={size} className={className}>
       <circle cx="11" cy="11" r="7" />
       <path d="M21 21l-4.35-4.35" />
+    </svg>
+  )
+}
+
+export function EyeIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <path d="M2 12c1-3.5 5-7 10-7s9 3.5 10 7c-1 3.5-5 7-10 7S3 15.5 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+// The drill sheet's three ways out (plan 353): handed to the system's
+// share sheet, saved as a file, printed.
+export function ShareIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <path d="M12 3v13" />
+      <path d="M7 8l5-5 5 5" />
+      <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+    </svg>
+  )
+}
+
+export function DownloadIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <path d="M12 4v11" />
+      <path d="M7 10l5 5 5-5" />
+      <path d="M5 20h14" />
+    </svg>
+  )
+}
+
+export function PrintIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <path d="M7 9V3h10v6" />
+      <rect x="3" y="9" width="18" height="8" rx="2" />
+      <path d="M7 14h10v7H7z" />
     </svg>
   )
 }

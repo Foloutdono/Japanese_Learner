@@ -537,13 +537,13 @@ N4 = [
 # announcement or an apology, where the verb that decides the meaning
 # arrives last.
 N3 = [
-    {"jp": "電車が遅れたので、待ち合わせの時間に間に合いませんでした。",
-     "kana": "でんしゃがおくれたので、まちあわせのじかんにまにあいませんでした。",
-     "romaji": "densha ga okureta node, machiawase no jikan ni ma ni aimasen deshita",
-     "en": "The train was late, so I didn't make it in time for our meeting.",
-     "fr": "Comme le train avait du retard, je ne suis pas arrivé à l'heure au rendez-vous.",
-     "es": "Como el tren se retrasó, no llegué a tiempo a la cita.",
-     "id": "Karena keretanya terlambat, saya tidak sampai tepat pada waktu yang sudah disepakati."},
+    {"jp": "寝坊したので、いつもの電車に乗れませんでした。",
+     "kana": "ねぼうしたので、いつものでんしゃにのれませんでした。",
+     "romaji": "nebou shita node, itsumo no densha ni noremasen deshita",
+     "en": "I overslept, so I couldn't catch my usual train.",
+     "fr": "Comme je me suis réveillé trop tard, je n'ai pas pu prendre mon train habituel.",
+     "es": "Como me quedé dormido, no pude tomar el tren de siempre.",
+     "id": "Karena bangun kesiangan, saya tidak bisa naik kereta yang biasa saya naiki."},
     {"jp": "彼は経験が多いので、この仕事に向いていると思います。",
      "kana": "かれはけいけんがおおいので、このしごとにむいているとおもいます。",
      "romaji": "kare wa keiken ga ooi node, kono shigoto ni muite iru to omoimasu",

@@ -158,6 +158,42 @@ describe('speakSentence', () => {
     expect(clipRequest()).toBe(lineFor('水だけ飲みました。'))
   })
 
+  // Feedback 37: Android's voice said 大勢の人 "taisei no hito" on the
+  // 大勢 (おおぜい) card. The device is handed the card's word in its
+  // reading; the server, which reads it right, the sentence it holds.
+  it("hands the device the card's word in its reading", async () => {
+    const spoken = []
+    stubSynth({ voices: [JA_VOICE], onSpeak: u => { spoken.push(u); u.onstart?.() } })
+    const { speakSentence, deviceText } = await loadSpeech()
+    const segments = [
+      { text: 'そこ', reading: null }, { text: 'に', reading: null }, { text: 'は', reading: null },
+      { text: '大', reading: 'おお', highlight: true }, { text: '勢', reading: 'ぜい', highlight: true },
+      { text: 'の', reading: null }, { text: '人', reading: 'ひと' }, { text: 'が', reading: null },
+      { text: 'い', reading: null }, { text: 'た', reading: null }, { text: '。', reading: null },
+    ]
+
+    expect(deviceText(segments)).toBe('そこにはおおぜいの人がいた。')
+    speakSentence('そこには大勢の人がいた。', deviceText(segments))
+
+    expect(spoken.at(-1).text).toBe('そこにはおおぜいの人がいた。')
+  })
+
+  it('asks the server for the sentence as written, whatever the device was handed', async () => {
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
+    const { speakSentence } = await loadSpeech()
+
+    speakSentence('そこには大勢の人がいた。', 'そこにはおおぜいの人がいた。')
+
+    expect(clipRequest()).toBe(lineFor('そこには大勢の人がいた。'))
+  })
+
+  it('leaves a sentence whose word has no reading as it is', async () => {
+    const { deviceText } = await loadSpeech()
+
+    expect(deviceText([{ text: 'ママ', reading: null, highlight: true }, { text: 'が来た。', reading: null }])).toBeNull()
+    expect(deviceText(undefined)).toBeNull()
+  })
+
   it('says nothing when there is no sentence', async () => {
     stubSynth({ voices: [JA_VOICE] })
     const { speakSentence } = await loadSpeech()

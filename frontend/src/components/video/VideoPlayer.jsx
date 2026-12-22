@@ -165,6 +165,9 @@ export const VideoPlayer = forwardRef(function VideoPlayer({
           onStateChange: e => tellState(e.data),
         },
       })
+    }).catch(() => {
+      // The API never arrived (lib/youtubePlayer.js): the frame stays
+      // empty, and the next mount of this video asks for it again.
     })
     return () => {
       cancelled = true

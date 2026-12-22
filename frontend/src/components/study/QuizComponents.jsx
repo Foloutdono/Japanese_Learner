@@ -18,6 +18,8 @@ import { LookupWatchContext } from './lookupWatch'
 import { publishEntry, withdrawEntry } from '../../stores/deskEntry'
 import { EnterKey } from '../chrome/DeskKeys'
 import { composing, runKey } from '../../lib/keyGuards'
+import { dialogOpen } from '../../lib/dialogOpen'
+import { useStudyPrefs } from '../../stores/studyPrefs'
 
 // ── Is the page actually cramped? ──────────────────────────
 // Replaces a blind `window.innerWidth < 480` check: that treated
@@ -264,12 +266,19 @@ export function TypeInput({
 // plan (the onboarding projection was drawn from it), so meeting it
 // is arrival, and the 臨時列車 button is how a learner who wants more
 // boards the extra train anyway — the cap is a default, never a lock.
-export function DoneMessage({ onBack, pace, onExtra }) {
+// `then` is one more way on from the end, offered quietly over the way
+// back: a kanji run's « Drill these kanji » (plan 353).
+export function DoneMessage({ onBack, pace, onExtra, then = null }) {
   const { t } = useLang()
   const desk = useDesk()
   // 机 (plan 115): Enter takes the way back, the one filled action.
   const back = () => { playClick(); onBack() }
   const enterCap = desk && <kbd className="desk-kbd" aria-hidden="true">{t.keyEnter}</kbd>
+  const thenButton = then && (
+    <button type="button" onClick={() => { playClick(); then.onClick() }} className="btn-depart btn-depart--ghost quiz-done__extra">
+      <span className="btn-depart__jp">{then.label}</span>
+    </button>
+  )
 
   // The end of a session had no sound at all — the one moment in a
   // study run that is unambiguously an achievement. Guarded against
@@ -314,6 +323,7 @@ export function DoneMessage({ onBack, pace, onExtra }) {
           <button onClick={() => { playClick(); onExtra() }} className="btn-depart btn-depart--ghost quiz-done__extra">
             <span className="btn-depart__jp">{t.paceExtraTrain}</span>
           </button>
+          {thenButton}
           <button onClick={back} className="btn-primary quiz-done__back" aria-keyshortcuts={desk ? 'Enter' : undefined}>
             <ChevronIcon direction="left" size={14} /> {t.backToMenu}{enterCap}
           </button>
@@ -328,6 +338,7 @@ export function DoneMessage({ onBack, pace, onExtra }) {
       <span className="quiz-done__mark" aria-hidden="true"><CheckIcon size={26} /></span>
       <p className="quiz-done__msg">{t.quizComplete}</p>
       <div className="quiz-done__foot">
+        {thenButton}
         <button onClick={back} className="btn-primary quiz-done__back" aria-keyshortcuts={desk ? 'Enter' : undefined}>
           <ChevronIcon direction="left" size={14} /> {t.backToMenu}{enterCap}
         </button>
@@ -933,6 +944,24 @@ function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana,
   // Held by Flashcard.keys.browser.test.jsx.
   const clickRef = useRef(handleClick)
   useEffect(() => { clickRef.current = handleClick })
+
+  // 好み (plan 349): a learner who asked for it sees the card turn by
+  // itself once its seconds are up, as if tapped. The clock runs while
+  // the card is on screen and nothing is over it: a hidden tab or an
+  // open sheet holds the turn until the learner is back, a second at a
+  // time. A card turned by hand first is left alone.
+  const { auto_reveal: autoSeconds } = useStudyPrefs()
+  useEffect(() => {
+    if (!autoSeconds || revealed) return undefined
+    let timer = setTimeout(function turn() {
+      if (document.visibilityState !== 'visible' || dialogOpen()) {
+        timer = setTimeout(turn, 1000)
+        return
+      }
+      clickRef.current()
+    }, autoSeconds * 1000)
+    return () => clearTimeout(timer)
+  }, [autoSeconds, revealed])
   useEffect(() => {
     const handler = e => {
       if (!runKey(e)) return

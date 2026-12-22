@@ -5,6 +5,10 @@ import { getDeskGates, getDeskSections, getDeskPlaces, deskPlaceFor, deskGateFor
 import { useTodaySummary } from '../../stores/today'
 import { playClick } from '../../lib/audio'
 import { GateIcon } from './GateIcon'
+import { MailIcon } from '../ui/Icons'
+import { openMailbox, useMailboxOpen, mailCount } from '../../stores/mailbox'
+import { useProfileSummary } from '../../stores/profileSummary'
+import { countUse } from '../../lib/screenTrail'
 import { DeskPass } from './DeskPass'
 import { DeskMast } from './DeskMast'
 import { dialogOpen } from '../../lib/dialogOpen'
@@ -230,6 +234,7 @@ export function DeskRail() {
               </li>
             )
           })}
+          <DeskMail />
         </ul>
       </nav>
 
@@ -237,5 +242,31 @@ export function DeskRail() {
         <DeskPass />
       </div>
     </header>
+  )
+}
+
+// 郵便受け — the mailbox among the places (plan 347): the HUD's
+// envelope at the desk, a row that opens the sheet rather than a page,
+// its count in the rail's own badge.
+function DeskMail() {
+  const { t } = useLang()
+  const summary = useProfileSummary()
+  const open = useMailboxOpen()
+  const n = summary?.mailboxUnread ?? 0
+  return (
+    <li className="desk-rail__item desk-rail__place">
+      <button
+        type="button"
+        className={`desk-gate desk-gate--mail${open ? ' desk-gate--on' : ''}`}
+        title={t.mbxTitle}
+        aria-label={n > 0 ? `${t.mbxTitle} — ${t.mbxUnread(n)}` : t.mbxTitle}
+        aria-expanded={open}
+        onClick={() => { playClick(); countUse('mailbox', 'open'); openMailbox() }}
+      >
+        <span className="desk-gate__ico"><MailIcon size={GLYPH} /></span>
+        <span className="desk-gate__label">{t.mbxTitle}</span>
+        {n > 0 && <span className="desk-gate__due" aria-hidden="true">{mailCount(n)}</span>}
+      </button>
+    </li>
   )
 }

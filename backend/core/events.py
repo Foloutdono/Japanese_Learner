@@ -254,6 +254,12 @@ EVENTS: dict[str, frozenset[str]] = {
     # The recap shared as an image (plan 345): its period and the theme
     # it was drawn in, never the image or its figures.
     "recap_share":    frozenset({"period", "theme"}),
+    # 練習帳 (plan 353): a drill sheet begun (where its kanji came from,
+    # how many), finished (its cells and kanji, counts alone) and sent
+    # (the look and the way out). Never a kanji, a line or the image.
+    "drill_start":    frozenset({"source", "count"}),
+    "drill_finish":   frozenset({"cells", "kanji"}),
+    "drill_share":    frozenset({"how"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -412,6 +418,12 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         "period": frozenset({"week", "month"}),
         "theme":  frozenset({"light", "dark"}),
     },
+    "drill_start": {
+        "source": frozenset({"recent", "level", "list"}),
+    },
+    "drill_share": {
+        "how": frozenset({"share", "save", "print", "save_blank", "print_blank"}),
+    },
     # Why the gate's first request failed (plan 312): its 45 s ran out,
     # the server answered 5xx (a restart answers 502), or no answer came.
     "boot_timeout": {
@@ -459,11 +471,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # left behind -- its sheet opened, or the notice hidden for the day.
         # recap (plan 345): Today's stub of the period just ended -- the
         # recap opened from it, or the stub closed.
+        # mailbox (plan 347): the envelope beside the gear opened, and a
+        # letter's own door taken.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap"}),
+                              "rush", "recap", "mailbox"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose"}),
@@ -477,11 +491,15 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
     "setting_change": {
         "setting": frozenset({"theme", "lang", "rating_scale", "reading_pace", "sound",
                               "notifications", "level", "lines", "daily_target",
-                              "main_mode", "today_mode", "card_contents"}),
+                              "main_mode", "today_mode", "card_contents",
+                              "stage_before_reveal", "kanji_tour", "kana_tour",
+                              "tour_trace", "grammar_tour", "breakdown_romaji",
+                              "auto_reveal", "ambiance", "study_preset"}),
         "value":   frozenset({"light", "dark", "auto", "fr", "en", "es", "es-ES",
                               "binary", "simple", "full",
                               "standard", "relaxed", "slow", "untimed",
-                              "on", "off", "N5", "N4", "N3", "N2", "N1", "changed"}),
+                              "on", "off", "N5", "N4", "N3", "N2", "N1", "changed",
+                              "guided", "balanced", "focused"}),
     },
     "ai_use":       {"feature": _AI_FEATURES, "plan": _PLANS},
     "ai_refund":    {"feature": _AI_FEATURES},

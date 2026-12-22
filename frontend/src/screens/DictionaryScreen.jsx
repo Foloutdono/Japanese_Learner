@@ -1,5 +1,7 @@
 import { startTransition, useState, useEffect, useLayoutEffect, useRef, useMemo, Fragment, createContext, useContext } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
+import { drillPath } from '../domain/drill'
+import { board } from '../stores/boarding'
 import { apiFetch } from '../lib/api'
 import { keepCachedJson, lastCachedJson } from '../lib/cachedJson'
 import { GATE_PATHS } from '../lib/warm'
@@ -1225,6 +1227,7 @@ const doorsIn = node => [...node.querySelectorAll('button:not([disabled]), a[hre
 // search and the scroll never move and nothing covers them.
 function DetailDock({ entry, onClose, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onSentenceClick, onKanaClick, onReview, mining, favorites }) {
 	const deskDock = useContext(DeskDockContext)
+	const navigate = useNavigate()
 	const dockRef = useRef(null)
 	const lookup = deskDock?.lookup ?? null
 	const docked = deskDock != null
@@ -1286,6 +1289,9 @@ function DetailDock({ entry, onClose, onRadicalClick, onKanjiClick, onVocabClick
 					onSentenceClick={onSentenceClick}
 					onKanaClick={onKanaClick}
 					onReview={onReview}
+					onDrill={entry.type === 'kanji' && /^N[1-5]$/.test(entry.level ?? '')
+						? () => board(() => navigate(drillPath({ chars: entry.kanji }), { state: { from: `${window.location.pathname}${window.location.search}` } }))
+						: undefined}
 					mining={mining}
 					favorites={favorites}
 				/>

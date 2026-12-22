@@ -2,7 +2,7 @@ import { useLang } from '../../LangContext'
 import { Sheet } from '../chrome/Sheet'
 import { CardIcon } from '../ui/Icons'
 import { useCredits, useBalanceOpen, closeBalance } from '../../stores/credits'
-import { CAP, refillMinutes, nextCreditClock } from '../../domain/credits'
+import { CAP, refillMinutes, nextCreditClock, showsCap } from '../../domain/credits'
 import { SOURCES } from '../../domain/paywall'
 import { OfferButton } from './OfferButton'
 
@@ -21,8 +21,12 @@ export function BalanceSheet() {
   const open = useBalanceOpen()
   const credits = useCredits()
   const cap = credits?.cap ?? CAP
-  const balance = credits?.unlimited ? null : credits?.balance
-  const pct = balance == null ? 100 : Math.round((Math.min(balance, cap) / cap) * 100)
+  // Unlimited only when the server says so: before the balance has
+  // loaded there is nothing to print, never the pass's ∞.
+  const loading = !credits
+  const unlimited = Boolean(credits?.unlimited)
+  const balance = unlimited || loading ? null : credits.balance
+  const pct = loading ? 0 : balance == null ? 100 : Math.round((Math.min(balance, cap) / cap) * 100)
   // Null on a full tank: no hour is printed that is not true.
   const next = nextCreditClock(credits, lang)
 
@@ -30,12 +34,12 @@ export function BalanceSheet() {
     <Sheet open={open} onClose={closeBalance} title={t.balanceTitle} sub={t.passLabel} icon={CardIcon} line="var(--accent2)" label={t.balanceTitle} initialFocus=".btn-secondary">
       <div className="balance">
         <span className={`balance__fig${balance === 0 ? ' balance__fig--out' : ''}`}>
-          {balance == null ? '∞' : balance}
+          {loading ? '' : balance == null ? '∞' : balance}
           <span className="balance__unit">{t.creditsUnit}</span>
         </span>
         {balance != null && (
           <span className="balance__of">
-            <span>{t.balanceOf(cap)}</span>
+            {showsCap(balance, cap) && <span>{t.balanceOf(cap)}</span>}
             {next && <span className="balance__of-wait">{t.balanceNext(next)}</span>}
           </span>
         )}

@@ -29,8 +29,10 @@ def _ready(client, name: str, content: str) -> int:
     raise AssertionError("the session never became ready")
 
 
+# A sound the patterns tell. Not [音楽]: a note in square brackets is no
+# line of a session since plan 348 (study/cue_tidy.py).
 SONG = "\n".join([
-    "[音楽]",
+    "♪〜♪",
     "みなさんこんにちは",
     "作詞：米津玄師",
     "君の名前を呼ぶよ",

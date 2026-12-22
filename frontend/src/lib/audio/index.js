@@ -24,7 +24,7 @@
 // makes a volume slider move sounds that are already playing.
 import './mixer'
 
-export { SOUND_CATEGORIES, DEFAULT_VOLUMES, toggleMute, useMuted, setVolume, useVolumes } from './settings'
+export { SOUND_CATEGORIES, DEFAULT_VOLUMES, MAX_VOLUME, toggleMute, useMuted, setVolume, useVolumes } from './settings'
 export { isSpeakOnReveal, toggleSpeakOnReveal, useSpeakOnReveal } from './reveal'
 export { preload } from './context'
 // playClick/playToggle come from chimes, not playback: chimes is the
@@ -38,7 +38,7 @@ export {
 } from './chimes'
 export { startAmbiance, stopAmbiance, holdAmbianceHour } from './ambiance'
 export { loadDuelAudio, releaseDuelAudio, startDuelRace, playDuelResult } from './duel'
-export { speakJapanese, speakSentence, speakLine, stopSpeaking, voicedUrl } from './speech'
+export { speakJapanese, speakSentence, deviceText, speakLine, stopSpeaking, voicedUrl } from './speech'
 // The palette itself is not part of the app's own surface — nothing
 // but the /dev/sounds screen picks a voice, and it imports voices.js
 // directly. Only `playVoice` is exported here, for a caller that

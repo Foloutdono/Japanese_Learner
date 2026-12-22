@@ -18,6 +18,7 @@ import { RatingPage } from '../components/settings/RatingPage'
 import { ReadingPacePage } from '../components/settings/ReadingPacePage'
 import { ModesPage } from '../components/settings/ModesPage'
 import { CardContentsPage } from '../components/settings/CardContentsPage'
+import { PrefsPage } from '../components/settings/PrefsPage'
 import { SetAsidePage } from '../components/settings/SetAsidePage'
 import { HelpPage } from '../components/settings/HelpPage'
 import { AccountPage } from '../components/settings/AccountPage'
@@ -57,6 +58,7 @@ const PAGES = {
   reading: ReadingPacePage,
   modes: ModesPage,
   cards: CardContentsPage,
+  personalize: PrefsPage,
   aside: SetAsidePage,
   help: HelpPage,
   write: WritePage,

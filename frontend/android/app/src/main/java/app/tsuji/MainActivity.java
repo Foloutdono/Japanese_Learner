@@ -14,9 +14,11 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // The app's own plugin (plan 156), registered before the bridge
-        // starts so the web app finds it on its first call.
+        // The app's own plugins (the widget's, plan 156; the gallery's,
+        // TsujiSaveImagePlugin), registered before the bridge starts so
+        // the web app finds them on its first call.
         registerPlugin(TsujiWidgetPlugin.class);
+        registerPlugin(TsujiSaveImagePlugin.class);
         super.onCreate(savedInstanceState);
         // A photo is chosen in the system photo picker, not among every
         // file on the device (PhotoChromeClient). Set before the activity

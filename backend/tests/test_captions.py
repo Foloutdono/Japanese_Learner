@@ -554,9 +554,11 @@ class FetchYouTubeTrackTests(unittest.TestCase):
     def test_a_recognised_track_alone_keeps_its_own_word_times(self) -> None:
         session = self._session({self.ASR_URL + "&fmt=srv3": self.ASR_SRV3})
         cues = self._fetch_srv3(session, generated=self._snippets(("x", 0.0, 1.0)))
+        # And says it is the recogniser's, whose cuts study/cue_tidy.rejoin
+        # mends (plan 348).
         self.assertEqual(cues, [{
             "start": 1.1, "end": 4.1, "text": "今日はいい天気です",
-            "words": [[0, 1.1], [2, 1.6], [3, 1.8], [5, 2.3], [7, 2.9]],
+            "words": [[0, 1.1], [2, 1.6], [3, 1.8], [5, 2.3], [7, 2.9]], "recognised": True,
         }])
 
     def test_a_track_that_will_not_come_as_srv3_is_read_as_before(self) -> None:

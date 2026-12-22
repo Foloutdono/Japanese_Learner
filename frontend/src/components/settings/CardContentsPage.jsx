@@ -9,6 +9,7 @@ import { Seg } from '../chrome/Console'
 import { SettingsPage } from './SettingsPage'
 import { Sheet } from '../chrome/Sheet'
 import { SlidersIcon } from '../ui/Icons'
+import { LanguageGroup, VolumeGroup } from './QuickControls'
 
 // ── 札の中身 — Réglages › Card contents (plan 326) ───────────────────
 // The owner's pick D1 of the canvas "Tsuji — card templates": a line at
@@ -136,12 +137,17 @@ export function CardContentsPage({ session }) {
 }
 
 /** The panel over a run (plan 327): the same fields in a sheet, the run
- *  and its card left as they stand beneath it. */
+ *  and its card left as they stand beneath it. Since plan 349 it is the
+ *  run's whole Personalize: the card contents where the card stands a
+ *  strip (`line`, else null), then the volume and the language
+ *  (QuickControls), on every card. */
 export function CardContentsSheet({ session, line, onClose }) {
   const { t } = useLang()
   return (
-    <Sheet open onClose={onClose} title={t.settingsCards} icon={SlidersIcon} className="cc-sheet" dismiss>
-      <CardContentsBody session={session} initialLine={line} />
+    <Sheet open onClose={onClose} title={t.settingsPrefs} icon={SlidersIcon} className="cc-sheet" dismiss>
+      {line && <CardContentsBody session={session} initialLine={line} />}
+      <VolumeGroup />
+      <LanguageGroup />
     </Sheet>
   )
 }

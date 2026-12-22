@@ -2992,7 +2992,9 @@
             "id": "「着てもいいですか」 meminta izin untuk memakainya: sweter dipakai dengan 「着る」."
           },
           "alt": [
-            {"jp": "じゃあ、赤いのを着てもいいですか。", "kana": "じゃあ、あかいのをきてもいいですか。", "romaji": "jaa, akai no o kite mo ii desu ka"}
+            {"jp": "じゃあ、赤いのを着てもいいですか。", "kana": "じゃあ、あかいのをきてもいいですか。", "romaji": "jaa, akai no o kite mo ii desu ka"},
+            {"jp": "じゃあ、赤を着てみてもいいですか。", "kana": "じゃあ、あかをきてみてもいいですか。", "romaji": "jaa, aka o kite mite mo ii desu ka"},
+            {"jp": "じゃあ、赤を試着してもいいですか。", "kana": "じゃあ、あかをしちゃくしてもいいですか。", "romaji": "jaa, aka o shichaku shite mo ii desu ka"}
           ]
         },
         "wrong": [
@@ -3239,7 +3241,7 @@
           "jp": "この道をまっすぐ行って、二つ目の角を右に曲がってください。",
           "kana": "このみちをまっすぐいって、ふたつめのかどをみぎにまがってください。",
           "en": "Go straight down this street and turn right at the second corner.",
-          "fr": "Continuez tout droit dans cette rue et prenez la deuxième à droite.",
+          "fr": "Continuez tout droit dans cette rue et tournez à droite au deuxième coin de rue.",
           "es": "Siga derecho por esta calle y gire a la derecha en la segunda esquina.",
           "id": "Jalan lurus menyusuri jalan ini, lalu belok kanan di tikungan kedua."
         },
@@ -3248,7 +3250,7 @@
           "kana": "ふたつめのかどをみぎですね。",
           "romaji": "futatsume no kado o migi desu ne",
           "en": "Right at the second corner, yes?",
-          "fr": "La deuxième à droite, c'est bien ça ?",
+          "fr": "Au deuxième coin de rue, à droite, c'est bien ça ?",
           "es": "En la segunda esquina a la derecha, ¿verdad?",
           "id": "Di tikungan kedua belok kanan, ya?",
           "note": {
@@ -3263,7 +3265,7 @@
             "jp": "二つ目の角を左ですね。",
             "kana": "ふたつめのかどをひだりですね。",
             "en": "Left at the second corner, yes?",
-            "fr": "La deuxième à gauche, c'est bien ça ?",
+            "fr": "Au deuxième coin de rue, à gauche, c'est bien ça ?",
             "es": "En la segunda esquina a la izquierda, ¿verdad?",
             "id": "Di tikungan kedua belok kiri, ya?",
             "why": {
@@ -3578,7 +3580,7 @@
             "id": "「はい」 berarti ya, kamu sedang mencari, dan 「図書館はどこですか」 langsung menanyakan jalannya."
           },
           "alt": [
-            {"jp": "はい、図書館を探しています。", "kana": "はい、としょかんをさがしています。", "romaji": "hai, toshokan o sagashite imasu"}
+            {"jp": "はい、図書館はどこにありますか。", "kana": "はい、としょかんはどこにありますか。", "romaji": "hai, toshokan wa doko ni arimasu ka"}
           ]
         },
         "wrong": [
@@ -5417,7 +5419,7 @@
           "kana": "まっすぐいって、ふたつめのかどをみぎです。",
           "romaji": "massugu itte, futatsume no kado o migi desu",
           "en": "Straight on, then right at the second corner.",
-          "fr": "Tout droit, puis la deuxième à droite.",
+          "fr": "Tout droit, puis à droite au deuxième coin de rue.",
           "es": "Derecho, y luego a la derecha en la segunda esquina.",
           "id": "Jalan lurus, lalu di tikungan kedua ke kanan.",
           "note": {
@@ -5435,7 +5437,7 @@
             "jp": "まっすぐ来て、二つ目の角を右です。",
             "kana": "まっすぐきて、ふたつめのかどをみぎです。",
             "en": "Come straight here, then right at the second corner.",
-            "fr": "Venez tout droit, puis la deuxième à droite.",
+            "fr": "Venez tout droit, puis à droite au deuxième coin de rue.",
             "es": "Venga derecho, y luego a la derecha en la segunda esquina.",
             "id": "Datang lurus ke sini, lalu di tikungan kedua ke kanan.",
             "why": {

@@ -1,7 +1,9 @@
 import { track } from './track'
+import { shareImage } from './platform'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
 import { ticketName, ticketRoute, ticketNumber, ticketDate, sealDate, weekdayKanji } from '../domain/dayClear'
 import { lineTotals } from '../domain/lineProgress'
+import { intlLocale } from './locale'
 
 // ── 記念乗車券 — a ticket, shared as an image (plan 191) ───────────────
 // The canvas's Share board, drawn as it is: 540×675 on the board, here
@@ -10,7 +12,8 @@ import { lineTotals } from '../domain/lineProgress'
 // stamp pressed on its right third (14°, multiplied into the paper, the
 // ink grained by the kit's #clrk-ink filter), and three figures under
 // it. Turned into a PNG and handed to the system's share sheet
-// (navigator.share with a file) where there is one, else downloaded.
+// (platform.shareImage: the shell's Share plugin, or navigator.share
+// with a file) where there is one, else downloaded.
 // The event is `ticket_share` with the ticket's days and nothing else.
 //
 // Every measure below is the board's own, read off its layout in CSS px
@@ -93,7 +96,7 @@ export function parseFaces(css) {
   return faces
 }
 
-function privateFaces() {
+export function privateFaces() {
   if (privateReady) return privateReady
   privateReady = Promise.all(PRIVATE.map(async ([family, weight, load]) => {
     try {
@@ -339,7 +342,7 @@ async function drawTicket({ days, day, stampDay, t }) {
 
 // ── The image ─────────────────────────────────────────────────
 function figureText(v, lang) {
-  return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString(lang) : String(v)
+  return v == null || v === '' ? '—' : typeof v === 'number' ? v.toLocaleString(intlLocale(lang)) : String(v)
 }
 
 function todayUtc() {
@@ -458,29 +461,7 @@ export async function shareTicket(input) {
     }
   }
   const name = `tsuji-${ticketNumber(days)}.png`
-  const file = typeof File === 'function' ? new File([blob], name, { type: 'image/png' }) : null
-  if (file && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], text: t?.tkbShareText?.(days) })
-      track('ticket_share', { days })
-      return 'shared'
-    } catch (e) {
-      if (e?.name === 'AbortError') return 'cancelled'
-      // Refused (the tap forgotten, a policy): the download below.
-    }
-  }
-  try {
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  } catch {
-    return 'failed'
-  }
-  track('ticket_share', { days })
-  return 'downloaded'
+  const result = await shareImage(blob, name, t?.tkbShareText?.(days))
+  if (result === 'shared' || result === 'downloaded') track('ticket_share', { days })
+  return result
 }

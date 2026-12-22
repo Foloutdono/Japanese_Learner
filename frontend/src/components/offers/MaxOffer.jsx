@@ -274,6 +274,10 @@ function ExplainStage({ pass }) {
 // Four papers this month, each with its score; the fifth slot dashed
 // and locked until the 1st. The Max pass taps the counter, 4 / 4
 // becomes 4 / 8, and a new paper slides into the slot, marked New.
+// A whole paper's sitting time per level: the sum of the section limits in
+// backend/study/exam_blueprint.py (a paper is not one section's 105 minutes).
+const EXAM_MINUTES = { N5: 90, N4: 115, N3: 140, N2: 155, N1: 165 }
+
 const DONE = [
   { r: -9, score: 72 },
   { r: -5, score: 81 },
@@ -305,7 +309,7 @@ function ExamsStage({ pass, level, next }) {
           <span className="ofr-exam-head" lang="ja">模擬試験</span>
           <span className="ofr-exam-sub">{t.ofrExamPaper(level, DONE.length + 1)}</span>
           <span className="ofr-exam-secs">{t.ofrExamSections.map(s => <span key={s}>{s}</span>)}</span>
-          <span className="ofr-exam-time">105 min</span>
+          <span className="ofr-exam-time">{EXAM_MINUTES[level] ?? EXAM_MINUTES.N4} min</span>
         </div>
       </div>
       <MiniPass plan="max" {...pass} className="ofr-cap-pass" />

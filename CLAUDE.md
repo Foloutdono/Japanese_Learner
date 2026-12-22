@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **347** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards). `git ls-tree HEAD plans/` under-reports
+  The next free number is **356** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -57,7 +57,9 @@ runtime purpose.
   community lists (`datas/vocab/sources/jlpt_tanos.json`, the deck's own
   ancestor) must put the word lower, and the app must too: a lesson of
   that level teaches it, or a sentence of that level has it, read by hand
-  (a breakdown's badge of a kana word as some kanji card is no evidence).
+  (a breakdown's badge of a kana word as some kanji card is no evidence),
+  in any text the app shows: the comprehension and exam seeds count too
+  (plan 352: plan 260 left those two out, and 21 cards waited on them).
   It goes to the level both support; a word the lists lack, to the lowest
   level whose sentences use it, when its subtitle rank sits in that
   level's range. One signal is the content audit's, not a move.
@@ -72,7 +74,7 @@ runtime purpose.
   sceneries, plan 309; `PRINTS_REV` in `carousel/sceneries.js` is held equal),
   `SORT_REV` in `study/lyrics_sort.py` (which lines of a song are sung,
   plan 264), `CUT_REV` in `study/line_cut.py` (what a stored video
-  session's lines are cut into), `PAPER_REV` in `study/duel_paper.py`
+  session's lines are, tidied and cut, plan 348), `PAPER_REV` in `study/duel_paper.py`
   (a duel's sprint, plan 279: a duel keeps the paper it was dealt),
   `REV` in `frontend/scripts/duel-music/build.mjs` (a duel's music and
   sounds, plan 285).
@@ -277,6 +279,24 @@ runtime purpose.
   song and that no lesson taught (ほど, より, の for が) is a point of its own,
   not a gloss: its refusals are its counter-cases, pinned in
   `tests/test_grammar_precision.py`.
+- **A subtitle is tidied before it is studied (plan 348).**
+  `study/cue_tidy.py` reads a track as the lines it means to show, in
+  `routes/video._materialize` and, once a `CUT_REV`, over a stored
+  session in `_current`: a note in square brackets ([音楽], anywhere,
+  inside a word too) or a sound in round ones (（笑）) is taken out, and a
+  cue left with nothing is no line; a space is closed only where it cuts
+  a word or a chain (郵便 局, 知って いる), never a phrase's breath (plan
+  335); a romaji tail that spells its line out is dropped. Two cues are
+  one line again where their boundary cuts a word: a STRONG cut (a form
+  only an ending completes, an ending or a chain's verb opening the
+  line, two nouns the dictionary writes as one, a figure and its
+  counter, a mark) on any track, a WEAK one (a particle opening the line,
+  a modifier closing one) only on a recogniser's track, which the link
+  fetch marks (`recognised`) and a stored one shows by its strong cuts; a
+  song's lines (`_sung`) are never joined. A rule is believed only where
+  the line joined and its pieces read apart agree on the words either
+  side (なるんだ | からくり is no だから), and is pinned in
+  `tests/test_cue_tidy.py` beside the lyric it must leave alone.
 - **A run of the deck's nouns is the dictionary's word (plan 280).**
   Where JMdict writes a run of deck nouns as one word (電話番号, 観光客,
   記者会見), the breakdown reads that word, as the dictionary reads it
@@ -442,6 +462,23 @@ runtime purpose.
   Sunday from 18:00 to the end of Monday, a month's first two days, in
   the learner's own offset; not yet seen; new cards in it), and opened
   or closed it is seen on the account (`POST /api/recap/seen`).
+- **The mailbox tells what the app does, and counts what is news (plan
+  347, the owner's pick A+ and its featured-card list).** A letter is a row
+  of `content/mailbox.json` (an update, an event dated by `opens` and
+  `closes`, or news), written in every spoken language and held to
+  `study/mailbox.problems` by `tests/test_mailbox.py`; an action leads to
+  a path App.jsx declares. A letter is unread only where it is news: an
+  update or news published on or after the day the account was made, an
+  event until it closes. The envelope beside the HUD's gear reads
+  `/api/profile`'s `mailboxUnread`, so nothing on every screen asks
+  `/api/mailbox` until the sheet opens; a letter read, or all of them
+  marked, is a row of `mailbox_reads`, and opening the sheet alone reads
+  nothing. A letter's id is never reused: its readers have read it.
+  A plan that gives learners something new to do, or changes how
+  something they use works, adds its letter in the same change (an
+  update, dated the day it merges, its action the screen it is on); a
+  fix, a content correction or internal work does not, and an event is
+  written only when the owner names one, with its real dates.
 - **One progress number.** A card's progress is `srs._progress`, 0 (new) to
   1 (mastered); every `learned / total`, bar and figure sums it. Never add a
   second curve beside it.
@@ -1037,6 +1074,13 @@ runtime purpose.
   unseen places of the same size (`useScreenfulFirst`).
   Measure a switch on the production build at phone width with the
   CPU slowed 4×, before and after.
+- **Today's print stays in the compositor's budget (2026-12-02).**
+  Every moving part of a print is a texture a phone keeps; past five
+  frames of them a WebView drops tiles and the whole of Today flickers
+  (the winter's evening snow did, from the night the season turned, with
+  no deploy behind it). `liftPrint.budget.browser.test.js` holds every
+  print of the year to it; a crowd is drawn on few dense boxes
+  (`scripts/today-print/README.md`).
 - **No browser translates the app (2026-11-25).** `index.html` carries
   `translate="no"` and Google's `notranslate`: a translated page swaps
   React's text nodes for `<font>`, and the next change of text threw
@@ -1595,20 +1639,34 @@ transcribes the jp. **Nothing in CI asks whether what we teach is true.**
 A wrong gloss passes every check and is then memorised by someone who has
 no way to know better, which is why it is worth a scheduled job of its own.
 
-A Routine ("Tsuji content audit", Tuesdays and Fridays) wakes a session
-that takes one slice of the taught content, tries to disprove it, and files
-a single GitHub issue labelled `content-audit`. **The audit never edits
-content** — a wrong correction arriving with a citation attached is worse
-than the original error. `docs/content-audit/PLAYBOOK.md` is the method,
-including the evidence bar and what must never be filed.
+A Routine ("Tsuji content audit", Tuesdays and Fridays, and run by hand
+as often as the owner likes) wakes a session that takes one slice of the
+taught content, tries to disprove it, and files a single GitHub issue
+labelled `content-audit`. **The audit never edits content** — a wrong
+correction arriving with a citation attached is worse than the original
+error. `docs/content-audit/PLAYBOOK.md` is the method, including the
+evidence bar and what must never be filed.
 
 ```bash
 cd backend
-python -m scripts.audit_slice                  # what today's run audits
-python -m scripts.audit_slice --dump           # ... and the entries, as JSON
-python -m scripts.audit_slice --schedule 12    # the next twelve runs
-python -m scripts.audit_slice --on 2026-10-06  # reproduce a past run's slice
+python -m scripts.audit_claim                  # the ledger: filed, claimed, abandoned, the next free deals
+python -m scripts.audit_claim --claim          # take the next free deal (opens its issue)
+python -m scripts.audit_slice --deal 27 --dump # what a deal audits, and its entries, as JSON
+python -m scripts.audit_slice --schedule 12    # twelve deals from the first claimed one
+python -m scripts.audit_slice --on 2026-10-06  # reproduce a calendar run's slice
 ```
+
+**Any number of runs can audit at once (plan 351).** The slices are
+dealt in one order, the rotation's (deal n is `audit_slice.slice_for(n)`);
+before deal 27 the calendar took one a Tuesday or Friday, and from it a
+run claims the lowest deal no other run holds (`scripts/audit_claim.py`).
+The claim is the run's own issue, opened at once as a stub whose first
+line is a marker (`<!-- content-audit deal=27 state=claimed -->`) and
+filled with the report at the end (`state=filed`): the issues are the
+whole ledger, so a run that dies leaves its deal free for the next, and a
+race between two runs costs a closed stub, never a slice audited twice.
+An issue's first line is not edited by hand. A new area joins `JOINS` at
+a deal number past the highest one taken.
 
 The basics course (plan 186, `content/basics.json`) has a read-only
 report of its own: every lesson example of a course point, with what it
@@ -1708,13 +1766,13 @@ python -m scripts.placement_report --rebuild-order  # vocab_frequency.json, in r
 python -m scripts.placement_report --write-lists    # placement_lists.json, for the audit's rotation
 ```
 
-The slice is a pure function of the date — grammar, vocab, sentences,
+The slice is a pure function of the deal — grammar, vocab, sentences,
 since plan 109 placement (the three candidate lists, read from
 `datas/vocab/placement_lists.json`, which `placement_report --write-lists`
 writes), since plan 187g tours (each grammar point's written twist and
 scene) and since plan 217 conversation (the 会話 bank's scenarios) in
-rotation, each area walking its own list — so there is no
-ledger to keep in sync and no state to corrupt. Read-only, no database, no `.env`, no network:
+rotation, each area walking its own list — so `audit_slice` keeps no
+ledger and no state (who took a deal is the issues', above). Read-only, no database, no `.env`, no network:
 it parses the content modules with `ast` rather than importing them, so it
 runs in a fresh clone (`content/listening_clips.py` needs pykakasi; this does
 not). `tests/test_audit_slice.py` holds the rotation to the playbook's
@@ -1957,7 +2015,8 @@ Frontend calls same-origin `/api/*` FastAPI routes in both dev and prod (Vite pr
 
 - **Two branches, one release a day.** `main` is where work lands and is
   tested; `production` is what Render and Vercel deploy, moved by
-  `.github/workflows/promote.yml` once a day (03:17 UTC) to the newest `main`
+  `.github/workflows/promote.yml` once a night (as 01:00 UTC opens the quiet
+  window, a scheduled run waiting for it) to the newest `main`
   commit whose CI passed. A merge to `main` ships to no learner, because each backend
   restart shows learners the boot gate. Never push to `production` by hand;
   a hotfix is a merge to `main` and a manual run of the workflow
