@@ -211,3 +211,18 @@ WHERE name IN ('offer_view', 'offer_intent', 'offer_dismiss')
   AND at >= now() - ({{days}} || ' days')::interval
   AND user_id NOT IN {{snippet: internal_users}}
 GROUP BY 1 ORDER BY 2 DESC;
+
+-- ==== question
+-- title: Achats en magasin (課金)
+-- display: table
+-- size: 12x7
+-- description: store_events (plan 354) : ce que RevenueCat a signalé, par produit et par type (achat, renouvellement, annulation, expiration, remboursement). « Bac à sable » = un achat de test (App Review, testeurs). Le prix est celui des magasins, en dollars, avant leur commission.
+SELECT product_id AS "Produit", type AS "Événement",
+       count(*) FILTER (WHERE environment = 'PRODUCTION') AS "Réels",
+       count(*) FILTER (WHERE environment <> 'PRODUCTION') AS "Bac à sable",
+       count(DISTINCT user_id) FILTER (WHERE environment = 'PRODUCTION') AS "Apprenants",
+       sum(price_usd) FILTER (WHERE environment = 'PRODUCTION') AS "Montant ($)"
+FROM store_events
+WHERE at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1, 2 ORDER BY 1, 3 DESC;
