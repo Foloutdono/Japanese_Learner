@@ -250,17 +250,20 @@ def set_favorite(body: FavoriteBody, user_id: str = Depends(get_user_id)):
                     "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
                     (user_id, body.kind, key),
                 )
+                # The lock holds the shelf still, so the count read under
+                # it plus this row (0 when it was already kept) is the total.
+                total = count + cur.rowcount
             else:
                 cur.execute(
                     "DELETE FROM dictionary_favorites "
                     "WHERE user_id = %s AND kind = %s AND key = %s",
                     (user_id, body.kind, key),
                 )
-            cur.execute(
-                "SELECT COUNT(*) FROM dictionary_favorites WHERE user_id = %s",
-                (user_id,),
-            )
-            total = cur.fetchone()[0]
+                cur.execute(
+                    "SELECT COUNT(*) FROM dictionary_favorites WHERE user_id = %s",
+                    (user_id,),
+                )
+                total = cur.fetchone()[0]
         conn.commit()
     finally:
         conn.close()
