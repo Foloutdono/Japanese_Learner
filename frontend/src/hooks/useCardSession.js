@@ -29,6 +29,35 @@ const CHECK_WAIT_MS = 2500
 const ANSWERED_FLOOR_MS = 8000
 const ANSWERED_CEILING_MS = 30000
 
+// What a refill names in `exclude` is bounded on the server (plan 211:
+// core/auth.EXCLUDE_IDS_MAX entries of 64 characters, EXCLUDE_MAX; held
+// equal by backend/tests/test_query_bounds.py). A run never comes near
+// it -- a few cards in hand and the answers of the last thirty seconds --
+// but a run kept past it would be refused every refill, so the list
+// keeps the cards in hand first, then the most recent answers, and
+// stops at the bound. A card that falls off is caught by the refill's
+// own de-dup.
+export const EXCLUDE_IDS_MAX = 200
+export const EXCLUDE_MAX = EXCLUDE_IDS_MAX * 64
+
+export function excludeFor(held, recent) {
+  const out = []
+  const seen = new Set()
+  let chars = 0
+  const take = key => {
+    if (seen.has(key)) return true
+    const cost = key.length + (out.length ? 1 : 0)
+    if (out.length >= EXCLUDE_IDS_MAX || chars + cost > EXCLUDE_MAX) return false
+    seen.add(key)
+    out.push(key)
+    chars += cost
+    return true
+  }
+  for (const key of held) if (!take(key)) return out
+  for (let i = recent.length - 1; i >= 0; i--) if (!take(recent[i])) return out
+  return out
+}
+
 // Bump when the shape of a cached card changes. Every storageKey built
 // by sessionKey() carries this, so a bump orphans (and then sweeps) the
 // old caches instead of feeding a stale shape to a renderer that no
@@ -495,11 +524,11 @@ export function useCardSession({
 
     try {
       const answered = new Set(answeredRef.current)
-      const excludeIds = [...new Set([
-        ...queued.map(cardKey),
+      // `answered` and the screen's own list are oldest first.
+      const excludeIds = excludeFor(queued.map(cardKey), [
         ...answered,
         ...(extraExcludeIds ? extraExcludeIds() : []),
-      ])]
+      ])
       const fresh = await fetchBatch(batchSize, excludeIds, controller.signal, answered)
 
       // The session moved on while this was in flight — drop the

@@ -28,7 +28,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from core.auth import get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, get_user_id, prefixed, unprefixed
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -199,7 +199,7 @@ def get_theme_card(theme: str, level: str = "", lang: str = "fr",
 
 @router.get("/api/vocab/theme/{theme}/cards")
 def get_theme_cards(theme: str, level: str = "", lang: str = "fr",
-                    count: int = Query(10, ge=1, le=100), exclude: str = "",
+                    count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                     beyond_target: bool = Query(False),
                     m: Mode = Depends(require_mode(VOCAB)),
                     user_id: str = Depends(get_user_id)):

@@ -10,7 +10,7 @@ from core.db import db_conn
 from core.rls import enable_rls
 from core import credits
 from core import once
-from core.auth import get_user_id
+from core.auth import EXCLUDE_MAX, get_user_id
 import routes.reading as reading  # reused wholesale below — see get_translation_batch's docstring
 from study import romaji, tutor_review
 from study.llm_shared import llm_configured
@@ -130,7 +130,7 @@ def get_translation_batch(
     # sentences a grammar point, plan 192), and without this the picker reshuffles the same pool every
     # batch and a learner meets 何を買いたいですか three times in a
     # sitting. See reading._pick_curated_phrases.
-    exclude: str = "",
+    exclude: str = Query("", max_length=EXCLUDE_MAX),
     user_id: str = Depends(get_user_id),
 ):
     return reading.get_reading_batch(
