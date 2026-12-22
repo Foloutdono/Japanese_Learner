@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "past-the-level",
+      "kind": "update",
+      "date": "2026-12-22",
+      "title": {
+        "en": "New cards follow you to your goal",
+        "fr": "Les nouvelles cartes te suivent jusqu'à ton objectif",
+        "es": "Las tarjetas nuevas te siguen hasta tu meta",
+        "id": "Kartu baru mengikutimu sampai tujuan"
+      },
+      "lead": {
+        "en": "When you have met every word or kanji of your level, Today goes on with the next level, up to your goal. And a day is now done once its main cards are.",
+        "fr": "Quand tu as vu tous les mots ou tous les kanji de ton niveau, Aujourd’hui continue avec le niveau suivant, jusqu'à ton objectif. Et une journée est maintenant finie dès que ses cartes principales le sont.",
+        "es": "Cuando ya viste todas las palabras o todos los kanji de tu nivel, Hoy sigue con el nivel siguiente, hasta tu meta. Y un día ahora está completo en cuanto lo están sus tarjetas principales.",
+        "id": "Saat semua kata atau kanji di levelmu sudah kamu temui, Hari Ini berlanjut ke level berikutnya, sampai tujuanmu. Dan satu hari kini selesai begitu kartu utamanya selesai."
+      },
+      "body": {
+        "en": "Cards waiting in other modes, such as kanji readings or writing, are a bonus: they stay on Today for whenever you want them and no longer hold the day back.",
+        "fr": "Les cartes qui attendent dans les autres modes, comme les lectures de kanji ou l'écriture, sont un bonus : elles restent sur Aujourd’hui pour quand tu en as envie et ne retiennent plus la journée.",
+        "es": "Las tarjetas que esperan en otros modos, como las lecturas de kanji o la escritura, son un extra: se quedan en Hoy para cuando quieras y ya no retienen el día.",
+        "id": "Kartu yang menunggu di mode lain, seperti cara baca kanji atau menulis, adalah bonus: kartu itu tetap di Hari Ini kapan pun kamu mau dan tidak lagi menahan harimu."
+      },
+      "action": {
+        "to": "/today",
+        "label": {
+          "en": "Open Today",
+          "fr": "Ouvrir Aujourd’hui",
+          "es": "Abrir Hoy",
+          "id": "Buka Hari Ini"
+        }
+      }
+    },
+    {
       "id": "kanji-drill",
       "kind": "update",
       "date": "2026-12-19",

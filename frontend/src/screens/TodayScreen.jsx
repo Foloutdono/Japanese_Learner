@@ -23,6 +23,7 @@ import { noteAskedToKeep, shouldAskToKeep } from '../lib/guest'
 import { useClaimOffer, usePaywall } from '../stores/credits'
 import { InkFilters } from '../components/dayclear/kit'
 import { restWeek, utcToday } from '../domain/dayClear'
+import { mainLeft } from '../domain/lanes'
 import { startAmbiance, stopAmbiance } from '../lib/audio'
 import { warmGates } from '../lib/warm'
 import { nativePlatform } from '../lib/platform'
@@ -99,6 +100,13 @@ import { nativePlatform } from '../lib/platform'
 // print is heard: the ambiance plays the same hour's lake behind it,
 // as it does behind every station page (SelectionScreen).
 
+/** Every main card reviewed and the day not cleared yet: nothing left to
+ *  ask the learner for. A rest-day notice waiting is told first. */
+function dayUnasked(today) {
+  return Boolean(today?.day_clear) && !today.day_clear.done && mainLeft(today) === 0
+    && (today.reviewed?.total ?? 0) > 0 && !today.rest?.unseen?.length
+}
+
 export default function TodayScreen({ session }) {
   const { t, lang } = useLang()
   const desk = useDesk()
@@ -115,10 +123,16 @@ export default function TodayScreen({ session }) {
   }, [arrived, session, desk, lang, basics])
 
   // 終着 — the run's finish, taken from the router once.
-  const [run] = useState(() => {
+  const [run, setRun] = useState(() => {
     const handed = pathname === '/today/clear' ? routed?.run ?? null : null
     return handed && !finishShown(handed) ? handed : null
   })
+  // A day done with no finish asked for (plan 354): the run was left once
+  // its main cards were, or they were reviewed from their own deck. The
+  // gate asks as a run's end does, with what the day reviewed.
+  if (!run && dayUnasked(today)) {
+    setRun({ at: `day:${utcToday()}`, cleared: today.reviewed.total, xp: 0, minutes: null, cards: [] })
+  }
   const clear = useDayClear(run, session)
   const reduced = useReducedMotion()
   const fin = useFinishScreen({

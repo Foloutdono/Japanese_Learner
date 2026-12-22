@@ -235,6 +235,41 @@ describe('TodayScreen — the gate', () => {
   })
 })
 
+describe('a day is its main cards (plan 354)', () => {
+  const DRILL = { id: 's~kanji~N5~kanji.readings', kind: 'section', source: 'kanji', deck: 'N5', mode: 'kanji.readings', due: 31, new: 0, main: false }
+  const DONE = {
+    total: 31, main_total: 0, by_source: {}, lanes: [DRILL], next_due: null,
+    reviewed: { total: 40, by_line: { vocab: 40 } }, tomorrow: { cards: 20, minutes: 4 },
+  }
+
+  it('shuts the gate on a cleared day and offers the other modes as a row', async () => {
+    todayRef.current = { ...DONE, day_clear: { done: true, preview: {} } }
+    beginDeparture.mockClear()
+    const screen = await mount()
+    await settle()
+    const row = screen.container.querySelector('[data-action="review-bonus"]')
+    expect(row).toBeTruthy()
+    expect(row.textContent).toContain('31')
+    row.click()
+    expect(beginDeparture.mock.calls[0][0].path).toBe('/today/run')
+  })
+
+  it('asks for the clear itself when a run was left with its main cards done', async () => {
+    todayRef.current = { ...DONE, day_clear: { done: false, preview: {} } }
+    apiJson.mockClear()
+    await mount()
+    await vi.waitFor(() => expect(apiJson).toHaveBeenCalledWith('/api/today/clear', undefined, expect.objectContaining({ method: 'POST' })))
+  })
+
+  it('asks for nothing while a main card waits', async () => {
+    todayRef.current = { ...DONE, main_total: 1, total: 32, day_clear: { done: false, preview: {} } }
+    apiJson.mockClear()
+    await mount()
+    await settle()
+    expect(apiJson.mock.calls.some(([path]) => path === '/api/today/clear')).toBe(false)
+  })
+})
+
 describe('.btn-primary — the filled action (plans 051, 052, 174)', () => {
   function mountButton() {
     return render(

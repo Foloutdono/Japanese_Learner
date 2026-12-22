@@ -316,17 +316,17 @@ def new_by_day(cur, user_id: str, tz: int | None, start: datetime, end: datetime
     pace counts them (srs.get_new_items_today): a card once, on the day
     it was first reviewed in a mode a deck serves."""
     from core.srs_instance import srs
-    from srs.srs import _NOT_A_KEPT_CHECK
+    from srs.srs import _KEPT, _MET
     mode_sql, mode_params = srs._servable_filter()
     pattern = _pattern(user_id)
     sql = f"""
         WITH events AS (
-            SELECT card_id, reviewed_at AS at FROM review_log
-            WHERE card_id LIKE %s{mode_sql}{_NOT_A_KEPT_CHECK}
-            UNION ALL
-            SELECT card_id, first_at AS at FROM card_first_review
+            SELECT card_id, reviewed_at AS at, {_KEPT} FROM review_log
             WHERE card_id LIKE %s{mode_sql}
-        ), firsts AS (SELECT card_id, MIN(at) AS f FROM events GROUP BY card_id)
+            UNION ALL
+            SELECT card_id, first_at AS at, FALSE AS kept FROM card_first_review
+            WHERE card_id LIKE %s{mode_sql}
+        ), firsts AS (SELECT card_id, MIN(at) AS f FROM events GROUP BY card_id {_MET})
         SELECT {_local_day('f')} AS d, COUNT(*) FROM firsts
         WHERE f >= %s AND f < %s GROUP BY d
     """

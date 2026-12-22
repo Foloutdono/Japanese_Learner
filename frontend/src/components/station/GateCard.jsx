@@ -23,7 +23,7 @@ import { useProfileSummary } from '../../stores/profileSummary'
 import { useLearnerModes, setExtraModes, MODE_LINES } from '../../stores/learnerModes'
 import { publishLeft } from '../../stores/gateRun'
 import { runFit, isFreeLane, laneFreeShare, nextCreditClock, refillClock } from '../../domain/credits'
-import { LINE_ORDER, laneTypeOf, laneWhere as whereOf, runPathFor, untilNext, splitTake, laneCount, isMainLane, TAKE_STEPS } from '../../domain/lanes'
+import { LINE_ORDER, laneTypeOf, laneWhere as whereOf, runPathFor, untilNext, splitTake, laneCount, isMainLane, mainLeft, TAKE_STEPS } from '../../domain/lanes'
 import { restWeek, sealDate, ticketDate, utcToday, weekdayKanji } from '../../domain/dayClear'
 import { longDate } from '../dayclear/aria'
 import { WeekStamps } from '../dayclear/kit/WeekStamps'
@@ -128,7 +128,11 @@ export default function GateCard({ today, failed, session = null, finish = null 
   if (!today || finish?.status === 'loading') return <PrintWait desk={desk} t={t} finishing={Boolean(finish)} />
 
   const cleared = finish && CLEARED.has(finish.kind) ? finish : null
-  if (cleared || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} />
+  // The day is its main cards (plan 354): once it is cleared, what is left
+  // in the other modes is a row of the board, not a gate still open --
+  // unless the learner rides every mode, who keeps the gate for them.
+  const dayDone = main && mainLeft(today) === 0 && Boolean(today.day_clear?.done)
+  if (cleared || dayDone || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} />
 
   const lanes = orderLanes(today.lanes ?? [])
   const isOn = lane => !off.has(lane.id) && (!main || isMainLane(lane))
@@ -739,7 +743,7 @@ function FinishGround() {
 
 /** The day's thread: what today has reviewed and what is left of it. */
 function threadOf(today, fin) {
-  const left = today.total ?? 0
+  const left = mainLeft(today)
   const done = today.reviewed?.total ?? fin.run?.cleared ?? 0
   if (!(left > 0) || !(done > 0)) return null
   return { rides: done, total: done + left, ride: fin.at('THREAD'), stop: fin.at('STOP') }
@@ -755,7 +759,7 @@ function rollOf(run, fin) {
  *  clearing it pays, the day's stamp and its prime. */
 function FinishStake({ today, fin, t, style }) {
   if (!fin.at('LINE')) return null
-  const minutes = minutesFor(today.total ?? 0, today.seconds_per_review)
+  const minutes = minutesFor(mainLeft(today), today.seconds_per_review)
   const preview = fin.result?.preview
   const stake = (preview?.bonus ?? 0) + (preview?.jackpot ?? 0)
   return (
@@ -832,10 +836,12 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   const tomorrow = today.tomorrow
   const opens = opensWords(today.next_due, t, lang)
   const held = today.review?.held ?? 0
+  // The other modes' cards, a bonus past the day (plan 354).
+  const bonus = Math.max(0, (today.total ?? 0) - mainLeft(today))
   const [pile, setPile] = useState(false)
-  function rideExtra() {
+  function ride(path) {
     playAnnouncement('today')
-    beginDeparture({ ...sectionFor('/today', t), path: '/today/run?extra=1', stage: true })
+    beginDeparture({ ...sectionFor('/today', t), path, stage: true })
   }
   function share() {
     if (!model?.ticket) return
@@ -966,9 +972,19 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   const missed = kind === 'day' ? (model?.piles?.[0] ?? 0) : 0
   const rows = [
     held > 0 && (
-      <button key="held" type="button" className="tdy-next tdy-board__go" data-action="review-extra" onClick={rideExtra}>
+      <button key="held" type="button" className="tdy-next tdy-board__go" data-action="review-extra" onClick={() => ride('/today/run?extra=1')}>
         <span className="tdy-next__day">{t.todayHeld}</span>
         <b className="tdy-next__n">{held}<small>{t.todayCardsUnit(held)}</small></b>
+        <span className="tdy-board__way">{t.todayHeldGo}<ChevronIcon direction="right" size={16} /></span>
+      </button>
+    ),
+    bonus > 0 && (
+      <button
+        key="bonus" type="button" className="tdy-next tdy-board__go" data-action="review-bonus"
+        onClick={() => ride(runPathFor(today.lanes ?? [], new Set((today.lanes ?? []).filter(isMainLane).map(l => l.id)), null))}
+      >
+        <span className="tdy-next__day">{t.todayBonus}</span>
+        <b className="tdy-next__n">{bonus}<small>{t.todayCardsUnit(bonus)}</small></b>
         <span className="tdy-board__way">{t.todayHeldGo}<ChevronIcon direction="right" size={16} /></span>
       </button>
     ),
