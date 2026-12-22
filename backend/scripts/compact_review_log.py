@@ -1,10 +1,20 @@
 """
 Fold old review_log rows into the daily rollup, then delete them.
 
-    python -m scripts.compact_review_log                   # report only, changes nothing
-    python -m scripts.compact_review_log --yes             # do it
-    python -m scripts.compact_review_log --days 90         # keep 90 days of rows
-    python -m scripts.compact_review_log --yes --user u1   # scope to one learner
+    python -m scripts.compact_review_log                                  # report only, changes nothing
+    python -m scripts.compact_review_log --yes --drop-history             # do it
+    python -m scripts.compact_review_log --days 90                        # keep 90 days of rows
+    python -m scripts.compact_review_log --yes --drop-history --user u1   # scope to one learner
+
+-- Not scheduled since plan 354 -------------------------------
+The rows this deletes are the scheduler's training data: a recall
+model (FSRS, then perhaps a neural one) learns from the sequence of
+answers to each card, which the hourly rollup does not keep. So the
+weekly maintenance workflow no longer runs this, and `--yes` alone
+is refused: deleting history takes `--drop-history` as well, so a
+hand run cannot do it by habit. The rollup and its readers stay as
+they are, for the day disk matters more than the history (plan 354's
+option B: an archive table filled before the delete).
 
 -- Why this exists rather than a DELETE ------------------------
 review_log looks like an audit log and is not one. Lifetime XP, the
@@ -266,6 +276,9 @@ def main() -> int:
     )
     ap.add_argument("--yes", action="store_true",
                     help="actually compact; without it, only report")
+    ap.add_argument("--drop-history", action="store_true",
+                    help="required with --yes: the rows deleted are the "
+                         "scheduler's training data (plan 354)")
     ap.add_argument("--days", type=int, default=DEFAULT_RETENTION_DAYS,
                     help=f"keep this many days of raw rows "
                          f"(default {DEFAULT_RETENTION_DAYS}, minimum {MIN_RETENTION_DAYS})")
@@ -281,6 +294,15 @@ def main() -> int:
             "profile's 35-day calendar clip by timestamp, and must keep "
             "reading raw rows. Refusing.",
             args.days, MIN_RETENTION_DAYS,
+        )
+        return 2
+
+    if args.yes and not args.drop_history:
+        logger.error(
+            "--yes deletes review_log rows, and each learner's answers card "
+            "by card are the scheduler's training data, which the rollup "
+            "does not keep (plan 354). Add --drop-history to mean it. "
+            "Refusing.",
         )
         return 2
 
@@ -311,7 +333,8 @@ def main() -> int:
 
             if not args.yes:
                 logger.info("")
-                logger.info("Dry run. Re-run with --yes to compact.")
+                logger.info("Dry run. Re-run with --yes --drop-history to compact "
+                            "(it deletes the training history, plan 354).")
                 return 0
 
             deleted = compact(cur, scope, params, args.min_quality)

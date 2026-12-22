@@ -1,7 +1,12 @@
 # Weekly database maintenance: cap the logs that grow without bound.
 #
-# Runs the two RECURRING scripts. The other two are deliberately absent:
+# Runs the RECURRING scripts. Three others are deliberately absent:
 #
+#   compact_review_log  folds old review_log rows into the daily rollup
+#                       and deletes them, and those rows, each learner's
+#                       answers card by card, are the scheduler's
+#                       training data (plan 354). Run it by hand, with
+#                       --drop-history, only if disk ever matters more.
 #   drop_legacy_tables  is a one-shot. Once the retired tables are gone
 #                       they stay gone, and a scheduled DROP TABLE is a
 #                       standing hazard for no benefit.
@@ -13,8 +18,8 @@
 #
 # Setup: add DATABASE_URL under Settings -> Secrets and variables ->
 # Actions. Use Supabase's SESSION-mode pooler URI (port 5432), not the
-# transaction pooler (6543) -- compact_review_log runs its whole rollup
-# in one transaction.
+# transaction pooler (6543) -- compact_events runs its rollup and its
+# delete in one transaction.
 #
 # The schedule only starts working once this file is on the default
 # branch; GitHub ignores cron in workflows that live only on a branch.
@@ -78,7 +83,6 @@ jobs:
         working-directory: backend
         run: |
           python -m scripts.prune_logs
-          python -m scripts.compact_review_log
           python -m scripts.compact_events
           python -m scripts.prune_withdrawn
 
@@ -106,12 +110,3 @@ jobs:
         # promise: without it the grace period is not a grace period,
         # it is content an author asked to delete, kept forever.
         run: python -m scripts.prune_withdrawn --yes
-
-      - name: Compact the review log
-        if: env.APPLY != ''
-        working-directory: backend
-        # Folds old rows into review_daily / card_first_review before
-        # deleting them, so XP, the level, the streak and the 番付 do not
-        # move. A no-op until there is history older than the retention
-        # window, which it says plainly.
-        run: python -m scripts.compact_review_log --yes

@@ -1297,7 +1297,7 @@ so the first run of any of them is safe:
 ```bash
 cd backend
 python -m scripts.purge_orphans        # rows whose Supabase auth user is gone
-python -m scripts.compact_review_log   # roll old review rows up, then trim
+python -m scripts.compact_review_log   # roll old review rows up, then trim (--yes needs --drop-history, plan 354)
 python -m scripts.compact_events       # same, for the 足跡 trail (event_log)
 python -m scripts.prune_logs           # cap the logs nothing reads past a point
 python -m scripts.prune_withdrawn      # decks an author deleted, past their grace
@@ -1523,6 +1523,14 @@ Two things are worth knowing before reaching for any of them:
   two halves back together, so no figure the learner sees moves. Those tables
   being empty is exactly today's behaviour, so nothing changes until the
   script is run.
+- **`review_log` is the scheduler's training data, and is kept whole (plan
+  354).** A recall model learns from each learner's answers card by card,
+  which the rollup does not keep, so no workflow compacts or trims
+  `review_log`, and `compact_review_log --yes` is refused without
+  `--drop-history`. At about 400 bytes a row with its indexes it grows
+  some 400 MB a year at the winter of 2026's pace, on a Pro project: if
+  disk ever matters more, the rows go to an archive table before any
+  delete (plan 354's option B), never into the rollup alone.
 - **Deleting a user outside the app does not delete their data.** Nothing can
   foreign-key to `auth.users` here — the card tables scope rows by a
   `"{user_id}:{card_id}"` string prefix rather than a column — so a deletion
@@ -1540,12 +1548,13 @@ Two things are worth knowing before reaching for any of them:
   to delete, kept forever because somebody once followed it. See
   `docs/adr/0014-a-published-deck-is-a-link-not-a-copy.md`.
 
-`prune_logs`, `compact_review_log`, `compact_events` and `prune_withdrawn` also
+`prune_logs`, `compact_events` and `prune_withdrawn` also
 run weekly from `.github/workflows/db-maintenance.yml` (and on demand — the workflow's Run
 button defaults to a dry run). It needs a `DATABASE_URL` repo secret, set to
 Supabase's **session**-mode pooler URI on port 5432: the transaction pooler
-(6543) cannot hold `compact_review_log`'s rollup in one transaction. The other
-two scripts are deliberately not scheduled — dropping tables is a one-shot, and
+(6543) cannot hold `compact_events`' rollup and delete in one transaction. The
+other three scripts are deliberately not scheduled — `compact_review_log`
+deletes the training history (above), dropping tables is a one-shot, and
 `purge_orphans` needs the Supabase service key, which is too broad a secret to
 park in CI for an occasional job.
 
