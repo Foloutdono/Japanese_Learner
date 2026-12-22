@@ -9185,20 +9185,6 @@
     "es": "En el festival de este santuario, se dispara con arco a los blancos mientras se galopa a caballo."
    }
   ],
-  "引返す::ひきかえす": [
-   {
-    "jp": "かぎをかけ忘れたことに気づいて、途中で家に引返した。",
-    "en": "I realised I had forgotten to lock the door, so I turned back home halfway.",
-    "fr": "Je me suis rendu compte que j'avais oublié de fermer à clé, alors j'ai fait demi-tour à mi-chemin pour rentrer.",
-    "es": "Me di cuenta de que había olvidado cerrar con llave y, a mitad de camino, volví a casa."
-   },
-   {
-    "jp": "天気が急に悪くなったので、山頂の手前で引返すことにした。",
-    "en": "The weather suddenly took a turn for the worse, so we decided to turn back just short of the summit.",
-    "fr": "Le temps s'est brusquement gâté, alors nous avons décidé de rebrousser chemin juste avant le sommet.",
-    "es": "Como el tiempo empeoró de repente, decidimos regresar justo antes de llegar a la cima."
-   }
-  ],
   "弛み::たるみ": [
    {
     "jp": "年を取るにつれて、ほおの弛みが気になってきた。",
@@ -16275,6 +16261,20 @@
     "en": "In winter, it's easier if you warm up the room before you get up.",
     "fr": "En hiver, c'est plus facile si l'on chauffe la pièce avant de se lever.",
     "es": "En invierno es más fácil si calientas la habitación antes de levantarte."
+   }
+  ],
+  "::ありふれる": [
+   {
+    "jp": "この町では、こんな事件はもうありふれた出来事になってしまった。",
+    "en": "In this town, incidents like this have become an everyday occurrence.",
+    "fr": "Dans cette ville, ce genre d'incident est devenu tristement banal.",
+    "es": "En esta ciudad, incidentes como este se han vuelto algo común."
+   },
+   {
+    "jp": "世間ではありふれた話だが、本人にとっては深刻な問題だ。",
+    "en": "It's a common enough story, but for the person involved it's a serious problem.",
+    "fr": "C'est une histoire des plus banales, mais pour la personne concernée, c'est un problème grave.",
+    "es": "Es una historia de lo más corriente, pero para quien la vive es un problema grave."
    }
   ]
  }

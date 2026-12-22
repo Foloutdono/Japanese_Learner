@@ -18,10 +18,6 @@ export function seedReferral(data) {
   store.seed(data)
 }
 
-export function refreshReferral() {
-  return store.refresh()
-}
-
 /** The learner this referral belongs to has signed out (stores/account). */
 export function forgetReferral() {
   store.forget()

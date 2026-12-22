@@ -18,10 +18,6 @@ export function useMissionsBook() {
   return bookStore.use().data
 }
 
-export function refreshMissions() {
-  return Promise.all([store.refresh(), bookStore.refresh()])
-}
-
 // The news sheet's "See the missions" asks the gate to open its sheet.
 let openAsked = false
 const openers = new Set()

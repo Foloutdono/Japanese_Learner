@@ -34,7 +34,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from core import credits
-from core.auth import get_user_id
+from core.auth import EXCLUDE_MAX, get_user_id
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
@@ -143,7 +143,7 @@ def get_dictation_batch(
     # the same line three times; with it, the picker works through the
     # level before it repeats. Same arrangement, and the same separator,
     # as reading practice's `exclude`.
-    exclude: str = "",
+    exclude: str = Query("", max_length=EXCLUDE_MAX),
     user_id: str = Depends(get_user_id),
 ):
     if level not in dictation.LEVELS:
