@@ -5579,6 +5579,14 @@ def resolve_whole_word(morphemes, i: int):
         # (plan 306) -- never どうしてもいい, "however one does it is fine".
         for level, entry in _kana_cards("どうしても"):
             return level, entry, vocab_to_id(entry, level), 4
+    if m.pos == "verb" and m.lemma == "思い切る" and i + 1 < len(morphemes) and morphemes[i + 1].surface == "て" \
+            and not (i + 2 < len(morphemes) and (morphemes[i + 2].lemma in ("居る", "下さる", "仕舞う")
+                                                 or morphemes[i + 2].surface in ("み", "みる", "みれ", "みよう"))):
+        # 思い切っ + て is 思い切って, "taking the plunge" (plan 355): the
+        # verb only where the て carries an auxiliary (思い切ってください), never
+        # the 切る or 行く it goes with (思い切って切ってみた).
+        card = _card("思い切って", "おもいきって")
+        return card + (2,) if card else None
     if m.pos not in _WHOLE_HEADS or m.auxiliary_use or m.proper:
         return None
     if m.pos == "adjective" and not m.surface.endswith("く"):

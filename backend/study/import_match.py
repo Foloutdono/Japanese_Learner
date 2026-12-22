@@ -65,7 +65,6 @@ _BACK_KEYS = ("back", "meaning", "romaji")
 # sounds like. The reading and the meaning then break ties between
 # homographs; they never lift a reading hit to a written one.
 _WRITTEN = 6
-_READING_OF_KANA_ONLY = 6
 _READING_OF_KANJI = 2
 _READING_AGREES = 2
 _READING_DISAGREES = -3
@@ -203,11 +202,10 @@ def candidates(deck_type: str, fields: dict, meaning_of=None) -> list[Candidate]
     for source in sources:
         key = _pattern_fold(front) if source == "grammar" else fold(front)
         for level, raw_id, entry, via in index[source].get(key, ()):
-            score = _WRITTEN if via == "written" else (
-                _READING_OF_KANA_ONLY if not entry.get("kanji") else _READING_OF_KANJI
-            )
-            if source == "grammar" and via == "reading":
-                score = _READING_OF_KANJI
+            # A kana-only card is indexed as "written" (it IS its kana), so
+            # "reading" is only ever a kanji card's sound or a grammar
+            # point's other spelling.
+            score = _WRITTEN if via == "written" else _READING_OF_KANJI
             # A reading the row gives holds the card to it. Only a vocab
             # row can carry one (the structure's own `reading` field).
             if source == "vocab" and reading and via == "written" and entry.get("kanji"):

@@ -158,6 +158,17 @@ describe('the agenda on the desk', () => {
     expect(saveAgenda.mock.calls[0][0].at(-1)).toMatchObject({ days: [0], start: 510, end: 540 })
   })
 
+  it('does not begin a block on a full week', async () => {
+    // MAX_BLOCKS: the server refuses a forty-first, so the page offers none.
+    state.blocks = Array.from({ length: 40 }, (_, i) => ({
+      id: i + 1, subject: 'kanji', days: [6], start: 360 + i * 15, end: 375 + i * 15, notify: false, lead: 0,
+    }))
+    await mount(760)
+    clickAt(5, 15 * 60 + 10)
+    await settle()
+    expect($('[role="dialog"]')).toBeNull()
+  })
+
   it('does not begin a block when the click lands on one', async () => {
     await mount(760)
     const block = $$('.agd-track')[2].querySelector('.agd-block')

@@ -11,21 +11,40 @@ import { apiFetch } from './api'
 // the network, a 5xx, a 429 -- and tells the caller whether the row
 // landed, so the run can say so when it did not.
 //
+// A first try that failed may have landed all the same (the reply lost,
+// not the row), so both tries carry one key, `Idempotency-Key`, and the
+// server answers the second what it answered the first rather than write
+// the row, schedule the card and charge the fare again (core/once.py).
+// A try that hangs is given up after TRY_TIMEOUT_MS, and the second goes.
+//
 // Resolves { saved, data }: `data` is the response body, null unless it
 // was saved. Never rejects: the run goes on whatever the answer.
 const RETRY_AFTER_MS = 1500
+export const TRY_TIMEOUT_MS = 15000
 
 const worthRetrying = status => status >= 500 || status === 429 || status === 408
 
+function resultKey() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
+  return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`
+}
+
 export async function postResult(path, session, body) {
+  const headers = { 'Idempotency-Key': resultKey() }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     if (attempt > 0) await new Promise(resolve => setTimeout(resolve, RETRY_AFTER_MS))
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), TRY_TIMEOUT_MS)
     try {
-      const response = await apiFetch(path, session, { method: 'POST', body: JSON.stringify(body) })
+      const response = await apiFetch(path, session, {
+        method: 'POST', body: JSON.stringify(body), headers, signal: controller.signal,
+      })
       if (response.ok) return { saved: true, data: await response.json().catch(() => null) }
       if (!worthRetrying(response.status)) break
     } catch {
-      // The network: worth the second try.
+      // The network, or a try that hung: worth the second try.
+    } finally {
+      clearTimeout(timer)
     }
   }
   return { saved: false, data: null }

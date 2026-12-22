@@ -55,7 +55,7 @@ from study.grammar_match import contains_pattern, verifiable
 from study.morphology import tokenize
 
 # Bumped when the payload's shape or its seeding changes.
-TOUR_REV = 36  # 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
+TOUR_REV = 37  # 37: audits #674 #684 -- しかし's scene reads a composition aloud, けど is のに's twin and never its wrong choice, ば refuses a request only after an action, みたいだ concludes too; 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
 # 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
 # 31: plan 346 -- the audit's tour fixes (a scene whose learner lectures, a twist's why)
 # 30: plan 334 -- what the corrected source still said

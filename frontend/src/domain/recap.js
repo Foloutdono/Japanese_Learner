@@ -8,12 +8,6 @@ import { holderName } from './passCard'
 // share, the gains, the days' labels and the foot. Pure, so the node
 // lane holds it; lib/recapCard.js draws it.
 
-/** The recap's two looks, the owner's pick of the canvas (C4). Light:
- *  ink for what was known, red for the period's new. Dark: red for
- *  what was known, paper for the new. */
-export const RECAP_THEMES = ['light', 'dark']
-export const RECAP_PERIODS = ['week', 'month']
-
 const KINDS = ['vocab', 'kanji', 'grammar']
 
 function utc(iso) {

@@ -1,7 +1,7 @@
 import logging
 import random
 from fastapi import APIRouter, Depends, HTTPException, Query
-from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
+from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
 from core import credits, learner_study_prefs
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
@@ -441,7 +441,7 @@ def _select_cards(level: str, m: Mode, lang: str, count: int, exclude_ids: set[s
 
 
 @router.get("/api/grammar/cards")
-def get_grammar_cards(level: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = "",
+def get_grammar_cards(level: str, lang: str = "fr", count: int = Query(10, ge=1, le=100), exclude: str = Query("", max_length=EXCLUDE_MAX),
                       beyond_target: bool = Query(False),
                       m: Mode = Depends(require_mode(GRAMMAR)),
                       user_id: str = Depends(get_user_id)):

@@ -45,7 +45,9 @@ whose entries replace the writer's for their word):
 
     {"added": [{"key", "level", "jp", "en", "fr", "es"}]}
 
-two sentences a word, each held to `added_problems`.
+two sentences a word, each held to `added_problems`. `merge-added` adds
+them to the sentences already written; a word it names again has its
+sentences replaced by the new ones.
 """
 import argparse
 import glob
@@ -334,6 +336,13 @@ def _taken() -> set:
     return taken
 
 
+def _taken_beside(entries: list[dict]) -> set:
+    """What a new batch may not repeat: the sentences the course shows, and
+    the ones already written for the words the batch leaves alone."""
+    keys = {entry.get("key") for entry in entries}
+    return _taken() | {ex["jp"] for key, exs in example_fixes.written().items() if key not in keys for ex in exs}
+
+
 def _added_found(entries: list[dict], cards: dict, taken: set) -> list[str]:
     found = []
     seen = set(taken)
@@ -370,7 +379,7 @@ def cmd_gaps(out_dir: str, batches: int) -> int:
 
 def cmd_check_added(path: str) -> int:
     entries = _load(path).get("added") or []
-    found = _added_found(entries, _gap_cards(), _taken())
+    found = _added_found(entries, _gap_cards(), _taken_beside(entries))
     for line in found:
         print(line)
     print(f"{len(entries)} sentence(s) for {len({(e.get('level'), e.get('key')) for e in entries})} word(s), "
@@ -379,7 +388,7 @@ def cmd_check_added(path: str) -> int:
 
 
 def cmd_merge_added(in_dir: str) -> int:
-    cards, taken = _gap_cards(), _taken()
+    cards = _gap_cards()
     by_word: dict[tuple, list] = {}
     for path in sorted(glob.glob(os.path.join(in_dir, "added_*.json"))):
         for entry in _load(path).get("added") or []:
@@ -391,21 +400,32 @@ def cmd_merge_added(in_dir: str) -> int:
             amended.setdefault((entry.get("level"), entry.get("key")), []).append(entry)
         by_word.update(amended)
     entries = [e for es in by_word.values() for e in es]
-    found = _added_found(entries, cards, taken)
+    if not entries:
+        print(f"no sentence in {in_dir}: nothing written")
+        return 1
+    found = _added_found(entries, cards, _taken_beside(entries))
     for line in found:
         print(line)
     if found:
         print(f"{len(found)} problem(s): nothing written")
         return 1
-    out = {key: [{k: e[k].strip() for k in ADDED_FIELDS} for e in es]
-           for (_, key), es in sorted(by_word.items(), key=lambda kv: kv[0][1])}
+    # The batch joins what is already written, and takes nothing out: a word
+    # that no longer seems to need its sentences is only named (without the
+    # tokenizer the gaps are read wrongly), and tests/test_vocab_examples.py
+    # is what refuses it.
+    gaps = {key for _, key in cards}
+    out = {**example_fixes.written(),
+           **{key: [{k: e[k].strip() for k in ADDED_FIELDS} for e in es]
+              for (_, key), es in sorted(by_word.items(), key=lambda kv: kv[0][1])}}
+    stray = sorted(set(out) - gaps)
     data = {"_meta": "Sentences written for the deck words JMdict gives none (plan 227): content/example_fixes.py.",
             "added": out}
     with open(example_fixes.ADDED_PATH, "w", encoding="utf-8") as f:
         f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
-    missing = len(cards) - len(out)
-    print(f"{len(entries)} sentence(s) for {len(out)} word(s) in {example_fixes.ADDED_PATH}; "
-          f"{missing} word(s) still without one")
+    if stray:
+        print(f"{len(stray)} word(s) that no longer seem to need a written sentence, kept: {', '.join(stray)}")
+    print(f"{len(entries)} sentence(s) merged for {len(by_word)} word(s); {len(out)} word(s) in "
+          f"{example_fixes.ADDED_PATH}, {len(gaps - set(out))} still without one")
     return 0
 
 

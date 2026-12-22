@@ -1378,7 +1378,6 @@ class SpokenWordTests(unittest.TestCase):
         # one common row read so is the word (plan 272).
         for sentence, surface, kanji in (
             ("すみません、えびのアレルギーがあるんです。", "えび", "海老"),      # UniDic's 蝦
-            ("「ふるさと」というのは、生まれた町のことだ。", "ふるさと", "故郷"),  # 古里
             ("遅刻を重ねたあげく、だまって休む。", "あげく", "挙句"),
             ("そうですか。いつごろ動きそうですか。", "いつごろ", "いつ頃"),
             ("ばんごはんは、やさいのぎょうざでした。", "ぎょうざ", "餃子"),      # UniDic's ギョーザ
@@ -5423,3 +5422,45 @@ class AdjectivalNounStemTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 match = token_of(sentence, surface)["vocab_match"]
                 self.assertFalse(match and match.get("entry", {}).get("kanji") == "暖か")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
+class ThePlacementAuditsCardsTests(unittest.TestCase):
+    """Plan 355 (#679): the respelled cards and the ten added ones are what
+    the page's words read, and the words beside them keep their own."""
+
+    def test_the_words_the_app_says(self) -> None:
+        for sentence, surface, raw_id in (
+            ("長い旅の末に、彼はふるさとに帰った。", "ふるさと", "vocab_N4__ふるさと"),
+            ("「ふるさと」というのは、生まれた町のことだ。", "ふるさと", "vocab_N4__ふるさと"),
+            ("水着とタオルを持ってくる。", "水着", "vocab_N4_水着_みずぎ"),
+            ("実家の大そうじを手伝った。", "実家", "vocab_N3_実家_じっか"),
+            ("雲をじっと見つめていた。", "見つめ", "vocab_N3_見つめる_みつめる"),
+            ("私を見上げた。", "見上げ", "vocab_N2_見上げる_みあげる"),
+            ("池の水面が光っている。", "水面", "vocab_N2_水面_すいめん"),
+            ("ありふれた自転車だ。", "ありふれ", "vocab_N1__ありふれる"),
+            ("ふらふらと歩いていた。", "ふらふらと", "vocab_N1__ふらふら"),
+            ("洗面所で顔を洗う。", "洗面所", "vocab_N1_洗面所_せんめんじょ"),
+            ("思い切って切ってみた。", "思い切って", "vocab_N3_思い切って_おもいきって"),
+            ("髪を思いきって短く切った。", "思いきって", "vocab_N3_思い切って_おもいきって"),
+            ("まだおむつが取れていない。", "おむつ", "vocab_N1__おむつ"),
+            ("包丁で切る。", "包丁", "vocab_N2_包丁_ほうちょう"),
+            ("途中で引き返した。", "引き返し", "vocab_N2_引き返す_ひきかえす"),
+            ("さほど気にしていない。", "さほど", "vocab_N1__さほど"),
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["raw_id"], raw_id)
+
+    def test_the_words_beside_them(self) -> None:
+        for sentence, surface, raw_id in (
+            ("故郷に帰る。", "故郷", "vocab_N3_故郷_こきょう"),
+            ("思い切り笑った。", "笑っ", "vocab_N4_笑う_わらう"),
+            ("本を見た。", "見", "vocab_N5_見る_みる"),
+        ):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["raw_id"], raw_id)
+
+    def test_the_verb_an_auxiliary_follows_is_no_adverb(self) -> None:
+        for sentence in ("思い切ってください。", "思い切っている。", "彼は悪い習慣を思い切った。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, "思い切っ")["vocab_match"]["entry"]["kanji"], "思い切る")

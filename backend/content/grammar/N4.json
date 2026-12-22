@@ -29,19 +29,19 @@
       },
       {
         "kind": "careful",
-        "en": "たら is the safest conditional: the second half may be a request, a wish or an invitation (着いたら電話してください), which ば and と refuse.",
-        "fr": "たら est le conditionnel le plus sûr : la seconde moitié peut être une demande, un souhait ou une invitation (着いたら電話してください), ce que ば et と refusent.",
-        "es": "たら es el condicional más seguro: la segunda mitad puede ser una petición, un deseo o una invitación (着いたら電話してください), que ば y と no admiten.",
-        "id": "たら adalah kondisional yang paling aman: bagian kedua boleh berupa permintaan, keinginan, atau ajakan (着いたら電話してください), hal yang ditolak ば dan と."
+        "en": "たら is the safest conditional: the second half may be a request, a wish or an invitation (着いたら電話してください). と refuses these, and so does ば after an action (着けば電話してください is wrong; 時間があれば、来てください is fine).",
+        "fr": "たら est le conditionnel le plus sûr : la seconde moitié peut être une demande, un souhait ou une invitation (着いたら電話してください). と les refuse, et ば aussi après une action (着けば電話してください est faux ; 時間があれば、来てください passe).",
+        "es": "たら es el condicional más seguro: la segunda mitad puede ser una petición, un deseo o una invitación (着いたら電話してください). と no los admite, ni ば después de una acción (着けば電話してください está mal; 時間があれば、来てください está bien).",
+        "id": "たら adalah kondisional yang paling aman: bagian kedua boleh berupa permintaan, keinginan, atau ajakan (着いたら電話してください). と menolaknya, begitu juga ば setelah tindakan (着けば電話してください salah; 時間があれば、来てください benar)."
       }
     ],
     "compare": [
       {
         "pattern": "〜ば",
-        "en": "たら takes any ending; ば prefers a general truth and rejects a request after it.",
-        "fr": "たら accepte toute fin de phrase ; ば préfère une vérité générale et refuse une demande derrière.",
-        "es": "たら admite cualquier final; ば prefiere una verdad general y no admite una petición después.",
-        "id": "たら menerima akhir kalimat apa pun; ば lebih cocok untuk kebenaran umum dan tidak bisa diikuti permintaan."
+        "en": "たら takes any ending; ば prefers a general truth, and after an action it takes no request.",
+        "fr": "たら accepte toute fin de phrase ; ば préfère une vérité générale et, après une action, refuse une demande derrière.",
+        "es": "たら admite cualquier final; ば prefiere una verdad general y, después de una acción, no admite una petición.",
+        "id": "たら menerima akhir kalimat apa pun; ば lebih cocok untuk kebenaran umum, dan setelah tindakan tidak bisa diikuti permintaan."
       },
       {
         "pattern": "〜と",
@@ -2280,7 +2280,8 @@
         "en": "のに carries surprise or complaint; けど is a neutral « but ».",
         "fr": "のに porte la surprise ou le reproche ; けど est un « mais » neutre.",
         "es": "のに lleva sorpresa o queja; けど es un «pero» neutro.",
-        "id": "のに membawa nada heran atau keluhan; けど adalah “tetapi” yang netral."
+        "id": "のに membawa nada heran atau keluhan; けど adalah “tetapi” yang netral.",
+        "same": true
       },
       {
         "pattern": "〜ても",
@@ -3316,10 +3317,10 @@
       },
       {
         "pattern": "〜みたいだ",
-        "en": "そうです guesses from looks; みたいだ compares to something (« like a… »).",
-        "fr": "そうです devine d'après l'aspect ; みたいだ compare à autre chose (« comme un… »).",
-        "es": "そうです adivina por el aspecto; みたいだ compara con otra cosa («como un…»).",
-        "id": "そうです menebak dari penampilan; みたいだ membandingkan dengan hal lain (“seperti…”)."
+        "en": "そうです guesses from looks; みたいだ compares (« like a… ») or, as ようです does, concludes from what you notice.",
+        "fr": "そうです devine d'après l'aspect ; みたいだ compare (« comme un… ») ou, comme ようです, conclut d'après ce qu'on remarque.",
+        "es": "そうです adivina por el aspecto; みたいだ compara («como un…») o, como ようです, concluye a partir de lo que notas.",
+        "id": "そうです menebak dari penampilan; みたいだ membandingkan (“seperti…”) atau, seperti ようです, menyimpulkan dari apa yang kamu perhatikan."
       }
     ],
     "examples": [
@@ -7769,7 +7770,7 @@
       },
       {
         "jp": "しゅうまつは何をするつもりですか。",
-        "en": "What do you plan to do at the weekend?",
+        "en": "What do you intend to do at the weekend?",
         "fr": "Que comptez-vous faire ce week-end ?",
         "es": "¿Qué piensa hacer el fin de semana?",
         "id": "Akhir pekan ini Anda berniat melakukan apa?",
