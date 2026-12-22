@@ -105,6 +105,43 @@ def test_every_deck_word_shows_a_sentence(gap_cards):
     assert len(without) == 0, without[:20]
 
 
+def test_a_merged_batch_keeps_what_was_written_before(tmp_path, monkeypatch, gap_cards):
+    """`merge-added` once wrote the new batch alone, over every other word's
+    sentences."""
+    import json
+
+    from scripts import vocab_examples
+
+    def entry(level, key, ex):
+        return {"level": level, "key": key, **ex}
+
+    before = example_fixes.written()
+    (new, again, copied) = [pair for pair in gap_cards if len(before.get(pair[1], [])) > 1][:3]
+    held = {key: exs for key, exs in before.items() if key != new[1]}
+    path = tmp_path / "example_added.json"
+    path.write_text("untouched", encoding="utf-8")
+    monkeypatch.setattr(example_fixes, "ADDED_PATH", str(path))
+    monkeypatch.setattr(example_fixes, "written", lambda: held)
+    monkeypatch.setattr(vocab_examples, "_gap_cards", lambda: gap_cards)
+
+    def merge(name, entries):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "added_01.json").write_text(json.dumps({"added": entries}), encoding="utf-8")
+        return vocab_examples.cmd_merge_added(str(folder))
+
+    # Nothing to merge, or a sentence another word already has: nothing is written.
+    assert merge("empty", []) == 1
+    assert merge("repeat", [entry(*new, before[copied[1]][0])]) == 1
+    assert path.read_text(encoding="utf-8") == "untouched"
+
+    # A new word joins the others; a word written again takes its new sentences.
+    batch = [entry(*new, ex) for ex in before[new[1]]] + [entry(*again, before[again[1]][0])]
+    assert merge("batch", batch) == 0
+    after = json.loads(path.read_text(encoding="utf-8"))["added"]
+    assert after == {**before, again[1]: before[again[1]][:1]}
+
+
 def test_a_kana_card_reads_the_senses_of_its_own_word():
     """Plan 227: six kana cards had a curated row matched to another
     word read alike -- だんだん "thank you", いくら "salted salmon roe"."""
