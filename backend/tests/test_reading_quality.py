@@ -540,3 +540,30 @@ def test_a_failure_after_the_log_still_answers_saved(client, monkeypatch, path, 
     assert body["scheduled"] is None
     assert body["xp_earned"] == 0
     assert _logged(table, phrase) == 1
+
+
+def _log_count():
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM reading_log WHERE user_id = %s", (DEV_USER_ID,))
+            return cur.fetchone()[0]
+    finally:
+        conn.close()
+
+
+def test_a_retried_result_is_written_once(client):
+    """lib/postResult.js sends its second try with the first's key: a
+    row that landed before its reply was lost is not written again
+    (core/once.py), and the second try is answered as the first was."""
+    key = {"Idempotency-Key": "5d0b3a5e-8f0c-4c4e-9f1a-7b2a3c4d5e6f"}
+    before = _log_count()
+    first = client.post("/api/reading/result", json=_payload(quality=4), headers=key)
+    second = client.post("/api/reading/result", json=_payload(quality=4), headers=key)
+    assert first.status_code == second.status_code == 200, second.text
+    assert second.json() == first.json()
+    assert _log_count() == before + 1
+    # Without a key, as an older client posts, each post is its own.
+    client.post("/api/reading/result", json=_payload(quality=4))
+    client.post("/api/reading/result", json=_payload(quality=4))
+    assert _log_count() == before + 3
