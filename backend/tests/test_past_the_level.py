@@ -1,4 +1,4 @@
-# ── A finished level never dries the day up (plan 354) ─────────────
+# ── A finished level never dries the day up (plan 357) ─────────────
 # A learner riding to N3 had met every N5 word and kanji with their level
 # still N5: Today dealt two rules a day and nothing else, their pace of
 # 21 unspent, and the arrival slipped a day every day. And the second

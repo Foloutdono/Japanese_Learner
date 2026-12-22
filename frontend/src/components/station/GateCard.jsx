@@ -128,7 +128,7 @@ export default function GateCard({ today, failed, session = null, finish = null 
   if (!today || finish?.status === 'loading') return <PrintWait desk={desk} t={t} finishing={Boolean(finish)} />
 
   const cleared = finish && CLEARED.has(finish.kind) ? finish : null
-  // The day is its main cards (plan 354): once it is cleared, what is left
+  // The day is its main cards (plan 357): once it is cleared, what is left
   // in the other modes is a row of the board, not a gate still open --
   // unless the learner rides every mode, who keeps the gate for them.
   const dayDone = main && mainLeft(today) === 0 && Boolean(today.day_clear?.done)
@@ -836,7 +836,7 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   const tomorrow = today.tomorrow
   const opens = opensWords(today.next_due, t, lang)
   const held = today.review?.held ?? 0
-  // The other modes' cards, a bonus past the day (plan 354).
+  // The other modes' cards, a bonus past the day (plan 357).
   const bonus = Math.max(0, (today.total ?? 0) - mainLeft(today))
   const [pile, setPile] = useState(false)
   function ride(path) {

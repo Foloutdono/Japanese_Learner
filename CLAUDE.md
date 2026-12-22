@@ -523,7 +523,7 @@ runtime purpose.
   (`domain/rushProjection`); the goal's date is the journey's straight
   line, never a promise.
 - **The ration goes on to the goal, and a day is its main cards (plan
-  354).** Only the learner moves their level, so the ration never stops at
+  357).** Only the learner moves their level, so the ration never stops at
   it: a line whose level holds no unmet card deals the next stop's, up to
   the goal (`_hold_line`, the line whose reviews the day already serves),
   each line on its own. A day is cleared when no main card is left

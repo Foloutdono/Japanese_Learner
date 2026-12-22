@@ -946,7 +946,7 @@ of the day; unlit, a tap puts back what the choice of cards would board
 (its main flashcard under Principales, every mode under every mode). The
 main flashcards are the default, and they are the day: once they are done
 the gate closes on it, and the other modes left are a bonus, one row of the
-board (plan 354). **A day with nothing due** closes the
+board (plan 357). **A day with nothing due** closes the
 dial round the day's 駅スタンプ (the seal the cleared day's ceremony
 presses), its ring the day's reviews by line, with the week's stamps under
 it and tomorrow as a row of a departure board over the shut gate.

@@ -127,7 +127,7 @@ export default function TodayScreen({ session }) {
     const handed = pathname === '/today/clear' ? routed?.run ?? null : null
     return handed && !finishShown(handed) ? handed : null
   })
-  // A day done with no finish asked for (plan 354): the run was left once
+  // A day done with no finish asked for (plan 357): the run was left once
   // its main cards were, or they were reviewed from their own deck. The
   // gate asks as a run's end does, with what the day reviewed.
   if (!run && dayUnasked(today)) {

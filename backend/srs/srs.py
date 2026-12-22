@@ -63,7 +63,7 @@ CHECK_PASS = 3
 # starts as new (review above) and is the pace's like any other.
 _NOT_A_KEPT_CHECK = f" AND NOT (assumed AND quality >= {CHECK_PASS})"
 
-# The same rule for a reader that takes a card's FIRST answer (plan 354).
+# The same rule for a reader that takes a card's FIRST answer (plan 357).
 # Dropping the kept check's row alone left the card's next review as its
 # earliest: a kana known since the boarding, checked in October, read as
 # met for the first time at its second review in December and spent a
@@ -3204,7 +3204,7 @@ class SRSEngine:
         off-journey levels never move the train — otherwise the promise
         would be payable in coin it never priced.
 
-        A card marked known and confirmed by its check (plan 354) is done
+        A card marked known and confirmed by its check (plan 357) is done
         -- the total prices it, so leaving it out left the train short by
         every kana the learner boarded with, for good -- and is not in
         the window: it says nothing of the rate new cards are met at.

@@ -235,7 +235,7 @@ describe('TodayScreen — the gate', () => {
   })
 })
 
-describe('a day is its main cards (plan 354)', () => {
+describe('a day is its main cards (plan 357)', () => {
   const DRILL = { id: 's~kanji~N5~kanji.readings', kind: 'section', source: 'kanji', deck: 'N5', mode: 'kanji.readings', due: 31, new: 0, main: false }
   const DONE = {
     total: 31, main_total: 0, by_source: {}, lanes: [DRILL], next_due: null,

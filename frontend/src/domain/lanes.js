@@ -62,7 +62,7 @@ export function runPathFor(lanes, off, take = null) {
   return `/today/run?lanes=${encodeURIComponent(chosen.map(l => l.id).join(','))}`
 }
 
-/** The main cards the day still waits on (plan 354): the server's count,
+/** The main cards the day still waits on (plan 357): the server's count,
  *  the whole queue's from a server that does not say it yet. */
 export function mainLeft(today) {
   return today?.main_total ?? today?.total ?? 0

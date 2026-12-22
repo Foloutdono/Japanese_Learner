@@ -519,7 +519,7 @@ def _new_pools(user_id: str, level: str, budget: int):
 
     line_lanes = OrderedDict()
     # The stops the ration may deal: up to the learner's level, and past
-    # it to their goal (plan 354), the line whose reviews the day already
+    # it to their goal (plan 357), the line whose reviews the day already
     # serves (_hold_line). The level is only ever moved by the learner,
     # so a ration that stopped at it dried up the day the level's last
     # card was met: an N5 learner riding to N3 had met every N5 word and
@@ -585,7 +585,7 @@ class DayQueue(NamedTuple):
         return sum(len(ids) for ids in self.lanes.values())
 
     def main_total(self, modes: main_modes.Modes) -> int:
-        """The cards that make the day (plan 354, the owner's rule): the
+        """The cards that make the day (plan 357, the owner's rule): the
         lanes ridden in the learner's own modes (_label's `main`, the
         gate's 主). Every other mode is a bonus: served, counted in
         `total`, and never what a day waits on."""
@@ -716,7 +716,7 @@ def get_today(user_id: str = Depends(get_user_id)):
     # 済 (plan 199): a gate with nothing due draws the day it closed --
     # what was reviewed today, by line -- and what tomorrow brings. Only
     # then, and never a reason to fail.
-    # The day is made by its main cards (plan 354), so a gate left with
+    # The day is made by its main cards (plan 357), so a gate left with
     # nothing but the other modes carries it too.
     done = {}
     if main_total == 0:
@@ -742,7 +742,7 @@ def get_today(user_id: str = Depends(get_user_id)):
         # promising a card the queue cannot build is worse than
         # reporting a smaller number.
         "total": total,
-        # What the day waits on (plan 354): the rest of `total` is a bonus.
+        # What the day waits on (plan 357): the rest of `total` is a bonus.
         "main_total": main_total,
         "by_source": dict(by_source),
         "lanes": breakdown,
@@ -792,7 +792,7 @@ def _review_status(user_id: str, queue: DayQueue) -> dict:
 
 # ── 終着 — the day cleared (plan 191) ────────────────────────────
 # The run's end asks POST /api/today/clear whether it emptied the day.
-# A day is cleared when the gate holds no main card (plan 354,
+# A day is cleared when the gate holds no main card (plan 357,
 # DayQueue.main_total: a drill in another mode is a bonus) AND a card
 # was reviewed today (UTC, the streak's day): an empty gate on a day
 # nothing came due is no victory, and a run that leaves cards is a
