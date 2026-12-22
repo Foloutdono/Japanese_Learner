@@ -214,9 +214,9 @@ export const VALUES = {
     setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents', 'stage_before_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour', 'breakdown_romaji', 'auto_reveal', 'ambiance', 'study_preset'],
     value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed', 'guided', 'balanced', 'focused'],
   },
-  ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'], plan: ['free', 'pro', 'max'] },
-  ai_refund: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'] },
-  ai_ceiling: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension'], plan: ['free', 'pro', 'max'] },
+  ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension', 'exam_study'], plan: ['free', 'pro', 'max'] },
+  ai_refund: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension', 'exam_study'] },
+  ai_ceiling: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension', 'exam_study'], plan: ['free', 'pro', 'max'] },
   fare_blocked: {
     kind: ['review', 'new_card', 'practice', 'duel', 'duel_review'],
     plan: ['free', 'pro', 'max'],

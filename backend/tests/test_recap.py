@@ -6,8 +6,10 @@
 #     walks whole periods (a month back from March 31st is February)
 #   * the gains count every card of a kind met in the period, any level,
 #     and nothing met before it or after it
-#   * the level's share is floored, before and after, and only the
-#     level's own cards move it
+#   * the level's share is floored, before and after, and the cards of
+#     its own level and of the ones after it move it, never a lower one's
+#   * as many cards met as the level holds pass it, whichever are unmet
+#     (plan 354), and what is over is the next level's share
 #   * a day still ahead is None, a day with nothing is 0
 #   * a card met again is not met twice; a passed check of an assumed
 #     card is no meeting at all (the pace's own rule)
@@ -47,7 +49,7 @@ def test_the_next_stop():
 # ── The figures ───────────────────────────────────────────────
 
 START, END = date(2026, 11, 23), date(2026, 11, 30)
-TOTALS = {"vocab": 600, "kanji": 150, "grammar": 100}
+TOTALS = {lvl: {"vocab": 600, "kanji": 150, "grammar": 100} for lvl in recap.LEVELS}
 
 
 def _summary(rows, today=date(2026, 11, 26), first_day=date(2026, 5, 2)):
@@ -55,11 +57,11 @@ def _summary(rows, today=date(2026, 11, 26), first_day=date(2026, 5, 2)):
                            first_day=first_day, totals=TOTALS)
 
 
-def test_gains_count_every_level_and_the_share_only_the_learners():
+def test_gains_count_every_level_and_the_share_none_below_the_learners():
     rows = [
         (None, "vocab", "N4", 300),            # met before the week
         (date(2026, 11, 23), "vocab", "N4", 12),
-        (date(2026, 11, 24), "vocab", "N5", 5),  # another level: a gain, not N4's share
+        (date(2026, 11, 24), "vocab", "N5", 5),  # a lower level: a gain, not N4's share
         (date(2026, 11, 24), "vocab", "jmdict", 2),  # a pool word is a word
         (date(2026, 11, 25), "kanji", "N4", 3),
         (date(2026, 11, 25), "kana", "hiragana", 9),  # not a kind the recap counts
@@ -76,9 +78,52 @@ def test_gains_count_every_level_and_the_share_only_the_learners():
 def test_the_share_is_floored_and_never_over_a_hundred():
     s = recap.summarise([(None, "grammar", "N4", 199), (date(2026, 11, 23), "grammar", "N4", 5)],
                         level="N4", start=START, end=END, today=date(2026, 11, 29),
-                        first_day=None, totals={"vocab": 0, "kanji": 0, "grammar": 200})
+                        first_day=None, totals={lvl: {"vocab": 0, "kanji": 0, "grammar": 200} for lvl in ("N4", "N3", "N2", "N1")})
     grammar = s["kinds"][2]
-    assert (grammar["before"], grammar["after"]) == (99, 100)
+    # 199 of N4's 200, then 204: N4 is passed and four are N3's.
+    assert s["level"] == "N3"
+    assert (grammar["before"], grammar["after"]) == (0, 2)
+
+
+def test_the_next_levels_cards_fill_the_level():
+    s = _summary([
+        (None, "vocab", "N4", 580),
+        (date(2026, 11, 23), "vocab", "N3", 50),  # N4's words are full with them
+    ])
+    assert (s["level"], s["nextLevel"]) == ("N4", "N3")
+    assert (s["before"], s["after"]) == (68, 74)  # 580 and 630 of 850
+    assert (s["kinds"][0]["before"], s["kinds"][0]["after"]) == (96, 100)
+
+
+def test_a_level_is_passed_with_cards_of_it_unmet():
+    rows = [
+        (None, "vocab", "N4", 590), (None, "kanji", "N4", 145), (None, "grammar", "N4", 95),
+        (None, "vocab", "N3", 100),
+        (date(2026, 11, 24), "vocab", "N3", 60), (date(2026, 11, 24), "kanji", "N3", 11),
+    ]
+    s = _summary(rows)
+    assert (s["level"], s["nextLevel"]) == ("N3", "N2")
+    # 930 and 1001 met, less N4's 850: 80 and 151 of N3's 850.
+    assert (s["before"], s["after"]) == (9, 17)
+    kinds = {k["kind"]: (k["before"], k["after"]) for k in s["kinds"]}
+    # Each kind is counted past N4's own; one still short of it is at nought.
+    assert kinds == {"vocab": (15, 25), "kanji": (0, 4), "grammar": (0, 0)}
+
+
+def test_a_period_that_passes_a_level_starts_the_next_from_nothing():
+    s = _summary([(None, "vocab", "N4", 840), (date(2026, 11, 24), "vocab", "N3", 95)])
+    assert (s["level"], s["before"], s["after"]) == ("N3", 0, 10)
+
+
+def test_exactly_the_level_passes_it_and_n1_is_the_last_stop():
+    sizes = {lvl: 850 for lvl in recap.LEVELS}
+    assert recap.standing(849, "N4", sizes) == "N4"
+    assert recap.standing(850, "N4", sizes) == "N3"
+    assert recap.standing(1700, "N4", sizes) == "N2"
+    assert recap.standing(9999, "N4", sizes) == "N1"
+    s = recap.summarise([(None, "vocab", "N1", 5000)], level="N1", start=START, end=END,
+                        today=END, first_day=None, totals=TOTALS)
+    assert (s["level"], s["nextLevel"], s["after"]) == ("N1", None, 100)
 
 
 def test_the_days_say_ahead_from_empty():

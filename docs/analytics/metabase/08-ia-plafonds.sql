@@ -68,14 +68,14 @@ GROUP BY 1 ORDER BY 2 DESC;
 -- title: Compteurs quotidiens des 30 derniers jours
 -- display: table
 -- size: 12x7
--- description: Plafonds par défaut du code : ask 40, composition 30, translation_review 60, deep_analysis 150, exam_paper 5, conversation_talk 80 (répliques), conversation_review 60 (corrections), lyrics_sort 20 (chansons triées), video_category 30 (vidéos classées), song_transcribe 5 (chansons écoutées), OCR 20, compréhension générée 10 (variables d'env. sur Render).
+-- description: Plafonds par défaut du code : ask 40, composition 30, translation_review 60, deep_analysis 150, exam_paper 5, conversation_talk 80 (répliques), conversation_review 60 (corrections), lyrics_sort 20 (chansons triées), video_category 30 (vidéos classées), song_transcribe 5 (chansons écoutées), OCR 20, compréhension générée 10, exam_study 80 (questions d'examen traduites) (variables d'env. sur Render).
 WITH c AS (
   SELECT feature, user_id, day, count FROM daily_usage
 ), caps(feature, cap) AS (VALUES ('ask', 40), ('composition', 30), ('translation_review', 60),
                              ('deep_analysis', 150), ('exam_paper', 5),
                              ('conversation_talk', 80), ('conversation_review', 60), ('lyrics_sort', 20),
                              ('video_category', 30), ('song_transcribe', 5),
-                             ('ocr', 20), ('comprehension', 10))
+                             ('ocr', 20), ('comprehension', 10), ('exam_study', 80))
 SELECT c.feature AS "Fonction", sum(c.count) AS "Appels", count(DISTINCT c.user_id) AS "Apprenants",
        max(c.count) AS "Max par apprenant et par jour", caps.cap AS "Plafond",
        count(*) FILTER (WHERE c.count >= caps.cap) AS "Journées au plafond"

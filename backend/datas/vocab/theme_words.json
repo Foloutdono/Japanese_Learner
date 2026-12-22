@@ -2089,7 +2089,7 @@
    "rank": 25
   },
   {
-   "domain": "vocab_jmdict",
+   "domain": "vocab",
    "kana": "みずぎ",
    "kanji": "水着",
    "level": "advanced",
@@ -6937,7 +6937,7 @@
   {
    "domain": "vocab",
    "kana": "ほうちょう",
-   "kanji": "庖丁",
+   "kanji": "包丁",
    "level": "medium",
    "meaning": "kitchen knife",
    "meaning_es": "cuchillo de cocina",
@@ -9829,7 +9829,7 @@
    "rank": 24
   },
   {
-   "domain": "vocab_jmdict",
+   "domain": "vocab",
    "kana": "せんめんじょ",
    "kanji": "洗面所",
    "level": "advanced",

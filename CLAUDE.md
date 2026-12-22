@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **355** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the day past the level: the ration to the goal, a day done on its main cards). `git ls-tree HEAD plans/` under-reports
+  The next free number is **358** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -449,7 +449,10 @@ runtime purpose.
   Profile › Recap (`/api/recap`, `study/recap.py`) is the owner's pick
   C4 of the canvas: the period's new words, kanji and grammar points,
   and the share of the learner's level met at the period's start and
-  at its end, floored. Every figure is a count of first meetings
+  at its end, floored. The cards of the levels after it count too (plan
+  354, `recap.standing`): once as many are met as the level holds, the
+  recap stands at the next one on what is over, whichever cards of the
+  first are unmet; the declared level itself never moves. Every figure is a count of first meetings
   (`srs.get_firsts_by_kind`, the pace's own servable modes, kept checks
   and compacted firsts), never `srs._progress`, so a week gone by reads
   today what it read then; a figure the logs cannot rebuild for a past
@@ -1312,7 +1315,7 @@ so the first run of any of them is safe:
 ```bash
 cd backend
 python -m scripts.purge_orphans        # rows whose Supabase auth user is gone
-python -m scripts.compact_review_log   # roll old review rows up, then trim
+python -m scripts.compact_review_log   # roll old review rows up, then trim (--yes needs --drop-history, plan 354)
 python -m scripts.compact_events       # same, for the 足跡 trail (event_log)
 python -m scripts.prune_logs           # cap the logs nothing reads past a point
 python -m scripts.prune_withdrawn      # decks an author deleted, past their grace
@@ -1538,6 +1541,14 @@ Two things are worth knowing before reaching for any of them:
   two halves back together, so no figure the learner sees moves. Those tables
   being empty is exactly today's behaviour, so nothing changes until the
   script is run.
+- **`review_log` is the scheduler's training data, and is kept whole (plan
+  354).** A recall model learns from each learner's answers card by card,
+  which the rollup does not keep, so no workflow compacts or trims
+  `review_log`, and `compact_review_log --yes` is refused without
+  `--drop-history`. At about 400 bytes a row with its indexes it grows
+  some 400 MB a year at the winter of 2026's pace, on a Pro project: if
+  disk ever matters more, the rows go to an archive table before any
+  delete (plan 354's option B), never into the rollup alone.
 - **Deleting a user outside the app does not delete their data.** Nothing can
   foreign-key to `auth.users` here — the card tables scope rows by a
   `"{user_id}:{card_id}"` string prefix rather than a column — so a deletion
@@ -1555,12 +1566,13 @@ Two things are worth knowing before reaching for any of them:
   to delete, kept forever because somebody once followed it. See
   `docs/adr/0014-a-published-deck-is-a-link-not-a-copy.md`.
 
-`prune_logs`, `compact_review_log`, `compact_events` and `prune_withdrawn` also
+`prune_logs`, `compact_events` and `prune_withdrawn` also
 run weekly from `.github/workflows/db-maintenance.yml` (and on demand — the workflow's Run
 button defaults to a dry run). It needs a `DATABASE_URL` repo secret, set to
 Supabase's **session**-mode pooler URI on port 5432: the transaction pooler
-(6543) cannot hold `compact_review_log`'s rollup in one transaction. The other
-two scripts are deliberately not scheduled — dropping tables is a one-shot, and
+(6543) cannot hold `compact_events`' rollup and delete in one transaction. The
+other three scripts are deliberately not scheduled — `compact_review_log`
+deletes the training history (above), dropping tables is a one-shot, and
 `purge_orphans` needs the Supabase service key, which is too broad a secret to
 park in CI for an occasional job.
 

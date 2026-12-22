@@ -1,10 +1,9 @@
 """
 Example sentences for the grammar catalogue.
 
-content/grammar_points.json holds pattern / structure / gloss and no
-sentences at all -- deliberately, since the point of that file is to owe
-nothing to the scraped grammar_data.py. These are generated instead, once
-per (level, pattern), and cached forever.
+The catalogue (content/grammar/N5.json … N1.json) owes nothing to the
+scraped grammar_data.py. These sentences are generated instead, once per
+(level, pattern), and cached forever.
 
 Two consumers:
   indice_2   shows the sentences with the translation hidden until asked
@@ -28,8 +27,9 @@ Two further economies, same principle:
 
 Everything the model returns is checked before it is kept -- the sentence
 must contain the pattern (study/grammar_match), the kanji must be within
-level, and the pair must be non-empty. Failures are retried per item, not
-per batch, so one bad sentence doesn't discard a good batch.
+level, and the pair must be non-empty. Failures are dropped per item, not
+per batch, so one bad sentence doesn't discard a good batch; a point left
+with none is simply absent, and asked again on the next run.
 """
 import json
 import logging

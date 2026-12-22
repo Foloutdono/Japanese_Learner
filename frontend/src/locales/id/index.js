@@ -2623,6 +2623,7 @@ const exam = {
   examStudyChoices:    'Pilihan jawaban',
   examStudyPassage:    'Teks bacaan',
   examStudyNoWord:     'bukan kata',
+  examStudyLater:      'Jatah terjemahan hari ini sudah habis: besok tersedia lagi. Kalimat dan rinciannya ada di sini.',
 
   // ── Answer sheet ──
   // The numbered grid under the question. Named for the real thing it

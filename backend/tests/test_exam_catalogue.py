@@ -19,7 +19,7 @@ from study.exam_blueprint import LEVEL_BLUEPRINT
 from tests.conftest import OTHER_USER, acting_as
 
 GENERATED = "n1-listening-01"   # a paper this learner has not sat: served, with its limit
-SAT = "n2-reading-01"           # a paper this learner has sat: the next is a generation
+SAT = "n2-reading-01"           # a paper this learner has sat: served again
 
 
 def _day(day: int) -> datetime:
@@ -154,9 +154,11 @@ def test_last_is_this_learner_s_newest_sitting(client):
     last = entry["last"]
     assert (last["correct"], last["total"]) == (30, 40)
     assert datetime.fromisoformat(last["at"]) == _day(8)
-    # Every revision sat, so the next is a generation, timed by the rule.
-    assert entry["generated"] is False
-    assert entry["minutes"] == exam_reading_gen.time_limit_min("N2", _expected_question_count("N2", "reading"))
+    # Every revision sat: the one sat longest ago is served again (plan
+    # 342), with its own limit, and nothing is said to be written.
+    assert entry["generated"] is True and entry["again"] is True
+    assert entry["revision"] == 1
+    assert entry["minutes"] == 34
     with acting_as(OTHER_USER):
         assert _catalogue(client)[SAT]["last"]["correct"] == 40
 
@@ -180,3 +182,37 @@ def test_parts_of_a_generated_paper_are_counted_on_it(client):
     entry = _catalogue(client)[GENERATED]
     # A part the blueprint does not know keeps its count and goes unnamed.
     assert entry["parts"] == [{"nameJp": None, "count": 3}]
+
+
+def test_the_catalogue_serves_what_opening_the_exam_serves(client):
+    # Two revisions of SAT, the first sat: the catalogue offers the
+    # second, not again; once both are sat, the one sat longest ago.
+    _paper(SAT, "N2", minutes=34, questions=40)
+    _sql("INSERT INTO exam_papers (exam_id, revision, level, seed, generator_version, paper, section_count, question_count)"
+         " SELECT exam_id, 2, level, seed, generator_version, paper, section_count, question_count"
+         "   FROM exam_papers WHERE exam_id = %s AND revision = 1", (SAT,))
+    user = "exam-catalogue-sitter"
+    _attempt(user, SAT, 20, 40, day=3)
+    with acting_as(user):
+        entry = _catalogue(client)[SAT]
+        assert (entry["revision"], entry["again"]) == (2, False)
+        assert client.get(f"/api/exams/{SAT}").json()["revision"] == 2
+        _sql("INSERT INTO exam_attempts (user_id, exam_id, revision, section_id, answers, review, per_section,"
+             " correct, total, started_at, finished_at)"
+             " VALUES (%s, %s, 2, 'all', '{}', '{}', '{}', 0, 40, %s, %s)", (user, SAT, _day(9), _day(9)))
+        entry = _catalogue(client)[SAT]
+        assert (entry["revision"], entry["again"]) == (1, True)
+        assert client.get(f"/api/exams/{SAT}").json()["revision"] == 1
+
+
+def test_a_paper_that_gives_its_answer_away_is_passed_over(client, monkeypatch):
+    from routes import exams
+    _paper(GENERATED, "N1", minutes=17, questions=3)
+    _sql("INSERT INTO exam_papers (exam_id, revision, level, seed, generator_version, paper, section_count, question_count)"
+         " SELECT exam_id, 2, level, seed, generator_version, paper || '{\"title\": \"kept\"}', section_count, question_count"
+         "   FROM exam_papers WHERE exam_id = %s AND revision = 1", (GENERATED,))
+    monkeypatch.setattr(exams, "paper_gives_answer_away", lambda paper: paper["title"] != "kept")
+    # Revision 1 is refused, so the catalogue offers revision 2, as
+    # opening the exam does.
+    assert _catalogue(client)[GENERATED]["revision"] == 2
+    assert client.get(f"/api/exams/{GENERATED}").json()["revision"] == 2

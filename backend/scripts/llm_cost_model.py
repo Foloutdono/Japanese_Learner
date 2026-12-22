@@ -159,6 +159,20 @@ FEATURES = {
         "month. SONG_DAILY_LIMIT caps it at 5 songs/day, which bounds the "
         "abuse row.",
     ),
+    "exam_study": (
+        20, 450, 250,
+        "A sat question's translations on the result screen (plan 356): "
+        "its sentence and choices, and a reading passage or listening "
+        "script, one call each, cached by content in exam_translations "
+        "for every learner after. A learner opens ~10 questions of each "
+        "of two papers a month; the seeds are shared, so most are a "
+        "cache hit once there is traffic, and only a miss bills: 20 is "
+        "the cold-cache upper bound. In: a ~250-token system block and "
+        "the sentence and four choices (a passage ~400 more). Out: short "
+        "translations (a passage ~500 more). EXAM_STUDY_DAILY_LIMIT caps "
+        "the misses at 80/day (the plans: 15, 40, 80), which bounds the "
+        "abuse row.",
+    ),
     "ocr_vision": (
         20, 1400, 400,
         "20 photos/mo. An image is ~1.1k tokens plus OCR_PROMPT. The daily "

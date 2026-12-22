@@ -305,6 +305,32 @@ def test_the_retention_floor_is_refused_not_clamped():
         sys.argv = argv
 
 
+def test_yes_alone_is_refused_before_the_database_is_opened(monkeypatch):
+    """The rows compaction deletes are the scheduler's training data
+    (plan 354): `--yes` alone must not delete them, and the refusal
+    comes before any connection, so it holds wherever the script runs."""
+    import sys
+    import scripts.compact_review_log as script
+
+    def no_db():
+        raise AssertionError("opened the database before refusing")
+
+    monkeypatch.setattr(script, "db_conn", no_db)
+    monkeypatch.setattr(sys, "argv", ["compact_review_log", "--yes"])
+    assert script.main() == 2
+    monkeypatch.setattr(sys, "argv", ["compact_review_log", "--yes", "--user", "u1"])
+    assert script.main() == 2
+
+
+def test_the_weekly_maintenance_does_not_compact_the_review_log():
+    """Plan 354: the workflow folds and deletes no review row, dry run
+    or not. A hand run with --drop-history is the only way left."""
+    from pathlib import Path
+    workflow = (Path(__file__).resolve().parents[2]
+                / ".github" / "workflows" / "db-maintenance.yml").read_text()
+    assert "scripts.compact_review_log" not in workflow
+
+
 def test_survey_reports_without_changing_anything(learner):
     before = _snapshot(learner)
     scope, params = _scope(learner)
