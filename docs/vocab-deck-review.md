@@ -1101,6 +1101,36 @@ verb's own forms keep くださる). `LOCAL_REV` 59.
 
 The deck is 7,983. Deploy, then `migrate_vocab_ids --yes`.
 
+### 355 — five spellings, ten words, 困る (2026-12-22)
+
+Issue 679 read forty words of the lists with no card (candidates 41 to
+80); issue 676 found one gloss.
+
+- **Five cards respelled** (`MOVES`, "Plan 355"). お襁褓 → おむつ, 左程 →
+  さほど and 有りのまま → ありのまま are kana cards: JMdict marks each
+  usually kana and its kanji form rare, and no text of the app writes the
+  kanji, which is plan 260's rule whole. The course writes only the
+  first in kana; the other two are said nowhere, and their own sentences
+  write the kana. 庖丁 → 包丁 (its own sentence, the corpus and JMdict's
+  headword); 引返す → 引き返す, whose card was an arrow, and whose two
+  written sentences went, 引き返す having JMdict's. The pool's 然程 went
+  with さほど.
+- **Ten cards added** (decision 1: the lowest text that says the word, or
+  the lists): ふるさと (kana, the pool's 故郷 read so; 故郷 こきょう stays
+  its own card) and 水着 at N4; 実家, 見つめる and 思い切って at N3; 見上げる
+  and 水面 at N2; ありふれる (two sentences written), ふらふら and 洗面所 at
+  N1. Five of their Tatoeba sentences are corrected.
+- **困る is trouble, not worry**: its gloss led with "to be worried" in
+  English, Spanish and Indonesian, which no dictionary gives it and which
+  a duel asked as the right answer.
+- **Left**: the seventeen words only a list and a rank ask for, and the
+  issue's two classes outside its slice (the other kanji cards JMdict
+  flags rare, 偶々 and 厭々 among them; the minority spellings, 溜息 and
+  奇麗 among them), each a later slice's.
+
+The deck is 7,993. Deploy, then `migrate_vocab_ids --yes` and
+`migrate_pool_cards --yes`.
+
 ## Order and dependencies
 
 103 → 104 → 105 → (106, 107, 108 in any order) → 109 → 110. 103 and 104

@@ -2622,7 +2622,10 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # ください is the N5 card, not くださる; 21 cards the
 # comprehension and exam seeds read lower move down (外れる, 園, 同士 ...),
 # and お邪魔します is one N5 card (the owner's call).
-LOCAL_REV = 59
+# 60: plan 355 -- the audit's respelled cards (包丁, 引き返す, おむつ, さほど,
+# ありのまま) and ten new ones (ふるさと, 水着, 実家, 見つめる, 思い切って,
+# 見上げる, 水面, ありふれる, ふらふら, 洗面所) badge the words they name.
+LOCAL_REV = 60
 
 
 def analyze_local(text: str, level: str | None = None, before: str = "", after: str = "") -> dict:
