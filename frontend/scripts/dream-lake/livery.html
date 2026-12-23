@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The line's train, painted (plan 358): one side of a car (19.5 m by
+     2.8 m, 200 px a metre) and its face (2.9 m by 2.8 m, 400 px a metre).
+     build.mjs prints each three times, filling in which below, and scene.py
+     wraps them on the car: paint is its colours, lit what shines out of it
+     at night, glass which parts are glass. -->
+<style>
+@font-face { font-family: Rounded; font-weight: 700; src: url(FONTS/m-plus-rounded-1c-latin-800-normal.woff2); unicode-range: U+0-FF; }
+FACES
+html, body { margin: 0; background: #f6fafc; }
+svg { display: block; }
+text { font-family: Rounded; font-weight: 700; }
+</style>
+<body>
+<script>
+const part = 'PART', as = 'AS'
+const NAVY = '#0b2150', LIME = '#9be52a', BODY = '#f6fafc', GLASS = '#17345c'
+const lit = as === 'lit', glass = as === 'glass'
+const ink = (paint, light = '#000', g = '#000') => lit ? light : glass ? g : paint
+const r = (x, y, w, h, fill, rx = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${more}/>`
+// What a window shows of a lit car: the ceiling's light, straps on their
+// rail, somebody's head and shoulders now and then.
+let seed = 7
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+function pane(x, y, w, h, rx = 14) {
+  if (glass) return r(x, y, w, h, '#fff', rx)
+  if (!lit) return r(x, y, w, h, 'url(#pane)', rx) + `<path d="M${x + w * .12} ${y + h} L${x + w * .42} ${y} h${w * .16} L${x + w * .28} ${y + h}Z" fill="#fff" opacity=".10"/>`
+  const id = `c${Math.round(x)}`
+  let s = `<clipPath id="${id}">${r(x, y, w, h, '#fff', rx)}</clipPath><g clip-path="url(#${id})">${r(x, y, w, h, 'url(#warm)')}`
+  s += r(x, y + 34, w, 5, '#a8793a')
+  for (let a = x + 18; a < x + w; a += 34) s += r(a, y + 38, 3, 16, '#a8793a') + `<circle cx="${a + 1.5}" cy="${y + 62}" r="8" fill="none" stroke="#c28f49" stroke-width="4"/>`
+  for (let a = x + 30; a < x + w - 20; a += 74) if (rnd() > .52) {
+    const c = a + rnd() * 26, t = y + h * (.50 + rnd() * .12)
+    s += `<circle cx="${c}" cy="${t}" r="17" fill="#5b3a24"/><path d="M${c - 34} ${y + h} q4 -${y + h - t - 14} 34 -${y + h - t - 14} t34 ${y + h - t - 14}Z" fill="#6b4329"/>`
+  }
+  return s + '</g>'
+}
+const defs = `<defs>
+  <linearGradient id="pane" x2="0" y2="1"><stop offset="0" stop-color="#3d6ea6"/><stop offset=".5" stop-color="#1d416f"/><stop offset="1" stop-color="#122c52"/></linearGradient>
+  <linearGradient id="warm" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".25" stop-color="#ffdf98"/><stop offset="1" stop-color="#e9a954"/></linearGradient></defs>`
+let W = 3900, H = 560, body = ''
+if (part !== 'face') {
+  const head = part === 'head'
+  body += r(0, 0, W, H, ink(BODY))
+  // Lime along the sill and a hair of it over the windows, navy under it.
+  body += r(0, 448, W, 62, ink(LIME)) + r(0, 510, W, 10, ink(NAVY)) + r(0, 84, W, 12, ink(LIME))
+  // The window band, smoked from end to end.
+  const from = head ? 0 : 60
+  body += r(from, 128, W - from - 60, 214, ink(NAVY, '#000', '#fff'), head ? 0 : 30)
+  const doors = head ? [960, 2230, 3420] : [520, 1950, 3380]
+  const gaps = []
+  let at = head ? 700 : 110
+  for (const d of [...doors, W + 40]) { gaps.push([at, d - 170]); at = d + 170 }
+  for (const [a, b] of gaps) {
+    const n = Math.max(1, Math.round((b - a) / 300)), w = (Math.min(b, W - 110) - a) / n
+    for (let i = 0; i < n; i++) if (w > 60) body += pane(a + i * w + 8, 142, w - 16, 186)
+  }
+  for (const d of doors) {
+    body += r(d - 140, 100, 280, 420, ink('#8fa6bc'), 16) + r(d - 134, 106, 268, 408, ink('#edf4f8'), 12)
+    body += r(d - 134, 448, 268, 62, ink(LIME)) + r(d - 2, 106, 4, 408, ink('#6f879f'))
+    for (const s of [-118, 14]) body += pane(d + s, 136, 104, 236, 18)
+  }
+  if (head) {
+    // The driver's side: a window of the cab, and a door with a rail.
+    body += pane(60, 142, 210, 186, 26)
+    body += r(330, 112, 170, 404, ink('#9fb4c8'), 14) + r(335, 117, 160, 394, ink('#f2f7fa'), 11) + pane(352, 140, 126, 176, 16)
+    body += r(335, 448, 160, 62, ink(LIME)) + r(308, 200, 7, 260, ink('#8fa6bc'), 3) + r(516, 200, 7, 260, ink('#8fa6bc'), 3)
+    body += `<text x="600" y="424" font-size="52" fill="${ink(NAVY)}" text-anchor="middle">T-21</text>`
+  }
+  for (const x of head ? [W - 40] : [36, W - 40]) body += r(x, 40, 5, 480, ink('#c3d1dc'))
+} else {
+  W = 1160; H = 1120
+  body += r(0, 0, W, H, ink(BODY))
+  // A visor of dark glass with the whole face in it.
+  body += `<path d="M150 90 Q580 20 1010 90 Q1080 104 1086 190 L1104 640 Q1108 742 1010 752 Q580 800 150 752 Q52 742 56 640 L74 190 Q80 104 150 90Z" fill="${ink(NAVY, '#000', '#fff')}"/>`
+  // Its windscreen, and the lit board over it.
+  body += lit ? `<path d="M168 236 Q580 196 992 236 L1010 560 Q580 604 150 560Z" fill="#6d5a34"/><path d="M168 236 Q580 196 992 236 L994 300 Q580 262 166 300Z" fill="#d9b468"/><path d="M330 580 q0 -150 66 -160 a44 44 0 1 1 40 0 q66 10 66 160Z" fill="#2a2017"/>`
+    : `<path d="M168 236 Q580 196 992 236 L1010 560 Q580 604 150 560Z" fill="${ink('url(#pane)', '#000', '#fff')}"/>`
+  body += r(330, 104, 500, 98, ink('#050b18', '#050b18', '#fff'), 16)
+  body += `<text x="580" y="180" font-size="74" letter-spacing="10" text-anchor="middle" fill="${ink('#d6ff7a', '#d6ff7a', '#fff')}">つじ</text>`
+  // Four lamps to a side, two to see by and two to be seen by.
+  for (const s of [-1, 1]) for (const [d, c] of [[0, 1], [104, 1]]) {
+    const x = 580 + s * (356 + d - 20), y = 676 - d * .06
+    body += `<circle cx="${x}" cy="${y}" r="44" fill="${ink('#cfdbe6', '#000', '#fff')}"/><circle cx="${x}" cy="${y}" r="34" fill="${ink('#ffffff', '#ffffff', '#fff')}"/>`
+  }
+  body += `<path d="M0 896 H400 L470 960 H690 L760 896 H1160 V1020 H0Z" fill="${ink(LIME)}"/>` + r(0, 1020, W, 20, ink(NAVY))
+  body += r(476, 640, 208, 58, ink('#0b2150', '#000', '#fff'), 12) + `<text x="580" y="684" font-size="44" letter-spacing="4" text-anchor="middle" fill="${ink('#f6fafc', '#7f8a90', '#fff')}">T-21</text>`
+}
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${lit || glass ? r(0, 0, W, H, '#000') : ''}${defs}${lit || glass ? body.replaceAll(`fill="${BODY}"`, 'fill="#000"') : body}</svg>`
+</script>

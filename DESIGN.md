@@ -3304,9 +3304,13 @@ style is a **look and its sounds**, nothing else.
   set in pixels (`--font-dot`). A specimen, the kana or the kanji being
   learned, keeps the station's face (`--font-jp`): a shape is learned in it.
   They are fetched only by who wears the style (`skin/faces.js`).
-- **The places.** The lake with its platform and its sign behind Today and the
-  Welcome, ribbons of light behind every other page, and the same ribbons on
-  fire under a duel's race. All of them, the disc, 辻 in chrome and the chrome
+- **The places.** The lake behind Today and the Welcome: the platform with its
+  sign and its lamp, a train coming in over the viaduct, Fuji on the far
+  shore. It is composed round what stands over it: on an ordinary screen
+  nothing crosses the train, and only a short one loses the sign under the
+  gate. A change to Today's or the front door's layout is looked at against
+  it. Ribbons of light behind every other page, and the same ribbons on fire
+  under a duel's race. All of them, the disc, 辻 in chrome and the chrome
   digits are pictures built by `frontend/scripts/dream-lake/` (its README);
   the scene is ours, and so is every shape: nothing here copies a console's
   own menu, marks or button glyphs.

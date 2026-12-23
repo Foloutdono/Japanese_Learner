@@ -137,10 +137,10 @@ function useUnderGate() {
 // passing on the water. Boxes of one texture each, still under reduced
 // motion.
 function DreamLake({ look, device }) {
-  const { x, y, w, h } = LAKE[device]
+  const { x, y, w, h, lift, sky, water } = LAKE[device]
   const night = look === 'dream-night'
   return (
-    <div className="tpr__art tpr__art--in tpr-lake" style={{ '--lake-x': x, '--lake-y': y, '--lake-w': w, '--lake-h': h }}>
+    <div className="tpr__art tpr__art--in tpr-lake" style={{ '--lake-x': x, '--lake-y': y, '--lake-w': w, '--lake-h': h, '--lake-lift': lift, '--lake-sky': sky, '--lake-water': water }}>
       <img className="tpr-lake__view" src={lakeArt(look, device)} alt="" draggable="false" decoding="async" />
       {night && <span className="tpr-lake__stars" />}
       {night && <span className="tpr-lake__stars tpr-lake__stars--b" />}

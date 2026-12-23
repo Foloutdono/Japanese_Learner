@@ -2,9 +2,10 @@
 //
 //   cd frontend && node scripts/dream-lake/build.mjs [--only=lake,grounds,disc,mark,figures,trains,station]
 //
-// Writes public/skin/dream/<REV>/. Needs g++ (the scene's tracer), a
-// python3 with numpy, scipy and Pillow (DREAM_PYTHON names another), and
-// Playwright's Chromium, which sets the sign's type and the masks. The
+// Writes public/skin/dream/<REV>/. Needs g++ (the sky), a python3 with
+// bpy (Blender as a module, for the lakes alone), numpy, scipy and Pillow
+// (DREAM_PYTHON names another), and Playwright's Chromium, which sets the
+// type, the train's paint and the masks. The
 // scene is deterministic; the encoder is not held to a byte, so rebuild
 // only with a change to the pictures, under a new REV here and in
 // src/skin/art.js (src/skin/art.test.js holds the two equal), deleting
@@ -17,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { MARK_INK, MARK_ROAD } from '../../src/components/ui/markPaths.js'
 
-export const REV = 1
+export const REV = 2
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const FRONT = resolve(HERE, '../..')
@@ -63,20 +64,35 @@ async function print(name, width, height, html) {
 
 try {
   if (wants('lake')) {
-    await print('sign', 930, 420, readFileSync(join(HERE, 'sign.html'), 'utf8')
+    const type = (file, text) => readFileSync(join(HERE, file), 'utf8')
       .replace('FONTS', pathToFileURL(join(FACES, 'm-plus-rounded-1c/files')).href)
-      .replace('FACES', faces('Rounded', 'm-plus-rounded-1c', 800, 'つじかなん')))
-    art('texture', 'sign.png', 'sign.bin')
-    run('g++', ['-O3', '-march=native', '-ffast-math', '-fopenmp', '-o', 'lake', join(HERE, 'lake.cpp')])
-    // f, the horizon, the disc: Today's phone frame and its desk frame
-    // (components/station/print/print.json) stand on these.
-    const phone = ['.62', '.5', '.267', 'fujiX=.215', 'fujiH=.200', 'fujiW=.50']
-    const desk = ['.80', '.635', '.435', '.26', 'signX=5.4', 'signZ=11.8', 'poleX=-6.5', 'fujiX=.36', 'fujiH=.23', 'fujiW=.55', 'platZ=5.6', 'trainX=3']
-    for (const [name, day, exposure, bloom] of [['night', '0', '1.0', '.22'], ['day', '1', '.98', '.16']]) {
-      run('./lake', [`${name}.bin`, '780', '1688', '9', day, '.498', ...phone])
-      art('finish', `${name}.bin`, join(OUT, `lake-${name}.webp`), exposure, bloom)
-      run('./lake', [`${name}-wide.bin`, '2160', '1350', '9', day, ...desk])
-      art('finish', `${name}-wide.bin`, join(OUT, `lake-${name}-wide.webp`), exposure, bloom, '1920x1200')
+      .replace('FACES', faces('Rounded', 'm-plus-rounded-1c', 800, text))
+    await print('sign', 930, 420, type('sign.html', 'つじかなん'))
+    // The train's paint: each part in its colours, lit, and its glass.
+    for (const [part, width, height] of [['side', 3900, 560], ['head', 3900, 560], ['face', 1160, 1120]]) {
+      for (const as of ['paint', 'lit', 'glass']) await print(`${part}-${as}`, width, height, type('livery.html', 'つじ').replace('PART', part).replace('AS', as))
+    }
+    run('g++', ['-O3', '-march=native', '-ffast-math', '-fopenmp', '-o', 'sky', join(HERE, 'sky.cpp')])
+    // The two frames, Today's on a phone and at the desk. The disc (sx, sy)
+    // stands on the dial's centre (components/station/print/dreamLake.js);
+    // the horizon (hz) is low, so that the place fills what the dial, the
+    // missions and Depart leave open. The rest is where things stand in it,
+    // in metres: scene.py.
+    const frames = {
+      '': [1080, 2337, 128, ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
+        ['edge=8.2', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'fuji=1100']],
+      '-wide': [1920, 1200, 128, ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
+        ['edge=9.6', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=2.42', 'bench=1.2', 'benchy=8.2', 'head=3.5', 'fuji=900']],
+    }
+    for (const [name, day, exposure, bloom] of [['night', '0', '1.0', '.22'], ['day', '1', '.96', '.07']]) {
+      for (const [wide, [width, height, samples, frame, place]] of Object.entries(frames)) {
+        const size = [width, height].map(String)
+        const air = [day, ...frame, `ar=${width / height}`]
+        run('./sky', ['env', 'env.bin', '2048', '1024', ...air])
+        run('./sky', ['view', 'view.bin', ...size, ...air])
+        run(python, [join(HERE, 'scene.py'), 'lake.bin', ...size, String(samples), day, ...frame, ...place])
+        art('finish', 'lake.bin', join(OUT, `lake-${name}${wide}.webp`), exposure, bloom)
+      }
     }
   }
   if (wants('grounds')) art('grounds', OUT)

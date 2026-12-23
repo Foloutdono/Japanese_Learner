@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { cdp, userEvent } from 'vitest/browser'
+import { cdp, page, userEvent } from 'vitest/browser'
 import { LangProvider } from './LangContext'
 import { pastStyle } from './testing/boardingStyle'
 import './index.css'
@@ -688,6 +688,45 @@ function paintOf(token) {
   return colour
 }
 const LINES = ['kana', 'vocab', 'kanji', 'grammar', 'reading', 'translation', 'dictation']
+
+// Dream lake's front (plan 358): the wide picture stands on the window's
+// foot, as wide as it (or as tall), and what is said over it is placed by
+// where its things are: Fuji's peak 47.4% up, an eighth right of the
+// middle, the train's roof 38.6% up. 辻 once hung over the sign and the
+// train.
+describe('the front door in Dream lake (plan 358)', () => {
+  afterEach(async () => {
+    document.documentElement.removeAttribute('data-skin')
+    await page.viewport(1100, 800)
+  })
+  for (const [w, h] of [[1440, 900], [1280, 600], [1920, 1080], [1100, 820]]) {
+    it(`hangs 辻 in the sky over Fuji and ends Board over the train at ${w}×${h}`, async () => {
+      await page.viewport(w, h)
+      document.documentElement.setAttribute('data-skin', 'dream')
+      await render(<Door />)
+      await settle(800)
+      const tall = Math.max(h, w * 0.625)
+      const hub = box($('.desk-front__hub'))
+      expect(hub.top).toBeGreaterThanOrEqual(0)
+      expect(hub.bottom).toBeLessThanOrEqual(h - tall * 0.474 + 1)
+      expect(Math.abs(mid(hub) - (w / 2 + tall * 0.2))).toBeLessThan(2)
+      expect(hub.height).toBeGreaterThan(120)
+      const board = box($('[data-action="board"]'))
+      expect(board.bottom).toBeLessThanOrEqual(h - tall * 0.386)
+      expect(box($('.brd__q')).top).toBeGreaterThan(0)
+      expect(box($('.brd__q')).right).toBeLessThan(hub.left)
+    })
+  }
+
+  it('keeps the sign-in whole on a short window, its head too', async () => {
+    await page.viewport(1280, 600)
+    document.documentElement.setAttribute('data-skin', 'dream')
+    await render(<Door authMode="login" />)
+    await settle(800)
+    expect(box(inBlock('.brd__q')).top).toBeGreaterThanOrEqual(0)
+    expect(box(inBlock('.btn-depart')).bottom).toBeLessThanOrEqual(600)
+  })
+})
 
 describe('the front door on the desk (P10, plans 140, 163)', () => {
   it('stands the promise over Board at the paper\'s margin, on the gold road into the hub', async () => {

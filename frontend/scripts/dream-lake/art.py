@@ -1,8 +1,8 @@
 """夢の湖 — Dream lake's pictures, finished and drawn (plan 358).
 
-Called by build.mjs, which renders the scene (lake.cpp) and
-sets the sign's type and the masks first. Everything here is light in linear, set in sRGB once at the
-end:
+Called by build.mjs, which renders the scene (sky.cpp, scene.py) and sets
+the type and the masks first. Everything here is light in linear, set in
+sRGB once at the end:
 
   finish    the scene's floats to a picture: a bloom, a soft lens, a grain
   ribbon    the inner screens' ground: ribbons of light on a slow ramp
@@ -51,7 +51,7 @@ def load(f):
     return np.fromfile(f, '<f4', offset=8).reshape(h, w, 3)
 
 
-def finish(f, out, exposure=1., bloom=.22, q=82, size=None):
+def finish(f, out, exposure=1., bloom=.22, q=82):
     x = load(f)
     h, w, _ = x.shape
     s = min(w, h) / 780
@@ -65,10 +65,6 @@ def finish(f, out, exposure=1., bloom=.22, q=82, size=None):
     r = np.hypot((xx - w / 2) / w, (yy - h / 2) / h)
     y = y * (1 - .06 * np.clip(r * 1.4 - .35, 0, 1)[..., None])
     y = y + np.random.default_rng(1).normal(0, .004, (h, w, 1))
-    if size:
-        im = Image.fromarray((np.clip(y, 0, 1) * 255 + .5).astype('u1'))
-        im.resize(size, Image.LANCZOS).save(out, quality=q, method=6)
-        return
     write(y, out, q)
 
 
@@ -254,14 +250,8 @@ def still(src, out, width=585):
 
 if __name__ == '__main__':
     what, *args = sys.argv[1:]
-    if what == 'texture':        # the sign's picture as the scene's linear floats
-        a = np.asarray(Image.open(args[0]).convert('RGB')).astype('f4') / 255
-        a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4).astype('<f4')
-        with open(args[1], 'wb') as f:
-            f.write(np.array([a.shape[1], a.shape[0]], '<i4').tobytes() + a.tobytes())
-    elif what == 'finish':
-        size = tuple(int(v) for v in args[4].split('x')) if len(args) > 4 else None
-        finish(args[0], args[1], float(args[2]), float(args[3]), size=size)
+    if what == 'finish':
+        finish(args[0], args[1], float(args[2]), float(args[3]))
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':

@@ -1850,7 +1850,7 @@ python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; num
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
-node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 358; g++, numpy, scipy, Pillow, Chromium)
+node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 358; g++, Blender's bpy, numpy, scipy, Pillow, Chromium)
 ```
 
 Today's gate stands on a print drawn ahead of time (plan 205):
