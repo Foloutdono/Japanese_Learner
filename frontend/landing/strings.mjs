@@ -198,7 +198,7 @@ const fr = facts => {
     features: {
       kicker: 'Fonctionnalités',
       h2: 'Kana, kanji, grammaire, analyseur : chaque fonctionnalité en action',
-      body: "Choisis une fonctionnalité : l'extrait montre l'app telle qu'elle est, sans montage.",
+      body: "Choisis une fonctionnalité : voici l'app telle qu'elle est, sans retouche.",
       tabsLabel: 'Fonctionnalités',
       devicesLabel: 'Appareil',
       devices: { phone: 'Téléphone', desk: 'Ordinateur' },
@@ -449,7 +449,7 @@ const en = facts => {
     features: {
       kicker: 'Features',
       h2: 'Kana, kanji, grammar, the analyser: every feature in action',
-      body: 'Pick a feature: the clip shows the app as it is, unedited.',
+      body: 'Pick a feature: this is the app as it is, unedited.',
       tabsLabel: 'Features',
       devicesLabel: 'Device',
       devices: { phone: 'Phone', desk: 'Computer' },
@@ -696,7 +696,7 @@ const es = facts => {
     features: {
       kicker: 'Funciones',
       h2: 'Kana, kanji, gramática, analizador: cada función en acción',
-      body: 'Elige una función: el video muestra la app tal como es, sin editar.',
+      body: 'Elige una función: esta es la app tal como es, sin editar.',
       tabsLabel: 'Funciones',
       devicesLabel: 'Dispositivo',
       devices: { phone: 'Teléfono', desk: 'Computadora' },
