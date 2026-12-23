@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "solo-games",
+      "kind": "update",
+      "date": "2026-12-23",
+      "action": {
+        "to": "/practice/games",
+        "label": {
+          "en": "Play",
+          "fr": "Jouer",
+          "es": "Jugar",
+          "id": "Main"
+        }
+      },
+      "title": {
+        "en": "Six games to play in Japanese",
+        "fr": "Six jeux pour jouer en japonais",
+        "es": "Seis juegos para jugar en japonés",
+        "id": "Enam permainan dalam bahasa Jepang"
+      },
+      "lead": {
+        "en": "Practice now has a Play side: a crossword, a mystery word, karuta, shiritori and two kanji games, beside your duels.",
+        "fr": "Pratique a maintenant un côté Jouer : mots croisés, mot mystère, karuta, shiritori et deux jeux de kanji, à côté de tes duels.",
+        "es": "Práctica ahora tiene un lado Jugar: crucigrama, palabra misteriosa, karuta, shiritori y dos juegos de kanji, junto a tus duelos.",
+        "id": "Latihan kini punya sisi Main: teka-teki silang, kata misteri, karuta, shiritori, dan dua permainan kanji, di samping duelmu."
+      },
+      "body": {
+        "en": "The games use the words you have already met as soon as there are enough of them, and each one is offered at the levels with enough to play with. The mystery word changes every day and is the same for everyone. Games cost no credits.",
+        "fr": "Les jeux reprennent les mots que tu as déjà vus dès qu'il y en a assez, et chacun est proposé aux niveaux assez fournis. Le mot mystère change chaque jour et il est le même pour tout le monde. Les jeux ne coûtent aucun crédit.",
+        "es": "Los juegos usan las palabras que ya has visto en cuanto hay suficientes, y cada uno se ofrece en los niveles con contenido suficiente. La palabra misteriosa cambia cada día y es la misma para todos. Los juegos no cuestan créditos.",
+        "id": "Permainan memakai kata yang sudah kamu temui begitu jumlahnya cukup, dan masing-masing tersedia di tingkat yang isinya memadai. Kata misteri berganti setiap hari dan sama untuk semua orang. Permainan tidak memakai kredit."
+      }
+    },
+    {
       "id": "past-the-level",
       "kind": "update",
       "date": "2026-12-22",

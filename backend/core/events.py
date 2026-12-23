@@ -260,6 +260,10 @@ EVENTS: dict[str, frozenset[str]] = {
     "drill_start":    frozenset({"source", "count"}),
     "drill_finish":   frozenset({"cells", "kanji"}),
     "drill_share":    frozenset({"how"}),
+    # 遊び (plan 358): a solo game dealt, and one finished, both written
+    # by the server (routes/games.py). Never a score nor a word spelt.
+    "game_start":     frozenset({"game", "level"}),
+    "game_done":      frozenset({"game", "level"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -413,11 +417,17 @@ _MISSION_KINDS = frozenset({
     "days_7", "days_30", "days_100", "exam_passed", "ranked_win",
 })
 
+# The solo games and their levels (study/games.py, plan 358).
+_GAMES = frozenset({"crossword", "mystery", "karuta", "shiritori", "pieces", "cross"})
+_GAME_LEVELS = frozenset({"N5", "N4", "N3", "N2", "N1"})
+
 VALUES: dict[str, dict[str, frozenset[str]]] = {
     "recap_share": {
         "period": frozenset({"week", "month"}),
         "theme":  frozenset({"light", "dark"}),
     },
+    "game_start": {"game": _GAMES, "level": _GAME_LEVELS},
+    "game_done":  {"game": _GAMES, "level": _GAME_LEVELS},
     "drill_start": {
         "source": frozenset({"recent", "level", "list"}),
     },

@@ -111,6 +111,10 @@ export const EVENTS = {
   drill_start: ['source', 'count'],
   drill_finish: ['cells', 'kanji'],
   drill_share: ['how'],
+  // The solo games (plan 358), both written by the server: which game and
+  // level, never a score nor a word spelt.
+  game_start: ['game', 'level'],
+  game_done: ['game', 'level'],
   // Missions (plan 331): written by the server; the scope and the catalogue's id.
   mission_done: ['scope', 'kind'],
   mission_claimed: ['scope', 'kind'],
@@ -174,6 +178,14 @@ export const VALUES = {
   recap_share: {
     period: ['week', 'month'],
     theme: ['light', 'dark'],
+  },
+  game_start: {
+    game: ['crossword', 'mystery', 'karuta', 'shiritori', 'pieces', 'cross'],
+    level: ['N5', 'N4', 'N3', 'N2', 'N1'],
+  },
+  game_done: {
+    game: ['crossword', 'mystery', 'karuta', 'shiritori', 'pieces', 'cross'],
+    level: ['N5', 'N4', 'N3', 'N2', 'N1'],
   },
   drill_start: {
     source: ['recent', 'level', 'list'],

@@ -28,7 +28,7 @@ vi.mock('./cachedJson', () => ({
 // Each store by its path, as stores/remote reaches it.
 const NAMES = {
   '/api/today': 'today', '/api/credits': 'credits', '/api/journey/status': 'journey', '/api/stats': 'stats',
-  '/api/basics': 'basics', '/api/practice/record': 'record', '/api/agenda': 'agenda', '/api/pvp': 'duels',
+  '/api/basics': 'basics', '/api/practice/record': 'record', '/api/agenda': 'agenda', '/api/pvp': 'duels', '/api/games': 'games',
   '/api/missions/book': 'missionsBook',
 }
 vi.mock('../stores/remote', () => ({ warmStore: path => stores[NAMES[path]]() }))
@@ -51,7 +51,7 @@ async function answerAll() {
 beforeEach(() => {
   calls.length = 0
   pending.length = 0
-  for (const name of ['today', 'credits', 'journey', 'stats', 'basics', 'record', 'agenda', 'duels', 'missionsBook', 'print']) stores[name] = warm(name)
+  for (const name of ['today', 'credits', 'journey', 'stats', 'basics', 'record', 'agenda', 'duels', 'games', 'missionsBook', 'print']) stores[name] = warm(name)
   stores.samples = vi.fn(source => warm(`samples:${source}`)())
   stores.cachedJson = vi.fn((path, _s, ttlMs) => warm(`${path} ${ttlMs}`)())
   forgetWarm()
@@ -96,6 +96,7 @@ describe('warmGates', () => {
       `${GATE_PATHS.week} 0`,
       'agenda',
       'duels',
+      'games',
       'missionsBook',
     ])
   })

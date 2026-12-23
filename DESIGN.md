@@ -1506,6 +1506,15 @@ the gate left no room for an eighth: plan 290 folds them and raises
 each as a sheet (the owner's pick D4 of the canvas "Tsuji — the practice
 gate", improved).
 
+- **The phone's gate has two sides** (plan 358, the owner's pick B of the
+  canvas « Tsuji — où placer les jeux »). A band over the plates,
+  *S'exercer · Jouer*, turns the gate to its games: the duels as the
+  holder draws them, then the six solo games, folded as the platforms
+  are. The band is the console's own, its lit side the selection's. The
+  games' side is a path (`/practice/games`), so a letter and a game's way
+  out lead to it, and the swipe between gates is left to the tab bar. The
+  desk has no band: its rail's gate of games is the duels' hall
+  (*The solo games*).
 - **Three groups, one order** (plan 290). What a learner takes in
   (*Comprendre*: reading, comprehension, dictation), what they make
   (*S'exprimer*: translation, composition, 会話, the kanji drill) and the paper that tests
@@ -1658,7 +1667,8 @@ rest of the app is refused:
   the rush, the rival's blue, the quick note's cyan);
 - music.
 
-It is no precedent. The duels' hall, a duel's cover, the board and every
+It is no precedent (the solo games have fills of their own, and none of this:
+*The solo games*). The duels' hall, a duel's cover, the board and every
 other screen are the station's, and no `--duel-*` ink is read outside
 the run and its result. Today's key to the duels (plan 287) is the gate's
 reader, not the arcade (*The gate button*).
@@ -1742,6 +1752,42 @@ falls on 0:00 (`frontend/scripts/duel-music/README.md`). It plays on the
 ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
+
+### The solo games (遊び, plan 358)
+
+Six games the owner played as prototypes and kept: the crossword, the
+mystery word, karuta, shiritori, kanji in pieces and the kanji cross
+(`components/games/`, `screens/GameRun.jsx`, `study/games.py`).
+
+- **A game costs nothing and pays nothing.** No credit, no XP, no studied
+  day: it is played for itself. The learner keeps a best per game and
+  level, and it is told to nobody.
+- **A game is offered only where the course fills it.** Shiritori starts
+  at N4 and the cross at N3 (`OFFERED`, both sides held equal); a learner
+  under it is shown the first level it has, never a thin deal. The words
+  are the course's, and the learner's own come first.
+- **One screen, no scroll.** The head (the way out, the game, its level,
+  its figure), the board, the keys. The board is sized by what the keys
+  leave (container units), so 360×640 holds a whole grid. On the desk a
+  game with a keyboard sets its board beside it.
+- **The board is paper, in both themes** (`--paper`, sumi on it): cells,
+  karuta's cards, the sheet a kanji is put together on. It stands on the
+  page inside an edge of its own (`--game-edge`), since in light the page
+  is paper too. Tiles to pick from are the page's surface; the keyboard is
+  the chrome's sumi.
+- **Three inks say what an answer was**: the correct's green, the
+  station's gold for near, the wrong's red, each also said by a mark, a
+  shake or a word. Gold is the pen's place. They are fills, which the rest
+  of the app refuses, and no `--game-*` ink is read outside `.gms`. The
+  games are nobody's line: their plates wear the duels' `--pass-ink`.
+- **The keyboard is the kana table**, a column a row of it, no small kana:
+  a grid writes them full size, as Japanese crosswords do, and the sheet
+  says so. The two keys in や's gaps are printed as what they make (が, ぱ)
+  and change the kana just typed. A computer's keys type rōmaji.
+- **Karuta is the reader's voice**, and its clock starts with it; where
+  there is none the word is written instead, and the game goes on.
+- **The end gives the words back**: what the game was played on, written,
+  read and meant. No burst: that is the duel's.
 
 ## Space
 
@@ -2567,6 +2613,9 @@ line here says otherwise.
   page stacks and scrolls. (The mock exam left the split for its own
   page in plan 200, below.) The
   phone keeps its screens.
+- **The rail's fourth gate is Games** (plan 358). It opens the duels' hall,
+  as it did under the duels' name, and the six solo games hang there under
+  the duels, three to a row. The phone's games path leads to it.
 - **Every platform's specimen hangs on the Practice gate** (plan 165, the
   last board of the same canvas). The six plates were five grade rows
   each, most of them "Not yet", the record and the grades a plate opens

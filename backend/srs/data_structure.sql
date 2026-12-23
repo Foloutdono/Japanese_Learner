@@ -1139,6 +1139,24 @@ CREATE TABLE mailbox_reads (
 );
 ALTER TABLE mailbox_reads ENABLE ROW LEVEL SECURITY;
 
+-- ── 遊び — the solo games' records ────────────────────────────────
+-- Owned by routes/games.py (plan 358). One row per game and level a
+-- learner has finished: the best figure (null while a mystery word has
+-- never been found), the games played, and the day's word last played
+-- with its tries (0 = not found). No word a learner spelt is kept.
+CREATE TABLE game_records (
+    user_id    TEXT NOT NULL,
+    game       TEXT NOT NULL,
+    level      TEXT NOT NULL,
+    best       INTEGER,
+    plays      INTEGER NOT NULL DEFAULT 0,
+    day        DATE,
+    day_score  INTEGER,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, game, level)
+);
+ALTER TABLE game_records ENABLE ROW LEVEL SECURITY;
+
 -- ── 時間割 — the learner's weekly agenda ───────────────────────────
 -- Owned by routes/agenda.py (plan 181). One row per study block: a
 -- subject, the weekdays it repeats on (a bit mask, Monday = bit 0) and

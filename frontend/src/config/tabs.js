@@ -73,14 +73,16 @@ export function getDeskTabs(t) {
 // whole in the window with room for neither (plan 248). The path stays
 // the phone's, behind the pass, so a bookmark and the trail's route
 // patterns read it unchanged; on the desk the pass's gate is not lit
-// while the duels' is, as with a place (plan 269).
+// while the duels' is, as with a place (plan 269). Since plan 358 the
+// hall holds the solo games too, under the duels, and the gate says
+// Games: the phone has them on Practice's other side.
 export const DESK_DUELS_PATH = '/profile/duels'
 
 /** The rail's gates, top to bottom: the five, and the duels after Practice. */
 export function getDeskGates(t) {
   const gates = getDeskTabs(t)
   const at = gates.findIndex(g => g.id === 'practice') + 1
-  return [...gates.slice(0, at), { id: 'duels', path: DESK_DUELS_PATH, label: t.pvpTitle }, ...gates.slice(at)]
+  return [...gates.slice(0, at), { id: 'duels', path: DESK_DUELS_PATH, label: t.games?.title }, ...gates.slice(at)]
 }
 
 /** The gate `pathname` lights on the rail: the duels' for their hall and

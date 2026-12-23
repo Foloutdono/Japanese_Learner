@@ -114,6 +114,8 @@ WITH routes(route) AS (VALUES
     ('/practice/conversation/:scenario/:mode'),
     ('/practice/drill'),
     ('/practice/drill/run'),
+    ('/practice/games'),
+    ('/practice/games/:game/:level'),
     ('/dictionary'),
     ('/dictionary/analyzer'),
     ('/profile'),
@@ -247,6 +249,21 @@ WHERE name IN ('drill_start', 'drill_finish', 'drill_share')
   AND at >= now() - ({{days}} || ' days')::interval
   AND user_id NOT IN {{snippet: internal_users}}
 GROUP BY 1, 2, 3 ORDER BY 1, 4 DESC;
+
+-- ==== question
+-- title: Jeux solo (遊び)
+-- display: table
+-- size: 12x7
+-- description: plan 358 : par jeu et niveau, les parties distribuées et finies. Jamais un score ni un mot écrit.
+SELECT props->>'game' AS "Jeu", props->>'level' AS "Niveau",
+       count(*) FILTER (WHERE name = 'game_start') AS "Commencées",
+       count(*) FILTER (WHERE name = 'game_done') AS "Finies",
+       count(DISTINCT user_id) AS "Apprenants"
+FROM event_log
+WHERE name IN ('game_start', 'game_done')
+  AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1, 2 ORDER BY 3 DESC;
 
 -- ==== question
 -- title: Chansons mises en decks (歌)

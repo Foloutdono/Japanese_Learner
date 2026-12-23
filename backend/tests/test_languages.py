@@ -487,6 +487,8 @@ def stand_in(client):
         "/api/dictionary": "/api/dictionary?category=vocab&q=water",
         "/api/drill/kanji": "/api/drill/kanji?source=list&chars=" + quote("人口"),
     "/api/drill/candidates": "/api/drill/candidates?source=level&level=N5",
+        "/api/games/word": "/api/games/word?kana=" + quote("さくら"),
+        "/api/games/{game}/{level}": "/api/games/mystery/N5",
         "/api/dictionary/favorites": "/api/dictionary/favorites",
         "/api/mailbox": "/api/mailbox",
         "/api/frequency/{domain}/card": "/api/frequency/vocab/card?tier=1&mode=vocab.flashcard.f2b",

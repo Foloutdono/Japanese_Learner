@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { Bar, Leave } from '../components/chrome/Bar'
 import { ConsoleBand } from '../components/chrome/Console'
@@ -13,6 +13,9 @@ import { playClick } from '../lib/audio'
 import { FriendSheet } from '../components/pvp/FriendSheet'
 import { EloCurve, EloMove, Verdict } from '../components/pvp/parts'
 import { errorKey, hoursLeft, levelName, nameOf } from '../domain/duel'
+import { useDesk } from '../hooks/useDesk'
+import { SoloGames } from '../components/games/SoloGames'
+import { GAMES_PATH } from '../domain/games'
 
 // ── 対戦 — the duels' hall (plan 279, H3) ──────────────────────────
 // Behind the holder's door: the two platforms as cards (a ranked sprint
@@ -26,12 +29,19 @@ import { errorKey, hoursLeft, levelName, nameOf } from '../domain/duel'
 // strangers' runs waiting for an opponent that a ranked sprint could deal
 // them (plan 315), each a seat to take: its cover names the price before
 // « Partir » pays it, and never the score to beat before the run starts.
+//
+// On the desk the hall is the rail's gate of games (plan 358): the solo
+// games hang under the duels, in the room the hall left empty. On a phone
+// they are on Practice's other side, and the way back is wherever the
+// learner came in from, there or the holder.
 const STATION = stationFor('/profile/duels')
 
 export default function DuelsScreen({ session }) {
   const { t, lang } = useLang()
   const navigate = useNavigate()
   const { data, failed } = useDuels()
+  const desk = useDesk()
+  const fromGames = useLocation().state?.from === GAMES_PATH
   const [sheet, setSheet] = useState(false)
   const [error, setError] = useState(null)
   const busy = useRef(false)
@@ -62,8 +72,9 @@ export default function DuelsScreen({ session }) {
 
   return (
     <main id="main-content" className="pvp" style={{ '--line-color': 'var(--pass-ink)' }}>
-      <Bar code={STATION.code} title={t.pvpTitle} color="var(--pass-ink)" aside={<Leave to="/profile">{t.profileTitle}</Leave>} />
+      <Bar code={STATION.code} title={t.pvpTitle} color="var(--pass-ink)" aside={fromGames ? <Leave to={GAMES_PATH}>{t.games.title}</Leave> : <Leave to="/profile">{t.profileTitle}</Leave>} />
       {data ? <Hall data={data} t={t} lang={lang} go={go} error={error} /> : failed ? <p className="pvp-run__fail">{t.pvpErrFailed}</p> : <Loading />}
+      {desk && <SoloGames />}
       <FriendSheet open={sheet} onClose={() => setSheet(false)} session={session} />
     </main>
   )

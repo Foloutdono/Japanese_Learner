@@ -1,9 +1,9 @@
 import { useId, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { useProfileSummaryState } from '../stores/profileSummary'
 import { usePracticeRecord } from '../stores/practiceRecord'
-import { getSections, PRACTICE_GROUPS } from '../config/tabs'
+import { DESK_DUELS_PATH, getSections, PRACTICE_GROUPS } from '../config/tabs'
 import { beginDeparture } from '../stores/departure'
 import { board } from '../stores/boarding'
 import { playAnnouncement } from '../lib/audio'
@@ -19,6 +19,10 @@ import { useStationSamples } from '../stores/stationSamples'
 import { PracticeSpecimen } from '../components/practice/PracticeSpecimen'
 import { DrillSpecimen } from '../components/drill/DrillSpecimen'
 import { LEVELS } from '../domain/sentenceSource'
+import { Console, ConsoleBand } from '../components/chrome/Console'
+import { DuelsInsert } from '../components/pvp/DuelsInsert'
+import { SoloGames } from '../components/games/SoloGames'
+import { GAMES_PATH } from '../domain/games'
 
 // ── 実践 — the Practice gate: seven platforms (plan 068, plates since 094, 作文 since 125, 会話 since 217) ──
 // Reading practice, reading comprehension, dictation, translation,
@@ -55,6 +59,16 @@ import { LEVELS } from '../domain/sentenceSource'
 // under it never moves. The last grade's ride waits over the groups,
 // boarded in one tap, once there is one to resume.
 //
+// ── Two sides on the phone: the exercises and the games (plan 358) ──
+// The owner's pick B of the canvas "Tsuji — où placer les jeux": the gate
+// was full to the pixel with eight platforms and the bar has no room for a
+// sixth gate, so a band over the plates (S'exercer · Jouer) turns the gate
+// to its games. That side is a path of its own (`/practice/games`), so a
+// letter, a bookmark and a game's way out lead to it: the duels at its
+// head, as the holder draws them, and the six solo games under them
+// (components/games/SoloGames). The desk keeps the games in the duels'
+// hall, which its rail has a gate for, and sends this path there.
+//
 // ── On the desk, every platform's specimen (A, plan 165) ──
 // Each plate holds, under its name, a line saying what the run asks
 // and the run's own card in a well (components/practice/PracticeSpecimen),
@@ -85,7 +99,7 @@ const TAG = {
 }
 const EXAM = '/practice/exam'
 
-export default function PracticeScreen({ session = null }) {
+export default function PracticeScreen({ session = null, side = 'practice' }) {
   const { t } = useLang()
   const desk = useDesk()
   const platforms = getSections('practice', t)
@@ -106,7 +120,9 @@ export default function PracticeScreen({ session = null }) {
 
   // 案内 — the plates are drawn from config, so the gate is ready at
   // once (plan 100).
-  const guide = useGuide('practice', true)
+  const guide = useGuide('practice', side === 'practice')
+
+  if (side === 'games') return desk ? <Navigate to={DESK_DUELS_PATH} replace /> : <Games />
 
   return (
     <main id="main-content" className="practice practice--gate">
@@ -115,6 +131,37 @@ export default function PracticeScreen({ session = null }) {
       {desk
         ? <Specimens platforms={platforms} grade={grade} onDepart={depart} />
         : <Platforms platforms={platforms} grade={grade} session={session} onDepart={depart} />}
+    </main>
+  )
+}
+
+/** The gate's two sides, a tap apart (plan 358): never a swipe, which
+ *  walks the tab bar's gates from here as from every screen. */
+function Sides({ value }) {
+  const { t } = useLang()
+  const navigate = useNavigate()
+  return (
+    <Console className="prc-sides">
+      <ConsoleBand
+        label={t.tabPractice}
+        value={value}
+        onChange={side => navigate(side === 'games' ? GAMES_PATH : '/practice', { replace: true })}
+        options={[{ key: 'practice', label: t.games.practise }, { key: 'games', label: t.games.play }]}
+      />
+    </Console>
+  )
+}
+
+/** The phone's other side: the duels, then the solo games. */
+function Games() {
+  const { t, lang } = useLang()
+  const navigate = useNavigate()
+  return (
+    <main id="main-content" className="practice practice--gate">
+      <h1 className="sr-only">{t.games.title}</h1>
+      <Sides value="games" />
+      <DuelsInsert t={t} lang={lang} navigate={to => navigate(to, { state: { from: GAMES_PATH } })} />
+      <SoloGames />
     </main>
   )
 }
@@ -148,6 +195,7 @@ function Platforms({ platforms, grade, session, onDepart }) {
 
   return (
     <>
+      <Sides value="practice" />
       {rideSection && (
         <GateResume
           section={rideSection}
