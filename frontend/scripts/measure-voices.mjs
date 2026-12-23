@@ -38,7 +38,7 @@ const only = args.filter(a => !a.startsWith('--'))
 // Runs in the page. Kept as a plain function so it can be handed over
 // whole; it reads only globalThis.TsujiVoices.
 async function measureAll(only) {
-  const { VOICE_EVENTS, voiceOut, voiceLevel } = globalThis.TsujiVoices
+  const { VOICE_EVENTS, DREAM_VOICES, voiceOut, voiceLevel } = globalThis.TsujiVoices
   const RATE = 48000
   const SECONDS = 4
   const WINDOW = Math.round(RATE * 0.042)
@@ -95,7 +95,9 @@ async function measureAll(only) {
     if (only.length && !only.includes(event.key)) continue
     const metric = event.meter === 'peak' ? 'peak' : 'loud'
     let base = null
-    for (const variant of event.variants) {
+    // The second style's voice (plan 358) is levelled as a variant is,
+    // against the station's default.
+    for (const variant of [...event.variants, DREAM_VOICES[event.key]].filter(Boolean)) {
       const bus = figures(await render(event, variant, false))
       const phone = figures(await render(event, variant, true))
       // An event whose first voice is silence names its own target.
@@ -119,7 +121,7 @@ let rows
 try {
   const page = await browser.newPage()
   await page.setContent('<!doctype html><title>meter</title>')
-  await page.addScriptTag({ content: await voicesBundle() })
+  await page.addScriptTag({ content: await voicesBundle({ dream: true }) })
   rows = await page.evaluate(measureAll, only)
 } finally {
   await browser.close()

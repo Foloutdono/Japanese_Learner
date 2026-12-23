@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { track } from '../lib/track'
+import { chromeColor } from '../domain/skin'
 
 // ── The theme choice (plan 074) ──────────────────────────────
 // Three-valued — dark, light, or auto — while the <html data-theme>
@@ -12,15 +13,13 @@ import { track } from '../lib/track'
 // the canvas's service cards.
 const THEME_KEY = 'jp-theme'
 
-// --bg-main of each theme, for the browser's own chrome (the installed
-// app's status bar). Mirrored in index.html's blocking script, which
-// paints it before React runs; a change here is a change there.
-const THEME_COLOR = { dark: '#17151a', light: '#f6f1e4' }
-
+// The browser's own chrome (the installed app's status bar) takes the
+// colour of the style's ground in this theme (domain/skin.js).
 export function applyThemeAttribute(theme) {
-  document.documentElement.setAttribute('data-theme', theme)
+  const root = document.documentElement
+  root.setAttribute('data-theme', theme)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', THEME_COLOR[theme] ?? THEME_COLOR.dark)
+  if (meta) meta.setAttribute('content', chromeColor(root.getAttribute('data-skin'), theme))
 }
 
 export function osTheme() {
@@ -47,6 +46,21 @@ export function setThemeChoice(next) {
     else window.localStorage.setItem(THEME_KEY, next)
   } catch { /* private mode — the attribute below still applies */ }
   applyThemeAttribute(next === 'auto' ? osTheme() : next)
+}
+
+/** The theme on the screen now, light or dark, live: for what is drawn
+ *  from a picture rather than from the sheet's tokens (plan 358). */
+export function useShownTheme() {
+  const [shown, setShown] = useState(() => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark')
+  useEffect(() => {
+    const root = document.documentElement
+    const read = () => setShown(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark')
+    read()
+    const watch = new MutationObserver(read)
+    watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => watch.disconnect()
+  }, [])
+  return shown
 }
 
 export function useThemeChoice() {

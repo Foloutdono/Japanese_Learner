@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── 机 — first contact on a wide window (plans 122, 140, 163) ──────
@@ -78,13 +79,14 @@ beforeEach(() => {
 })
 afterEach(() => { document.querySelectorAll('[data-probe-modal]').forEach(n => n.remove()) })
 
-async function board({ onComplete = vi.fn(), onExit = vi.fn() } = {}) {
+async function board({ onComplete = vi.fn(), onExit = vi.fn(), atStyle = false } = {}) {
   await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={onComplete} onExit={onExit} guest />
     </LangProvider>
   )
   await settle(150)
+  if (!atStyle) await pastStyle()
 }
 
 /** The kana → the line, a reader of both scripts. */

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { cdp, userEvent } from 'vitest/browser'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── 机 — first contact at a desk (plan 122) ─────────────────────────
@@ -100,13 +101,14 @@ afterEach(() => {
   refusal.current = null
 })
 
-async function board({ onComplete = vi.fn(), onExit = vi.fn(), guest = false } = {}) {
+async function board({ onComplete = vi.fn(), onExit = vi.fn(), guest = false, atStyle = false } = {}) {
   await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={onComplete} onExit={onExit} guest={guest} />
     </LangProvider>
   )
   await settle(150)
+  if (!atStyle) await pastStyle()
 }
 
 const box = el => el.getBoundingClientRect()

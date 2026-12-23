@@ -33,6 +33,7 @@ import { swUpdate } from './stores/swUpdate'
 import { isNative } from './lib/platform'
 import { takeEntry } from './lib/frontEntry'
 import { noteArrival, noteReferral } from './lib/arrival'
+import { loadSkinFaces } from './stores/skin'
 
 // The dead-bundle guard in index.html sets this before reloading; that
 // this module is running at all is the proof it worked, and clearing it
@@ -42,6 +43,10 @@ try { sessionStorage.removeItem('jp-bundle-reload') } catch { /* private mode */
 // Before the first render: a page a translator or an extension rewrote
 // must not take the whole app down on the next change of text.
 guardDom()
+
+// The style index.html put on before the first paint (plan 358) asks for
+// its faces now rather than when the first screen draws them.
+loadSkinFaces()
 
 // 入口 (plan 313): a link straight into the app notes where it came from,
 // as the landing page does for everyone it forwards (lib/arrival.js).

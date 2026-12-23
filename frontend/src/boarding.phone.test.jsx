@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── The boarding's contract at phone width (plans 075, 168, 247) ──
@@ -53,13 +54,14 @@ async function click(root, sel) {
   await settle(20)
 }
 
-async function mountFlow({ guest = false } = {}) {
+async function mountFlow({ guest = false, atStyle = false } = {}) {
   const screen = await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={() => {}} guest={guest} dryRun />
     </LangProvider>
   )
   await settle(60)
+  if (!atStyle) await pastStyle()
   return screen
 }
 

@@ -9,6 +9,8 @@ import { useProfileSummary } from '../../stores/profileSummary'
 import { useCredits } from '../../stores/credits'
 import { CardFace } from '../pass/PassCard'
 import { isDesk } from '../../hooks/useDesk'
+import { useSkin } from '../../stores/skin'
+import { DreamLevelUp } from './DreamLevelUp'
 
 // ── What happens when you earn something ──────────────────────
 // Two tiers, two sizes; see domain/rewardTier. Neither interrupts —
@@ -108,6 +110,7 @@ function RewardScene({ toast, dock, onDone }) {
   const summary = useProfileSummary()
   const credits = useCredits()
   const [leaving, setLeaving] = useState(false)
+  const dream = useSkin() === 'dream'
   // StrictMode runs effects twice in development, and playing a sound
   // is not idempotent — every reward fired its audio as an audible
   // flam. The timers below are safe by construction (cleanup clears
@@ -195,6 +198,25 @@ function RewardScene({ toast, dock, onDone }) {
   // dock); the pieces inside animate under other names and bubble here.
   const onExitEnd = e => {
     if (e.target === e.currentTarget && e.animationName.includes('levelup-out')) onDone?.()
+  }
+
+  // ── level, in Dream lake (plan 358) ──
+  // On a phone it is a scene over the page rather than a card at its
+  // head, so a tap puts it away at once.
+  if (dream) {
+    return createPortal(
+      <div
+        className={`levelup levelup--${material} levelup--dream${dock ? '' : ' levelup--scene'}${leaving ? ' levelup--leaving' : ''}`}
+        aria-live="polite"
+        onAnimationStart={onStart}
+        onAnimationEnd={onExitEnd}
+        onPointerDown={dock ? undefined : () => setLeaving(true)}
+      >
+        <span className="sr-only">{`${t.levelUp} ${t.level} ${level}`}</span>
+        <DreamLevelUp level={level} name={holderName(summary)} docked={Boolean(dock)} />
+      </div>,
+      dock ?? document.body,
+    )
   }
 
   // ── level ──

@@ -3,6 +3,8 @@ import { getAudioContext, getBuffer, whenUnlocked } from './context'
 import { busFor, playBuffer } from './mixer'
 import { isMuted, voiceLevel } from './settings'
 import { VOICE_EVENTS, VOICE_FAMILIES } from './recipes'
+import { DREAM_VOICES } from './recipesDream'
+import { currentSkin } from '../../stores/skin'
 import { voiceOut, later, warmHall } from './synth'
 
 // ── The voice palette ─────────────────────────────────────
@@ -75,9 +77,15 @@ export function getVoiceKey(eventKey) {
   return event.variants.some(v => v.key === picked) ? picked : event.variants[0].key
 }
 
+/**
+ * The voice a moment speaks in now. The sounds follow the style (plan
+ * 358): in Dream lake it is the style's own, where it has one, and the
+ * palette's choice waits for the station.
+ */
 export function getVoice(eventKey) {
   const event = byKey.get(eventKey)
   if (!event) return null
+  if (currentSkin() === 'dream' && DREAM_VOICES[eventKey]) return DREAM_VOICES[eventKey]
   const key = getVoiceKey(eventKey)
   return event.variants.find(v => v.key === key) ?? event.variants[0]
 }
@@ -130,7 +138,7 @@ const assetMissing = new Set()
 // often than not: ~100ms in the middle of the ticket gate on a phone
 // (plan 210).
 const HALL_BUSES = [...new Set(VOICE_EVENTS
-  .filter(e => e.variants.some(v => (v.space ?? 0) > 0))
+  .filter(e => [...e.variants, DREAM_VOICES[e.key]].some(v => (v?.space ?? 0) > 0))
   .map(e => e.category))]
 // How long the hall waits for idle time before it is made regardless,
 // a piece per callback: counted from the first request, so a page that

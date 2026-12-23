@@ -333,6 +333,10 @@ CREATE TABLE user_profiles (
     -- chosen, the device's language applies. Copied back onto the device
     -- on boot (frontend/src/lib/langChoice.js).
     ui_lang TEXT,
+    -- 衣替え (plan 358): the app's style ('station' | 'dream'), its look
+    -- and its sounds; NULL = never chosen, the station. Copied back onto
+    -- the device on boot (frontend/src/stores/skin.js).
+    ui_skin TEXT,
     -- 前回 (plan 291): the last ride a Learn station boarded, {path, at},
     -- a line's stop in a graded mode; the phone's Learn gate offers it
     -- again. NULL = none yet. routes/profile.py (clean_ride).

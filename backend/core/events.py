@@ -67,7 +67,8 @@ EVENTS: dict[str, frozenset[str]] = {
     # the viewport's class (phone / tablet / desk / wide; desk is
     # hooks/useDesk's 1100px line), `os` the family, `input` whether
     # the primary pointer is coarse, `reduced` prefers-reduced-motion.
-    "session_start":  frozenset({"platform", "vp", "os", "lang", "theme", "input",
+    # `skin` is the app's style (plan 358), as `theme` is its light.
+    "session_start":  frozenset({"platform", "vp", "os", "lang", "theme", "skin", "input",
                                  "standalone", "reduced"}),
 
     # ── みどりの窓口 — the boarding flow ─────────────────────────
@@ -92,10 +93,11 @@ EVENTS: dict[str, frozenset[str]] = {
     # Google, by a password (plan 270) or a link, boarded on an account
     # already, or a guest's.
     # `motive` stays for a client from before the card, which asked why.
+    # `skin`: the style they left in (plan 358), chosen or kept.
     "boarding_done":  frozenset({"motive", "kana_known", "level", "pace", "notifications", "lines", "ms",
                                  "level_how", "placed",
                                  "edited_goal", "edited_rhythm", "edited_hour", "edited_lines",
-                                 "named", "kept", "source"}),
+                                 "named", "kept", "source", "skin"}),
     # "Embarquer" mints an anonymous Supabase guest (lib/guest.js), so an
     # abandoned boarding leaves an auth user with no profile row. `from`
     # tells the two apart.
@@ -413,6 +415,9 @@ _MISSION_KINDS = frozenset({
     "days_7", "days_30", "days_100", "exam_passed", "ranked_win",
 })
 
+# The styles the app is drawn in (plan 358, routes/profile.UI_SKINS).
+_SKINS = frozenset({"station", "dream"})
+
 VALUES: dict[str, dict[str, frozenset[str]]] = {
     "recap_share": {
         "period": frozenset({"week", "month"}),
@@ -435,10 +440,12 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         "os":       frozenset({"ios", "android", "windows", "mac", "linux", "chromeos", "other"}),
         "lang":     frozenset(SPOKEN),
         "theme":    frozenset({"light", "dark", "auto"}),
+        "skin":     _SKINS,
         "input":    frozenset({"touch", "mouse"}),
     },
     "boarding_done": {
         "level_how": frozenset({"pick", "test"}),
+        "skin":      _SKINS,
         "placed":    frozenset({"N5", "N4", "N3", "N2", "N1"}),
         "kept":      frozenset({"google", "apple", "password", "link", "already", "none"}),
         # The door the learner came in by (plan 313, lib/arrival.js): the
@@ -494,12 +501,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
                               "main_mode", "today_mode", "card_contents",
                               "stage_before_reveal", "kanji_tour", "kana_tour",
                               "tour_trace", "grammar_tour", "breakdown_romaji",
-                              "auto_reveal", "ambiance", "study_preset"}),
+                              "auto_reveal", "ambiance", "study_preset", "skin"}),
         "value":   frozenset({"light", "dark", "auto", "fr", "en", "es", "es-ES",
                               "binary", "simple", "full",
                               "standard", "relaxed", "slow", "untimed",
                               "on", "off", "N5", "N4", "N3", "N2", "N1", "changed",
-                              "guided", "balanced", "focused"}),
+                              "guided", "balanced", "focused",
+                              "station", "dream"}),
     },
     "ai_use":       {"feature": _AI_FEATURES, "plan": _PLANS},
     "ai_refund":    {"feature": _AI_FEATURES},
@@ -533,7 +541,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         "where": frozenset({"error", "rejection"}),
         # The boarding's and the rides' steps, frontend/src/domain/
         # flowSteps.js; its test holds the flows to this list.
-        "step":  frozenset({"kana", "reveal", "level", "test", "card",
+        "step":  frozenset({"style", "kana", "reveal", "level", "test", "card",
                             "remind", "intro-scripts", "intro-sounds", "intro-table",
                             "intro-katakana", "intro-sentence", "intro-route",
                             "known", "known-dict", "known-back", "unknown",

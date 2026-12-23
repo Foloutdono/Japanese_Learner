@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import PRINT from './print.json'
 import { printHour, printName } from '../../../domain/printHour'
+import { dreamArt } from '../../../skin/art'
+import { LAKE, dreamLook, dreamName } from './dreamLake'
 
 // ── 浮世絵 — the print behind Today's gate (plan 205) ─────────────
 // The owner's pick of the canvas "Tsuji — Today, the visit card"
@@ -43,7 +45,7 @@ function loadScene(key) {
  *  on the sky's colours without it). Nothing is fetched before the frame
  *  has said which print it takes. */
 export function usePrintScene(name, device) {
-  const key = device ? `${name}-${device}` : null
+  const key = device && !dreamLook(name) ? `${name}-${device}` : null
   const [got, setGot] = useState(null)
   useEffect(() => {
     if (!key || scenes.has(key)) return undefined
@@ -57,6 +59,7 @@ export function usePrintScene(name, device) {
 /** Fetch a print ahead of the moment it is shown: a month's finish
  *  turns the print to night under a veil (plan 250). */
 export function preloadPrint(name, device) {
+  if (device && dreamLook(name)) { new Image().src = lakeArt(name, device); return }
   const key = device ? `${name}-${device}` : null
   if (key && !scenes.has(key)) loadScene(key)
 }
@@ -81,6 +84,12 @@ const WIDE = 0.7
 export function preloadHourPrint(desk, now = new Date()) {
   if (typeof window === 'undefined') return
   const device = desk || window.innerWidth / window.innerHeight > WIDE ? 'desk' : 'phone'
+  // Dream lake's own view (plan 358): its picture, no print.
+  const root = document.documentElement
+  if (root.getAttribute('data-skin') === 'dream') {
+    new Image().src = lakeArt(dreamName(root.getAttribute('data-theme')), device)
+    return
+  }
   preloadPrint(printName(now, printHour(now)), device)
   for (const paper of ['grain', 'paper']) new Image().src = `/today/print/${PRINT.rev}/${paper}.png`
 }
@@ -131,10 +140,20 @@ export function usePrintFrame(layout, anchorRef = null) {
   return [ref, box]
 }
 
+/** A look's inks, sky and disc: a print's, or Dream lake's (plan 358). */
+export const lookOf = name => dreamLook(name) ?? PRINT.prints[name]
+
+/** Dream lake's picture for a look and a frame. */
+export const lakeArt = (name, print) => dreamArt(`lake-${name === 'dream-day' ? 'day' : 'night'}${LAKE[print].wide ? '-wide' : ''}`)
+
+/** Where a look's disc and rings stand in a frame: the print's, with
+ *  Dream lake's own dial over it (plan 358). */
+export const frameOf = (name, print) => (dreamLook(name) ? { ...PRINT.frames[print], ...LAKE[print].dial } : PRINT.frames[print])
+
 /** The print's inks and geometry as the gate's custom properties. */
 export function printVars(name, print, box) {
-  const look = PRINT.prints[name]
-  const frame = PRINT.frames[print]
+  const look = lookOf(name)
+  const frame = frameOf(name, print)
   const { u, x, y } = box ?? { u: 1, x: 0, y: 0 }
   return {
     '--tpr-u': `${u}px`,

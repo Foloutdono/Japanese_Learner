@@ -7,6 +7,7 @@ import fr from '../locales/fr/index.js'
 // the one from the mock below, not a second declaration that would make
 // that test pass for the wrong reason.
 import { ApiError } from '../lib/api'
+import { pastStyle } from '../testing/boardingStyle'
 import '../index.css'
 
 // ── The boarding, walked end to end (plan 075; the card, plan 247) ──
@@ -171,7 +172,7 @@ function type(el, value) {
   el.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
-async function renderFlow({ onComplete = vi.fn(), dryRun = false, onExit = undefined, onSignIn = undefined, guest = false, user = null } = {}) {
+async function renderFlow({ onComplete = vi.fn(), dryRun = false, onExit = undefined, onSignIn = undefined, guest = false, user = null, atStyle = false } = {}) {
   const screen = await render(
     <LangProvider>
       <BoardingFlow
@@ -185,6 +186,7 @@ async function renderFlow({ onComplete = vi.fn(), dryRun = false, onExit = undef
     </LangProvider>
   )
   await settle(120)
+  if (!atStyle) await pastStyle()
   return { screen, onComplete }
 }
 

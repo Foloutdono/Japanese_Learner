@@ -143,6 +143,8 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
+  // 夢の湖 (plan 358): the view Dream lake's Today stands on.
+  dreamView:         'el lago de ensueño',
   printViews: {
     'spring-dawn': 'el alba de primavera', 'spring-day': 'los cerezos en la bruma',
     'spring-dusk': 'los gansos que regresan', 'spring-night': 'la luna velada',
@@ -2233,6 +2235,12 @@ const settings = {
   sound:             'Sonido',
   ambiance:          'Ambiente',
   theme:             'Tema',
+  // 衣替え (plan 358): the app's two styles, offered in the boarding and
+  // on Display; a name, and what it is made of.
+  skin:              'Estilo',
+  skinHint:          'Cambia cómo se ve y cómo suena la app, nada más.',
+  skinName:          { station: 'Estación', dream: 'Lago de ensueño' },
+  skinSays:          { station: 'Grabados, papel y oro', dream: 'Cristal, luz y una consola de los 2000' },
   language:          'Idioma',
   // Spain's says Añadir (locales/es-ES): the word that tells the two apart.
   languageSample:    'Agregar',
@@ -2729,6 +2737,8 @@ const boarding = {
   // The Welcome: each demo's tag.
   brdDemoTag: { kanji: 'Kanji', vocab: 'Vocabulario', grammar: 'Gramática', dictation: 'Dictado', reading: 'Lectura', kana: 'Kana', translation: 'Traducción', analyzer: 'Analizador', exam: 'Examen de prueba' },
   // The questions.
+  brdStyleQ: 'Elige tu estilo',
+  brdStyleHint: 'La misma app en dos estilos, cada uno con sus sonidos. Puedes cambiarlo cuando quieras en Ajustes.',
   brdKanaQ: '¿Sabes leer esto?',
   brdKana: { hiragana: 'Hiragana', katakana: 'Katakana', both: 'Ambos', none: 'Todavía no' },
   brdKanaWord: { sushi: 'sushi', hotel: 'hotel', station: 'estación' },
@@ -2880,7 +2890,7 @@ const boarding = {
   // its stops, one per question -- the part of the boarding each
   // answers, as the line prints it.
   brdBuildingAria: 'Preparando tu trayecto',
-  brdStop: { kana: 'Kana', level: 'Nivel', card: 'Pase' },
+  brdStop: { style: 'Estilo', kana: 'Kana', level: 'Nivel', card: 'Pase' },
   // The first ride's end (screens/RideReading.jsx).
   brdEnter: 'Entrar en la estación',
   // 辻 on a phone (plan 168): the kana over the lines' hub, the board's

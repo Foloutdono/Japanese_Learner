@@ -239,6 +239,12 @@ def _init_db() -> None:
                 # but the learner's own choice writes it. See
                 # frontend/src/lib/langChoice.js.
                 ("ui_lang", "TEXT"),
+                # 衣替え — the app's style (plan 358): 'station' or
+                # 'dream' (UI_SKINS), its look and its sounds. NULL =
+                # never chosen: the station. Kept here and in the
+                # browser as ui_lang is, and written by nothing but the
+                # learner's own choice (frontend/src/stores/skin.js).
+                ("ui_skin", "TEXT"),
                 # 前回 — the last ride a Learn station boarded (plan
                 # 291): {"path": "/learn/vocab/N4/vocab.flashcard.f2b",
                 # "at": ISO}, a line's stop in one of its graded modes.
@@ -573,18 +579,24 @@ def _mailbox_unread(user_id: str) -> int:
     return unread_count(user_id)
 
 
-def _ui_lang(user_id: str) -> str | None:
-    """The interface language the learner chose, or None if never. Read
-    apart from _profile_row, whose tuple half the server unpacks."""
+def _ui_choices(user_id: str) -> dict:
+    """What the learner chose of the interface, its language and its
+    style (plan 358), each None if never. Read apart from _profile_row,
+    whose tuple half the server unpacks."""
     conn = db_conn()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT ui_lang FROM user_profiles WHERE user_id = %s", (user_id,))
+            cur.execute("SELECT ui_lang, ui_skin FROM user_profiles WHERE user_id = %s", (user_id,))
             row = cur.fetchone()
     finally:
         conn.close()
-    value = (row["ui_lang"] if isinstance(row, dict) else row[0]) if row else None
-    return value if value in UI_LANGS else None
+    if not row:
+        return {"uiLang": None, "uiSkin": None}
+    lang, skin = (row["ui_lang"], row["ui_skin"]) if isinstance(row, dict) else row
+    return {
+        "uiLang": lang if lang in UI_LANGS else None,
+        "uiSkin": skin if skin in UI_SKINS else None,
+    }
 
 
 # ── 前回 — the last ride (plan 291) ──
@@ -699,6 +711,10 @@ DEFAULT_READING_PACE = "standard"
 # plan 312), and es-ES, Spain's Spanish, an interface over the Spanish
 # content (plan 303).
 UI_LANGS = (*SPOKEN, "es-ES")
+# 衣替え — the styles the app is drawn in (plan 358): the station, and
+# Dream lake. The client's copy is domain/skin.js's SKINS
+# (tests/test_profile_skin.py holds them equal).
+UI_SKINS = ("station", "dream")
 
 
 class LearningPayload(BaseModel):
@@ -732,6 +748,9 @@ class LearningPayload(BaseModel):
     # › Affichage; sent on a change and again at boot when the account
     # has not heard it.
     uiLang: str | None = None
+    # 衣替え (plan 358): the style the learner picked (UI_SKINS), from
+    # the boarding or Réglages › Affichage; sent as uiLang is.
+    uiSkin: str | None = None
     # 主 (plan 273): the mode a line is ridden in, {line: mode}, from
     # Réglages › Modes principaux, and the modes added to Today beside
     # it, {line: [mode]}, from Today's services. Each line sent replaces
@@ -775,6 +794,13 @@ class LearningPayload(BaseModel):
     def valid_ui_lang(cls, v: str | None) -> str | None:
         if v is not None and v not in UI_LANGS:
             raise ValueError(f"must be one of {', '.join(UI_LANGS)}")
+        return v
+
+    @field_validator("uiSkin")
+    @classmethod
+    def valid_ui_skin(cls, v: str | None) -> str | None:
+        if v is not None and v not in UI_SKINS:
+            raise ValueError(f"must be one of {', '.join(UI_SKINS)}")
         return v
 
     @field_validator("lines")
@@ -1103,8 +1129,9 @@ def get_profile(user_id: str = Depends(get_user_id)):
         # most and dropped whenever the switch moves.
         "boardHidden": banzuke.roster().get(user_id, ("", None, False))[2],
         # The interface language the learner chose, null if never: the
-        # app copies it onto the device on boot (lib/langChoice.js).
-        "uiLang": _ui_lang(user_id),
+        # app copies it onto the device on boot (lib/langChoice.js); and
+        # the style, the same way (plan 358, stores/skin.js).
+        **_ui_choices(user_id),
         # The languages in preview the picker offers this account (plan
         # 312): a language in translations.PREVIEW, to the accounts
         # PREVIEW_LANG_USERS names (none since Indonesian left it).
@@ -1314,6 +1341,9 @@ def update_learning(payload: LearningPayload, user_id: str = Depends(get_user_id
     if payload.uiLang is not None:
         sets.append("ui_lang = %s")
         args.append(payload.uiLang)
+    if payload.uiSkin is not None:
+        sets.append("ui_skin = %s")
+        args.append(payload.uiSkin)
     # Merged line by line: the lines sent replace theirs, the rest stay.
     if payload.mainModes is not None:
         sets.append("main_modes = COALESCE(main_modes, '{}'::jsonb) || %s::jsonb")
@@ -1375,6 +1405,7 @@ def update_learning(payload: LearningPayload, user_id: str = Depends(get_user_id
         "analyticsOff": payload.analyticsOff,
         "boardHidden": payload.boardHidden,
         "uiLang": payload.uiLang,
+        "uiSkin": payload.uiSkin,
         "levelRule": level_rule_result,
         # 主 (plan 273): the learner's modes as they now stand, and what
         # each main-mode change marked known.

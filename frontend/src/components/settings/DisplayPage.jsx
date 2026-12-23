@@ -4,7 +4,11 @@ import { LANGUAGES, translations } from '../../i18n'
 import { offeredLocales } from '../../lib/locale'
 import { useProfileSummary } from '../../stores/profileSummary'
 import { playClick, playToggle } from '../../lib/audio'
-import { useThemeChoice } from '../../stores/theme'
+import { useShownTheme, useThemeChoice } from '../../stores/theme'
+import { rememberSkin, useSkin } from '../../stores/skin'
+import { SKINS } from '../../domain/skin'
+import { track } from '../../lib/track'
+import { SkinScene } from '../ui/SkinScene'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useInstallPrompt, promptInstall, isIosSafari } from '../../stores/installPrompt'
 import { isNative } from '../../lib/platform'
@@ -15,7 +19,8 @@ import { useRadioWalk, radioTab } from '../../hooks/useRadioWalk'
 import { SettingsPage, Slip, SlipRow } from './SettingsPage'
 
 // ── Display & language ────────────────────────────────────────
-// The theme as three screens drawn small (the device's, dark, light:
+// The style first (plan 358), the two the app is drawn in, each as
+// Today's gate wears it. The theme as three screens drawn small (the device's, dark, light:
 // the device's is both, cut on the diagonal), the language as two
 // cards each saying the gates' names in itself (plan 139: a page draws
 // what it sets, so the choice is made by looking rather than by
@@ -39,6 +44,8 @@ export function DisplayPage() {
 
   return (
     <SettingsPage title={t.settingsEnvShort}>
+      <StyleSlip />
+
       {/* The themes beside the language, where the page is wide enough
           for two (plan 139): three screens across half a page stand at
           a thumbnail's height rather than a phone's, and the two
@@ -76,6 +83,46 @@ export function DisplayPage() {
 
       <InstallSlip t={t} />
     </SettingsPage>
+  )
+}
+
+// ── 衣替え — the style (plan 358) ────────────────────────────
+// The two looks as Today's gate wears them, by the theme on now. Picked,
+// a style is on this page at once and sounds in itself.
+function StyleSlip() {
+  const { t } = useLang()
+  const skin = useSkin()
+  const theme = useShownTheme()
+  const desk = useDesk()
+  const onWalk = useRadioWalk(desk)
+  function pick(next) {
+    if (next === skin) return
+    rememberSkin(next, import('../../lib/session').then(m => m.currentSession()).catch(() => null))
+    playToggle()
+    track('setting_change', { setting: 'skin', value: next })
+  }
+  return (
+    <Slip label={t.skin}>
+      <span className="slip__hint">{t.skinHint}</span>
+      <div className="skin-picks" role="radiogroup" aria-label={t.skin} onKeyDown={onWalk}>
+        {SKINS.map((key, i) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={skin === key}
+            tabIndex={radioTab(desk, i, SKINS.indexOf(skin))}
+            className={`skin-pick${skin === key ? ' skin-pick--on' : ''}`}
+            data-skin-pick={key}
+            onClick={() => pick(key)}
+          >
+            <span className="skin-mini" aria-hidden="true"><SkinScene skin={key} theme={theme} /></span>
+            <span className="theme-pick__name">{t.skinName[key]}</span>
+            <span className="skin-pick__says">{t.skinSays[key]}</span>
+          </button>
+        ))}
+      </div>
+    </Slip>
   )
 }
 

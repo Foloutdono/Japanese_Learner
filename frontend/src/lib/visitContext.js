@@ -52,6 +52,16 @@ function themeChoice() {
   }
 }
 
+/** The style (plan 358, stores/skin.js's key), the station unless the
+ *  learner chose the other. */
+function skinChoice() {
+  try {
+    return window.localStorage.getItem('jp-skin') === 'dream' ? 'dream' : 'station'
+  } catch {
+    return 'station'
+  }
+}
+
 function langCode() {
   try {
     // The language, not the locale: Spain's Spanish is counted as Spanish.
@@ -72,6 +82,7 @@ export function visitContext() {
     os: osFamily(nav.userAgent, nav.platform),
     lang: langCode(),
     theme: themeChoice(),
+    skin: skinChoice(),
     input: media('(pointer: coarse)') ? 'touch' : 'mouse',
     standalone: media('(display-mode: standalone)'),
     reduced: media('(prefers-reduced-motion: reduce)'),

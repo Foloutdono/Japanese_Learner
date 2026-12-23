@@ -46,10 +46,10 @@ export const EVENTS = {
   // A visit began (see the session below). The id rides beside the
   // event, not inside it; the properties are the visit's coarse
   // context (lib/visitContext.js), never a raw value.
-  session_start: ['platform', 'vp', 'os', 'lang', 'theme', 'input', 'standalone', 'reduced'],
+  session_start: ['platform', 'vp', 'os', 'lang', 'theme', 'skin', 'input', 'standalone', 'reduced'],
   boarding_step: ['step', 'to', 'index', 'dir', 'ms'],
   boarding_done: ['motive', 'kana_known', 'level', 'pace', 'notifications', 'lines', 'ms', 'level_how', 'placed',
-    'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source'],
+    'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source', 'skin'],
   account_claimed: ['from'],
   // The first ride (plan 097): the two lessons after the boarding and
   // the guide over each gate. Step and stop names are the app's own,
@@ -190,10 +190,12 @@ export const VALUES = {
     os: ['ios', 'android', 'windows', 'mac', 'linux', 'chromeos', 'other'],
     lang: ['fr', 'en', 'es', 'id'],
     theme: ['light', 'dark', 'auto'],
+    skin: ['station', 'dream'],
     input: ['touch', 'mouse'],
   },
   boarding_done: {
     level_how: ['pick', 'test'],
+    skin: ['station', 'dream'],
     placed: ['N5', 'N4', 'N3', 'N2', 'N1'],
     kept: ['google', 'apple', 'password', 'link', 'already', 'none'],
     source: ['tiktok', 'instagram', 'youtube', 'reddit', 'search', 'store', 'other', 'direct', 'referral'],
@@ -211,8 +213,8 @@ export const VALUES = {
   transfer_import: { source: ['anki', 'wanikani', 'renshuu'] },
   transfer_offer: { choice: ['go', 'later'] },
   setting_change: {
-    setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents', 'stage_before_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour', 'breakdown_romaji', 'auto_reveal', 'ambiance', 'study_preset'],
-    value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed', 'guided', 'balanced', 'focused'],
+    setting: ['theme', 'lang', 'rating_scale', 'reading_pace', 'sound', 'notifications', 'level', 'lines', 'daily_target', 'main_mode', 'today_mode', 'card_contents', 'stage_before_reveal', 'kanji_tour', 'kana_tour', 'tour_trace', 'grammar_tour', 'breakdown_romaji', 'auto_reveal', 'ambiance', 'study_preset', 'skin'],
+    value: ['light', 'dark', 'auto', 'fr', 'en', 'es', 'es-ES', 'binary', 'simple', 'full', 'standard', 'relaxed', 'slow', 'untimed', 'on', 'off', 'N5', 'N4', 'N3', 'N2', 'N1', 'changed', 'guided', 'balanced', 'focused', 'station', 'dream'],
   },
   ai_use: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension', 'exam_study'], plan: ['free', 'pro', 'max'] },
   ai_refund: { feature: ['ask', 'composition', 'translation_review', 'deep_analysis', 'exam_paper', 'line_translation', 'song_transcribe', 'conversation_talk', 'conversation_review', 'lyrics_sort', 'video_category', 'ocr', 'comprehension', 'exam_study'] },
@@ -240,7 +242,7 @@ export const VALUES = {
   pvp_placed: { level: ['novice', 'N5', 'N4', 'N3', 'N2', 'N1'] },
   client_error: {
     where: ['error', 'rejection'],
-    step: ['kana', 'reveal', 'level', 'test', 'card', 'remind', 'intro-scripts', 'intro-sounds', 'intro-table', 'intro-katakana', 'intro-sentence', 'intro-route', 'known', 'known-dict', 'known-back', 'unknown', 'unknown-back', 'done', 'read', 'type', 'measure', 'graded', 'pass'],
+    step: ['style', 'kana', 'reveal', 'level', 'test', 'card', 'remind', 'intro-scripts', 'intro-sounds', 'intro-table', 'intro-katakana', 'intro-sentence', 'intro-route', 'known', 'known-dict', 'known-back', 'unknown', 'unknown-back', 'done', 'read', 'type', 'measure', 'graded', 'pass'],
   },
 }
 // end VALUES

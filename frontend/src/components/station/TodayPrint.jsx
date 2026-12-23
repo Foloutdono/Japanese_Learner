@@ -4,7 +4,8 @@ import { kanjiNumber } from '../../domain/dayClear'
 import { useDeparture } from '../../stores/departure'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { handOver, liftLayer } from './print/liftPrint'
-import { PRINT, usePrintScene } from './print/usePrint'
+import { lakeArt, lookOf, usePrintScene } from './print/usePrint'
+import { LAKE, dreamLook } from './print/dreamLake'
 import { intlLocale } from '../../lib/locale'
 
 // ── 浮世絵 — the print of the hour, behind Today's gate (plan 205) ──
@@ -130,13 +131,31 @@ function useUnderGate() {
   return departing != null && covered === departing
 }
 
+// ── 夢の湖 — Dream lake's view, where the print stands (plan 358) ──
+// One picture, drawn once, and over it what the compositor moves by
+// itself: the stars' two halves breathing in turn by night, a light
+// passing on the water. Boxes of one texture each, still under reduced
+// motion.
+function DreamLake({ look, device }) {
+  const { x, y, w, h } = LAKE[device]
+  const night = look === 'dream-night'
+  return (
+    <div className="tpr__art tpr__art--in tpr-lake" style={{ '--lake-x': x, '--lake-y': y, '--lake-w': w, '--lake-h': h }}>
+      <img className="tpr-lake__view" src={lakeArt(look, device)} alt="" draggable="false" decoding="async" />
+      {night && <span className="tpr-lake__stars" />}
+      {night && <span className="tpr-lake__stars tpr-lake__stars--b" />}
+      <span className="tpr-lake__light" />
+    </div>
+  )
+}
+
 export function TodayPrint({ look, device, frameRef, train = true }) {
   const scene = usePrintScene(look, device)
   const under = useUnderGate()
   const box = scene ? `0 0 ${scene.w} ${scene.h}` : null
   return (
     <div className={`tpr${under ? ' tpr--under-gate' : ''}`} ref={frameRef} aria-hidden="true">
-      <div className={`tpr__art${scene ? ' tpr__art--in' : ''}`}>
+      {dreamLook(look) ? (device && <DreamLake look={look} device={device} />) : <div className={`tpr__art${scene ? ' tpr__art--in' : ''}`}>
         {scene && (
           <>
             <PrintLayer scene={scene} name="sky" />
@@ -159,7 +178,7 @@ export function TodayPrint({ look, device, frameRef, train = true }) {
             <div className="tpr__paper" />
           </>
         )}
-      </div>
+      </div>}
     </div>
   )
 }
@@ -175,9 +194,9 @@ export function PrintTitle({ now, look }) {
     <p className="tpr-title">
       <span lang="ja" aria-hidden="true">
         {kanjiNumber(now.getMonth() + 1)}月{kanjiNumber(now.getDate())}日
-        <span className="tpr-title__view">{PRINT.prints[look].view}</span>
+        <span className="tpr-title__view">{lookOf(look).view}</span>
       </span>
-      <span className="sr-only">{t.printTitle(day, t.printViews[PRINT.prints[look].viewKey])}</span>
+      <span className="sr-only">{t.printTitle(day, dreamLook(look) ? t.dreamView : t.printViews[lookOf(look).viewKey])}</span>
     </p>
   )
 }

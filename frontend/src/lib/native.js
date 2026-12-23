@@ -18,6 +18,7 @@ import { nativePlatform, openPath } from './platform'
 import { DEPART_ACTION, LEGACY_NUDGE_ID, NUDGE_IDS, TRAIN_ACTIONS } from './ahead'
 import { AGENDA_IDS } from './agenda'
 import { OPENABLE_PATHS } from '../domain/agenda'
+import { chromeColor } from '../domain/skin'
 
 // 発車案内 — the shells' own plugin (plan 156): it hands the widget its
 // figures (android/.../TsujiWidgetPlugin.java, ios/App/App/
@@ -27,6 +28,8 @@ const TsujiWidget = registerPlugin('TsujiWidget')
 // --bg-panel / --bg-main per theme, for the system bars (stores/theme.js
 // carries the same pair for the web's theme-color meta).
 const BAR_COLOR = { dark: '#100e13', light: '#f6f1e4' }
+// ... and Dream lake's (plan 358), its chrome's own ground.
+const barColor = (theme, skin) => (skin === 'dream' ? chromeColor(skin, theme) : BAR_COLOR[theme] ?? BAR_COLOR.dark)
 
 /** The splash stays up until the app has painted its own wait
  *  (screens/AppLoading.jsx): one wait, not two. */
@@ -36,10 +39,10 @@ export async function hideSplash() {
 
 /** The status bar follows <html data-theme>: light glyphs on sumi, dark
  *  on paper. The background colour is Android's alone; iOS ignores it. */
-export async function setStatusBarTheme(theme) {
+export async function setStatusBarTheme(theme, skin = null) {
   try {
     await StatusBar.setStyle({ style: theme === 'light' ? Style.Light : Style.Dark })
-    await StatusBar.setBackgroundColor({ color: BAR_COLOR[theme] ?? BAR_COLOR.dark })
+    await StatusBar.setBackgroundColor({ color: barColor(theme, skin) })
   } catch { /* not every platform has a bar to paint */ }
 }
 
@@ -378,7 +381,8 @@ export async function exitApp() {
  *  runs; stores/theme.js rewrites it on a choice or an OS change). */
 export function initNative() {
   const root = document.documentElement
-  setStatusBarTheme(root.getAttribute('data-theme'))
-  const observer = new MutationObserver(() => setStatusBarTheme(root.getAttribute('data-theme')))
-  observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+  const paint = () => setStatusBarTheme(root.getAttribute('data-theme'), root.getAttribute('data-skin'))
+  paint()
+  const observer = new MutationObserver(paint)
+  observer.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] })
 }
