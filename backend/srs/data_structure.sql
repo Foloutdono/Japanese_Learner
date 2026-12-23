@@ -1140,7 +1140,7 @@ CREATE TABLE mailbox_reads (
 ALTER TABLE mailbox_reads ENABLE ROW LEVEL SECURITY;
 
 -- ── 遊び — the solo games' records ────────────────────────────────
--- Owned by routes/games.py (plan 358). One row per game and level a
+-- Owned by routes/games.py (plan 359). One row per game and level a
 -- learner has finished: the best figure (null while a mystery word has
 -- never been found), the games played, and the day's word last played
 -- with its tries (0 = not found). No word a learner spelt is kept.

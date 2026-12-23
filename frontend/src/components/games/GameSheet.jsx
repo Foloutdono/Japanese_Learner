@@ -6,7 +6,7 @@ import { Seg } from '../chrome/Console'
 import { Sheet } from '../chrome/Sheet'
 import { bestLine } from './best'
 
-// ── A game's sheet (plan 358) ──────────────────────────────────────
+// ── A game's sheet (plan 359) ──────────────────────────────────────
 // What it asks, the levels the course fills well enough for it (never one
 // it would play thinly at), karuta's two choices, and the way in.
 export function GameSheet({ game, own, records, onPlay, onClose }) {

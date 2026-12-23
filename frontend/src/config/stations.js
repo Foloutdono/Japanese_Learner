@@ -65,7 +65,7 @@ const STATIONS = {
   '/dictionary':            { code: 'JS', kana: 'じしょ' },
   '/learn/decks':           { code: 'KZ', kana: 'きょうざい' },
   '/practice/exam':         { code: 'MS', kana: 'もし' },
-  // 遊び (plan 358): the solo games, on the gate's other side.
+  // 遊び (plan 359): the solo games, on the gate's other side.
   '/practice/games/crossword': { code: 'CW', kana: 'くろすわーど' },
   '/practice/games/mystery':   { code: 'NZ', kana: 'なぞ' },
   '/practice/games/karuta':    { code: 'KR', kana: 'かるた' },

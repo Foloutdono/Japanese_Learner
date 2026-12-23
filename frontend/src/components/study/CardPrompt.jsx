@@ -14,7 +14,7 @@ import { useAskPage } from '../../hooks/useAskPage'
 import { useDesk } from '../../hooks/useDesk'
 import { speakJapanese, playKana, kanaSound } from '../../lib/audio'
 import { RENDER, HINTS } from '../../domain/studyModes'
-import { wordForm, cardShape } from '../../domain/cardShape'
+import { wordForm, cardShape, readingOf, spokenAs } from '../../domain/cardShape'
 
 // ── The face of a card, for every source the app has ─────────────
 // Extracted from StudyScreen, which had grown the only complete set of
@@ -155,7 +155,7 @@ export default function CardPrompt({
           <RevealActions
             t={t} revealed={answered} resetKey={resetKey}
             dictTerm={c.kanji} dictCategory="kanji" session={session}
-            onReplaySound={() => speakJapanese(c.kana)}
+            onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
           />
         </PromptCard>
       )
@@ -180,7 +180,7 @@ export default function CardPrompt({
                 </div>
               }
               dictTerm={c.kanji} dictCategory="kanji" session={session}
-              onReplaySound={() => speakJapanese(c.kana)}
+              onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
             />
           )}
           {showChoices && (
@@ -190,7 +190,7 @@ export default function CardPrompt({
               <RevealActions
                 t={t} revealed={answered} resetKey={resetKey}
                 dictTerm={c.kanji} dictCategory="kanji" session={session}
-                onReplaySound={() => speakJapanese(c.kana)}
+                onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
               />
             </>
           )}
@@ -205,7 +205,7 @@ export default function CardPrompt({
           <RevealActions
             t={t} revealed={answered} resetKey={resetKey}
             dictTerm={c.kanji} dictCategory="kanji" session={session}
-            onReplaySound={() => speakJapanese(c.kana)}
+            onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
           />
         </PromptCard>
       )
@@ -230,7 +230,7 @@ export default function CardPrompt({
               />
             }
             dictTerm={c.kanji} dictCategory="kanji" session={session}
-            onReplaySound={() => speakJapanese(c.kana)}
+            onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
           />
         )}
         {showChoices && (
@@ -242,7 +242,7 @@ export default function CardPrompt({
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}
               dictTerm={c.kanji} dictCategory="kanji" session={session}
-              onReplaySound={() => speakJapanese(c.kana)}
+              onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
             />
           </>
         )}
@@ -277,7 +277,7 @@ export default function CardPrompt({
               </div>
             }
             dictTerm={wordForm(c)} dictKana={c.kana} dictCategory="vocab" session={session}
-            onReplaySound={() => speakJapanese(c.kana)}
+            onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
           />
         )}
 
@@ -299,7 +299,7 @@ export default function CardPrompt({
               />
             }
             dictTerm={wordForm(c)} dictKana={c.kana} dictCategory="vocab" session={session}
-            onReplaySound={() => speakJapanese(c.kana)}
+            onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
           />
         )}
 
@@ -314,7 +314,7 @@ export default function CardPrompt({
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}
               dictTerm={wordForm(c)} dictKana={c.kana} dictCategory="vocab" session={session}
-              onReplaySound={() => speakJapanese(c.kana)}
+              onReplaySound={() => speakJapanese(readingOf(c), spokenAs(c))}
             />
           </>
         )}

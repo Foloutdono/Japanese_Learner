@@ -42,7 +42,7 @@ import { forgetCardContents } from './cardContents'
 //   the record    what was done at each grade of each practice
 //                 platform (the desk's Practice gate, plan 130), and
 //                 at each stop of a practice station (plan 159)
-//   the games     the best at each solo game, and the day's word (plan 358)
+//   the games     the best at each solo game, and the day's word (plan 359)
 //   the guide     which gates opened their lesson THIS page load
 //   the answers   every path lib/cachedJson keeps for the learner
 //                 (the tiers met, a stop's figures, plan 211)

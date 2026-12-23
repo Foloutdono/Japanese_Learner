@@ -260,7 +260,7 @@ EVENTS: dict[str, frozenset[str]] = {
     "drill_start":    frozenset({"source", "count"}),
     "drill_finish":   frozenset({"cells", "kanji"}),
     "drill_share":    frozenset({"how"}),
-    # 遊び (plan 358): a solo game dealt, and one finished, both written
+    # 遊び (plan 359): a solo game dealt, and one finished, both written
     # by the server (routes/games.py). Never a score nor a word spelt.
     "game_start":     frozenset({"game", "level"}),
     "game_done":      frozenset({"game", "level"}),
@@ -417,7 +417,7 @@ _MISSION_KINDS = frozenset({
     "days_7", "days_30", "days_100", "exam_passed", "ranked_win",
 })
 
-# The solo games and their levels (study/games.py, plan 358).
+# The solo games and their levels (study/games.py, plan 359).
 _GAMES = frozenset({"crossword", "mystery", "karuta", "shiritori", "pieces", "cross"})
 _GAME_LEVELS = frozenset({"N5", "N4", "N3", "N2", "N1"})
 

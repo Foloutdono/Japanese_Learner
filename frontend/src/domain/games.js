@@ -1,4 +1,4 @@
-// ── 遊び — the solo games, as data (plan 358) ──────────────────────
+// ── 遊び — the solo games, as data (plan 359) ──────────────────────
 // Six games on the Practice gate's Play side, beside the duels. What
 // every one of them reads about a kana, a level and a figure lives here,
 // with no network and no React.

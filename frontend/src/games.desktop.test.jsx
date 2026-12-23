@@ -6,7 +6,7 @@ import { LangProvider } from './LangContext'
 import { StageFrame } from './components/chrome/Shell'
 import './index.css'
 
-// ── 遊び — the solo games on the desk (plan 358) ───────────────────
+// ── 遊び — the solo games on the desk (plan 359) ───────────────────
 // The rail's gate of games is the duels' hall, the six under it; the
 // phone's path leads there. A game with a keyboard sets its board beside
 // it, whole on the shortest desk, and is typed on the computer's own keys.

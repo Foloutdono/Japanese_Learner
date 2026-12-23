@@ -30,7 +30,7 @@ import { GAMES_PATH } from '../domain/games'
 // them (plan 315), each a seat to take: its cover names the price before
 // « Partir » pays it, and never the score to beat before the run starts.
 //
-// On the desk the hall is the rail's gate of games (plan 358): the solo
+// On the desk the hall is the rail's gate of games (plan 359): the solo
 // games hang under the duels, in the room the hall left empty. On a phone
 // they are on Practice's other side, and the way back is wherever the
 // learner came in from, there or the holder.

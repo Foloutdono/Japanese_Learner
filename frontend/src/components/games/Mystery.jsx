@@ -11,7 +11,7 @@ const TRIES = 6
 const WORTH = { none: 0, accent: 1, near: 1, right: 2 }
 const KEY = ['none', 'near', 'right']
 
-// ── Mot mystère (plan 358) ─────────────────────────────────────────
+// ── Mot mystère (plan 359) ─────────────────────────────────────────
 // A word of four kana in six tries. Each kana of a try is told by a
 // colour and by a mark that says it without one (○ its place, △
 // elsewhere, ゛ its place but for the accent). A try is a word the

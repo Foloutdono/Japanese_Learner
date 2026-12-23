@@ -1,5 +1,5 @@
 """
-遊び — the solo games' content (plan 358).
+遊び — the solo games' content (plan 359).
 
 Six games stand on the Practice gate's « Jouer » side beside the duels
 (the owner's pick B on the canvas "Tsuji — où placer les jeux", each

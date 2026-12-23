@@ -377,7 +377,7 @@ méthode est décrite dans
 | Authentification | Supabase Auth (e-mail et mot de passe, Google) |
 | Japonais | fugashi + UniDic (MeCab), pykakasi, JMdict, KANJIDIC2, KanjiVG |
 | IA | Gemini, OpenAI et OpenRouter via HTTP compatible OpenAI ; Tesseract.js pour l’OCR |
-| Audio | edge-tts pour l’écoute des examens et la dictée ; la synthèse vocale du navigateur pour l’étude |
+| Audio | un moteur VOICEVOX Nemo auto-hébergé, pour l’étude, la dictée et l’écoute des examens ; la synthèse vocale du navigateur en secours |
 | Tests | pytest, Vitest avec Playwright (Chromium), ESLint, Stylelint |
 | Hébergement et CI | Vercel (web), Render (API), GitHub Actions |
 
@@ -391,7 +391,7 @@ flowchart LR
   A --> DB[("PostgreSQL<br/>données des apprenants")]
   A --> R[("SQLite et JSON<br/>dictionnaire et decks")]
   A --> L["Fournisseurs d'IA<br/>Gemini, OpenAI, OpenRouter"]
-  A --> T["edge-tts<br/>audio des examens"]
+  A --> T["VOICEVOX Nemo<br/>voix de l’app"]
   W -. connexion .-> S["Supabase Auth"]
   N -. connexion .-> S
   A -. vérification du jeton .-> S

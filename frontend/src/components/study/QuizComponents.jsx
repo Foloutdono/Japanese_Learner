@@ -749,7 +749,7 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
   function replaySound(e) {
     e?.stopPropagation?.()
     if (onReplaySound) onReplaySound()
-    else speakJapanese(speakText)
+    else speakJapanese(speakText, { own: true })
   }
 
   return (

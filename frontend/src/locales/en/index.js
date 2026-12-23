@@ -4150,7 +4150,7 @@ const referral = {
 }
 
 const soloGames = {
-  // 遊び (plan 358): the solo games, on Practice's other side.
+  // 遊び (plan 359): the solo games, on Practice's other side.
   games: {
     title: 'Games',
     practise: 'Practise',

@@ -34,6 +34,29 @@
       }
     },
     {
+      "id": "voices",
+      "kind": "update",
+      "date": "2026-12-23",
+      "title": {
+        "en": "Words are said with the right pitch",
+        "fr": "Les mots sont dits avec la bonne intonation",
+        "es": "Las palabras suenan con el tono correcto",
+        "id": "Kata diucapkan dengan nada yang tepat"
+      },
+      "lead": {
+        "en": "You told us the voices could be better. Far more words now have their right pitch, and you hear the same voice on your phone and your computer.",
+        "fr": "Tu nous as dit que les voix pouvaient être meilleures. Beaucoup plus de mots ont maintenant la bonne intonation, et tu entends la même voix sur ton téléphone et ton ordinateur.",
+        "es": "Nos dijiste que las voces podían mejorar. Muchas más palabras tienen ahora su tono correcto, y oyes la misma voz en tu celular y en tu computadora.",
+        "id": "Kamu bilang suaranya bisa lebih baik. Kini jauh lebih banyak kata diucapkan dengan nada yang tepat, dan kamu mendengar suara yang sama di ponsel dan komputer."
+      },
+      "body": {
+        "en": "Take 橋 (bridge) and 箸 (chopsticks): both are read はし, and only the pitch tells them apart. The card of 橋 used to sound like 箸. If a word still sounds wrong, flag its card.",
+        "fr": "Prends 橋 (pont) et 箸 (baguettes) : les deux se lisent はし, et seule la hauteur les distingue. La carte de 橋 sonnait comme 箸. Si un mot sonne encore faux, signale sa carte.",
+        "es": "Toma 橋 (puente) y 箸 (palillos): los dos se leen はし, y solo el tono los distingue. La tarjeta de 橋 sonaba como 箸. Si una palabra todavía suena mal, repórtala desde su tarjeta.",
+        "id": "Contohnya 橋 (jembatan) dan 箸 (sumpit): keduanya dibaca はし, dan hanya nadanya yang membedakan. Dulu kartu 橋 terdengar seperti 箸. Kalau ada kata yang masih terdengar salah, laporkan lewat kartunya."
+      }
+    },
+    {
       "id": "past-the-level",
       "kind": "update",
       "date": "2026-12-22",

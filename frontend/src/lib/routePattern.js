@@ -112,7 +112,7 @@ export const ROUTES = [
   // the query, never in the path).
   '/practice/drill',
   '/practice/drill/run',
-  // 遊び (plan 358): the gate's Play side, and a game on the stage.
+  // 遊び (plan 359): the gate's Play side, and a game on the stage.
   '/practice/games',
   '/practice/games/:game/:level',
 

@@ -1506,7 +1506,7 @@ the gate left no room for an eighth: plan 290 folds them and raises
 each as a sheet (the owner's pick D4 of the canvas "Tsuji — the practice
 gate", improved).
 
-- **The phone's gate has two sides** (plan 358, the owner's pick B of the
+- **The phone's gate has two sides** (plan 359, the owner's pick B of the
   canvas « Tsuji — où placer les jeux »). A band over the plates,
   *S'exercer · Jouer*, turns the gate to its games: the duels as the
   holder draws them, then the six solo games, folded as the platforms
@@ -1753,7 +1753,7 @@ ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
 
-### The solo games (遊び, plan 358)
+### The solo games (遊び, plan 359)
 
 Six games the owner played as prototypes and kept: the crossword, the
 mystery word, karuta, shiritori, kanji in pieces and the kanji cross
@@ -2613,7 +2613,7 @@ line here says otherwise.
   page stacks and scrolls. (The mock exam left the split for its own
   page in plan 200, below.) The
   phone keeps its screens.
-- **The rail's fourth gate is Games** (plan 358). It opens the duels' hall,
+- **The rail's fourth gate is Games** (plan 359). It opens the duels' hall,
   as it did under the duels' name, and the six solo games hang there under
   the duels, three to a row. The phone's games path leads to it.
 - **Every platform's specimen hangs on the Practice gate** (plan 165, the

@@ -36450,7 +36450,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .drl-board .gt-stroke--given { animation-duration: 1ms; }
 }
 
-/* ═══ 遊び — the solo games (plan 358) ═══════════════════════════
+/* ═══ 遊び — the solo games (plan 359) ═══════════════════════════
    Practice's other side on a phone, the duels' hall on the desk, and the
    six games on the stage (components/games/, screens/GameRun.jsx).
    DESIGN.md, "The solo games": like the duel, a game is drawn in fills
@@ -46713,7 +46713,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-gate--mail:focus-visible { filter: none; }
 }
 @media (min-width: 1100px) {
-  /* ── 遊び — the solo games on the desk (plan 358) ──
+  /* ── 遊び — the solo games on the desk (plan 359) ──
      In the duels' hall, three to a row, so the hall stays near a window.
      On the stage a game with a keyboard sets its board beside it: stacked,
      a laptop's grid was cells of 20px over keys as wide as doors. */

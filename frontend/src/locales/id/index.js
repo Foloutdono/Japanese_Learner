@@ -4134,7 +4134,7 @@ const referral = {
 }
 
 const soloGames = {
-  // 遊び (plan 358): permainan sendiri, di sisi lain Latihan.
+  // 遊び (plan 359): permainan sendiri, di sisi lain Latihan.
   games: {
     title: 'Permainan',
     practise: 'Berlatih',

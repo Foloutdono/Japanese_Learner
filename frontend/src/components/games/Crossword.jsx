@@ -8,7 +8,7 @@ import { KanaKeys } from './KanaKeys'
 import { Note } from './parts'
 import { shaken, useLater, useNote } from './useNote'
 
-// ── Mots croisés (plan 358) ────────────────────────────────────────
+// ── Mots croisés (plan 359) ────────────────────────────────────────
 // A grid of eight or ten words, asked by what they mean and answered in
 // kana, one a cell. The word in hand is lit and its clue stands over the
 // keyboard; a word filled right locks, wrong shows which cells are. A

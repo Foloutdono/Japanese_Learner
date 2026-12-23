@@ -1,5 +1,5 @@
 """
-遊び — the solo games (plan 358), on the Practice gate's « Jouer » side.
+遊び — the solo games (plan 359), on the Practice gate's « Jouer » side.
 
   GET  /api/games                       the learner's records, by game
                                         and level, and the day's word

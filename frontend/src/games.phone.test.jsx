@@ -7,7 +7,7 @@ import en from './locales/en/index.js'
 import { StageFrame } from './components/chrome/Shell'
 import './index.css'
 
-// ── 遊び — the solo games on a phone (plan 358) ────────────────────
+// ── 遊び — the solo games on a phone (plan 359) ────────────────────
 // Practice's band turns the gate to its games (the owner's pick B): the
 // duels, then the six, each raising its sheet. Then each game played to
 // its end against a server answering as routes/games.py does: what a

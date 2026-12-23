@@ -341,7 +341,7 @@ def by_kana(kana: str, limit: int = 8) -> list[dict]:
 
 def commonest_read(kanas: list[str]) -> dict | None:
     """The commonest pool row read any of these ways, or None: a game's
-    word spelt without its small kana may be written several (plan 358)."""
+    word spelt without its small kana may be written several (plan 359)."""
     marks = ",".join("?" * len(kanas))
     row = _conn().execute(
         "SELECT id, seq, kanji, kana, meaning, freq_rank, has_examples FROM entries "

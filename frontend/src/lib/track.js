@@ -111,7 +111,7 @@ export const EVENTS = {
   drill_start: ['source', 'count'],
   drill_finish: ['cells', 'kanji'],
   drill_share: ['how'],
-  // The solo games (plan 358), both written by the server: which game and
+  // The solo games (plan 359), both written by the server: which game and
   // level, never a score nor a word spelt.
   game_start: ['game', 'level'],
   game_done: ['game', 'level'],

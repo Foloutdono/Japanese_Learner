@@ -18,6 +18,23 @@ export function wordForm(entry) {
   return entry?.kanji || entry?.kana || ''
 }
 
+/** The reading a card says: its kana, or `said` where a screen prints
+ *  something more on that line (the first ride's romaji, RideRun). */
+export function readingOf(card) {
+  return card?.said ?? card?.kana
+}
+
+/**
+ * How lib/audio's speakJapanese is to say a card's reading (plan 358):
+ * a word with its kanji, which its pitch accent is read from, and a card
+ * the learner wrote as their own, which the device says. A kanji's
+ * reading goes alone: it is a piece of words, not a word.
+ */
+export function spokenAs(card) {
+  const own = card?.source === 'custom'
+  return structureKeyOf(card) === 'kanji' ? { own } : { written: card?.kanji, own }
+}
+
 // A kanji-range test, not a script one — used only to tell a personal
 // vocab card's kana-only word ("ねこ") apart from one with kanji in it
 // ("猫"), the same distinction eligible_for()/wordForm() make for the

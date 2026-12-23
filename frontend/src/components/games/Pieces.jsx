@@ -6,7 +6,7 @@ import { useLater } from './useNote'
 
 const LIVES = 3
 
-// ── Kanji en pièces (plan 358) ─────────────────────────────────────
+// ── Kanji en pièces (plan 359) ─────────────────────────────────────
 // A kanji's meaning and readings are given, its parts are among six: tap
 // them and each is drawn into its place, KanjiVG's own strokes. The empty
 // places are outlined, so the shape of the kanji is a clue. Eight kanji,

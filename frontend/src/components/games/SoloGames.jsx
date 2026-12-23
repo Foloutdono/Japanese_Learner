@@ -8,7 +8,7 @@ import { Plate } from '../station/LinePlate'
 import { bestLine } from './best'
 import { GameSheet } from './GameSheet'
 
-// ── En solo — the six games' plates (plan 358, the owner's pick B) ──
+// ── En solo — the six games' plates (plan 359, the owner's pick B) ──
 // Under the duels, on the phone's Play side and in the desk's hall. A
 // plate folds as the platforms' do (plan 290): the game, and under it the
 // level it opens on with the learner's best there; it raises the game's

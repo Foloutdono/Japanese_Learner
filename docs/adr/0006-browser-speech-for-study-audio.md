@@ -5,6 +5,9 @@
   fallback for the phones this decision left silent; the server engine named
   below (edge-tts) replaced by
   [0019](0019-speech-is-synthesized-by-a-self-hosted-voicevox-nemo-engine.md)
+- **Amended**: 2026-12-23 by [0024](0024-the-servers-voice-is-heard-first.md): the
+  server speaks first and the device is the fallback, except for a learner's own
+  text.
 - **Date**: 2026-08-25
 
 ## Context

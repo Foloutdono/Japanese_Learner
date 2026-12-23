@@ -1,4 +1,4 @@
-"""遊び, the solo games (plan 358): what each is dealt, which levels it
+"""遊び, the solo games (plan 359): what each is dealt, which levels it
 is offered at, and what a game finished keeps."""
 import random
 import re

@@ -7,7 +7,7 @@ import { Words } from './parts'
 
 const LIVES = 3
 
-// ── Croix de kanji (plan 358) ──────────────────────────────────────
+// ── Croix de kanji (plan 359) ──────────────────────────────────────
 // The kanji missing from the middle makes a word with each of the four
 // around it, read the way the arrows go. Found, the four words are given
 // with their readings before the next. Eight crosses, three mistakes.

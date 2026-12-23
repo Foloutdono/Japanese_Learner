@@ -29,6 +29,7 @@ import { hasStrip, lineOf } from '../domain/cardContents'
 import SessionError from '../components/study/SessionError'
 import ReviewDeck from '../components/study/ReviewDeck'
 import { speakJapanese, playUi, isSpeakOnReveal } from '../lib/audio'
+import { spokenAs } from '../domain/cardShape'
 import {
   MODES as STUDY_MODES, FAST_REVIEW, modeLabel,
 } from '../domain/studyModes'
@@ -261,14 +262,14 @@ export default function VocabRun({ session }) {
     setSelected(choice)
     setAnswered(true)
     setShowRating(true)
-    if (isSpeakOnReveal()) speakJapanese(card.kana)
+    if (isSpeakOnReveal()) speakJapanese(card.kana, spokenAs(card))
   }
 
   function onFlashcardReveal() {
     if (answered) return
     setAnswered(true)
     setShowRating(true)
-    if (isSpeakOnReveal()) speakJapanese(card.kana)
+    if (isSpeakOnReveal()) speakJapanese(card.kana, spokenAs(card))
   }
 
   if (!valid) return <Navigate replace to={studyBy ? platforms : '/learn/vocab'} />
@@ -297,7 +298,7 @@ export default function VocabRun({ session }) {
             dictCategory="vocab"
             dictTerm={c => wordForm(c)}
             dictKana={c => c.kana}
-            onReplaySound={c => speakJapanese(c.kana)}
+            onReplaySound={c => speakJapanese(c.kana, spokenAs(c))}
             renderFront={c => <CharDisplay char={wordForm(c)} size={72} />}
             renderBack={c => (
               <InlineReveal
@@ -409,7 +410,7 @@ export default function VocabRun({ session }) {
                     dictKana={card.kana}
                     dictCategory="vocab"
                     session={session}
-                    onReplaySound={() => speakJapanese(card.kana)}
+                    onReplaySound={() => speakJapanese(card.kana, spokenAs(card))}
                   />
                 )}
 
@@ -450,7 +451,7 @@ export default function VocabRun({ session }) {
                     dictKana={card.kana}
                     dictCategory="vocab"
                     session={session}
-                    onReplaySound={() => speakJapanese(card.kana)}
+                    onReplaySound={() => speakJapanese(card.kana, spokenAs(card))}
                   />
                 )}
 
@@ -476,7 +477,7 @@ export default function VocabRun({ session }) {
                       dictKana={card.kana}
                       dictCategory="vocab"
                       session={session}
-                      onReplaySound={() => speakJapanese(card.kana)}
+                      onReplaySound={() => speakJapanese(card.kana, spokenAs(card))}
                     />
                   </>
                 )}

@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 // ── Saying a Japanese word on a phone ────────────────────────────
-// The device speaks it when it can and the server's clip covers the
-// rest — speech.js's own header lists the three ways a phone fails at
-// the first half, all of them silent. What is pinned here is that each
-// of those three ends with a sound rather than with nothing.
+// The server's clip says it, and the device where the clip is late or
+// cannot be had (plan 358) — speech.js's own header lists the three ways
+// a device fails, all of them silent. What is pinned here is which of
+// the two is heard, and that no failure of one ends with nothing while
+// the other could speak.
 //
 // The buffer/mixer layer is mocked away: whether a decoded buffer makes
 // a noise is lib/audio's business and needs a real audio graph, while
@@ -69,6 +70,9 @@ async function loadSpeech() {
   return speech
 }
 
+/** A server that has no clip: a 404, a 503, or no network. */
+const noClip = () => mocks.getBuffer.mockImplementation(() => Promise.reject(new Error('no clip')))
+
 /** The words a synthesiser was asked to say: not the prime's silence,
  *  which every module spends when its gesture comes (mocked here as at
  *  once). */
@@ -78,7 +82,8 @@ const realSynth = Object.getOwnPropertyDescriptor(window, 'speechSynthesis')
 const realUtterance = Object.getOwnPropertyDescriptor(window, 'SpeechSynthesisUtterance')
 
 beforeEach(() => {
-  mocks.getBuffer.mockClear()
+  mocks.getBuffer.mockReset()
+  mocks.getBuffer.mockImplementation(() => Promise.resolve('decoded'))
   mocks.playBuffer.mockClear()
 })
 
@@ -127,43 +132,43 @@ describe('spokenForm', () => {
 
 // ── A sentence (speak on reveal) ─────────────────────────────────
 // A grammar, reading or translation card says its sentence once it is
-// revealed. The device first, as for a word; the server's fallback is
-// the grammar catalogue's reader, since /api/tts declines a sentence.
+// revealed. The server first, as for a word: the grammar catalogue's
+// reader, since /api/tts declines a sentence.
 // The silence watchdog is one path for both (startUtterance), pinned
 // with speakJapanese.
 
 const lineFor = text => `/api/grammar/audio?text=${text}&who=reader&v=${VOICE_REV}`
 
 describe('speakSentence', () => {
-  it('speaks the whole sentence on the device, commas and all', async () => {
-    const spoken = []
-    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => { spoken.push(u); u.onstart?.() } })
+  it("asks the catalogue's reader for the whole sentence, not /api/tts", async () => {
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
     const { speakSentence } = await loadSpeech()
 
     // spokenForm would cut this at its 、 -- a packed reading's separator,
     // a sentence's pause.
     speakSentence('雨なので、家にいます。')
 
-    expect(synth.speak).toHaveBeenCalled()
-    expect(spoken.at(-1).text).toBe('雨なので、家にいます。')
-    expect(mocks.getBuffer).not.toHaveBeenCalled()
+    expect(clipRequest()).toBe(lineFor('雨なので、家にいます。'))
+    await vi.waitFor(() => expect(mocks.playBuffer).toHaveBeenCalledWith('decoded', 'tts', '雨なので、家にいます。'))
+    expect(wordsSaid(synth)).toEqual([])
   })
 
-  it("falls back to the catalogue's reader, not /api/tts", async () => {
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
+  it('is said by the device, commas and all, when the server does not hold it', async () => {
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
+    noClip()
     const { speakSentence } = await loadSpeech()
 
-    speakSentence('水だけ飲みました。')
+    speakSentence('雨なので、家にいます。')
 
-    expect(clipRequest()).toBe(lineFor('水だけ飲みました。'))
+    await vi.waitFor(() => expect(wordsSaid(synth)).toEqual(['雨なので、家にいます。']))
   })
 
   // Feedback 37: Android's voice said 大勢の人 "taisei no hito" on the
   // 大勢 (おおぜい) card. The device is handed the card's word in its
   // reading; the server, which reads it right, the sentence it holds.
   it("hands the device the card's word in its reading", async () => {
-    const spoken = []
-    stubSynth({ voices: [JA_VOICE], onSpeak: u => { spoken.push(u); u.onstart?.() } })
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
+    noClip()
     const { speakSentence, deviceText } = await loadSpeech()
     const segments = [
       { text: 'そこ', reading: null }, { text: 'に', reading: null }, { text: 'は', reading: null },
@@ -175,7 +180,7 @@ describe('speakSentence', () => {
     expect(deviceText(segments)).toBe('そこにはおおぜいの人がいた。')
     speakSentence('そこには大勢の人がいた。', deviceText(segments))
 
-    expect(spoken.at(-1).text).toBe('そこにはおおぜいの人がいた。')
+    await vi.waitFor(() => expect(wordsSaid(synth)).toEqual(['そこにはおおぜいの人がいた。']))
   })
 
   it('asks the server for the sentence as written, whatever the device was handed', async () => {
@@ -210,88 +215,100 @@ describe('speakSentence', () => {
 // ── Which path runs ──────────────────────────────────────────────
 
 describe('speakJapanese', () => {
-  it('falls back to the server when the platform has no speech API', async () => {
-    // Android's WebView — what the native shell runs in.
-    Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true })
+  it('plays the server\'s clip, on a device that could speak too', async () => {
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
     const { speakJapanese } = await loadSpeech()
 
     speakJapanese('まいげつ/まいつき')
 
     expect(clipRequest()).toBe(clipFor('まいげつ'))
-  })
-
-  it('falls back to the server when no Japanese voice is installed', async () => {
-    // Android Chrome on a phone whose TTS engine has French only.
-    const synth = stubSynth({ voices: [{ name: 'Amélie', lang: 'fr-FR', localService: true }] })
-    const { speakJapanese } = await loadSpeech()
-
-    speakJapanese('まいげつ')
-
+    await vi.waitFor(() => expect(mocks.playBuffer).toHaveBeenCalledWith('decoded', 'tts', 'まいげつ'))
     expect(wordsSaid(synth)).toEqual([])
-    expect(clipRequest()).toBe(clipFor('まいげつ'))
   })
 
-  it('speaks on the device when there is a voice for it', async () => {
+  it('sends the word with its kanji, which its accent is read from', async () => {
+    stubSynth()
+    const { speakJapanese } = await loadSpeech()
+
+    // 橋 and 箸 are both はし, on two pitches.
+    speakJapanese('はし', { written: '橋' })
+    expect(clipRequest()).toBe(`/api/tts/word?text=はし&written=橋&v=${VOICE_REV}`)
+    // Nothing to add: a word in kana, and a lone kana, which is named.
+    speakJapanese('コーヒー', { written: 'コーヒー' })
+    expect(clipRequest()).toBe(clipFor('コーヒー'))
+    speakJapanese('き', { written: '木' })
+    expect(clipRequest()).toBe(clipFor('き'))
+  })
+
+  it('is said by the device at once when there is no clip', async () => {
     const spoken = []
-    const synth = stubSynth({
+    stubSynth({
       voices: [{ name: 'Thomas', lang: 'fr-FR' }, JA_VOICE],
-      onSpeak: u => { spoken.push(u); u.onstart?.() },
+      onSpeak: u => { if (u.text.trim()) spoken.push(u); u.onstart?.() },
     })
+    noClip()
     const { speakJapanese } = await loadSpeech()
 
     speakJapanese('まいげつ/まいつき')
 
-    expect(synth.speak).toHaveBeenCalled()
+    await vi.waitFor(() => expect(spoken).toHaveLength(1))
     // The voice is chosen explicitly: a device that has no Japanese
     // voice reads kana with whatever voice it does have rather than
     // reporting a failure, so `lang` alone is not enough.
-    expect(spoken.at(-1).voice).toBe(JA_VOICE)
-    expect(spoken.at(-1).text).toBe('まいげつ')
-    expect(mocks.getBuffer).not.toHaveBeenCalled()
+    expect(spoken[0].voice).toBe(JA_VOICE)
+    expect(spoken[0].text).toBe('まいげつ')
+    expect(mocks.playBuffer).not.toHaveBeenCalled()
   })
 
-  it('falls back when the device takes the utterance and stays silent', async () => {
+  it('is said by the device when there is nowhere to play a clip yet', async () => {
+    // getBuffer answers null before the first gesture.
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
+    mocks.getBuffer.mockImplementation(() => Promise.resolve(null))
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ')
+
+    await vi.waitFor(() => expect(wordsSaid(synth)).toEqual(['まいげつ']))
+  })
+
+  it('is said once, by the device, when the clip is late', async () => {
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
+    const release = slowClip()
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ')
+    await vi.waitFor(() => expect(wordsSaid(synth)).toEqual(['まいげつ']), { timeout: 3000 })
+    release()
+    await silence()
+
+    expect(mocks.playBuffer).not.toHaveBeenCalled()
+  })
+
+  it('waits for a late clip where no Japanese voice is installed', async () => {
+    // Android Chrome on a phone whose TTS engine has French only.
+    const synth = stubSynth({ voices: [{ name: 'Amélie', lang: 'fr-FR', localService: true }] })
+    const release = slowClip()
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ')
+    await new Promise(r => setTimeout(r, 1500))
+    release()
+
+    await vi.waitFor(() => expect(mocks.playBuffer).toHaveBeenCalledWith('decoded', 'tts', 'まいげつ'))
+    expect(wordsSaid(synth)).toEqual([])
+  })
+
+  it('plays the late clip after all when the device takes the word and stays silent', async () => {
     // iOS refusing a page that has not spent a user gesture: speak()
     // returns, and neither `start` nor `error` ever fires.
     const synth = stubSynth({ voices: [JA_VOICE] })
+    slowClip()
     const { speakJapanese } = await loadSpeech()
 
     speakJapanese('まいげつ')
-    expect(mocks.getBuffer).not.toHaveBeenCalled()
 
-    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('まいげつ')))
+    await vi.waitFor(() => expect(mocks.playBuffer).toHaveBeenCalledWith('decoded', 'tts', 'まいげつ'), { timeout: 3000 })
     expect(synth.cancel).toHaveBeenCalled()
-
-    // One silence is not a verdict: a device still waking its engine
-    // is slow once. The next card asks it again...
-    synth.speak.mockClear()
-    speakJapanese('つち')
-    expect(synth.speak).toHaveBeenCalled()
-    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('つち')))
-
-    // ...and a second silence in a row is one: it does not spend that
-    // silence again on the card after.
-    synth.speak.mockClear()
-    speakJapanese('みず')
-    expect(synth.speak).not.toHaveBeenCalled()
-    expect(clipRequest()).toBe(clipFor('みず'))
-  })
-
-  it('keeps the device after a slow first word that it then gets over', async () => {
-    // The first utterance outlives the watchdog (an engine waking); the
-    // next one starts. The session stays on the device.
-    let first = true
-    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => { if (!first && u.text.trim()) u.onstart?.(); if (u.text.trim()) first = false } })
-    const { speakJapanese } = await loadSpeech()
-
-    speakJapanese('まいげつ')
-    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('まいげつ')))
-    speakJapanese('つち')
-    mocks.getBuffer.mockClear()
-    speakJapanese('みず')
-    expect(synth.speak.mock.calls.at(-1)[0].text).toBe('みず')
-    await new Promise(r => setTimeout(r, 500))
-    expect(mocks.getBuffer).not.toHaveBeenCalled()
   })
 
   it('plays the clip through the mixer, so mute and the sliders reach it', async () => {
@@ -310,6 +327,64 @@ describe('speakJapanese', () => {
     speakJapanese('')
     speakJapanese(null)
 
+    expect(mocks.getBuffer).not.toHaveBeenCalled()
+  })
+})
+
+// ── What a learner wrote ─────────────────────────────────────────
+// A line in the analyser, a card of a deck of their own: the device
+// first, so the text is not sent for a clip the server would decline.
+
+describe("a learner's own text", () => {
+  it('is said by the device and never asked of the server', async () => {
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => u.onstart?.() })
+    const { speakJapanese, speakSentence } = await loadSpeech()
+
+    speakJapanese('まいげつ', { own: true })
+    speakSentence('きのう、映画を見た。', null, { own: true })
+
+    expect(wordsSaid(synth)).toEqual(['まいげつ', 'きのう、映画を見た。'])
+    expect(mocks.getBuffer).not.toHaveBeenCalled()
+  })
+
+  it('falls back to the server when the device takes it and stays silent', async () => {
+    const synth = stubSynth({ voices: [JA_VOICE] })
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ', { own: true })
+    expect(mocks.getBuffer).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('まいげつ')))
+    expect(synth.cancel).toHaveBeenCalled()
+
+    // One silence is not a verdict: a device still waking its engine
+    // is slow once. The next card asks it again...
+    synth.speak.mockClear()
+    speakJapanese('つち', { own: true })
+    expect(synth.speak).toHaveBeenCalled()
+    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('つち')))
+
+    // ...and a second silence in a row is one: it does not spend that
+    // silence again on the card after.
+    synth.speak.mockClear()
+    speakJapanese('みず', { own: true })
+    expect(synth.speak).not.toHaveBeenCalled()
+    expect(clipRequest()).toBe(clipFor('みず'))
+  })
+
+  it('keeps the device after a slow first word that it then gets over', async () => {
+    // The first utterance outlives the watchdog (an engine waking); the
+    // next one starts. The session stays on the device.
+    let first = true
+    const synth = stubSynth({ voices: [JA_VOICE], onSpeak: u => { if (!first && u.text.trim()) u.onstart?.(); if (u.text.trim()) first = false } })
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ', { own: true })
+    await vi.waitFor(() => expect(clipRequest()).toBe(clipFor('まいげつ')))
+    speakJapanese('つち', { own: true })
+    mocks.getBuffer.mockClear()
+    speakJapanese('みず', { own: true })
+    expect(synth.speak.mock.calls.at(-1)[0].text).toBe('みず')
+    await new Promise(r => setTimeout(r, 500))
     expect(mocks.getBuffer).not.toHaveBeenCalled()
   })
 })
@@ -352,9 +427,9 @@ describe('a cancel', () => {
     const synth = cancellingSynth({ starts: u => u.text !== 'まいげつ' })
     const { speakJapanese } = await loadSpeech()
 
-    speakJapanese('まいげつ')
+    speakJapanese('まいげつ', { own: true })
     synth.speaking = true
-    speakJapanese('つち')
+    speakJapanese('つち', { own: true })
     synth.speaking = false
     await silence()
 
@@ -362,7 +437,7 @@ describe('a cancel', () => {
     // under the second by the first's watchdog, and the device kept.
     expect(mocks.getBuffer).not.toHaveBeenCalled()
     expect(synth.cancel).toHaveBeenCalledTimes(1)
-    speakJapanese('みず')
+    speakJapanese('みず', { own: true })
     expect(synth.speak.mock.calls.at(-1)[0].text).toBe('みず')
     expect(mocks.getBuffer).not.toHaveBeenCalled()
   })
@@ -371,13 +446,13 @@ describe('a cancel', () => {
     const synth = cancellingSynth({ starts: () => false })
     const { speakJapanese, stopSpeaking } = await loadSpeech()
 
-    speakJapanese('まいげつ')
+    speakJapanese('まいげつ', { own: true })
     stopSpeaking()
     await silence()
 
     expect(mocks.getBuffer).not.toHaveBeenCalled()
     synth.speak.mockClear()
-    speakJapanese('つち')
+    speakJapanese('つち', { own: true })
     expect(synth.speak).toHaveBeenCalled()
   })
 
@@ -388,10 +463,33 @@ describe('a cancel', () => {
     await loadSpeech().then(({ speakJapanese }) => {
       expect(synth.speak.mock.calls[0][0].text).toBe(' ')
       synth.speaking = true
-      speakJapanese('まいげつ')
+      speakJapanese('まいげつ', { own: true })
     })
     expect(synth.cancel).not.toHaveBeenCalled()
     expect(synth.speak.mock.calls.at(-1)[0].text).toBe('まいげつ')
+  })
+
+  it('reaches the device when the next word is a clip', async () => {
+    const synth = cancellingSynth()
+    const { speakJapanese } = await loadSpeech()
+
+    speakJapanese('まいげつ', { own: true })
+    synth.speaking = true
+    speakJapanese('つち')
+
+    expect(synth.cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('calls off the wait for a clip, so the device does not say it later', async () => {
+    const synth = cancellingSynth()
+    slowClip()
+    const { speakJapanese, stopSpeaking } = await loadSpeech()
+
+    speakJapanese('まいげつ')
+    stopSpeaking()
+    await new Promise(r => setTimeout(r, 1500))
+
+    expect(wordsSaid(synth)).toEqual([])
   })
 })
 

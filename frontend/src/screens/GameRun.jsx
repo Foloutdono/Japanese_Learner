@@ -19,7 +19,7 @@ import { Cross } from '../components/games/Cross'
 import { GameEnd } from '../components/games/GameEnd'
 import { Lives } from '../components/games/parts'
 
-// ── 遊び — a solo game on the stage (plan 358) ─────────────────────
+// ── 遊び — a solo game on the stage (plan 359) ─────────────────────
 // The owner's six, each played as a prototype first. One screen deals the
 // game (/api/games/{game}/{level}), draws it, and on its end sends the
 // figure and shows what it was played on. A game costs and pays nothing,

@@ -1,7 +1,7 @@
 import { kanaToRomaji } from '../lib/romaji'
 import { cellsOf } from './games'
 
-// ── A keyboard's letters, as a game's kana (plan 358) ──────────────
+// ── A keyboard's letters, as a game's kana (plan 359) ──────────────
 // The games are spelt on a kana keyboard drawn on the screen; on a
 // computer the keys under the hands are Latin ones, so rōmaji typed there
 // is read a syllable at a time into the same cells (sha → し や, a small

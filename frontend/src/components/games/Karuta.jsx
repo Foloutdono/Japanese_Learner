@@ -8,7 +8,7 @@ import { useLater } from './useNote'
 
 const LOOK_MS = 4000
 
-// ── Karuta (plan 358) ──────────────────────────────────────────────
+// ── Karuta (plan 359) ──────────────────────────────────────────────
 // Twelve cards laid out, ten of them said aloud by the app's reader;
 // take the right one before its time runs out. The cards are read for
 // four seconds first. The voice is the server's clip rather than the
@@ -32,7 +32,7 @@ export function Karuta({ deal, options, onEnd, onFig }) {
 
   // The ten clips, asked for while the cards are read.
   useEffect(() => {
-    if (aloud) deal.said.forEach(i => { loadWord(deal.cards[i].kana) })
+    if (aloud) deal.said.forEach(i => { loadWord(deal.cards[i]) })
   }, [aloud, deal])
 
   const settle = useCallback(picked => {
@@ -71,7 +71,7 @@ export function Karuta({ deal, options, onEnd, onFig }) {
       setOpen(true)
     }
     if (!aloud) start()
-    else playWord(said.kana).then(heard => { if (live && !heard) setSilent(turn); start() })
+    else playWord(said).then(heard => { if (live && !heard) setSilent(turn); start() })
     return () => { live = false }
   }, [said, turn, aloud])
 
@@ -85,7 +85,7 @@ export function Karuta({ deal, options, onEnd, onFig }) {
     <div className="gms-game gms-game--karuta">
       <div className="gms-read" aria-live="polite">
         {aloud && !written && (
-          <button type="button" className="gms-read__again" aria-label={g.hearAgain} disabled={!open} onClick={() => playWord(said.kana)}><SpeakerIcon size={22} /></button>
+          <button type="button" className="gms-read__again" aria-label={g.hearAgain} disabled={!open} onClick={() => playWord(said)}><SpeakerIcon size={22} /></button>
         )}
         <p className="gms-read__text">
           {right ? (

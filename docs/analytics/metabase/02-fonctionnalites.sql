@@ -254,7 +254,7 @@ GROUP BY 1, 2, 3 ORDER BY 1, 4 DESC;
 -- title: Jeux solo (遊び)
 -- display: table
 -- size: 12x7
--- description: plan 358 : par jeu et niveau, les parties distribuées et finies. Jamais un score ni un mot écrit.
+-- description: plan 359 : par jeu et niveau, les parties distribuées et finies. Jamais un score ni un mot écrit.
 SELECT props->>'game' AS "Jeu", props->>'level' AS "Niveau",
        count(*) FILTER (WHERE name = 'game_start') AS "Commencées",
        count(*) FILTER (WHERE name = 'game_done') AS "Finies",

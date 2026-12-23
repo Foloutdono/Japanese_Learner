@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLang } from '../../LangContext'
 import { Words } from './parts'
 
-// ── A game's end (plan 358) ────────────────────────────────────────
+// ── A game's end (plan 359) ────────────────────────────────────────
 // The figure, whether it beats the learner's best, and the words the
 // game was played on: what is worth taking away from it.
 export function GameEnd({ game, result, record, onAgain, onLeave }) {

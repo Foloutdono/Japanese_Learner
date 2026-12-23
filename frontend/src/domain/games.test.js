@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { OFFERED, accent, cellsOf, clock, dayKey, judge, karutaPoints, KARUTA_MS, layGrid, levelFor, shuffled, tailOf } from './games'
 
-// ── 遊び — the solo games' rules (plan 358) ───────────────────────
+// ── 遊び — the solo games' rules (plan 359) ───────────────────────
 
 describe('the level a game opens on', () => {
   it('is the learner’s own where it is offered, else the first that is', () => {

@@ -839,7 +839,7 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/conversation" element={<ConversationStation session={session} />} />
             {/* 練習帳 (plan 353): the sheet's source, chosen once. */}
             <Route path="/practice/drill" element={<DrillStation session={session} />} />
-            {/* 遊び (plan 358): the gate's other side, the games. */}
+            {/* 遊び (plan 359): the gate's other side, the games. */}
             <Route path="/practice/games" element={<PracticeScreen session={session} side="games" />} />
             <Route path="/dictionary"           element={<DictionaryScreen session={session} />} />
             <Route path="/dictionary/analyzer"  element={<AnalyzerScreen session={session} />} />

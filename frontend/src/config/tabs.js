@@ -73,7 +73,7 @@ export function getDeskTabs(t) {
 // whole in the window with room for neither (plan 248). The path stays
 // the phone's, behind the pass, so a bookmark and the trail's route
 // patterns read it unchanged; on the desk the pass's gate is not lit
-// while the duels' is, as with a place (plan 269). Since plan 358 the
+// while the duels' is, as with a place (plan 269). Since plan 359 the
 // hall holds the solo games too, under the duels, and the gate says
 // Games: the phone has them on Practice's other side.
 export const DESK_DUELS_PATH = '/profile/duels'

@@ -10,7 +10,7 @@ import { shaken, useLater, useNote } from './useNote'
 const HELPS = 3
 const SPELT_MAX = 7
 
-// ── Shiritori (plan 358) ───────────────────────────────────────────
+// ── Shiritori (plan 359) ───────────────────────────────────────────
 // A chain of words against the app, each starting on the kana the last
 // one ends on, drawn as the line it makes: a stop a word, eight of the
 // learner's to the terminus. A word that ends in ん loses, as it does at

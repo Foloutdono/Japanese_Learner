@@ -59,7 +59,7 @@ import { GAMES_PATH } from '../domain/games'
 // under it never moves. The last grade's ride waits over the groups,
 // boarded in one tap, once there is one to resume.
 //
-// ── Two sides on the phone: the exercises and the games (plan 358) ──
+// ── Two sides on the phone: the exercises and the games (plan 359) ──
 // The owner's pick B of the canvas "Tsuji — où placer les jeux": the gate
 // was full to the pixel with eight platforms and the bar has no room for a
 // sixth gate, so a band over the plates (S'exercer · Jouer) turns the gate
@@ -135,7 +135,7 @@ export default function PracticeScreen({ session = null, side = 'practice' }) {
   )
 }
 
-/** The gate's two sides, a tap apart (plan 358): never a swipe, which
+/** The gate's two sides, a tap apart (plan 359): never a swipe, which
  *  walks the tab bar's gates from here as from every screen. */
 function Sides({ value }) {
   const { t } = useLang()

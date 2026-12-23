@@ -13,7 +13,7 @@ function typed(word) {
   return [out, waiting(held)]
 }
 
-// ── A computer's Latin keys, in the games (plan 358) ──────────────
+// ── A computer's Latin keys, in the games (plan 359) ──────────────
 describe('rōmaji typed in a game', () => {
   it.each([
     ['sakura', 'さくら'], ['shashin', 'しやし', 'n'], ['gakkou', 'がつこう'], ['kitte', 'きつて'],

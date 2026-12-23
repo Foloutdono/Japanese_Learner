@@ -3,7 +3,7 @@ import { useLang } from '../../LangContext'
 import { dialogOpen } from '../../lib/dialogOpen'
 import { typeLetter, waiting } from '../../domain/kanaTyping'
 
-// ── The games' kana keyboard (plan 358) ────────────────────────────
+// ── The games' kana keyboard (plan 359) ────────────────────────────
 // The kana table as a learner knows it, a column a row of it, vowels
 // down: no small kana, since a grid writes them full size. The two keys
 // in や's gaps put ゛ or ゜ on the last kana typed and take it off again,
