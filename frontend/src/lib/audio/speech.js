@@ -224,9 +224,13 @@ function nextTurn() {
   return turn
 }
 
-// A word's clip, from /api/tts, with the word it reads for its accent.
+// A word's clip: from /api/tts/word with the word it reads, for its
+// accent, or from /api/tts for a reading alone. Two paths, so that a
+// server older than this client answers the first with a 404 and never
+// with the reading's clip under the word's URL (backend/routes/tts.py).
 function wordClipPath(text, written = '') {
-  return `/api/tts?text=${encodeURIComponent(text)}${written ? `&written=${encodeURIComponent(written)}` : ''}`
+  const said = `text=${encodeURIComponent(text)}`
+  return written ? `/api/tts/word?${said}&written=${encodeURIComponent(written)}` : `/api/tts?${said}`
 }
 
 // A sentence's clip, from the grammar catalogue's reader (plan 187d):

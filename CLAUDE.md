@@ -1249,7 +1249,7 @@ own voice only where the clip fails or is late (`lib/audio/speech.js`).
 What a learner wrote (a line in the analyser, a card of their own deck) is
 said by the device first and passes `own`, so it is not sent for a clip.
 A word is always asked for with its kanji (`speakJapanese(card.kana,
-spokenAs(card))`, `/api/tts`'s `written`): its pitch accent is read from
+spokenAs(card))`, `/api/tts/word`): its pitch accent is read from
 the kanji and its reading from the kana, or 橋 is said as 箸.
 
 The one optional warm-up, and it needs no database:

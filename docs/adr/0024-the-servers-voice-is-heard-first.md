@@ -27,7 +27,10 @@ Learners wrote that the voices were not good. Two causes were found.
 
 ### The kanji gives the accent, never the reading
 
-- `/api/tts` takes the word beside its reading: `text=はし&written=橋`.
+- `/api/tts/word` takes the word beside its reading: `text=はし&written=橋`. It is
+  a path of its own because the web client and the server deploy apart: a server
+  of before would ignore a new parameter on `/api/tts` and hand back the old
+  accent, for the browser to keep a year. It answers a new path with a 404.
 - `voice_engine.say(written=)` asks the engine for both. It keeps the kanji's
   accent where the two read the same, mora for mora, and the kana's otherwise
   (家 is いえ to the engine, on the card of うち).

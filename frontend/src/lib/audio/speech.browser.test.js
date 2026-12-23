@@ -232,7 +232,7 @@ describe('speakJapanese', () => {
 
     // 橋 and 箸 are both はし, on two pitches.
     speakJapanese('はし', { written: '橋' })
-    expect(clipRequest()).toBe(`/api/tts?text=はし&written=橋&v=${VOICE_REV}`)
+    expect(clipRequest()).toBe(`/api/tts/word?text=はし&written=橋&v=${VOICE_REV}`)
     // Nothing to add: a word in kana, and a lone kana, which is named.
     speakJapanese('コーヒー', { written: 'コーヒー' })
     expect(clipRequest()).toBe(clipFor('コーヒー'))

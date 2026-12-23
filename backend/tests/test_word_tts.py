@@ -261,7 +261,10 @@ def test_a_word_comes_with_its_kanji_for_its_accent(client, store, fake_tts):
     bridge, chopsticks = word_tts.clip_for("はし", "橋"), word_tts.clip_for("はし", "箸")
     assert len({bridge, chopsticks, word_tts.clip_for("はし")}) == 3
     assert [call.kwargs["written"] for call in fake_tts.call_args_list] == ["橋", "箸", None]
-    assert client.get("/api/tts", params={"text": "はし", "written": "橋"}).status_code == 200
+    served = client.get("/api/tts/word", params={"text": "はし", "written": "橋"})
+    assert served.status_code == 200 and "immutable" in served.headers["cache-control"]
+    # Without its word there is no such clip to ask for.
+    assert client.get("/api/tts/word", params={"text": "はし"}).status_code == 422
     assert fake_tts.call_count == 3
 
 
