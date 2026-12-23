@@ -228,7 +228,7 @@ function nextTurn() {
 // accent, or from /api/tts for a reading alone. Two paths, so that a
 // server older than this client answers the first with a 404 and never
 // with the reading's clip under the word's URL (backend/routes/tts.py).
-function wordClipPath(text, written = '') {
+export function wordClipPath(text, written = '') {
   const said = `text=${encodeURIComponent(text)}`
   return written ? `/api/tts/word?${said}&written=${encodeURIComponent(written)}` : `/api/tts?${said}`
 }

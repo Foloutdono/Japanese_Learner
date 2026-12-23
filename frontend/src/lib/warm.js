@@ -38,6 +38,8 @@ export const STORE_PATHS = {
   record: '/api/practice/record',
   agenda: '/api/agenda',
   duels: '/api/pvp',
+  // 遊び (plan 359): the solo games' records, on Practice's other side.
+  games: '/api/games',
   // 任務 (plan 331): the plates and discoveries the holder hangs. The day's
   // own (/api/missions) is asked by the pill on Today's gate itself.
   missionsBook: '/api/missions/book',
@@ -99,6 +101,7 @@ export function warmGates({ session, desk = false, lang, basics = false }) {
     ask(GATE_PATHS.week),
     store(STORE_PATHS.agenda),
     store(STORE_PATHS.duels),
+    store(STORE_PATHS.games),
     store(STORE_PATHS.missionsBook),
     ...(desk ? SPECIMENS.map(source => () => warmStationSamples(source, lang)) : []),
   ].filter(Boolean)

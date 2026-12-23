@@ -36450,6 +36450,334 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .drl-board .gt-stroke--given { animation-duration: 1ms; }
 }
 
+/* ═══ 遊び — the solo games (plan 359) ═══════════════════════════
+   Practice's other side on a phone, the duels' hall on the desk, and the
+   six games on the stage (components/games/, screens/GameRun.jsx).
+   DESIGN.md, "The solo games": like the duel, a game is drawn in fills
+   of its own, and nowhere else is. Its board is paper in both themes
+   (--paper, sumi on it), its verdicts the states' inks, its keyboard
+   the chrome's sumi with the panel's inks. */
+
+/* The gate's two sides: a console that is its band alone. */
+.prc-sides { flex: none; }
+.prc-sides .console__band { border-bottom: 0; }
+.gms-solo { margin: 0; }
+
+/* ── the sheet ── */
+.gms-rule { margin: 0; font-size: var(--fs-body); line-height: 1.5; color: var(--text-secondary); }
+.gms-rule--best { font-weight: 700; color: var(--sel-ink); font-variant-numeric: tabular-nums; }
+.gms-legend { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; font-size: var(--fs-body); }
+.gms-legend__row { display: flex; align-items: center; gap: var(--sp-4); }
+.gms-choice { display: flex; flex-direction: column; gap: var(--sp-2); }
+.gms-choice__cap { font-size: var(--fs-sm); color: var(--text-secondary); }
+
+/* ── the stage: a game is one screen, its table between the head and the
+   dock, sized by what they leave (container units). ── */
+.stage.gms {
+  --game-ok: color-mix(in srgb, var(--success) 58%, var(--paper));
+  --game-no: color-mix(in srgb, var(--rating-wrong) 62%, var(--paper));
+  --game-edge: color-mix(in srgb, var(--paper-ink-soft) 40%, var(--paper));
+  --game-lit: color-mix(in srgb, var(--gate-gold) 42%, var(--paper));
+  flex: none;
+  height: 100dvh;
+  max-width: var(--card-w);
+  margin-inline: auto;
+  padding: 0;
+  padding-top: calc(var(--safe-top) + var(--sp-3));
+  gap: var(--sp-3);
+  justify-content: flex-start;
+  overflow: hidden;
+  text-align: left;
+}
+.gms > .stage__head { flex: none; padding-inline: var(--sp-5); }
+.gms > .loading,
+.gms > .empty { margin: auto; }
+.gms-fig { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gms-lives { display: inline-flex; gap: var(--sp-1); }
+.gms-lives i { width: 10px; height: 10px; border-radius: var(--r-pill); background: var(--rating-wrong); }
+.gms-lives .is-gone { background: none; box-shadow: inset 0 0 0 1.5px var(--text-secondary); }
+.gms-game { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gms-table {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--sp-5);
+  padding: var(--sp-2) var(--sp-5) var(--sp-4);
+  overflow: hidden auto;
+}
+.gms-dock { flex: none; display: flex; flex-direction: column; padding-bottom: var(--safe-bottom); background: var(--bg-panel); color: var(--text-on-panel); }
+/* One row on the narrowest phone too: the grid above is sized around it. */
+.gms-row { flex: none; display: flex; justify-content: center; gap: var(--sp-3); max-width: 100%; }
+.gms-row > .btn-secondary { padding-inline: var(--sp-4); white-space: nowrap; }
+.gms-row--dock { padding: var(--sp-3) var(--sp-3) 0; }
+.gms .gms-row--dock .btn-primary { flex: 1; }
+.gms-row--dock .btn-secondary,
+.gms-say .btn-secondary { color: var(--text-on-panel); border-color: color-mix(in srgb, var(--text-on-panel) 30%, transparent); }
+/* A word for a moment, over the head: never over what it speaks of. */
+.gms-note { position: absolute; z-index: 3; right: var(--sp-5); bottom: 100%; left: var(--sp-5); margin: 0; display: flex; justify-content: center; pointer-events: none; }
+.gms-note span {
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--paper);
+  color: var(--text-on-fill);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--r-card);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
+  animation: gms-drop 0.18s var(--ease-out);
+}
+@keyframes gms-drop { from { opacity: 0; transform: translateY(calc(-1 * var(--sp-2))); } }
+
+/* ── the kana keyboard ── */
+.gms-keys {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(5, clamp(34px, 5.8dvh, 46px));
+  grid-auto-flow: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-2);
+}
+.gms-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--text-on-panel) 12%, var(--bg-panel));
+  border: 0;
+  border-radius: var(--r-plate);
+  color: var(--text-on-panel);
+  font-family: var(--font-jp);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gms-key:hover,
+.gms-key:focus-visible { background: color-mix(in srgb, var(--text-on-panel) 20%, var(--bg-panel)); filter: none; }
+.gms-key:active { background: color-mix(in srgb, var(--text-on-panel) 32%, var(--bg-panel)); }
+.gms-key--accent { background: none; border: 1px dashed color-mix(in srgb, var(--gate-gold-lit) 60%, var(--bg-panel)); color: var(--gate-gold-lit); font-size: var(--fs-body); }
+.gms-key--none { background: none; color: var(--text-on-panel-soft); }
+.gms-key--near { background: var(--gate-gold-lit); color: var(--text-on-fill); }
+.gms-key--right { background: var(--success); color: var(--text-on-fill); }
+.gms-key:disabled { opacity: 1; cursor: default; }
+.gms-keys__held { position: absolute; right: var(--sp-3); bottom: 100%; padding: var(--sp-1) var(--sp-3); background: var(--bg-panel); font-family: var(--font-display); font-weight: 700; }
+
+/* ── mots croisés ── */
+.gms-grid {
+  --cell: min(calc((100cqw - var(--sp-1) * (var(--cols, 7) - 1)) / var(--cols, 7)), calc((100cqh - 44px - var(--sp-5) - var(--sp-1) * (var(--rows, 7) - 1)) / var(--rows, 7)), 52px);
+  flex: none;
+  display: grid;
+  grid-template: repeat(var(--rows, 7), var(--cell)) / repeat(var(--cols, 7), var(--cell));
+  gap: var(--sp-1);
+}
+.gms-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--r-plate);
+  box-shadow: inset 0 0 0 1px var(--game-edge);
+  color: var(--text-on-fill);
+  font-family: var(--font-jp);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gms-cell:hover,
+.gms-cell:focus-visible { filter: none; }
+.gms-cell small { position: absolute; top: 2px; left: 3px; font-family: var(--font-display); font-size: var(--fs-caption-xs); line-height: 1; color: var(--paper-ink-soft); }
+/* A small phone's cells: the number keeps its corner. */
+@container (height < 340px) { .gms-cell { place-items: end center; padding-bottom: var(--sp-1); font-size: var(--fs-body); } }
+.gms-cell--word { background: var(--game-lit); }
+.gms-cell--here { background: var(--gate-gold-lit); }
+/* The pen's cell keeps its frame whatever it is filled with. */
+.gms-cell[aria-current] { box-shadow: 0 0 0 2px var(--text-primary); }
+.gms-cell--right { background: var(--game-ok); }
+.gms-cell--wrong { background: var(--game-no); }
+.gms-clue { display: flex; align-items: center; gap: var(--sp-1); min-height: 56px; border-bottom: 1px solid color-mix(in srgb, var(--text-on-panel) 14%, transparent); }
+.gms-clue__step { flex: none; display: grid; place-items: center; width: 44px; height: 48px; padding: 0; background: none; border: 0; color: var(--text-on-panel); cursor: pointer; }
+.gms-clue__text { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; text-align: center; line-height: 1.25; }
+.gms .gms-clue__text b { font-size: var(--fs-lead); }
+.gms .gms-clue__text span { font-size: var(--fs-sm); color: var(--text-on-panel-soft); font-variant-numeric: tabular-nums; }
+.gms-clues { display: flex; flex-direction: column; }
+.gms-clues__cap { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
+.gms-clues__row { display: flex; gap: var(--sp-4); min-height: 44px; padding: var(--sp-3) 0; background: none; border: 0; border-bottom: 1px solid var(--surface-line); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.gms-clues__num { flex: none; width: 1.6em; font-family: var(--font-display); color: var(--sel-ink); font-variant-numeric: tabular-nums; }
+.gms-clues__row.is-done { color: var(--text-secondary); text-decoration: line-through; }
+
+/* ── mot mystère ── */
+.gms-tries { --side: min(calc((100cqh - var(--sp-2) * 5) / 6), calc((100cqw - var(--sp-2) * 3) / 4), 64px); flex: none; display: grid; gap: var(--sp-2); }
+.gms-try { display: grid; grid-template-columns: repeat(4, var(--side)); gap: var(--sp-2); }
+.gms-kana {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--side);
+  border: 2px solid var(--surface-line);
+  border-radius: var(--r-card);
+  color: var(--text-primary);
+  font-family: var(--font-jp);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1;
+}
+.gms-kana i { position: absolute; top: 2px; right: 3px; font-size: var(--fs-caption-xs); font-style: normal; line-height: 1; }
+.gms-kana--typed { border-color: var(--text-secondary); }
+.gms-kana--none,
+.gms-kana--near,
+.gms-kana--accent,
+.gms-kana--right { border-color: transparent; animation: gms-turn 0.36s backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+.gms-kana--none { background: color-mix(in srgb, var(--text-primary) 10%, var(--surface)); color: var(--text-secondary); }
+.gms-kana--near,
+.gms-kana--accent { background: var(--gate-gold-lit); color: var(--text-on-fill); }
+.gms-kana--right { background: var(--success); color: var(--text-on-fill); }
+/* In the sheet, the marks named: small, and still. */
+.gms-legend .gms-kana { flex: none; width: 36px; height: 36px; font-size: var(--fs-body); animation: none; }
+@keyframes gms-turn { from { transform: rotateX(90deg); } }
+.gms-sense { flex: none; margin: 0; font-size: var(--fs-body); font-weight: 700; color: var(--sel-ink); text-align: center; }
+
+/* ── karuta ── */
+.gms-game--karuta { gap: var(--sp-3); padding-inline: var(--sp-5); padding-bottom: calc(var(--safe-bottom) + var(--sp-5)); }
+.gms-read { flex: none; display: flex; align-items: center; gap: var(--sp-4); min-height: 84px; padding: var(--sp-3) var(--sp-5); background: var(--bg-panel); border: 1px solid var(--surface-line); border-radius: var(--r-panel); color: var(--text-on-panel); }
+.gms-read__again { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; background: var(--paper); border: 0; border-radius: var(--r-pill); color: var(--text-on-fill); cursor: pointer; }
+.gms-read__again:disabled { opacity: 0.45; }
+.gms-read__text { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); line-height: 1.2; }
+.gms .gms-read__text b { font-family: var(--font-jp); font-size: var(--fs-title); }
+.gms .gms-read__text span { font-size: var(--fs-sm); color: var(--text-on-panel-soft); }
+.gms-time { flex: none; height: 6px; border-radius: var(--r-pill); background: var(--surface-line); overflow: hidden; }
+.gms-time i { display: block; height: 100%; background: var(--gate-gold-lit); transform-origin: left; }
+.gms-time .is-running { animation: gms-spend linear forwards; }
+.gms-time .is-held { transform: scaleX(0); }
+@keyframes gms-spend { to { transform: scaleX(0); } }
+.gms-cards { flex: 1; min-height: 0; max-height: 620px; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.gms-card {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: var(--sp-2);
+  background: var(--paper);
+  border: 3px solid color-mix(in srgb, var(--success) 70%, var(--text-on-fill));
+  border-radius: var(--r-card);
+  color: var(--text-on-fill);
+  font-family: var(--font-jp);
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.3s var(--ease-in), opacity 0.3s ease;
+}
+.gms-cards--sense .gms-card { font-family: inherit; font-size: var(--fs-body); line-height: 1.2; overflow-wrap: anywhere; }
+.gms-card:hover,
+.gms-card:focus-visible { filter: none; }
+.gms-card:disabled { opacity: 1; cursor: default; }
+.gms-card--shown { border-color: var(--gate-gold); box-shadow: 0 0 0 3px var(--gate-gold-lit); }
+.gms-card--wrong { background: var(--game-no); animation: gms-shake 0.32s; }
+.gms-card--taken,
+.gms-card--gone,
+.gms-card--gone:disabled { opacity: 0; pointer-events: none; }
+.gms-card--taken { transform: translate(var(--sp-9), -160px) rotate(24deg); }
+
+/* ── shiritori: the line the words make ── */
+.gms-line { flex: 1; min-height: 0; margin: 0; padding: var(--sp-3) var(--sp-5); list-style: none; overflow-y: auto; }
+.gms-stop { position: relative; display: flex; flex-direction: column; padding: 0 0 var(--sp-5) var(--sp-8); line-height: 1.3; }
+.gms-stop::before { content: ''; position: absolute; top: 14px; bottom: -14px; left: 12px; width: 6px; background: var(--pass-ink); }
+.gms-stop:last-child::before { display: none; }
+.gms-stop::after { content: ''; position: absolute; top: 4px; left: 5px; width: 20px; height: 20px; background: var(--paper); border: 5px solid var(--pass-ink); border-radius: var(--r-pill); }
+.gms-stop--mine::after { border-color: var(--gate-gold); }
+.gms .gms-stop b { font-family: var(--font-jp); font-size: var(--fs-title); }
+.gms-stop mark { background: none; color: var(--sel-ink); }
+.gms .gms-stop span { font-size: var(--fs-sm); color: var(--text-secondary); }
+.gms .gms-stop i { margin-right: var(--sp-3); font-style: normal; color: var(--text-primary); }
+.gms-say { display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; padding: var(--sp-3) var(--sp-3) 0 var(--sp-5); }
+.gms-say__word { flex: 1; min-width: 0; margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--sp-3); line-height: 1.2; }
+.gms .gms-say__word b { font-family: var(--font-jp); font-size: var(--fs-title); }
+.gms-say__need { color: var(--gate-gold-lit); }
+.gms .gms-say__word span { font-size: var(--fs-sm); color: var(--text-on-panel-soft); }
+.gms .gms-say > button { flex: none; }
+.gms-ideas { margin: 0; padding: var(--sp-3) var(--sp-5); list-style: none; display: grid; gap: var(--sp-1); border-bottom: 1px solid color-mix(in srgb, var(--text-on-panel) 14%, transparent); font-size: var(--fs-sm); }
+.gms .gms-ideas li { display: flex; align-items: baseline; gap: var(--sp-3); min-width: 0; }
+.gms .gms-ideas b { font-family: var(--font-jp); font-size: var(--fs-body); }
+.gms .gms-ideas i { font-style: normal; }
+.gms .gms-ideas span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-on-panel-soft); }
+
+/* ── the two kanji games ── */
+.gms-ask { flex: none; text-align: center; line-height: 1.25; }
+.gms-ask__sense { margin: 0; font-family: var(--font-display); font-size: var(--fs-title); font-weight: 700; }
+.gms-ask__read { margin: 0; font-family: var(--font-jp); font-size: var(--fs-lead); color: var(--text-secondary); }
+.gms-paper { flex: none; width: min(66cqw, 40cqh, 300px); aspect-ratio: 1; background: var(--paper); border: 1px solid var(--game-edge); border-radius: var(--r-panel); }
+.gms-paper path { fill: none; stroke: var(--text-on-fill); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.gms-paper__measure { visibility: hidden; }
+.gms-paper__part path { stroke-dasharray: 1; animation: gms-draw 0.45s ease-out backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes gms-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.gms-paper__place { fill: color-mix(in srgb, var(--paper-ink-soft) 12%, transparent); stroke: var(--paper-ink-soft); stroke-width: 0.8; stroke-dasharray: 3 2.5; }
+.gms-tray { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); width: min(100%, 380px); }
+.gms-tile { display: grid; place-items: center; height: clamp(56px, 16cqh, 92px); padding: 0; background: var(--surface); border: 1px solid var(--surface-line); border-radius: var(--r-panel); color: var(--text-primary); cursor: pointer; transition: border-color 0.15s ease; }
+.gms-tile:hover,
+.gms-tile:focus-visible { border-color: var(--text-secondary); filter: none; }
+.gms-tile svg { height: 74%; aspect-ratio: 1; }
+.gms-tile path { fill: none; stroke: currentcolor; stroke-width: var(--w, 4); stroke-linecap: round; stroke-linejoin: round; }
+.gms-tile--glyph { font-family: var(--font-jp); font-size: var(--fs-heading); font-weight: 700; line-height: 1; }
+.gms-tile:disabled { opacity: 1; cursor: default; }
+.gms-tile[data-used] { opacity: 0.28; }
+.gms-count { flex: none; margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.gms-cross {
+  flex: none;
+  display: grid;
+  grid-template-areas: '. . top . .' '. . down1 . .' 'left go1 middle go2 right' '. . down2 . .' '. . foot . .';
+  grid-template-columns: repeat(5, auto);
+  place-items: center;
+  gap: var(--sp-1);
+}
+.gms-cross__tile { display: grid; place-items: center; width: clamp(48px, 11.5cqh, 80px); aspect-ratio: 1; background: var(--paper); border: 1px solid var(--game-edge); border-radius: var(--r-panel); color: var(--text-on-fill); font-family: var(--font-jp); font-size: var(--fs-heading); font-weight: 700; line-height: 1; }
+.gms-cross__tile--middle { background: var(--game-lit); }
+.gms-cross__tile--middle.is-found { background: var(--game-ok); }
+.gms .gms-cross i { display: flex; color: var(--sel-ink); }
+.gms-next { flex: none; width: min(100%, 420px); }
+
+/* ── the words a game was played on, and its end ── */
+.gms-words { margin: 0; padding: 0; list-style: none; }
+.gms-table > .gms-words { flex: none; width: min(100%, 420px); }
+.gms-words__row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--sp-4); padding: var(--sp-3) 0; border-bottom: 1px solid var(--surface-line); }
+.gms-words__jp { font-family: var(--font-jp); font-size: var(--fs-lead); font-weight: 700; }
+.gms-words__jp small { margin-left: var(--sp-3); font-size: var(--fs-sm); font-weight: 500; color: var(--text-secondary); }
+.gms-words__sense { font-size: var(--fs-sm); color: var(--text-secondary); text-align: right; }
+.gms-end { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-6) var(--sp-5) 0; overflow-y: auto; }
+.gms-end__head { flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center; }
+.gms-end__title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-heading); font-weight: 700; line-height: 1.15; }
+.gms-end__fig { margin: 0; font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; line-height: 1; font-variant-numeric: proportional-nums; color: var(--sel-ink); }
+.gms-end__sub,
+.gms-end__best { margin: 0; font-size: var(--fs-body); color: var(--text-secondary); }
+.gms-end__best { font-weight: 700; color: var(--sel-ink); }
+.gms-end__pattern { flex: none; margin: 0; font-family: var(--font-jp); font-size: var(--fs-lead); line-height: 1.3; text-align: center; }
+.gms-end__foot { position: sticky; bottom: 0; flex: none; display: flex; flex-direction: column; gap: var(--sp-3); margin-top: auto; padding-top: var(--sp-4); padding-bottom: calc(var(--safe-bottom) + var(--sp-5)); background: linear-gradient(transparent, var(--bg-main) var(--sp-4)); }
+
+/* Two names for one shake: a second mistake in a row moves again. */
+.gms-shake { animation: gms-shake 0.32s; }
+.gms-shake--again { animation-name: gms-shake-again; }
+@keyframes gms-shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+@keyframes gms-shake-again { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gms-note span,
+  .gms-kana,
+  .gms-paper__part path,
+  .gms-card--wrong,
+  .gms-shake { animation: none; }
+  .gms-card { transition: opacity 0.3s ease; }
+  .gms-card--taken { transform: none; }
+  .gms-tile { transition: none; }
+}
+
 /* ═══ 机 — the desk (plan 113) ═══════════════════════════════════
    The computer's design, at and above 1100px (hooks/useDesk.js's
    DESK_QUERY). Tsuji has two chromes: the phone's (車内, above), which
@@ -46383,5 +46711,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-gate--mail { width: 100%; text-align: left; }
   .desk-gate--mail:hover,
   .desk-gate--mail:focus-visible { filter: none; }
+}
+@media (min-width: 1100px) {
+  /* ── 遊び — the solo games on the desk (plan 359) ──
+     In the duels' hall, three to a row, so the hall stays near a window.
+     On the stage a game with a keyboard sets its board beside it: stacked,
+     a laptop's grid was cells of 20px over keys as wide as doors. */
+  .gms-solo,
+  .gms-solo > .plates { width: 100%; max-width: none; }
+  .gms-solo > .plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stage.gms:has(.gms-dock) { max-width: 1040px; }
+  .gms-game:has(.gms-dock) { display: grid; grid-template-columns: minmax(0, 1fr) 460px; align-items: center; }
+  .gms-game > .gms-table { height: 100%; }
+  .gms-game > .gms-line { align-self: stretch; }
+  .gms-game > .gms-dock { margin-inline: 0 var(--sp-5); border-radius: var(--r-panel); }
 }
 /* ═══ 机 — end of the desk ═══════════════════════════════════════ */
