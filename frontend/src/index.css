@@ -7475,6 +7475,25 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+/* An answered card adds its two keys to the end, and on the narrowest
+   phones the place had 56px left: the name read "Gram…" and the mode ran
+   under the first key. The row gives up its air, not its words. */
+@media (max-width: 400px) {
+  .stage__head,
+  .stage__end { gap: var(--sp-2); }
+  /* The way out is 44px for the finger and 10px for the eye: the name
+     may stand in what is blank of it, and lets the press through. */
+  .stage__leave--bare { margin-inline-end: calc(-1 * var(--sp-5)); }
+  .stage__where { pointer-events: none; }
+  .stage__where-line { max-width: 100%; }
+  .stage__where-latin {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: var(--tr-term);
+  }
+}
+
 /* ── bottom sheets ── */
 /* A sheet is the topmost transient layer: a picker, a confirm, a
    balance, opened from whatever is on screen — including a dictionary
@@ -21681,6 +21700,14 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   filter: none;
 }
 .anl-door__intake .svg { width: 17px; height: 17px; }
+/* A narrow phone has room for the name or for what the four keys beside
+   it already say. */
+@media (max-width: 400px) {
+  .anl-door,
+  .anl-door__open { gap: var(--sp-3); }
+  .anl-door__intakes { gap: var(--sp-1); }
+  .anl-door__desc { display: none; }
+}
 
 /* ── The catalogue ── */
 .dict-grid {
@@ -22098,6 +22125,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+.radical-tile__count b { margin-inline-end: var(--sp-1); }
 /* A radical the learner has opened carries its figure in the line's
    ink — the pigment carried 40% into the ambient ink, the mix this
    sheet uses wherever a line colour is TEXT rather than an edge
@@ -28202,6 +28230,7 @@ button.brd-stn { cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .rad-door__fig b {
+  margin-inline-end: var(--sp-1);
   font-size: var(--fs-heading);
   font-weight: 700;
   color: var(--text-primary);
@@ -36437,6 +36466,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    the met ones marked by a dot in the line's pigment, a chosen one
    ringed with its place on the sheet; at the foot, how many to deal or
    the kanji chosen, and the departure. */
+/* On a phone the learner's own kanji have a row, and the five levels the
+   next: wrapped, the last level or two stood apart from the others. */
+@media (max-width: 768px) {
+  .drl-from > .chip { padding-inline: var(--sp-2); }
+  .drl-from > .chip:first-child { flex-basis: 100%; }
+}
 .drl-pick__head {
   margin: var(--sp-4) 0 var(--sp-3);
   font-size: var(--fs-sm);
@@ -36584,6 +36619,13 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 }
 
 :root[data-skin="dream"] {
+  /* A screen in its frame of glass: the frame's corner, and the screen's
+     inside it. */
+  --r-frame: 26px;
+  --r-screen: 15px;
+  /* The board written on is lit paper: the day's ink on it. */
+  --brush-ink: #0a1c54;
+  --brush-board: transparent;
   /* The faces: rounded for everything read, its Japanese behind it, the
      specimens' face (--font-jp) as it was: a kana is learned in it. */
   --font-display: 'M PLUS Rounded 1c', 'Tsuji Rounded', 'Noto Sans JP', system-ui, sans-serif;
@@ -36751,7 +36793,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    name may only be written in the desk's section. */
 :root[data-skin="dream"][data-theme="light"],
 :root[data-skin="dream"] .prompt-card,
-:root[data-skin="dream"] :is(.prc-spec, .skn-lit),
+:root[data-skin="dream"] :is(.prc-spec, .skn-lit, .exam-page:not(.pvp-page) > .exam-ask, .canvas-holder, .gt-board, .anl-m__subs, .kaiwa-ticket, .kaiwa-head, .prc-card, .ofr-expl-card, .ofr-exam-paper),
 :root[data-skin="dream"] .card-transition ~ :is(.stage-mark, .card-band) {
   --bg-main: #c4e7fb;
   --bg-card: #e6f5fe;
@@ -36922,10 +36964,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .agd-now, .agd-board, .agd-start__pick, .banzuke, .msn-book, .msn-ins, .ref-invite, .rep-plate, .rep-strip,
   .anl-entry, .anl-door, .anl-foreign, .anl-explainpanel, .anl-uta__file, .exam-st__hero, .exam-st__row, .tour-leaf, .tour-said,
   .rad-door, .pf-line, .lang-pick:not(.lang-pick--on), .svc:not(.svc--on), .drl-tile, .radical-tile, .msn-plate, .rep-strip, .empty,
-  .auth-card, .brd-rows, .rcp__controls, .tdy-board, .rush-proj, .drl-card, .bsc-rows, .bsc-sentences,
+  .auth-card, .exam-cover, .brd-rows, .rcp__controls, .tdy-board, .rush-proj, .drl-card, .bsc-rows, .bsc-sentences,
   .pvp-platform, .pvp-console, .pvp-curve, .pvp-list, .pvp-find, .pvp-insert, .pvp-tracks, .pvp-vs__bars, .pvp-vs__gain
 ) {
   border-color: var(--dream-glass-line);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), var(--elev-hang);
+}
+/* A settings page's slips are its panels, as the desk's are: said on the
+   ground itself, a line of small caps crossed the ribbons. */
+:root[data-skin="dream"] .settings .slip {
+  padding: var(--sp-5);
+  border: 1px solid var(--dream-glass-line);
+  border-radius: var(--r-panel);
   background: var(--dream-glass);
   box-shadow: var(--dream-glass-lip), var(--elev-hang);
 }
@@ -36941,6 +36992,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px);
   box-shadow: var(--dream-glass-lip), var(--elev-board);
 }
+
+/* The recap is a poster in inks of its own: it hangs in the frame a lit
+   screen hangs in. */
+:root[data-skin="dream"] .rcp__card img { box-sizing: border-box; width: auto; max-width: 100%; aspect-ratio: 9 / 16; border: 8px solid var(--dream-bezel); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--dream-bezel-line), 0 14px 30px rgba(2, 10, 50, 0.4); object-fit: cover; }
 
 /* The gloss: light on the upper lip of a moulded thing. Behind its
    words, so nothing on it is read through a shine. */
@@ -36999,6 +37054,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .plate__due { align-items: baseline; gap: var(--sp-2); color: var(--text-primary); font-family: var(--font-figure); font-size: var(--fs-title); }
 :root[data-skin="dream"] .plate__due__unit { color: var(--text-secondary); font-family: var(--font-dot); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; opacity: 1; }
 :root[data-skin="dream"] .lrn-folds { gap: var(--sp-4); }
+/* On a phone the count stands over its word, level with the name and its
+   line: side by side they took the name's own room (Vocabulaire JLPT). */
+@media (max-width: 768px) {
+  :root[data-skin="dream"] .plate__due { flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.3; }
+  :root[data-skin="dream"] .prc-group .plate__title { font-size: var(--fs-body); }
+  :root[data-skin="dream"] .bar__title { font-size: var(--fs-heading-fluid); }
+  :root[data-skin="dream"] .pcf__meta { line-height: 1.25; text-wrap: balance; white-space: normal; }
+}
 /* A word over a group is set on the ground itself. */
 :root[data-skin="dream"] :is(.prc-group__cap, .pvp-group__cap, .mbx-group__cap, .set-group__cap) {
   color: var(--text-primary);
@@ -37122,7 +37185,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   border: 1px solid color-mix(in srgb, var(--dream-glass-line) 60%, transparent);
   box-shadow: inset 0 2px 7px rgba(0, 4, 30, 0.6);
 }
-:root[data-skin="dream"][data-theme="light"] .field:not(.field--bare) { --field-well: #fff; border-color: #6ba5cc; box-shadow: inset 0 2px 7px rgba(20, 80, 150, 0.32); }
+:root[data-skin="dream"][data-theme="light"] .field:not(.field--bare),
+:root[data-skin="dream"] :is(.prompt-card, .skn-lit, .gt-board) .field:not(.field--bare) { --field-well: #fff; border-color: #6ba5cc; box-shadow: inset 0 2px 7px rgba(20, 80, 150, 0.32); }
 :root[data-skin="dream"] .btn-secondary {
   border-radius: var(--r-pill);
   border-color: var(--dream-glass-line);
@@ -37314,7 +37378,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .prompt-card--footed {
   padding: 0;
   border: 1px solid var(--dream-frame-line);
-  border-radius: 26px;
+  border-radius: var(--r-frame);
   background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
 }
@@ -37323,7 +37387,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   width: auto;
   align-self: stretch;
   margin: 14px 12px 0;
-  border-radius: 15px;
+  border-radius: var(--r-screen);
   background: var(--dream-screen);
   box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
 }
@@ -37415,6 +37479,104 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.run-floor__fill, .lvlbar__fill) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), var(--rf-ink, var(--accent2)) 46%); box-shadow: 0 0 9px var(--rf-ink, var(--accent2)); }
 :root[data-skin="dream"] .run-floor__trip small { font-family: var(--font-dot); font-weight: 400; }
 
+/* ── the writing board: the lit paper, written on in the day's ink ── */
+:root[data-skin="dream"] :is(.canvas-board, .gt-board) { border: 1px solid #fff; background: var(--dream-screen); box-shadow: inset 0 0 0 1px rgba(20, 110, 180, 0.22), inset 0 6px 18px rgba(20, 80, 150, 0.2); }
+:root[data-skin="dream"] .canvas-grid { --grid-ink: rgba(20, 100, 170, 0.34); }
+:root[data-skin="dream"] .gt-board { --gt-now: var(--line-color); }
+
+/* ── a mock exam's page: the question on the lit screen, its number and
+   its instructions on the glass around it ── */
+:root[data-skin="dream"] .exam-page:not(.pvp-page) {
+  border-color: var(--dream-frame-line);
+  border-radius: var(--r-frame);
+  background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+}
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > :is(.exam-page__head, .exam-page__inst) { border-bottom: 0; color: var(--dream-frame-ink); }
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > .exam-page__inst { padding-top: 0; font-family: var(--font-display); font-weight: 500; }
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > .exam-ask {
+  margin: 0 12px 12px;
+  border-radius: var(--r-screen);
+  background: var(--dream-screen);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
+  color: var(--text-primary);
+}
+
+/* What is written for the sumi (a subtitle, an oval's figure) reads in
+   the screen's ink where a lit screen has taken the sumi's place. */
+:root[data-skin="dream"] :is(.skn-lit, .exam-page > .exam-ask, .anl-m__subs) {
+  --bg-panel: #fff;
+  --text-on-panel: #0a2250;
+  --text-on-panel-soft: #2c4a78;
+}
+/* The analyser's line, on a phone: its own lit screen, over the keys. */
+:root[data-skin="dream"] .anl-m__subs {
+  margin: 0 7px var(--sp-5);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--dream-screen);
+  box-shadow: 0 0 0 7px var(--dream-bezel), 0 0 0 8px var(--dream-bezel-line), inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 14px 30px rgba(2, 10, 50, 0.4);
+}
+:root[data-skin="dream"] .anl-m__dock { background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+/* The answer taken is the lit key, its oval the lime. */
+:root[data-skin="dream"] :is(.exam-dock .exam-tile--on, .gl-tile--on) { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+:root[data-skin="dream"] :is(.exam-dock .exam-tile--on .exam-tile__b, .gl-tile--on .gl-tile__b) { border-color: var(--accent2); background: var(--accent2); color: var(--text-on-fill); }
+
+/* ── the conversation: its ticket and its route are lit plates, the talk
+   goes back and forth in bubbles on the screen, and the replies are keys ── */
+:root[data-skin="dream"] :is(.kaiwa-ticket, .kaiwa-head, .kaiwa-card) { --line-color: var(--line-kaiwa); }
+:root[data-skin="dream"] :is(.kaiwa-ticket, .kaiwa-route, .kaiwa-stub) {
+  --plate-ink: var(--text-primary);
+  --plate-soft: var(--text-secondary);
+  --step-ink: var(--sel-ink);
+}
+:root[data-skin="dream"] .kaiwa-ticket {
+  background: var(--dream-screen);
+  box-shadow: 0 0 0 7px var(--dream-bezel), 0 0 0 8px var(--dream-bezel-line), inset 0 0 0 1px #fff, 0 14px 30px rgba(2, 10, 50, 0.4);
+}
+:root[data-skin="dream"] :is(.kaiwa-ticket__head, .kaiwa-route) { border-bottom-color: var(--line-color); }
+:root[data-skin="dream"] .kaiwa-ticket__tear { margin-inline: 0; border-top-color: rgba(20, 100, 170, 0.35); }
+:root[data-skin="dream"] .kaiwa-ticket__tear::before,
+:root[data-skin="dream"] .kaiwa-ticket__tear::after { content: none; }
+:root[data-skin="dream"] .kaiwa-step__n { background: linear-gradient(180deg, #fff, #e4ffb0); font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .kaiwa-head { border-radius: var(--r-card); background: var(--dream-screen); box-shadow: 0 0 0 1px #fff, 0 6px 18px rgba(2, 10, 50, 0.32); }
+:root[data-skin="dream"] :is(.kaiwa-route, .kaiwa-stub) { background: none; }
+:root[data-skin="dream"] .kaiwa-stub { border-top-color: rgba(20, 100, 170, 0.35); }
+:root[data-skin="dream"] .kaiwa-stub--open { box-shadow: none; }
+:root[data-skin="dream"] .kaiwa-route__line::before { background: rgba(20, 90, 160, 0.28); }
+:root[data-skin="dream"] .kaiwa-route__stop:not(.kaiwa-route__stop--ok, .kaiwa-route__stop--no) { border-color: #86acd0; background: #fff; }
+:root[data-skin="dream"] .kaiwa-route__stop.kaiwa-route__stop--now { border-color: var(--line-color); }
+:root[data-skin="dream"] .kaiwa-route__n { font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .kaiwa-card .kaiwa-talk { padding: var(--sp-4); }
+:root[data-skin="dream"] .kaiwa-talk > .tour-line--them > .tour-line__text {
+  border: 1px solid #fff;
+  border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-plate);
+  background: linear-gradient(180deg, #fff, #dff1ff);
+  box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.22), 0 4px 12px rgba(20, 80, 150, 0.18);
+}
+:root[data-skin="dream"] .kaiwa-talk > .kaiwa-line--taken > .tour-line__text { border-radius: var(--r-panel) var(--r-panel) var(--r-plate); }
+:root[data-skin="dream"] .kaiwa-talk > .tour-line--me:not(.kaiwa-line--taken) > .tour-line__text {
+  border: 1px solid #fbffe9;
+  border-radius: var(--r-panel) var(--r-panel) var(--r-plate);
+  background: linear-gradient(180deg, #f6ffdd, #cdf480);
+  box-shadow: 0 0 0 1px rgba(70, 130, 0, 0.3), 0 4px 12px rgba(60, 120, 0, 0.18);
+}
+:root[data-skin="dream"] .kaiwa-talk > .tour-line > .tour-speak { border-color: transparent; background: linear-gradient(180deg, #fff, #cfe9fb); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.32), 0 3px 8px rgba(20, 80, 150, 0.25); color: #0a2250; }
+:root[data-skin="dream"] .kaiwa-reply { border-color: transparent; background: var(--dream-key); box-shadow: 0 3px 0 var(--dream-key-foot), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+:root[data-skin="dream"] .kaiwa-reply:is(:hover, :focus-visible) { border-color: var(--sel-line); }
+:root[data-skin="dream"] .kaiwa-reply__n { border-color: currentcolor; color: var(--text-primary); font-family: var(--font-figure); font-weight: 400; }
+
+/* A practice sheet's sample is the run's card in small; its strip of
+   lines stays one row. */
+:root[data-skin="dream"] .prc-card { border-color: #fff; background: var(--dream-screen); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.3), inset 0 6px 18px rgba(20, 80, 150, 0.18); color: var(--text-primary); }
+:root[data-skin="dream"] .prc-sheet__strip { flex-wrap: nowrap; justify-content: space-between; gap: var(--sp-1); }
+:root[data-skin="dream"] .prc-sheet__ring { width: 34px; height: 34px; }
+/* The strokes are drawn on a small lit screen. */
+:root[data-skin="dream"] .dict-form__sheet { background: var(--dream-screen); box-shadow: inset 0 6px 18px rgba(20, 80, 150, 0.18); }
+/* A dictionary entry is a sheet of the same glass, its head clear on it. */
+:root[data-skin="dream"] .dict-dock { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px); }
+
 /* The answers under the thumb are keys as the ratings are, on the bar's
    own plastic; a key taken, right or wrong keeps what says so. */
 :root[data-skin="dream"] :is(.exam-dock, .gl-dock) { background: var(--dream-bar); }
@@ -37446,7 +37608,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* A foot that floats over a scrolled page: the ground rises under it
    instead of a slab. */
-:root[data-skin="dream"] .drl-foot {
+:root[data-skin="dream"] :is(.drl-foot, .stage .tour__foot) {
   margin-inline: calc(-1 * var(--sp-5));
   padding: var(--sp-6) var(--sp-5) var(--sp-4);
   border-top: 0;
@@ -37466,6 +37628,77 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* ── the offers: the button's name keeps clear of its reader, and a
    price of its stub ── */
+/* ── the ticket gate and the train's doors: glossy plastic, glass that
+   shows the sky, and the line's light in it ── */
+:root[data-skin="dream"] .gate {
+  --gate-ink: #0b2464;
+  --gate-title-ink: #0a2250;
+  --gate-plastic: linear-gradient(180deg, #8fb8f5 0, #3f74cf 7px, #2b58b6 46px, #234a9f 48px, #16337c 100%);
+}
+:root[data-skin="dream"][data-theme="light"] .gate { --gate-plastic: linear-gradient(180deg, #fff 0, #eaf6ff 44px, #d3eafa 48px, #b9daf1 100%); }
+:root[data-skin="dream"] .gate__beyond { background: radial-gradient(120% 76% at 50% 40%, #fff 0%, #e2f6ff 28%, color-mix(in srgb, var(--gate-light) 34%, #86d3ff) 100%); }
+:root[data-skin="dream"] .gate__dim { background: #0a1f66; }
+:root[data-skin="dream"] .gate__sign { border-bottom: 2px solid color-mix(in srgb, var(--gate-light) 70%, #fff); background: linear-gradient(180deg, #1c459c, #0b2464); box-shadow: 0 8px 22px rgba(2, 10, 50, 0.35); }
+:root[data-skin="dream"] .gate__floor { border-top: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(180deg, #bfe6fb, #4f9bd6 55%, #1d56a8); }
+:root[data-skin="dream"] .gate__cab--l { --gate-side-band: linear-gradient(270deg, rgba(4, 16, 60, 0.34) 0, rgba(4, 16, 60, 0.1) var(--gate-depth), transparent var(--gate-depth)); }
+:root[data-skin="dream"] .gate__cab--r { --gate-side-band: linear-gradient(90deg, rgba(4, 16, 60, 0.34) 0, rgba(4, 16, 60, 0.1) var(--gate-depth), transparent var(--gate-depth)); }
+:root[data-skin="dream"] .gate__cab::after { opacity: 0.5; }
+:root[data-skin="dream"] .gate__face-plate { border: 1px solid var(--dream-bezel-line); background: var(--gate-side-band), var(--gate-plastic); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(2, 10, 50, 0.32); }
+:root[data-skin="dream"] .gate__cab--l .gate__face-plate { border-top-right-radius: 28px; }
+:root[data-skin="dream"] .gate__cab--r .gate__face-plate { border-top-left-radius: 28px; }
+:root[data-skin="dream"] .gate__face-plate::before { border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--r-panel); background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)); }
+:root[data-skin="dream"] .gate__flap { border: 1px solid rgba(255, 255, 255, 0.85); background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(150, 214, 255, 0.72) 48%, rgba(96, 178, 245, 0.8)); }
+:root[data-skin="dream"] .gate__flap::after { background: color-mix(in srgb, var(--danger) 80%, #fff); }
+:root[data-skin="dream"] .gate__led,
+:root[data-skin="dream"] .gate__reader { border: 1px solid rgba(255, 255, 255, 0.75); border-radius: var(--r-pill); background: #0a1c5c; box-shadow: inset 0 2px 6px rgba(0, 4, 30, 0.7); }
+:root[data-skin="dream"] .gate__dest { font-family: var(--font-jp); font-weight: 700; }
+:root[data-skin="dream"] .gate__dest-latin { font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .door {
+  --door-plastic: linear-gradient(180deg, #5b8fe4 0, #2f62c2 14%, #2450a8 62%, #142f78 100%);
+  --door-pane: linear-gradient(162deg, rgba(180, 232, 255, 0.92) 0%, rgba(92, 176, 244, 0.8) 46%, rgba(54, 108, 206, 0.85) 47%, rgba(132, 122, 214, 0.75) 100%);
+}
+:root[data-skin="dream"][data-theme="light"] .door {
+  --door-plastic: linear-gradient(180deg, #fff 0, #f4faff 60%, #cfe5f5 100%);
+  --door-pane: linear-gradient(162deg, #fff 0%, #c9ecff 46%, #9ad8fa 47%, #d9f4ff 100%);
+}
+:root[data-skin="dream"] .door__leaf { background: var(--door-plastic); }
+:root[data-skin="dream"] .door__glass { border: 1px solid rgba(255, 255, 255, 0.85); border-radius: var(--r-frame); background: var(--door-pane); box-shadow: 0 0 0 7px rgba(6, 24, 84, 0.22), inset 0 6px 16px rgba(6, 40, 110, 0.35), inset 0 1px 0 #fff; }
+:root[data-skin="dream"] .door__sheen { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75) 42%, rgba(255, 255, 255, 0.25) 62%, transparent); }
+:root[data-skin="dream"] .door__plate { border-color: rgba(255, 255, 255, 0.6); border-radius: var(--r-pill); background: rgba(6, 24, 84, 0.45); color: #fff; font-family: var(--font-figure); font-weight: 400; }
+
+/* A row that opens in its own slab is the slab's, not a key on it. */
+:root[data-skin="dream"] .exam-study__toggle.btn-secondary { border-color: transparent; background: none; box-shadow: none; }
+
+/* The boarding's answers are keys on the same glass. What the chosen
+   one glows with, and what each stands on, passes the room's foot. */
+:root[data-skin="dream"] .brd__body:has(> .brd__stage) { margin-bottom: calc(-1 * var(--sp-5)); padding-bottom: var(--sp-5); }
+:root[data-skin="dream"] :is(.brd-kopt:not(.brd-kopt--on), .brd-cross__ans:not([aria-pressed="true"])) { border-color: var(--dream-glass-line); background: var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 6px 16px rgba(1, 6, 34, 0.25); }
+:root[data-skin="dream"] :is(.brd-kopt--on, .brd-cross__ans[aria-pressed="true"]) { border-color: var(--sel-line); background: linear-gradient(var(--sel-wash), var(--sel-wash)), var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 0 0 1px var(--sel-line), 0 0 18px color-mix(in srgb, var(--sel-line) 40%, transparent); }
+
+/* An offer's stage is the lake by night at any hour, and its words rise
+   over it as a sheet does; what is cut at the foot fades into it. */
+:root[data-skin="dream"] .ofr { background: var(--surface); }
+:root[data-skin="dream"] .ofr__hero {
+  --line-reading: #3fdcd2;
+  --line-rikai: #ffae6b;
+  --line-honyaku: #8fb4ff;
+  --line-kakitori: #63e08a;
+  --line-exam: #e6c088;
+  --line-sakubun: #e3a0ff;
+  background: url('/skin/dream/2/ground-night.webp') 50% 40% / cover no-repeat;
+}
+:root[data-skin="dream"] .ofr__body {
+  --bg-main: var(--surface);
+  position: relative;
+  max-width: none;
+  margin-top: calc(-1 * var(--sp-6));
+  padding-inline: max(var(--sp-5), calc((100% - var(--offer-w)) / 2 + var(--sp-5)));
+  border-top: 1px solid var(--dream-glass-line);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px);
+}
+:root[data-skin="dream"] .ofr__scroll { mask-image: linear-gradient(180deg, #000 calc(100% - var(--sp-6)), transparent); }
+:root[data-skin="dream"] :is(.ofr-expl-card, .ofr-exam-paper) { border-color: #fff; background: var(--dream-screen); color: var(--text-primary); }
 :root[data-skin="dream"] .ofr .btn-depart--gate .btn-depart__jp { font-size: var(--fs-lead); }
 :root[data-skin="dream"] .ofr-tkt__price { font-family: var(--font-figure); font-size: var(--fs-heading); line-height: 1.3; }
 :root[data-skin="dream"] .ofr-tkt__unit { font-family: var(--font-display); }
@@ -37819,7 +38052,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .pvp-run--race .pvp-page {
   padding: 0 var(--sp-4) var(--sp-4);
   border-color: var(--dream-glass-line);
-  border-radius: 26px;
+  border-radius: var(--r-frame);
   background: var(--dream-glass);
   box-shadow: var(--dream-glass-lip), 0 12px 28px rgba(40, 0, 30, 0.4);
 }
@@ -37831,7 +38064,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .pvp-decay__fill { border-radius: var(--r-pill); background: linear-gradient(180deg, #fff6de 0%, #ffc65a 46%, #ffa436 100%); box-shadow: 0 0 9px #ffa436; }
 :root[data-skin="dream"] .pvp-page__worth { color: #ffe0a0; font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; }
 :root[data-skin="dream"] .pvp-page__body {
-  border-radius: 15px;
+  border-radius: var(--r-screen);
   background: radial-gradient(130% 90% at 50% 0%, #fff 0%, #fff6ec 46%, #ffdcbc 100%);
   box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(150, 60, 20, 0.2), 0 0 26px rgba(255, 190, 120, 0.35);
   color: #3a0a34;
@@ -38048,6 +38281,18 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .msn-pill__fill--on { background: var(--metal); }
 :root[data-skin="dream"] .msn-pill :is(.msn-pill__sum, .msn-pill__pay) { color: var(--accent2); font-family: var(--font-figure); font-size: var(--fs-body); }
 :root[data-skin="dream"] .msn-pill__go { color: var(--text-primary); }
+/* ── a phone's width: the round face is wider than the station's, so a
+   pair of doors on one row gives a little ── */
+@media (max-width: 400px) {
+  :root[data-skin="dream"] .stage__where-jp { font-size: var(--fs-sm); }
+  :root[data-skin="dream"] .lrn-shelf__doors { gap: var(--sp-3); }
+  :root[data-skin="dream"] .lrn-shelf__door { padding: 0 var(--sp-4); font-size: var(--fs-sm); white-space: nowrap; }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door { padding-inline: var(--sp-3); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__id { gap: var(--sp-2); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__jp { font-size: var(--fs-sm); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__roundel { width: 28px; height: 28px; }
+  :root[data-skin="dream"] .anl-door__title { font-size: var(--fs-body); }
+}
 /* ── the narrowest phones (320px): the face is wider than the
    station's, so what stood on one line there gives a little ── */
 @media (max-width: 340px) {
@@ -39919,6 +40164,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      whole board, across the three columns. */
   .desk-bz__foot {
     grid-column: 1 / -1;
+    grid-row: -2 / -1;
     display: flex;
     align-items: center;
     gap: var(--sp-4);
@@ -47734,6 +47980,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex-direction: column;
     gap: var(--sp-3);
     margin-top: auto;
+    /* A long paper's sheet runs past the window: what was asked, and the
+       way to answer it, stand at its foot whatever is scrolled. */
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
     padding: var(--sp-4);
     border: 1px solid var(--warning);
     border-radius: var(--r-card);
@@ -48165,7 +48416,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   /* The desk's own panels are panes of the same glass, and what a panel
      shows of an exercise stands on a lit screen let into it. */
-  :root[data-skin="dream"] :is(.desk-band, .desk-linedoors, .desk-station__line, .dict-dock, .gate-panel, .lib-home__featured, .prc-panel, .desk-prow, .desk-hero, .desk-grades, .desk-rec, .desk-sealed, .desk-lookup .dict-entry, .desk-settings__page .slip, .desk-settings__page .stg-foot) {
+  :root[data-skin="dream"] :is(.desk-band, .desk-linedoors, .desk-station__line, .dict-dock, .gate-panel, .lib-home__featured, .prc-panel, .desk-pane--kaiwa, .desk-prow, .desk-hero, .desk-grades, .desk-rec, .desk-sealed, .dict-entry--band, .anl-card__open, .anl-desk__words, .anl-desk__points, .rad-plate, .desk-lookup .dict-entry, .desk-settings__page .slip, .desk-settings__page .stg-foot) {
     border-color: var(--dream-glass-line);
     border-radius: var(--r-identity);
     background: var(--dream-glass);
@@ -48174,6 +48425,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-hero { border-color: var(--sel-line); }
   :root[data-skin="dream"] :is(.desk-grades, .desk-station__line, .desk-rec) { overflow: hidden; }
   :root[data-skin="dream"] .desk-rec > * { background: transparent; }
+  :root[data-skin="dream"] .desk-split :is(.radical-tile[aria-current="page"], .rad-door[aria-expanded="true"]) { border-color: var(--sel-line); background: var(--dream-lit), var(--dream-glass); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  /* What is let into a pane is a well, not a second pane. */
+  :root[data-skin="dream"] :is(.anl-desk__words .anl-words__item, .bkd-point, .anl-slip__field) { border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent); background: color-mix(in srgb, var(--dream-track) 55%, transparent); box-shadow: var(--dream-well); }
   :root[data-skin="dream"] .desk-grade__bar { height: 5px; background: var(--dream-track); box-shadow: var(--dream-well); }
   :root[data-skin="dream"] :is(.dict-plate, .desk-band .desk-source__row, .desk-band .desk-source__cells > *) { background: transparent; }
   /* The band's own search is let into its head: no second frame round it. */
@@ -48196,14 +48450,80 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     --text-on-panel: #0a2250;
     --text-on-panel-soft: #34547f;
   }
+  /* A paper's page and the reader's line are lit screens set in glass:
+     the head and the foot on the glass, the Japanese on the screen. */
+  :root[data-skin="dream"] :is(.desk-book, .anl-slab) {
+    border: 1px solid var(--dream-frame-line);
+    border-radius: var(--r-frame);
+    background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+  }
+  :root[data-skin="dream"] .desk-book > :is(.desk-book__head, .desk-book__foot) { border: 0; }
+  :root[data-skin="dream"] .desk-book > .desk-book__body.skn-lit,
+  :root[data-skin="dream"] .anl-subs__stage.skn-lit {
+    margin-inline: 14px;
+    border-radius: var(--r-screen);
+    background: var(--dream-screen);
+    box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
+    color: var(--text-primary);
+  }
+  :root[data-skin="dream"] .desk-choice:not([class*="choice--"]) { border-color: transparent; background: var(--dream-key); box-shadow: var(--dream-key-ring); }
+  :root[data-skin="dream"] .desk-choice--on,
+  :root[data-skin="dream"] button.desk-choice--on:not(:disabled):is(:hover, :focus-visible) { border-color: var(--sel-line); background: var(--dream-lit); }
+  :root[data-skin="dream"] .desk-choice--on .desk-choice__o { border-color: var(--accent2); background: var(--accent2); color: #fff; }
+  /* The lesson's two columns are panes as the run's are, and its gate
+     stands on glass where the lesson passes under it. */
+  :root[data-skin="dream"] :is(.tour-route, .tour-ledger) {
+    padding: var(--sp-6) var(--sp-5);
+    border: 1px solid var(--dream-glass-line);
+    border-radius: var(--r-identity);
+    background: var(--dream-glass);
+    box-shadow: var(--dream-glass-lip), var(--elev-hang);
+  }
+  :root[data-skin="dream"] .stage .tour--desk .tour__foot { margin-inline: 0; padding: var(--sp-5); border-radius: var(--r-identity); background: var(--dream-bar); }
+  /* The bezel is drawn outside its screen, and the column cuts at its
+     own edge: the screen steps in by the bezel's width. */
+  :root[data-skin="dream"] .desk-run .stage :is(.drawing-quiz__card, .prompt-card:not(.prompt-card--footed)) { margin-inline: 8px; width: auto; }
+  /* In the entry beside a card, that screen is let into the glass and
+     the figures stand on the glass itself. */
+  :root[data-skin="dream"] .dict-entry--band .dict-form { gap: 0; background: none; }
+  :root[data-skin="dream"] .dict-entry--band .dict-form :is(.record, .records__cell) { background: none; }
+  :root[data-skin="dream"] .dict-entry--band .dict-form__sheet { margin: var(--sp-3); border-radius: var(--r-card); box-shadow: 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.18); }
+  /* An offer's two halves stand side by side in one frame. */
+  :root[data-skin="dream"] .ofr { border-color: var(--dream-glass-line); }
+  :root[data-skin="dream"] .ofr__body { margin-top: 0; padding-inline: var(--sp-6); border-top: 0; border-radius: 0; }
+  /* The answers' keys stand on the ground as the card does. */
+  :root[data-skin="dream"] .gl-dock--desk { background: none; }
+  /* A run without panels: its key stands on the ground, on no slab. */
+  :root[data-skin="dream"] .screen > .stage > .stage__foot:not(.browse-nav) { background: none; }
   /* No screen's edge to run into here: the answers' bar is a slab. */
   :root[data-skin="dream"] :is(.exam-dock, .gl-dock) { border-radius: var(--r-panel); }
-  /* The strip kept for a scrollbar is drawn by no layer of the page: it
-     takes the ground's own colour, and a screen that never scrolls keeps
-     no strip. The ground is the wide one: the phone's stands upright. */
-  :root[data-skin="dream"] { --dream-ground: url('/skin/dream/2/ground-night-wide.webp'); background-color: #1a5f94; }
-  :root[data-skin="dream"][data-theme="light"] { --dream-ground: url('/skin/dream/2/ground-day-wide.webp'); background-color: #c4ecf8; }
+  /* The ground is the wide one: the phone's stands upright. The strip
+     kept for a scrollbar is drawn by no layer of the page, so the bar is
+     always there (for a cursor: a finger's bar takes no room) and its track
+     is the ground's own right edge, from the sky to the water; a browser that draws no track (Firefox) gets the
+     ground's middle. A screen that never scrolls keeps no strip. */
+  :root[data-skin="dream"] {
+    --dream-ground: url('/skin/dream/2/ground-night-wide.webp');
+    --dream-edge: linear-gradient(180deg, #07213f 0%, #0c3960 20%, #194f7d 38%, #235d8a 46%, #1d6796 55%, #186d9c 65%, #1976a4 75%, #238bae 87%, #30a0b3 100%);
+    background-color: #1a5f94;
+  }
+  :root[data-skin="dream"][data-theme="light"] {
+    --dream-ground: url('/skin/dream/2/ground-day-wide.webp');
+    --dream-edge: linear-gradient(180deg, #93d1f7 0%, #a3d9f5 20%, #b3e3f5 38%, #c2eaf7 55%, #caecf6 75%, #d7f1f6 87%, #e5f5f4 100%);
+    background-color: #c4ecf8;
+  }
   :root[data-skin="dream"]:is(:has(.tdy--print), :has(.desk-front), :has(.desk-run), :has(.pvp-run--race)) { scrollbar-gutter: auto; }
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      :root[data-skin="dream"]:not(:has(.tdy--print), :has(.desk-front), :has(.desk-run), :has(.pvp-run--race)) {
+        overflow-y: scroll;
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      :root[data-skin="dream"]::-webkit-scrollbar-track { background: var(--dream-edge); }
+    }
+  }
   /* The front door: the lake as wide as the window, its foot on the
      window's. 辻 hangs in the open sky over Fuji, whose peak is 47.4% of
      the picture up and an eighth of its width right of the middle; the way

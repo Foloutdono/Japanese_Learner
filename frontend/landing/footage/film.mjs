@@ -7,6 +7,7 @@
 //   --look     film nothing: a screenshot at each of the scene's looks, in
 //              out/looks/, and what can be pressed there, to write a scene
 //   --build    build the app again (once built, it is kept in .build/)
+//   --dream    the app in Dream lake (plan 358), written as <id>-dream.*
 //
 // Writes out/<id>.mp4 and out/<id>.jpg (out/<id>-desk.* for the desk),
 // which go up to the landing bucket by those names (../README.md,
@@ -18,25 +19,13 @@
 // It needs FOOTAGE_DATABASE_URL (a local database: the backend script
 // says which), the backend's Python with its requirements (FOOTAGE_PYTHON,
 // or backend/.venv, or python3), ffmpeg and Playwright's Chromium.
-import { spawn, spawnSync } from 'node:child_process'
-import { createReadStream, existsSync, mkdirSync, openSync, statSync } from 'node:fs'
-import { createServer, request } from 'node:http'
-import { dirname, extname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { CLIPS } from '../config.mjs'
 import { open } from './browser.mjs'
 import { encode, roll, still } from './capture.mjs'
 import { hand } from './hand.mjs'
+import { OUT, USER, WEB, close, freshApi, log, up } from './serve.mjs'
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-const FRONT = resolve(HERE, '../..')
-const BACKEND = resolve(FRONT, '../backend')
-const BUILD = join(HERE, '.build')
-const OUT = join(HERE, 'out')
-const USER = 'footage-learner'
-const API_PORT = Number(process.env.FOOTAGE_API_PORT || 8131)
-const WEB_PORT = Number(process.env.FOOTAGE_WEB_PORT || 5199)
-const WEB = `http://127.0.0.1:${WEB_PORT}`
 const MAX_BYTES = 3e6
 
 const argv = process.argv.slice(2)
@@ -45,59 +34,8 @@ const named = argv.filter(a => !a.startsWith('--'))
 const scenes = named.length ? named : CLIPS.map(c => c.id)
 const forms = flags.has('--phone') ? ['phone'] : flags.has('--desk') ? ['desk'] : ['phone', 'desk']
 const looking = flags.has('--look')
-const db = process.env.FOOTAGE_DATABASE_URL
-if (!db) {
-  console.error('FOOTAGE_DATABASE_URL is unset. See backend/scripts/footage_learner.py.')
-  process.exit(1)
-}
-const python = process.env.FOOTAGE_PYTHON || (existsSync(join(BACKEND, '.venv/bin/python')) ? join(BACKEND, '.venv/bin/python') : 'python3')
-const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)
-mkdirSync(OUT, { recursive: true })
-
-// ── The app, built for the footage ──
-if (flags.has('--build') || !existsSync(join(BUILD, 'index.html'))) {
-  log('building the app (mode footage)')
-  const b = spawnSync('npx', ['vite', 'build', '--mode', 'footage', '--outDir', BUILD, '--emptyOutDir'], { cwd: FRONT, stdio: 'inherit' })
-  if (b.status !== 0) process.exit(b.status ?? 1)
-}
-
-// ── Served as Vercel serves it: the files, the app for any other path,
-// and /api, /kanjivg, /exam-audio handed to the API ──
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.webmanifest': 'application/manifest+json' }
-const web = createServer((req, res) => {
-  if (/^\/(api|kanjivg|exam-audio)(\/|$)/.test(req.url)) {
-    const up = request({ host: '127.0.0.1', port: API_PORT, path: req.url, method: req.method, headers: req.headers }, r => {
-      res.writeHead(r.statusCode, r.headers)
-      r.pipe(res)
-    })
-    up.on('error', () => { res.writeHead(502); res.end() })
-    req.pipe(up)
-    return
-  }
-  let path = join(BUILD, decodeURIComponent(new URL(req.url, WEB).pathname))
-  if (!path.startsWith(BUILD) || !existsSync(path) || statSync(path).isDirectory()) path = join(BUILD, 'index.html')
-  res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' })
-  createReadStream(path).pipe(res)
-})
-await new Promise(r => web.listen(WEB_PORT, '127.0.0.1', r))
-
-// ── The learner put back as kept, and an API on it ──
-const env = { ...process.env, DATABASE_URL: db, DEV_USER_ID: USER, FOOTAGE_DATABASE_URL: db }
-let api = null
-async function freshApi() {
-  if (api) { api.kill(); await new Promise(r => api.once('exit', r)) }
-  const r = spawnSync(python, ['-m', 'scripts.footage_learner', '--restore', '--yes'], { cwd: BACKEND, env, encoding: 'utf8' })
-  if (r.status !== 0) throw new Error(`the learner could not be restored:\n${r.stderr || r.stdout}`)
-  // Its log goes to out/api.log: where a scene that stopped looks first.
-  const apiLog = openSync(join(OUT, 'api.log'), 'a')
-  api = spawn(python, ['-m', 'uvicorn', 'main:app', '--port', String(API_PORT), '--log-level', 'warning'], { cwd: BACKEND, env, stdio: ['ignore', apiLog, apiLog] })
-  for (let i = 0; i < 120; i++) {
-    const ok = await fetch(`http://127.0.0.1:${API_PORT}/api/profile`).then(r => r.ok, () => false)
-    if (ok) return
-    await new Promise(r => setTimeout(r, 500))
-  }
-  throw new Error('the API did not start')
-}
+const skin = flags.has('--dream') ? 'dream' : 'station'
+await up({ build: flags.has('--build') })
 
 // ── Each clip ──
 let failed = 0
@@ -105,9 +43,9 @@ for (const id of scenes) {
   const scene = (await import(`./scenes/${id}.mjs`)).default
   for (const form of forms) {
     const desk = form === 'desk'
-    const name = desk ? `${scene.id}-desk` : scene.id
+    const name = `${scene.id}${skin === 'dream' ? '-dream' : ''}${desk ? '-desk' : ''}`
     await freshApi()
-    const { browser, page, v } = await open({ desk, userId: USER })
+    const { browser, page, v } = await open({ desk, userId: USER, skin })
     const h = hand(page, { desk, looking, shots: join(OUT, 'looks'), label: name })
     try {
       if (scene.prepare) scene.prepare(page, h)
@@ -133,6 +71,5 @@ for (const id of scenes) {
     await browser.close()
   }
 }
-if (api) api.kill()
-web.close()
+close()
 process.exit(failed ? 1 : 0)

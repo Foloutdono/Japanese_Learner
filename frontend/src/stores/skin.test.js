@@ -120,6 +120,18 @@ describe('the boot', () => {
     await vi.waitFor(() => expect(store.has('jp-skin-pending')).toBe(false))
   })
 
+  // The landing page's sign-in opens the app in the page's own style
+  // (index.html): nobody chose it, so it is kept nowhere.
+  it('gives a learner who never chose the station back, once the boarding is behind them', () => {
+    previewSkin('dream')
+    syncSkin(null, session, { boarding: true })
+    expect(currentSkin()).toBe('dream')
+    syncSkin(null, session)
+    expect(currentSkin()).toBe('station')
+    expect(savedSkin()).toBeNull()
+    expect(apiJson).not.toHaveBeenCalled()
+  })
+
   it('leaves the device alone when the server says nothing of it, or something else', () => {
     store.set('jp-skin', 'dream')
     syncSkin(undefined, session)

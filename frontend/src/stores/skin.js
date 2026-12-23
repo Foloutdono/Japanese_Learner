@@ -91,10 +91,17 @@ export function rememberSkin(skin, session) {
  * On boot, with the profile's `uiSkin` (undefined from a server older
  * than the style). The account's answer wins, except where this device
  * holds a choice the account has not heard: that one goes up.
+ * A learner past the boarding who has never chosen wears the station,
+ * whatever the landing page's sign-in was drawn in (index.html); one
+ * still boarding is about to be asked.
  */
-export function syncSkin(accountSkin, session) {
+export function syncSkin(accountSkin, session, { boarding = false } = {}) {
   if (accountSkin !== null && !SKINS.includes(accountSkin)) return
   const local = savedSkin()
+  if (accountSkin === null && !local) {
+    if (!boarding && currentSkin() !== DEFAULT_SKIN) apply(DEFAULT_SKIN)
+    return
+  }
   if (local && (accountSkin === null || get(PENDING_KEY) === '1')) {
     if (local !== accountSkin) writeAccount(local, session)
     else drop(PENDING_KEY)

@@ -18,6 +18,7 @@
     "landing": "node landing/build.mjs",
     "landing:og": "node landing/og.mjs",
     "landing:footage": "node landing/footage/film.mjs",
+    "landing:stills": "node landing/footage/stills.mjs",
     "lint": "eslint .",
     "lint:css": "node scripts/stylelint-ratchet.mjs",
     "lint:css:report": "stylelint \"src/**/*.css\"",

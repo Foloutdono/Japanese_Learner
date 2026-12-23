@@ -1,7 +1,8 @@
 # 夢の湖 — Dream lake's pictures (plan 358)
 
 What the app's second style stands on: the lake behind Today and the
-Welcome, the ribbons of light behind every other page, the disc of
+Welcome, the same lake seen the other way for the public page's front
+and its share cards (`landing/dream.css`, `landing/og.mjs`), the ribbons of light behind every other page, the disc of
 Today's dial, 辻 and the ten digits in chrome, a duel's two trains, and
 two stills of the station's own print for the picture that shows the two
 styles side by side. `DESIGN.md`, "Dream lake", says how they are used.
@@ -18,7 +19,7 @@ and Playwright's Chromium, which sets the type and draws the masks. The
 lakes are lit by Blender's own renderer, and need its Python module
 too: `pip install bpy numpy scipy pillow` in a virtual environment of
 the Python it is built for (bpy 5.3 takes 3.13). On four cores they take
-about a quarter of an hour; the rest, seconds.
+about twenty minutes; the rest, seconds.
 
 ## The modules
 
@@ -28,7 +29,8 @@ about a quarter of an hour; the rest, seconds.
 - `scene.py` is the place, built in metres and rendered in Blender: the
   tiled platform with its sign, its bench and its lamp, the viaduct on
   its piers, the wire, the train, the far shore and Fuji. Its keys say
-  where things stand in a frame; `build.mjs` holds the two frames'.
+  where things stand in a frame; `build.mjs` holds the three frames'.
+  `turned` brings the train in from the left.
 - `livery.html` is the train's paint, a car's side, the lead car's and
   its face, each in its colours, lit from within, and its glass.
 - `sign.html` is the sign's face, set in the style's own type.

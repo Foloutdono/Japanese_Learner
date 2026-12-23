@@ -2,8 +2,9 @@
 <meta charset="utf-8">
 <!-- The line's train, painted (plan 358): one side of a car (19.5 m by
      2.8 m, 200 px a metre) and its face (2.9 m by 2.8 m, 400 px a metre).
-     build.mjs prints each three times, filling in which below, and scene.py
-     wraps them on the car: paint is its colours, lit what shines out of it
+     build.mjs prints each three times, filling in which below (head-turned
+     is the lead car seen from its other side, its number the right way
+     round there), and scene.py wraps them on the car: paint is its colours, lit what shines out of it
      at night, glass which parts are glass. -->
 <style>
 @font-face { font-family: Rounded; font-weight: 700; src: url(FONTS/m-plus-rounded-1c-latin-800-normal.woff2); unicode-range: U+0-FF; }
@@ -14,7 +15,7 @@ text { font-family: Rounded; font-weight: 700; }
 </style>
 <body>
 <script>
-const part = 'PART', as = 'AS'
+const turned = 'PART'.endsWith('-turned'), part = 'PART'.replace('-turned', ''), as = 'AS'
 const NAVY = '#0b2150', LIME = '#9be52a', BODY = '#f6fafc', GLASS = '#17345c'
 const lit = as === 'lit', glass = as === 'glass'
 const ink = (paint, light = '#000', g = '#000') => lit ? light : glass ? g : paint
@@ -66,7 +67,7 @@ if (part !== 'face') {
     body += pane(60, 142, 210, 186, 26)
     body += r(330, 112, 170, 404, ink('#9fb4c8'), 14) + r(335, 117, 160, 394, ink('#f2f7fa'), 11) + pane(352, 140, 126, 176, 16)
     body += r(335, 448, 160, 62, ink(LIME)) + r(308, 200, 7, 260, ink('#8fa6bc'), 3) + r(516, 200, 7, 260, ink('#8fa6bc'), 3)
-    body += `<text x="600" y="424" font-size="52" fill="${ink(NAVY)}" text-anchor="middle">T-21</text>`
+    body += `<text x="600" y="424" font-size="52" fill="${ink(NAVY)}" text-anchor="middle"${turned ? ' transform="translate(1200 0) scale(-1 1)"' : ''}>T-21</text>`
   }
   for (const x of head ? [W - 40] : [36, W - 40]) body += r(x, 40, 5, 480, ink('#c3d1dc'))
 } else {

@@ -28,7 +28,9 @@ describe('the app\'s styles', () => {
 
   it('are put on by the first paint, from the store\'s own key, with this module\'s colours', () => {
     const boot = HTML.slice(HTML.indexOf("localStorage.getItem('jp-theme')"), HTML.indexOf('localStorage can throw'))
-    expect(boot).toContain("localStorage.getItem('jp-skin') === 'dream'")
+    expect(boot).toContain("var skin = localStorage.getItem('jp-skin')")
+    // Unasked, it is the landing page's own, for who comes from there.
+    expect(boot).toContain("var dream = skin === 'dream' || (!skin && /[?&](board|signin)\\b/.test(location.search))")
     expect(boot).toContain("setAttribute('data-skin', 'dream')")
     const said = boot.match(/#[0-9a-f]{6}/g)
     expect(said).toEqual([

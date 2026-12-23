@@ -3,6 +3,13 @@
 export default {
   id: 'aujourdhui',
   start: '/today',
+  // The gate as it stands (stills.mjs), what is announced over it shut.
+  async still(page) {
+    if (await page.locator('dialog[open], .sheet').count()) {
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(900)
+    }
+  },
   async run(page, h) {
     await h.beat(1800)
     // The phone opens the service from its door; the desk has it open.

@@ -11,9 +11,26 @@
        answers without signing in, and sits outside src/ so the design guards
        do not scan it; the values below are the paper/sumi tokens copied as
        literals. -->
+  <!-- The style (plan 358): Dream lake for a visitor, as on the landing
+       page; the station's paper below where this device keeps the app in
+       the station, or is signed in and never chose, and without script. -->
+  <script>
+    (function () {
+      var d = document.documentElement
+      try {
+        var s = localStorage.getItem('jp-theme')
+        if (s !== 'light' && s !== 'dark') s = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        d.setAttribute('data-theme', s)
+        var k = localStorage.getItem('jp-skin')
+        if (!k && !Object.keys(localStorage).some(function (n) { return /^sb-.+-auth-token$/.test(n) })) k = 'dream'
+        if (k === 'dream') d.setAttribute('data-skin', 'dream')
+      } catch (e) {}
+    })()
+  </script>
   <style>
     :root { color-scheme: dark; --bg: #17151a; --ink: #ece5d8; --dim: #a79c8c; --gold: #c99a3e; --line: #35303a; }
-    @media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f6f1e4; --ink: #221d15; --dim: #665c4a; --gold: #a97a25; --line: #c3af7c; } }
+    @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { color-scheme: light; --bg: #f6f1e4; --ink: #221d15; --dim: #665c4a; --gold: #a97a25; --line: #c3af7c; } }
+    :root[data-theme="light"] { color-scheme: light; --bg: #f6f1e4; --ink: #221d15; --dim: #665c4a; --gold: #a97a25; --line: #c3af7c; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Space Grotesk", "Segoe UI", system-ui, sans-serif; }
     main { max-width: 720px; margin: 0 auto; padding: 44px 22px 88px; }
     h1 { font-family: "Noto Serif JP", serif; font-size: 1.7rem; margin: 0 0 6px; }
@@ -30,6 +47,7 @@
     li { margin: 6px 0; }
     .updated { color: var(--dim); font-size: 0.82rem; }
   </style>
+  <link rel="stylesheet" href="/landing/legal.css">
 </head>
 <body>
 <main>

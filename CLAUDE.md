@@ -1846,6 +1846,7 @@ npm run icons     # rasterise brand/*.svg and regenerate the icon set in public/
 npm run landing   # the landing page (plan 167): public/landing/, sitemap.xml, robots.txt
 npm run landing:og  # its three share cards, rendered in Chromium
 npm run landing:footage  # its sixteen feature clips, filmed on a seeded learner (plan 283)
+npm run landing:stills   # the same screens photographed in Dream lake, by language and hour (plan 358)
 python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; numpy, Pillow)
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
@@ -1889,7 +1890,10 @@ tokens it uses (`landing/tokens.mjs`, held equal to `index.css` by
 deck it counts, or to the sound palette (`src/lib/audio/recipes.js`, the
 trims in `settings.js`), run `npm run landing`**: the same test fails on a
 committed page, or demos' `voices.js`, that differs from what the build
-writes. Its footage is uploaded to a
+writes. It opens in Dream lake (plan 358, `landing/dream.css`), the station
+in its footer's switch, and shows the app in photographs
+(`public/landing/app/`): after a change to a screen they show, retake them
+with `npm run landing:stills`. Its footage is uploaded to a
 public Supabase Storage bucket by file name and needs no rebuild;
 `frontend/landing/README.md` has the slots, the bucket and what changes
 when the page goes live.

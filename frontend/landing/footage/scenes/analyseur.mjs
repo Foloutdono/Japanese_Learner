@@ -4,6 +4,12 @@
 export default {
   id: 'analyseur',
   start: '/dictionary',
+  async still(page, h) {
+    await h.press(page.locator('button.anl-door__open'), { after: 1300 })
+    await h.press(page.locator('textarea.anl-entry__field, textarea.anl-slip__field'), { after: 300 })
+    await page.keyboard.insertText('駅で友達を待っています。')
+    await h.press(page.locator('button.anl-action'), { after: 3000 })
+  },
   async run(page, h) {
     await h.beat(1400)
     await h.press(page.locator('button.anl-door__open'), { after: 1300 })

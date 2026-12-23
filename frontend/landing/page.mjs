@@ -8,10 +8,11 @@ import { readFileSync } from 'node:fs'
 import { MARK_INK, MARK_ROAD } from '../src/components/ui/markPaths.js'
 import { flagSvg } from '../src/components/ui/flags.js'
 import { RATING_SCALES } from '../src/domain/ratingScales.js'
-import { DARK, LIGHT, SCALE, FONTS, block } from './tokens.mjs'
+import { CHROME_COLOR } from '../src/domain/skin.js'
+import { DARK, LIGHT, SCALE, FONTS, DREAM_NIGHT, DREAM_LIT, DREAM_DAY, DREAM_FONTS, block } from './tokens.mjs'
 import {
   SITE_ORIGIN, PAGES, DEFAULT_LANG, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY, STORES, CONTACT,
-  PRESENTATION, CLIPS, RHYTHMS, DEFAULT_RHYTHM, sessionKey, LANG_NAMES,
+  PRESENTATION, CLIPS, DREAM_CLIPS, RHYTHMS, DEFAULT_RHYTHM, sessionKey, LANG_NAMES,
 } from './config.mjs'
 import { LEVELS, EXAM_N5, arrivals, spanOf, kanjiStrokes } from './content.mjs'
 import { STRINGS, CARDS, TOKENS, EXAM_OPTIONS } from './strings.mjs'
@@ -156,6 +157,19 @@ function crossroads(t) {
     + `${stations}</svg>`
 }
 
+// ── The orbit (Dream lake's crossroads) ──
+// The same seven lines as orbs round 辻, which stands in chrome in the
+// ring of a disc (dream.css): beside the words on the desk, over them on
+// a phone. Hidden in the station, whose map is the one above.
+function orbit(t) {
+  const stops = ROADS.map((r, k) => {
+    const a = (k / ROADS.length) * 2 * Math.PI - Math.PI / 2
+    const at = f => `${+(50 + 44 * f(a)).toFixed(2)}%`
+    return `<span class="orbit__stop" style="--x:${at(Math.cos)};--y:${at(Math.sin)};--k:${k}">${ring(r.glyph, r.line)}<span class="orbit__name">${esc(typo(t.lang, t.hero.stations[r.line]))}</span></span>`
+  }).join('')
+  return `<div class="orbit" aria-hidden="true"><span class="orbit__track"></span><span class="orbit__disc"></span><span class="orbit__mark"></span>${stops}</div>`
+}
+
 // ── Sections ──
 
 // The languages, each beside its flag (plan 302): the desktop's switch
@@ -197,7 +211,7 @@ function hero(t, live) {
   const roll = (cards, offset, cls) => `<div class="roll ${cls}">${cards.map(([g, name], k) =>
     `<div class="demo" style="--c:${pigment(LINES[k + offset])}"><span class="demo__g${g === '駅' ? ' serif' : ''}" lang="ja">${esc(g)}</span><span class="demo__t">${esc(typo(t.lang, name))}</span></div>`).join('')}</div>`
   return `<section class="hero" id="top"><div class="wrap hero__in">`
-    + `${mark(56, 'hero__mark')}`
+    + `${mark(56, 'hero__mark')}${orbit(t)}`
     + `<p class="cap hero__kicker">${esc(typo(t.lang, h.kicker))}</p>`
     + `<h1 class="h1">${esc(typo(t.lang, h.h1))}</h1>`
     + `<p class="lead hero__lead">${esc(typo(t.lang, h.lead))}</p>`
@@ -617,7 +631,7 @@ function card(t, share) {
     + `<g class="pcf__xp" clip-path="url(#pcf-xp)"><path d="${SHIN}"/><path d="${MARK_ROAD}"/></g></svg>`
     + `<div class="pcf__row"><span class="pcf__brand"><span class="pcf__wave"><i></i><i></i><i></i></span>${esc(P.brand)}</span>`
     + `<svg class="pcf__corner" viewBox="0 0 1000 1000" focusable="false"><path class="pcf__road" d="${MARK_ROAD}"/><path d="${MARK_INK}"/></svg></div>`
-    + `<span class="pcf__who"><span class="pcf__name" data-pass-name>${esc(P.name)}</span><span class="pcf__lvl fig">1</span></span>`
+    + `<span class="pcf__who"><span class="pcf__name" data-pass-name>${esc(P.name)}</span><span class="pcf__lvl fig" data-lvl="${esc(t.method.level.split(' ')[0])}">1</span></span>`
     + `<div class="pcf__row pcf__row--foot"><span class="pcf__meta">${esc(typo(t.lang, P.fare))}</span><span class="pcf__class">${esc(P.tier)}</span></div>`
     + '</div></div>'
 }
@@ -645,7 +659,11 @@ function footer(t) {
     ...Object.keys(PAGES).filter(code => code !== t.lang)
       .map(code => `<a href="${PAGES[code].path}" hreflang="${code}" lang="${code}">${esc(LANG_NAMES[code])}</a>`),
   ].join('')
-  return `<footer class="foot"><div class="wrap foot__in"><span class="foot__brand">${mark(28)}<span class="brand__name">Tsuji</span></span>`
+  // The app's two styles (plan 358), worn by the page: shown by the
+  // script, which alone can change them, and only the visitor's press does.
+  const looks = `<div class="seg looks" role="group" aria-label="${esc(F.look)}" data-looks hidden>${Object.entries(F.looks)
+    .map(([skin, name]) => `<button type="button" data-look="${skin}" aria-pressed="false">${esc(name)}</button>`).join('')}</div>`
+  return `<footer class="foot"><div class="wrap foot__in"><div class="foot__start"><span class="foot__brand">${mark(28)}<span class="brand__name">Tsuji</span></span>${looks}</div>`
     + `<div class="foot__end"><nav class="foot__links" aria-label="Tsuji">${links}</nav><p class="foot__credits">${esc(typo(t.lang, F.credits)).replace('KanjiVG', '<a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a>')}</p></div></div></footer>`
 }
 
@@ -658,6 +676,8 @@ function clientData(t, facts, media) {
     lang: t.lang,
     captions: PRESENTATION.captions.map(code => [code, LANG_NAMES[code]]),
     media,
+    app: `/landing/app/${t.lang}`,
+    dreamClips: DREAM_CLIPS,
     rhythm: DEFAULT_RHYTHM,
     at: Object.fromEntries(RHYTHMS.map(m => [m, ty(t.line.at(m))])),
     passName: t.pass.name,
@@ -727,11 +747,20 @@ const safeJson = s => s.replace(/</g, '\\u003c')
 
 // ── The stylesheet ──
 
+// What is a lit screen in Dream lake: a specimen, a card, a paper.
+const LIT = '.specimen,.qcard,.exam,.dict__form,.mk-card,.mk-field,.mk-strokes,.demo'
+
 export function styles() {
-  const css = readFileSync(new URL('./landing.css', import.meta.url), 'utf8')
+  const css = ['./landing.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
   const tokens = `:root{${block({ ...DARK, ...SCALE, ...FONTS })}}`
     + `:root[data-theme=light]{${block(LIGHT)}}`
     + `@media (prefers-color-scheme:light){:root:not([data-theme]){${block(LIGHT)}}}`
+    // Dream lake over them: its night, the day's inks on every lit screen
+    // and on the whole page by day.
+    + `:root{--chrome:${CHROME_COLOR.station.dark}}:root[data-theme=light]{--chrome:${CHROME_COLOR.station.light}}`
+    + `:root[data-skin=dream]{--chrome:${CHROME_COLOR.dream.dark};${block({ ...DREAM_NIGHT, ...DREAM_FONTS })}}`
+    + `:root[data-skin=dream][data-theme=light],[data-skin=dream] :is(${LIT}){${block(DREAM_LIT)}}`
+    + `:root[data-skin=dream][data-theme=light]{--chrome:${CHROME_COLOR.dream.light};${block(DREAM_DAY)}}`
   return (tokens + css)
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
@@ -744,8 +773,10 @@ export function styles() {
 // ── The page ──
 
 // Resolves the theme before first paint, as index.html does for the app
-// (the same 'jp-theme' key, so a learner's choice follows them here).
-const THEME = "(function(){document.documentElement.classList.add('js');try{var s=localStorage.getItem('jp-theme');var t=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t==='light'?'#f6f1e4':'#17151a')}catch(e){}})()"
+// (the same 'jp-theme' key, so a learner's choice follows them here), and
+// the style: Dream lake, which the markup already says, or the station
+// where the device keeps the app in it (stores/skin.js's 'jp-skin').
+const THEME = `(function(){var d=document.documentElement;d.classList.add('js');try{var s=localStorage.getItem('jp-theme');var t=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.setAttribute('data-theme',t);var k=localStorage.getItem('jp-skin')==='station'?'station':'dream';d.setAttribute('data-skin',k);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',${JSON.stringify(CHROME_COLOR).replace(/"/g, "'")}[k][t])}catch(e){}})()`
 
 // ── The door to the app (plan 167) ──
 // `/` is this page, so everything that used to open the app there is
@@ -790,16 +821,27 @@ export function forwardScript() {
     + `l.replace('${APP_ENTRY}'+l.search+l.hash)}catch(e){}})()`
 }
 
+// Dream lake's faces, each cut a step heavier than the weight it answers,
+// as in the app (src/skin/faces.js).
+export const DREAM_FACES = [
+  ['M PLUS Rounded 1c', 'm-plus-rounded-1c-latin-500-normal.woff2', '100 500'],
+  ['M PLUS Rounded 1c', 'm-plus-rounded-1c-latin-700-normal.woff2', '501 600'],
+  ['M PLUS Rounded 1c', 'm-plus-rounded-1c-latin-800-normal.woff2', '601 900'],
+  ['Zen Dots', 'zen-dots-latin-400-normal.woff2', '400'],
+]
+
 export function renderPage(lang, facts, media) {
   const t = STRINGS[lang](facts)
   const page = PAGES[lang]
   const live = Boolean(PRESENTATION.uploadDate)
   const alternates = Object.values(PAGES).map(p => `<link rel="alternate" hreflang="${p.lang}" href="${url(p.path)}">`).join('')
     + `<link rel="alternate" hreflang="x-default" href="${url(PAGES[DEFAULT_LANG].path)}">`
-  const fonts = ['400', '700'].map(w => `<link rel="preload" href="/landing/fonts/space-grotesk-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
+  // Dream lake's two weights ahead; the station's are asked for by its rules.
+  const fonts = ['700', '800'].map(w => `<link rel="preload" href="/landing/fonts/m-plus-rounded-1c-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
   const faces = ['400', '500', '700'].map(w => `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${w};font-display:swap;src:url(/landing/fonts/space-grotesk-latin-${w}-normal.woff2) format('woff2')}`).join('')
+    + DREAM_FACES.map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="${lang}" data-skin="dream">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -807,7 +849,7 @@ export function renderPage(lang, facts, media) {
 <meta name="description" content="${esc(typo(lang, t.description))}">
 <link rel="canonical" href="${url(page.path)}">
 ${alternates}
-<meta name="theme-color" content="#17151a">
+<meta name="theme-color" content="${CHROME_COLOR.dream.dark}">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tsuji">

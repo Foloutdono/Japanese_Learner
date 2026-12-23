@@ -203,7 +203,7 @@ const nav = {
   // ── 定期券 — la carte, face et dos (plan 173) ──
   cardFree:           'Gratuit',
   cardPaid:           'Pass',
-  cardFareFree:       'Pratique · verrouillée',
+  cardFareFree:       'Crédit du jour',
   cardTurn:           'Retourner la carte',
   cardLevelTo:        (a, b) => `Niveau ${a} → ${b}`,
   cardJourney:        'État du trajet',
@@ -652,7 +652,7 @@ const quiz = {
   readingsCap:         "15 lectures, c'est le maximum pour cette carte.",
   modeWriteDesc:     'Le sens seul. Trace le caractère, trait par trait.',
   // Paramétré sur le nom de l'élément étudié ("kanji" ou "mot" — voir
-  // kanjiNoun/wordNoun plus bas et vocabKanjiModes dans quizModes.js).
+  // kanjiNoun/wordCount plus bas et vocabKanjiModes dans quizModes.js).
   // C'étaient des chaînes fixes disant "kanji" quel que soit l'écran,
   // si bien que le sélecteur de mode du vocabulaire annonçait
   // « QCM (kanji → sens) » pour un deck de mots. Les deux noms sont
@@ -1968,7 +1968,7 @@ const misc = {
   unmute:  'Activer le son',
   readingsMore: (n) => `${n} lecture${n > 1 ? 's' : ''} de plus — la fiche du dictionnaire les donne toutes`,
   kanjiNoun: 'kanji',
-  wordNoun:  'mot',
+  wordCount: (n) => `${n} mot${n > 1 ? 's' : ''}`,
   // Affiché par components/study/SessionError quand une session n'a
   // rien à montrer ET que la dernière requête a échoué — cet état
   // n'affichait auparavant qu'un cadre vide, sans explication ni moyen

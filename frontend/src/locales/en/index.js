@@ -203,7 +203,7 @@ const nav = {
   // ── 定期券 — the card, face and back (plan 173) ──
   cardFree:           'Free',
   cardPaid:           'Pass',
-  cardFareFree:       'Practice · locked',
+  cardFareFree:       'Daily credits',
   cardTurn:           'Turn the card over',
   cardLevelTo:        (a, b) => `Level ${a} → ${b}`,
   cardJourney:        'Journey',
@@ -673,7 +673,7 @@ const quiz = {
   readingsCap:         '15 readings is the most this card will take.',
   modeWriteDesc:     'Meaning only. Draw the character stroke by stroke.',
   // Parameterised on what the studied item is called ("kanji" or
-  // "word" — see kanjiNoun/wordNoun below and vocabKanjiModes in
+  // "word" — see kanjiNoun/wordCount below and vocabKanjiModes in
   // quizModes.js). These were fixed strings saying "kanji" no matter
   // which screen showed them, so the vocabulary mode picker announced
   // "MCQ (kanji → meaning)" for a deck of words.
@@ -2008,7 +2008,7 @@ const misc = {
   unmute:  'Unmute',
   readingsMore: (n) => `${n} more reading${n > 1 ? 's' : ''} — the dictionary card has them all`,
   kanjiNoun: 'kanji',
-  wordNoun:  'word',
+  wordCount: (n) => `${n} word${n === 1 ? '' : 's'}`,
   // Shown by components/study/SessionError when a study session has
   // nothing to show AND the last fetch failed — previously this state
   // rendered an empty box with no explanation and no way to recover.

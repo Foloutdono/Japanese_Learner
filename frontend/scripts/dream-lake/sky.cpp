@@ -9,7 +9,8 @@
 //
 // Keys: f (focal length over the frame's height), hz (the horizon's place
 // down the frame), sx sy (the disc's place in it: the light comes from
-// there), cw (how far apart the clouds stand), cx (their shift). It writes
+// there), cw (how far apart the clouds stand), cx (their shift), cl (how
+// tall those left of the middle are, of their own height). It writes
 // two ints and linear floats, bottom row last. x right, y up, z forward.
 #include <algorithm>
 #include <cmath>
@@ -62,7 +63,7 @@ static float billow(V p, int o) {
 
 static bool day = false;
 static V light;
-static float cloudW = 1, cloudX = 0;
+static float cloudW = 1, cloudX = 0, cloudL = 1;
 
 // ── the clouds ──
 const int GX = 340, GY = 130, GZ = 60;
@@ -79,6 +80,7 @@ static void buildClouds() {
   struct Bank { float x, z, w, h; int n; };
   vector<Bank> B = {{-96, 215, 62, 96, 60}, {-44, 235, 46, 40, 34}, {112, 230, 58, 58, 40}, {30, 262, 60, 14, 26},
                     {-176, 215, 64, 62, 42}, {190, 220, 74, 100, 60}, {-10, 270, 150, 9, 44}};
+  for (auto &b : B) if (b.x < 0) b.h *= cloudL;
   for (auto &b : B) for (int i = 0; i < b.n; i++) {
     float t = powf(rnd(s), 1.3f), half = b.w * (1 - .76f * t) * .62f;
     float x = b.x + (rnd(s) * 2 - 1) * half + sinf(t * 5 + b.x) * 5;
@@ -196,7 +198,7 @@ int main(int ac, char **av) {
     string k = s.substr(0, e);
     float v = atof(s.c_str() + e + 1);
     if (k == "f") f = v; if (k == "hz") hz = v; if (k == "sx") sx = v; if (k == "sy") sy = v;
-    if (k == "cw") cloudW = v; if (k == "cx") cloudX = v; if (k == "ar") ar = v;
+    if (k == "cw") cloudW = v; if (k == "cx") cloudX = v; if (k == "cl") cloudL = v; if (k == "ar") ar = v;
   }
   light = norm(V((sx - .5f) * ar / f, (hz - sy) / f, 1));
   buildClouds();

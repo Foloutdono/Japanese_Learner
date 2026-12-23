@@ -15,11 +15,19 @@
        then the browser's language. Without JavaScript the three sections
        show, one after the other, and the switch is three anchors. The
        choice stays on this page: it never writes the app's 'lang'. -->
+  <!-- The style (plan 358): Dream lake for a visitor, as on the landing
+       page; the station's paper below where this device keeps the app in
+       the station, or is signed in and never chose, and without script. -->
   <script>
     (function () {
+      var d = document.documentElement
       try {
         var s = localStorage.getItem('jp-theme')
-        if (s === 'light' || s === 'dark') document.documentElement.setAttribute('data-theme', s)
+        if (s !== 'light' && s !== 'dark') s = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        d.setAttribute('data-theme', s)
+        var k = localStorage.getItem('jp-skin')
+        if (!k && !Object.keys(localStorage).some(function (n) { return /^sb-.+-auth-token$/.test(n) })) k = 'dream'
+        if (k === 'dream') d.setAttribute('data-skin', 'dream')
       } catch (e) {}
     })()
   </script>
@@ -61,6 +69,7 @@
        label still names the language). */
     @media (max-width: 359px) { .lang a { padding: 6px 10px; } .lang__name { display: none; } .lang__code { display: inline; } }
   </style>
+  <link rel="stylesheet" href="/landing/legal.css">
 </head>
 <body>
 <main>

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 // Stylesheet contracts for the run at 390px (plan 070), on fixture
 // markup — the same trick as layout.phone.test.jsx. The objects the
@@ -54,6 +55,29 @@ describe('the stage at phone width', () => {
     expect(leave.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
     expect(leave.getAttribute('title')).toBe('Niveaux')
     expect(leave.querySelector('.sr-only').textContent).toBe('Niveaux')
+  })
+
+  // The controls' end takes the width on the narrowest phones: the name
+  // was cut to « Gram… » with room to spare on the left (plan 358's
+  // review), and the mode under it ran beneath the sound key.
+  it('says the name whole at 360px, and keeps the mode under it clear of the keys', async () => {
+    await page.viewport(360, 780)
+    try {
+      const screen = await render(
+        <main className="container stage">
+          <StageHead
+            onLeave={() => {}} leaveLabel="Niveaux" where="Grammaire N5" sub="La forme qui convient ici" remaining="12"
+            pass={false} aside={[0, 1].map(k => <button key={k} type="button" style={{ width: 'var(--sp-7)', height: 'var(--sp-7)', flex: 'none' }}>A</button>)}
+          />
+        </main>
+      )
+      const $ = sel => screen.container.querySelector(sel)
+      expect($('.stage__where-jp').scrollWidth).toBeLessThanOrEqual($('.stage__where-jp').clientWidth)
+      expect($('.stage__where-line').getBoundingClientRect().right).toBeLessThanOrEqual($('.stage__end--end button').getBoundingClientRect().left)
+      expect($('.stage__leave').getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
+    } finally {
+      await page.viewport(390, 844)
+    }
   })
 
   it('prints the word of a way out that is not a way back', async () => {

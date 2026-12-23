@@ -10,7 +10,8 @@ const FRONT = fileURLToPath(new URL('../..', import.meta.url))
 const read = path => readFileSync(join(FRONT, path), 'utf8')
 const PUBLIC = join(FRONT, 'public')
 const OUT = join(PUBLIC, 'skin/dream', String(DREAM_REV))
-const CSS = read('src/index.css')
+// The app's sheet, and the public pages', whose front is one of them.
+const CSS = read('src/index.css') + read('landing/dream.css') + read('public/landing/legal.css')
 
 function walk(dir) {
   return readdirSync(dir).flatMap(name => {

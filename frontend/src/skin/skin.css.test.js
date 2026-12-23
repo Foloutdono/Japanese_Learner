@@ -69,6 +69,17 @@ describe('Dream lake\'s share of the sheet', () => {
     expect(rest).not.toContain('data-skin')
   })
 
+  // A token only this style has is nothing at all in the station.
+  it('keeps its own tokens to itself', () => {
+    const rest = CSS.replace(LAKE, '').replace(DESK, '').replace(/\/\*[\s\S]*?\*\//g, '')
+    const declared = css => new Set([...css.matchAll(/(?:^|[;{\s])(--[\w-]+)\s*:/g)].map(m => m[1]))
+    const station = declared(rest)
+    const its = [...declared(LAKE + DESK)].filter(name => !station.has(name))
+    expect(its).toContain('--r-frame')
+    const bare = [...rest.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)].map(m => m[1])
+    expect(bare.filter(name => its.includes(name))).toEqual([])
+  })
+
   it('never shouts', () => {
     expect((LAKE + DESK).replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('!important')
   })

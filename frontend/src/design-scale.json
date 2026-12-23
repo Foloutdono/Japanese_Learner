@@ -24,7 +24,9 @@
       "var(--r-panel)",
       "var(--r-identity)",
       "var(--r-pill)",
-      "var(--surface-radius)"
+      "var(--surface-radius)",
+      "var(--r-frame)",
+      "var(--r-screen)"
     ],
     "gap": [
       "var(--sp-1)",
@@ -405,6 +407,7 @@
       "12px",
       "13px",
       "14px",
+      "15px",
       "16px",
       "1720px",
       "172px",
@@ -417,6 +420,7 @@
       "24px",
       "256px",
       "268px",
+      "26px",
       "272px",
       "28px",
       "2px",
@@ -491,10 +495,10 @@
   ],
   "counts": {
     "font-size": 221,
-    "border-radius": 90,
+    "border-radius": 86,
     "gap": 133,
     "padding": 102,
-    "design-token": 64,
+    "design-token": 66,
     "custom-property-length": 8,
     "js-inline-length": 14
   }

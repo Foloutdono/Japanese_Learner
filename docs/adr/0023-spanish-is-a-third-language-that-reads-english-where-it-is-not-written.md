@@ -116,7 +116,7 @@ not yet written in Spanish reads English**, never French and never blank.
   French and the English, chosen by the switch or a Spanish browser, and
   the landing page is at `/es` (`frontend/landing/`, its title and
   description in `docs/seo/keywords.md`), each language linking the
-  others, its share card `og-es.png`. A Spanish label may not be the one
+  others, its share card `og-es.jpg`. A Spanish label may not be the one
   that breaks the phone's width: the page is measured at 320 and 360 px
   beside the French.
 - **The dictionary is whole** (the eleventh wave): every sense a deck

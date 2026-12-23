@@ -3299,6 +3299,16 @@ style is a **look and its sounds**, nothing else.
   ratings, a bead of light in each. A line's pigment is its bead, its ring and
   its bar, as in the station. Glass and gel are gradients: a gloss is lightest
   at the top, and what is written stands off it.
+- **What is read stands on a lit screen**: the card, an exam's page, a
+  subtitle, a conversation, a sheet of practice. One selector lists them (the
+  one that opens on `:root[data-skin="dream"][data-theme="light"],`) and turns
+  every ink inside to the day's: a new surface of that kind is added to it (or
+  given `skn-lit`), never inked by hand. Its corners are the style's own two,
+  `--r-frame` for the glass round a screen and `--r-screen` for the screen.
+- **A screen has no flat panel, and no scene falls back to the station**: a
+  sheet, a dialog, an offer, the ticket gate and the train's doors are glass
+  and plastic here, and a strip under the thumb fades into the ground. The
+  page's scrollbar runs on the ground's own edge.
 - **The faces.** M PLUS Rounded 1c for everything read, Zen Dots for the ten
   digits alone (`--font-figure`), DotGothic16 for the small captions a console
   set in pixels (`--font-dot`). A specimen, the kana or the kanji being
@@ -3314,6 +3324,11 @@ style is a **look and its sounds**, nothing else.
   digits are pictures built by `frontend/scripts/dream-lake/` (its README);
   the scene is ours, and so is every shape: nothing here copies a console's
   own menu, marks or button glyphs.
+- **The public page wears it.** `/` opens in Dream lake, the station one press
+  away in its footer (`frontend/landing/dream.css`, its README, "The two
+  styles"): the same tokens, the same lake seen the other way, photographs of
+  the app itself in its frame. A visitor who boards from it boards in it, and
+  is asked which style they want at the first question.
 - **Where a component forks**, it is for a scene that is another picture, not
   another colour: the level-up (`DreamLevelUp`, on the station's clock, so the
   same score fits), the Welcome's front, Today's print (`print/dreamLake.js`).
@@ -3333,7 +3348,7 @@ style is a **look and its sounds**, nothing else.
 
 - Do not create a new stylesheet. One file, namespaced selectors. The one
   exception is outside the app: the landing page (plan 167,
-  `frontend/landing/landing.css`) is a static page that cannot load
+  `frontend/landing/landing.css` and `dream.css`) is a static page that cannot load
   `index.css`. It copies the tokens it uses, and a test holds the copy
   equal. Its type, space and radii are those tokens; the few pixel figures
   it names are the canvas's columns and the device frames it draws.

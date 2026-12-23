@@ -515,7 +515,7 @@ export default function App({ front = NO_FRONT }) {
         // holds goes up (lib/langChoice.js).
         syncLang(p.uiLang ?? null, session)
         // And the style, the same way (plan 358, stores/skin.js).
-        syncSkin(p.uiSkin === undefined ? undefined : p.uiSkin, session)
+        syncSkin(p.uiSkin === undefined ? undefined : p.uiSkin, session, { boarding: !p.onboardedAt })
         // A real answer: the device now knows this learner is past
         // the gate, and may wave them through on a day the server is
         // not answering (stores/onboarded.js).

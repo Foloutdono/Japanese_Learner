@@ -69,29 +69,33 @@ try {
       .replace('FACES', faces('Rounded', 'm-plus-rounded-1c', 800, text))
     await print('sign', 930, 420, type('sign.html', 'つじかなん'))
     // The train's paint: each part in its colours, lit, and its glass.
-    for (const [part, width, height] of [['side', 3900, 560], ['head', 3900, 560], ['face', 1160, 1120]]) {
-      for (const as of ['paint', 'lit', 'glass']) await print(`${part}-${as}`, width, height, type('livery.html', 'つじ').replace('PART', part).replace('AS', as))
+    for (const [part, width, height] of [['side', 3900, 560], ['head', 3900, 560], ['head-turned', 3900, 560], ['face', 1160, 1120]]) {
+      for (const as of ['paint', 'lit', 'glass']) await print(`${part}-${as}`, width, height, type('livery.html', 'つじ').replaceAll("'PART'", `'${part}'`).replace("'AS'", `'${as}'`))
     }
     run('g++', ['-O3', '-march=native', '-ffast-math', '-fopenmp', '-o', 'sky', join(HERE, 'sky.cpp')])
-    // The two frames, Today's on a phone and at the desk. The disc (sx, sy)
+    // The three frames: Today's on a phone and at the desk, and the public
+    // page's front (landing/dream.css), where the words have the sky and the
+    // train comes in from the left (turned). In Today's, the disc (sx, sy)
     // stands on the dial's centre (components/station/print/dreamLake.js);
     // the horizon (hz) is low, so that the place fills what the dial, the
     // missions and Depart leave open. The rest is where things stand in it,
     // in metres: scene.py.
     const frames = {
-      '': [1080, 2337, 128, ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
+      'lake-*': [1080, 2337, 128, ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
         ['edge=8.2', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'fuji=1100']],
-      '-wide': [1920, 1200, 128, ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
+      'lake-*-wide': [1920, 1200, 128, ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
         ['edge=9.6', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=2.42', 'bench=1.2', 'benchy=8.2', 'head=3.5', 'fuji=900']],
+      'front-*': [1920, 1080, 128, ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36', 'cl=.3'],
+        ['turned=1', 'off=6', 'edge=9.6', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=2.42', 'head=3', 'fuji=1150', 'fujih=1050', 'bench=3.6', 'benchy=8.2']],
     }
     for (const [name, day, exposure, bloom] of [['night', '0', '1.0', '.22'], ['day', '1', '.96', '.07']]) {
-      for (const [wide, [width, height, samples, frame, place]] of Object.entries(frames)) {
+      for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames)) {
         const size = [width, height].map(String)
         const air = [day, ...frame, `ar=${width / height}`]
         run('./sky', ['env', 'env.bin', '2048', '1024', ...air])
         run('./sky', ['view', 'view.bin', ...size, ...air])
         run(python, [join(HERE, 'scene.py'), 'lake.bin', ...size, String(samples), day, ...frame, ...place])
-        art('finish', 'lake.bin', join(OUT, `lake-${name}${wide}.webp`), exposure, bloom)
+        art('finish', 'lake.bin', join(OUT, `${frameName.replace('*', name)}.webp`), exposure, bloom)
       }
     }
   }

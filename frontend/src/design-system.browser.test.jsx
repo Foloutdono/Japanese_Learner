@@ -63,7 +63,10 @@ function referencedWithoutFallback() {
 const root = () => getComputedStyle(document.documentElement)
 const setTheme = t => { document.documentElement.dataset.theme = t }
 
-afterEach(() => { delete document.documentElement.dataset.theme })
+afterEach(() => {
+  delete document.documentElement.dataset.theme
+  delete document.documentElement.dataset.skin
+})
 
 // The flattened, de-duplicated set of every token name in design-scale.json's
 // `tokens`. Values are stored as full `var(--x)` strings (Guard 3 matches
@@ -84,14 +87,18 @@ describe('design token contract', () => {
     const names = allScaleTokenNames()
     expect(names.length).toBeGreaterThan(0)
 
-    setTheme('dark')
-    for (const name of names) {
-      expect(root().getPropertyValue(name).trim(), `${name} (dark)`).not.toBe('')
-    }
-
-    setTheme('light')
-    for (const name of names) {
-      expect(root().getPropertyValue(name).trim(), `${name} (light)`).not.toBe('')
+    // The two frames a lit screen stands in are Dream lake's alone (plan
+    // 358), and are asked for in it; the station's rules may not read them
+    // (src/skin/skin.css.test.js).
+    const station = declaredOn(':root')
+    expect(names.filter(name => !station.has(name))).toEqual(['--r-frame', '--r-screen'])
+    for (const theme of ['dark', 'light']) {
+      setTheme(theme)
+      for (const name of names) {
+        if (station.has(name)) delete document.documentElement.dataset.skin
+        else document.documentElement.dataset.skin = 'dream'
+        expect(root().getPropertyValue(name).trim(), `${name} (${theme})`).not.toBe('')
+      }
     }
   })
 

@@ -24,7 +24,7 @@ DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
 K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=3.2, edge=8.2, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.05,
-         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6)
+         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6, turned=0., off=0.)
 K.update((k, float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
@@ -214,7 +214,11 @@ TURN = np.radians(np.clip(62 - .30 * S, 9, 80))
 XS = np.cumsum(np.cos(TURN)) * STEP
 YS = np.cumsum(np.sin(TURN)) * STEP
 i0 = int(60 / STEP)
-XS, YS = XS - XS[i0] - 11.5, YS - YS[i0] + 21
+XS, YS = XS - XS[i0] - 11.5 - P.off, YS - YS[i0] + 21
+# Turned, it comes in from the left and goes by on the right.
+if P.turned:
+    XS, TURN = -XS, math.pi - TURN
+AWAY = 2.75 if P.turned else -2.75     # the masts' side, the far one
 
 
 def line(s, side=0., z=0.):
@@ -275,11 +279,11 @@ def viaduct():
     top = RAIL + 6.4
     for m in posts:
         at = frame(float(m))
-        rod(f'mast {m}', [(-2.75, 0, DECK - .5), (-2.75, 0, top)], .13, pole, at)
-        rod(f'arm {m}', [(-2.75, 0, top - .35), (.1, 0, top - .72)], .05, pole, at)
-        rod(f'brace {m}', [(-2.75, 0, top - 1.45), (-.1, 0, top - 1.25)], .04, pole, at)
-        rod(f'stay {m}', [(-2.75, 0, top - .1), (-1.1, 0, top - .55)], .025, pole, at)
-    for name, z, sag, side in (('contact', top - 1.25, .06, 0.), ('messenger', top - .72, .62, 0.), ('feeder', top - .1, .55, -2.75)):
+        rod(f'mast {m}', [(AWAY, 0, DECK - .5), (AWAY, 0, top)], .13, pole, at)
+        rod(f'arm {m}', [(AWAY, 0, top - .35), (AWAY * -.036, 0, top - .72)], .05, pole, at)
+        rod(f'brace {m}', [(AWAY, 0, top - 1.45), (AWAY * .036, 0, top - 1.25)], .04, pole, at)
+        rod(f'stay {m}', [(AWAY, 0, top - .1), (AWAY * .4, 0, top - .55)], .025, pole, at)
+    for name, z, sag, side in (('contact', top - 1.25, .06, 0.), ('messenger', top - .72, .62, 0.), ('feeder', top - .1, .55, AWAY)):
         t = np.arange(-49, 370, 1.05)
         g = ((t + 49) / 21) % 1
         rod(name, line(t, side, z - sag * 4 * g * (1 - g)).tolist(), .022, wire, sides=6)
@@ -318,7 +322,7 @@ def paint(part):
 
 
 def train():
-    side, head, face = paint('side'), paint('head'), paint('face')
+    side, head, face = paint('side'), paint('head-turned' if P.turned else 'head'), paint('face')
     white = grey('roof', pick(0xdfe8ee, 0xb7c9da), .5)
     under, black, steel = grey('under', 0x2a3644, .7), grey('gangway', 0x141d2a, .8), grey('wheel', 0x9aa8b6, .3, 1.)
     sec = ring()

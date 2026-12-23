@@ -15,9 +15,9 @@ export const SITE_ORIGIN = 'https://tsuji.app'
 // them, since a file named public/index.html would stand in the app's way
 // in `npm run dev`.
 export const PAGES = {
-  fr: { lang: 'fr', path: '/', out: 'public/landing/index.html', ogLocale: 'fr_FR', ogImage: '/landing/og-fr.png' },
-  en: { lang: 'en', path: '/en', out: 'public/landing/en/index.html', ogLocale: 'en_GB', ogImage: '/landing/og-en.png' },
-  es: { lang: 'es', path: '/es', out: 'public/landing/es/index.html', ogLocale: 'es_ES', ogImage: '/landing/og-es.png' },
+  fr: { lang: 'fr', path: '/', out: 'public/landing/index.html', ogLocale: 'fr_FR', ogImage: '/landing/og-fr.jpg' },
+  en: { lang: 'en', path: '/en', out: 'public/landing/en/index.html', ogLocale: 'en_GB', ogImage: '/landing/og-en.jpg' },
+  es: { lang: 'es', path: '/es', out: 'public/landing/es/index.html', ogLocale: 'es_ES', ogImage: '/landing/og-es.jpg' },
 }
 // Each language by its own name, for the phone header's menu and the
 // footer's links to the others.
@@ -104,6 +104,15 @@ export const CLIPS = [
   { id: 'analyseur', glyph: '解', line: 'kaiseki', seconds: 15 },
   { id: 'examen', glyph: '模', line: 'exam', seconds: 12 },
 ]
+
+// The same features in Dream lake, the page's own style (plan 358): the
+// app photographed, by night and by day, in the page's language
+// (footage/stills.mjs writes public/landing/app/<lang>/<id>[-desk]-<night
+// |day>.webp). The clips filmed in it (film.mjs --dream) play over them
+// once they are in the bucket as <id>-dream[-desk].mp4 and .jpg: set this
+// to true then, and not before, or every visit asks for files that are
+// not there.
+export const DREAM_CLIPS = false
 
 // The kana deck: four sets, 238 characters (backend/content/kana_data.py).
 // A Python module the generator cannot read, so the figure is written

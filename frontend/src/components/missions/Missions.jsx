@@ -189,7 +189,7 @@ function Plate({ a, t, max, collect, popped }) {
       <span className="msn-plate__kana" lang="ja">{p.kana}</span>
       <span className="msn-plate__en">{t.msnMark[a.key]}</span>
       <span className="msn-plate__foot">
-        {ready ? <>{rewardText(a)}<small> · {t.msnCollect}</small></> : a.reached ? <span lang="ja">済</span> : <>{a.have}<small>/{a.of}</small></>}
+        {ready ? <>{rewardText(a)}<small> · {t.msnCollect}</small></> : a.reached ? <span lang="ja">済</span> : <>{a.have ?? 0}<small>/{a.of ?? 1}</small></>}
       </span>
     </>
   )

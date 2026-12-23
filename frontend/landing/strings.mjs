@@ -75,7 +75,7 @@ const fr = facts => {
     title: 'Apprendre le japonais : kana, kanji, JLPT N5 à N1 | Tsuji',
     description: "L'application pour apprendre le japonais un peu chaque jour : kana, vocabulaire, kanji et grammaire revus au bon moment, dictées et examens blancs du JLPT.",
     ogTitle: 'Tsuji — apprendre le japonais, du premier kana au JLPT N1',
-    ogAlt: 'Tsuji, le carrefour : quatre lignes de kana au JLPT N1.',
+    ogAlt: 'Le nom Tsuji au-dessus d’un lac la nuit, un train aux fenêtres allumées passant devant le mont Fuji.',
     skip: 'Aller au contenu',
     home: 'Tsuji, accueil',
     ids: { lines: 'lignes', line: 'ligne', method: 'methode', features: 'fonctionnalites', jlpt: 'jlpt', tools: 'outils', fare: 'tarif', faq: 'faq', presentation: 'presentation', way: 'depart' },
@@ -284,7 +284,7 @@ const fr = facts => {
       aria: 'Aperçu de ton pass',
       // The app's card face (src/locales: ofrCardBrand, cardFareFree, cardFree).
       brand: 'Pass',
-      fare: 'Pratique · verrouillée',
+      fare: 'Crédit du jour',
       tier: 'Free',
     },
 
@@ -307,6 +307,8 @@ const fr = facts => {
     },
 
     footer: {
+      look: 'Style',
+      looks: { dream: 'Lac de rêve', station: 'Gare' },
       privacy: 'Confidentialité',
       contact: 'Contact',
       credits: 'Voix : VOICEVOX Nemo · 波音リツ. Tracés des kanji : KanjiVG (CC BY-SA 3.0). JLPT est une marque de la Japan Foundation et de JEES, sans lien avec Tsuji.',
@@ -327,7 +329,7 @@ const en = facts => {
     title: 'Learn Japanese: kana, kanji and JLPT N5 to N1 | Tsuji',
     description: 'The app to learn Japanese a little every day: kana, vocabulary, kanji and grammar reviewed at the right moment, with dictation and JLPT mock exams.',
     ogTitle: 'Tsuji — learn Japanese, from your first kana to JLPT N1',
-    ogAlt: 'Tsuji, the crossroads: four lines from kana to JLPT N1.',
+    ogAlt: 'The name Tsuji over a lake at night, a train with lit windows passing Mount Fuji.',
     skip: 'Skip to content',
     home: 'Tsuji, home',
     ids: { lines: 'lines', line: 'your-line', method: 'method', features: 'features', jlpt: 'jlpt', tools: 'tools', fare: 'pricing', faq: 'faq', presentation: 'presentation', way: 'board' },
@@ -531,7 +533,7 @@ const en = facts => {
       aria: 'Preview of your pass',
       // The app's card face (src/locales: ofrCardBrand, cardFareFree, cardFree).
       brand: 'Pass',
-      fare: 'Practice · locked',
+      fare: 'Daily credits',
       tier: 'Free',
     },
 
@@ -551,6 +553,8 @@ const en = facts => {
     },
 
     footer: {
+      look: 'Style',
+      looks: { dream: 'Dream lake', station: 'Station' },
       privacy: 'Privacy',
       contact: 'Contact',
       credits: 'Voices: VOICEVOX Nemo · 波音リツ. Kanji strokes: KanjiVG (CC BY-SA 3.0). JLPT is a trademark of the Japan Foundation and JEES, not affiliated with Tsuji.',
@@ -571,7 +575,7 @@ const es = facts => {
     title: 'Aprender japonés: kana, kanji y JLPT del N5 al N1 | Tsuji',
     description: 'La app para aprender japonés un poco cada día: kana, vocabulario, kanji y gramática repasados en el momento justo, con dictados y exámenes de prueba del JLPT.',
     ogTitle: 'Tsuji — aprender japonés, del primer kana al JLPT N1',
-    ogAlt: 'Tsuji, el cruce: cuatro líneas, del kana al JLPT N1.',
+    ogAlt: 'El nombre Tsuji sobre un lago de noche, un tren con las ventanas encendidas pasando ante el monte Fuji.',
     skip: 'Saltar al contenido',
     home: 'Tsuji, inicio',
     ids: { lines: 'lines', line: 'your-line', method: 'method', features: 'features', jlpt: 'jlpt', tools: 'tools', fare: 'pricing', faq: 'faq', presentation: 'presentation', way: 'board' },
@@ -777,7 +781,7 @@ const es = facts => {
       aria: 'Vista previa de tu pase',
       // The app's card face (src/locales/es: ofrCardBrand, cardFareFree, cardFree).
       brand: 'Pase',
-      fare: 'Práctica · bloqueada',
+      fare: 'Créditos diarios',
       tier: 'Gratis',
     },
 
@@ -797,6 +801,8 @@ const es = facts => {
     },
 
     footer: {
+      look: 'Estilo',
+      looks: { dream: 'Lago de ensueño', station: 'Estación' },
       privacy: 'Privacidad',
       contact: 'Contacto',
       credits: 'Voces: VOICEVOX Nemo · 波音リツ. Trazos de los kanji: KanjiVG (CC BY-SA 3.0). JLPT es una marca de la Japan Foundation y de JEES, sin relación con Tsuji.',

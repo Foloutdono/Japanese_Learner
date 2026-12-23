@@ -56,7 +56,11 @@
           // The style (plan 358, stores/skin.js): the station is no
           // attribute at all. The colours are domain/skin.js's
           // CHROME_COLOR; domain/skin.test.js holds the two equal.
-          var dream = localStorage.getItem('jp-skin') === 'dream'
+          // Asked by the landing page's Board or its sign-in
+          // (lib/frontEntry.js), the app opens in the style that page
+          // wears unasked, Dream lake, until the learner has one.
+          var skin = localStorage.getItem('jp-skin')
+          var dream = skin === 'dream' || (!skin && /[?&](board|signin)\b/.test(location.search))
           if (dream) document.documentElement.setAttribute('data-skin', 'dream')
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', dream
