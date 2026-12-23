@@ -24,7 +24,7 @@ import { useReviewGates } from '../hooks/useReviewGates'
 // apart. See CardPrompt's own note.
 import CardPrompt from '../components/study/CardPrompt'
 import { GrammarChoice } from '../components/study/GrammarPieces'
-import { wordForm, structureKeyOf, normalizeCard, cardShape, choiceAnswer } from '../domain/cardShape'
+import { wordForm, structureKeyOf, normalizeCard, cardShape, choiceAnswer, spokenAs } from '../domain/cardShape'
 import SessionError from '../components/study/SessionError'
 import ReadingsInput from '../components/study/ReadingsInput'
 import { DrawingQuiz, DrawingOverlay } from '../components/study/DrawingCanvas'
@@ -446,7 +446,7 @@ export default function StudyRun({ session }) {
                 onValidate={() => {
                   setAnswered(true)
                   setShowRating(true)
-                  if (isSpeakOnReveal()) speakJapanese(nc.kana)
+                  if (isSpeakOnReveal()) speakJapanese(nc.kana, spokenAs(nc))
                 }}
               />
             )}

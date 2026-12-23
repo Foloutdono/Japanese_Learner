@@ -73,9 +73,9 @@ def test_every_conversation_line_is_planned_in_its_speakers_voice():
 
 def test_every_word_reading_n5_to_n1_is_planned_once():
     clips = prewarm.plan(("words",), prewarm.LEVELS)
-    forms = [c.text for c in clips]
-    assert len(forms) == len(set(forms))
-    assert set(forms) == set(word_tts.deck_readings(prewarm.LEVELS))
+    words = [c.key[1:] for c in clips]
+    assert len(words) == len(set(words))
+    assert set(words) == {(w.reading, w.written or "") for w in word_tts.deck_words(prewarm.LEVELS)}
 
 
 def test_a_planned_line_is_one_the_route_will_serve():
@@ -111,7 +111,7 @@ def test_a_word_and_a_dictation_line_land_where_their_routes_look(store, stub_en
     line = prewarm.plan(("dictation",), ("N2",))[0]
     with mock.patch.object(prewarm, "plan", lambda parts, levels: [word, line]):
         assert prewarm.main(["--yes"]) == 0
-    assert word_tts.is_made(word.text)
+    assert word_tts.is_made(word.key[1], word.key[2] or None)
     assert line.made()
 
 

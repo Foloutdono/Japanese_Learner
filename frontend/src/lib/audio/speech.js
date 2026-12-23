@@ -5,13 +5,22 @@ import { getVolume, isMuted, trimFor } from './settings'
 import { api } from '../origin'
 
 // ── Speech synthesis ──────────────────────────────────────
-// Two ways to say a Japanese word, tried in that order.
+// Two ways to say a Japanese word, tried in that order (plan 358,
+// docs/adr/0024, which turned ADR 0006's order around).
 //
-// The DEVICE speaks it (docs/adr/0006): instant, free, no network, no
-// disk. When it works it is strictly better than anything a server can
-// do, and on a desktop browser it works.
+// The SERVER's clip: /api/tts for a word and /api/grammar/audio for a
+// sentence, made by the voice engine the exam listening section uses
+// (backend/study/voice_engine.py, a self-hosted VOICEVOX Nemo). It is
+// one voice for every learner, it reads a word's pitch accent from its
+// kanji, and it arrives as an mp3 that plays through the mixer like
+// every other sound, so mute and the volume sliders reach it. Heard
+// once, it is kept (the buffer map, the service worker, the browser).
 //
-// On a phone it frequently does not, and each way it fails is silent:
+// The DEVICE, when the clip cannot be had or is late (CLIP_WAIT_MS):
+// offline, the engine down or busy, a sentence the server does not
+// hold. Its voice is whatever the phone or the browser has, good on
+// some and poor on others, which is why it is no longer asked first. It
+// fails in three ways, each of them silent:
 //
 //   - Android's WebView -- what the Capacitor shell runs in -- has no
 //     Web Speech API at all. `window.speechSynthesis` is undefined.
@@ -24,20 +33,15 @@ import { api } from '../origin'
 //     speak() happened inside a user gesture -- and answers a refusal
 //     with silence, not an error.
 //
-// So the SERVER's clip is the fallback: /api/tts, made by the voice
-// engine the exam listening section uses (backend/study/voice_engine.py,
-// a self-hosted VOICEVOX Nemo -- plan 121; backend/study/word_tts.py
-// explains why an endpoint for card readings is allowed where one for
-// arbitrary text is not). It arrives as an mp3 and plays through the
-// mixer like every other sound, which means mute and the volume
-// sliders reach it -- something the browser's own speech, playing
-// outside our AudioContext, has never been able to offer.
+// What a learner wrote is the one thing still said by the device first
+// (`own`): a line in the analyser, a card of a deck of their own. The
+// server declines nearly all of it, and asking would send it there.
 //
-// ONE exception to "device first": a lone kana (は, へ, ド, きゃ).
+// A lone kana (は, へ, ド, きゃ) is never the device's.
 // A device voice reads its text, and read as text a lone は is the
 // topic particle, "wa", and へ is "e" -- with no way to tell it
 // otherwise. The server names the syllable itself (the engine's kana
-// notation), so a lone kana goes straight there, and is silent rather
+// notation), so a lone kana is asked there alone, and is silent rather
 // than wrong if the server cannot say it.
 
 // The voice every server clip is made in. Part of every clip URL, so
@@ -91,6 +95,22 @@ export function spokenForm(text) {
   return text.split(SEPARATORS)[0].replace(/^[~～]+/, '').replace(/[.．]/g, '').trim()
 }
 
+const KANJI = /[\u3400-\u9fff\uf900-\ufaff々]/
+
+/**
+ * The word a reading belongs to, as the server is told it: its kanji,
+ * which is where its pitch accent is read from. はし is 橋 (bridge) or
+ * 箸 (chopsticks), said on two different pitches, and the kana alone
+ * does not say which. '' where there is nothing to add: a word in kana,
+ * or a lone kana, which is named and not read.
+ *
+ * backend/study/word_tts.py's written_form is the same function.
+ */
+export function writtenForm(written, spoken) {
+  const form = spokenForm(written)
+  return form && form !== spoken && KANJI.test(form) && !isLoneKana(spoken) ? form : ''
+}
+
 function synthOf() {
   return (typeof window !== 'undefined' && window.speechSynthesis) || null
 }
@@ -127,6 +147,13 @@ let deviceSpeechBroken = false
 // A device that starts resets the count.
 const STRIKES = 2
 let strikes = 0
+
+// How long a clip may take before the device says the word instead. A
+// clip already made answers well inside it; one the engine is making
+// for the first time takes seconds, and is kept for the next time it is
+// asked. Only a device that can speak is worth this: without one the
+// clip is waited for, however long it takes.
+const CLIP_WAIT_MS = 1200
 
 // How long to wait for `start` before deciding nothing is coming. Long
 // enough not to trip a slow device that is genuinely about to speak,
@@ -182,7 +209,8 @@ let playing = null
 // closes, and that stop used to reach only a clip already playing: a
 // line still on its way was heard on the next step, or after the tour.
 let turn = 0
-// Calls off the watchdog of the utterance on its way (startUtterance).
+// Calls off the watchdog of the utterance on its way (startUtterance),
+// or the wait for a clip (sayClipFirst).
 let callOff = null
 
 function nextTurn() {
@@ -196,9 +224,9 @@ function nextTurn() {
   return turn
 }
 
-// A word's clip, from /api/tts.
-function wordClipPath(text) {
-  return `/api/tts?text=${encodeURIComponent(text)}`
+// A word's clip, from /api/tts, with the word it reads for its accent.
+function wordClipPath(text, written = '') {
+  return `/api/tts?text=${encodeURIComponent(text)}${written ? `&written=${encodeURIComponent(written)}` : ''}`
 }
 
 // A sentence's clip, from the grammar catalogue's reader (plan 187d):
@@ -210,29 +238,70 @@ function sentenceClipPath(text) {
   return `/api/grammar/audio?text=${encodeURIComponent(text)}&who=reader`
 }
 
-function playServerClip(text, path = wordClipPath(text), mine = turn) {
-  // Same-origin on the web, the Vercel origin in the native shell --
-  // api() is the one place that knows (lib/origin.js, ADR 0008).
-  const url = api(voicedUrl(path))
-  getBuffer(url)
-    .then(buffer => {
-      if (buffer && mine === turn) playing = playBuffer(buffer, 'tts', text)
-    })
-    .catch(() => {
-      // A word the server has no clip for is silence, not an error:
-      // the analyzer speaks arbitrary sentences, and those are exactly
-      // what /api/tts declines to synthesize.
-    })
+// The device's last word, still being said when a clip is asked for:
+// stopped here, since nothing downstream of a clip would. Never the
+// prime's silent utterance (`warming`).
+function hushDevice() {
+  const synth = synthOf()
+  if (synth && (synth.speaking || synth.pending) && !warming) synth.cancel()
 }
 
-function speakOnDevice(text, fallbackPath, mine) {
+// The clip at `path`, played if it comes while its turn is on. Resolves
+// to whether there was one: a word the server has no clip for is an
+// answer, not an error.
+function playServerClip(text, path, mine) {
+  // Same-origin on the web, the Vercel origin in the native shell --
+  // api() is the one place that knows (lib/origin.js, ADR 0008).
+  return getBuffer(api(voicedUrl(path)))
+    .then(buffer => {
+      if (!buffer) return false
+      if (mine === turn) playing = playBuffer(buffer, 'tts', text)
+      return true
+    })
+    .catch(() => false)
+}
+
+// The server first, the device if it is late or has nothing. `told` is
+// what the device is handed (speakSentence's `forDevice`).
+function sayClipFirst(text, told, path, mine) {
+  hushDevice()
+  const canWait = !deviceSpeechBroken && japaneseVoice()
+  let settled = false
+  // Past the wait the device has the word, and the clip is only kept
+  // for next time -- unless the device takes it and says nothing, when
+  // the clip, by then here or nearly, says it after all.
+  const late = canWait && setTimeout(() => {
+    if (settled || mine !== turn) return
+    settled = true
+    speakOnDevice(told, () => playServerClip(text, path, mine), mine)
+  }, CLIP_WAIT_MS)
+  callOff = () => { settled = true; clearTimeout(late) }
+  getBuffer(api(voicedUrl(path))).catch(() => null).then(buffer => {
+    if (settled || mine !== turn) return
+    settled = true
+    clearTimeout(late)
+    if (buffer) playing = playBuffer(buffer, 'tts', text)
+    else if (!deviceSpeechBroken) speakOnDevice(told, null, mine)
+  })
+}
+
+// The device first, for what a learner wrote (`own`).
+function sayOnDeviceFirst(text, told, path, mine) {
+  const clip = () => playServerClip(text, path, mine)
+  if (!deviceSpeechBroken && speakOnDevice(told, clip, mine)) return
+  clip()
+}
+
+// Whether the device took the word. `onSilence` is what to do if it
+// took it and then said nothing.
+function speakOnDevice(text, onSilence, mine) {
   const synth = synthOf()
   if (!synth) return false
   const voice = japaneseVoice()
   if (!voice) return false
 
   try {
-    return startUtterance(synth, voice, text, fallbackPath, mine)
+    return startUtterance(synth, voice, text, onSilence, mine)
   } catch {
     // A speech API that throws while being set up is one to stop
     // asking: a WebView can expose `speechSynthesis` with nothing
@@ -246,7 +315,7 @@ function speakOnDevice(text, fallbackPath, mine) {
   }
 }
 
-function startUtterance(synth, voice, text, fallbackPath, mine) {
+function startUtterance(synth, voice, text, onSilence, mine) {
   // Cancel only when there is something to cancel. cancel() followed
   // by speak() in the same tick is a documented way to get silence out
   // of Safari, and this used to do it before every single utterance.
@@ -263,7 +332,7 @@ function startUtterance(synth, voice, text, fallbackPath, mine) {
   utterance.rate = 0.8
   // Master × category × trim, folded together — the buses that do this
   // for every other sound are downstream of an output this never
-  // reaches. (The fallback clip above goes through them properly.)
+  // reaches. (The clip above goes through them properly.)
   // The device's voice takes 0 to 1: a slider past full (plan 349) is
   // as loud as it can say it.
   utterance.volume = Math.min(1, getVolume('master') * getVolume('tts') * trimFor('tts', text))
@@ -276,7 +345,7 @@ function startUtterance(synth, voice, text, fallbackPath, mine) {
     if (++strikes >= STRIKES) deviceSpeechBroken = true
     warming = null
     try { synth.cancel() } catch { /* nothing to stop */ }
-    playServerClip(text, fallbackPath, mine)
+    if (mine === turn) onSilence?.()
   }
   // Neither `start` nor `error` inside the window: the browser took the
   // utterance and did nothing with it, which is how iOS says no. Take
@@ -303,24 +372,33 @@ function startUtterance(synth, voice, text, fallbackPath, mine) {
   return true
 }
 
-export function speakJapanese(text) {
+/**
+ * Say a word. `written` is the word in its kanji, for its accent; `own`
+ * says a learner wrote it, so the device is asked first (the header).
+ */
+export function speakJapanese(text, { written, own = false } = {}) {
   const spoken = spokenForm(text)
   if (!spoken || isMuted()) return
   // 足跡 (plan 218): a reading spoken, counted on the screen it was
   // spoken on -- never the text.
   countUse('speech', 'play')
   const mine = nextTurn()
-  if (!isLoneKana(spoken) && !deviceSpeechBroken && speakOnDevice(spoken, undefined, mine)) return
-  playServerClip(spoken, undefined, mine)
+  const path = wordClipPath(spoken, writtenForm(written, spoken))
+  if (isLoneKana(spoken)) {
+    hushDevice()
+    playServerClip(spoken, path, mine)
+  }
+  else if (own) sayOnDeviceFirst(spoken, spoken, path, mine)
+  else sayClipFirst(spoken, spoken, path, mine)
 }
 
 // ── A sentence (on a grammar, reading or translation card) ──────
 // The same two ways as a word, in the same order, with one difference:
-// the server's fallback is the grammar catalogue's reader, not /api/tts,
-// which declines a sentence. A sentence neither the device nor the
-// server can say (an analysed sentence on a phone with no Japanese
-// voice) is silence, as an unknown word is. Not cut at its commas the
-// way spokenForm cuts a packed reading: a sentence's 、 is a pause.
+// the server's clip is the grammar catalogue's reader, not /api/tts,
+// which declines a sentence. A sentence neither the server nor the
+// device can say (one a model wrote, on a phone with no Japanese voice)
+// is silence, as an unknown word is. Not cut at its commas the way
+// spokenForm cuts a packed reading: a sentence's 、 is a pause.
 //
 // `forDevice`, when given, is what the DEVICE is handed instead: the
 // same sentence with the card's own word written in its reading
@@ -330,13 +408,13 @@ export function speakJapanese(text) {
 // teach. The server is always asked for `text` itself: it voices only
 // the sentences it holds, under their own spelling, and reads them
 // with the app's readings.
-export function speakSentence(text, forDevice) {
+export function speakSentence(text, forDevice, { own = false } = {}) {
   const spoken = typeof text === 'string' ? text.trim() : ''
   if (!spoken || isMuted()) return
   const told = (typeof forDevice === 'string' && forDevice.trim()) || spoken
   const mine = nextTurn()
-  if (!deviceSpeechBroken && speakOnDevice(told, sentenceClipPath(spoken), mine)) return
-  playServerClip(spoken, sentenceClipPath(spoken), mine)
+  const say = own ? sayOnDeviceFirst : sayClipFirst
+  say(spoken, told, sentenceClipPath(spoken), mine)
 }
 
 /**

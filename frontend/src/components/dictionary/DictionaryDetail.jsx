@@ -1312,7 +1312,12 @@ export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKan
                 // A kana plays the deck's own clip -- the same voice the
                 // kana cards use, offline, and えい said as ē -- rather
                 // than being synthesized afresh (plan 121).
-                onClick={() => (isKana ? playKana(kanaSound(entry)) : speakJapanese(entry.kana))}
+                // A word is said with its kanji, for its accent (plan 358).
+                onClick={() => {
+                  if (isKana) playKana(kanaSound(entry))
+                  else if (isKanji) speakJapanese(entry.kana)
+                  else speakJapanese(entry.kana, { written: entry.kanji })
+                }}
                 className="dict-plate__btn"
                 title={t.listen}
                 aria-label={t.listen}

@@ -16,15 +16,15 @@ night, this does the waiting once, for everyone.
 
 -- Which words -----------------------------------------------
 Exactly the ones a card sends: the first reading of every vocab and
-kanji entry at the levels asked for (word_tts.deck_readings), because a
-card speaks `card.kana` and never its written form. Nothing outside the
+kanji entry at the levels asked for (word_tts.deck_words), a vocab word
+with its kanji, which its accent is read from (plan 358). Nothing outside the
 decks can be made by it; the route would refuse the same text.
 
-For N5, N4 and N3 that is 3,022 readings (September 2026's decks):
-about 1.7 hours at 2 s each, and about 30 MB, under the 100 MB the word
+For N5, N4 and N3 that is 3,369 words (December 2026's decks):
+about 1.9 hours at 2 s each, and about 34 MB, under the 100 MB the word
 store is capped at (word_tts._MAX_BYTES), so nothing it makes is evicted.
-N2 would bring it to 4,626 (2.6 hours, 45 MB) and N1 to 7,301 (4.1 hours,
-71 MB), which still fits; the report warns if a later deck pushes the
+N2 would bring it to 5,161 (2.9 hours, 50 MB) and N1 to 8,245 (4.6 hours,
+81 MB), which still fits; the report warns if a later deck pushes the
 levels asked for past the cap.
 
 -- Safe to stop, safe to run twice -----------------------------
@@ -102,16 +102,16 @@ def main(argv: list[str] | None = None) -> int:
     # Each reading once, under the first level that has it, so the
     # per-level counts add up to the total and a word shared by N5 and N3
     # is made (and counted) once.
-    seen: set[str] = set()
-    wanted: list[str] = []
+    seen: set[word_tts.Word] = set()
+    wanted: list[word_tts.Word] = []
     for level in levels:
-        forms = [f for f in word_tts.deck_readings([level]) if f not in seen]
+        forms = [w for w in word_tts.deck_words([level]) if w not in seen]
         seen.update(forms)
         wanted.extend(forms)
-        made = sum(1 for f in forms if word_tts.is_made(f))
+        made = sum(1 for w in forms if word_tts.is_made(*w))
         logger.info("%s: %d readings, %d already made, %d missing", level, len(forms), made, len(forms) - made)
 
-    missing = [f for f in wanted if not word_tts.is_made(f)]
+    missing = [w for w in wanted if not word_tts.is_made(*w)]
     logger.info("Total: %d readings, %d already made, %d missing.",
                 len(wanted), len(wanted) - len(missing), len(missing))
     logger.info("Clips go in %s", word_tts.words_dir())
@@ -137,11 +137,11 @@ def main(argv: list[str] | None = None) -> int:
     made = 0
     failed: list[str] = []
     streak = 0
-    for i, form in enumerate(missing, 1):
+    for i, word in enumerate(missing, 1):
         try:
-            word_tts.clip_for(form)
+            word_tts.clip_for(*word)
         except TTSFailed as e:
-            failed.append(f"{form} ({e})")
+            failed.append(f"{word.written or word.reading} ({e})")
             streak += 1
             if streak >= MAX_CONSECUTIVE_FAILURES:
                 logger.error("%d failures in a row: the voice engine looks down. Stopping; "

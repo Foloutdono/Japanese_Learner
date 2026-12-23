@@ -9,8 +9,8 @@ import { IntroPage } from './IntroPage'
 // ── 入門 4 · Katakana — the same sounds, a second hand (plan 170) ──
 // Three pairs, each one row -- the hiragana, its reading, the katakana
 // -- then three katakana words the learner already knows. A word card
-// says the whole word (lib/audio speakJapanese: the device's Japanese
-// voice, else the server's clip) and shows its sound spelled and its
+// says the whole word (lib/audio speakJapanese: the server's clip, else
+// the device's Japanese voice) and shows its sound spelled and its
 // meaning. ホテル is open on arrival, to show what a touch does.
 export default function PairsStep({ onContinue, skip }) {
   const { t } = useLang()

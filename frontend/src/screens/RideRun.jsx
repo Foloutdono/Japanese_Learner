@@ -15,7 +15,7 @@ import { Continue } from '../components/boarding/BoardFrame'
 import { Callout } from '../components/guide/Callout'
 import { Cue } from '../components/guide/Spot'
 import { HINTS } from '../domain/studyModes'
-import { normalizeCard, wordForm } from '../domain/cardShape'
+import { normalizeCard, wordForm, spokenAs } from '../domain/cardShape'
 import { useProfileSummary } from '../stores/profileSummary'
 import { startTally, countReview } from '../stores/runTally'
 import { useDesk } from '../hooks/useDesk'
@@ -111,6 +111,7 @@ function rideCard(card, latin) {
     // The back's reading line too: えき alone is one more thing this
     // learner cannot read yet, so the letters ride beside it.
     kana: nc.kana && nc.kana !== wordForm(nc) ? `${nc.kana} ${card.romaji}` : nc.kana,
+    said: nc.kana,
     hints: { ...(nc.hints ?? {}), [HINTS.FURIGANA]: [{ text: wordForm(nc), reading: card.romaji }] },
   }
 }
@@ -234,7 +235,7 @@ export default function RideRun({ session, onDone, onNext = null, covered = fals
     if (answered) return
     mark(step, stepFor(index, true, lookFirst))
     setAnswered(true)
-    if (latin && card?.kana) speakJapanese(card.kana)
+    if (latin && card?.kana) speakJapanese(card.kana, spokenAs(card))
   }
 
   function rate(q) {

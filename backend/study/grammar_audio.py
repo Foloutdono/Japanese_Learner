@@ -25,9 +25,8 @@
 #
 # And the reading bank's sentences (content/reading_sentences.py), in the
 # reader's voice: reading practice says its sentence once the answer is
-# out, and on a phone with no Japanese voice this store is the only way
-# it can (lib/audio/speech.js, speakSentence). Hand-written and finite,
-# like the rest.
+# out, from this store on every device since plan 358 (lib/audio/speech.js,
+# speakSentence; docs/adr/0024). Hand-written and finite, like the rest.
 #
 # And the Tatoeba sentences reading serves past the bank (a deck word's
 # examples, a pool word's): the reader says any sentence the French layer
@@ -183,7 +182,7 @@ def clip_for(text: str, who: str, *, force: bool = False) -> str:
     if not force and is_current(path):
         return path
     key = os.path.basename(path)
-    with _lock_for(key):
+    with engine.place_in_line(), _lock_for(key):
         if not force and is_current(path):
             return path
         slot = FIXED_SLOTS[SPEAKERS[who]]

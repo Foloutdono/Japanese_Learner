@@ -11,7 +11,7 @@ endpoint says what a learner typed. So the clips that can ever exist are
 a finite list, and this walks all of it, in six parts, and a seventh
 when asked for by name:
 
-  words         the card readings, /api/tts (study/word_tts.deck_readings)
+  words         the card readings, /api/tts (study/word_tts.deck_words)
   dictation     the 書取 bank (content/listening_clips.py)
   examples      every grammar point's example sentences, in the reader's voice
   reading       the reading bank's sentences (content/reading_sentences.py),
@@ -137,8 +137,9 @@ class Clip:
         return BYTES_PER_WORD if self.part == "words" else BYTES_PER_CHAR * len(self.text)
 
 
-def _word(level: str, form: str) -> Clip:
-    return Clip("words", level, form, ("word", form), lambda: word_tts.is_made(form), lambda: word_tts.clip_for(form))
+def _word(level: str, word: word_tts.Word) -> Clip:
+    return Clip("words", level, word.written or word.reading, ("word", word.reading, word.written or ""),
+                lambda: word_tts.is_made(*word), lambda: word_tts.clip_for(*word))
 
 
 def _line(part: str, level: str, text: str, who: str) -> Clip:
@@ -156,7 +157,7 @@ def _dictation(level: str, jp: str) -> Clip:
 
 
 def _words(level: str) -> list[Clip]:
-    return [_word(level, form) for form in word_tts.deck_readings([level])]
+    return [_word(level, word) for word in word_tts.deck_words([level])]
 
 
 def _dictations(level: str) -> list[Clip]:

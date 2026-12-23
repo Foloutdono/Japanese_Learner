@@ -250,7 +250,7 @@ describe('a kana met for the first time', () => {
     expect(words[0].querySelector('.gt-word__jp').textContent).toBe(tours.kana.words[0].kana)
     expect(words[0].querySelector('.gt-word__hit').textContent).toBe('あ')
     words[0].querySelector('[data-action="speak"]').click()
-    expect(speakJapanese).toHaveBeenCalledWith(tours.kana.words[0].kana)
+    expect(speakJapanese).toHaveBeenCalledWith(tours.kana.words[0].kana, { written: tours.kana.words[0].kanji })
     expect(t.gate().textContent).toContain('Start')
     t.gate().click()
     expect(t.onBoard).toHaveBeenCalledWith({ misses: 0, shown: true })
