@@ -27,13 +27,21 @@ Two rules that cause the most damage when missed:
 See `DESIGN.md` for the full specification: colour families, type, surfaces,
 space, motion, structure and the density contract.
 
+**The app has two styles (plan 358):** the station, which is what a rule
+writes when nothing is said, and Dream lake, one section of `index.css`
+under `:root[data-skin="dream"]` (and its share of the desk's). Write a new
+screen on the tokens, with no `data-skin` outside those two stretches
+(`src/skin/skin.css.test.js`), then **look at it in both styles, by night and
+by day**, on a phone and at the desk: a colour written by hand is right in
+one of the four. `DESIGN.md`, "Dream lake", has the rest.
+
 ## Plans
 
 `plans/` is intentionally untracked — the plan documents are large and have no
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **358** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards). `git ls-tree HEAD plans/` under-reports
+  The next free number is **359** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the second style: Dream lake). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -77,7 +85,10 @@ runtime purpose.
   session's lines are, tidied and cut, plan 348), `PAPER_REV` in `study/duel_paper.py`
   (a duel's sprint, plan 279: a duel keeps the paper it was dealt),
   `REV` in `frontend/scripts/duel-music/build.mjs` (a duel's music and
-  sounds, plan 285).
+  sounds, plan 285),
+  `REV` in `frontend/scripts/dream-lake/build.mjs` (Dream lake's pictures,
+  plan 358; `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`
+  are held equal).
   An exam id's `generator_version` (`study/exam_catalogue.py`) is one too: a bump
   retires the papers it made without deleting them (plan 257 bumped `vocab-gen`).
   A change to what any of them produces bumps it, or learners keep the old.
@@ -1161,6 +1172,21 @@ runtime purpose.
   guide shows the duels' key) stamps it too, so nobody is told twice,
   and it waits its turn in Today's queue of sheets.
 
+- **The style is the account's, and is a look and its sounds (plan 358).**
+  `station` (the default, no attribute) or `dream`, asked by the boarding's
+  first question and in Réglages › Affichage, kept as the interface language
+  is (below): `user_profiles.ui_skin` and localStorage `jp-skin`, written by
+  the learner's own pick alone (`stores/skin.js`: `rememberSkin` keeps it,
+  `previewSkin` only draws it, `syncSkin` settles the two at boot), and put
+  on before the first paint by `index.html`'s script. The styles are named in
+  four places held equal by tests: `domain/skin.js`, `routes/profile.UI_SKINS`,
+  `events.VALUES` and `track.js`. A sound added to the palette
+  (`lib/audio/recipes.js`) gets its Dream lake voice in `recipesDream.js`, or
+  its reason to keep the station's (`voicesDream.test.js`); a face or a
+  picture of the style is fetched only by who wears it, never precached
+  (`pwa.workbox.js`). A test that walks the boarding passes its first question
+  with `testing/boardingStyle.pastStyle()`.
+
 - **The interface language is the account's, and only the learner moves it.**
   A choice made in Réglages › Affichage is kept in `user_profiles.ui_lang`
   (NULL = never chosen: French on a French device, Spanish on a Spanish one,
@@ -1824,6 +1850,7 @@ python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; num
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
+node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 358; g++, numpy, scipy, Pillow, Chromium)
 ```
 
 Today's gate stands on a print drawn ahead of time (plan 205):

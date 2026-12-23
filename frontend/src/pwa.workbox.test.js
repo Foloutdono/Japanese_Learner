@@ -104,6 +104,14 @@ describe('the service worker policy', () => {
     })
   })
 
+  it('fetches Dream lake for who wears it alone, and keeps what it fetched (plan 358)', () => {
+    expect(workbox.globIgnores).toEqual(expect.arrayContaining(['skin/**', '**/m-plus-rounded-*.woff2', '**/zen-dots-*.woff2', '**/dotgothic16-*.woff2']))
+    const rule = workbox.runtimeCaching.find(r => typeof r.urlPattern === 'function' && r.options?.cacheName === 'skin')
+    expect(rule.handler).toBe('CacheFirst')
+    expect(rule.urlPattern(req('/skin/dream/1/disc.webp', { mode: 'no-cors' }))).toBe(true)
+    expect(rule.urlPattern(req('/skin/dream/1/disc.webp', { mode: 'no-cors', sameOrigin: false }))).toBe(false)
+  })
+
   it('keeps learner state off the worker, last so the rules above win', () => {
     const last = workbox.runtimeCaching.at(-1)
     expect(last.handler).toBe('NetworkOnly')

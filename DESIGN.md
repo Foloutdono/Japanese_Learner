@@ -6,6 +6,10 @@ records decisions, `plans/` holds the work — this file says what the app
 
 Read this before writing any CSS or building any screen.
 
+It describes the station, the style the app wears by default. The second
+style, Dream lake, keeps its rules and changes its materials: its section is
+near the end.
+
 ## The idea
 
 **The app is called 辻 — Tsuji.** A 辻 is a crossroads, which is exactly what
@@ -3259,6 +3263,67 @@ line here says otherwise.
   board. A station page
   stands at its own height rather than the window's. The `short` test
   lane (1280×600) holds all of it.
+
+## Dream lake (夢の湖, plan 358)
+
+The app has a second style. Everything above describes the **station**, which
+is what the app wears unasked and stays the default; **Dream lake** is the
+owner's pick A of the canvas "Tsuji — Y2K handheld skin": a handheld console's
+menu from around 2000, in glass, gel and chrome, over a pre-rendered lake at
+dusk (at noon by day). It is chosen at the boarding's first question, where a
+short animation shows the two, and in Settings › Display. The words, the order,
+the DOM and every rule on this page about what a screen says hold in both: a
+style is a **look and its sounds**, nothing else.
+
+- **One switch.** `<html data-skin="dream">`, beside `data-theme`: each style
+  is drawn by night and by day, so there are four looks and two answers. The
+  station carries no attribute. `stores/skin.js` keeps the choice as the
+  language is kept (device first, account after, nothing but the learner's own
+  pick moves it), `domain/skin.js` names the styles.
+- **One place.** All of it is one section of `index.css` ("夢 — Dream lake")
+  and its desk's share in the desk's section. Every rule opens on the
+  attribute, and nothing outside asks for it (`src/skin/skin.css.test.js`), so
+  neither style can move the other.
+- **Tokens first.** The section re-names the station's tokens (inks, grounds,
+  lines, the metal, the radii, the faces) and that is most of the style. A rule
+  after them is for a material a colour cannot say, on the objects it names,
+  and never for a layout: a new screen written on the tokens is right in Dream
+  lake before anyone looks. **A new component still gets looked at in both.**
+  A token given to it keeps its meaning and its contrast: the ink and ground
+  pairs are held to 4.5:1 in all four looks (`contrast.browser.test.jsx`).
+- **The materials**, each a `--dream-*` token: smoked **glass** (milk by day)
+  for what a page is made of; the lime **gel** for what is pressed to go and
+  for what is lit, where the station has gold; **chrome** for what is held up
+  (辻, a level's figures, the lit tab); a **lit screen** in a bezel for the
+  card being studied, always read in the day's inks; moulded **keys** for the
+  ratings, a bead of light in each. A line's pigment is its bead, its ring and
+  its bar, as in the station. Glass and gel are gradients: a gloss is lightest
+  at the top, and what is written stands off it.
+- **The faces.** M PLUS Rounded 1c for everything read, Zen Dots for the ten
+  digits alone (`--font-figure`), DotGothic16 for the small captions a console
+  set in pixels (`--font-dot`). A specimen, the kana or the kanji being
+  learned, keeps the station's face (`--font-jp`): a shape is learned in it.
+  They are fetched only by who wears the style (`skin/faces.js`).
+- **The places.** The lake with its platform and its sign behind Today and the
+  Welcome, ribbons of light behind every other page, and the same ribbons on
+  fire under a duel's race. All of them, the disc, 辻 in chrome and the chrome
+  digits are pictures built by `frontend/scripts/dream-lake/` (its README);
+  the scene is ours, and so is every shape: nothing here copies a console's
+  own menu, marks or button glyphs.
+- **Where a component forks**, it is for a scene that is another picture, not
+  another colour: the level-up (`DreamLevelUp`, on the station's clock, so the
+  same score fits), the Welcome's front, Today's print (`print/dreamLake.js`).
+  `useSkin()` is asked there and nowhere a rule would do.
+- **The two styles drawn small** (`SkinScene`, in the boarding and the
+  settings) carry their own colours, since each has to look like itself
+  whatever the app wears: a change to the gate, the bars or the dial in either
+  style is made there too.
+- **The sounds** are a second table, `lib/audio/recipesDream.js`: water, glass
+  and small electronics in D, one voice a moment, levelled against the
+  station's (`scripts/measure-voices.mjs`), so the mixer means the same in
+  both. The learner's choice in Settings › Sound is the station's palette and
+  waits there. A sound scored to a scene's clock, or a place's own (the doors,
+  the flaps, the exam's warning), is the station's in either.
 
 ## What not to do
 

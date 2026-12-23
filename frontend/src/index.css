@@ -36747,10 +36747,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* The day: the same lake at noon. Its inks and its papers are also what
    a lit screen is read in at any hour (the run's card, 5 below), so they
-   are said once, for both. */
+   are said once, for both. `.skn-lit` is a screen of the desk's: its own
+   name may only be written in the desk's section. */
 :root[data-skin="dream"][data-theme="light"],
 :root[data-skin="dream"] .prompt-card,
-:root[data-skin="dream"] :is(.desk-spec, .prc-spec, .desk-sample, .desk-parts),
+:root[data-skin="dream"] :is(.prc-spec, .skn-lit),
 :root[data-skin="dream"] .card-transition ~ :is(.stage-mark, .card-band) {
   --bg-main: #c4e7fb;
   --bg-card: #e6f5fe;
@@ -37037,7 +37038,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .sbook__stamp { font-family: var(--font-figure); font-size: var(--fs-sm); }
 :root[data-skin="dream"] .sbook__stamp:not(.sbook__stamp--missed, .sbook__stamp--future, .sbook__stamp--rest) {
   border: 1.5px solid #ff7a5a;
-  background: radial-gradient(circle at 40% 8%, #ffb39d, #cf4419 46%, #a92c0c);
+  background: radial-gradient(circle at 40% 8%, #ffb39d, #cb4015 40%, #a92c0c);
   box-shadow: 0 2px 6px rgba(1, 6, 34, 0.35), inset 0 -3px 6px rgba(255, 200, 175, 0.35);
   color: #fff;
 }
@@ -37450,6 +37451,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 }
 
 :root[data-skin="dream"] .tkb-pill { color: color-mix(in srgb, var(--stamp-ink) 45%, #fff); }
+/* A console's own action is the gel, whatever the section's pigment. */
+:root[data-skin="dream"] :is(.console__action, .console__action--gold) { background: var(--metal); box-shadow: var(--dream-gel-ring); color: var(--text-on-fill); font-size: var(--fs-sm); font-weight: 800; }
+:root[data-skin="dream"] :is(.msn-plate--off .msn-plate__jp, .msn-plate--off .msn-plate__kana) { opacity: 0.68; }
 :root[data-skin="dream"][data-theme="light"] .tkb-pill { color: color-mix(in srgb, var(--stamp-ink) 70%, #2a0a02); }
 /* A rank's ring stands on the page's own paper by day, its figure in the
    metal's deep. */
@@ -37612,7 +37616,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   place-items: center;
 }
 :root[data-skin="dream"] .levelup--dream .levelup__num b { grid-area: 1 / 1; font-size: calc(104 * var(--lu-u)); line-height: 1; filter: drop-shadow(0 12px 14px rgba(2, 16, 70, 0.4)); }
-:root[data-skin="dream"] .levelup__num b:has(.chrome-num__d:nth-of-type(3)) { font-size: calc(76 * var(--lu-u)); }
+:root[data-skin="dream"] .levelup__num b:has(.chrome-num__d:nth-of-type(3)) { font-size: calc(66 * var(--lu-u)); }
 :root[data-skin="dream"] .levelup--dream .levelup__was { animation: levelup-was-off 160ms ease-in 2280ms both; }
 :root[data-skin="dream"] .levelup--dream .levelup__now { animation: levelup-now-on 460ms cubic-bezier(0.2, 1.5, 0.4, 1) 2300ms both; }
 @keyframes levelup-was-off { to { opacity: 0; transform: scale(1.5); } }
@@ -48148,8 +48152,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* The strip kept for a scrollbar is drawn by no layer of the page: it
      takes the ground's own colour, and a screen that never scrolls keeps
      no strip. */
-  :root[data-skin="dream"] { background-color: #1a5f94; }
-  :root[data-skin="dream"][data-theme="light"] { background-color: #c4ecf8; }
+  /* (And the ground is the wide one: the phone's stands upright.) */
+  :root[data-skin="dream"] { --dream-ground: url('/skin/dream/1/ground-night-wide.webp'); background-color: #1a5f94; }
+  :root[data-skin="dream"][data-theme="light"] { --dream-ground: url('/skin/dream/1/ground-day-wide.webp'); background-color: #c4ecf8; }
   :root[data-skin="dream"]:is(:has(.tdy--print), :has(.desk-front), :has(.pvp-run--race)) { scrollbar-gutter: auto; }
   /* The front door: the lake as wide as the window, 辻 where the
      crossroads stood. */

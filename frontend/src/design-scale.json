@@ -127,7 +127,7 @@
       "calc(104 * var(--lu-u))",
       "calc(38 * var(--tpr-u, 1px))",
       "calc(54 * var(--tpr-u, 1px))",
-      "calc(76 * var(--lu-u))",
+      "calc(66 * var(--lu-u))",
       "calc(var(--flap-h) * 0.62)",
       "calc(var(--meaning-size, 28px) * 0.55)",
       "clamp( var(--fs-caption), calc(96cqw / var(--len, 1)), var(--char-size, 110px))",

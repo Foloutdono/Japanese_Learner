@@ -1462,27 +1462,33 @@ function judge(violations, seen, key, label, ratio, detail) {
 }
 
 describe('Guard 4: contrast', () => {
-  it('holds the ink/ground contract in both themes', async () => {
+  it('holds the ink/ground contract in both themes, in each style', async () => {
     await render(<div />)
     const violations = []
     const seen = new Set()
 
-    for (const theme of THEMES) {
+    // Dream lake (plan 358) names the same tokens in its own colours, so
+    // the contract is one. Its sites are not measured below: a gel or a
+    // sheet of glass is a gradient, which this guard's grounds are not.
+    for (const [skin, theme] of [...THEMES.map(theme => ['station', theme]), ...THEMES.map(theme => ['dream', theme])]) {
       setTheme(theme)
+      if (skin === 'dream') document.documentElement.setAttribute('data-skin', 'dream')
+      const where = skin === 'dream' ? `dream-${theme}` : theme
       for (const [ink, groundName, groundExpr] of contractPairs()) {
         const bg = resolve(groundExpr, '#ffffff')
         const fg = resolve(`var(${ink})`, hex(bg))
         const ratio = contrast(fg, bg)
         judge(
           violations, seen,
-          `${theme}|${ink}|${groundName}`,
-          `${ink} on ${groundName} (${theme})`,
+          `${where}|${ink}|${groundName}`,
+          `${ink} on ${groundName} (${where})`,
           ratio,
           `ink ${hex(fg)} on ground ${hex(bg)}`
         )
       }
     }
     setTheme('dark')
+    document.documentElement.removeAttribute('data-skin')
 
     const stale = Object.keys(baseline.allow).filter(
       (k) => !k.includes('@') && !seen.has(k)

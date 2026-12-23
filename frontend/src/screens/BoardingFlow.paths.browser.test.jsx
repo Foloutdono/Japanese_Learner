@@ -211,8 +211,8 @@ describe('every road from the kana reaches the card', () => {
     expect(onExit).not.toHaveBeenCalled()
   })
 
-  it('leaves the boarding from the kana, and only from there', async () => {
-    const { screen, onExit } = await renderFlow()
+  it('leaves the boarding from the style, its first question, and only from there', async () => {
+    const { screen, onExit } = await renderFlow({ atStyle: true })
     await click(screen, 'button.brd__back')
     expect(onExit).toHaveBeenCalledTimes(1)
   })

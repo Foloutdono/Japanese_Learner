@@ -1,0 +1,47 @@
+import { describe, it, expect } from 'vitest'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { DREAM_REV, dreamArt } from './art'
+
+// Dream lake's pictures (plan 358, scripts/dream-lake): one revision,
+// named in three places that cannot import one another.
+const FRONT = fileURLToPath(new URL('../..', import.meta.url))
+const read = path => readFileSync(join(FRONT, path), 'utf8')
+const PUBLIC = join(FRONT, 'public')
+const OUT = join(PUBLIC, 'skin/dream', String(DREAM_REV))
+const CSS = read('src/index.css')
+
+function walk(dir) {
+  return readdirSync(dir).flatMap(name => {
+    const at = join(dir, name)
+    return statSync(at).isDirectory() ? walk(at) : /\.(js|jsx)$/.test(name) && !name.includes('.test.') ? [at] : []
+  })
+}
+
+describe('Dream lake\'s pictures', () => {
+  it('are one revision, in the build, the app and the sheet, and the only one kept', () => {
+    expect(read('scripts/dream-lake/build.mjs')).toContain(`export const REV = ${DREAM_REV}\n`)
+    const revs = new Set([...CSS.matchAll(/\/skin\/dream\/(\d+)\//g)].map(m => Number(m[1])))
+    expect([...revs]).toEqual([DREAM_REV])
+    expect(readdirSync(join(PUBLIC, 'skin/dream'))).toEqual([String(DREAM_REV)])
+  })
+
+  it('are all there, and none is drawn by nobody', () => {
+    const asked = new Set([...CSS.matchAll(/\/skin\/dream\/\d+\/([\w-]+)\.webp/g)].map(m => m[1]))
+    // The app names them by hand (dreamArt('disc')) or in a table beside
+    // it: every quoted word that is a picture's name counts as asking.
+    const code = walk(join(FRONT, 'src')).filter(f => !f.endsWith('art.js')).map(f => readFileSync(f, 'utf8')).filter(s => s.includes('dreamArt')).join('\n')
+    const kept = readdirSync(OUT).map(f => f.replace(/\.webp$/, ''))
+    for (const name of kept) if (code.includes(`'${name}'`) || code.includes(`'${name.replace(/-wide$/, '')}'`)) asked.add(name)
+    for (const name of asked) expect(existsSync(join(PUBLIC, dreamArt(name))), name).toBe(true)
+    expect(kept.filter(name => !asked.has(name))).toEqual([])
+  })
+
+  it('stay light: a phone fetches a lake, a ground and the disc', () => {
+    const size = name => statSync(join(OUT, `${name}.webp`)).size
+    for (const theme of ['night', 'day']) {
+      expect(size(`lake-${theme}`) + size(`ground-${theme}`) + size('disc')).toBeLessThan(220_000)
+    }
+  })
+})

@@ -250,6 +250,7 @@ describe('the Welcome\'s Enter (P8)', () => {
 // its stop and a stop behind a door back to its question (plan 140's
 // rules); the floor in the bottom-right corner, Back beside Continue.
 // Since plan 247 the stops are the kana, a reader's level and the card,
+// since plan 358 the style before them,
 // and the card is the last screen: its gate issues it.
 
 describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
@@ -262,9 +263,9 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     expect($('.brd__track')).toBeNull()
     expect(side()).toBeNull()
     // The reveal is the kana's own stop; the level joins once both are read.
-    expect(stops()).toEqual(['kana', 'card'])
+    expect(stops()).toEqual(['style', 'kana', 'card'])
     await toLevel()
-    expect(stops()).toEqual(['kana', 'level', 'card'])
+    expect(stops()).toEqual(['style', 'kana', 'level', 'card'])
     await settle(600)
     await entrancesDone()
     // On the floor's line, at its left end, clear of the way back.
@@ -274,7 +275,8 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     expect(at.right).toBeLessThan(box(inCar('[data-action="level-test"]')).left)
     await toCard()
     // The strip stays, the questions behind the card doors back to them.
-    expect(stops().map(stateOf)).toEqual(['done', 'done', 'now'])
+    expect(stops().map(stateOf)).toEqual(['done', 'done', 'done', 'now'])
+    expect(doorOf('style')).not.toBeNull()
     expect(doorOf('kana')).not.toBeNull()
     expect(doorOf('level')).not.toBeNull()
     expect(doorOf('card')).toBeNull()
@@ -292,7 +294,7 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
 
   it('says each answer on its stop, the pick as it stands, and lights the one asked', async () => {
     await board()
-    expect(stops().map(stateOf)).toEqual(['now', 'next'])
+    expect(stops().map(stateOf)).toEqual(['done', 'now', 'next'])
     expect(stop('kana').getAttribute('aria-current')).toBe('step')
     expect(valueOf('kana')).toBeNull()
     await toLevel()
@@ -342,9 +344,13 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
 
   it('stands Back beside Continue in the bottom-right corner, and leaves from the first question', async () => {
     const onExit = vi.fn()
-    await board({ onExit })
+    await board({ onExit, atStyle: true })
     await settle(600)
-    // The kana: the way back on a floor of its own, out of the boarding.
+    // The style, the first question: its way back leaves the boarding.
+    inCar('.desk-brd__floor [data-action="back"]').click()
+    expect(onExit).toHaveBeenCalledTimes(1)
+    await pastStyle()
+    // The kana: the way back on a floor of its own, no gate beside it.
     const out = inCar('.desk-brd__floor [data-action="back"]')
     expect(out).not.toBeNull()
     expect(inCar('.btn-depart')).toBeNull()
@@ -363,6 +369,8 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     await settle()
     expect(stepOf()).toBe('kana')
     inCar('[data-action="back"]').click()
+    await settle()
+    expect(stepOf()).toBe('style')
     expect(onExit).toHaveBeenCalledTimes(1)
   })
 
@@ -469,7 +477,7 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     // A step up and to the right a level, from the hub at the line's foot,
     // which prints the question's place on the strip.
     const hub = climb().querySelector('.desk-brd__hub')
-    expect(hub.textContent).toBe('02')
+    expect(hub.textContent).toBe('03')
     const rings = stations().map(ring)
     ;[box(hub), ...rings].reduce((before, r) => {
       expect(mid(r)).toBeGreaterThan(mid(before))

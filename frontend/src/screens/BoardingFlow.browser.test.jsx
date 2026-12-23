@@ -254,18 +254,16 @@ describe('BoardingFlow', () => {
   it('kana → the reveal → the card, filled in with what most keep, and one POST of the whole contract', async () => {
     const { screen, onComplete } = await renderFlow()
 
-    // 1/2: the kana, then the card. With no `onExit` to leave for there
-    // is no button on the first question.
+    // 2/3: the style, the kana, then the card (plan 358).
     expect(stepOf(screen)).toBe('kana')
-    expect(stepsOf(screen)).toBe('1/2')
-    expect(screen.container.querySelector('button.brd__back')).toBeNull()
+    expect(stepsOf(screen)).toBe('2/3')
     // The answers are the foot: each one advances.
     expect(q(screen, '.brd__foot')).toBeNull()
     await click(screen, '[data-kana="none"]')
     await settle()
     // The reveal is the kana's stop's second half, not a stop of its own.
     expect(stepOf(screen)).toBe('reveal')
-    expect(stepsOf(screen)).toBe('1/2')
+    expect(stepsOf(screen)).toBe('2/3')
     expect(document.activeElement?.className).toContain('brd__q')
     await click(screen, '[data-action="continue"]')
     await settle()
@@ -332,7 +330,7 @@ describe('BoardingFlow', () => {
     await settle()
     // Both read: the level is a stop of its own, and the track grows one.
     expect(stepOf(screen)).toBe('level')
-    expect(stepsOf(screen)).toBe('2/3')
+    expect(stepsOf(screen)).toBe('3/4')
     expect(q(screen, '[data-level="novice"] .brd-stn__ring').textContent).toBe('あ')
     // The volumes price the line: N5's ~100 kanji.
     expect(q(screen, '[data-level="N5"] .brd-stn__desc').textContent).toContain('100')
@@ -501,7 +499,7 @@ describe('BoardingFlow', () => {
     await settle()
     expect(stepOf(screen)).toBe('test')
     // The test is the level's own stop.
-    expect(stepsOf(screen)).toBe('2/3')
+    expect(stepsOf(screen)).toBe('3/4')
   }
 
   it('finds the level by the test, and lands on the line with the stop it reached chosen', async () => {
@@ -629,18 +627,22 @@ describe('BoardingFlow', () => {
 
   it('leaves for Welcome from the first question, where the sign-in is', async () => {
     const onExit = vi.fn()
-    const { screen } = await renderFlow({ onExit })
-    expect(stepOf(screen)).toBe('kana')
+    const { screen } = await renderFlow({ onExit, atStyle: true })
+    expect(stepOf(screen)).toBe('style')
     screen.container.querySelector('button.brd__back').click()
     await settle(20)
     expect(onExit).toHaveBeenCalledTimes(1)
     // Once inside the flow, back is back again.
+    await pastStyle()
     await click(screen, '[data-kana="hiragana"]')
     await settle()
     expect(stepOf(screen)).toBe('reveal')
     screen.container.querySelector('button.brd__back').click()
     await settle()
     expect(stepOf(screen)).toBe('kana')
+    screen.container.querySelector('button.brd__back').click()
+    await settle()
+    expect(stepOf(screen)).toBe('style')
     expect(onExit).toHaveBeenCalledTimes(1)
   })
 

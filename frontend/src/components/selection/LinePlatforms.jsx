@@ -79,7 +79,7 @@ export function Specimen({ mode, card }) {
     setFit({ size, card, mode, down: down + 1 })
   }, [step, size, card, mode, down])
   return (
-    <span className={step ? `desk-spec ${STEP_CLASS[step]}` : 'desk-spec'} ref={ref} aria-hidden="true">
+    <span className={step ? `desk-spec skn-lit ${STEP_CLASS[step]}` : 'desk-spec skn-lit'} ref={ref} aria-hidden="true">
       {spec && step && (
         <span className={`desk-spec__face desk-spec__face--${spec.kind}`} ref={faceRef}>
           <Face spec={spec} />

@@ -70,7 +70,7 @@ function Specimen({ kind, card }) {
   }
   if (!face) return null
   return (
-    <div className="desk-sample" aria-hidden="true">
+    <div className="desk-sample skn-lit" aria-hidden="true">
       <span className="cap">{t.examLikeThePaper}</span>
       {face}
     </div>
@@ -113,7 +113,7 @@ function Line({ exam }) {
   // word a line: a three-question part beside a thirteen.
   const even = parts.reduce((n, p) => n + (p.count ?? 0), 0) / Math.max(1, parts.length)
   return (
-    <ol className="desk-parts" aria-label={t.examPartsUnit(parts.length)}>
+    <ol className="desk-parts skn-lit" aria-label={t.examPartsUnit(parts.length)}>
       {parts.map((part, i) => (
         <li key={i} className="desk-part" style={{ flexGrow: (part.count ?? 0) + even || 1 }}>
           <span className="desk-part__rail" aria-hidden="true">
