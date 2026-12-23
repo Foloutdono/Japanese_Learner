@@ -37102,6 +37102,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   box-shadow: inset 0 0 0 1px var(--sel-line), inset 0 1px 6px rgba(255, 255, 255, 0.3), 0 0 14px color-mix(in srgb, var(--sel-line) 38%, transparent);
   color: var(--sel-ink);
 }
+/* A console's band is the same choice across its head. */
+:root[data-skin="dream"] .console__band { background: var(--dream-track); }
+:root[data-skin="dream"] .console__band-opt--on { box-shadow: inset 0 -2px 0 var(--sel-line), inset 0 1px 6px rgba(255, 255, 255, 0.24); color: var(--sel-ink); }
 /* A choice of a few: a dark well, the one taken lit in it. */
 :root[data-skin="dream"] .seg { padding: var(--sp-1); border-color: transparent; border-radius: var(--r-panel); background: var(--dream-track); box-shadow: var(--dream-well); }
 :root[data-skin="dream"] .seg__opt { border: 0; border-radius: var(--surface-radius); color: var(--text-primary); font-weight: 700; }
@@ -37470,6 +37473,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .msn-bar { height: 6px; background: var(--dream-track); box-shadow: var(--dream-well); }
 
 /* ── the front door: the lake itself, 辻 in chrome over it ── */
+/* It never scrolls: a narrow window keeps no strip for a scrollbar. */
+:root[data-skin="dream"]:has(.brd-lake) { scrollbar-gutter: auto; }
 :root[data-skin="dream"] .brd-lake {
   --lake: url('/skin/dream/1/lake-night.webp');
   --lake-foot: linear-gradient(180deg, rgba(4, 16, 64, 0), rgba(4, 16, 64, 0.86) 62%);
@@ -37884,6 +37889,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   clip-path: polygon(0 55%, 14% 38%, 38% 66%, 86% 0, 100% 16%, 40% 100%);
 }
 :root[data-skin="dream"] .pvp-run--race .pvp-tile--wrong { background: linear-gradient(180deg, #ffd9d0 0%, #ff9c86 20%, #f0523c 50%, #d83a28 53%, #ff9c86 100%); box-shadow: 0 0 0 1px #8a1408, inset 0 -7px 14px rgba(255, 255, 255, 0.4), inset 0 1px 0 #fff; color: #3d0500; }
+:root[data-skin="dream"] .pvp-cross { color: #fff; text-shadow: 0 0 4px #7a0c04, 0 1px 2px #7a0c04; }
 :root[data-skin="dream"] .pvp-fly { font-family: var(--font-figure); color: #fff08a; text-shadow: 0 0 5px rgba(60, 0, 40, 0.9), 0 0 12px rgba(60, 0, 40, 0.7); }
 :root[data-skin="dream"] .lvlbar__level { font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; color: var(--text-on-panel); }
 :root[data-skin="dream"] .lvlbar__level-num { margin-left: var(--sp-2); font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; }
@@ -48151,11 +48157,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] :is(.exam-dock, .gl-dock) { border-radius: var(--r-panel); }
   /* The strip kept for a scrollbar is drawn by no layer of the page: it
      takes the ground's own colour, and a screen that never scrolls keeps
-     no strip. */
-  /* (And the ground is the wide one: the phone's stands upright.) */
+     no strip. The ground is the wide one: the phone's stands upright. */
   :root[data-skin="dream"] { --dream-ground: url('/skin/dream/1/ground-night-wide.webp'); background-color: #1a5f94; }
   :root[data-skin="dream"][data-theme="light"] { --dream-ground: url('/skin/dream/1/ground-day-wide.webp'); background-color: #c4ecf8; }
-  :root[data-skin="dream"]:is(:has(.tdy--print), :has(.desk-front), :has(.pvp-run--race)) { scrollbar-gutter: auto; }
+  :root[data-skin="dream"]:is(:has(.tdy--print), :has(.desk-front), :has(.desk-run), :has(.pvp-run--race)) { scrollbar-gutter: auto; }
   /* The front door: the lake as wide as the window, 辻 where the
      crossroads stood. */
   :root[data-skin="dream"] .desk-front.brd-lake { --lake: url('/skin/dream/1/lake-night-wide.webp'); }
@@ -48173,6 +48178,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-front :is(.brd__q, .brd-tagline) { color: var(--text-primary); font-weight: 800; text-shadow: 0 0 4px var(--dream-breath), 0 1px 12px var(--dream-breath); }
   :root[data-skin="dream"] .desk-front__door-btn { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); font-weight: 800; }
   :root[data-skin="dream"] .desk-front__door { color: var(--text-primary); font-weight: 600; text-shadow: 0 0 6px var(--dream-breath); }
+  /* A run's three columns each scroll, and cut a shadow at their sides:
+     here it falls narrower than what throws it, and is whole. */
+  :root[data-skin="dream"] :is(.desk-run__left, .desk-run__side) > :is(.desk-run__panel, .desk-sealed) {
+    box-shadow: var(--dream-glass-lip), 0 22px 20px -20px rgba(2, 8, 48, 0.5);
+  }
+  :root[data-skin="dream"] .desk-run .prompt-card--footed {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 30px 26px -26px rgba(1, 6, 34, 0.62);
+  }
   /* A level gained, docked in a run's column: the card alone, at the
      column's width and the height the column steps down by. */
   :root[data-skin="dream"] :is(.desk-run__left, .desk-run__side) > .levelup--dream {

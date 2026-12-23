@@ -39,7 +39,9 @@ const { default: BoardingFlow } = await import('./screens/BoardingFlow')
 const { default: SettingsScreen } = await import('./screens/SettingsScreen')
 const { default: Welcome } = await import('./components/boarding/Welcome')
 
-const settle = (ms = 120) => new Promise(r => setTimeout(r, ms))
+// Waited for, never slept on: four lanes on four cores outrun a fixed wait.
+const until = fn => vi.waitFor(fn, { timeout: 3000 })
+const there = sel => until(() => expect($(sel), sel).not.toBeNull())
 const $ = sel => document.querySelector(sel)
 const live = sel => $(`.brd__car:not(.brd__car--out) ${sel}`)
 const pick = skin => live(`[data-skin-pick="${skin}"]`)
@@ -60,7 +62,7 @@ async function board(props = {}) {
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={() => {}} {...props} />
     </LangProvider>
   )
-  await settle()
+  await there('.skn-pic')
 }
 
 describe('the boarding asks for the style first', () => {
@@ -87,16 +89,15 @@ describe('the boarding asks for the style first', () => {
   it('puts on the style touched at once, says it in its own voice, and keeps it', async () => {
     await board()
     pick('dream').click()
-    await settle()
+    await until(() => expect(pick('dream').getAttribute('aria-pressed')).toBe('true'))
     expect(worn()).toBe('dream')
     expect(live('.skn-pic').dataset.at).toBe('dream')
-    expect(pick('dream').getAttribute('aria-pressed')).toBe('true')
     expect(heard).toContainEqual(['click-mode-selection', 'dream'])
     expect(window.localStorage.getItem('jp-skin')).toBe('dream')
     await vi.waitFor(() => expect(patched).toContainEqual(['/api/profile/learning', { uiSkin: 'dream' }]))
     // And back, as freely.
     pick('station').click()
-    await settle()
+    await until(() => expect(pick('station').getAttribute('aria-pressed')).toBe('true'))
     expect(worn()).toBe('station')
     expect(live('.skn-pic').dataset.at).toBe('station')
     await vi.waitFor(() => expect(patched.at(-1)).toEqual(['/api/profile/learning', { uiSkin: 'station' }]))
@@ -118,7 +119,7 @@ describe('the boarding asks for the style first', () => {
   it('keeps nothing of a rehearsal', async () => {
     await board({ dryRun: true })
     pick('dream').click()
-    await settle()
+    await until(() => expect(pick('dream').getAttribute('aria-pressed')).toBe('true'))
     expect(worn()).toBe('dream')
     expect(window.localStorage.getItem('jp-skin')).toBeNull()
     expect(patched).toEqual([])
@@ -129,7 +130,7 @@ describe('the Welcome wears the style', () => {
   it('stands 辻 over the lake in Dream lake, both doors under it', async () => {
     document.documentElement.setAttribute('data-skin', 'dream')
     await render(<LangProvider><Welcome onBoard={() => {}} onSignIn={() => {}} /></LangProvider>)
-    await settle()
+    await there('.brd-lake__mark')
     expect(getComputedStyle($('.brd-lake__mark')).backgroundImage).toContain('/skin/dream/')
     expect($('h1').textContent).toBe('Tsuji')
     for (const door of ['board', 'sign-in']) expect($(`[data-action="${door}"]`)).not.toBeNull()
@@ -138,7 +139,7 @@ describe('the Welcome wears the style', () => {
 
   it('is what it always was in the station', async () => {
     await render(<LangProvider><Welcome onBoard={() => {}} onSignIn={() => {}} /></LangProvider>)
-    await settle()
+    await there('[data-action="board"]')
     expect($('.brd-lake')).toBeNull()
   })
 })
@@ -153,7 +154,7 @@ describe('Réglages › Affichage offers the style', () => {
         </MemoryRouter>
       </LangProvider>
     )
-    await settle()
+    await there('[data-skin-pick]')
   }
 
   it('as two radios side by side, each a drawing of itself, the station checked', async () => {
@@ -170,14 +171,13 @@ describe('Réglages › Affichage offers the style', () => {
   it('and puts the one picked on, heard in itself and kept on the account', async () => {
     await open()
     picks()[1].click()
-    await settle()
+    await until(() => expect(picks().map(b => b.getAttribute('aria-checked'))).toEqual(['false', 'true']))
     expect(worn()).toBe('dream')
-    expect(picks().map(b => b.getAttribute('aria-checked'))).toEqual(['false', 'true'])
     expect(heard).toContainEqual(['toggle', 'dream'])
     await vi.waitFor(() => expect(patched).toContainEqual(['/api/profile/learning', { uiSkin: 'dream' }]))
     // The same one again is not a second choice.
     picks()[1].click()
-    await settle()
+    await new Promise(r => setTimeout(r, 200))
     expect(patched).toHaveLength(1)
   })
 })

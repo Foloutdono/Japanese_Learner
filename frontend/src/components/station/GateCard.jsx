@@ -294,17 +294,19 @@ function unitOf({ taken, cut, chosenTotal, owed }, t) {
 }
 
 function DialCount({ run, t, roll = null }) {
+  // Three figures: a style whose digits are wide sets them smaller.
+  const long = Math.max(run.taken, roll?.from ?? 0) > 99 ? ' tdy-dial__count--long' : ''
   return (
     <>
       {roll ? (
         // 途中下車 (plan 250, B4·a): the count rolls down from what the gate
         // held before the run to what it holds now.
-        <span className="tdy-dial__count tdy-dial__count--roll">
+        <span className={`tdy-dial__count tdy-dial__count--roll${long}`}>
           <Odometer value={roll.rolled ? run.taken : roll.from} />
           <span className="sr-only">{run.taken}</span>
         </span>
       ) : (
-        <span className="tdy-dial__count">{run.taken}</span>
+        <span className={`tdy-dial__count${long}`}>{run.taken}</span>
       )}
       <span className="tdy-dial__unit">{unitOf(run, t)}</span>
     </>

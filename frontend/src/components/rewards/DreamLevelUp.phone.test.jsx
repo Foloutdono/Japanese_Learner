@@ -77,9 +77,10 @@ describe('a level gained in Dream lake', () => {
   it('is heard: the charge on the foot\'s fill, the burst on the ring', async () => {
     await mount()
     for (const name of ['levelup-fill', 'levelup-ring']) css(name).currentTime = starts(name) * 1000 + 5
-    await settle(80)
-    expect(audio.playLevelCharge).toHaveBeenCalledTimes(1)
-    expect(audio.playLevelBurst).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => {
+      expect(audio.playLevelCharge).toHaveBeenCalledTimes(1)
+      expect(audio.playLevelBurst).toHaveBeenCalledTimes(1)
+    }, { timeout: 3000 })
   })
 
   it('goes at a tap', async () => {
