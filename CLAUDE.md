@@ -33,7 +33,7 @@ space, motion, structure and the density contract.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **358** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards). `git ls-tree HEAD plans/` under-reports
+  The next free number is **359** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -1243,6 +1243,15 @@ set for listening goes to `--out datas/kana_source/trial-…`. A remade set
 needs a new `KANA_REV` in `lib/audio/playback.js` (`ritsu1` now), or
 returning learners keep the old one for a year.
 
+**The server's voice is heard first (plan 358, ADR 0024).** What the app
+teaches is said by the server's clip on every device, and by the device's
+own voice only where the clip fails or is late (`lib/audio/speech.js`).
+What a learner wrote (a line in the analyser, a card of their own deck) is
+said by the device first and passes `own`, so it is not sent for a clip.
+A word is always asked for with its kanji (`speakJapanese(card.kana,
+spokenAs(card))`, `/api/tts/word`): its pitch accent is read from
+the kanji and its reading from the kana, or 橋 is said as 箸.
+
 The one optional warm-up, and it needs no database:
 
 ```bash
@@ -1258,7 +1267,7 @@ python -m scripts.prewarm_all_audio --yes          # ... and make it (--part, --
 `prewarm_all_audio` gathers the three warm-ups into one run over every
 line the app can say, at every level: the card readings (`words`),
 dictation, the catalogue's examples, the reading bank's sentences
-(`reading`), the tours and the 会話 bank (`conversation`). All of it is about 15,500 clips and 14 hours on the
+(`reading`), the tours and the 会話 bank (`conversation`). All of it is about 19,800 clips and 19 hours on the
 engine at Starter. The words, N5 to N1, fit their store's cap, and
 the grammar store (examples, tours, conversation) fits its 500 MB; it
 still makes the examples first, so if the store ever filled, the
@@ -1267,8 +1276,7 @@ conversation lines, made last, would be the last it evicted.
 The grammar tours (plan 187d) speak through `GET /api/grammar/audio`,
 which voices only lines the catalogue says, by who says them: the reader
 for an example, a twist, a reading-bank sentence or a Tatoeba sentence
-the French layer holds (reading practice's voice on a phone without a
-Japanese one; the deck words' Tatoeba sentences are prewarmed only by
+the French layer holds (reading practice's voice; the deck words' Tatoeba sentences are prewarmed only by
 `prewarm_all_audio --part tatoeba`, ~10,000 clips and twelve hours, and
 a pool word's are made on request), speaker A for the other person in a scene and
 B for the learner. `build_grammar_audio` makes them ahead of the first
@@ -1278,9 +1286,10 @@ voices every example sentence in the catalogue (~2,400 lines).
 
 `prewarm_word_audio` does the same for the `/api/tts` card readings (plan
 209): the first reading of every vocab and kanji entry at the levels asked
-for, N5 to N3 by default, which is what a card sends. That is about 3,000
-clips, an hour and three quarters on the voice service at Starter and
-about 30 MB of the 100 MB the word store is capped at. It reports and
+for, a word's with its kanji, N5 to N3 by default, which is what a card
+sends. That is about 3,400
+clips, two hours on the voice service at Starter and
+about 34 MB of the 100 MB the word store is capped at. It reports and
 makes nothing without `--yes`, resumes where an interrupted run stopped,
 and stops after five failures in a row, so run it from the backend's
 Render Shell in a quiet hour. Run it again after any change of voice:

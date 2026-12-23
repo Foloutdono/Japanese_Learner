@@ -144,7 +144,7 @@ function Use({ tour }) {
                   : w.kanji || w.kana}
             </span>
             <span className="gt-word__gloss">{firstGloss(w.meaning)}</span>
-            <Speak onSpeak={() => speakJapanese(w.kana)} />
+            <Speak onSpeak={() => speakJapanese(w.kana, { written: w.kanji })} />
           </li>
         ))}
       </ul>

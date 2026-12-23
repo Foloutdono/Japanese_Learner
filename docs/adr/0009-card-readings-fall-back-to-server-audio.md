@@ -3,6 +3,9 @@
 - **Status**: accepted; the engine (edge-tts) replaced, and a lone kana sent
   to the server rather than the device, by
   [0019](0019-speech-is-synthesized-by-a-self-hosted-voicevox-nemo-engine.md)
+- **Amended**: 2026-12-23 by [0024](0024-the-servers-voice-is-heard-first.md): the
+  server speaks first and the device is the fallback, except for a learner's own
+  text.
 - **Date**: 2026-09-08
 
 ## Context
