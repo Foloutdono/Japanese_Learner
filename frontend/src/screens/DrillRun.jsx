@@ -7,12 +7,15 @@ import { cellPaths } from '../lib/brush'
 import { playClick } from '../lib/audio'
 import { track } from '../lib/track'
 import { sampleStroke } from '../domain/strokePath'
+import { strokeNumbers } from '../domain/strokeNumbers'
+import { firstReadings } from '../domain/kanjiReadings'
 import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, drillQuery, finishPayload } from '../domain/drill'
 import { useTraceRun } from '../hooks/useTraceRun'
 import { usePracticeXp } from '../hooks/usePracticeXp'
 import { startTally } from '../stores/runTally'
 import { StudyStage } from '../components/study/StudyStage'
 import { TraceBoard } from '../components/study/TraceBoard'
+import { GlossList } from '../components/study/gloss'
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 import { EyeIcon, UndoIcon } from '../components/ui/Icons'
@@ -40,6 +43,11 @@ import { DrillDone } from '../components/drill/DrillDone'
 // device: they are drawn into the sheet here and kept in no request.
 
 const STROKE_MS = 450
+// The model's numbers, in its own units: the largest a kanji leaves room for.
+const NUMBER_SIZES = [13, 11.5, 10, 9, 8]
+// The meanings the card names, in characters: two lines beside the model
+// on a phone. All of 発's took five and put the board under the fold.
+const GLOSS_ROOM = 36
 
 export default function DrillRun({ session }) {
   const { t, lang } = useLang()
@@ -270,24 +278,23 @@ function DrillCell({ kanji, mode, onDone }) {
   )
 }
 
-/** The kanji asked: its model, the strokes numbered, its gloss and its
-    readings, and where it stands among the sheet's five. */
+/** The kanji asked: its model, the strokes numbered, its first meanings
+    and readings, and where it stands among the sheet's five. */
 function KanjiCard({ kanji, at, count }) {
-  const starts = useMemo(() => kanji.strokes.map(d => sampleStroke(d)[0] ?? [0, 0]), [kanji])
+  const { on, kun } = firstReadings(kanji.readings)
+  const readings = [...on, ...kun].join('・')
+  const numbers = useMemo(() => strokeNumbers(kanji.strokes.map(d => sampleStroke(d)), NUMBER_SIZES), [kanji])
   return (
     <div className="drl-card">
       <svg className="drl-card__model" viewBox="0 0 109 109" aria-hidden="true">
         {kanji.strokes.map((d, i) => <path key={i} d={d} />)}
-        {starts.map(([x, y], i) => (
-          <g key={i} className="drl-card__n">
-            <circle cx={x - 5} cy={y - 4} r="5" />
-            <text x={x - 5} y={y - 4} fontSize="6.5" textAnchor="middle" dominantBaseline="central">{i + 1}</text>
-          </g>
+        {numbers.at.map(([x, y], i) => (
+          <text key={i} className="drl-card__n" x={x} y={y} fontSize={numbers.size} textAnchor="middle" dominantBaseline="central">{i + 1}</text>
         ))}
       </svg>
       <span className="drl-card__text">
-        <span className="drl-card__gloss">{kanji.meaning}</span>
-        <span className="drl-card__readings" lang="ja">{kanji.readings}</span>
+        <span className="drl-card__gloss"><GlossList meaning={kanji.meaning} room={GLOSS_ROOM} /></span>
+        <span className="drl-card__readings" lang="ja">{readings}</span>
       </span>
       <span className="drl-card__pips" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => <span key={i} className={i < at ? 'is-done' : i === at ? 'is-here' : ''} />)}
