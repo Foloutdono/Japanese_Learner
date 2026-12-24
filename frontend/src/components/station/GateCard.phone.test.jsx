@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { page } from 'vitest/browser'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from '../../LangContext'
 import '../../index.css'
@@ -168,6 +169,29 @@ describe('the fare gate at phone width', () => {
     // Each choice holds one line, the whole option's width.
     for (const opt of document.querySelectorAll('.tdy-sheet .seg__opt')) {
       expect(opt.scrollWidth).toBeLessThanOrEqual(opt.clientWidth + 1)
+    }
+  })
+
+  // Spanish said "Tarjetas principales" where French says "Principales":
+  // the pair ran past its box on every phone, in both styles.
+  it.each(['station', 'dream'])('holds the two services in their box in every language, on the narrowest phone too (%s, plan 360)', async skin => {
+    if (skin === 'dream') document.documentElement.dataset.skin = 'dream'
+    try {
+      for (const lang of ['fr', 'en', 'es', 'id']) {
+        localStorage.setItem('lang', lang)
+        for (const width of [320, 390]) {
+          await page.viewport(width, 780)
+          const screen = await gate()
+          await services(screen)
+          const seg = document.querySelector('.tdy-sheet .tdy-seg')
+          expect(seg.scrollWidth, `${lang} at ${width}`).toBeLessThanOrEqual(seg.clientWidth)
+          await screen.unmount()
+        }
+      }
+    } finally {
+      delete document.documentElement.dataset.skin
+      localStorage.removeItem('lang')
+      await page.viewport(390, 844)
     }
   })
 

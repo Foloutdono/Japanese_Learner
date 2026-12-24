@@ -13,7 +13,7 @@ export default {
   },
   async run(page, h) {
     await h.beat(1400)
-    await h.press(page.locator('button.platform-card', { hasText: 'Tracer le kanji' }), { after: 3000 })
+    await h.press(page.locator('button.platform-card').nth(2), { after: 3000 })
     for (const q of ['q4', 'q5']) {
       const prompt = (await page.locator('.prompt-card').first().innerText()).toLowerCase()
       const card = [...h.cards].reverse().find(c => c.kanji && c.mode?.includes('write_kanji')

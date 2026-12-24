@@ -695,15 +695,15 @@ async function loadClip() {
   const form = device === 'desk' ? '-desk' : ''
   // Dream lake shows the app in Dream lake: photographed at the hour the
   // page is in, its clip over it once one is in the bucket.
+  const hour = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
   if (inDream()) {
-    const hour = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
     const shot = el('img', 'clip__still', null, { alt: '', decoding: 'async' })
     shot.addEventListener('error', () => shot.remove())
     shot.src = `${data.app}/${f.id}${form}-${hour}.webp`
     screen.append(shot)
     if (!data.dreamClips) return
   }
-  const base = `${data.media}/${f.id}${inDream() ? '-dream' : ''}${form}`
+  const base = `${data.media}/${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}`
   const wanted = `${feature}:${device}`
   if (!(await still(`${base}.jpg`)) || wanted !== `${feature}:${device}`) return
   const video = el('video', null, null, { muted: '', playsinline: '', preload: 'metadata', poster: `${base}.jpg`, 'aria-label': f.name })

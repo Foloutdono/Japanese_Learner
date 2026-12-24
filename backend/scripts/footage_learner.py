@@ -231,6 +231,16 @@ def seed(url: str) -> None:
     print(f"Kept in {DUMP}.")
 
 
+def told(conn) -> None:
+    """What Today announces once (the duels, the missions), told already: a
+    learner kept before a feature would open every clip under its sheet."""
+    with conn.cursor() as cur:
+        cur.execute("""SELECT column_name FROM information_schema.columns
+                       WHERE table_name = 'user_profiles' AND column_name LIKE '%\\_news\\_at'""")
+        for (column,) in cur.fetchall():
+            cur.execute(f"UPDATE user_profiles SET {column} = COALESCE({column}, NOW())")
+
+
 def restore(url: str) -> None:
     if not DUMP.exists():
         sys.exit(f"Nothing kept yet: run --seed --yes first ({DUMP}).")
@@ -249,6 +259,7 @@ def restore(url: str) -> None:
     days = (now.date() - kept_at.date()).days
     if days:
         shift(conn, days=days, types="'date'")
+    told(conn)
     print(f"Restored, moved on by {since}.")
 
 

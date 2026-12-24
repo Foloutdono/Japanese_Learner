@@ -102,7 +102,9 @@ function useCollect(session) {
 }
 
 // ── the gate's pill, and the sheet it opens ───────────────────────
-export function MissionsGate({ style, session = null }) {
+// `inline`: in the flow of its own column (the desk's), not at a place on
+// the print.
+export function MissionsGate({ style, session = null, inline = false }) {
   const { t } = useLang()
   const navigate = useNavigate()
   const desk = useDesk()
@@ -123,7 +125,7 @@ export function MissionsGate({ style, session = null }) {
   const show = () => { playClick(); countUse('missions', 'open'); setOpen(true) }
   return (
     <>
-      <div className="tpr-at msn-at" style={style}>
+      <div className={`${inline ? '' : 'tpr-at '}msn-at`} style={style}>
         {/* One pill at both widths (plan 339, the owner's pick B): the
             roundel, a short rail per mission (gold once done) and what
             the day pays; the desk's room adds the name and the count.

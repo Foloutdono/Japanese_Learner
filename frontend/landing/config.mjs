@@ -108,11 +108,13 @@ export const CLIPS = [
 // The same features in Dream lake, the page's own style (plan 360): the
 // app photographed, by night and by day, in the page's language
 // (footage/stills.mjs writes public/landing/app/<lang>/<id>[-desk]-<night
-// |day>.webp). The clips filmed in it (film.mjs --dream) play over them
-// once they are in the bucket as <id>-dream[-desk].mp4 and .jpg: set this
-// to true then, and not before, or every visit asks for files that are
-// not there.
+// |day>.webp), and filmed the same way (film.mjs --dream), the clip over
+// its photograph. Set this to true once every clip is in the bucket, and
+// not before, or every visit asks for files that are not there.
 export const DREAM_CLIPS = false
+
+// A Dream lake clip's name in the bucket: landing.js spells it the same.
+export const dreamClip = (id, { lang, theme, desk = false }) => `${id}-dream-${lang}-${theme === 'light' ? 'day' : 'night'}${desk ? '-desk' : ''}`
 
 // The kana deck: four sets, 238 characters (backend/content/kana_data.py).
 // A Python module the generator cannot read, so the figure is written

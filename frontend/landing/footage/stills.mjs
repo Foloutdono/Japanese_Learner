@@ -37,7 +37,7 @@ async function take({ lang, theme, form }) {
   for (const scene of scenes) {
     const name = `${scene.id}${desk ? '-desk' : ''}-${theme === 'dark' ? 'night' : 'day'}`
     const { browser, page } = await open({ desk, userId: USER, skin: 'dream', theme, lang })
-    const h = hand(page, { desk, shots: OUT, label: name })
+    const h = hand(page, { desk, shots: OUT, label: name, lang })
     const png = join(OUT, `${lang}-${name}.png`)
     try {
       if (scene.prepare) scene.prepare(page, h)

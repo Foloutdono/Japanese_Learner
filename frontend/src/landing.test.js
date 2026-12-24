@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { DARK, LIGHT, SCALE, DREAM_NIGHT, DREAM_LIT, DREAM_DAY } from '../landing/tokens.mjs'
-import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS, DREAM_CLIPS } from '../landing/config.mjs'
+import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS, DREAM_CLIPS, dreamClip } from '../landing/config.mjs'
 import { landingFiles, landingVoices } from '../landing/build.mjs'
 import { DREAM_FACES, forwardScript } from '../landing/page.mjs'
 import { sessionKey, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY } from '../landing/config.mjs'
@@ -237,16 +237,25 @@ describe('the landing page', () => {
       expect(scenes.sort()).toEqual(CLIPS.map(c => c.id).sort())
     })
 
-    // Dream lake's frame shows the app photographed until its clips are in
-    // the bucket (DREAM_CLIPS), so every one of them is there, and light.
+    // Dream lake's frame shows the app photographed, under its clip as
+    // before the clips came: every one of them is there, and light.
     it('photograph every feature in Dream lake, in every language, by night and by day (plan 360)', () => {
-      expect(DREAM_CLIPS).toBe(false)
       const wanted = CLIPS.flatMap(c => ['', '-desk'].flatMap(form => ['night', 'day'].map(hour => `${c.id}${form}-${hour}.webp`))).sort()
       for (const lang of Object.keys(PAGES)) {
         const dir = new URL(`../public/landing/app/${lang}/`, import.meta.url)
         expect(readdirSync(dir).sort(), lang).toEqual(wanted)
         for (const file of wanted) expect(statSync(new URL(file, dir)).size, `${lang}/${file}`).toBeLessThan(120_000)
       }
+    })
+
+    // The clip over the photograph is the same screen in the same
+    // language at the same hour: the page asks for it by the name the
+    // filming gives it (footage/film.mjs, dreamClip).
+    it('ask for a Dream lake clip in the page\'s language and hour, by the name it is filmed under (plan 360)', () => {
+      expect(typeof DREAM_CLIPS).toBe('boolean')
+      expect(dreamClip('kana', { lang: 'es', theme: 'light', desk: true })).toBe('kana-dream-es-day-desk')
+      expect(dreamClip('kana', { lang: 'fr', theme: 'dark' })).toBe('kana-dream-fr-night')
+      expect(read('public/landing/landing.js')).toContain("${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}")
     })
 
     it('count the decks the app serves', () => {
