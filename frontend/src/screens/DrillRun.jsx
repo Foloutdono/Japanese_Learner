@@ -14,6 +14,7 @@ import { usePracticeXp } from '../hooks/usePracticeXp'
 import { startTally } from '../stores/runTally'
 import { StudyStage } from '../components/study/StudyStage'
 import { TraceBoard } from '../components/study/TraceBoard'
+import { GlossList } from '../components/study/gloss'
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 import { EyeIcon, UndoIcon } from '../components/ui/Icons'
@@ -43,6 +44,9 @@ import { DrillDone } from '../components/drill/DrillDone'
 const STROKE_MS = 450
 // The model's numbers, in its own units: the largest a kanji leaves room for.
 const NUMBER_SIZES = [13, 11.5, 10, 9, 8]
+// The meanings the card names, in characters: two lines beside the model
+// on a phone. All of 発's took five and put the board under the fold.
+const GLOSS_ROOM = 36
 
 export default function DrillRun({ session }) {
   const { t, lang } = useLang()
@@ -272,8 +276,8 @@ function DrillCell({ kanji, mode, onDone }) {
   )
 }
 
-/** The kanji asked: its model, the strokes numbered, its gloss and its
-    readings, and where it stands among the sheet's five. */
+/** The kanji asked: its model, the strokes numbered, its first meanings
+    and its readings, and where it stands among the sheet's five. */
 function KanjiCard({ kanji, at, count }) {
   const numbers = useMemo(() => strokeNumbers(kanji.strokes.map(d => sampleStroke(d)), NUMBER_SIZES), [kanji])
   return (
@@ -285,7 +289,7 @@ function KanjiCard({ kanji, at, count }) {
         ))}
       </svg>
       <span className="drl-card__text">
-        <span className="drl-card__gloss">{kanji.meaning}</span>
+        <span className="drl-card__gloss"><GlossList meaning={kanji.meaning} room={GLOSS_ROOM} /></span>
         <span className="drl-card__readings" lang="ja">{kanji.readings}</span>
       </span>
       <span className="drl-card__pips" aria-hidden="true">

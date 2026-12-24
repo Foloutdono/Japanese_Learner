@@ -1605,7 +1605,9 @@ options", refined on its second page).
   (`.drl-board--paper`: `--paper`, its 田 in `--paper-deep`, the ink
   `--text-on-fill`), the blind board drawing nothing ahead and judging at
   wider tolerances (`domain/drill.BLIND_TOL`). Over it, the kanji's card
-  (its model numbered, gloss, readings) and its sixteen cells, two lines
+  (its model numbered, its readings, and its first meanings: whole ones,
+  as many as two lines hold on a phone (`GlossList`'s `room`), since all
+  of 発's put the board under the fold) and its sixteen cells, two lines
   of eight paper squares, filling with the learner's strokes as a brush
   draws them (`lib/brush.js`: heavy where it lands, thin where it lifts).
   The clock in the head is engaged time (`lib/dwell`). **A model's numbers

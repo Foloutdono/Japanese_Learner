@@ -29265,9 +29265,11 @@ button.brd-stn { cursor: pointer; }
 }
 .gt-stroke--ahead { opacity: 0.16; }
 /* A stroke the board traced for the learner, and « Montre-moi »'s, one
-   after the other, drawn in along their way. */
+   after the other, drawn in along their way. The gap is longer than the
+   stroke: as long as it, the next dash began on the stroke's last point,
+   and each stroke still to come showed the dot of its round cap there. */
 .gt-stroke--given,
-.gt-stroke--shown { stroke-dasharray: 1; animation: gt-draw 600ms ease-in-out both; }
+.gt-stroke--shown { stroke-dasharray: 1 2; animation: gt-draw 600ms ease-in-out both; }
 .gt-stroke--shown { animation-delay: calc(var(--i, 0) * 450ms); }
 @keyframes gt-draw {
   from { stroke-dashoffset: 1; }
