@@ -54,23 +54,36 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 // would be blown up), where the train comes in and has gone by (`from`,
 // `to`: metres up the line, print/dreamTrain.js), its `cars`, the seconds
 // the lake is left alone (`rest`), where the canvas drew it (`drawn`) and
-// where it is when the lake opens.
+// where it is when the lake opens. `soft` is how much smaller than it is
+// seen the clouds' strip is laid out: a texture is as big as its layout.
 export const LAKE = {
   phone: {
-    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6,
+    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 2.4,
     hz: 0.712, lamp: [0.0703, 0.604],
     line: { depth: 420.3, k: 24, from: 92, to: -20, cars: 6, rest: 11, drawn: 6, opens: 27 },
   },
   desk: {
-    name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0,
+    name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 2,
     hz: 0.742, lamp: [0.933, 0.6405],
     line: { depth: 810, k: 44, from: 168, to: -26, cars: 6, rest: 11, drawn: 3.5, opens: 34 },
   },
 }
 
-/** Every picture a view is made of, by name (skin/art.js). */
-export function lakePictures(look, device) {
+/** How many moments of the clouds there are (scripts/dream-lake/build.mjs). */
+export const CLOUDS = 6
+
+/** Every picture a view is made of, by name (skin/art.js): what it comes up
+ *  with, and what it can wait for (`later`): the waves and the clouds' other
+ *  moments, which only come round once it moves. */
+export function lakePictures(look, device, later = false) {
   const time = look === 'dream-day' ? 'day' : 'night'
   const name = `lake-${time}${LAKE[device].name}`
-  return [...Object.keys(BOXES[name]).map(part => `${name}-${part}`), ...['clouds', 'car-head', 'car-side', 'car-face', 'car-arm', 'car-wet'].map(part => `${part}-${time}`)]
+  const parts = Object.keys(BOXES[name]).filter(part => part.startsWith('wave') === later).map(part => `${name}-${part}`)
+  if (later) return [...parts, ...Array.from({ length: CLOUDS - 1 }, (_, i) => `clouds${i + 1}-${time}`)]
+  return [
+    ...parts,
+    ...['clouds0', 'car-head', 'car-side', 'car-face', 'car-arm', 'car-wheel', 'car-wet', 'mist'].map(part => `${part}-${time}`),
+    'car-shade',
+    ...(time === 'night' ? ['car-cast', 'car-beam', 'car-glare'] : []),
+  ]
 }

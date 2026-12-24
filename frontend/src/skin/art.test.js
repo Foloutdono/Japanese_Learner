@@ -13,7 +13,7 @@ const PUBLIC = join(FRONT, 'public')
 const OUT = join(PUBLIC, 'skin/dream', String(DREAM_REV))
 // Every part of the lake, which the app names from the build's own list
 // (station/print/lake.json).
-const lakes = ['dream-night', 'dream-day'].flatMap(look => Object.keys(LAKE).flatMap(device => lakePictures(look, device)))
+const lakes = ['dream-night', 'dream-day'].flatMap(look => Object.keys(LAKE).flatMap(device => [...lakePictures(look, device), ...lakePictures(look, device, true)]))
 // The app's sheet, and the public pages', whose front is one of them.
 const CSS = read('src/index.css') + read('landing/dream.css') + read('public/landing/legal.css')
 
@@ -44,13 +44,16 @@ describe('Dream lake\'s pictures', () => {
   })
 
   // The lake is moved in its parts, so it is more to fetch than the one
-  // picture it was (92 KB): the clouds are a strip three frames long, and
-  // the train three pictures of a car.
+  // picture it was (92 KB): the clouds are a strip three frames long, the
+  // train a few pictures of a car and what it lights. The waves and the
+  // clouds' other moments come after it is up, and never under reduced
+  // motion.
   it('stay light: what a phone fetches of the lake, its page\'s ground and the disc', () => {
     const size = name => statSync(join(OUT, `${name}.webp`)).size
     for (const theme of ['night', 'day']) {
       const all = [...lakePictures(`dream-${theme}`, 'phone'), `ramp-${theme}`, 'disc']
-      expect(all.reduce((sum, name) => sum + size(name), 0), theme).toBeLessThan(420_000)
+      expect(all.reduce((sum, name) => sum + size(name), 0), theme).toBeLessThan(440_000)
+      expect(lakePictures(`dream-${theme}`, 'phone', true).reduce((sum, name) => sum + size(name), 0), `${theme}, later`).toBeLessThan(430_000)
     }
   })
 })

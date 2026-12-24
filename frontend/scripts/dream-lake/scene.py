@@ -22,10 +22,14 @@ over nothing, that the app lays one on the other (part=, with its alpha):
              the platform and all that stands on it
     water    the lake alone, cut out round what stands in it, at the wave's
              time t
-    side     a car seen square on from the side, in the light it stands in
+    cast     what the near part takes of the train's light, were the line all
+             train, in the dark
+    side     a car seen square on from the side, in the light it stands in,
+             and where its wheels are, nothing
     head     the lead car, the same
     face     its face, seen square on from ahead
     arm      what takes the current off the wire, which two cars carry
+    wheel    one of its wheels, square on
 """
 import math
 import sys
@@ -38,13 +42,17 @@ OUT, W, H, SPP, DAY = sys.argv[1], *(int(v) for v in sys.argv[2:6])
 DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
-K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=3.2, edge=8.2, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.05,
-         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6, turned=0., off=0., part='', t=0., top=0., foot=1.)
+K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.85,
+         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6, turned=0., off=0., moon=.62, dusk=.80, warm=1., part='', t=0., top=0., foot=1.)
 K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
 DECK = 2.6       # the viaduct's
 RAIL = DECK + .32
+WALL = DECK + .26  # the parapet's top
+# The key: a moon, or a sun, up on our right and a little behind us. One light
+# for all of it: sky.cpp's clouds have the same.
+KEY = (.80, -.30, .52)
 
 
 def lin(h):
@@ -55,7 +63,8 @@ def pick(day, night):
     return day if DAY else night
 
 
-AIR = lin(pick(0xb4defa, 0x3d7fbe))
+CAST = P.part == 'cast'
+AIR = (0, 0, 0) if CAST else lin(pick(0xb4defa, 0x3d7fbe))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 rng = np.random.default_rng(5)
@@ -232,7 +241,7 @@ i0 = int(60 / STEP)
 XS, YS = XS - XS[i0] - 11.5 - P.off, YS - YS[i0] + 21
 # A car drawn alone stands on a straight line, turned to the light as it is
 # where it is seen the nearest.
-STUDIO = P.part in ('side', 'head', 'face', 'arm')
+STUDIO = P.part in ('side', 'head', 'face', 'arm', 'wheel')
 if STUDIO:
     TURN = S * 0 + math.radians(55)
     XS, YS = S * math.cos(TURN[0]), S * math.sin(TURN[0])
@@ -267,7 +276,7 @@ def viaduct():
     where = stone.node('ShaderNodeNewGeometry').outputs['Position']
     grain = stone.node('ShaderNodeTexNoise', {'Vector': where, 'Scale': .7, 'Detail': 6.}).outputs[0]
     wet = stone.node('ShaderNodeMapRange', {'Value': stone.node('ShaderNodeSeparateXYZ', {0: where}).outputs[2], 1: 0., 2: .55, 3: .55, 4: 1.}).outputs[0]
-    color = stone.mix(grain, lin(pick(0xc6d3dd, 0xa9bfd3)), lin(pick(0xf4f8fa, 0xe6f0f8)))
+    color = stone.mix(grain, lin(pick(0xc6d3dd, 0x7b9ac6)), lin(pick(0xf4f8fa, 0xb4ccec)))
     color = stone.node('ShaderNodeVectorMath', {0: color, 1: stone.node('ShaderNodeCombineXYZ', {0: wet, 1: wet, 2: wet}).outputs[0]}, operation='MULTIPLY').outputs[0]
     stone = stone.plain(color, .8)
     dark = grey('ballast', pick(0x8d98a3, 0x5d6f86), .95)
@@ -287,7 +296,7 @@ def viaduct():
     # A course proud of the wall, and the low parapet over it.
     for e in (-1, 1):
         ribbon(f'course {e}', s, [e * a for a in (half, half + .14, half + .14, half)], (DECK - .3, DECK - .3, DECK - .08, DECK - .08), stone)
-        ribbon(f'parapet {e}', s, [e * a for a in (half + .04, half + .04, half - .2, half - .2)], (DECK - .1, DECK + .42, DECK + .42, DECK - .1), stone)
+        ribbon(f'parapet {e}', s, [e * a for a in (half + .04, half + .04, half - .2, half - .2)], (DECK - .1, WALL, WALL, DECK - .1), stone)
         ribbon(f'rail {e}', s, [e * a for a in (.80, .80, .72, .72)], (DECK, RAIL, RAIL, DECK), grey('steel', 0xb7c4d2, .25, 1.))
     # A pier's foot stands wide in the water.
     for k in range(-8, 55):
@@ -335,17 +344,86 @@ def paint(part):
     rough = m.node('ShaderNodeMapRange', {'Value': glass, 3: .32, 4: .04}).outputs[0]
     keys = {'Base Color': m.picture(f'{part}-paint.png', False, uv), 'Roughness': rough, 'Coat Weight': .5, 'Coat Roughness': .05}
     if not DAY:
-        keys |= {'Emission Color': m.picture(f'{part}-lit.png', False, uv), 'Emission Strength': 3.4 if part == 'face' else 1.35}
+        keys |= {'Emission Color': m.picture(f'{part}-lit.png', False, uv), 'Emission Strength': 3.6 if part == 'face' else 1.9}
     else:
         # By day the lamps are on too, and no more than on.
         keys |= {'Emission Color': m.picture('face-lit.png', False, uv), 'Emission Strength': .9} if part == 'face' else {}
     return m.close(m.node('ShaderNodeBsdfPrincipled', keys).outputs[0])
 
 
+def spill(s0):
+    """What a car's windows throw on the line, the arches and the lake, at
+    night: a strip of light along each side, leaning down, and on ours the
+    lake's own share of it, which comes back up under the arches."""
+    def strip(side, z, w, power, lean):
+        l = bpy.data.lights.new('spill', 'AREA')
+        l.shape, l.size, l.size_y, l.color, l.energy = 'RECTANGLE', LEN - 1.6, w, (1, .60, .24), power * P.warm
+        ob = bpy.data.objects.new('spill', l)
+        scene.collection.objects.link(ob)
+        ob.visible_camera = ob.visible_glossy = False
+        t = float(np.interp(s0 + LEN / 2, S, TURN))
+        out = Vector((math.sin(t), -math.cos(t), 0)) * lean[0] + Vector((0, 0, lean[1]))
+        along = Vector((math.cos(t), math.sin(t), 0))
+        zed = -out.normalized()
+        ob.matrix_world = Matrix((along, zed.cross(along), zed)).transposed().to_4x4()
+        ob.location = line(s0 + LEN / 2, side, z)
+    near = -math.copysign(1, AWAY)
+    if P.warm:
+        for e in (-1, 1):
+            strip(e * 1.62, RAIL + 2.2, .9, 420, (e * .55, -1.))
+        strip(near * 6., .25, 2., 130, (-near, .55))
+        # Down our wall, which its own top would keep in the dark.
+        strip(near * 2.95, RAIL + .50, .14, 520, (-near * .55, -1.))
+
+
+def undercarriage(e, at, dark, light):
+    """One side of a bogie: a beam that dips between its axles, a spring each
+    side of an axle's box, the air spring the car rests on, a damper."""
+    x = e * 1.14
+    box('beam', (x - .08, -1.42, .60), (x + .08, 1.42, .76), dark, .05, at)
+    box('belly', (x - .08, -.56, .42), (x + .08, .56, .68), dark, .08, at)
+    rod('air spring', [(e * 1.06, 0, .74), (e * 1.06, 0, .95)], .25, grey('rubber', 0x1b232e, .8), at, 28)
+    rod('damper', [(e * 1.27, -.95, .84), (e * 1.27, .55, .84)], .035, light, at)
+    for w in (-1.05, 1.05):
+        box('axle box', (x - .08, w - .17, .27), (x + .10, w + .17, .60), dark, .06, at)
+        rod('cap', [(x + e * .09, w, .43), (x + e * .13, w, .43)], .105, light, at, 24)
+        for q in (-.27, .27):
+            rod('spring', [(x, w + q, .44), (x, w + q, .62)], .07, light, at, 16)
+
+
+WHEEL = ('tread', 'lip', 'hub', 'spoke', 'well')
+
+
+def wheel(e, w, at, r=.43):
+    """A wheel: a bright tread, a dished web cut by five windows, a hub."""
+    steel, web = grey('tread', 0xc9d6e2, .22, 1.), grey('web', pick(0x8b98a6, 0x93a7bf), .45, .3)
+    n = 80
+    a = np.linspace(0, 2 * math.pi, n + 1)
+    x = e * .80
+    def ring(name, r0, r1, x0, x1, mat):
+        rr = (r0, r0, r1, r1)
+        xx = (x - e * .1, x + e * x0, x + e * x1, x - e * .1)
+        v = np.stack([np.stack([np.full(n + 1, b), w + c * np.cos(a), .43 + c * np.sin(a)], -1) for c, b in zip(rr, xx)], 1).reshape(-1, 3)
+        ob = mesh(name, v, lattice(n + 1, 4), mat, soft=False)
+        ob.matrix_world = at
+    ring('tread', r - .055, r, .05, .05, steel)
+    ring('lip', .30, r - .05, .0, .02, web)
+    ring('hub', .0, .15, .05, .03, web)
+    # Between the hub and the rim, five spokes: what is seen to turn.
+    for k in range(5):
+        t0 = k * 2 * math.pi / 5 + .3
+        t = np.linspace(t0 - .33, t0 + .33, 9)
+        lo, hi = .13, .32
+        v = np.concatenate([np.stack([np.full(9, x), w + c * np.cos(t0 + (t - t0) * q), .43 + c * np.sin(t0 + (t - t0) * q)], -1)[:, None] for c, q in ((lo, 1.25), (hi, .8))], 1).reshape(-1, 3)
+        ob = mesh('spoke', v, lattice(9, 2), web)
+        ob.matrix_world = at
+    rod('well', [(x - e * .09, w, .43), (x - e * .06, w, .43)], r - .06, grey('well', 0x10161f, .9), at, 40)
+
+
 def train():
     side, head, face = paint('side'), paint('head-turned' if P.turned else 'head'), paint('face')
     white = grey('roof', pick(0xdfe8ee, 0xb7c9da), .5)
-    under, black, steel = grey('under', 0x2a3644, .7), grey('gangway', 0x141d2a, .8), grey('wheel', 0x9aa8b6, .3, 1.)
+    under, light, black = grey('under', pick(0x4b5866, 0x4a5d74), .55), grey('cases', pick(0x5d6b79, 0x5d728b), .5), grey('gangway', 0x141d2a, .8)
     sec = ring()
     n = len(sec)
 
@@ -388,19 +466,25 @@ def train():
         body(k, k == 0).matrix_world = at @ Matrix.Translation((0, 0, SILL))
         for y in (2.9, LEN - 2.9):
             bogie = at @ Matrix.Translation((0, y, 0))
+            box('motor', (-.62, -.86, .24), (.62, .86, .78), black, .06, bogie)
             for e in (-1, 1):
-                box('frame', (e * 1.12 - .09, -1.35, .38), (e * 1.12 + .09, 1.35, .66), under, .05, bogie)
-                for w in (-1.05, 1.05):
-                    rod('wheel', [(e * .70 - .07, w, .43), (e * .70 + .07, w, .43)], .43, steel, bogie, 28)
-                    rod('box', [(e * 1.0, w, .43), (e * 1.24, w, .43)], .15, under, bogie)
-        for y0, y1, z0 in ((5.4, 8.2, .36), (8.6, 10.3, .46), (10.8, 13.9, .36)):
+                undercarriage(e, bogie, under, light)
+                # Drawn alone, a car leaves its near wheels out: they turn.
+                if not STUDIO or e == math.copysign(1, AWAY):
+                    for w in (-1.05, 1.05):
+                        wheel(e, w, bogie)
+        # What hangs under the floor: cases, close together, and a rail along
+        # their feet.
+        for y0, y1, z0 in ((4.75, 6.5, .34), (6.6, 8.5, .28), (8.62, 9.5, .42), (9.6, 11.9, .28), (12.0, 13.1, .36), (13.2, 14.7, .32)):
             for e in (-1, 1):
                 box('gear', (e * 1.02 - .3, y0, z0), (e * 1.02 + .3, y1, .95), under, .05, at)
+                for j in range(int((y1 - y0) / .42)):
+                    box('lid', (e * 1.33 - .012, y0 + .12 + j * .42, z0 + .13), (e * 1.33 + .012, y0 + .42 + j * .42, .80), light, .02, at)
         box('cooler', (-1.0, 7.2, SILL + TALL - .12), (1.0, 11.2, SILL + TALL + .24), white, .12, at)
         if k < P.cars - 1:
             box('gangway', (-.62, -.6, SILL + .12), (.62, .1, SILL + 2.3), black, .04, at)
         if k == 0:
-            box('skirt', (-1.15, LEN - 1.5, .30), (1.15, LEN - .42, .98), under, .12, at)
+            box('skirt', (-1.41, LEN - 1.5, .30), (1.41, LEN - .42, .98), under, .12, at)
             box('coupler', (-.16, LEN - .6, .62), (.16, LEN + .12, .88), under, .05, at)
         if k in (1, 4) and P.part != 'side':
             z = SILL + TALL + .12
@@ -408,10 +492,13 @@ def train():
             rod('low arm', [(0, 15.0, z), (0, 16.5, z + .62)], .05, under, at)
             rod('high arm', [(0, 16.5, z + .62), (0, 15.1, z + 1.28)], .04, under, at)
             rod('shoe', [(-.85, 15.1, z + 1.20), (-.6, 15.1, z + 1.30), (.6, 15.1, z + 1.30), (.85, 15.1, z + 1.20)], .035, under, at)
+    if not DAY:
+        for k in range(int(P.cars)):
+            spill(P.head + k * (LEN + .55))
     # What its lamps throw ahead.
     if not DAY:
         beam = bpy.data.lights.new('beam', 'SPOT')
-        beam.energy, beam.spot_size, beam.spot_blend, beam.color, beam.shadow_soft_size = 2600, .7, .8, (1, .95, .82), .3
+        beam.energy, beam.spot_size, beam.spot_blend, beam.color, beam.shadow_soft_size = 5200, .7, .8, (1, .95, .82), .3
         ob = bpy.data.objects.new('beam', beam)
         scene.collection.objects.link(ob)
         ob.location = line(P.head - 1.2, 0, RAIL + 2.)
@@ -424,6 +511,8 @@ def far():
     ink = Mat('grown', 1 / pick(13000, 9000))
     col = ink.node('ShaderNodeVertexColor', layer_name='col').outputs[0]
     ink = ink.plain(col, 1., Specular_IOR_Level=0.)
+    lit = Mat('lit', 1e-6)
+    lit = lit.close(lit.node('ShaderNodeEmission', {'Color': lit.node('ShaderNodeVertexColor', layer_name='col').outputs[0]}).outputs[0])
     d = 4200.
     a, r = np.meshgrid(np.linspace(math.pi, 2 * math.pi, 1500), np.linspace(0, 1, 260) ** 1.15, indexing='ij')
     ridge = lambda k, s: 1 - np.abs(value(a * k, r * 1.6, s) * 2 - 1)
@@ -436,12 +525,23 @@ def far():
     # Snow lies to an uneven line, lower down the gullies than on the ribs.
     snowline = .50 + (value(a * 7, r * 0, 4) - .5) * .16 + (value(a * 26, r * 0, 5) - .5) * .13 + (cut - .55) * .42 + (fbm(a * 60, r * 40, 4, 6) - .5) * .16
     snow = smooth(-.035, .035, h - snowline)[..., None]
-    rock = np.array(lin(pick(0x4a75ab, 0x23508f))) * (.82 + .36 * fbm(a * 30, r * 30, 4, 7))[..., None]
-    c = rock * (1 - snow) + np.array(lin(pick(0xf8fcff, 0xc9defa))) * snow
-    # Its foot is in the haze over the lake.
-    mist = np.clip(1 - h / .42, 0, 1)[..., None] ** 1.5 * .55
-    c = c * (1 - mist) + np.array(AIR) * mist
-    mesh('fuji', v, lattice(*a.shape)[:, ::-1], ink, soft=True, colors=c.reshape(-1, 3))
+    # So far off, the light is all that gives it a shape: it is laid on with
+    # the paint, lower and more from the side than it falls, so that one flank
+    # shines, the other is in its own shade, and every rib has two sides.
+    g = v.reshape(*a.shape, 3)
+    m = np.cross(np.gradient(g, axis=1), np.gradient(g, axis=0))
+    m /= np.linalg.norm(m, axis=-1, keepdims=True) + 1e-9
+    m *= np.sign(m[..., 2:] + 1e-9)
+    low = np.array((.90, -.30, .30)) / np.linalg.norm((.90, -.30, .30))
+    cone = np.stack([np.cos(a), np.sin(a), np.full(a.shape, .5)], -1) / math.hypot(1, .5)
+    fall = smooth(-.10, .80, (cone * low).sum(-1) * .55 + (m * low).sum(-1) * .55)[..., None]
+    grain = (.86 + .28 * fbm(a * 30, r * 30, 4, 7))[..., None]
+    paint = lambda shade, lit: np.array(lin(shade)) * (1 - fall) + np.array(lin(lit)) * fall
+    c = paint(*pick((0x3a69ad, 0x6d9bd6), (0x13306c, 0x3f72bd))) * grain * (1 - snow) + paint(*pick((0xa3c2ec, 0xffffff), (0x5a80c8, 0xeef6ff))) * snow
+    # Its foot is in the haze over the lake, which thins as it climbs.
+    mist = np.clip(1 - h / .50, 0, 1)[..., None] ** 1.35 * pick(.70, .74)
+    c = c * (1 - mist) + np.array(lin(pick(0xbfe2f8, 0x4c97c6))) * mist
+    mesh('fuji', v, lattice(*a.shape)[:, ::-1], lit, soft=True, colors=c.reshape(-1, 3))
     # Two folds of wooded hills, the nearer one down at the water.
     for y0, deep, tall, seed, tone in ((2300., 500., 118., 21, (0x7fb1c4, 0x2f6a96)), (1500., 420., 62., 33, (0x6aa596, 0x1d4f78))):
         x, t = np.meshgrid(np.linspace(-2600, 2600, 2200), np.linspace(0, 1, 26), indexing='ij')
@@ -475,12 +575,12 @@ def lake():
     away = m.node('ShaderNodeVectorMath', {0: where}, operation='LENGTH').outputs[1]
     fade = m.math('DIVIDE', 1., m.math('ADD', 1., m.math('MULTIPLY', away, .030)))
     # Drawn in parts, the lake is drawn at several times (t, in seconds): a
-    # wave comes on toward us, and changes as it comes.
-    dims = '4D' if P.part else '3D'
+    # wave comes on toward us, and changes as it comes. The still one is its own.
 
     def rip(sx, sy, scale, detail, comes=0., turns=0.):
         at = m.node('ShaderNodeMapping', {'Vector': where, 'Location': (P.t * comes * .4 * sx, P.t * comes * sy, 0.), 'Scale': (sx, sy, 1.)}).outputs[0]
-        return m.node('ShaderNodeTexNoise', {'Vector': at, 'W': P.t * turns, 'Scale': scale, 'Detail': detail, 'Roughness': .5}, noise_dimensions=dims).outputs[0]
+        when = {'W': P.t * turns} if P.part else {}
+        return m.node('ShaderNodeTexNoise', {'Vector': at, **when, 'Scale': scale, 'Detail': detail, 'Roughness': .5}, noise_dimensions='4D' if P.part else '3D').outputs[0]
     # A long slow swell, the breeze's ripples on it, and still patches
     # where it does not reach.
     calm = m.node('ShaderNodeMapRange', {'Value': rip(.35, 1., .055, 2.), 1: .40, 2: .62, 3: .22, 4: 1.}).outputs[0]
@@ -488,7 +588,7 @@ def lake():
     bump = m.node('ShaderNodeBump', {'Height': height, 'Strength': m.math('MULTIPLY', fade, pick(.62, .60)), 'Distance': .16}).outputs[0]
     fres = m.node('ShaderNodeFresnel', {'IOR': 1.36, 'Normal': bump}).outputs[0]
     tone = m.mix(m.node('ShaderNodeMapRange', {'Value': away, 1: 8., 2: 260.}).outputs[0], lin(pick(0x22b4d2, 0x0f5f8e)), lin(pick(0x1c84c8, 0x0b3f7c)))
-    deep = m.node('ShaderNodeMixShader', {0: .5, 1: m.node('ShaderNodeEmission', {'Color': tone, 'Strength': pick(.75, .42)}).outputs[0], 2: m.node('ShaderNodeBsdfDiffuse', {'Color': tone}).outputs[0]}).outputs[0]
+    deep = m.node('ShaderNodeMixShader', {0: .5, 1: m.node('ShaderNodeEmission', {'Color': tone, 'Strength': 0. if CAST else pick(.75, .42)}).outputs[0], 2: m.node('ShaderNodeBsdfDiffuse', {'Color': tone}).outputs[0]}).outputs[0]
     gloss = m.node('ShaderNodeBsdfGlossy', {'Color': (1., 1., 1.), 'Roughness': m.node('ShaderNodeMapRange', {'Value': away, 1: 10., 2: 900., 3: .02, 4: .16}).outputs[0], 'Normal': bump}).outputs[0]
     m = m.close(m.node('ShaderNodeMixShader', {0: fres, 1: deep, 2: gloss}).outputs[0])
     mesh('lake', [(-9000, -40, 0), (9000, -40, 0), (9000, 9000, 0), (-9000, 9000, 0)], [(0, 1, 2, 3)], m)
@@ -552,8 +652,8 @@ def platform():
     m = Mat('sign')
     uv = m.node('ShaderNodeUVMap').outputs[0]
     pic = m.picture('sign.png', False, uv)
-    sign = m.plain(pic, .6, Emission_Color=pic, Emission_Strength=pick(.06, .95), Specular_IOR_Level=.2)
-    x, y, w, tall, low = P.sign, P.signy, 1.08, .975, FLOOR + 1.0
+    sign = m.plain(pic, .6, Emission_Color=pic, Emission_Strength=pick(.06, .80), Specular_IOR_Level=.2)
+    x, y, w, tall, low = P.sign, P.signy, 1.08, .975, FLOOR + 1.8
     metal = grey('chrome', pick(0xe4edf4, 0xa9c0d8), .22, pick(.6, 1.))
     mesh('sign', [(x - w, y - .071, low), (x + w, y - .071, low), (x + w, y - .071, low + tall), (x - w, y - .071, low + tall)], [(0, 1, 2, 3)], sign, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
     box('case', (x - w - .035, y - .07, low - .035), (x + w + .035, y + .07, low + tall + .035), metal, .025)
@@ -568,13 +668,18 @@ def platform():
     rod('cup', [(x, y, top - .05), (x, y, top + .07)], .12, metal, sides=24)
     m = Mat('globe')
     milk = m.plain(lin(0xffffff), .12, Emission_Color=lin(pick(0xffffff, 0xffe2b0)), Emission_Strength=pick(.25, 7.), Coat_Weight=1.)
-    ball('globe', (x, y, top + .25), .23, milk, 48)
+    globe = ball('globe', (x, y, top + .25), .23, milk, 48)
+    globe.visible_shadow = False         # the light below is inside it
     if not DAY:
-        glow = bpy.data.lights.new('glow', 'POINT')
-        glow.energy, glow.color, glow.shadow_soft_size = 130, (1, .80, .52), .24
-        ob = bpy.data.objects.new('glow', glow)
-        scene.collection.objects.link(ob)
-        ob.location = (x, y - .1, top + .25)
+        # What it gives all round, and the pool it makes at its foot.
+        for kind, power, color in (('POINT', 420, (1, .74, .42)), ('SPOT', 1500, (1, .64, .28))):
+            glow = bpy.data.lights.new('glow', kind)
+            glow.energy, glow.color, glow.shadow_soft_size = power, color, .24
+            if kind == 'SPOT':
+                glow.spot_size, glow.spot_blend = 1.25, 1.
+            ob = bpy.data.objects.new('glow', glow)
+            scene.collection.objects.link(ob)
+            ob.location = (x, y - .1, top + .25)
 
     if P.bench:
         x, y = P.bench, P.benchy
@@ -604,7 +709,7 @@ def lights():
     tex = t.nodes.new('ShaderNodeTexEnvironment')
     tex.image = dome
     bg = next(n for n in t.nodes if n.type == 'BACKGROUND')
-    bg.inputs['Strength'].default_value = pick(.86, 1.15)
+    bg.inputs['Strength'].default_value = pick(.86, P.dusk)
     t.links.new(tex.outputs[0], bg.inputs['Color'])
 
     def sun(to, power, color, soft, shine):
@@ -615,11 +720,10 @@ def lights():
         ob.rotation_euler = Vector(to).to_track_quat('Z', 'Y').to_euler()
         return ob
     disc = ((P.sx - .5) * W / H / P.f, 1, (P.hz - P.sy) / P.f)
-    # The disc is before us, so it lights edges and the water; what faces us
-    # is lit from over our right shoulder: the train's side, the arches, the
-    # sign.
-    sun(disc, pick(1.2, 1.0), pick((1, .97, .9), (.62, .80, 1)), .03, pick(.012, .05))
-    sun((.62, -.70, .62), pick(2.25, .5), pick((1, .965, .90), (.60, .78, 1)), .05, 1.)
+    # The disc is before us, so it lights edges and the water; the rest is the
+    # key's.
+    sun(disc, pick(1.2, 1.0), pick((1, .97, .9), (.62, .80, 1)), .03, .012)
+    sun(KEY, pick(2.6, P.moon), pick((1, .955, .87), (.70, .85, 1)), .03, 1.)
 
 
 def shoot(alpha=False):
@@ -691,16 +795,27 @@ def parts():
     back = [ob for ob in line_ if ob.name.split('.')[0].split(' ')[0] in ('mast', 'arm', 'brace', 'stay', 'contact', 'messenger', 'feeder', 'deck', 'rail')
             or ob.name in (f'course {side}', f'parapet {side}')]
     fore = [ob for ob in line_ if ob not in back]
-    seen = {'far': [ob for ob in shore if ob not in town or DAY] + water + back, 'near': water + fore + stand, 'water': water}.get(P.part)
+    seen = {'far': [ob for ob in shore if ob not in town or DAY] + water + back, 'near': water + fore + stand, 'cast': water + fore + stand, 'water': water}.get(P.part)
     if seen is None:
         seen = [town[int(P.part[-1])]]
     for ob in shore + water + line_ + stand:
         ob.visible_camera = ob in seen
-    if P.part in ('near', 'water'):
+    if CAST:
+        # Nothing shines but the train, and it is everywhere.
+        scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.
+        for ob in list(bpy.data.objects):
+            if ob.type == 'LIGHT':
+                bpy.data.objects.remove(ob)
+            elif ob.name in ('sign', 'globe'):
+                ob.data.materials.clear()
+                ob.data.materials.append(grey('unlit', 0x8a94a0, .6))
+        for k in range(-3, 9):
+            spill(P.head + k * (LEN + .55))
+    if P.part in ('near', 'water', 'cast'):
         # What is seen over the parapet is the far part's.
         s = np.arange(-56, 380, .5)
         a = -side * (2.35 + .04)
-        curtain = ribbon('curtain', s, (a, a), (DECK + .40, 80.), None)
+        curtain = ribbon('curtain', s, (a, a), (WALL - .02, 80.), None)
         curtain.is_holdout = True
         for ray in ('diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'):
             setattr(curtain, f'visible_{ray}', False)
@@ -716,7 +831,7 @@ def parts():
 # The studio's box: its middle along the car and over the rail, its width
 # and its height, in metres.
 STUDIO_BOX = {'side': (P.head + LEN * 1.5 + .55, RAIL + 2.55, 21.0, 5.6), 'head': (P.head + LEN / 2, RAIL + 2.55, 21.0, 5.6), 'face': (P.head, RAIL + 2.05, 4.0, 4.4),
-              'arm': (P.head + LEN + .55 + 3.7, RAIL + 4.55, 2.4, 1.8)}
+              'arm': (P.head + LEN + .55 + 3.7, RAIL + 4.55, 2.4, 1.8), 'wheel': (P.head + LEN + .55 + 1.85, RAIL + .43, .90, .90)}
 
 lights()
 if STUDIO:
@@ -729,6 +844,12 @@ if STUDIO:
     if P.part == 'arm':
         for ob in car:
             ob.visible_camera = ob.name.split('.')[0] in ('foot', 'low arm', 'high arm', 'shoe')
+    for ob in car:
+        turns = ob.name.split('.')[0] in WHEEL
+        if P.part == 'wheel':
+            ob.visible_camera = turns
+        elif turns:
+            ob.is_holdout = True
     shoot(alpha=True)
 elif P.part:
     parts()

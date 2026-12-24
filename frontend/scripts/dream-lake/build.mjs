@@ -20,6 +20,9 @@ import { chromium } from 'playwright'
 import { MARK_INK, MARK_ROAD } from '../../src/components/ui/markPaths.js'
 
 export const REV = 3
+// How many moments of the clouds are drawn, for the app to melt one into the
+// next (the last into the first).
+const CLOUDS = 6
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const FRONT = resolve(HERE, '../..')
@@ -28,6 +31,9 @@ const FACES = join(FRONT, 'node_modules/@fontsource')
 const python = process.env.DREAM_PYTHON || 'python3'
 const only = (process.argv.find(a => a.startsWith('--only=')) ?? '').slice(7).split(',').filter(Boolean)
 const wants = part => only.length === 0 || only.includes(part)
+
+// DREAM_SPP renders rougher, to look at it sooner: never what is committed.
+const spp = samples => Number(process.env.DREAM_SPP) || samples
 
 // DREAM_WORK keeps the folder the renders are made in, to look at them.
 const work = process.env.DREAM_WORK || mkdtempSync(join(tmpdir(), 'dream-lake-'))
@@ -84,12 +90,12 @@ try {
     // missions and Depart leave open. The rest is where things stand in it,
     // in metres: scene.py.
     const frames = {
-      'lake-*': [1080, 2337, 128, ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
-        ['edge=8.2', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'fuji=1100']],
-      'lake-*-wide': [1920, 1200, 128, ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
-        ['edge=9.6', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=2.42', 'bench=1.2', 'benchy=8.2', 'head=3.5', 'fuji=900']],
-      'front-*': [1920, 1080, 128, ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36', 'cl=.3'],
-        ['turned=1', 'off=6', 'edge=9.6', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=2.42', 'head=3', 'fuji=1150', 'fujih=1050', 'bench=3.6', 'benchy=8.2']],
+      'lake-*': [1080, 2337, spp(96), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
+        ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'fuji=1100']],
+      'lake-*-wide': [1920, 1200, spp(96), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
+        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'head=3.5', 'fuji=900']],
+      'front-*': [1920, 1080, spp(96), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36', 'cl=.3'],
+        ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'fuji=1150', 'fujih=1050', 'bench=3.6', 'benchy=8.2']],
     }
     const hours = [['night', '0', '1.0', '.22'], ['day', '1', '.96', '.07']]
     // The two Today moves, in the parts it is moved in (scene.py's `part`),
@@ -110,14 +116,14 @@ try {
           const row = v => (Math.round(Math.min(1, Math.max(0, v)) * height) / height).toFixed(6)
           const band = (up, down) => [`top=${row(hz - up * f)}`, `foot=${row(hz + down * f)}`]
           const file = part => join(OUT, `${id}-${part}.webp`)
-          const scene = (part, keys, spp = samples) => run(python, [join(HERE, 'scene.py'), `${part}.bin`, ...size, String(spp), day, ...frame, ...place, ...keys])
-          run('./sky', ['env', 'env.bin', '2048', '1024', ...air, 'cloud=0'])
+          const scene = (part, keys, rays = samples) => run(python, [join(HERE, 'scene.py'), `${part}.bin`, ...size, String(rays), day, ...frame, ...place, ...keys])
+          run('./sky', ['env', 'env.bin', '2048', '1024', ...air, 'cloud=.55'])
           run('./sky', ['air', 'air.bin', String(width / 2), String(Math.round(height / 2)), ...air])
           art('finish', 'air.bin', file('air'), exposure, bloom)
           const boxes = { air: [0, 0, 1, 1] }
-          const cut = (part, keys, spp, behind = []) => {
-            scene(part, [`part=${part}`, ...keys], spp)
-            art('part', `${part}.bin`, 'air.bin', file(part), ...behind, ...light, ...keys)
+          const cut = (part, keys, rays, behind = []) => {
+            scene(part, [`part=${part}`, ...keys], rays)
+            art('part', `${part}.bin`, 'air.bin', file(part), ...behind, `tall=${height}`, ...light, ...keys)
             boxes[part] = JSON.parse(readFileSync(join(work, `${id}-${part}.json`), 'utf8'))
           }
           const out = band(1, .097)
@@ -129,16 +135,24 @@ try {
               run('./sky', ['star', 'star.bin', size[0], String(Math.round(height * down)), ...air, `down=${down}`, `hand=${hand}`])
               art('lone', 'star.bin', file(`star${hand}`), `exposure=${exposure}`)
               boxes[`star${hand}`] = [0, 0, 1, down]
-              cut(`town${hand}`, band(.105, .097), 48, ['far.bin', ...out.map(k => `b${k}`)])
+              cut(`town${hand}`, band(.105, .097), spp(48), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
             }
           }
+          if (day === '0') {
+            const [top, foot] = band(.06, .27).map(k => Number(k.split('=')[1]))
+            scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(64))
+            art('cast', 'cast.bin', file('cast'), '1.6')
+            boxes.cast = [0, top, 1, Number((foot - top).toFixed(6))]
+          }
           // The waves the near part's own water melts into, a moment apart.
-          const [top, foot] = band(.024, .215).map(k => Number(k.split('=')[1]))
+          const [top, foot] = band(.024, .27).map(k => Number(k.split('=')[1]))
           for (const wave of [1, 2, 3, 4, 5]) {
-            scene('wave', ['part=water', `t=${wave * .6}`, `top=${top}`, `foot=${foot}`], 64)
+            scene('wave', ['part=water', `t=${wave * .6}`, `top=${top}`, `foot=${foot}`], spp(64))
             art('lone', 'wave.bin', file(`wave${wave}`), `exposure=${exposure}`)
             boxes[`wave${wave}`] = [0, top, 1, Number((foot - top).toFixed(6))]
           }
+          art('ripple', 'wave.bin', file('ripple'), String(f), String(hz), String(width / height), String(top), String(foot))
+          boxes.ripple = boxes.wave1
           const all = existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}
           all[id] = boxes
           const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": [${box.join(', ')}]`).join(',\n')}\n  }`)
@@ -152,18 +166,25 @@ try {
       const [, , , frame, place] = frames['lake-*']
       for (const [name, day, exposure, bloom] of hours) {
         const light = [`exposure=${exposure}`, `bloom=${bloom}`], file = part => join(OUT, `${part}-${name}.webp`)
-        run('./sky', ['bank', 'bank.bin', '2240', '420', day, ...frame, 'ar=.4621'])
-        art('lone', 'bank.bin', file('clouds'), light[0], 'q=70', 'melt=6')
-        run('./sky', ['env', 'env.bin', '2048', '1024', day, ...frame, 'ar=.4621', 'cloud=0'])
-        for (const [part, w, h, cars] of [['side', 1680, 448, 3], ['head', 1680, 448, 3], ['face', 400, 440, 2], ['arm', 192, 144, 3]]) {
-          run(python, [join(HERE, 'scene.py'), `${part}.bin`, String(w), String(h), '48', day, ...frame, ...place, `cars=${cars}`, `part=${part}`])
+        for (let moment = 0; moment < CLOUDS; moment++) {
+          run('./sky', ['bank', 'bank.bin', '1920', '360', day, ...frame, 'ar=.4621', `turn=${moment / CLOUDS}`])
+          art('lone', 'bank.bin', file(`clouds${moment}`), light[0], 'q=62', 'melt=6')
+        }
+        run('./sky', ['env', 'env.bin', '2048', '1024', day, ...frame, 'ar=.4621', 'cloud=.55'])
+        for (const [part, w, h, cars] of [['side', 1680, 448, 3], ['head', 1680, 448, 3], ['face', 400, 440, 2], ['arm', 192, 144, 3], ['wheel', 160, 160, 3]]) {
+          run(python, [join(HERE, 'scene.py'), `${part}.bin`, String(w), String(h), String(spp(48)), day, ...frame, ...place, `cars=${cars}`, `part=${part}`])
         }
         art('lone', 'head.bin', file('car-head'), ...light, 'nose=1', 'x1=.9905')
         art('lone', 'side.bin', file('car-side'), ...light, 'x0=.0357', 'x1=.9905')
         art('lone', 'face.bin', file('car-face'), ...light)
         art('lone', 'arm.bin', file('car-arm'), light[0])
+        art('wheel', 'wheel.bin', file('car-wheel'), exposure)
         art('wet', file('car-side'), file('car-wet'), day === '0' ? '1.35' : '1')
       }
+      art('shine', 'side-lit.png', OUT)
+      art('shade', join(OUT, 'car-shade.webp'))
+      art('mist', join(OUT, 'mist-night.webp'), '9cc4ea')
+      art('mist', join(OUT, 'mist-day.webp'), 'ffffff')
     }
     if (wants('lake')) for (const [name, day, exposure, bloom] of hours) {
       for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames)) {

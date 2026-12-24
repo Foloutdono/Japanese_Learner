@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter as blur, zoom
+from scipy.ndimage import gaussian_filter as blur, rotate, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
 
@@ -97,14 +97,17 @@ def lay(y, a, out, q, top, foot, whole=False):
         f.write('[%s]' % ', '.join(f'{v:.5f}' for v in box))
 
 
-def part(f, sky, out, behind=None, exposure=1., bloom=.22, top=0., foot=1., btop=0., bfoot=1., q=82, shine=1.):
+def part(f, sky, out, behind=None, exposure=1., bloom=.22, top=0., foot=1., btop=0., bfoot=1., q=82, shine=1., tall=0.):
     """A part of the place. `sky` is the air behind it, the whole frame; and
     where another part stands between the two, `behind` is that one, from
     `btop` to `bfoot`: the far windows shine on the dark shore, and lit over
-    the sky they would come off it green."""
+    the sky they would come off it green. `tall` is the whole frame's rows: a
+    band is a row more or less than its share of them, and worked out from a
+    thin one they put what is behind it some rows off."""
     x, b = load(f), load(sky)
     h, w = x.shape[:2]
-    full = round(h / (foot - top))
+    full = round(tall or h / (foot - top))
+    foot = top + h / full
     b = zoom(b, (full / b.shape[0], w / b.shape[1], 1), order=1)
     if behind:
         k = load(behind)
@@ -158,6 +161,109 @@ def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., m
     lay(y, a, out, q, 0., 1., whole=True)
 
 
+def cast(f, out, gain=1.):
+    """How much of the train's light falls on each place (scene.py's `cast`):
+    a mask, for the app to show the light through as it goes by."""
+    x = load(f)
+    v = (x[..., :3] * (.35, .5, .15)).sum(2)
+    v = blur(v, 1.2)[::2, ::2]
+    a = srgb(shoulder(v * gain))
+    im = Image.fromarray((np.dstack([a * 0 + 1] * 3 + [a]) * 255 + .5).astype('u1'), 'RGBA')
+    im.save(out, quality=1, method=6)
+
+
+def shine(lit, to):
+    """The train's light, on the move: what a car's windows (`lit`, the
+    livery's own) throw down on what it goes by, sharp under the sill and
+    spread as it falls; the pool its lamps push ahead of it on the line; and
+    the glare of one of them."""
+    im = np.asarray(Image.open(lit).convert('RGB')).astype('f4') / 255
+    row = (im ** 2.2).max(2)[round(im.shape[0] * .18):round(im.shape[0] * .62)].mean(0)
+    # A metre is 24 of it; three spare at each end.
+    m, W, H = 24, round(25.5 * 24), 192
+    x = np.zeros(W)
+    x[3 * m:3 * m + round(19.5 * m)] = np.interp(np.linspace(0, 1, round(19.5 * m)), np.linspace(0, 1, len(row)), row / row.max())
+    down = np.linspace(0, 1, H)
+    a = np.stack([blur(x, (.10 + 1.5 * d ** 1.3) * m) for d in down])
+    a = a / a.max() * smooth(0, .035, down)[:, None] * smooth(1, .72, down)[:, None]
+    c = np.array([1, .80, .46]) * (1 - down[:, None, None] ** .6) + np.array([1, .56, .24]) * down[:, None, None] ** .6
+    write(np.dstack([np.repeat(c, W, 1), np.clip(a * 1.1, 0, 1)]), f'{to}/car-cast.webp', 82)
+    # The pool: from the nose, at the right, 24 metres on.
+    v, u = np.meshgrid(np.linspace(-1, 1, 96), np.linspace(1, 0, 480), indexing='ij')
+    wide = .34 + .66 * smooth(0, .4, u)
+    a = np.exp(-(v / wide) ** 2 * 2.6) * smooth(0, .05, u) * np.exp(-u * 3.) * smooth(1, .8, u) * smooth(1, .7, np.abs(v))
+    write(np.dstack([np.full_like(a, k) for k in (1, .93, .76)] + [np.clip(a * 1.15, 0, 1)]), f'{to}/car-beam.webp', 82)
+    # The glare: a hot middle, a wide breath, and the lens's own thin stroke.
+    y, x = np.mgrid[-1:1:320j, -1:1:320j]
+    r = np.hypot(x, y)
+    a = np.exp(-(r / .062) ** 2) + .62 * np.exp(-r / .10) + .26 * np.exp(-(r / .44) ** 2)
+    a = a + .60 * np.exp(-np.abs(y) / .012) * np.exp(-np.abs(x) / .28) + .22 * np.exp(-np.abs(x) / .012) * np.exp(-np.abs(y) / .12)
+    a = np.clip(a, 0, 1) * smooth(1, .72, r)
+    hot = np.clip(a * 1.5, 0, 1)[..., None]
+    write(np.dstack([np.array([1, .84, .56]) * (1 - hot) + np.array([1, .985, .94]) * hot, a]), f'{to}/car-glare.webp', 82)
+
+
+def ripple(f, out, focal, hz, ar, top, foot, eye=4.):
+    """Where the lake gives a light back: on the faces of its ripples that look
+    at us, close and thin far off and long near by, inside the water's own
+    outline (a wave of it, `f`). A mask."""
+    water = np.clip(load(f)[..., 3], 0, 1)[::2, ::2]
+    H, W = water.shape
+    v, u = np.meshgrid(top + (np.arange(H) + .5) / H * (foot - top), (np.arange(W) + .5) / W, indexing='ij')
+    z = eye * focal / np.maximum(v - hz, 1e-3)
+    x, dz = (u - .5) * ar / focal * z, z * z / (eye * focal) * (foot - top) / H
+    rng = np.random.default_rng(4)
+    n, all_ = 0, 0
+    for long, deep, much in ((5.2, 1.3, .55), (2.1, .52, .9), (.9, .22, 1.), (.42, .10, .8)):
+        g = rng.random((256, 256))
+        i, j = np.floor(z / deep), np.floor(x / long)
+        a, b = z / deep - i, x / long - j
+        a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+        at = lambda p, q: g[(i + p).astype(int) % 256, (j + q).astype(int) % 256]
+        w = much * np.clip(1.5 - dz / deep, 0, 1)          # finer than a row of the picture, it is even
+        n = n + w * ((at(0, 0) * (1 - b) + at(0, 1) * b) * (1 - a) + (at(1, 0) * (1 - b) + at(1, 1) * b) * a - .5)
+        all_ = all_ + w * w
+    a = smooth(-.55, 1.15, n / np.sqrt(all_ + .04) * 3.2)
+    im = Image.fromarray((np.dstack([a * 0 + 1] * 3 + [a * water]) * 255 + .5).astype('u1'), 'RGBA')
+    im.save(out, quality=1, alpha_quality=70, method=6)
+
+
+def shade(out):
+    """What a car keeps the light off, on the line under it."""
+    a = np.zeros((48, 352))
+    a[8:-8, 16:-16] = 1
+    a = blur(a, 5) * .62
+    write(np.dstack([a * 0 + k for k in srgb(lin(0x061233))] + [a]), out, 80)
+
+
+def mist(out, hue):
+    """The breath that lies on the lake at the foot of the far shore: a strip
+    that joins its own end, in long banks with holes in them."""
+    rng, (H, W) = np.random.default_rng(12), (72, 1024)
+    n = sum(k * (lambda b: b / b.std())(blur(rng.normal(size=(H, W)), s, mode=('nearest', 'wrap'))) for k, s in ((1., (10, 80)), (.62, (6, 35)), (.34, (2.6, 13)), (.14, (1.2, 5))))
+    y = np.linspace(0, 1, H)[:, None]
+    a = smooth(-.7, 2.1, n / 1.24 + 1.1 * np.exp(-((y - .66) / .20) ** 2) - .45) * smooth(0, .45, y) * smooth(1, .80, y)
+    write(np.dstack([a * 0 + k for k in srgb(lin(hue))] + [a * .85]), out, 60)
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def wheel(f, out, exposure=1.):
+    """A wheel, for the app to turn: its light is taken off it, or it would
+    turn with it (its five spokes, laid one on the other), and it is seen as
+    a turning thing is, its spokes a little drawn out."""
+    x = load(f)
+    side = x.shape[0]
+    y = sum(rotate(x, 72 * k + d, reshape=False, order=1) for k in range(5) for d in (-7, -3.5, 0, 3.5, 7)) / 25
+    v, u = np.mgrid[0:side, 0:side] - (side - 1) / 2
+    disc = np.clip(.43 / .90 * side - np.hypot(u, v) + .5, 0, 1)
+    c = y[..., :3] / np.maximum(y[..., 3:], 1e-3)
+    write(np.dstack([srgb(shoulder(c * exposure * 1.9)), disc]), out, 84)
+
+
 def wet(src, out, gain=1.):
     """A car as the lake gives it back, from its side: ripples draw what is
     lit out long, up and down."""
@@ -165,7 +271,8 @@ def wet(src, out, gain=1.):
     x = np.asarray(im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).astype('f4') / 255
     x = np.pad(np.dstack([x[..., :3] ** 2.2 * x[..., 3:], x[..., 3]]), ((60, 60), (0, 0), (0, 0)))
     x = blur(x, (11, 1.6, 0))[60:-60]
-    write(np.dstack([srgb(x[..., :3] / np.maximum(x[..., 3:], 1e-3) * gain), x[..., 3]]), out, 80)
+    tint = np.array([1.1, .80, .48] if gain > 1 else [1, 1, 1])        # by night it is lamplight
+    write(np.dstack([srgb(x[..., :3] / np.maximum(x[..., 3:], 1e-3) * gain * tint), x[..., 3]]), out, 80)
 
 
 # ── the ground ──
@@ -362,6 +469,18 @@ if __name__ == '__main__':
         {'part': part, 'lone': lone}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
     elif what == 'wet':
         wet(args[0], args[1], float(args[2]))
+    elif what == 'cast':
+        cast(args[0], args[1], float(args[2]))
+    elif what == 'shine':
+        shine(*args)
+    elif what == 'ripple':
+        ripple(args[0], args[1], *(float(a) for a in args[2:]))
+    elif what == 'shade':
+        shade(args[0])
+    elif what == 'mist':
+        mist(args[0], int(args[1], 16))
+    elif what == 'wheel':
+        wheel(args[0], args[1], float(args[2]))
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':

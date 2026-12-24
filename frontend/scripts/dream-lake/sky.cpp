@@ -14,8 +14,9 @@
 // Keys: f (focal length over the frame's height), hz (the horizon's place
 // down the frame), sx sy (the disc's place in it: the light comes from
 // there), cw (how far apart the clouds stand), cx (their shift), cl (how
-// tall those left of the middle are, of their own height), cloud (0: none, for
-// a dome whose clouds are the app's to move). It writes
+// tall those left of the middle are, of their own height), cloud (how much of
+// them there is: a breath, in a dome whose clouds are the app's to move). It
+// writes
 // two ints and linear floats, bottom row last. x right, y up, z forward.
 #include <algorithm>
 #include <cmath>
@@ -67,10 +68,14 @@ static float billow(V p, int o) {
 }
 
 static bool day = false;
-static V light;
+static V light, disc;   // what lights the clouds; the dial's disc
 static float cloudW = 1, cloudX = 0, cloudL = 1;
 static bool cloudy = true, bank = false;
+static float faint = 1;
 static int hand = -1;
+// Where the bank is in its own turning, 0 to 1: its billows rise through it,
+// and come back to where they were.
+static float turn = 0;
 // The strip: the app draws it across the sky, so it is as long as it takes
 // to come round, in the clouds' own units, and nothing stands at its ends.
 // Seen from 220 away, a unit of it is f / DEEP of the frame's height.
@@ -124,11 +129,46 @@ static float grid(V p) {
   return L(L(L(g(i, j, k), g(i + 1, j, k), u), L(g(i, j + 1, k), g(i + 1, j + 1, k), u), v),
            L(L(g(i, j, k + 1), g(i + 1, j, k + 1), u), L(g(i, j + 1, k + 1), g(i + 1, j + 1, k + 1), u), v), w);
 }
+// Gradients on a lattice that comes round: down y every UP cells, and along x
+// every OVER, so that what moves through them loops. No grain shows in it, as
+// one does in the plain kind once a light rakes it.
+static float gn(V p, int up, int over) {
+  float fx = floorf(p.x), fy = floorf(p.y), fz = floorf(p.z);
+  int x = fx, y = fy, z = fz;
+  float u = p.x - fx, v = p.y - fy, w = p.z - fz;
+  auto m = [](int a, int n) { return n ? ((a % n) + n) % n : a; };
+  auto g = [&](int i, int j, int k) {
+    unsigned h = hu(unsigned(m(x + i, over)) * 73856093u ^ hu(unsigned(m(y + j, up)) * 19349663u ^ hu(unsigned(z + k) * 83492791u)));
+    float t = (h & 0xffff) / 65536.f * 6.2831853f, c = (h >> 16) / 65536.f * 2 - 1, r = sqrtf(max(0.f, 1 - c * c));
+    return r * cosf(t) * (u - i) + c * (v - j) + r * sinf(t) * (w - k);
+  };
+  auto e = [](float t) { return t * t * t * (t * (t * 6 - 15) + 10); };
+  float a = e(u), b = e(v), c = e(w);
+  auto L = mixf;
+  return L(L(L(g(0, 0, 0), g(1, 0, 0), a), L(g(0, 1, 0), g(1, 1, 0), a), b),
+           L(L(g(0, 0, 1), g(1, 0, 1), a), L(g(0, 1, 1), g(1, 1, 1), a), b), c) * 1.55f;
+}
+// Each finer kind is turned about the way it moves, or their creases line up.
+static float boil(V p, int o, int up) {
+  float a = .5f, s = 0, n = 0;
+  for (int i = 0; i < o; i++) { s += a * (1 - fabsf(gn(p, up << i, 0)) * 1.5f); n += a; p = V(p.x * 1.6f - p.z * 1.2f + 7.3f, p.y * 2, p.x * 1.2f + p.z * 1.6f + 3.1f); a *= .52f; }
+  return s / n;
+}
+static float drift(V p, int o, int over) {
+  float a = .5f, s = 0, n = 0;
+  for (int i = 0; i < o; i++) { s += a * gn(p, 0, over << i); n += a; p = V(p.x * 2, p.y * 1.6f - p.z * 1.2f + 3.7f, p.y * 1.2f + p.z * 1.6f + 9.2f); a *= .5f; }
+  return .5f + .5f * s / n;
+}
 static float dens(V p, int o) {
   float g = grid(p);
-  if (g < -.45f) return 0;
-  float d = g + (billow(p * .062f, o) - .60f) * .95f + (fbm(p * .05f + V(5), 2) - .5f) * .4f;
-  return cl(d * 3.2f);
+  if (g < -.75f) return 0;
+  // What it is made of rises through it, and what eats at it goes by faster:
+  // it is never the same cloud twice, and never leaves where it stands.
+  V up = V(p.x, p.y - turn * 3 / .062f, p.z), by = V(p.x - turn * 24 / .05f, p.y, p.z);
+  float d = g + (boil(up * .062f, o, 3) - .60f) * .95f + (drift(V(by.x * .05f, by.y * .05f + 5, by.z * .05f + 5), 2, 24) - .5f) * .62f;
+  // Its edge is not a skin: it thins out in threads, drawn along the wind.
+  if (o > 3 && d < .34f) d -= (1 - ss(-.05f, .34f, d)) * drift(V((p.x - turn * 48 / .11f) * .11f, p.y * .26f, p.z * .2f), 4, 48) * .42f - .10f;
+  return cl(d * 2.3f);
 }
 // One ray through the bank: its light, and how much it hides.
 static void march(V d, float jit, V &C, float &A, V from = V(0)) {
@@ -145,16 +185,16 @@ static void march(V d, float jit, V &C, float &A, V from = V(0)) {
     float sh = 0;
     for (int k = 1; k <= 5; k++) sh += dens(p + light * (k * k * 1.3f), 3) * k * 1.1f;
     // Twice the light: straight through, and what the puffs hand on.
-    float li = .72f * expf(-sh * .42f) + .28f * expf(-sh * .10f), pw = 1 - expf(-ro * 3.2f);
-    float up = cl(p.y / 95.f), ph = bank ? 1.3f : .62f + 1.1f * powf(cl(dot(d, light)), 7.f);
+    float li = .74f * expf(-sh * .50f) + .26f * expf(-sh * .13f), pw = 1 - expf(-ro * 3.2f);
+    float up = cl(p.y / 95.f), ph = 1.3f;
     V amb, sun, warm;
     if (day) {
-      amb = mix(hex(0xa9cdf0), hex(0xc4e2fb), up) * .74f;
-      sun = V(1.02f, 1.f, .97f) * .98f;
+      amb = mix(hex(0x9cc4ee), hex(0xb4d6f8), up) * .66f;
+      sun = V(1.03f, 1.f, .95f) * .80f;
       warm = hex(0xffe9dc) * (.20f * (1 - up));
     } else {
-      amb = mix(hex(0x3d79b4), hex(0x2a5bb0), up) * .52f;
-      sun = hex(0xd9f0ff) * 1.05f;
+      amb = mix(hex(0x3d6fb4), hex(0x2a4fb0), up) * .40f;
+      sun = hex(0xc4e0ff) * .66f;
       warm = hex(0xff9f94) * (.50f * expf(-up * 4.2f));
     }
     V c = amb * (.55f + .45f * pw) + sun * (li * ph) + warm;
@@ -184,7 +224,7 @@ static V air(V d) {
     c = mix(c, hex(0x040c34), ss(.42, .74, e));
   }
   // The disc's own light in it. The disc is the dial's, drawn over this.
-  float an = acosf(cl(dot(d, light), -1, 1));
+  float an = acosf(cl(dot(d, disc), -1, 1));
   return c + (day ? V(1, .98f, .92f) * (.30f * expf(-an * 6.f)) : hex(0x3f86ff) * (.26f * expf(-an * 5.f)));
 }
 static V stars(V d) {
@@ -201,7 +241,7 @@ static V look(V d, float jit, bool lit) {
   float a;
   if (lit) c = c + stars(d);
   march(d, jit, cc, a);
-  return c * (1 - a) + cc;
+  return c * (1 - a * faint) + cc * faint;
 }
 
 int main(int ac, char **av) {
@@ -219,12 +259,12 @@ int main(int ac, char **av) {
     float v = atof(s.c_str() + e + 1);
     if (k == "f") f = v; if (k == "hz") hz = v; if (k == "sx") sx = v; if (k == "sy") sy = v;
     if (k == "cw") cloudW = v; if (k == "cx") cloudX = v; if (k == "cl") cloudL = v; if (k == "ar") ar = v;
-    if (k == "cloud") cloudy = v; if (k == "hand") hand = v; if (k == "down") down = v;
+    if (k == "cloud") cloudy = v > 0, faint = v; if (k == "hand") hand = v; if (k == "down") down = v; if (k == "turn") turn = v;
   }
-  light = norm(V((sx - .5f) * ar / f, (hz - sy) / f, 1));
-  // The strip is seen under the disc wherever it has got to: lit from over
-  // it, a little to one side, so that every puff has its own shade.
-  if (bank) light = norm(V(.45f, .65f, .8f));
+  disc = norm(V((sx - .5f) * ar / f, (hz - sy) / f, 1));
+  // The key, which scene.py lights the place by too: up on our right, so that
+  // every puff has its bright side and its shade.
+  light = norm(V(.80f, .56f, -.12f));
   buildClouds();
   const int D = bank ? 4 : 3;
   vector<float> I(W * H * D);

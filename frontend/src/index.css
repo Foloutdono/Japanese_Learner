@@ -37415,9 +37415,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .dream-flow__glow { stroke-width: 11; opacity: 0.07; }
 :root[data-skin="dream"] .dream-flow__glow--near { stroke-width: 4; opacity: 0.2; }
 @keyframes dream-flow { to { transform: translateX(-50%); } }
-/* A run is for reading: they stop where they are, and behind the lake,
-   which hides them. */
+/* A run is for reading: they stop where they are. Behind the lake, which
+   covers them once it has come up, they are put away too: two strips that
+   long are four screens of a phone's memory. */
 :root[data-skin="dream"]:is([data-chrome="stage"], [data-lake]) .dream-flow__strip { animation-play-state: paused; }
+:root[data-skin="dream"][data-lake] .dream-flow { visibility: hidden; transition: visibility 0s 600ms; }
 @media (prefers-reduced-motion: reduce) {
   :root[data-skin="dream"] .dream-flow__strip { animation: none; }
 }
@@ -38797,35 +38799,55 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   background: linear-gradient(90deg, #fff, rgba(170, 226, 255, 0.55) 14%, rgba(170, 226, 255, 0) 100%);
   opacity: 0;
 }
+/* By day a few gulls go by instead, in front of Fuji. */
+:root[data-skin="dream"] .tpr-lake__gulls { left: 0; width: 100%; height: calc(60 * var(--lake-u)); opacity: 0; }
+:root[data-skin="dream"] .tpr-lake__gull {
+  position: absolute;
+  width: calc(var(--gull, 1) * var(--lake-u));
+  aspect-ratio: 32 / 14;
+  overflow: visible;
+  transform-origin: 50% 62%;
+  will-change: transform;
+}
 /* The clouds: one long strip that joins its own end, so they never stop
-   coming. */
+   coming, in a few moments that melt into one another. */
 :root[data-skin="dream"] .tpr-lake__clouds {
   left: 0;
-  width: calc(100% + var(--lake-loop, 100%));
+  width: calc(100% / var(--lake-soft, 1) + var(--lake-loop, 100%));
+  transform: scale(var(--lake-soft, 1)) translateX(calc(-1 * var(--lake-loop, 100%)));
+  transform-origin: 0 0;
+}
+:root[data-skin="dream"] .tpr-lake__cloud {
+  position: absolute;
+  inset: 0;
   background: var(--lake-from, 50%) 0 / var(--lake-loop, 100%) 100% repeat-x;
-  transform: translateX(calc(-1 * var(--lake-loop, 100%)));
+  will-change: transform, opacity;
+}
+:root[data-skin="dream"] .tpr-lake__cloud + .tpr-lake__cloud { opacity: 0; }
+/* The breath along the far shore, on the same round. */
+:root[data-skin="dream"] .tpr-lake__mist {
+  left: 0;
+  width: calc(100% + var(--lake-loop, 100%));
+  background: 0 0 / var(--lake-loop, 100%) 100% repeat-x;
 }
 /* The train: its cars stand in the frame's own perspective. */
 :root[data-skin="dream"] .tpr-lake__seen { left: 0; width: 100%; overflow: hidden; }
-:root[data-skin="dream"] :is(.tpr-lake__line, .tpr-lake__car) { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+:root[data-skin="dream"] :is(.tpr-lake__line, .tpr-lake__car, .tpr-lake__glare) { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 :root[data-skin="dream"] .tpr-lake__line { left: 50%; perspective-origin: 0 0; }
 :root[data-skin="dream"] .tpr-lake__car { transform-origin: 0 0; transform-style: preserve-3d; will-change: transform; }
-:root[data-skin="dream"] .tpr-lake__car > i { position: absolute; left: 0; top: 0; background: 0 0 / 100% 100% no-repeat; transform-origin: 0 0; backface-visibility: hidden; }
+:root[data-skin="dream"] .tpr-lake__car i { position: absolute; left: 0; top: 0; background: 0 0 / 100% 100% no-repeat; transform-origin: 0 0; backface-visibility: hidden; }
+/* What the train lights: the wall, the arches and the water it goes by,
+   each as much as it took in the scene; and the glare of its lamps. */
+:root[data-skin="dream"] .tpr-lake__glare { will-change: transform, opacity; }
+:root[data-skin="dream"] .tpr-lake__glare > i { position: absolute; background: 0 0 / 100% 100% no-repeat; }
+:root[data-skin="dream"] .tpr-lake__cast { mask: var(--lake-cast, none) 0 0 / 100% 100% no-repeat; }
 /* The waves: five moments of the same water over the still one, each
    melting into the next, and the last back into it. */
 :root[data-skin="dream"] .tpr-lake__wave { opacity: 0; }
 /* What the water gives back of the train: its windows, upside down under
-   the viaduct, broken on the ripples, inside the water's own outline. The
-   desk's tiles give it back too, whole and faint. */
-:root[data-skin="dream"] .tpr-lake__wet {
-  mask:
-    var(--lake-wave, linear-gradient(#000, #000)) 0 0 / 100% 100% no-repeat,
-    radial-gradient(48% 36% at 50% 50%, #000, transparent) 0 0 / calc(23 * var(--lake-u)) calc(2.6 * var(--lake-u)),
-    radial-gradient(50% 30% at 40% 50%, #000, transparent) calc(13 * var(--lake-u)) calc(2 * var(--lake-u)) / calc(41 * var(--lake-u)) calc(4.7 * var(--lake-u)),
-    radial-gradient(44% 40% at 60% 50%, #000, transparent) calc(7 * var(--lake-u)) calc(1 * var(--lake-u)) / calc(15 * var(--lake-u)) calc(1.9 * var(--lake-u));
-  mask-composite: intersect, add, add;
-  opacity: 0.8;
-}
+   the viaduct, on the faces of the ripples that look at us. The desk's tiles
+   give it back too, whole and faint. */
+:root[data-skin="dream"] .tpr-lake__wet { mask: var(--lake-wave, none) 0 0 / 100% 100% no-repeat; opacity: 0.9; }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__wet { opacity: 0.45; }
 :root[data-skin="dream"] .tpr-lake__tiled { mask: linear-gradient(180deg, transparent 24%, #000 34%); opacity: 0.26; }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__tiled { opacity: 0.14; }
