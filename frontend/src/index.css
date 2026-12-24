@@ -9416,16 +9416,18 @@ textarea:focus-visible {
 .cb-lead { display: flex; flex-direction: column; gap: var(--sp-2); }
 .cb-lead__hello { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 700; text-wrap: pretty; }
 .tdy-seg .seg__opt { height: auto; min-height: 44px; gap: var(--sp-2); padding-inline: var(--sp-3); white-space: nowrap; }
-/* The narrowest phone: the two services' names and counts stay in the box. */
-@media (max-width: 340px) {
-  .tdy-seg .seg__opt { padding-inline: var(--sp-1); }
-}
 .tdy-seg .seg__opt-latin {
   font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: normal;
   text-indent: 0;
   text-transform: none;
+}
+/* The narrowest phone: the two services' names and counts, three figures
+   long, stay in the box. */
+@media (max-width: 340px) {
+  .tdy-seg .seg__opt { padding-inline: var(--sp-1); }
+  .tdy-seg .seg__opt-latin { font-size: var(--fs-sm); }
 }
 .seg__opt-fig { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .seg__opt--on .seg__opt-fig { color: var(--sel-ink); }

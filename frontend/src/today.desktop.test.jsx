@@ -171,7 +171,7 @@ describe('Today on a laptop', () => {
       await settle()
       const legend = document.querySelector('.tdy-desk__keys .tdy-key--lines').getBoundingClientRect()
       const pill = document.querySelector('.tdy-desk .msn-pill').getBoundingClientRect()
-      expect(document.querySelectorAll('.tdy-desk__keys .tdy-key__item')).toHaveLength(5)
+      expect(document.querySelectorAll('.tdy-desk__keys .tdy-key--lines .tdy-key__item')).toHaveLength(5)
       expect(pill.top - legend.bottom).toBeGreaterThanOrEqual(8)
       expect(pill.bottom).toBeLessThan(document.querySelector('.tdy-desk__go .btn-depart').getBoundingClientRect().top)
       const slip = document.querySelector('.tpr-title').getBoundingClientRect()

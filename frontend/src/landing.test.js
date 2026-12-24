@@ -258,6 +258,21 @@ describe('the landing page', () => {
       expect(read('public/landing/landing.js')).toContain("${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}")
     })
 
+    // The film is 1080 by 2340 on a phone and 1440 by 900 on a computer.
+    // Drawn at a phone's outer shape, bezel and all, the frames cut the
+    // app's edges off: the logo and the last count at the desk.
+    it('stand in a glass of the film\'s own shape, so none of the app is cut off (plan 360)', () => {
+      const css = read('landing/landing.css')
+      expect(css).toContain('--phone-w: calc((var(--phone-h) - 2 * var(--bezel)) * 6 / 13 + 2 * var(--bezel))')
+      expect(6 / 13).toBeCloseTo(1080 / 2340, 5)
+      expect(css).toContain('--lap-w: min(100cqw, (100cqh - 14px - 20px) * 1.6 + 20px)')
+      expect(css).toContain('height: calc((var(--lap-w) - 20px) / 1.6 + 20px)')
+      // Every phone frame takes the two from there, none a size of its own.
+      const sized = css.split('\n').filter(l => /frame="phone"\] \.frame__screen \{.*[{;] *(width|height|border-width):/.test(l))
+      expect(sized).toHaveLength(1)
+      expect(sized[0]).toContain('{ width: var(--phone-w); height: var(--phone-h); border: var(--bezel) solid')
+    })
+
     it('count the decks the app serves', () => {
       expect(facts.words).toBe(JSON.parse(read('../backend/datas/vocab/vocab_served.json')).length)
       expect(facts.grammar).toBeGreaterThan(500)

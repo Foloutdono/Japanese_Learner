@@ -3,8 +3,8 @@
 //
 // One picture a feature, taken in each scene's still(): on the phone and
 // on the desk, by night and by day, in each of the page's languages.
-// They stand in the page's frame while it is in Dream lake, until the
-// scene's own clip (film.mjs --dream) is in the bucket: written to
+// They stand in the page's frame while it is in Dream lake, under the
+// scene's own clip (film.mjs --dream), which the bucket serves: written to
 // public/landing/app/<lang>/<id>[-desk]-<night|day>.webp and committed.
 // Retake them when a screen they show changes. It needs what film.mjs needs.
 import { execFileSync } from 'node:child_process'

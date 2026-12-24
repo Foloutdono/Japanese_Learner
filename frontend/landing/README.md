@@ -61,10 +61,10 @@ learner past the boarding who never chose keeps the station.
 - **The four lines** turn round a disc as the app's dial does, in place
   of the station's four plates on a map.
 - **What the app shows** in the frame is a photograph of the app itself,
-  in the page's language and theme (`public/landing/app/`), until the
-  same scenes are filmed in the style and in the bucket. Then set
-  `DREAM_CLIPS` in `config.mjs` to true, never before: every visit would
-  ask for files that are not there.
+  in the page's language and theme (`public/landing/app/`), and over it
+  the clip of the same screen, in the same language at the same hour, from
+  the bucket ("Filming it in Dream lake", below). Reduced motion keeps the
+  still and a play button; a clip that is missing leaves the photograph.
 - **The demos sound** in the voices of the style the page wears.
 - The share cards (`og.mjs`) are its front by night, whatever the
   visitor's theme.
@@ -245,8 +245,9 @@ clip is always the photograph under it set moving. That is 96 clips
 `dreamClip` in `config.mjs`); `--lang=es`, `--theme=light`, a scene,
 `--phone` or `--desk` take some of them. Two or three can film at once,
 each with its own copy of the database (`createdb -T tsuji_footage
-tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. They play once
-all of them are in the bucket and `DREAM_CLIPS` is `true`.
+tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. All of them
+are in the bucket since 24 December 2026, and `DREAM_CLIPS` in `config.mjs`
+is what plays them: a scene added to `CLIPS` needs its twelve there too.
 
 ### Filming the feature clips (plan 283)
 

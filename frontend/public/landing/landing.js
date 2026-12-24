@@ -685,7 +685,9 @@ function drawing() {
   drawer = window.setInterval(run, 6500)
 }
 
+let clipAsked = 0
 async function loadClip() {
+  const asked = ++clipAsked
   $('video', screen)?.remove()
   $('.clip__play', screen)?.remove()
   $('.clip__still', screen)?.remove()
@@ -694,18 +696,19 @@ async function loadClip() {
   const f = data.features[feature]
   const form = device === 'desk' ? '-desk' : ''
   // Dream lake shows the app in Dream lake: photographed at the hour the
-  // page is in, its clip over it once one is in the bucket.
+  // page is in, and its clip, of the same screen, over the photograph.
   const hour = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
   if (inDream()) {
     const shot = el('img', 'clip__still', null, { alt: '', decoding: 'async' })
     shot.addEventListener('error', () => shot.remove())
     shot.src = `${data.app}/${f.id}${form}-${hour}.webp`
     screen.append(shot)
+    features.classList.add('is-filmed')
     if (!data.dreamClips) return
   }
   const base = `${data.media}/${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}`
-  const wanted = `${feature}:${device}`
-  if (!(await still(`${base}.jpg`)) || wanted !== `${feature}:${device}`) return
+  // Another tab, device, hour or style asked for meanwhile: that one's.
+  if (!(await still(`${base}.jpg`)) || asked !== clipAsked) return
   const video = el('video', null, null, { muted: '', playsinline: '', preload: 'metadata', poster: `${base}.jpg`, 'aria-label': f.name })
   video.muted = true
   // Once through while the tabs turn; round and round once they stop.
@@ -724,6 +727,7 @@ async function loadClip() {
     else pick((feature + 1) % tabs.length, 'auto')
   })
   screen.append(video)
+  features.classList.add('is-filmed')
   if (reducedMotion.matches) {
     const play = el('button', 'clip__play', null, { type: 'button', 'aria-label': f.play })
     play.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
