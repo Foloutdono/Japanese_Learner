@@ -9476,6 +9476,12 @@ textarea:focus-visible {
   text-indent: 0;
   text-transform: none;
 }
+/* The narrowest phone: the two services' names and counts, three figures
+   long, stay in the box. */
+@media (max-width: 340px) {
+  .tdy-seg .seg__opt { padding-inline: var(--sp-1); }
+  .tdy-seg .seg__opt-latin { font-size: var(--fs-sm); }
+}
 .seg__opt-fig { font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .seg__opt--on .seg__opt-fig { color: var(--sel-ink); }
 .seg__opt--sub { flex-direction: column; gap: var(--sp-1); line-height: 1; }
@@ -40557,7 +40563,16 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      scrolls, and a scroller cuts a panel's box-shadow at its own edge,
      a hard line down the print. */
   .tdy--print .tdy-desk__col { position: relative; z-index: 1; filter: drop-shadow(var(--elev-board)); }
-  .tdy--desk .tpr-title { right: auto; left: calc(var(--tpr-x) + 664 * var(--tpr-u)); top: var(--sp-7); }
+  /* The slip where the canvas put it, and never under the services' board
+     (the grid's own column) on the narrowest desk (plan 360). */
+  .tdy--desk .tpr-title {
+    right: auto;
+    left: min(
+      calc(var(--tpr-x) + 664 * var(--tpr-u)),
+      calc(100% - var(--sp-7) - clamp(var(--desk-side-w), 36%, var(--desk-entry-w)) - var(--sp-3) - var(--sp-8))
+    );
+    top: var(--sp-7);
+  }
   .tdy--desk .tdy-desk__keys { gap: var(--sp-4); }
 
   /* The profile: the holder opened flat — the pass and its stamp book

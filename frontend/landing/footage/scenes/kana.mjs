@@ -14,7 +14,7 @@ export default {
   },
   async run(page, h) {
     await h.beat(1400)
-    await h.press(page.locator('button.platform-card', { hasText: 'Tracer le kana' }), { after: 3000 })
+    await h.press(page.locator('button.platform-card').nth(3), { after: 3000 })
     for (const q of ['q4', 'q5']) {
       const prompt = await page.locator('.prompt-card').first().innerText()
       const kana = KANA[prompt.split('\n').map(s => s.trim()).find(s => KANA[s])]

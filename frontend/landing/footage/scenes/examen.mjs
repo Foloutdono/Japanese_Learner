@@ -37,11 +37,11 @@ export default {
     }
     // The phone opens its answer sheet; the desk has it beside the paper.
     if (!h.desk) await h.press(page.locator('button.exam-run__sheet'), { after: 2000 })
-    await h.press(page.getByRole('button', { name: 'Question 8, vide' }), { after: 1500 })
+    await h.press(page.getByRole('button', { name: h.t.examSheetRow(8, false) }), { after: 1500 })
     await answer(page, h, { pause: 1500 })
     await h.look('answered')
     await h.beat(800)
     await h.press(page.locator('button.exam-run__leave, button.stage__leave'), { after: 1300 })
-    await h.press(page.getByRole('button', { name: 'Quitter' }).last(), { pause: 700, after: 2200 })
+    await h.press(page.getByRole('button', { name: h.t.examLeaveConfirm }).last(), { pause: 700, after: 2200 })
   },
 }

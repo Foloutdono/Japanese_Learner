@@ -61,10 +61,10 @@ learner past the boarding who never chose keeps the station.
 - **The four lines** turn round a disc as the app's dial does, in place
   of the station's four plates on a map.
 - **What the app shows** in the frame is a photograph of the app itself,
-  in the page's language and theme (`public/landing/app/`), until the
-  same scenes are filmed in the style and in the bucket. Then set
-  `DREAM_CLIPS` in `config.mjs` to true, never before: every visit would
-  ask for files that are not there.
+  in the page's language and theme (`public/landing/app/`), and over it
+  the clip of the same screen, in the same language at the same hour, from
+  the bucket ("Filming it in Dream lake", below). Reduced motion keeps the
+  still and a play button; a clip that is missing leaves the photograph.
 - **The demos sound** in the voices of the style the page wears.
 - The share cards (`og.mjs`) are its front by night, whatever the
   visitor's theme.
@@ -234,8 +234,20 @@ desk, by night and by day, in the page's three languages, and writes
 `public/landing/app/<lang>/<id>[-desk]-<night|day>.webp`, committed.
 Name a scene, `--phone` or `--desk`, `--lang=fr`, `--theme=dark` to take
 some of them, and `--build` after a change to the app. **Retake them when
-a screen they show changes.** The scenes filmed in the style are
-`npm run landing:footage -- --dream`, uploaded under `<id>-dream`.
+a screen they show changes.**
+
+### Filming it in Dream lake
+
+`npm run landing:footage -- --dream` films the same scenes as the page
+shows them there: in each of its three languages, by night and by day, so a
+clip is always the photograph under it set moving. That is 96 clips
+(`<id>-dream-<lang>-<night|day>[-desk].mp4` and `.jpg`, named by
+`dreamClip` in `config.mjs`); `--lang=es`, `--theme=light`, a scene,
+`--phone` or `--desk` take some of them. Two or three can film at once,
+each with its own copy of the database (`createdb -T tsuji_footage
+tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. All of them
+are in the bucket since 24 December 2026, and `DREAM_CLIPS` in `config.mjs`
+is what plays them: a scene added to `CLIPS` needs its twelve there too.
 
 ### Filming the feature clips (plan 283)
 
@@ -269,6 +281,8 @@ npm run landing:footage -- kana --look              # no film: screenshots, and 
   each tap and the desk its pointer. A scene answers as one who knows: it
   reads the answer from what the app served (a card's meaning, a paper's
   key) and draws a kana or a kanji in KanjiVG's stroke order.
+- **A scene plays in every language**: it names a control by the app's own
+  string (`h.t`, the locale table) or by its place, never by a French word.
 - **The camera** takes Chrome's own frames and lays them on 30 fps with
   ffmpeg (`capture.mjs`); the still is the clip's first frame. A clip over
   3 MB says so.

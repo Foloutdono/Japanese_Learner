@@ -123,7 +123,7 @@ const nav = {
   gateTakeOf:        n => `de ${n}`,
   gateModes:         'Tarjetas que embarcan',
   gateModesAll:      n => `Todos los modos · ${n}`,
-  gateModesMain:     n => `Tarjetas principales · ${n}`,
+  gateModesMain:     n => `Principales · ${n}`,
   gateWhich:         'Qué tarjetas',
   gateHowMany:       'Cuántas',
   gateServices:      'Elegir los servicios',
@@ -139,7 +139,7 @@ const nav = {
   weekLeft:          'Quedan para mañana',
   gateRidesFree:     'embarcan · gratis',
   // 一目 — Today at a glance (plan 199)
-  gateModesMainName: 'Tarjetas principales',
+  gateModesMainName: 'Principales',
   gateModesAllName:  'Todos los modos',
   gateTakeWord:      'Todas',
   gateTakeAllWord:   'todas',
