@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { dreamArt } from '../../skin/art'
 import { LAKE } from './print/dreamLake'
-import { APART, FLOOR, arm, carAt, face, mirror, run, side, units } from './print/dreamTrain'
+import { APART, FLOOR, arm, carAt, face, run, side, units } from './print/dreamTrain'
 import { loadLake } from './print/loadLake'
 import BOXES from './print/lake.json'
 
@@ -49,6 +49,35 @@ function Part({ name, id, className = '' }) {
 // again finds the train where it would be.
 const began = typeof performance === 'undefined' ? 0 : performance.now()
 
+// What comes round, by the Web Animations API and not the sheet's: a CSS
+// loop fires an event each time it turns, React listens for all of them,
+// and the main thread is woken for each (plan 207, print/liftPrint.js).
+const breath = (from, duration, delay = 0) => [[{ opacity: from }, { opacity: 1 }], { duration, delay, direction: 'alternate', easing: 'ease-in-out' }]
+// A wave comes in over the one before it, holds while the next does, and
+// goes under it; the last melts back into the still water.
+const WAVE = 700, WAVES = 6
+const wave = i => {
+  const step = 1 / WAVES, last = i === WAVES - 1
+  return [[
+    { opacity: 0, offset: 0 }, { opacity: 1, offset: step },
+    ...(last ? [{ opacity: 0, offset: 2 * step }] : [{ opacity: 1, offset: 2 * step }, { opacity: 0, offset: 2 * step + 0.001 }]),
+    { opacity: 0, offset: 1 },
+  ], { duration: WAVES * WAVE, delay: (i - 1) * WAVE }]
+}
+const LOOPS = {
+  'star--1': breath(0.25, 2900, -2000),
+  'star--2': breath(0.25, 4700, -4000),
+  'town--0': breath(0.45, 3100),
+  'town--1': breath(0.45, 4300, -1700),
+  'town--2': breath(0.45, 1900, -800),
+  'wave--1': wave(1), 'wave--2': wave(2), 'wave--3': wave(3), 'wave--4': wave(4), 'wave--5': wave(5),
+  // The lamp is steady, but for a flicker.
+  lamp: [[[0, 0.5], [0.38, 1], [0.41, 0.7], [0.44, 1], [0.7, 0.8], [1, 0.5]].map(([offset, opacity]) => ({ offset, opacity })), { duration: 5200, easing: 'linear' }],
+  // One star falls: a second of every nineteen.
+  falling: [[[0, 0, 0], [0.006, 1, -36], [0.04, 0, -240], [1, 0, -240]].map(([offset, opacity, x]) => ({ offset, opacity, transform: `rotate(152deg) translateX(${x}%)` })), { duration: 19000, delay: 3000 }],
+  clouds: [[{ transform: 'translateX(calc(-1 * var(--lake-loop)))' }, { transform: 'translateX(0px)' }], { duration: 280000 }],
+}
+
 // The train, seen through a window on the frame (`box`, in its shares): the
 // eye is the frame's wherever the window is. `mirrored` is the height of
 // what gives it back, the water or the tiles.
@@ -58,7 +87,7 @@ function Line({ time, device, className = '', box: [, top, , tall] = [0, 0, 1, 1
   // and is laid out small.
   const k = mirrored == null ? near : near / 3
   const line = useRef(null)
-  const round = useMemo(() => run({ from, to, cars, rest, k, depth }), [from, to, cars, rest, k, depth])
+  const round = useMemo(() => run({ from, to, cars, rest, k, depth, mirrored }), [from, to, cars, rest, k, depth, mirrored])
   const art = name => `url('${dreamArt(`car-${name}-${time}`)}')`
   const nose = face(k), reach = arm(k)
 
@@ -75,15 +104,18 @@ function Line({ time, device, className = '', box: [, top, , tall] = [0, 0, 1, 1
     return () => going.forEach(a => a.cancel())
   }, [round, opens, moving])
 
-  const eye = units((hz - top) * h)
+  // The eye is the line's own corner. Each car stands in a space of its own,
+  // the far ones drawn first: put in one, the browser sorts them by cutting
+  // each along the others' planes, and Chromium lost the tail of a car whose
+  // nose had left the frame.
   return (
-    <span className={`tpr-lake__seen ${className}`} style={{ top: `${top * 100}%`, height: `${tall * 100}%`, perspective: units(depth), perspectiveOrigin: `50% ${eye}`, ...style }}>
-      <span className="tpr-lake__line" ref={line} style={{ top: eye, transform: mirrored == null ? undefined : mirror(mirrored, k) }}>
+    <span className={`tpr-lake__seen ${className}`} style={{ top: `${top * 100}%`, height: `${tall * 100}%`, ...style }}>
+      <span className="tpr-lake__line" ref={line} style={{ top: units((hz - top) * h), perspective: units(depth) }}>
         {Array.from({ length: cars }, (_, i) => cars - 1 - i).map(i => {
           const which = i ? 'side' : 'head'
-          const w = side(k, { from: i ? 0.0357 : 0, to: 0.9905 })
+          const w = side(k, { from: i ? 0.0357 : 0, to: 0.9905, wet: mirrored != null })
           return (
-            <span key={i} className="tpr-lake__car" data-car={i} style={{ transform: carAt(drawn + i * APART, k, depth) }}>
+            <span key={i} className="tpr-lake__car" data-car={i} style={{ transform: carAt(drawn + i * APART, k, depth, mirrored) }}>
               <i style={{ width: units(w.width), height: units(w.height), transform: w.transform, backgroundImage: art(mirrored == null ? which : 'wet'), backgroundSize: w.size, backgroundPosition: '0 100%' }} />
               {/* Two of the cars take the current off the wire. */}
               {(i === 1 || i === 4) && mirrored == null && <i style={{ width: units(reach.width), height: units(reach.height), transform: reach.transform, backgroundImage: art('arm') }} />}
@@ -127,15 +159,25 @@ export function DreamLake({ look, device, train = true }) {
   // The clouds' strip in the frame (sky.cpp's `bank`): a unit of it, and how
   // long the clouds have been coming, kept as the train's round is.
   const u = line.depth / 220
-  const [since] = useState(() => (began - performance.now()) / 1000)
+  const lake = useRef(null)
+  useLayoutEffect(() => {
+    if (!moving || !lake.current.animate) return undefined
+    const going = Object.entries(LOOPS).flatMap(([part, [frames, timing]]) => (
+      [...lake.current.querySelectorAll(`.tpr-lake__${part}`)].map(el => {
+        const a = el.animate(frames, { iterations: Infinity, ...timing })
+        if (part === 'clouds') a.currentTime = performance.now() - began
+        return a
+      })))
+    return () => going.forEach(a => a.cancel())
+  }, [moving, time, device])
   return (
-    <div className={`tpr-lake${ready ? ' tpr-lake--in' : ''}${moving ? '' : ' tpr-lake--still'}`} style={{ '--lake-w': w, '--lake-h': h }} data-time={time}>
+    <div ref={lake} className={`tpr-lake${ready ? ' tpr-lake--in' : ''}`} style={{ '--lake-w': w, '--lake-h': h }} data-time={time}>
       <Part name={name} id="air" className="tpr-lake__air" />
       {night && [0, 1, 2].map(i => <Part key={i} name={name} id={`star${i}`} className={`tpr-lake__star tpr-lake__star--${i}`} />)}
       {night && <span className="tpr-lake__falling" />}
       <span
         className="tpr-lake__clouds"
-        style={{ '--lake-loop': units(640 * u), '--lake-from': units(w / 2 - 290 * u), top: units(hz * h - 120 * u), height: units(120 * u), animationDelay: `${since}s`, backgroundImage: `url('${dreamArt(`clouds-${time}`)}')` }}
+        style={{ '--lake-loop': units(640 * u), '--lake-from': units(w / 2 - 290 * u), top: units(hz * h - 120 * u), height: units(120 * u), backgroundImage: `url('${dreamArt(`clouds-${time}`)}')` }}
       />
       <Part name={name} id="far" />
       {night && [0, 1, 2].map(i => <Part key={i} name={name} id={`town${i}`} className={`tpr-lake__town tpr-lake__town--${i}`} />)}

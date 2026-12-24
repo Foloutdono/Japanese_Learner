@@ -115,12 +115,13 @@ try {
           run('./sky', ['air', 'air.bin', String(width / 2), String(Math.round(height / 2)), ...air])
           art('finish', 'air.bin', file('air'), exposure, bloom)
           const boxes = { air: [0, 0, 1, 1] }
-          const cut = (part, keys, spp) => {
+          const cut = (part, keys, spp, behind = []) => {
             scene(part, [`part=${part}`, ...keys], spp)
-            art('part', `${part}.bin`, 'air.bin', file(part), ...light, ...keys)
+            art('part', `${part}.bin`, 'air.bin', file(part), ...behind, ...light, ...keys)
             boxes[part] = JSON.parse(readFileSync(join(work, `${id}-${part}.json`), 'utf8'))
           }
-          cut('far', band(1, .097))
+          const out = band(1, .097)
+          cut('far', out)
           cut('near', band(.6, 1))
           if (day === '0') {
             const down = .6
@@ -128,7 +129,7 @@ try {
               run('./sky', ['star', 'star.bin', size[0], String(Math.round(height * down)), ...air, `down=${down}`, `hand=${hand}`])
               art('lone', 'star.bin', file(`star${hand}`), `exposure=${exposure}`)
               boxes[`star${hand}`] = [0, 0, 1, down]
-              cut(`town${hand}`, band(.105, .097), 48)
+              cut(`town${hand}`, band(.105, .097), 48, ['far.bin', ...out.map(k => `b${k}`)])
             }
           }
           // The waves the near part's own water melts into, a moment apart.
@@ -161,7 +162,7 @@ try {
         art('lone', 'side.bin', file('car-side'), ...light, 'x0=.0357', 'x1=.9905')
         art('lone', 'face.bin', file('car-face'), ...light)
         art('lone', 'arm.bin', file('car-arm'), light[0])
-        art('lone', 'side.bin', file('car-wet'), light[0], 'x0=.0357', 'x1=.9905', 'small=.25', 'wet=2')
+        art('wet', file('car-side'), file('car-wet'), day === '0' ? '1.35' : '1')
       }
     }
     if (wants('lake')) for (const [name, day, exposure, bloom] of hours) {

@@ -39,26 +39,28 @@ const n = v => +v.toFixed(3)
 export const units = v => `calc(var(--lake-u) * ${n(v)})`
 
 /** A car's place as a transform, `k` units to the metre, seen from
- *  `depth` units before the glass (the frame's `perspective`). */
-export function carAt(s, k, depth) {
+ *  `depth` units before the glass (the frame's `perspective`); given back
+ *  by a mirror that lies `mirrored` metres up, the water or the tiles. */
+export function carAt(s, k, depth, mirrored = null) {
   const p = pose(s)
   // atan2 turns over behind us: kept on the one side, or a car would spin
   // round between two steps.
   const turn = p.turn < -Math.PI ? p.turn + 2 * Math.PI : p.turn
-  return `translate3d(${units(p.x * k)}, ${units((EYE - RAIL) * k)}, ${units(depth - p.y * k)}) rotateY(${n(turn / RAD)}deg)`
+  const back = mirrored == null ? '' : `translateY(${units(2 * (EYE - mirrored) * k)}) scaleY(-1) `
+  return `${back}translate3d(${units(p.x * k)}, ${units((EYE - RAIL) * k)}, ${units(depth - p.y * k)}) rotateY(${n(turn / RAD)}deg)`
 }
 
 /** The run: a car's keyframes from out of the frame on the right (`from`
  *  metres up the line) until it has gone by on the left (`to`), how long
  *  the whole round is, with the lake left alone for `rest` seconds, and
  *  each car's start behind the lead's. */
-export function run({ from, to, cars, rest, k, depth }) {
+export function run({ from, to, cars, rest, k, depth, mirrored }) {
   const went = (from - to) / SPEED
   const round = went + (cars - 1) * APART / SPEED + rest
   const steps = Math.ceil((from - to) / 4)
   const frames = Array.from({ length: steps + 1 }, (_, i) => ({
     offset: +(i / steps * went / round).toFixed(6),
-    transform: carAt(from + (to - from) * i / steps, k, depth),
+    transform: carAt(from + (to - from) * i / steps, k, depth, mirrored),
   }))
   frames.push({ offset: 1, transform: frames[steps].transform })
   return { frames, round: round * 1000, behind: APART / SPEED * 1000, when: s => (from - s) / SPEED * 1000 }
@@ -85,13 +87,14 @@ const ROOF = 3.98
 const ARM = { w: 2.4, h: 1.8, top: 5.45, ahead: 17 }
 
 /** A car's side: which of its picture's width it takes, and where it
- *  stands. */
-export function side(k, { from = 0, to = 1 } = {}) {
+ *  stands. The water's (`wet`) is drawn out long, over the roof too. */
+export function side(k, { from = 0, to = 1, wet = false } = {}) {
+  const roof = wet ? SIDE.top : ROOF
   return {
     width: (to - from) * SIDE.w * k,
-    height: (SIDE.h - SIDE.top + ROOF) * k,
+    height: (SIDE.h - SIDE.top + roof) * k,
     size: `100% ${units(SIDE.h * k)}`,
-    transform: plane([-HALF, LEN + 0.75 - from * SIDE.w, ROOF], [0, -1, 0], [0, 0, -1], k),
+    transform: plane([-HALF, LEN + 0.75 - from * SIDE.w, roof], [0, -1, 0], [0, 0, -1], k),
   }
 }
 
@@ -132,7 +135,3 @@ export function face(k) {
   }
   return { cells, size: `${units(FACE.w * k)} ${units(FACE.h * k)}` }
 }
-
-/** The line as the water gives it back, or the tiles: the same, over the
- *  mirror's height. */
-export const mirror = (z, k) => `translateY(${units(2 * (EYE - z) * k)}) scaleY(-1)`

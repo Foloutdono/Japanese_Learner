@@ -97,12 +97,20 @@ def lay(y, a, out, q, top, foot, whole=False):
         f.write('[%s]' % ', '.join(f'{v:.5f}' for v in box))
 
 
-def part(f, sky, out, exposure=1., bloom=.22, top=0., foot=1., q=82, shine=1.):
-    """A part of the place. `sky` is the air behind it, the whole frame."""
+def part(f, sky, out, behind=None, exposure=1., bloom=.22, top=0., foot=1., btop=0., bfoot=1., q=82, shine=1.):
+    """A part of the place. `sky` is the air behind it, the whole frame; and
+    where another part stands between the two, `behind` is that one, from
+    `btop` to `bfoot`: the far windows shine on the dark shore, and lit over
+    the sky they would come off it green."""
     x, b = load(f), load(sky)
     h, w = x.shape[:2]
     full = round(h / (foot - top))
-    b = zoom(b, (full / b.shape[0], w / b.shape[1], 1), order=1)[round(top * full):][:h]
+    b = zoom(b, (full / b.shape[0], w / b.shape[1], 1), order=1)
+    if behind:
+        k = load(behind)
+        at = slice(round(btop * full), round(btop * full) + k.shape[0])
+        b[at] = k[..., :3] + b[at] * (1 - np.clip(k[..., 3:], 0, 1))
+    b = b[round(top * full):][:h]
     a, x = np.clip(x[..., 3:], 0, 1), x[..., :3]
     s = min(w, full) / 780
     soft = lambda v: v * .7 + blur(v, (1.2 * s, 1.2 * s, 0)) * .3
@@ -118,12 +126,12 @@ def part(f, sky, out, exposure=1., bloom=.22, top=0., foot=1., q=82, shine=1.):
     lay(y + grain * a, a[..., 0], out, q, top, foot)
 
 
-def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., wet=0., melt=0.):
+def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., melt=0.):
     """What is moved over any of it, cloud, wave, star or car: its own
     colour. `x0` to `x1` of its width; `nose` takes the face off the lead
-    car's side, which has pictures of its own; `wet` is a car as the lake
-    gives it back, long out of focus; `melt` is the rows its foot goes out over, so that an
-    edge laid under something leaves no line of its own."""
+    car's side, which has pictures of its own; `melt` is the rows its foot
+    goes out over, so that an edge laid under something leaves no line of
+    its own."""
     x = load(f)
     if x.shape[2] == 3:                     # a light: what it adds is all it is
         x = np.dstack([x, x[..., 0] * 0])
@@ -138,8 +146,6 @@ def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., w
     x = x[:, round(x0 * w):round(x1 * w)]
     if small != 1:
         x = zoom(x, (small, small, 1), order=1)
-    if wet:
-        x = blur(np.pad(x, ((8, 8), (0, 0), (0, 0))), (wet, wet * .5, 0))[8:-8]
     if melt:
         x = x * np.clip((x.shape[0] - 1 - np.arange(x.shape[0])) / melt, 0, 1)[:, None, None]
     a, c = np.clip(x[..., 3], 0, 1), np.maximum(x[..., :3], 0)
@@ -150,6 +156,16 @@ def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., w
         glow = sum(blur(np.clip(c - .62, 0, 4), (r * s, r * s, 0)) for r in (2, 6, 14)) * bloom
         y = np.clip(y + srgb(glow) * (1 - y) * .5, 0, 1)
     lay(y, a, out, q, 0., 1., whole=True)
+
+
+def wet(src, out, gain=1.):
+    """A car as the lake gives it back, from its side: ripples draw what is
+    lit out long, up and down."""
+    im = Image.open(src).convert('RGBA')
+    x = np.asarray(im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).astype('f4') / 255
+    x = np.pad(np.dstack([x[..., :3] ** 2.2 * x[..., 3:], x[..., 3]]), ((60, 60), (0, 0), (0, 0)))
+    x = blur(x, (11, 1.6, 0))[60:-60]
+    write(np.dstack([srgb(x[..., :3] / np.maximum(x[..., 3:], 1e-3) * gain), x[..., 3]]), out, 80)
 
 
 # ── the ground ──
@@ -344,6 +360,8 @@ if __name__ == '__main__':
         # The files first, then key=value.
         keys = dict(a.split('=') for a in args if '=' in a)
         {'part': part, 'lone': lone}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
+    elif what == 'wet':
+        wet(args[0], args[1], float(args[2]))
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':
