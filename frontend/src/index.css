@@ -13968,7 +13968,9 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
 .timer--aside > .roll-chip::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2));
+  /* Up and down alone: each is wide enough drawn, and past the clock's
+     end the target made the desk's column scroll sideways. */
+  inset: calc(-1 * var(--sp-3)) 0;
 }
 /* The sentence: the card's one line, Japanese as content. */
 .sentence {
@@ -24036,6 +24038,8 @@ html {
      one that lands the glyph in the middle (DESIGN.md, Figures). */
   line-height: normal;
 }
+/* A station's code is two letters wide; a lone kanji has the ring. */
+.pf-line__roundel[lang="ja"] { font-size: var(--fs-sm); }
 .pf-line:hover .pf-line__roundel,
 .pf-line:focus-visible .pf-line__roundel { background: color-mix(in srgb, var(--line-color, var(--accent2)) 18%, transparent); }
 .pf-line__names { display: flex; flex-direction: column; min-width: 0; }
@@ -37358,6 +37362,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   text-indent: 0;
 }
 :root[data-skin="dream"] .platform-card__no { --orb-color: var(--rail); font-size: var(--fs-sm); }
+:root[data-skin="dream"] :is(.pf-line__roundel, .wmap-roundel)[lang="ja"] { font-size: var(--fs-body); }
 :root[data-skin="dream"] .wmap-roundel--sm { width: 26px; height: 26px; }
 :root[data-skin="dream"] .bar__roundel { width: 32px; height: 32px; }
 /* A bar of progress: a tube of the line's light, set in the glass. */
@@ -37523,6 +37528,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   color: var(--text-primary);
   font-weight: 700;
 }
+:root[data-skin="dream"] .btn-secondary--danger { color: var(--danger); }
 /* The primary: a lime sweet, light gathered at its foot, a gloss on its
    upper half. */
 :root[data-skin="dream"] :is(.btn-primary, .btn-depart:not(.btn-depart--gate, .btn-depart--ghost)):not(:disabled) {
@@ -37535,7 +37541,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.btn-primary, .btn-depart:not(.btn-depart--gate, .btn-depart--ghost)):not(:disabled)::after {
   content: '';
   position: absolute;
-  inset: 2px 2.5% 54%;
+  inset: 2px max(2.5%, 8px) 54%;
   z-index: -1;
   border-radius: var(--r-pill);
   pointer-events: none;
@@ -37568,6 +37574,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .btn-depart__reader::after { content: none; }
 /* The boarding stands on the lake's ground as every screen does. */
 :root[data-skin="dream"] .brd { background: transparent; }
+/* The boarding's line is drawn on the bright sky by day: its rail, its
+   stops and the way back take the ink of a drawn line there. */
+:root[data-skin="dream"][data-theme="light"] :is(.brd__back, .brd__stop:not(.brd__stop--passed, .brd__stop--here)) { border-color: #6fa3cc; }
+:root[data-skin="dream"][data-theme="light"] .brd__rail { background: #6fa3cc; }
+:root[data-skin="dream"] :is(.brd__back, .brd__stop:not(.brd__stop--passed, .brd__stop--here)) { background: var(--dream-mist); }
 :root[data-skin="dream"] :is(.theme-pick:not(.theme-pick--on), .skin-pick:not(.skin-pick--on)) { border-color: var(--dream-glass-line); background: var(--dream-mist); box-shadow: var(--dream-glass-lip); }
 /* Words set on the ground itself, where a ribbon of light may cross
    them. */
@@ -37848,7 +37859,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .anl-m__dock { background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
 
 /* The answer taken is the lit key, its oval the lime. */
-:root[data-skin="dream"] :is(.exam-dock .exam-tile--on, .gl-tile--on) { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+:root[data-skin="dream"] :is(.exam-dock .exam-tile--on, .gl-tile--on, .mcq-row--selected) { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
 :root[data-skin="dream"] :is(.exam-dock .exam-tile--on .exam-tile__b, .gl-tile--on .gl-tile__b) { border-color: var(--accent2); background: var(--accent2); color: var(--text-on-fill); }
 
 /* ── the conversation: its ticket and its route are lit plates, the talk
@@ -37907,17 +37918,58 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* The answers under the thumb are keys as the ratings are, on the bar's
    own plastic; a key taken, right or wrong keeps what says so. */
-:root[data-skin="dream"] :is(.exam-dock, .gl-dock) { background: var(--dream-bar); }
-:root[data-skin="dream"][data-theme="light"] :is(.exam-dock, .gl-dock) {
+:root[data-skin="dream"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read, .gms-end__foot) { background: var(--dream-bar); }
+:root[data-skin="dream"][data-theme="light"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read) {
   --bg-panel: #fff;
   --text-on-panel: #0a2250;
   --text-on-panel-soft: #27497f;
 }
-:root[data-skin="dream"] :is(.exam-tile, .gl-tile):not([class*="tile--"]) {
+:root[data-skin="dream"] :is(.exam-tile:not([class*="tile--"]), .gl-tile:not([class*="tile--"]), .mcq-row:not(.mcq-row--correct, .mcq-row--wrong, .mcq-row--filler, .mcq-row--selected)) {
   border-color: transparent;
   background: var(--dream-key);
-  box-shadow: 0 3px 0 var(--dream-key-foot), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: var(--dream-key-ring), 0 3px 0 1px var(--dream-key-foot);
 }
+:root[data-skin="dream"] .mcq-row:not(:disabled, .mcq-row--correct, .mcq-row--wrong):is(:hover, :focus-visible) { border-color: var(--sel-line); }
+
+/* ── the games: a board of lit tiles in the day's ink, the handheld's own
+   keys under the thumb. Their verdicts are gels, one hue each: the lime
+   for right, amber for near, and aqua for where the learner stands ── */
+:root[data-skin="dream"] .stage.gms {
+  --game-ok: #cdf480;
+  --game-no: #ffc2bb;
+  --game-lit: #c9efff;
+  --game-edge: rgba(20, 100, 170, 0.35);
+}
+:root[data-skin="dream"] :is(.gms-dock, .gms-read, .gms-end__foot) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+:root[data-skin="dream"] .gms-end__foot { margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
+:root[data-skin="dream"] .gms-read { border-color: var(--dream-glass-line); }
+:root[data-skin="dream"] :is(.gms-key, .gms-tile) { border-color: transparent; background: var(--dream-key); box-shadow: var(--dream-key-ring), 0 2px 0 1px var(--dream-key-foot); }
+:root[data-skin="dream"] .gms-key { border-radius: var(--r-card); }
+:root[data-skin="dream"] .gms-key:is(:hover, :focus-visible) { filter: brightness(1.08); }
+:root[data-skin="dream"] :is(.gms-key, .gms-tile):active { box-shadow: var(--dream-key-ring); transform: translateY(2px); }
+:root[data-skin="dream"] .gms-key--accent { border-color: var(--sel-line); background: none; box-shadow: none; color: var(--sel-ink); }
+:root[data-skin="dream"] .gms-key--none { background: var(--dream-track); box-shadow: none; }
+:root[data-skin="dream"] .gms-say__need { color: var(--sel-ink); }
+:root[data-skin="dream"] :is(.gms-key--right, .gms-kana--right) { background: var(--metal); color: var(--text-on-fill); }
+:root[data-skin="dream"] :is(.gms-key--near, .gms-kana--near, .gms-kana--accent) { background: linear-gradient(180deg, #fff6d6 0%, #ffe08a 20%, #ffc93c 50%, #ffba1f 53%, #ffe39a 100%); color: #2e1c00; }
+:root[data-skin="dream"] .gms-tile:is(:hover, :focus-visible) { border-color: var(--sel-line); }
+:root[data-skin="dream"] :is(.gms-cell, .gms-card, .gms-cross__tile, .gms-paper) { --text-on-fill: var(--brush-ink); background: var(--dream-screen); }
+:root[data-skin="dream"] :is(.gms-cross__tile, .gms-paper) { border-color: #fff; box-shadow: 0 0 0 1px var(--game-edge), 0 6px 16px rgba(2, 10, 50, 0.24); }
+:root[data-skin="dream"] .gms-cell--word { background: var(--game-lit); }
+:root[data-skin="dream"] :is(.gms-cell--here, .gms-cross__tile--middle) { background: var(--dream-aqua); }
+:root[data-skin="dream"] :is(.gms-cell--right, .gms-cross__tile--middle.is-found) { background: var(--metal); }
+:root[data-skin="dream"] :is(.gms-cell--wrong, .gms-card--wrong) { background: linear-gradient(180deg, #fff1ef, var(--game-no) 60%); }
+:root[data-skin="dream"] .gms-card { border: 2px solid #fff; box-shadow: 0 0 0 2px #57b98a, 0 6px 16px rgba(2, 10, 50, 0.24); }
+:root[data-skin="dream"] .gms-card--shown { box-shadow: 0 0 0 4px #ffc93c, 0 0 18px rgba(255, 201, 60, 0.6); }
+:root[data-skin="dream"] .gms-kana:not([class*="gms-kana--"]) { border-color: transparent; background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .gms-kana--typed { border-color: #fff; background: var(--dream-screen); box-shadow: 0 4px 12px rgba(2, 10, 50, 0.2); color: var(--brush-ink); }
+:root[data-skin="dream"] .gms-read__again { background: var(--dream-key); box-shadow: var(--dream-key-ring); color: var(--text-primary); }
+:root[data-skin="dream"] .gms-words { overflow: hidden; border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
+:root[data-skin="dream"] .gms-words__row { padding-inline: var(--sp-4); }
+:root[data-skin="dream"] .gms-words__row:last-child { border-bottom: 0; }
+:root[data-skin="dream"] .gms-time { background: var(--dream-track); }
+:root[data-skin="dream"] .gms-time i { background: var(--sel-line); }
+:root[data-skin="dream"] .gms-note span { border-color: #fff; background: var(--dream-screen); box-shadow: 0 6px 18px rgba(2, 10, 50, 0.3); color: var(--brush-ink); }
 
 /* ── what plays is a bead of the line's own gel ── */
 :root[data-skin="dream"] :is(.clip-player__play, .clip-player__play:is(:hover, :focus-visible):not(:disabled)) {
@@ -37929,6 +37981,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   color: #04103c;
 }
 :root[data-skin="dream"][data-theme="light"] .clip-player__play.clip-player__play { color: #fff; }
+:root[data-skin="dream"] :is(.exam-run__sheet, .exam-flag:not(.exam-flag--on)) { border-color: var(--dream-glass-line); background: var(--dream-mist); box-shadow: 0 3px 8px rgba(2, 10, 50, 0.14); }
 :root[data-skin="dream"] .btn-icon-toggle { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-mist); color: var(--text-secondary); }
 :root[data-skin="dream"] .btn-icon-toggle--on { border-color: var(--sel-line); background: var(--dream-lit); color: var(--sel-ink); }
 :root[data-skin="dream"] .stage > .stage__foot { background: transparent; box-shadow: none; border-color: transparent; }
@@ -48811,7 +48864,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .stage .tour--desk .tour__foot { margin-inline: 0; padding: var(--sp-5); border-radius: var(--r-identity); background: var(--dream-bar); }
   /* The bezel is drawn outside its screen, and the column cuts at its
      own edge: the screen steps in by the bezel's width. */
-  :root[data-skin="dream"] .desk-run .stage :is(.drawing-quiz__card, .prompt-card:not(.prompt-card--footed)) { margin-inline: 8px; width: auto; }
+  /* The run's column scrolls, so it cuts what is drawn past it: here it
+     reaches into the gaps on either side and under it, and what it holds
+     keeps its place, its shadow whole. */
+  :root[data-skin="dream"] .screen.desk-run.desk-run--panels > .stage { width: auto; margin: 0 calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)); padding-block: 0 var(--sp-5); padding-inline: calc(var(--sp-5) + max(0px, (100% - var(--card-w)) / 2)); }
   /* In the entry beside a card, that screen is let into the glass and
      the figures stand on the glass itself. */
   :root[data-skin="dream"] .dict-entry--band .dict-form { gap: 0; background: none; }
@@ -48825,12 +48881,22 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* A run without panels: its key stands on the ground, on no slab. */
   :root[data-skin="dream"] .screen > .stage > .stage__foot:not(.browse-nav) { background: none; }
   /* No screen's edge to run into here: the answers' bar is a slab. */
+  :root[data-skin="dream"] :is(.gms-dock, .gms-end__foot) { border: 1px solid var(--dream-glass-line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 30px rgba(2, 10, 50, 0.3); }
+  :root[data-skin="dream"] .gms-end__foot { bottom: var(--sp-5); margin-inline: 0; padding: var(--sp-4); border-radius: var(--r-panel); }
+  /* A deck's cards are a table on one pane of glass, and the form that
+     edits one a slip of the bar's own plastic over it: the rows pass
+     under, so nothing shows through. */
+  :root[data-skin="dream"] .dk-cards { overflow: hidden; border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
+  :root[data-skin="dream"] .dk-card { padding-inline: var(--sp-4); }
+  :root[data-skin="dream"] .desk-deck__slot--edit { padding: var(--sp-3) var(--sp-4) var(--sp-4); border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 14px -8px rgba(2, 10, 50, 0.3); }
+  :root[data-skin="dream"] .desk-deck__slot--edit .deckdetail-form { padding: 0; border: 0; background: none; box-shadow: none; }
   :root[data-skin="dream"] :is(.exam-dock, .gl-dock) { border-radius: var(--r-panel); }
   /* The ground is the wide one: the phone's stands upright. The strip
      kept for a scrollbar is drawn by no layer of the page, so the bar is
-     always there (for a cursor: a finger's bar takes no room) and its track
-     is the ground's own right edge, from the sky to the water; a browser that draws no track (Firefox) gets the
-     ground's middle. A screen that never scrolls keeps no strip. */
+     always there (for a cursor: a finger's takes no room) and its track is
+     the ground's own right edge, from the sky to the water; a browser that
+     draws no track (Firefox) gets the ground's middle. A screen that never
+     scrolls keeps no strip. */
   :root[data-skin="dream"] {
     --dream-ground: url('/skin/dream/2/ground-night-wide.webp');
     --dream-edge: linear-gradient(180deg, #07213f 0%, #0c3960 20%, #194f7d 38%, #235d8a 46%, #1d6796 55%, #186d9c 65%, #1976a4 75%, #238bae 87%, #30a0b3 100%);

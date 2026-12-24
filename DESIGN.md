@@ -3344,8 +3344,9 @@ style is a **look and its sounds**, nothing else.
   for what a page is made of; the lime **gel** for what is pressed to go and
   for what is lit, where the station has gold; **chrome** for what is held up
   (辻, a level's figures, the lit tab); a **lit screen** in a bezel for the
-  card being studied, always read in the day's inks; moulded **keys** for the
-  ratings, a bead of light in each. A line's pigment is its bead, its ring and
+  card being studied, always read in the day's inks; moulded **keys** for what
+  is pressed to answer: the ratings, a bead of light in each, an exam's and a
+  question's choices, a game's kana and tiles. A line's pigment is its bead, its ring and
   its bar, as in the station. Glass and gel are gradients: a gloss is lightest
   at the top, and what is written stands off it.
 - **What is read stands on a lit screen**: the card, an exam's page, a
@@ -3358,6 +3359,10 @@ style is a **look and its sounds**, nothing else.
   sheet, a dialog, an offer, the ticket gate and the train's doors are glass
   and plastic here, and a strip under the thumb fades into the ground. The
   page's scrollbar runs on the ground's own edge.
+- **A shadow is whole.** A box that scrolls cuts what is drawn past it, and
+  the station, which hangs little, never shows it: here a card's shadow or a
+  button's glow ends in a straight line. The box is given the room (a run's
+  column on the desk, a boarding's body), never the card a smaller shadow.
 - **The faces.** M PLUS Rounded 1c for everything read, Zen Dots for the ten
   digits alone (`--font-figure`), DotGothic16 for the small captions a console
   set in pixels (`--font-dot`). A specimen, the kana or the kanji being

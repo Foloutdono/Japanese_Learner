@@ -62,7 +62,7 @@ function Figures({ row }) {
       <Composition row={row} />
       <span className="desk-mode-fig__count">
         <span className="sr-only">{t.learnedLabel} </span>
-        <b>{row.learned}</b>/ {row.total}
+        <b>{row.learned}</b> / {row.total}
       </span>
     </span>
   )
