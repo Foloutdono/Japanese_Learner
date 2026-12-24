@@ -76,6 +76,7 @@ vi.mock('../../stores/profileSummary', async o => ({ ...(await o()),
 }))
 vi.mock('../../stores/agenda', () => ({ useAgenda: () => ({ blocks: [], failed: false }), saveAgenda: vi.fn() }))
 
+const { Shell } = await import('../chrome/Shell')
 const { default: TodayScreen } = await import('../../screens/TodayScreen')
 const { forgetToday } = await import('../../stores/today')
 const { resetDayClear } = await import('../../stores/dayClear')
@@ -86,14 +87,18 @@ const text = el => el.textContent.replace(/\s+/g, ' ').trim()
 const due = () => Number($('.tdy-dial__count').textContent)
 const hand = () => $('.tdy-hand')
 
+// In the app's own frame: without it the print has no height to fill, and
+// its dial is drawn at a third of its size, beside the hand.
 async function mount(lang = 'fr', entry = '/today') {
   localStorage.setItem('lang', lang)
   const screen = await render(
     <LangProvider>
       <MemoryRouter initialEntries={[entry]}>
         <Routes>
-          <Route path="/today" element={<TodayScreen session={{}} />} />
-          <Route path="/today/clear" element={<TodayScreen session={{}} />} />
+          <Route element={<Shell />}>
+            <Route path="/today" element={<TodayScreen session={{}} />} />
+            <Route path="/today/clear" element={<TodayScreen session={{}} />} />
+          </Route>
         </Routes>
       </MemoryRouter>
     </LangProvider>
@@ -158,10 +163,13 @@ describe('the hand of new cards on a phone', () => {
         card.style.rotate = '0deg'
         for (const el of card.children) expect(el.offsetWidth, el.className).toBeLessThanOrEqual(card.clientWidth - 4)
         card.style.rotate = ''
-        // Clear of the date's slip and of the count itself: the middle of
-        // the dial answers to the dial.
+        // Clear of the date's slip and well clear of the count itself: the
+        // middle of the dial answers to the dial, drawn at its own size.
+        const dial = $('.tdy-dial__gate').getBoundingClientRect()
+        expect(dial.width).toBeGreaterThan(width / 2)
+        expect(Math.abs(dial.left + dial.width / 2 - width / 2)).toBeLessThan(8)
         expect(box.right).toBeLessThan($('.tpr-title').getBoundingClientRect().left)
-        expect(box.right).toBeLessThan($('.tdy-dial__count').getBoundingClientRect().left)
+        expect($('.tdy-dial__count').getBoundingClientRect().left - box.right).toBeGreaterThan(24)
         // What a finger lands on there is the hand, though the print's
         // words let a tap through to it.
         expect(hand().contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))).toBe(true)
