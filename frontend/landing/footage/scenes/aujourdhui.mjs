@@ -13,10 +13,10 @@ export default {
   async run(page, h) {
     await h.beat(1800)
     // The phone opens the service from its door; the desk has it open.
-    if (!h.desk) await h.press(page.getByRole('button', { name: /Ajuster/ }), { after: 1000 })
+    if (!h.desk) await h.press(page.getByRole('button', { name: h.t.gateAdjust }), { after: 1000 })
     await h.look('service')
-    await h.press(page.getByRole('radio', { name: /Tous les modes/ }), { after: 900 })
-    await h.press(page.getByRole('radio', { name: /Principales/ }), { after: 1000 })
+    await h.press(page.getByRole('radio', { name: h.t.gateModesAllName }), { after: 900 })
+    await h.press(page.getByRole('radio', { name: h.t.gateModesMainName }), { after: 1000 })
     if (!h.desk) {
       await page.keyboard.press('Escape')
       await h.beat(900)

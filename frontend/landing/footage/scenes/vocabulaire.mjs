@@ -19,14 +19,14 @@ export default {
   },
   async run(page, h) {
     await h.beat(1400)
-    await h.press(page.locator('button.platform-card', { hasText: 'Mot → sens' }), { after: 3000 })
-    await h.press(page.getByRole('button', { name: 'Afficher les choix' }), { after: 1300 })
+    await h.press(page.locator('button.platform-card').first(), { after: 3000 })
+    await h.press(page.getByRole('button', { name: h.t.hintChoicesShow }), { after: 1300 })
     for (const q of ['q4', 'q5']) {
       await h.press(await rightChoice(page, h), { pause: 900, after: 1500 })
       await h.look('answered')
       await h.press(page.locator(`.rating-bar__btn--${q}`), { pause: 300, after: 1300 })
     }
-    await h.press(page.getByRole('button', { name: 'Masquer les choix' }), { after: 1100 })
+    await h.press(page.getByRole('button', { name: h.t.hintChoicesHide }), { after: 1100 })
     await h.press(page.locator('.flashcard'), { pause: 300, after: 1500 })
     await h.press(page.locator('.rating-bar__btn--q4'), { pause: 300, after: 1200 })
     await h.press(page.locator('button.stage__leave'), { after: 2200 })

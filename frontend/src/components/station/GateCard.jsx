@@ -679,20 +679,14 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         {fin
           ? <FinishStake today={today} fin={fin} t={t} style={at(frame.cx, frame.cy + frame.fare + 28)} />
           : <DialTime run={run} t={t} lang={lang} style={at(frame.cx, frame.cy + frame.fare + 28)} />}
+        {/* The legend and what follows it, one column: two rows or three,
+            in either style, nothing under it is run into (plan 360). */}
         <div className="tdy-desk__keys tpr-at tpr-at--top" style={at(frame.cx, frame.cy + frame.fare + 62)}>
           <LineKeys mix={mix} titles={titlesOf(t)} named label={t.todayLines} />
+          {short && <FareKey rides={run.rides} waits={run.waits} clock={run.clock} t={t} />}
+          {thread && fin.at('KEY') && <ThreadKey done={thread.rides} left={thread.total - thread.rides} t={t} className="clrk-fade" />}
+          {!fin && <MissionsGate session={session} inline />}
         </div>
-        {!fin && <MissionsGate session={session} style={at(frame.cx, frame.cy + frame.fare + (short ? 176 : 140))} />}
-        {short && (
-          <div className="tpr-at" style={at(frame.cx, frame.cy + frame.fare + 128)}>
-            <FareKey rides={run.rides} waits={run.waits} clock={run.clock} t={t} />
-          </div>
-        )}
-        {thread && fin.at('KEY') && (
-          <div className="tpr-at" style={at(frame.cx, frame.cy + frame.fare + 128)}>
-            <ThreadKey done={thread.rides} left={thread.total - thread.rides} t={t} className="clrk-fade" />
-          </div>
-        )}
       </section>
       <div className="tdy-desk__hero" ref={hero}>
         <div className="tdy-desk__go">

@@ -3,8 +3,8 @@
 //
 // One picture a feature, taken in each scene's still(): on the phone and
 // on the desk, by night and by day, in each of the page's languages.
-// They stand in the page's frame while it is in Dream lake, until the
-// scene's own clip (film.mjs --dream) is in the bucket: written to
+// They stand in the page's frame while it is in Dream lake, under the
+// scene's own clip (film.mjs --dream), which the bucket serves: written to
 // public/landing/app/<lang>/<id>[-desk]-<night|day>.webp and committed.
 // Retake them when a screen they show changes. It needs what film.mjs needs.
 import { execFileSync } from 'node:child_process'
@@ -37,7 +37,7 @@ async function take({ lang, theme, form }) {
   for (const scene of scenes) {
     const name = `${scene.id}${desk ? '-desk' : ''}-${theme === 'dark' ? 'night' : 'day'}`
     const { browser, page } = await open({ desk, userId: USER, skin: 'dream', theme, lang })
-    const h = hand(page, { desk, shots: OUT, label: name })
+    const h = hand(page, { desk, shots: OUT, label: name, lang })
     const png = join(OUT, `${lang}-${name}.png`)
     try {
       if (scene.prepare) scene.prepare(page, h)

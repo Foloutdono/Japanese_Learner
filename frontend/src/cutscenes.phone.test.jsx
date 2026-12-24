@@ -208,9 +208,11 @@ describe('the gate stands up close and parts like the door (plan 253)', () => {
     expect(floor.left).toBeLessThanOrEqual(scene.left)
     expect(floor.right).toBeGreaterThanOrEqual(scene.right)
     expect(Math.abs(box('.gate__cab--l').bottom - floor.top)).toBeLessThan(1)
-    // Each cabinet's reflection fills the floor under it.
+    // Each cabinet's reflection fills the floor under it: the two as laid
+    // out, since the scene opens scaled up and settles (door-settle), and
+    // the floor's box is taller the sooner it is read.
     const mirror = getComputedStyle(document.querySelector('.gate__cab--l'), '::after')
-    expect(parseFloat(mirror.height)).toBeGreaterThan(floor.height - 6)
+    expect(parseFloat(mirror.height)).toBeGreaterThan(document.querySelector('.gate__floor').offsetHeight - 6)
     // Gone off the screen's foot before the hold.
     const sill = named('door-sill-out')
     expect(end(sill)).toBeLessThanOrEqual(700 * X + 1)

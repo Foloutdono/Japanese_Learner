@@ -5,8 +5,13 @@
 // can be pressed there, which is how a scene is written.
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import en from '../../src/locales/en/index.js'
+import es from '../../src/locales/es/index.js'
+import fr from '../../src/locales/fr/index.js'
 
-export function hand(page, { desk, looking, shots, label }) {
+const STRINGS = { en, es, fr }
+
+export function hand(page, { desk, looking, shots, label, lang = 'fr' }) {
   let n = 0
   const cards = []
   page.on('response', async r => {
@@ -19,6 +24,9 @@ export function hand(page, { desk, looking, shots, label }) {
   if (looking) mkdirSync(shots, { recursive: true })
   return {
     desk,
+    // The app's own strings, in the language it is filmed in: a control is
+    // named by its key, so a scene plays in each.
+    t: STRINGS[lang],
     cards,
     // The latest card served whose word or kanji is `text`.
     cardFor: text => [...cards].reverse().find(c => [c.kanji, c.kana].includes(text)),

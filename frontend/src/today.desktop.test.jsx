@@ -56,6 +56,8 @@ const WEEK = [
   { id: 3, subject: 'reading', days: [5], start: 840, end: 960, notify: false, lead: 0 },
 ]
 const { default: TodayScreen } = await import('./screens/TodayScreen')
+const { seedMissions, forgetMissions } = await import('./stores/missions')
+const { missionsFixture } = await import('./components/missions/fixtures')
 
 const settle = (ms = 300) => new Promise(r => setTimeout(r, ms))
 const BEHIND = {
@@ -147,6 +149,37 @@ describe('Today on a laptop', () => {
       expect([...rows.values()]).toEqual([2, 2])
     } finally {
       TODAY.lanes = lanes
+    }
+  })
+
+  // The missions' pill had a place of its own on the print, and a legend
+  // of taller rows (Dream lake's) or of three of them (a fifth line) ran
+  // into it: it follows the legend, in its column.
+  it.each(['station', 'dream'])('keeps the missions\' pill clear of a legend of three rows, and the slip clear of the board (%s, plan 360)', async skin => {
+    const lanes = TODAY.lanes
+    TODAY.lanes = [
+      lane('kana', 'hiragana_basic', 'kana.flashcard.f2b', 8),
+      lane('vocab', 'N5', 'vocab.flashcard.f2b', 158),
+      lane('kanji', 'N5', 'kanji.flashcard.f2b', 86),
+      lane('grammar', 'N5', 'grammar.ladder', 14),
+      { ...lane('personal', '3', 'vocab.flashcard.f2b', 11), kind: 'personal', deck_id: 3, deck_name: 'Mots du bureau' },
+    ]
+    seedMissions(missionsFixture())
+    if (skin === 'dream') document.documentElement.dataset.skin = 'dream'
+    try {
+      await mount()
+      await settle()
+      const legend = document.querySelector('.tdy-desk__keys .tdy-key--lines').getBoundingClientRect()
+      const pill = document.querySelector('.tdy-desk .msn-pill').getBoundingClientRect()
+      expect(document.querySelectorAll('.tdy-desk__keys .tdy-key--lines .tdy-key__item')).toHaveLength(5)
+      expect(pill.top - legend.bottom).toBeGreaterThanOrEqual(8)
+      expect(pill.bottom).toBeLessThan(document.querySelector('.tdy-desk__go .btn-depart').getBoundingClientRect().top)
+      const slip = document.querySelector('.tpr-title').getBoundingClientRect()
+      expect(slip.right).toBeLessThan(document.querySelector('.tdy-desk__panel').getBoundingClientRect().left)
+    } finally {
+      TODAY.lanes = lanes
+      forgetMissions()
+      delete document.documentElement.dataset.skin
     }
   })
 
