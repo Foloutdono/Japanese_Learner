@@ -279,12 +279,13 @@ describe('the tour in the day’s queue, on a phone', () => {
       expect(box.left).toBeGreaterThanOrEqual(0)
       expect(box.right).toBeLessThanOrEqual(window.innerWidth)
     }
-    // A line's voice is a thumb's target.
-    const speak = tour().querySelector('.tour-line .tour-speak').getBoundingClientRect()
-    expect(speak.width).toBeGreaterThanOrEqual(44)
-    expect(speak.height).toBeGreaterThanOrEqual(44)
+    // A line's voice is a thumb's target, as laid out: the stop is still
+    // sliding in (brd-in), and a box read between two pixels is 43.99998.
+    const speak = tour().querySelector('.tour-line .tour-speak')
+    expect(speak.offsetWidth).toBeGreaterThanOrEqual(44)
+    expect(speak.offsetHeight).toBeGreaterThanOrEqual(44)
     // ... and its glyph at its own size, not squeezed by a button's padding.
-    expect(tour().querySelector('.tour-line .tour-speak svg').getBoundingClientRect().width).toBe(20)
+    expect(tour().querySelector('.tour-line .tour-speak svg').getBoundingClientRect().width).toBeCloseTo(20, 2)
     // The place's edge is the line's, at 3px.
     expect(getComputedStyle(tour().querySelector('.tour-plate')).borderBottomWidth).toBe('3px')
     const g = gate().getBoundingClientRect()
