@@ -41,14 +41,24 @@ def ramp(t, stops):
 
 def write(y, out, q):
     im = Image.fromarray((np.clip(y, 0, 1) * 255 + .5).astype('u1'), 'RGBA' if y.shape[2] == 4 else 'RGB')
-    im.save(out, quality=q, method=6)
+    im.save(out, quality=int(q), method=6)
 
 
 # ── the scene ──
 
 def load(f):
     w, h = np.fromfile(f, '<i4', 2)
-    return np.fromfile(f, '<f4', offset=8).reshape(h, w, 3)
+    return np.fromfile(f, '<f4', offset=8).reshape(h, w, -1)
+
+
+def shoulder(x):
+    return np.where(x < .7, x, .7 + .3 * (1 - np.exp(-(x - .7) / .3)))
+
+
+def vignette(h, w, top=0., foot=1.):
+    """The corners' shade, over a band of the frame."""
+    yy, xx = np.meshgrid(np.linspace(top, foot, h), np.linspace(0, 1, w), indexing='ij')
+    return (1 - .06 * np.clip(np.hypot(xx - .5, yy - .5) * 1.4 - .35, 0, 1))[..., None]
 
 
 def finish(f, out, exposure=1., bloom=.22, q=82):
@@ -59,18 +69,96 @@ def finish(f, out, exposure=1., bloom=.22, q=82):
     x = x + sum(blur(hi, (r * s, r * s, 0)) for r in (4, 14, 44)) / 3 * bloom * 3
     x = x * .7 + blur(x, (1.2 * s, 1.2 * s, 0)) * .3
     x = x * exposure
-    x = np.where(x < .7, x, .7 + .3 * (1 - np.exp(-(x - .7) / .3)))
-    y = srgb(x)
-    yy, xx = np.mgrid[0:h, 0:w]
-    r = np.hypot((xx - w / 2) / w, (yy - h / 2) / h)
-    y = y * (1 - .06 * np.clip(r * 1.4 - .35, 0, 1)[..., None])
+    y = srgb(shoulder(x)) * vignette(h, w)
     y = y + np.random.default_rng(1).normal(0, .004, (h, w, 1))
     write(y, out, q)
+
+
+# ── the scene in parts, for the app to move ──
+#
+# Each is finished as the whole is, over the sky it stands before, then
+# taken off it again: what it adds to the picture and how much of the sky
+# it hides, so that laid back on that sky it is the same picture, its own
+# light spilling round it. A part is cut to what is in it, and the place of
+# the cut in the frame is written where it was rendered (a .json), for
+# build.mjs to gather.
+
+def lay(y, a, out, q, top, foot, whole=False):
+    h, w = a.shape
+    a = np.clip(np.maximum(a, y.max(2)), 0, 1)
+    y = np.clip(y / np.maximum(a, 1e-4)[..., None], 0, 1)
+    on = a > 1.5 / 255
+    rows, cols = np.flatnonzero(on.any(1)), np.flatnonzero(on.any(0))
+    y0, y1, x0, x1 = (0, h, 0, w) if whole else (rows[0], rows[-1] + 1, cols[0], cols[-1] + 1)
+    write(np.dstack([y, a])[y0:y1, x0:x1], out, q)
+    deep = (foot - top) / h
+    box = [x0 / w, top + y0 * deep, (x1 - x0) / w, (y1 - y0) * deep]
+    with open(out.split('/')[-1].replace('.webp', '.json'), 'w') as f:
+        f.write('[%s]' % ', '.join(f'{v:.5f}' for v in box))
+
+
+def part(f, sky, out, exposure=1., bloom=.22, top=0., foot=1., q=82, shine=1.):
+    """A part of the place. `sky` is the air behind it, the whole frame."""
+    x, b = load(f), load(sky)
+    h, w = x.shape[:2]
+    full = round(h / (foot - top))
+    b = zoom(b, (full / b.shape[0], w / b.shape[1], 1), order=1)[round(top * full):][:h]
+    a, x = np.clip(x[..., 3:], 0, 1), x[..., :3]
+    s = min(w, full) / 780
+    soft = lambda v: v * .7 + blur(v, (1.2 * s, 1.2 * s, 0)) * .3
+    # Its own light, over what the sky gives there.
+    hi = np.clip(x + b * (1 - a) - .62, 0, 4) - np.clip(b - .62, 0, 4)
+    glow = sum(blur(np.clip(hi, 0, 4), (r * s, r * s, 0)) for r in (4, 14, 44)) * bloom * shine
+    a, x = soft(a), soft(x)
+    shade = vignette(h, w, top, foot)
+    over = srgb(shoulder((x + b * (1 - a) + glow) * exposure)) * shade
+    under = srgb(shoulder(b * exposure)) * shade
+    y = np.clip(over - (1 - a) * under, 0, 1)
+    grain = np.random.default_rng(1).normal(0, .004, (h, w, 1)) * (a > .5)
+    lay(y + grain * a, a[..., 0], out, q, top, foot)
+
+
+def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., wet=0., melt=0.):
+    """What is moved over any of it, cloud, wave, star or car: its own
+    colour. `x0` to `x1` of its width; `nose` takes the face off the lead
+    car's side, which has pictures of its own; `wet` is a car as the lake
+    gives it back, long out of focus; `melt` is the rows its foot goes out over, so that an
+    edge laid under something leaves no line of its own."""
+    x = load(f)
+    if x.shape[2] == 3:                     # a light: what it adds is all it is
+        x = np.dstack([x, x[..., 0] * 0])
+    h, w = x.shape[:2]
+    if nose:
+        # The studio's box (scene.py's STUDIO_BOX): 21 metres by 5.6, the
+        # nose .75 in. The face leans back as `nose` says there.
+        back = .75 + (np.arange(w) + .5) / w * -21.                  # over the nose, in metres
+        up = 5.35 - (np.arange(h) + .5) / h * 5.6 - .92              # over the sill
+        lean = np.where(up > 0, .42 + .95 * np.clip((up - .95) / 1.85, 0, 1) ** 1.7, .40)
+        x = x * np.clip((-back[None, :] - lean[:, None]) * w / 21 + .5, 0, 1)[..., None]
+    x = x[:, round(x0 * w):round(x1 * w)]
+    if small != 1:
+        x = zoom(x, (small, small, 1), order=1)
+    if wet:
+        x = blur(np.pad(x, ((8, 8), (0, 0), (0, 0))), (wet, wet * .5, 0))[8:-8]
+    if melt:
+        x = x * np.clip((x.shape[0] - 1 - np.arange(x.shape[0])) / melt, 0, 1)[:, None, None]
+    a, c = np.clip(x[..., 3], 0, 1), np.maximum(x[..., :3], 0)
+    y = srgb(shoulder(c / np.maximum(a, 1e-3)[..., None] * exposure)) * a[..., None] if a.any() else srgb(shoulder(c * exposure))
+    if bloom:
+        # Lit from within, it lights the air round it.
+        s = h / 333
+        glow = sum(blur(np.clip(c - .62, 0, 4), (r * s, r * s, 0)) for r in (2, 6, 14)) * bloom
+        y = np.clip(y + srgb(glow) * (1 - y) * .5, 0, 1)
+    lay(y, a, out, q, 0., 1., whole=True)
 
 
 # ── the ground ──
 
 def ribbon(W, H, out, stops, lines, cy=.42, amp=.10, q=80, glow=(), n=64, tilt=-.10, strength=1.0, width=1.0):
+    if 'heat' not in out and n:
+        # The ramp alone, small, for the pages where the app's own ribbons go
+        # by over it (chrome/DreamFlow.jsx).
+        ribbon(W // 2, H // 2, out.replace('ground', 'ramp'), stops, lines, q=95, glow=glow, n=0, tilt=tilt)
     yy, xx = np.mgrid[0:H, 0:W].astype('f4')
     u, v = xx / W, yy / H
     c = ramp(v + (u - .5) * tilt, stops)
@@ -252,6 +340,10 @@ if __name__ == '__main__':
     what, *args = sys.argv[1:]
     if what == 'finish':
         finish(args[0], args[1], float(args[2]), float(args[3]))
+    elif what in ('part', 'lone'):
+        # The files first, then key=value.
+        keys = dict(a.split('=') for a in args if '=' in a)
+        {'part': part, 'lone': lone}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':

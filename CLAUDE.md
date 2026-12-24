@@ -1124,7 +1124,11 @@ runtime purpose.
   (the winter's evening snow did, from the night the season turned, with
   no deploy behind it). `liftPrint.budget.browser.test.js` holds every
   print of the year to it; a crowd is drawn on few dense boxes
-  (`scripts/today-print/README.md`).
+  (`scripts/today-print/README.md`), and
+  `DreamLake.browser.test.jsx` the lake (plan 360). What moves behind a
+  screen moves by a transform or an opacity, never by a script's frame,
+  stands still under reduced motion, and stops on a stage, where a card is
+  being read.
 - **No browser translates the app (2026-11-25).** `index.html` carries
   `translate="no"` and Google's `notranslate`: a translated page swaps
   React's text nodes for `<font>`, and the next change of text threw

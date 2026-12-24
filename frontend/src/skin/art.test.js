@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DREAM_REV, dreamArt } from './art'
+import { LAKE, lakePictures } from '../components/station/print/dreamLake'
 
 // Dream lake's pictures (plan 360, scripts/dream-lake): one revision,
 // named in three places that cannot import one another.
@@ -10,6 +11,9 @@ const FRONT = fileURLToPath(new URL('../..', import.meta.url))
 const read = path => readFileSync(join(FRONT, path), 'utf8')
 const PUBLIC = join(FRONT, 'public')
 const OUT = join(PUBLIC, 'skin/dream', String(DREAM_REV))
+// Every part of the lake, which the app names from the build's own list
+// (station/print/lake.json).
+const lakes = ['dream-night', 'dream-day'].flatMap(look => Object.keys(LAKE).flatMap(device => lakePictures(look, device)))
 // The app's sheet, and the public pages', whose front is one of them.
 const CSS = read('src/index.css') + read('landing/dream.css') + read('public/landing/legal.css')
 
@@ -29,7 +33,7 @@ describe('Dream lake\'s pictures', () => {
   })
 
   it('are all there, and none is drawn by nobody', () => {
-    const asked = new Set([...CSS.matchAll(/\/skin\/dream\/\d+\/([\w-]+)\.webp/g)].map(m => m[1]))
+    const asked = new Set([...lakes, ...[...CSS.matchAll(/\/skin\/dream\/\d+\/([\w-]+)\.webp/g)].map(m => m[1])])
     // The app names them by hand (dreamArt('disc')) or in a table beside
     // it: every quoted word that is a picture's name counts as asking.
     const code = walk(join(FRONT, 'src')).filter(f => !f.endsWith('art.js')).map(f => readFileSync(f, 'utf8')).filter(s => s.includes('dreamArt')).join('\n')
@@ -39,10 +43,14 @@ describe('Dream lake\'s pictures', () => {
     expect(kept.filter(name => !asked.has(name))).toEqual([])
   })
 
-  it('stay light: a phone fetches a lake, a ground and the disc', () => {
+  // The lake is moved in its parts, so it is more to fetch than the one
+  // picture it was (92 KB): the clouds are a strip three frames long, and
+  // the train three pictures of a car.
+  it('stay light: what a phone fetches of the lake, its page\'s ground and the disc', () => {
     const size = name => statSync(join(OUT, `${name}.webp`)).size
     for (const theme of ['night', 'day']) {
-      expect(size(`lake-${theme}`) + size(`ground-${theme}`) + size('disc')).toBeLessThan(220_000)
+      const all = [...lakePictures(`dream-${theme}`, 'phone'), `ramp-${theme}`, 'disc']
+      expect(all.reduce((sum, name) => sum + size(name), 0), theme).toBeLessThan(420_000)
     }
   })
 })

@@ -114,10 +114,11 @@ export const workbox = {
       options: { cacheName: 'print', expiration: { maxEntries: 16, maxAgeSeconds: 31536000 },
                  cacheableResponse: { statuses: [200] } } },
     // Dream lake's pictures (plan 360, public/skin/dream/<rev>/): the
-    // same rule, a changed picture being a new URL.
+    // same rule, a changed picture being a new URL. The lake is two dozen
+    // parts to an hour and a frame: room for the night, the day and both.
     { urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/skin/'),
       handler: 'CacheFirst',
-      options: { cacheName: 'skin', expiration: { maxEntries: 16, maxAgeSeconds: 31536000 },
+      options: { cacheName: 'skin', expiration: { maxEntries: 96, maxAgeSeconds: 31536000 },
                  cacheableResponse: { statuses: [200] } } },
     { urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith('.woff2'),
       handler: 'CacheFirst',

@@ -6,11 +6,16 @@
 //   sky env  OUT W H day key=value ...      the whole dome, as an equirect
 //                                           map (scene.py lights by it)
 //   sky view OUT W H day key=value ...      the camera's own frame, sharp
+//   sky air  OUT W H day key=value ...      the same with no cloud and no star
+//   sky star OUT W H day key=value ...      one star in three (hand=0, 1, 2)
+//   sky bank OUT W H day key=value ...      the clouds alone, with their alpha,
+//                                           on a strip that joins its own end
 //
 // Keys: f (focal length over the frame's height), hz (the horizon's place
 // down the frame), sx sy (the disc's place in it: the light comes from
 // there), cw (how far apart the clouds stand), cx (their shift), cl (how
-// tall those left of the middle are, of their own height). It writes
+// tall those left of the middle are, of their own height), cloud (0: none, for
+// a dome whose clouds are the app's to move). It writes
 // two ints and linear floats, bottom row last. x right, y up, z forward.
 #include <algorithm>
 #include <cmath>
@@ -64,10 +69,16 @@ static float billow(V p, int o) {
 static bool day = false;
 static V light;
 static float cloudW = 1, cloudX = 0, cloudL = 1;
+static bool cloudy = true, bank = false;
+static int hand = -1;
+// The strip: the app draws it across the sky, so it is as long as it takes
+// to come round, in the clouds' own units, and nothing stands at its ends.
+// Seen from 220 away, a unit of it is f / DEEP of the frame's height.
+const float LOOP = 640, FROM = -290;
 
 // ── the clouds ──
-const int GX = 340, GY = 130, GZ = 60;
-const float X0 = -300, X1 = 300, Y0 = -8, Y1 = 185, Z0 = 150, Z1 = 290;
+const int GX = 385, GY = 130, GZ = 60;
+const float X0 = -300, X1 = 380, Y0 = -8, Y1 = 185, Z0 = 150, Z1 = 290;
 static vector<float> G;
 struct Puff { V c; float r; };
 static float rnd(unsigned &s) { s = hu(s + 0x9e3779b9); return (s & 0xffffff) / 16777216.f; }
@@ -80,11 +91,17 @@ static void buildClouds() {
   struct Bank { float x, z, w, h; int n; };
   vector<Bank> B = {{-96, 215, 62, 96, 60}, {-44, 235, 46, 40, 34}, {112, 230, 58, 58, 40}, {30, 262, 60, 14, 26},
                     {-176, 215, 64, 62, 42}, {190, 220, 74, 100, 60}, {-10, 270, 150, 9, 44}};
+  // The strip's own, for what the frame has not seen yet.
+  if (bank) B[0].w = 78, B[0].h = 90;
+  if (bank) for (Bank b : vector<Bank>{{298, 225, 44, 44, 34}, {262, 250, 60, 16, 22}, {-232, 240, 40, 22, 20}}) B.push_back(b);
   for (auto &b : B) if (b.x < 0) b.h *= cloudL;
+  // Seen straight on, a tower comes to a point: on the strip it keeps its
+  // shoulders.
+  const float taper = bank ? .58f : .76f, crown = bank ? 11.f : 7.5f;
   for (auto &b : B) for (int i = 0; i < b.n; i++) {
-    float t = powf(rnd(s), 1.3f), half = b.w * (1 - .76f * t) * .62f;
+    float t = powf(rnd(s), 1.3f), half = b.w * (1 - taper * t) * .62f;
     float x = b.x + (rnd(s) * 2 - 1) * half + sinf(t * 5 + b.x) * 5;
-    float r = mixf(17, 7.5f, t) * (.55f + .75f * rnd(s)) * (b.h > 50 ? 1.1f : b.h > 20 ? .8f : .55f);
+    float r = mixf(17, crown, t) * (.55f + .75f * rnd(s)) * (b.h > 50 ? 1.1f : b.h > 20 ? .8f : .55f);
     P.push_back({V(x * cloudW + cloudX, -2 + t * b.h, b.z + (rnd(s) * 2 - 1) * 18), r});
   }
   // A gap the seed left in the right bank, closed.
@@ -114,14 +131,14 @@ static float dens(V p, int o) {
   return cl(d * 3.2f);
 }
 // One ray through the bank: its light, and how much it hides.
-static void march(V d, float jit, V &C, float &A) {
+static void march(V d, float jit, V &C, float &A, V from = V(0)) {
   C = V(0); A = 0;
-  if (d.z < .2f || d.y < -.02f) return;
+  if (!cloudy || d.z < .2f || d.y < -.02f) return;
   float t0 = Z0 / d.z, t1 = Z1 / d.z;
   int N = 120;
   float dt = (t1 - t0) / N, T = 1, t = t0 + dt * jit;
   for (int s = 0; s < N && T > .01f; s++, t += dt) {
-    V p = d * t;
+    V p = from + d * t;
     if (p.y > Y1) break;
     float ro = dens(p, 5);
     if (ro <= .001f) continue;
@@ -129,7 +146,7 @@ static void march(V d, float jit, V &C, float &A) {
     for (int k = 1; k <= 5; k++) sh += dens(p + light * (k * k * 1.3f), 3) * k * 1.1f;
     // Twice the light: straight through, and what the puffs hand on.
     float li = .72f * expf(-sh * .42f) + .28f * expf(-sh * .10f), pw = 1 - expf(-ro * 3.2f);
-    float up = cl(p.y / 95.f), ph = .62f + 1.1f * powf(cl(dot(d, light)), 7.f);
+    float up = cl(p.y / 95.f), ph = bank ? 1.3f : .62f + 1.1f * powf(cl(dot(d, light)), 7.f);
     V amb, sun, warm;
     if (day) {
       amb = mix(hex(0xa9cdf0), hex(0xc4e2fb), up) * .74f;
@@ -174,7 +191,7 @@ static V stars(V d) {
   if (day || d.y < .12f) return V(0);
   float az = atan2f(d.x, d.z) * 150, el = asinf(d.y) * 150;
   int i = floorf(az), j = floorf(el);
-  if (h3(i, j, 3) < .974f) return V(0);
+  if (h3(i, j, 3) < .974f || (hand >= 0 && int(h3(i, j, 12) * 3) != hand)) return V(0);
   float u = fr(az) - .5f - (h3(i, j, 5) - .5f) * .6f, v = fr(el) - .5f - (h3(i, j, 6) - .5f) * .6f;
   float b = expf(-(u * u + v * v) * 90) * (.35f + 2.6f * h3(i, j, 8) * h3(i, j, 9));
   return hex(0xd9f4ff) * (b * ss(.12, .4, d.y));
@@ -188,10 +205,13 @@ static V look(V d, float jit, bool lit) {
 }
 
 int main(int ac, char **av) {
-  bool env = !strcmp(av[1], "env");
+  string as = av[1];
+  bool env = as == "env", star = as == "star";
+  bank = as == "bank";
+  cloudy = env || bank || as == "view";
   int W = atoi(av[3]), H = atoi(av[4]);
   day = atoi(av[5]);
-  float f = .5, hz = .66, sx = .5, sy = .267, ar = .462f;
+  float f = .5, hz = .66, sx = .5, sy = .267, ar = .462f, down = 1;
   for (int i = 6; i < ac; i++) {
     string s = av[i];
     size_t e = s.find('=');
@@ -199,15 +219,36 @@ int main(int ac, char **av) {
     float v = atof(s.c_str() + e + 1);
     if (k == "f") f = v; if (k == "hz") hz = v; if (k == "sx") sx = v; if (k == "sy") sy = v;
     if (k == "cw") cloudW = v; if (k == "cx") cloudX = v; if (k == "cl") cloudL = v; if (k == "ar") ar = v;
+    if (k == "cloud") cloudy = v; if (k == "hand") hand = v; if (k == "down") down = v;
   }
   light = norm(V((sx - .5f) * ar / f, (hz - sy) / f, 1));
+  // The strip is seen under the disc wherever it has got to: lit from over
+  // it, a little to one side, so that every puff has its own shade.
+  if (bank) light = norm(V(.45f, .65f, .8f));
   buildClouds();
-  vector<float> I(W * H * 3);
+  const int D = bank ? 4 : 3;
+  vector<float> I(W * H * D);
   const float PI = 3.14159265f, RIM = 1.05f;
   #pragma omp parallel for schedule(dynamic, 4)
   for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
     V c;
-    if (env) {
+    float a = 0;
+    if (bank) {
+      // Each ray looks straight ahead from where it is, so the strip is the
+      // same cloud wherever the app has carried it, and one strip does for
+      // every frame: W is the loop, H what it holds over the horizon, both in
+      // the clouds' own units.
+      const int n = 2;
+      for (int s = 0; s < n * n; s++) {
+        float x = FROM + (i + (s % n + .5f) / n) / W * LOOP, y = (1 - (j + (s / n + .5f) / n) / H) * LOOP * H / W;
+        V q; float b;
+        march(V(0, 0, 1), h3(i, j, s), q, b, V(x, y, 0));
+        c = c + q * (1.f / (n * n)); a += b / (n * n);
+      }
+    } else if (star) {
+      const int n = 2;
+      for (int s = 0; s < n * n; s++) c = c + stars(norm(V(((i + (s % n + .5f) / n) / W - .5f) * ar / f, max((hz - (j + (s / n + .5f) / n) / H * down) / f, 0.f), 1))) * (1.f / (n * n));
+    } else if (env) {
       // Blender's own unrolling, seen with y forward; behind the camera the
       // front is folded back, so the light all round is of one place.
       float az = PI / 2 - (.5f - (i + .5f) / W) * 2 * PI, el = (.5f - (j + .5f) / H) * PI;
@@ -219,11 +260,12 @@ int main(int ac, char **av) {
       const int n = 2;
       for (int s = 0; s < n * n; s++) {
         float x = (i + (s % n + .5f) / n) / W, y = (j + (s / n + .5f) / n) / H;
-        c = c + look(norm(V((x - .5f) * W / H / f, max((hz - y) / f, 0.f), 1)), h3(i, j, s), true) * (1.f / (n * n));
+        c = c + look(norm(V((x - .5f) * W / H / f, max((hz - y) / f, 0.f), 1)), h3(i, j, s), as == "view") * (1.f / (n * n));
       }
     }
-    float *q = &I[(j * W + i) * 3];
+    float *q = &I[(j * W + i) * D];
     q[0] = c.x; q[1] = c.y; q[2] = c.z;
+    if (bank) q[3] = a;
   }
   FILE *o = fopen(av[2], "wb");
   int wh[2] = {W, H};

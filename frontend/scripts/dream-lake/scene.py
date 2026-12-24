@@ -11,6 +11,21 @@ paint and the sign's face are livery.html's and sign.html's.
 It is called by build.mjs from the folder the prints and the two skies are
 in, and writes two ints and linear floats, top row first, which art.py
 finishes. x right, y forward, z up, in metres; the water is z = 0.
+
+The lake moves in the app, so the same place is also drawn in parts, each
+over nothing, that the app lays one on the other (part=, with its alpha):
+
+    far      what the train runs before: Fuji, the shore, the lake out
+             there, the masts and the wire
+    town0-2  the far shore's windows, in three hands, to shine by turns
+    near     what it runs behind: the viaduct's face, the lake under it,
+             the platform and all that stands on it
+    water    the lake alone, cut out round what stands in it, at the wave's
+             time t
+    side     a car seen square on from the side, in the light it stands in
+    head     the lead car, the same
+    face     its face, seen square on from ahead
+    arm      what takes the current off the wire, which two cars carry
 """
 import math
 import sys
@@ -24,8 +39,8 @@ DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
 K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=3.2, edge=8.2, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.05,
-         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6, turned=0., off=0.)
-K.update((k, float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
+         head=6., cars=8, fuji=1050., fujih=1000., fujiw=2300., bench=0., benchy=7.6, turned=0., off=0., part='', t=0., top=0., foot=1.)
+K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
 DECK = 2.6       # the viaduct's
@@ -215,6 +230,12 @@ XS = np.cumsum(np.cos(TURN)) * STEP
 YS = np.cumsum(np.sin(TURN)) * STEP
 i0 = int(60 / STEP)
 XS, YS = XS - XS[i0] - 11.5 - P.off, YS - YS[i0] + 21
+# A car drawn alone stands on a straight line, turned to the light as it is
+# where it is seen the nearest.
+STUDIO = P.part in ('side', 'head', 'face', 'arm')
+if STUDIO:
+    TURN = S * 0 + math.radians(55)
+    XS, YS = S * math.cos(TURN[0]), S * math.sin(TURN[0])
 # Turned, it comes in from the left and goes by on the right.
 if P.turned:
     XS, TURN = -XS, math.pi - TURN
@@ -347,7 +368,8 @@ def train():
             r = e * (1 - math.sqrt(max(0, 1 - max(0, (q - (1 - e)) / e) ** 2)))
             px, pz = x * q, TALL / 2 + (z - TALL / 2) * q
             v.append(np.stack([px, LEN - nose(px, pz) - r, pz], 1))
-            uv.append(np.stack([.5 + px / (2 * HALF), pz / TALL], 1))
+            # Seen from ahead, its left is on our right.
+            uv.append(np.stack([.5 - px / (2 * HALF), pz / TALL], 1))
         v, uv = np.concatenate(v), np.concatenate(uv)
         f = lattice(len(v) // n, n)
         mid = (f[:, 0] // n), sec[(f[:, 0] % n), 1], np.abs(sec[(f[:, 0] % n), 0])
@@ -380,7 +402,7 @@ def train():
         if k == 0:
             box('skirt', (-1.15, LEN - 1.5, .30), (1.15, LEN - .42, .98), under, .12, at)
             box('coupler', (-.16, LEN - .6, .62), (.16, LEN + .12, .88), under, .05, at)
-        if k in (1, 4):
+        if k in (1, 4) and P.part != 'side':
             z = SILL + TALL + .12
             rod('foot', [(-.5, 15.0, z), (.5, 15.0, z)], .06, under, at)
             rod('low arm', [(0, 15.0, z), (0, 16.5, z + .62)], .05, under, at)
@@ -452,11 +474,17 @@ def lake():
     where = m.node('ShaderNodeNewGeometry').outputs['Position']
     away = m.node('ShaderNodeVectorMath', {0: where}, operation='LENGTH').outputs[1]
     fade = m.math('DIVIDE', 1., m.math('ADD', 1., m.math('MULTIPLY', away, .030)))
-    rip = lambda sx, sy, scale, detail: m.node('ShaderNodeTexNoise', {'Vector': m.node('ShaderNodeMapping', {'Vector': where, 'Scale': (sx, sy, 1.)}).outputs[0], 'Scale': scale, 'Detail': detail, 'Roughness': .5}).outputs[0]
+    # Drawn in parts, the lake is drawn at several times (t, in seconds): a
+    # wave comes on toward us, and changes as it comes.
+    dims = '4D' if P.part else '3D'
+
+    def rip(sx, sy, scale, detail, comes=0., turns=0.):
+        at = m.node('ShaderNodeMapping', {'Vector': where, 'Location': (P.t * comes * .4 * sx, P.t * comes * sy, 0.), 'Scale': (sx, sy, 1.)}).outputs[0]
+        return m.node('ShaderNodeTexNoise', {'Vector': at, 'W': P.t * turns, 'Scale': scale, 'Detail': detail, 'Roughness': .5}, noise_dimensions=dims).outputs[0]
     # A long slow swell, the breeze's ripples on it, and still patches
     # where it does not reach.
     calm = m.node('ShaderNodeMapRange', {'Value': rip(.35, 1., .055, 2.), 1: .40, 2: .62, 3: .22, 4: 1.}).outputs[0]
-    height = m.math('ADD', m.math('MULTIPLY', rip(.55, 1.5, .85, 3.), calm), m.math('MULTIPLY', rip(.4, 1., .16, 2.), 1.3))
+    height = m.math('ADD', m.math('MULTIPLY', rip(.55, 1.5, .85, 3., .30, .16), calm), m.math('MULTIPLY', rip(.4, 1., .16, 2., .75, .05), 1.3))
     bump = m.node('ShaderNodeBump', {'Height': height, 'Strength': m.math('MULTIPLY', fade, pick(.62, .60)), 'Distance': .16}).outputs[0]
     fres = m.node('ShaderNodeFresnel', {'IOR': 1.36, 'Normal': bump}).outputs[0]
     tone = m.mix(m.node('ShaderNodeMapRange', {'Value': away, 1: 8., 2: 260.}).outputs[0], lin(pick(0x22b4d2, 0x0f5f8e)), lin(pick(0x1c84c8, 0x0b3f7c)))
@@ -594,7 +622,7 @@ def lights():
     sun((.62, -.70, .62), pick(2.25, .5), pick((1, .965, .90), (.60, .78, 1)), .05, 1.)
 
 
-def shoot():
+def shoot(alpha=False):
     cam = bpy.data.cameras.new('c')
     ob = bpy.data.objects.new('c', cam)
     scene.collection.objects.link(ob)
@@ -603,11 +631,26 @@ def shoot():
     cam.sensor_fit, cam.sensor_height, cam.lens = 'VERTICAL', 24, 24 * P.f
     cam.shift_y = P.hz - .5
     cam.clip_start, cam.clip_end = .1, 20000
+    if STUDIO:
+        # Square on: the lead car (s from P.head), the one behind it, or the
+        # lead's face, each with a hand of room round it (art.py's `train`).
+        cam.type, cam.ortho_scale = 'ORTHO', max(STUDIO_BOX[P.part][2:])
+        along, z = STUDIO_BOX[P.part][:2]
+        cam.shift_y, cam.sensor_fit = 0, 'AUTO'
+        at, on = Vector(line(along, 0, z).tolist()), Vector(line(along + 1, 0, z).tolist())
+        look = on - at                    # up the line: into its face
+        if P.part != 'face':
+            look = Vector((-look.y, look.x, 0)) * math.copysign(1, -AWAY)
+        ob.location, ob.rotation_euler = at - look * 40, (math.pi / 2, 0, math.atan2(-look.x, look.y))
     r = scene.render
     r.engine, r.resolution_x, r.resolution_y, r.resolution_percentage = 'CYCLES', W, H, 100
     r.film_transparent = True
     r.image_settings.file_format, r.image_settings.color_depth, r.image_settings.color_mode = 'OPEN_EXR', '32', 'RGBA'
     r.filepath = OUT + '.exr'
+    # A band of the frame, for what stands in one.
+    if P.top or P.foot < 1:
+        r.use_border = r.use_crop_to_border = True
+        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, 1 - P.foot, 1 - P.top
     c = scene.cycles
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = SPP, True, .015
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 5, 2, 4, 4
@@ -616,20 +659,84 @@ def shoot():
     c.seed = 1
     bpy.ops.render.render(write_still=True)
     im = bpy.data.images.load(OUT + '.exr')
-    px = np.empty(W * H * 4, 'f4')
+    w, h = im.size
+    px = np.empty(w * h * 4, 'f4')
     im.pixels.foreach_get(px)
-    px = px.reshape(H, W, 4)[::-1]
-    # The sky behind it, from the same camera.
-    out = px[..., :3] + floats('view.bin') * (1 - np.clip(px[..., 3:], 0, 1))
+    px = px.reshape(h, w, 4)[::-1]
+    # A part keeps its alpha; the whole has the sky behind it, from the
+    # same camera.
+    out = px if alpha else px[..., :3] + floats('view.bin') * (1 - np.clip(px[..., 3:], 0, 1))
     with open(OUT, 'wb') as f:
-        np.array([W, H], '<i4').tofile(f)
+        np.array([w, h], '<i4').tofile(f)
         out.astype('<f4').tofile(f)
 
 
+# ── in parts ──
+
+def made(build):
+    """What a builder stands in the scene."""
+    before = set(bpy.data.objects)
+    build()
+    return [ob for ob in bpy.data.objects if ob not in before and ob.type == 'MESH']
+
+
+def parts():
+    """One part of the place, over nothing. What is not in it is unseen by
+    the camera alone: it is still in the light, the water and the tiles.
+    The train is in none of them: it runs, in the app."""
+    shore, water, line_, stand = made(far), made(lake), made(viaduct), made(platform)
+    town = [ob for ob in shore if ob.name.startswith('town')]
+    # The line's far side: the train runs before it.
+    side = int(math.copysign(1, AWAY))
+    back = [ob for ob in line_ if ob.name.split('.')[0].split(' ')[0] in ('mast', 'arm', 'brace', 'stay', 'contact', 'messenger', 'feeder', 'deck', 'rail')
+            or ob.name in (f'course {side}', f'parapet {side}')]
+    fore = [ob for ob in line_ if ob not in back]
+    seen = {'far': [ob for ob in shore if ob not in town or DAY] + water + back, 'near': water + fore + stand, 'water': water}.get(P.part)
+    if seen is None:
+        seen = [town[int(P.part[-1])]]
+    for ob in shore + water + line_ + stand:
+        ob.visible_camera = ob in seen
+    if P.part in ('near', 'water'):
+        # What is seen over the parapet is the far part's.
+        s = np.arange(-56, 380, .5)
+        a = -side * (2.35 + .04)
+        curtain = ribbon('curtain', s, (a, a), (DECK + .40, 80.), None)
+        curtain.is_holdout = True
+        for ray in ('diffuse', 'glossy', 'transmission', 'volume_scatter', 'shadow'):
+            setattr(curtain, f'visible_{ray}', False)
+    if P.part == 'water':
+        for ob in fore + stand:
+            ob.is_holdout, ob.visible_camera = True, True
+    if P.part == 'far':
+        # The lake out there, and nothing of what stands before the train.
+        for ob in fore + stand:
+            ob.visible_camera = False
+
+
+# The studio's box: its middle along the car and over the rail, its width
+# and its height, in metres.
+STUDIO_BOX = {'side': (P.head + LEN * 1.5 + .55, RAIL + 2.55, 21.0, 5.6), 'head': (P.head + LEN / 2, RAIL + 2.55, 21.0, 5.6), 'face': (P.head, RAIL + 2.05, 4.0, 4.4),
+              'arm': (P.head + LEN + .55 + 3.7, RAIL + 4.55, 2.4, 1.8)}
+
 lights()
-far()
-lake()
-viaduct()
-train()
-platform()
-shoot()
+if STUDIO:
+    # Over its own deck and the lake, which light it from below.
+    s = np.arange(-56, 380, .5)
+    under = made(lake) + [ribbon('deck', s, (-2.35, 2.35), (DECK, DECK), grey('ballast', pick(0x8d98a3, 0x5d6f86), .95))]
+    for ob in under:
+        ob.visible_camera = False
+    car = made(train)
+    if P.part == 'arm':
+        for ob in car:
+            ob.visible_camera = ob.name.split('.')[0] in ('foot', 'low arm', 'high arm', 'shoe')
+    shoot(alpha=True)
+elif P.part:
+    parts()
+    shoot(alpha=True)
+else:
+    far()
+    lake()
+    viaduct()
+    train()
+    platform()
+    shoot()

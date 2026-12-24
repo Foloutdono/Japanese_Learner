@@ -1,3 +1,5 @@
+import BOXES from './lake.json'
+
 // ── 夢の湖 — Dream lake behind Today's gate (plan 360) ──────────
 // The style's own view, where the station has its print of the hour:
 // one place by night and by day, the app's theme saying which (the
@@ -43,17 +45,32 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 // to hold the count on its label, its lines' ring just off it and the
 // fare's outside that. `lift` is how much further than its print the
 // picture goes up on a short frame, so that the train still runs between
-// the missions and Adjust. `sky` is how far down the picture its stars are
-// alone, and `water` the open lake, in the band of the picture from 76 to
-// 90% down: where the light may move (index.css, .tpr-lake__stars and
-// __light).
+// the missions and Adjust.
+//
+// The rest is the picture's camera, so what moves in it moves in the same
+// place (DreamLake.jsx): `hz` the horizon down the frame, `lamp` the
+// lamp's light, and the `line`'s: `depth` its focal length, `k` the size
+// the train's pictures are laid out at (the nearest it is seen, or they
+// would be blown up), where the train comes in and has gone by (`from`,
+// `to`: metres up the line, print/dreamTrain.js), its `cars`, the seconds
+// the lake is left alone (`rest`), where the canvas drew it (`drawn`) and
+// where it is when the lake opens.
 export const LAKE = {
   phone: {
-    file: 'lake', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 },
-    lift: 1.6, sky: 0.44, water: 'polygon(9% 38%, 24% 24%, 50% 8%, 63% 5%, 100% 5%, 100% 38%)',
+    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6,
+    hz: 0.712, lamp: [0.0703, 0.604],
+    line: { depth: 420.3, k: 24, from: 92, to: -20, cars: 6, rest: 11, drawn: 6, opens: 27 },
   },
   desk: {
-    file: 'lake', wide: true, x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 },
-    lift: 0, sky: 0.24, water: 'polygon(23% 94%, 42% 74%, 51% 60%, 51% 94%, 65% 94%, 65% 46%, 84.2% 46%, 84.2% 20%, 100% 20%, 100% 94%)',
+    name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0,
+    hz: 0.742, lamp: [0.933, 0.6405],
+    line: { depth: 810, k: 44, from: 168, to: -26, cars: 6, rest: 11, drawn: 3.5, opens: 34 },
   },
+}
+
+/** Every picture a view is made of, by name (skin/art.js). */
+export function lakePictures(look, device) {
+  const time = look === 'dream-day' ? 'day' : 'night'
+  const name = `lake-${time}${LAKE[device].name}`
+  return [...Object.keys(BOXES[name]).map(part => `${name}-${part}`), ...['clouds', 'car-head', 'car-side', 'car-face', 'car-arm', 'car-wet'].map(part => `${part}-${time}`)]
 }

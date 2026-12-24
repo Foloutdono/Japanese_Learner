@@ -3420,10 +3420,24 @@ style is a **look and its sounds**, nothing else.
   nothing crosses the train, and only a short one loses the sign under the
   gate. A change to Today's or the front door's layout is looked at against
   it. Ribbons of light behind every other page, and the same ribbons on fire
-  under a duel's race. All of them, the disc, 辻 in chrome and the chrome
+  under a duel's race. The lake, the ribbons on fire, the disc, 辻 in chrome and the chrome
   digits are pictures built by `frontend/scripts/dream-lake/` (its README);
   the scene is ours, and so is every shape: nothing here copies a console's
   own menu, marks or button glyphs.
+- **The places are alive.** The lake is laid back from the parts it was
+  rendered in (`station/DreamLake.jsx`) and each moves as it would there:
+  the train runs down the viaduct in the picture's own perspective
+  (`print/dreamTrain.js` has its camera, in metres), and the water gives it
+  back; the clouds cross behind Fuji, the stars and the far windows breathe by
+  turns, a star falls now and then, the waves melt one into the next. The
+  ribbons go by behind the pages (`chrome/DreamFlow.jsx`), and **stop on a
+  stage**, where someone is reading a card. Slow, and one thing at a time to
+  look at: the train is the event, about once in forty seconds, and the lake is
+  left alone between two. **The compositor does all of it**: a transform or an
+  opacity, never a script's frame, never a colour or a shadow, inside a
+  phone's budget for textures (`DreamLake.browser.test.jsx`). Under reduced
+  motion it is the still picture, the train where the canvas drew it. On a
+  day with nothing left the last train has gone, as in the station's prints.
 - **The public page wears it.** `/` opens in Dream lake, the station one press
   away in its footer (`frontend/landing/dream.css`, its README, "The two
   styles"): the same tokens, the same lake seen the other way, photographs of

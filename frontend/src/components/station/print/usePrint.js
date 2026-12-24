@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import PRINT from './print.json'
 import { printHour, printName } from '../../../domain/printHour'
-import { dreamArt } from '../../../skin/art'
 import { LAKE, dreamLook, dreamName } from './dreamLake'
+import { loadLake } from './loadLake'
 
 // ── 浮世絵 — the print behind Today's gate (plan 205) ─────────────
 // The owner's pick of the canvas "Tsuji — Today, the visit card"
@@ -59,7 +59,7 @@ export function usePrintScene(name, device) {
 /** Fetch a print ahead of the moment it is shown: a month's finish
  *  turns the print to night under a veil (plan 250). */
 export function preloadPrint(name, device) {
-  if (device && dreamLook(name)) { new Image().src = lakeArt(name, device); return }
+  if (device && dreamLook(name)) { loadLake(name, device); return }
   const key = device ? `${name}-${device}` : null
   if (key && !scenes.has(key)) loadScene(key)
 }
@@ -84,10 +84,10 @@ const WIDE = 0.7
 export function preloadHourPrint(desk, now = new Date()) {
   if (typeof window === 'undefined') return
   const device = desk || window.innerWidth / window.innerHeight > WIDE ? 'desk' : 'phone'
-  // Dream lake's own view (plan 360): its picture, no print.
+  // Dream lake's own view (plan 360): its parts, no print.
   const root = document.documentElement
   if (root.getAttribute('data-skin') === 'dream') {
-    new Image().src = lakeArt(dreamName(root.getAttribute('data-theme')), device)
+    loadLake(dreamName(root.getAttribute('data-theme')), device)
     return
   }
   preloadPrint(printName(now, printHour(now)), device)
@@ -142,9 +142,6 @@ export function usePrintFrame(layout, anchorRef = null) {
 
 /** A look's inks, sky and disc: a print's, or Dream lake's (plan 360). */
 export const lookOf = name => dreamLook(name) ?? PRINT.prints[name]
-
-/** Dream lake's picture for a look and a frame. */
-export const lakeArt = (name, print) => dreamArt(`lake-${name === 'dream-day' ? 'day' : 'night'}${LAKE[print].wide ? '-wide' : ''}`)
 
 /** Where a look's disc and rings stand in a frame: the print's, with
  *  Dream lake's own dial over it (plan 360). */
