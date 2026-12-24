@@ -80,8 +80,9 @@ const LOOPS = {
 
 // The train, seen through a window on the frame (`box`, in its shares): the
 // eye is the frame's wherever the window is. `mirrored` is the height of
-// what gives it back, the water or the tiles.
-function Line({ time, device, className = '', box: [, top, , tall] = [0, 0, 1, 1], mirrored = null, moving, style }) {
+// what gives it back: the tiles, polished, the train's own pictures, and
+// the water (`wet`) its light alone, drawn out long by the ripples.
+function Line({ time, device, className = '', box: [, top, , tall] = [0, 0, 1, 1], mirrored = null, wet = false, moving, style }) {
   const { h, hz, line: { depth, k: near, from, to, cars, rest, drawn, opens } } = LAKE[device]
   // Any size is the same train to the eye; a mirrored one is out of focus,
   // and is laid out small.
@@ -113,13 +114,13 @@ function Line({ time, device, className = '', box: [, top, , tall] = [0, 0, 1, 1
       <span className="tpr-lake__line" ref={line} style={{ top: units((hz - top) * h), perspective: units(depth) }}>
         {Array.from({ length: cars }, (_, i) => cars - 1 - i).map(i => {
           const which = i ? 'side' : 'head'
-          const w = side(k, { from: i ? 0.0357 : 0, to: 0.9905, wet: mirrored != null })
+          const w = side(k, { from: i ? 0.0357 : 0, to: 0.9905, wet })
           return (
             <span key={i} className="tpr-lake__car" data-car={i} style={{ transform: carAt(drawn + i * APART, k, depth, mirrored) }}>
-              <i style={{ width: units(w.width), height: units(w.height), transform: w.transform, backgroundImage: art(mirrored == null ? which : 'wet'), backgroundSize: w.size, backgroundPosition: '0 100%' }} />
+              <i style={{ width: units(w.width), height: units(w.height), transform: w.transform, backgroundImage: art(wet ? 'wet' : which), backgroundSize: w.size, backgroundPosition: '0 100%' }} />
               {/* Two of the cars take the current off the wire. */}
               {(i === 1 || i === 4) && mirrored == null && <i style={{ width: units(reach.width), height: units(reach.height), transform: reach.transform, backgroundImage: art('arm') }} />}
-              {i === 0 && nose.cells.map((c, j) => (
+              {i === 0 && !wet && nose.cells.map((c, j) => (
                 <i
                   key={j}
                   style={{
@@ -186,7 +187,7 @@ export function DreamLake({ look, device, train = true }) {
       {moving && [1, 2, 3, 4, 5].map(i => <Part key={i} name={name} id={`wave${i}`} className={`tpr-lake__wave tpr-lake__wave--${i}`} />)}
       {/* Given back by the water, inside a wave's own outline; and by the
           desk's tiles, which are wide enough to hold it. */}
-      {train && <Line className="tpr-lake__wet" box={BOXES[name].wave1} mirrored={0} time={time} device={device} moving={moving} style={{ '--lake-wave': `url('${dreamArt(`${name}-wave1`)}')` }} />}
+      {train && <Line className="tpr-lake__wet" box={BOXES[name].wave1} mirrored={0} wet time={time} device={device} moving={moving} style={{ '--lake-wave': `url('${dreamArt(`${name}-wave1`)}')` }} />}
       {train && device === 'desk' && <Line className="tpr-lake__tiled" box={[0, 0.9, 1, 0.1]} mirrored={FLOOR} time={time} device={device} moving={moving} />}
       {night && <span className="tpr-lake__lamp" style={{ left: `${lamp[0] * 100}%`, top: `${lamp[1] * 100}%` }} />}
     </div>

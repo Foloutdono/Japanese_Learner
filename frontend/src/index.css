@@ -9996,10 +9996,12 @@ textarea:focus-visible {
 @keyframes tpr-rise { from { opacity: 0; transform: translateY(16px); } }
 
 /* The dial as the hour's disc (TodayDial, PrintDial): drawn in the
-   print's units, its glow breathing (a sheet of its own, so the
-   compositor breathes it), its halo glowing at dawn, dusk and night. */
+   print's units, its glow breathing and its lines' halo, which glows at
+   dawn, dusk and night (a sheet of its own each, so the compositor
+   breathes them). */
 .tdy-dial--print { width: calc(var(--dial-units) * var(--tpr-u)); }
 .tdy-dial__disc,
+.tdy-dial__halo,
 .tdy-dial__glow { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tdy-dial__glow { animation: tpr-breathe 7s ease-in-out infinite alternate; }
 @keyframes tpr-breathe { from { opacity: 0.8; transform: scale(0.985); } to { opacity: 1; transform: scale(1.035); } }

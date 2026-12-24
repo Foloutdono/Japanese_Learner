@@ -87,14 +87,16 @@ const ROOF = 3.98
 const ARM = { w: 2.4, h: 1.8, top: 5.45, ahead: 17 }
 
 /** A car's side: which of its picture's width it takes, and where it
- *  stands. The water's (`wet`) is drawn out long, over the roof too. */
+ *  stands: a unit out from the car, over the face's near edge and never
+ *  across it, or the cut shows. The water's (`wet`) is drawn out long,
+ *  over the roof too. */
 export function side(k, { from = 0, to = 1, wet = false } = {}) {
   const roof = wet ? SIDE.top : ROOF
   return {
     width: (to - from) * SIDE.w * k,
     height: (SIDE.h - SIDE.top + roof) * k,
     size: `100% ${units(SIDE.h * k)}`,
-    transform: plane([-HALF, LEN + 0.75 - from * SIDE.w, roof], [0, -1, 0], [0, 0, -1], k),
+    transform: plane([-HALF - 1 / k, LEN + 0.75 - from * SIDE.w, roof], [0, -1, 0], [0, 0, -1], k),
   }
 }
 
@@ -114,14 +116,15 @@ const COLS = [[1.45, 0.05], [-0.95, 0.10], [-1.45, 0.48]]   // x, and how far ba
 
 /** The face's cells: a piece of its picture each, and where it stands. */
 export function face(k) {
+  // A hair over its neighbours, or the seam between two shows: half a unit,
+  // however small it is laid out.
+  const o = 0.5 / k
   const cells = []
   for (let r = 0; r < ROWS.length - 1; r++) {
     for (let c = 0; c < COLS.length - 1; c++) {
       const [z0, z1] = [ROWS[r], ROWS[r + 1]], [[x0, b0], [x1, b1]] = [COLS[c], COLS[c + 1]]
       const w = x0 - x1, h = z0 - z1
       const l0 = lean(z0), l1 = lean(z1)
-      // A hair over its neighbours, or the seam between two shows.
-      const o = 0.012
       cells.push({
         width: (w + 2 * o) * k,
         height: (h + 2 * o) * k,
