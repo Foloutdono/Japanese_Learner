@@ -7,6 +7,7 @@ import { cellPaths } from '../lib/brush'
 import { playClick } from '../lib/audio'
 import { track } from '../lib/track'
 import { sampleStroke } from '../domain/strokePath'
+import { strokeNumbers } from '../domain/strokeNumbers'
 import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, drillQuery, finishPayload } from '../domain/drill'
 import { useTraceRun } from '../hooks/useTraceRun'
 import { usePracticeXp } from '../hooks/usePracticeXp'
@@ -40,6 +41,8 @@ import { DrillDone } from '../components/drill/DrillDone'
 // device: they are drawn into the sheet here and kept in no request.
 
 const STROKE_MS = 450
+// The model's numbers, in its own units: the largest a kanji leaves room for.
+const NUMBER_SIZES = [13, 11.5, 10, 9, 8]
 
 export default function DrillRun({ session }) {
   const { t, lang } = useLang()
@@ -272,16 +275,13 @@ function DrillCell({ kanji, mode, onDone }) {
 /** The kanji asked: its model, the strokes numbered, its gloss and its
     readings, and where it stands among the sheet's five. */
 function KanjiCard({ kanji, at, count }) {
-  const starts = useMemo(() => kanji.strokes.map(d => sampleStroke(d)[0] ?? [0, 0]), [kanji])
+  const numbers = useMemo(() => strokeNumbers(kanji.strokes.map(d => sampleStroke(d)), NUMBER_SIZES), [kanji])
   return (
     <div className="drl-card">
       <svg className="drl-card__model" viewBox="0 0 109 109" aria-hidden="true">
         {kanji.strokes.map((d, i) => <path key={i} d={d} />)}
-        {starts.map(([x, y], i) => (
-          <g key={i} className="drl-card__n">
-            <circle cx={x - 5} cy={y - 4} r="5" />
-            <text x={x - 5} y={y - 4} fontSize="6.5" textAnchor="middle" dominantBaseline="central">{i + 1}</text>
-          </g>
+        {numbers.at.map(([x, y], i) => (
+          <text key={i} className="drl-card__n" x={x} y={y} fontSize={numbers.size} textAnchor="middle" dominantBaseline="central">{i + 1}</text>
         ))}
       </svg>
       <span className="drl-card__text">

@@ -5,6 +5,8 @@ import { cellPaths } from './brush'
 import { track } from './track'
 import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
 import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures, sheetMark } from '../domain/drill'
+import { sampleStroke } from '../domain/strokePath'
+import { strokeNumbers } from '../domain/strokeNumbers'
 
 // ── 練習帳 — the drill sheet as an image (plan 353, 353c) ─────────────
 // One look, the page (the owner's call, plan 353c: the desk and the
@@ -189,11 +191,6 @@ function cellInk(ctx, kanji, cell, index, x, y, s) {
   ctx.restore()
 }
 
-const startOf = d => {
-  const m = /M\s*([\d.]+)[ ,]+([\d.]+)/.exec(d)
-  return m ? [+m[1], +m[2]] : null
-}
-
 /** The model: the glyph in its square over a dashed cross, each stroke in
     its own colour with its number by where it begins. */
 function model(ctx, kanji, x, y, s) {
@@ -215,17 +212,14 @@ function model(ctx, kanji, x, y, s) {
     ctx.stroke(new Path2D(d))
   })
   // The numbers last, haloed in the square's paper so a stroke never
-  // crosses one.
-  const size = Math.max(7, Math.min(10, 9 / Math.max(k, 0.5)))
+  // crosses one, each where it covers no other (domain/strokeNumbers).
+  const largest = Math.max(7, Math.min(10, 9 / Math.max(k, 0.5)))
+  const { size, at } = strokeNumbers(kanji.strokes.map(d => sampleStroke(d)), [largest, largest * 0.9, largest * 0.8])
   ctx.font = `700 ${size}px ${SANS}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.lineJoin = 'round'
-  kanji.strokes.forEach((d, i) => {
-    const at = startOf(d)
-    if (!at) return
-    const nx = Math.max(size / 2, Math.min(109 - size / 2, at[0] - size * 0.75))
-    const ny = Math.max(size / 2, Math.min(109 - size / 2, at[1] - size * 0.55))
+  at.forEach(([nx, ny], i) => {
     ctx.strokeStyle = ground.well
     ctx.lineWidth = size * 0.45
     ctx.strokeText(String(i + 1), nx, ny)

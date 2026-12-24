@@ -959,7 +959,9 @@ a sheet over it** (運転再開, plan 217; plan 254, the owner's word: a
 notification inside the screen, gone for the day once closed). It is one
 quiet row over the run's own, as the level that does not fit is (plan
 224): a ring in the due ink, the cards that wait, « Étaler › », and past
-a hairline the ✕ that hides it until the next day on that device. The
+a hairline the ✕ that hides it until the next day on that device. It is
+made of what the run's row is made of, in either style (glass in Dream
+lake, its ring a lit bead), and its hairline is straight. The
 row opens the comeback sheet: Today's sheet holding a line of welcome,
 how many cards wait and three paces as Settings' service cards (`.svc`),
 a spread's days as the services sheet's seg. Neither stands with the
@@ -1143,7 +1145,12 @@ drawn only where there is something to show:
   dot with the stroke's number where it starts, a ring where it ends**,
   filled once the ink reaches it; and three chevrons inside it, ahead of
   the ink, walking its way while the hand waits (still, under reduced
-  motion). The strokes ahead are faint, the ones traced stand in the
+  motion). **What the cues are cut out of is the board's own ground**
+  (`--gt-ground`): the inside of the hollow, the number in its dot, the
+  rim that lifts the dot off a stroke. A style that lights the board says
+  so there, and deepens a line handed down from a dark page
+  (`--gt-now`), or the stroke to draw looks drawn already
+  (`TraceBoard.phone.test.jsx`, the four looks). The strokes ahead are faint, the ones traced stand in the
   ink, over the hollow where two cross. **The ink is the stroke's own**,
   carried along it as far as the finger has come and only forward
   (`domain/trace.js`, in KanjiVG's units, a fingertip of slack): a
@@ -1601,7 +1608,11 @@ options", refined on its second page).
   (its model numbered, gloss, readings) and its sixteen cells, two lines
   of eight paper squares, filling with the learner's strokes as a brush
   draws them (`lib/brush.js`: heavy where it lands, thin where it lifts).
-  The clock in the head is engaged time (`lib/dwell`).
+  The clock in the head is engaged time (`lib/dwell`). **A model's numbers
+  are placed, not offset** (`domain/strokeNumbers.js`, the card's and the
+  sheet's alike): each beside its own stroke's start, behind the way it
+  goes, off the others and off the ink, as large as the kanji leaves room
+  for. One offset from every start put 日's 2 over its 1.
 - **One image, the page, as a school's worksheet** (plan 353c, the
   owner's call: the desk and the effort images are gone). A4's shape,
   drawn on a canvas in the app's inks and the learner's own lines, and
@@ -1801,6 +1812,13 @@ Nine rungs, `--sp-1` … `--sp-9`. The upper rungs carry meaning:
 - `--sp-7` (28px) — a card's own padding
 - `--sp-8` (44px) — a component's bottom margin
 - `--sp-9` (52px) — the rhythm between blocks on a screen
+
+**A phone's screen ends clear of what is under it.** The last thing on a
+page of the shell stands `--sp-6` over the tab bar, and the last thing in a
+sheet `--sp-5` over the screen's edge (with its safe area): flush, it is
+the hardest thing on the screen to press. The page's own `<main>` carries
+that room; only a sheet whose foot is docked (`.tdy-sheet__foot`) gives its
+own up to it, and only a sheet that has one (`src/footRoom.phone.test.jsx`).
 
 **Never write a padding or gap literal.** That includes hiding one inside a
 custom property (`--card-pad-x: 14px` on a component rule is as much a

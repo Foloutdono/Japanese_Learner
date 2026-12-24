@@ -137,6 +137,35 @@ describe('the comeback notice on a phone', () => {
     })
   }
 
+  it('is cut square at the hairline, and round only where the row is', async () => {
+    await mount()
+    await settle()
+    const hide = getComputedStyle(document.querySelector('.tdy-cb__hide'))
+    expect([hide.borderTopLeftRadius, hide.borderBottomLeftRadius]).toEqual(['0px', '0px'])
+    expect(parseFloat(hide.borderTopRightRadius)).toBeGreaterThan(0)
+  })
+
+  // The run's row wears Dream lake's glass; the notice over it was left
+  // the station's flat slab, the one matt thing on the page (2026-12-24).
+  it.each(['light', 'dark'])('wears the run’s row’s own glass in Dream lake, %s', async theme => {
+    const root = document.documentElement
+    root.setAttribute('data-skin', 'dream')
+    root.setAttribute('data-theme', theme)
+    try {
+      await mount()
+      await settle(400)
+      const worn = sel => {
+        const css = getComputedStyle(document.querySelector(sel))
+        return [css.backgroundImage, css.boxShadow, css.borderTopColor, css.borderTopLeftRadius]
+      }
+      expect(worn('.tdy-cb')).toEqual(worn('.tdy-door'))
+      expect(worn('.tdy-cb')[0]).toContain('gradient')
+    } finally {
+      root.removeAttribute('data-skin')
+      root.removeAttribute('data-theme')
+    }
+  })
+
   it('holds its English words whole at 360×725 too', async () => {
     localStorage.setItem('lang', 'en')
     await page.viewport(360, 725)
