@@ -368,7 +368,7 @@ export default function StudyRun({ session }) {
               <MCQGrid
                 choices={(nc.hints?.indice_1 ?? []).map(c => isF2B ? c.meaning : c.kanji)}
                 correct={isF2B ? nc.meaning : nc.kanji}
-                formatChoice={isF2B ? formatGlossLine : undefined}
+                glosses={isF2B}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}
@@ -378,7 +378,7 @@ export default function StudyRun({ session }) {
               <MCQGrid
                 choices={(nc.hints?.indice_1 ?? []).map(c => isF2B ? c.meaning : wordForm(c))}
                 correct={isF2B ? nc.meaning : wordForm(nc)}
-                formatChoice={isF2B ? formatGlossLine : undefined}
+                glosses={isF2B}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}
@@ -402,9 +402,8 @@ export default function StudyRun({ session }) {
               <MCQGrid
                 choices={cardHints[HINTS.CHOICES] ?? []}
                 correct={isFill || !isF2B ? nc.grammar : nc.meaning}
-                formatChoice={isFill || !isF2B
-                  ? c => <GrammarChoice text={c} readings={nc.choices_furigana} />
-                  : formatGlossLine}
+                glosses={isF2B && !isFill}
+                formatChoice={c => <GrammarChoice text={c} readings={nc.choices_furigana} />}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}

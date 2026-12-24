@@ -45,7 +45,6 @@ import { kanaSetLabel } from '../domain/kanaSets'
 import { useCardSession, sessionKey } from '../hooks/useCardSession'
 import { peekTally } from '../stores/runTally'
 import { cardFace } from '../domain/dayClear'
-import { formatGlossLine } from '../components/study/gloss'
 import { romajiEquals } from '../lib/romaji'
 import { speakJapanese, playKana, kanaSound, isSpeakOnReveal } from '../lib/audio'
 
@@ -606,7 +605,7 @@ export default function TodayRun({ session }) {
               <MCQGrid
                 choices={(cardHints[HINTS.CHOICES] ?? []).map(c => isF2B ? c.meaning : c.kanji)}
                 correct={isF2B ? nc.meaning : nc.kanji}
-                formatChoice={isF2B ? formatGlossLine : undefined}
+                glosses={isF2B}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}
@@ -615,7 +614,7 @@ export default function TodayRun({ session }) {
               <MCQGrid
                 choices={(cardHints[HINTS.CHOICES] ?? []).map(c => isF2B ? c.meaning : wordForm(c))}
                 correct={isF2B ? nc.meaning : wordForm(nc)}
-                formatChoice={isF2B ? formatGlossLine : undefined}
+                glosses={isF2B}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}
@@ -636,9 +635,8 @@ export default function TodayRun({ session }) {
               <MCQGrid
                 choices={cardHints[HINTS.CHOICES] ?? []}
                 correct={isFill || !isF2B ? nc.grammar : nc.meaning}
-                formatChoice={isFill || !isF2B
-                  ? c => <GrammarChoice text={c} readings={nc.choices_furigana} />
-                  : formatGlossLine}
+                glosses={isF2B && !isFill}
+                formatChoice={c => <GrammarChoice text={c} readings={nc.choices_furigana} />}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}

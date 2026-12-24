@@ -13,7 +13,6 @@ import {
 } from '../components/study/QuizComponents'
 import { usePace } from '../components/study/usePace'
 import { FuriganaWord } from '../components/study/Readings'
-import { formatGlossLine } from '../components/study/gloss'
 import { Loading } from '../components/ui/Loading'
 import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
@@ -489,7 +488,7 @@ export default function VocabRun({ session }) {
               <MCQGrid
                 choices={(card.hints?.indice_1 ?? []).map(c => isKjToM ? c.meaning : wordForm(c))}
                 correct={isKjToM ? card.meaning : wordForm(card)}
-                formatChoice={isKjToM ? formatGlossLine : undefined}
+                glosses={isKjToM}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}

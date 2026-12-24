@@ -375,6 +375,7 @@
       "`${p.size}px`",
       "`${size}px`",
       "`${s}px`",
+      "`${up}px`",
       "`${u}px`",
       "`${x}px`",
       "`${y}px`"
@@ -469,6 +470,7 @@
     "--tpr-zoom",
     "--tpr-x",
     "--tpr-y",
+    "--tpr-up",
     "--tpr-w",
     "--tpr-h",
     "--tpr-sky-h",
@@ -500,6 +502,6 @@
     "padding": 102,
     "design-token": 66,
     "custom-property-length": 8,
-    "js-inline-length": 14
+    "js-inline-length": 15
   }
 }

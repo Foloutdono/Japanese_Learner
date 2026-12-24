@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { glossParts, glossesWithin, mergeSenses } from './gloss'
+import { glossParts, glossesWithin, mergeSenses, shortGlosses } from './gloss'
 
 // ── Senses that say the same thing (plan 089) ─────────────────
 // JMdict files a word under several senses, and two of them can carry
@@ -91,5 +91,24 @@ describe('glossesWithin', () => {
     expect(glossesWithin(['compteur de coups de feu', 'départ'], 10)).toEqual(['compteur de coups de feu'])
     expect(glossesWithin(HATSU, Infinity)).toEqual(HATSU)
     expect(glossesWithin([], 36)).toEqual([])
+  })
+})
+
+// ── A choice's meaning, short (a phone's four choices) ────────
+describe('shortGlosses', () => {
+  it('keeps the whole glosses that fit, first first, and never cuts one', () => {
+    expect(shortGlosses(['reign; be at peace; calm down; subdue; quell; govt; cure'], 24))
+      .toEqual(['Reign · be at peace'])
+    expect(shortGlosses(['a single gloss far longer than the room'], 10))
+      .toEqual(['A single gloss far longer than the room'])
+  })
+
+  it('goes on where two choices would read alike, until they part', () => {
+    expect(shortGlosses(['to go; to leave; to walk', 'to go; to leave; to run', 'cat'], 5))
+      .toEqual(['To go · to leave · to walk', 'To go · to leave · to run', 'Cat'])
+  })
+
+  it('ends on two choices that say the same thing whole', () => {
+    expect(shortGlosses(['to go; away', 'to go; away'], 5)).toEqual(['To go · away', 'To go · away'])
   })
 })
