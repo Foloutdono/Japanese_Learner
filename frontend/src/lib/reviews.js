@@ -70,11 +70,17 @@ export function reviewsSettled(timeoutMs = 8000) {
 // would come straight back out of it, days before it was due. This is
 // the `checkCached` every run screen hands useCardSession: of the saved
 // (card_id, mode) pairs, the ones answered since and not due again.
+// `day`: the queue is the day's own run, whose new cards go back too when
+// the day holds none any more (the learner left them out of it since,
+// plan 362); a section's or a unit's were boarded on purpose and stay.
 // Rejects like any apiJson call; the hook then plays the queue as saved.
-export async function staleCards(session, cards, signal) {
+export async function staleCards(session, cards, signal, { day = false } = {}) {
+  const asked = (cards ?? []).map(({ card_id, mode, stage }) => ({
+    card_id, mode, ...(day && stage === 'new' ? { new: true } : null),
+  }))
   const res = await apiJson('/api/today/stale', session, {
     method: 'POST',
-    body: JSON.stringify({ cards }),
+    body: JSON.stringify({ cards: asked }),
     signal,
   })
   return Array.isArray(res?.stale) ? res.stale : []

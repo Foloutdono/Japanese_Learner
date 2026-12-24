@@ -17,6 +17,7 @@ import { CheckIcon, ChevronIcon, PlusIcon, CalendarIcon } from '../ui/Icons'
 import LevelFitLine from './LevelFitLine'
 import ComebackLine from './ComebackLine'
 import RushLine from './RushLine'
+import { NewCardsHand, NewCardsRow, NewCardsSeg } from './NewCards'
 import { RecapLine } from './RecapLine'
 import { useCredits } from '../../stores/credits'
 import { useProfileSummary } from '../../stores/profileSummary'
@@ -221,13 +222,16 @@ function runOf({ today, isOn, take, metered, credits, enforced, lang }) {
   // is owed, "new" when the whole run is the day's ration (a first day,
   // or a day with nothing yet to review).
   const owed = queue.reduce((n, l) => n + (l.due ?? 0), 0)
+  // The day's new cards on the lines chosen, in the day or left out of it
+  // (plan 362).
+  const fresh = (today.new_cards?.lanes ?? []).filter(isOn).reduce((n, l) => n + l.new, 0)
   // Closed only under enforcement, and only at zero WITH nothing free
   // in the run: the gate never blocks in shadow mode (plan 069), and
   // it must never block a run the balance is not being asked to pay
   // for. Nothing chosen is not a run.
   const closed = Boolean(enforced && metered && balance === 0 && free === 0)
   return {
-    queue, chosenTotal, cut, share, taken, free, balance, rides, waits, minutes, owed, closed, spr,
+    queue, chosenTotal, cut, share, taken, free, balance, rides, waits, minutes, owed, fresh, closed, spr,
     // When the refill lands its next credit (plan 141) -- what a paid
     // lane that cannot board is waiting for.
     clock: nextCreditClock(credits, lang),
@@ -509,11 +513,12 @@ function LineModes({ line, session, t }) {
   )
 }
 
-// ── 選 — the services: the two choices and the lines ─────────────
+// ── 選 — the services: the choices and the lines ─────────────────
 // The sheet's body on a phone and the column's head on the desk. No
-// title over either choice (the owner's word on the canvas): each
-// option says what it is and what it rides.
-function Services({ lines, isOn, share, toggle, toggleLine, choices, main, setMain, cut, setTake, metered, desk = false, session, t }) {
+// title over any choice (the owner's word on the canvas): each option
+// says what it is and what it rides.
+function Services({ lines, isOn, run, toggle, toggleLine, choices, main, setMain, setTake, newCards = null, metered, desk = false, session, t }) {
+  const { share, cut } = run
   const [open, setOpen] = useState(() => new Set())
   const flip = type => setOpen(prev => {
     const next = new Set(prev)
@@ -524,6 +529,8 @@ function Services({ lines, isOn, share, toggle, toggleLine, choices, main, setMa
   return (
     <>
       <div className="tdy-asks">
+        {/* 手札 (plan 362): the day's new cards, in it or left out. */}
+        <NewCardsSeg choice={newCards} owed={run.owed} fresh={run.fresh} session={session} />
         <Seg full className="tdy-seg" label={t.gateWhich} options={choices.kinds} value={main ? 'main' : 'all'} onChange={key => setMain(key === 'main')} />
         {choices.steps.length > 0 && (
           <Seg full className="tdy-seg tdy-seg--two" label={t.gateHowMany} options={choices.lengths} value={cut != null ? String(cut) : 'all'} onChange={key => setTake(key === 'all' ? null : Number(key))} />
@@ -578,6 +585,7 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
       <TodayPrint look={p.look} device={p.print} frameRef={p.frameRef} />
       <section className="tdy-hero tdy-hero--print" aria-label={t.fareGate}>
         <PrintTitle now={p.now} look={p.look} />
+        <NewCardsHand choice={today.new_cards} session={session} hold={Boolean(fin?.playing)} />
         <TodayDial parts={parts} fare={fare} thread={thread} print={p.dial} className="tpr-at" style={at(frame.cx, frame.cy)}>
           <span className="tdy-dial__gate" data-guide="today.gate" aria-hidden="true" />
           <DialCount run={run} t={t} roll={rollOf(run, fin)} />
@@ -627,9 +635,9 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t.todayTitle} icon={CalendarIcon} label={t.gateServicesTitle} className="tdy-sheet">
         <Services
-          lines={lines} isOn={isOn} share={run.share} toggle={toggle} toggleLine={toggleLine}
-          choices={choices} main={main} setMain={setMain} cut={run.cut} setTake={setTake}
-          metered={metered} session={session} t={t}
+          lines={lines} isOn={isOn} run={run} toggle={toggle} toggleLine={toggleLine}
+          choices={choices} main={main} setMain={setMain} setTake={setTake}
+          newCards={today.new_cards} metered={metered} session={session} t={t}
         />
         <TodayDay today={today} />
         <div className="tdy-sheet__foot">{gate}</div>
@@ -672,6 +680,7 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
       <TodayPrint look={p.look} device={p.print} frameRef={p.frameRef} />
       <section className="tdy-hero tdy-hero--print" aria-label={t.fareGate}>
         <PrintTitle now={p.now} look={p.look} />
+        <NewCardsHand choice={today.new_cards} session={session} hold={Boolean(fin?.playing)} />
         <TodayDial parts={parts} fare={fare} thread={thread} print={p.dial} className="tpr-at" style={at(frame.cx, frame.cy)}>
           <span className="tdy-dial__gate" data-guide="today.gate" aria-hidden="true" />
           <DialCount run={run} t={t} roll={rollOf(run, fin)} />
@@ -714,9 +723,9 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         <RecapLine session={session} hold={Boolean(fin?.playing)} />
         <section className="tdy-desk__panel tdy-desk__svc" aria-label={t.gateServicesTitle}>
           <Services
-            lines={lines} isOn={isOn} share={run.share} toggle={toggle} toggleLine={toggleLine}
-            choices={choices} main={main} setMain={setMain} cut={run.cut} setTake={setTake}
-            metered={metered} desk session={session} t={t}
+            lines={lines} isOn={isOn} run={run} toggle={toggle} toggleLine={toggleLine}
+            choices={choices} main={main} setMain={setMain} setTake={setTake}
+            newCards={today.new_cards} metered={metered} desk session={session} t={t}
           />
           <DeskDay today={today} part />
         </section>
@@ -975,7 +984,16 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   // the owner's pick A of the canvas "Tsuji — Réviser plus"). The
   // ceiling is a default, never a lock.
   const missed = kind === 'day' ? (model?.piles?.[0] ?? 0) : 0
+  // The day's new cards left out of it (plan 362) come first: the way on
+  // the learner may still take today.
+  const waiting = today.new_cards && !today.new_cards.taken ? today.new_cards : null
   const rows = [
+    waiting && (
+      <NewCardsRow
+        key="new" choice={waiting} session={session}
+        onRide={() => ride(`/today/run?lanes=${encodeURIComponent(waiting.lanes.map(l => l.id).join(','))}`)}
+      />
+    ),
     held > 0 && (
       <button key="held" type="button" className="tdy-next tdy-board__go" data-action="review-extra" onClick={() => ride('/today/run?extra=1')}>
         <span className="tdy-next__day">{t.todayHeld}</span>

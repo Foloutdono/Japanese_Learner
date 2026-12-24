@@ -68,6 +68,27 @@ export function mainLeft(today) {
   return today?.main_total ?? today?.total ?? 0
 }
 
+/** The day as it reads with its new cards in it or left out (plan 362),
+ *  before the server has answered: `new_cards` names their lanes, so the
+ *  dial, the badge and the sheet move on the tap. A lane they alone held
+ *  comes and goes with them. */
+export function withNewCards(today, taken) {
+  const choice = today?.new_cards
+  if (!choice || choice.taken === taken) return today
+  const fresh = new Map((choice.lanes ?? []).map(l => [l.id, l]))
+  const held = (today.lanes ?? []).map(l => (fresh.has(l.id) ? { ...l, new: taken ? fresh.get(l.id).new : 0 } : l))
+  const lanes = taken
+    ? [...held, ...[...fresh.values()].filter(l => !held.some(h => h.id === l.id)).map(l => ({ due: 0, free: false, freeCards: 0, ...l }))]
+    : held.filter(l => laneCount(l) > 0)
+  return {
+    ...today,
+    lanes,
+    total: lanes.reduce((n, l) => n + laneCount(l), 0),
+    main_total: lanes.filter(isMainLane).reduce((n, l) => n + laneCount(l), 0),
+    new_cards: { ...choice, taken },
+  }
+}
+
 /** The run's path for the main cards alone (plan 341): what the gate
  *  boards with 主 on, whatever length it was last set to. Null when no
  *  main lane holds a card -- the caller opens the gate instead, since an

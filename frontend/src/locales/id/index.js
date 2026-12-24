@@ -146,6 +146,15 @@ const nav = {
   // 一目 — Today at a glance (plan 199)
   gateModesMainName: 'Kartu utama',
   gateModesAllName:  'Semua mode',
+  // 手札 — kartu baru hari ini, diambil atau dilewati (plan 362).
+  newCardsLabel:     n => `Kartu baru hari ini: ${n}`,
+  newCardsWord:      () => 'baru',
+  newCardsLeave:     'Lewati untuk hari ini',
+  newCardsTake:      'Tambahkan ke hari ini',
+  newCardsWith:      'Dengan kartu baru',
+  newCardsOnly:      'Ulangi saja',
+  newCardsRow:       'Kartu baru',
+  newCardsGo:        'Pelajari',
   gateTakeWord:      'Semua',
   gateTakeAllWord:   'semua',
   gateEndsAt:        at => `selesai pukul ${at}`,

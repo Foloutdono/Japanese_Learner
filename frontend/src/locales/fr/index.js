@@ -137,6 +137,17 @@ const nav = {
   // 一目 — Today at a glance (plan 199)
   gateModesMainName: 'Principales',
   gateModesAllName:  'Tous les modes',
+  // 手札 — les nouvelles cartes du jour, prises ou laissées (plan 362) :
+  // la main de cartes au coin d'Aujourd'hui, le choix des services, la
+  // ligne d'un jour fini.
+  newCardsLabel:     n => `Nouvelles cartes du jour : ${n}`,
+  newCardsWord:      n => (n === 1 ? 'nouvelle' : 'nouvelles'),
+  newCardsLeave:     'Les laisser pour aujourd’hui',
+  newCardsTake:      'Les ajouter à aujourd’hui',
+  newCardsWith:      'Avec nouvelles',
+  newCardsOnly:      'Révisions seules',
+  newCardsRow:       'Nouvelles',
+  newCardsGo:        'Apprendre',
   gateTakeWord:      'Tout',
   gateTakeAllWord:   'tout',
   gateEndsAt:        at => `fini vers ${at}`,

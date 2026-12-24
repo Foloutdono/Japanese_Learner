@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "new-cards-choice",
+      "kind": "update",
+      "date": "2026-12-24",
+      "title": {
+        "en": "Just your reviews, for a day",
+        "fr": "Juste tes révisions, le temps d’une journée",
+        "es": "Solo tus repasos, por un día",
+        "id": "Hanya pengulanganmu, untuk sehari"
+      },
+      "lead": {
+        "en": "Some days you only want to catch up. The small hand of cards at the top left of Today holds the day’s new cards: tap it to leave them out, and tap it again to take them back.",
+        "fr": "Certains jours, tu veux seulement te remettre à jour. La petite main de cartes en haut à gauche d’Aujourd’hui porte les nouvelles du jour : touche-la pour t’en passer, touche-la encore pour les reprendre.",
+        "es": "Hay días en que solo quieres ponerte al día. La pequeña mano de cartas, arriba a la izquierda en Hoy, lleva las tarjetas nuevas del día: tócala para dejarlas fuera y tócala otra vez para recuperarlas.",
+        "id": "Ada hari ketika kamu hanya ingin mengejar ketinggalan. Kumpulan kartu kecil di kiri atas Hari Ini berisi kartu baru untuk hari itu: ketuk untuk melewatinya, dan ketuk lagi untuk mengambilnya kembali."
+      },
+      "body": {
+        "en": "Without them, your day and your streak count just the same. Changed your mind? The same choice is in Today’s options, and once your reviews are done the new cards wait at the top of the board. Tomorrow starts with its own new cards, and nothing piles up.",
+        "fr": "Sans elles, ta journée et ta série comptent pareil. Tu changes d’avis ? Le même choix est dans les options d’Aujourd’hui et, une fois tes révisions finies, les nouvelles t’attendent en haut du tableau. Demain commence avec ses propres nouvelles cartes, et rien ne s’accumule.",
+        "es": "Sin ellas, tu día y tu racha cuentan igual. ¿Cambiaste de idea? La misma opción está en los ajustes de Hoy y, cuando termines tus repasos, las nuevas te esperan en lo alto del tablero. Mañana empieza con sus propias tarjetas nuevas y nada se acumula.",
+        "id": "Tanpa kartu baru, harimu dan runtunanmu tetap dihitung sama. Berubah pikiran? Pilihan yang sama ada di opsi Hari Ini, dan setelah pengulanganmu selesai, kartu baru menunggu di baris teratas papan. Besok dimulai dengan kartu barunya sendiri, dan tidak ada yang menumpuk."
+      },
+      "action": {
+        "to": "/today",
+        "label": {
+          "en": "Go to Today",
+          "fr": "Aller à Aujourd’hui",
+          "es": "Ir a Hoy",
+          "id": "Ke Hari Ini"
+        }
+      }
+    },
+    {
       "id": "two-bars",
       "kind": "update",
       "date": "2026-12-24",
