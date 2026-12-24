@@ -6,6 +6,12 @@ const KANA = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お', ka: 'か', ki: 
 export default {
   id: 'kana',
   start: '/learn/kana/hiragana_basic',
+  async still(page, h) {
+    await h.press(page.locator('button.platform-card').nth(3), { after: 2000 })
+    const said = (await page.locator('.prompt-card').first().innerText()).split('\n').map(s => s.trim())
+    await h.draw(await page.locator('canvas.canvas-board').boundingBox(), await h.strokes(KANA[said.find(s => KANA[s])]), { stepMs: 6, between: 60 })
+    await h.press(page.locator('.drawing-quiz__validate'), { after: 1800 })
+  },
   async run(page, h) {
     await h.beat(1400)
     await h.press(page.locator('button.platform-card', { hasText: 'Tracer le kana' }), { after: 3000 })

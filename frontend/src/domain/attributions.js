@@ -24,6 +24,10 @@ export const ATTRIBUTIONS = [
   { id: 'namine-ritsu', name: '波音リツ',            by: 'カノン',           what: 'kana',       license: { terms: '波音リツ' }, url: 'https://www.canon-voice.com/' },
   { id: 'noto',     name: 'Noto Sans JP · Noto Serif JP', by: 'Google',      what: 'type',       license: 'SIL OFL 1.1', url: 'https://fonts.google.com/noto' },
   { id: 'grotesk',  name: 'Space Grotesk',           by: 'Florian Karsten',  what: 'type',       license: 'SIL OFL 1.1', url: 'https://github.com/floriankarsten/space-grotesk' },
+  // Dream lake's three faces (plan 360, skin/faces.js).
+  { id: 'mplus-rounded', name: 'M PLUS Rounded 1c',  by: 'M+ Fonts Project', what: 'type',       license: 'SIL OFL 1.1', url: 'https://fonts.google.com/specimen/M+PLUS+Rounded+1c' },
+  { id: 'zen-dots', name: 'Zen Dots',                by: 'The Dots Project', what: 'type',       license: 'SIL OFL 1.1', url: 'https://github.com/googlefonts/zen-dots' },
+  { id: 'dotgothic', name: 'DotGothic16',            by: 'Fontworks',        what: 'type',       license: 'SIL OFL 1.1', url: 'https://github.com/fontworks-fonts/DotGothic16/' },
 ]
 
 /** A source's licence as the Credits page prints it: a named licence as

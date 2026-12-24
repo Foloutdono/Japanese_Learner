@@ -1707,7 +1707,7 @@ export default function AnalyzerScreen({ session }) {
             )}
           </div>
           {textDesk ? (
-            <div className="anl-subs__stage">
+            <div className="anl-subs__stage skn-lit">
               {subsBody}
               {(translation || translationDue) && trLine('anl-subs__tr')}
               {readable && explainButton}

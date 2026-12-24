@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The station's sign in the scene, set in the style's own face; build.mjs
+     fills in the font's folder and prints it to a texture. -->
+<style>
+@font-face { font-family: Rounded; font-weight: 700; src: url(FONTS/m-plus-rounded-1c-latin-800-normal.woff2); unicode-range: U+0-FF; }
+FACES
+body { margin: 0; }
+.sign { width: 930px; height: 420px; background: #f7fdff; position: relative; font-family: Rounded; font-weight: 700; text-align: center; color: #0a1c40; overflow: hidden; }
+.sign > * { position: absolute; }
+.name { top: 18px; left: 0; right: 0; font-size: 170px; line-height: 1.1; letter-spacing: .06em; }
+.latin { top: 212px; left: 0; right: 0; font-size: 52px; letter-spacing: .22em; }
+.band { top: 300px; left: 0; right: 0; height: 56px; background: #9ee82e; }
+.here { top: 285px; left: 424px; width: 82px; height: 82px; background: #0a1c40; }
+.prev { top: 366px; left: 34px; font-size: 36px; }
+.next { top: 366px; right: 34px; font-size: 36px; }
+</style>
+<div class="sign"><div class="name">つじ</div><div class="latin">TSUJI</div><div class="band"></div><div class="here"></div><div class="prev">かな</div><div class="next">かんじ</div></div>

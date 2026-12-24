@@ -89,7 +89,7 @@ export default function TierSelector({ domain, session, onSelect, color, tierSiz
   useFollowFocus(gridRef, selected, walked)
 
   const rowStyle = color ? { '--row-color': color } : undefined
-  const unit = domain === 'vocab' ? t.wordNoun : t.kanjiUnit
+  const counted = n => (domain === 'vocab' ? t.wordCount(n) : `${n} ${t.kanjiUnit}`)
   const visibleTiers = (tiers ?? []).filter(tr => tr.count > 0)
   const stop = visibleTiers.some(tr => tr.tier === selected) ? selected : visibleTiers[0]?.tier
 
@@ -141,7 +141,7 @@ export default function TierSelector({ domain, session, onSelect, color, tierSiz
                 </span>
                 <span className="platform-card__body">
                   <span className="platform-card__title">{tr.start_rank}–{tr.end_rank}</span>
-                  <span className="platform-card__desc">{tr.count} {unit}</span>
+                  <span className="platform-card__desc">{counted(tr.count)}</span>
                 </span>
                 <span className="platform-card__go" aria-hidden="true">▶</span>
               </SplitRow>

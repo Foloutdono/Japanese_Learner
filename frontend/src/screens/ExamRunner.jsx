@@ -741,7 +741,7 @@ function RunnerScene({ session, examId, exclude, onRetry }) {
               </div>
             </div>
           ) : (
-            <div className="desk-book__body">
+            <div className="desk-book__body skn-lit">
               {ask}
               {choicesOnPage}
             </div>

@@ -148,6 +148,8 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
+  // 夢の湖 (plan 360): the view Dream lake's Today stands on.
+  dreamView:         'danau mimpi',
   printViews: {
     'spring-dawn': 'fajar musim semi', 'spring-day': 'sakura dalam kabut',
     'spring-dusk': 'angsa-angsa pulang', 'spring-night': 'bulan berkabut',
@@ -210,7 +212,7 @@ const nav = {
   // ── 定期券 — the card, face and back (plan 173) ──
   cardFree:           'Gratis',
   cardPaid:           'Pass',
-  cardFareFree:       'Latihan · terkunci',
+  cardFareFree:       'Kredit harian',
   cardTurn:           'Balik kartunya',
   cardLevelTo:        (a, b) => `Level ${a} → ${b}`,
   cardJourney:        'Perjalanan',
@@ -680,7 +682,7 @@ const quiz = {
   readingsCap:         'Kartu ini menampung paling banyak 15 cara baca.',
   modeWriteDesc:     'Hanya artinya yang tampil. Gambar karakternya goresan demi goresan.',
   // Parameterised on what the studied item is called ("kanji" or
-  // "word" — see kanjiNoun/wordNoun below and vocabKanjiModes in
+  // "word" — see kanjiNoun/wordCount below and vocabKanjiModes in
   // quizModes.js). These were fixed strings saying "kanji" no matter
   // which screen showed them, so the vocabulary mode picker announced
   // "MCQ (kanji → meaning)" for a deck of words.
@@ -2013,7 +2015,7 @@ const misc = {
   unmute:  'Nyalakan suara',
   readingsMore: (n) => `${n} cara baca lagi — semuanya ada di entri kamus`,
   kanjiNoun: 'kanji',
-  wordNoun:  'kata',
+  wordCount: (n) => `${n} kata`,
   // Shown by components/study/SessionError when a study session has
   // nothing to show AND the last fetch failed — previously this state
   // rendered an empty box with no explanation and no way to recover.
@@ -2238,6 +2240,12 @@ const settings = {
   sound:             'Suara',
   ambiance:          'Suara latar',
   theme:             'Tema',
+  // 衣替え (plan 360): the app's two styles, offered in the boarding and
+  // on Display; a name, and what it is made of.
+  skin:              'Gaya',
+  skinHint:          'Mengubah tampilan dan suara aplikasi, tidak ada yang lain.',
+  skinName:          { station: 'Stasiun', dream: 'Danau Mimpi' },
+  skinSays:          { station: 'Cetakan kayu, kertas, dan emas', dream: 'Kaca, cahaya, dan konsol era 2000-an' },
   language:          'Bahasa',
   // Each language's row in the picker shows a sample in that language, the
   // words that tell it from its neighbours: the two Spanishes say add
@@ -2736,6 +2744,8 @@ const boarding = {
   // The Welcome: each demo's tag.
   brdDemoTag: { kanji: 'Kanji', vocab: 'Kosakata', grammar: 'Tata bahasa', dictation: 'Dikte', reading: 'Membaca', kana: 'Kana', translation: 'Terjemahan', analyzer: 'Penganalisis', exam: 'Tryout' },
   // The questions.
+  brdStyleQ: 'Pilih gayamu',
+  brdStyleHint: 'Aplikasi yang sama dalam dua gaya, masing-masing dengan suaranya sendiri. Bisa kamu ganti kapan saja di Pengaturan.',
   brdKanaQ: 'Kamu bisa membaca ini?',
   brdKana: { hiragana: 'Hiragana', katakana: 'Katakana', both: 'Keduanya', none: 'Belum' },
   brdKanaWord: { sushi: 'sushi', hotel: 'hotel', station: 'stasiun' },
@@ -2888,7 +2898,7 @@ const boarding = {
   // its stops, one per question -- the part of the boarding each
   // answers, as the line prints it.
   brdBuildingAria: 'Menyusun perjalananmu',
-  brdStop: { kana: 'Kana', level: 'Level', card: 'Kartu' },
+  brdStop: { style: 'Gaya', kana: 'Kana', level: 'Level', card: 'Kartu' },
   // The first ride's end (screens/RideReading.jsx).
   brdEnter: 'Masuk ke stasiun',
   // 辻 on a phone (plan 168): the kana over the lines' hub, the board's

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { cdp, userEvent } from 'vitest/browser'
+import { cdp, page, userEvent } from 'vitest/browser'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── 机 — first contact at a desk (plan 122) ─────────────────────────
@@ -100,13 +101,14 @@ afterEach(() => {
   refusal.current = null
 })
 
-async function board({ onComplete = vi.fn(), onExit = vi.fn(), guest = false } = {}) {
+async function board({ onComplete = vi.fn(), onExit = vi.fn(), guest = false, atStyle = false } = {}) {
   await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={onComplete} onExit={onExit} guest={guest} />
     </LangProvider>
   )
   await settle(150)
+  if (!atStyle) await pastStyle()
 }
 
 const box = el => el.getBoundingClientRect()
@@ -248,6 +250,7 @@ describe('the Welcome\'s Enter (P8)', () => {
 // its stop and a stop behind a door back to its question (plan 140's
 // rules); the floor in the bottom-right corner, Back beside Continue.
 // Since plan 247 the stops are the kana, a reader's level and the card,
+// since plan 360 the style before them,
 // and the card is the last screen: its gate issues it.
 
 describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
@@ -260,9 +263,9 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     expect($('.brd__track')).toBeNull()
     expect(side()).toBeNull()
     // The reveal is the kana's own stop; the level joins once both are read.
-    expect(stops()).toEqual(['kana', 'card'])
+    expect(stops()).toEqual(['style', 'kana', 'card'])
     await toLevel()
-    expect(stops()).toEqual(['kana', 'level', 'card'])
+    expect(stops()).toEqual(['style', 'kana', 'level', 'card'])
     await settle(600)
     await entrancesDone()
     // On the floor's line, at its left end, clear of the way back.
@@ -272,7 +275,8 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     expect(at.right).toBeLessThan(box(inCar('[data-action="level-test"]')).left)
     await toCard()
     // The strip stays, the questions behind the card doors back to them.
-    expect(stops().map(stateOf)).toEqual(['done', 'done', 'now'])
+    expect(stops().map(stateOf)).toEqual(['done', 'done', 'done', 'now'])
+    expect(doorOf('style')).not.toBeNull()
     expect(doorOf('kana')).not.toBeNull()
     expect(doorOf('level')).not.toBeNull()
     expect(doorOf('card')).toBeNull()
@@ -290,7 +294,7 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
 
   it('says each answer on its stop, the pick as it stands, and lights the one asked', async () => {
     await board()
-    expect(stops().map(stateOf)).toEqual(['now', 'next'])
+    expect(stops().map(stateOf)).toEqual(['done', 'now', 'next'])
     expect(stop('kana').getAttribute('aria-current')).toBe('step')
     expect(valueOf('kana')).toBeNull()
     await toLevel()
@@ -340,9 +344,13 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
 
   it('stands Back beside Continue in the bottom-right corner, and leaves from the first question', async () => {
     const onExit = vi.fn()
-    await board({ onExit })
+    await board({ onExit, atStyle: true })
     await settle(600)
-    // The kana: the way back on a floor of its own, out of the boarding.
+    // The style, the first question: its way back leaves the boarding.
+    inCar('.desk-brd__floor [data-action="back"]').click()
+    expect(onExit).toHaveBeenCalledTimes(1)
+    await pastStyle()
+    // The kana: the way back on a floor of its own, no gate beside it.
     const out = inCar('.desk-brd__floor [data-action="back"]')
     expect(out).not.toBeNull()
     expect(inCar('.btn-depart')).toBeNull()
@@ -361,6 +369,8 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     await settle()
     expect(stepOf()).toBe('kana')
     inCar('[data-action="back"]').click()
+    await settle()
+    expect(stepOf()).toBe('style')
     expect(onExit).toHaveBeenCalledTimes(1)
   })
 
@@ -467,7 +477,7 @@ describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
     // A step up and to the right a level, from the hub at the line's foot,
     // which prints the question's place on the strip.
     const hub = climb().querySelector('.desk-brd__hub')
-    expect(hub.textContent).toBe('02')
+    expect(hub.textContent).toBe('03')
     const rings = stations().map(ring)
     ;[box(hub), ...rings].reduce((before, r) => {
       expect(mid(r)).toBeGreaterThan(mid(before))
@@ -678,6 +688,45 @@ function paintOf(token) {
   return colour
 }
 const LINES = ['kana', 'vocab', 'kanji', 'grammar', 'reading', 'translation', 'dictation']
+
+// Dream lake's front (plan 360): the wide picture stands on the window's
+// foot, as wide as it (or as tall), and what is said over it is placed by
+// where its things are: Fuji's peak 47.4% up, an eighth right of the
+// middle, the train's roof 38.6% up. 辻 once hung over the sign and the
+// train.
+describe('the front door in Dream lake (plan 360)', () => {
+  afterEach(async () => {
+    document.documentElement.removeAttribute('data-skin')
+    await page.viewport(1100, 800)
+  })
+  for (const [w, h] of [[1440, 900], [1280, 600], [1920, 1080], [1100, 820]]) {
+    it(`hangs 辻 in the sky over Fuji and ends Board over the train at ${w}×${h}`, async () => {
+      await page.viewport(w, h)
+      document.documentElement.setAttribute('data-skin', 'dream')
+      await render(<Door />)
+      await settle(800)
+      const tall = Math.max(h, w * 0.625)
+      const hub = box($('.desk-front__hub'))
+      expect(hub.top).toBeGreaterThanOrEqual(0)
+      expect(hub.bottom).toBeLessThanOrEqual(h - tall * 0.474 + 1)
+      expect(Math.abs(mid(hub) - (w / 2 + tall * 0.2))).toBeLessThan(2)
+      expect(hub.height).toBeGreaterThan(120)
+      const board = box($('[data-action="board"]'))
+      expect(board.bottom).toBeLessThanOrEqual(h - tall * 0.386)
+      expect(box($('.brd__q')).top).toBeGreaterThan(0)
+      expect(box($('.brd__q')).right).toBeLessThan(hub.left)
+    })
+  }
+
+  it('keeps the sign-in whole on a short window, its head too', async () => {
+    await page.viewport(1280, 600)
+    document.documentElement.setAttribute('data-skin', 'dream')
+    await render(<Door authMode="login" />)
+    await settle(800)
+    expect(box(inBlock('.brd__q')).top).toBeGreaterThanOrEqual(0)
+    expect(box(inBlock('.btn-depart')).bottom).toBeLessThanOrEqual(600)
+  })
+})
 
 describe('the front door on the desk (P10, plans 140, 163)', () => {
   it('stands the promise over Board at the paper\'s margin, on the gold road into the hub', async () => {

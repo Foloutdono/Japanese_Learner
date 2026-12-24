@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from '../LangContext'
+import { pastStyle } from '../testing/boardingStyle'
 // The real cascade, fonts and all: the only question this file asks is
 // whether the boarding's content fits, and Space Grotesk and Noto Serif
 // JP are not the metrics of whatever the runner would fall back to.
@@ -158,6 +159,8 @@ describe('the boarding on a 390x667 handset', () => {
       expect(document.querySelector('.brd-sheet'), `${kind} shut`).toBeNull()
     }
 
+    await record()                                    // style
+    await pastStyle()
     await record()                                    // kana
     // Both scripts -> the level list rather than the reveal. The level
     // is the longest list in the boarding: the novice and all five
@@ -179,7 +182,7 @@ describe('the boarding on a 390x667 handset', () => {
     await recordSheet('[data-action="keep"]', 'account')
 
     expect(Object.keys(over)).toEqual(
-      ['kana', 'level', 'sheet:goal', 'sheet:rhythm', 'sheet:hour', 'sheet:lines', 'sheet:name', 'sheet:account'])
+      ['style', 'kana', 'level', 'sheet:goal', 'sheet:rhythm', 'sheet:hour', 'sheet:lines', 'sheet:name', 'sheet:account'])
     expect(Object.entries(over).filter(([, px]) => px > 0)).toEqual([])
   }, 90000)
 
@@ -201,6 +204,7 @@ describe('the boarding on a 390x667 handset', () => {
       </LangProvider>
     )
     await settle()
+    await pastStyle()
     await click(screen, '[data-kana="both"]')
     await click(screen, '[data-action="level-test"]')
     await settle()
@@ -218,6 +222,7 @@ describe('the boarding on a 390x667 handset', () => {
       </LangProvider>
     )
     await settle()
+    await pastStyle()
     await click(screen, '[data-kana="hiragana"]')
     await settle()
     expect(stepOf(screen)).toBe('reveal')
@@ -242,6 +247,7 @@ describe('the boarding on a 390x667 handset', () => {
         </LangProvider>
       )
       await settle()
+      await pastStyle()
       await click(screen, '[data-kana="both"]')
       await settle()
       await click(screen, '[data-level="N4"]')

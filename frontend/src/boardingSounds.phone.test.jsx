@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── 音 — first contact speaks the app's sound vocabulary ──────────
@@ -74,13 +75,16 @@ beforeEach(() => {
   quiet()
 })
 
-async function board() {
+async function board({ atStyle = false } = {}) {
   await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={vi.fn()} onExit={vi.fn()} dryRun />
     </LangProvider>
   )
   await settle(150)
+  if (atStyle) return
+  await pastStyle()
+  quiet()
 }
 
 async function press(sel) {

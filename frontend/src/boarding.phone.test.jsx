@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
 // ── The boarding's contract at phone width (plans 075, 168, 247) ──
@@ -53,13 +54,14 @@ async function click(root, sel) {
   await settle(20)
 }
 
-async function mountFlow({ guest = false } = {}) {
+async function mountFlow({ guest = false, atStyle = false } = {}) {
   const screen = await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={() => {}} guest={guest} dryRun />
     </LangProvider>
   )
   await settle(60)
+  if (!atStyle) await pastStyle()
   return screen
 }
 
@@ -203,10 +205,10 @@ describe('the boarding at 390×844', () => {
     expect(Math.round(rect(back).height)).toBe(44)
     expect(rect(head.querySelector('.brd__rail')).height).toBe(2)
     // One stop per question, the one you stand at a larger ring -- your
-    // train -- the ones behind filled, the ones ahead empty: the kana,
-    // the level, the card.
+    // train -- the ones behind filled, the ones ahead empty: the style,
+    // the kana, the level, the card.
     const stops = [...track.querySelectorAll('.brd__stop')]
-    expect(stops).toHaveLength(3)
+    expect(stops).toHaveLength(4)
     expect(stops).toHaveLength(Number(track.getAttribute('aria-valuemax')))
     const here = track.querySelector('.brd__stop--here')
     expect(Math.round(rect(here).width)).toBe(19)
@@ -601,21 +603,20 @@ describe('the browser\'s Back in the boarding', () => {
     window.history.back()
     await back
     await settle()
-    // Back on the kana, with nothing left behind: the guard is gone.
+    // Back on the kana, what was answered still answered.
     expect(live(screen.container).querySelector('[data-kana="both"]').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('takes the guard out when ‹ brings the learner back to the first question', async () => {
-    const screen = await mountFlow()
+    const screen = await mountFlow({ atStyle: true })
     const before = window.history.state
-    await click(screen.container, '[data-kana="none"]')              // kana → reveal
-    await settle()
+    await pastStyle()                                                // style → kana
     expect(window.history.state).toEqual({ brd: true })
     const back = popped()
-    await click(screen.container, '.brd__back')                      // ‹ to the kana
+    await click(screen.container, '.brd__back')                      // ‹ to the style
     await back
     await settle()
     expect(window.history.state).toEqual(before)
-    expect(live(screen.container).querySelector('.brd-cross')).not.toBeNull()
+    expect(live(screen.container).querySelector('[data-skin-pick]')).not.toBeNull()
   })
 })

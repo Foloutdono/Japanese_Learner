@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from '../LangContext'
+import { pastStyle } from '../testing/boardingStyle'
 
 // ── The boarding under reduced motion (plan 075; the card, plan 247) ──
 // The motion sheet's rule: with reduced motion on, only the rest state
@@ -57,6 +58,7 @@ describe('BoardingFlow under reduced motion', () => {
       </LangProvider>
     )
     await settle()
+    await pastStyle()
     await click(screen, '[data-kana="none"]')
     await settle(20)
     expect(screen.container.querySelector('.brd__car--out')).toBeNull()

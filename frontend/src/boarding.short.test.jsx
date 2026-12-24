@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
 import { LangProvider } from './LangContext'
+import { pastStyle } from './testing/boardingStyle'
 // The real cascade, fonts and all, as the handset's lane has it: a
 // question holds whole in the metrics a learner's window draws.
 import '@fontsource/space-grotesk/latin-400.css'
@@ -87,13 +88,14 @@ beforeEach(() => {
   sessionStorage.clear()
 })
 
-async function board() {
+async function board({ atStyle = false } = {}) {
   await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={vi.fn()} onExit={vi.fn()} guest />
     </LangProvider>
   )
   await settle(300)
+  if (!atStyle) await pastStyle()
 }
 async function pick(sel) { inCar(sel).click(); await settle(80) }
 async function next() { inCar('[data-action="continue"]').click(); await settle() }
@@ -126,7 +128,10 @@ async function sheetHoldsWhole(open, kind) {
 // longer than Vitest's default to ride.
 describe('first contact on a short window', { timeout: 40000 }, () => {
   it('holds every question whole, from the kana to the card and its sheets', async () => {
-    await board()
+    await board({ atStyle: true })
+    holdsWhole('style')
+    await pastStyle()
+    await settle()
     holdsWhole('kana')
     await pick('[data-kana="both"]')
     await settle()
@@ -156,6 +161,7 @@ describe('first contact on a short window', { timeout: 40000 }, () => {
       </LangProvider>
     )
     await settle(300)
+    await pastStyle()
     await pick('[data-kana="both"]')
     await settle()
     await pick('[data-level="N3"]')

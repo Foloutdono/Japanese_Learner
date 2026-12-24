@@ -45,6 +45,7 @@ import { watchVitals } from './lib/vitals'
 import { enterScreen } from './lib/screenTrail'
 import { syncOptOut } from './stores/analyticsOptOut'
 import { syncLang } from './lib/langChoice'
+import { syncSkin } from './stores/skin'
 import { useDesk } from './hooks/useDesk'
 import { LangProvider, useLang } from './LangContext'
 
@@ -514,6 +515,8 @@ export default function App({ front = NO_FRONT }) {
         // that forgot it reads it back, a choice only this device
         // holds goes up (lib/langChoice.js).
         syncLang(p.uiLang ?? null, session)
+        // And the style, the same way (plan 360, stores/skin.js).
+        syncSkin(p.uiSkin === undefined ? undefined : p.uiSkin, session, { boarding: !p.onboardedAt })
         // A real answer: the device now knows this learner is past
         // the gate, and may wave them through on a day the server is
         // not answering (stores/onboarded.js).

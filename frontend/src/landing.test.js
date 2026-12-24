@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { DARK, LIGHT, SCALE } from '../landing/tokens.mjs'
-import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS } from '../landing/config.mjs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { DARK, LIGHT, SCALE, DREAM_NIGHT, DREAM_LIT, DREAM_DAY } from '../landing/tokens.mjs'
+import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS, DREAM_CLIPS } from '../landing/config.mjs'
 import { landingFiles, landingVoices } from '../landing/build.mjs'
-import { forwardScript } from '../landing/page.mjs'
+import { DREAM_FACES, forwardScript } from '../landing/page.mjs'
 import { sessionKey, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY } from '../landing/config.mjs'
 import { STRINGS } from '../landing/strings.mjs'
 import { readFacts } from '../landing/content.mjs'
@@ -42,6 +42,18 @@ describe('the landing page', () => {
         expect(light[name], name).toBe(value)
       }
     })
+
+    // Dream lake's (plan 360): by night, by day, and on a lit screen,
+    // which is read in the day's inks at any hour.
+    it.each([
+      ['by night', DREAM_NIGHT, ':root[data-skin="dream"]'],
+      ['by day', DREAM_DAY, ':root[data-skin="dream"][data-theme="light"]'],
+      ['on a lit screen', DREAM_LIT, null],
+    ])('are the app’s in Dream lake, %s', (_, tokens, head) => {
+      const app = head ? declared(head) : declared(css.slice(css.indexOf(':root[data-skin="dream"][data-theme="light"],\n')).split(' {')[0])
+      expect(Object.keys(tokens).length).toBeGreaterThan(5)
+      for (const [name, value] of Object.entries(tokens)) expect(app[name], name).toBe(value)
+    })
   })
 
   describe('the committed pages', () => {
@@ -66,7 +78,8 @@ describe('the landing page', () => {
 
     it('carry their own fonts, scripts and share cards', () => {
       for (const path of ['public/landing/landing.js', 'public/landing/voices.js', ...Object.values(PAGES).map(p => `public${p.ogImage}`),
-        ...['400', '500', '700'].map(w => `public/landing/fonts/space-grotesk-latin-${w}-normal.woff2`)]) {
+        ...['400', '500', '700'].map(w => `public/landing/fonts/space-grotesk-latin-${w}-normal.woff2`),
+        ...DREAM_FACES.map(([, file]) => `public/landing/fonts/${file}`)]) {
         expect(existsSync(new URL(`../${path}`, import.meta.url)), path).toBe(true)
       }
     })
@@ -222,6 +235,18 @@ describe('the landing page', () => {
     it('film every clip the footage slots hold (plan 283)', () => {
       const scenes = readdirSync(new URL('../landing/footage/scenes/', import.meta.url)).map(f => f.replace(/\.mjs$/, ''))
       expect(scenes.sort()).toEqual(CLIPS.map(c => c.id).sort())
+    })
+
+    // Dream lake's frame shows the app photographed until its clips are in
+    // the bucket (DREAM_CLIPS), so every one of them is there, and light.
+    it('photograph every feature in Dream lake, in every language, by night and by day (plan 360)', () => {
+      expect(DREAM_CLIPS).toBe(false)
+      const wanted = CLIPS.flatMap(c => ['', '-desk'].flatMap(form => ['night', 'day'].map(hour => `${c.id}${form}-${hour}.webp`))).sort()
+      for (const lang of Object.keys(PAGES)) {
+        const dir = new URL(`../public/landing/app/${lang}/`, import.meta.url)
+        expect(readdirSync(dir).sort(), lang).toEqual(wanted)
+        for (const file of wanted) expect(statSync(new URL(file, dir)).size, `${lang}/${file}`).toBeLessThan(120_000)
+      }
     })
 
     it('count the decks the app serves', () => {

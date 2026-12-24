@@ -167,12 +167,16 @@ function useBeside(week, all, session) {
 // names under their period's heading; the ranks are the rows' headers.
 // The ranks either side shows (domain/banzuke.bothRows), a ⋯ wherever
 // two are not next to each other; the rows share the board's height,
-// the head, the ⋯ and the foot keep their own (--bz-rows).
+// the head, the ⋯ and the foot keep their own (--bz-rows). A board of a
+// few ranks keeps its rows a row's height, and leaves the rest under them.
+const SHARE_FROM = 6
+const ROW_MAX = '3.5rem'
 function BothBoard({ week, all, t, lang, onPick }) {
   const { lines, sides } = bothRows(week, all)
   const mes = [week.me ?? null, all.me ?? null]
+  const short = lines.filter(l => !l.gap).length < SHARE_FROM
   const style = {
-    '--bz-rows': ['auto', ...lines.map(l => (l.gap ? 'auto' : 'minmax(min-content, 1fr)')), 'auto'].join(' '),
+    '--bz-rows': ['auto', ...lines.map(l => (l.gap ? 'auto' : `minmax(min-content, ${short ? ROW_MAX : '1fr'})`)), ...(short ? ['1fr'] : []), 'auto'].join(' '),
   }
   return (
     <section

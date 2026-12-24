@@ -7475,6 +7475,25 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+/* An answered card adds its two keys to the end, and on the narrowest
+   phones the place had 56px left: the name read "Gram…" and the mode ran
+   under the first key. The row gives up its air, not its words. */
+@media (max-width: 400px) {
+  .stage__head,
+  .stage__end { gap: var(--sp-2); }
+  /* The way out is 44px for the finger and 10px for the eye: the name
+     may stand in what is blank of it, and lets the press through. */
+  .stage__leave--bare { margin-inline-end: calc(-1 * var(--sp-5)); }
+  .stage__where { pointer-events: none; }
+  .stage__where-line { max-width: 100%; }
+  .stage__where-latin {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: var(--tr-term);
+  }
+}
+
 /* ── bottom sheets ── */
 /* A sheet is the topmost transient layer: a picker, a confirm, a
    balance, opened from whatever is on screen — including a dictionary
@@ -11374,9 +11393,11 @@ textarea:focus-visible {
     /* An equal share each, not an equal share of the SLACK: the stops
        of a line are one thing repeated, and rows that differ by the
        length of their own name read as a list that could not decide.
-       min-height below is the floor if a line ever has more stops than
-       the page can hold. */
+       Its own content is the floor when a line has more stops than the
+       page can hold (the Basics' fourteen units): 56px was less than
+       the three lines a unit prints, which ran over the next card. */
     flex: 1 1 0;
+    min-height: max-content;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
@@ -13947,7 +13968,9 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
 .timer--aside > .roll-chip::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-2));
+  /* Up and down alone: each is wide enough drawn, and past the clock's
+     end the target made the desk's column scroll sideways. */
+  inset: calc(-1 * var(--sp-3)) 0;
 }
 /* The sentence: the card's one line, Japanese as content. */
 .sentence {
@@ -21679,6 +21702,14 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   filter: none;
 }
 .anl-door__intake .svg { width: 17px; height: 17px; }
+/* A narrow phone has room for the name or for what the four keys beside
+   it already say. */
+@media (max-width: 400px) {
+  .anl-door,
+  .anl-door__open { gap: var(--sp-3); }
+  .anl-door__intakes { gap: var(--sp-1); }
+  .anl-door__desc { display: none; }
+}
 
 /* ── The catalogue ── */
 .dict-grid {
@@ -22096,6 +22127,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+.radical-tile__count b { margin-inline-end: var(--sp-1); }
 /* A radical the learner has opened carries its figure in the line's
    ink — the pigment carried 40% into the ambient ink, the mix this
    sheet uses wherever a line colour is TEXT rather than an edge
@@ -24006,6 +24038,8 @@ html {
      one that lands the glyph in the middle (DESIGN.md, Figures). */
   line-height: normal;
 }
+/* A station's code is two letters wide; a lone kanji has the ring. */
+.pf-line__roundel[lang="ja"] { font-size: var(--fs-sm); }
 .pf-line:hover .pf-line__roundel,
 .pf-line:focus-visible .pf-line__roundel { background: color-mix(in srgb, var(--line-color, var(--accent2)) 18%, transparent); }
 .pf-line__names { display: flex; flex-direction: column; min-width: 0; }
@@ -26441,7 +26475,8 @@ button.svc-row:focus-visible { filter: none; border-color: var(--surface-line); 
    one stays light under the dark theme; the device's is both, cut on
    the diagonal. */
 .theme-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
-.theme-pick {
+.theme-pick,
+.skin-pick {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26453,11 +26488,12 @@ button.svc-row:focus-visible { filter: none; border-color: var(--surface-line); 
   color: var(--text-secondary);
   font: inherit;
 }
-.theme-pick:hover,
-.theme-pick:focus-visible { filter: none; border-color: var(--surface-line); }
+:is(.theme-pick, .skin-pick):hover,
+:is(.theme-pick, .skin-pick):focus-visible { filter: none; border-color: var(--surface-line); }
 .theme-pick--on,
-.theme-pick--on:hover,
-.theme-pick--on:focus-visible {
+.skin-pick--on,
+:is(.theme-pick--on, .skin-pick--on):hover,
+:is(.theme-pick--on, .skin-pick--on):focus-visible {
   border-color: var(--accent2);
   box-shadow: inset 0 0 0 1px var(--accent2);
   background: color-mix(in srgb, var(--accent2) 8%, transparent);
@@ -26500,6 +26536,10 @@ button.svc-row:focus-visible { filter: none; border-color: var(--surface-line); 
 }
 .theme-mini__line { height: var(--sp-1); margin: var(--sp-2) var(--sp-3) 0; border-radius: var(--r-pill); background: currentcolor; opacity: 0.2; }
 .theme-mini__line--short { width: 50%; }
+/* The styles (plan 360): a screen each, drawn in its own colours. */
+.skin-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.skin-mini { position: relative; display: block; width: min(100%, 144px); aspect-ratio: 390 / 740; overflow: hidden; border: 1px solid var(--surface-line); border-radius: var(--r-card); }
+.skin-pick__says { font-size: var(--fs-sm); line-height: 1.35; text-wrap: balance; }
 /* The languages one per row (plan 302, the owner's pick B): the name,
    then its own two words on the same line, so a third language never
    stands alone under two and a phone never breaks the words in two. */
@@ -27032,6 +27072,96 @@ button.svc-row:focus-visible { filter: none; border-color: var(--surface-line); 
 .brd-grid > :nth-child(2) { animation-delay: 40ms; }
 .brd-grid > :nth-child(3) { animation-delay: 80ms; }
 .brd-grid > :nth-child(4) { animation-delay: 120ms; }
+
+/* ── 衣替え — the two styles in one picture (plan 360) ──
+   components/ui/SkinPicture.jsx: the station's screen with Dream lake's
+   over it, seen through a window whose left edge is what moves. The
+   window slides one way and what it holds the other by as much, so the
+   screens stand still under the edge; both are transforms, and each step
+   of the two runs share their curve, or the picture would swim. */
+.skn { display: block; width: 100%; height: 100%; }
+.skn-pic {
+  --skn-at: 50%;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 390 / 740;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--elev-hang);
+  cursor: pointer;
+}
+.skn-pic[data-at="station"] { --skn-at: 100%; }
+.skn-pic[data-at="dream"] { --skn-at: 0%; }
+.skn-pic__side,
+.skn-pic__held,
+.skn-pic__edge { position: absolute; inset: 0; }
+.skn-pic__window { overflow: hidden; transform: translateX(var(--skn-at)); }
+.skn-pic__held { transform: translateX(calc(-1 * var(--skn-at))); }
+.skn-pic__edge { transform: translateX(var(--skn-at)); pointer-events: none; }
+.skn-pic__window,
+.skn-pic__held,
+.skn-pic__edge { transition: transform 520ms cubic-bezier(0.6, 0, 0.2, 1); }
+.skn-pic__line { position: absolute; inset-block: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 10px 1px rgba(255, 255, 255, 0.75); transition: opacity 200ms ease 320ms; }
+.skn-pic:is([data-at="dream"], [data-at="station"]) .skn-pic__line { opacity: 0; }
+/* The beam: the light the edge carries as it crosses, brightest on it. */
+.skn-pic__beam { position: absolute; inset-block: 0; left: -64px; width: 128px; opacity: 0; background: linear-gradient(90deg, rgba(160, 230, 255, 0), rgba(190, 240, 255, 0.55) 40%, #fff 50%, rgba(205, 250, 140, 0.6) 58%, rgba(160, 230, 255, 0)); }
+.skn-pic__spark { position: absolute; opacity: 0; translate: -50% -50%; }
+
+/* The presentation, once: the station draws its ring, the beam crosses,
+   the disc spins up, and the edge comes back to the middle. */
+.skn-pic[data-at="intro"] .skn-pic__window { animation: skn-window 4600ms both; }
+.skn-pic[data-at="intro"] .skn-pic__held { animation: skn-held 4600ms both; }
+.skn-pic[data-at="intro"] .skn-pic__edge { animation: skn-window 4600ms both; }
+.skn-pic[data-at="intro"] .skn-pic__beam { animation: skn-beam 4600ms linear both; }
+.skn-pic[data-at="intro"] .skn-pic__line { animation: skn-line 4600ms linear both; }
+.skn-pic[data-at="intro"] .skn__arc { animation: skn-arc 900ms cubic-bezier(0.3, 0.6, 0.2, 1) calc(500ms + var(--skn-i, 0) * 140ms) backwards; }
+.skn-pic[data-at="intro"] .skn__count { animation: skn-count 420ms ease-out 700ms backwards; }
+.skn-pic[data-at="intro"] .skn--dream .skn__arc { animation-delay: calc(2300ms + var(--skn-i, 0) * 120ms); }
+.skn-pic[data-at="intro"] .skn--dream .skn__count { animation-delay: 2500ms; }
+.skn-pic[data-at="intro"] .skn__disc { transform-box: fill-box; transform-origin: center; animation: skn-spin 1900ms cubic-bezier(0.2, 0.7, 0.2, 1) 1900ms backwards; }
+.skn-pic[data-at="intro"] .skn-pic__spark { animation: skn-spark 760ms ease-in-out calc(2250ms + var(--skn-i, 0) * 210ms) both; }
+@keyframes skn-window {
+  0%, 38% { transform: translateX(100%); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  60%, 78% { transform: translateX(0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { transform: translateX(50%); }
+}
+@keyframes skn-held {
+  0%, 38% { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  60%, 78% { transform: translateX(0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes skn-line { 0%, 39% { opacity: 0; } 42%, 57% { opacity: 1; } 60%, 79% { opacity: 0; } 83%, 100% { opacity: 1; } }
+@keyframes skn-beam { 0%, 38% { opacity: 0; } 44%, 54% { opacity: 1; } 60%, 100% { opacity: 0; } }
+/* A dash of no length still draws its round caps, so an arc not begun is not drawn. */
+@keyframes skn-arc { 0% { stroke-dashoffset: var(--skn-len, 1); opacity: 0; } 6% { opacity: 1; } }
+@keyframes skn-count { from { opacity: 0; } }
+@keyframes skn-spin { from { transform: rotate(-420deg); } }
+@keyframes skn-spark { 0%, 100% { opacity: 0; transform: scale(0.2); } 50% { opacity: 1; transform: scale(1) rotate(30deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .skn-pic__window,
+  .skn-pic__held,
+  .skn-pic__edge,
+  .skn-pic__line { transition: none; }
+}
+
+/* ── the style's question: the picture over its two answers ──
+   The one stage that takes the room it is given: the picture is as tall
+   as the screen leaves it, down to where its dial can still be read. */
+.brd__stage--fill { flex: 1 0 auto; }
+.brd-style {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(168px, 1fr) auto;
+  gap: var(--sp-4) var(--sp-3);
+}
+/* A short phone keeps both answers on the screen before their picture. */
+@media (max-height: 600px) { .brd-style { grid-template-rows: minmax(120px, 1fr) auto; } }
+.brd-style > .skn-pic { grid-column: 1 / -1; place-self: center; height: 100%; max-height: 600px; }
+.brd-style__opt { align-items: center; text-align: center; }
+.brd-style__says { font-size: var(--fs-sm); line-height: 1.35; color: var(--text-secondary); text-wrap: balance; }
+.brd-kopt--on > .brd-style__says { color: var(--text-primary); }
 
 /* ── the departure board ── */
 .brd-board { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-5); background: var(--bg-panel); color: var(--text-on-panel); border: 1px solid color-mix(in srgb, var(--accent2) 16%, transparent); border-radius: var(--r-panel); animation: brd-in 420ms ease-out backwards; }
@@ -28104,6 +28234,7 @@ button.brd-stn { cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .rad-door__fig b {
+  margin-inline-end: var(--sp-1);
   font-size: var(--fs-heading);
   font-weight: 700;
   color: var(--text-primary);
@@ -35744,6 +35875,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    their sleepers, each train the owner's T1, the leader's lead hatched
    on the trailing rail. Its inks are the duels' arcade (--duel-*). */
 .pvp-run { position: relative; }
+/* A box in Dream lake alone (plan 360): here its two are the stage's own. */
+.pvp-pagebox { display: contents; }
 .pvp-clock { display: block; height: 6px; border-radius: var(--r-pill); background: var(--surface-line); overflow: hidden; }
 .pvp-clock__fill { display: block; height: 100%; background: var(--pass-ink); transform-origin: left; transition: transform 0.1s linear; }
 .pvp-line-race { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -36337,6 +36470,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    the met ones marked by a dot in the line's pigment, a chosen one
    ringed with its place on the sheet; at the foot, how many to deal or
    the kanji chosen, and the departure. */
+/* On a phone the learner's own kanji have a row, and the five levels the
+   next: wrapped, the last level or two stood apart from the others. */
+@media (max-width: 768px) {
+  .drl-from > .chip { padding-inline: var(--sp-2); }
+  .drl-from > .chip:first-child { flex-basis: 100%; }
+}
 .drl-pick__head {
   margin: var(--sp-4) 0 var(--sp-3);
   font-size: var(--fs-sm);
@@ -36777,6 +36916,1776 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .gms-card--taken { transform: none; }
   .gms-tile { transition: none; }
 }
+
+/* ═══ 夢 — Dream lake (plan 360) ════════════════════════════════
+   The app's second style, the owner's pick of the canvas "Y2K handheld
+   skin": a handheld's menu from around 2000, glass, gel and chrome over
+   a pre-rendered lake. Same DOM, same words, same places; what changes
+   is written here and nowhere else, so this section is the whole style:
+
+   1. Every rule opens on :root[data-skin="dream"] (or its day,
+      [data-theme="light"]), so the station's sheet above cannot be
+      touched by it (src/skin/skin.css.test.js).
+   2. The tokens come first and carry most of it: a rule below them is
+      for a material a colour cannot say (glass, gel, chrome, the
+      ground's ribbons), never for a screen's layout.
+   3. A general token stays an opaque colour: the lattices show their
+      hairline between two of them, and a sticky head covers the page
+      with one. What is see-through is the --dream-* materials, on the
+      objects named below.
+   4. The desk's share is with the desk's, in the sheet's last section.
+
+   The pictures are built by scripts/dream-lake into
+   public/skin/dream/<rev>/. DESIGN.md, "Dream lake", has the words. */
+
+/* Zen Dots for the figures: the ten digits and their signs alone, a
+   sixth smaller, since the face is that much wider than the one the
+   sizes were chosen for, and one cut standing for every weight. */
+@font-face {
+  font-family: 'Tsuji Figures';
+  src: url('../node_modules/@fontsource/zen-dots/files/zen-dots-latin-400-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 84%;
+  unicode-range: U+0025, U+002B-002F, U+0030-0039, U+2212;
+}
+
+:root[data-skin="dream"] {
+  /* A screen in its frame of glass: the frame's corner, and the screen's
+     inside it. */
+  --r-frame: 26px;
+  --r-screen: 15px;
+  /* The board written on is lit paper: the day's ink on it. */
+  --brush-ink: #0a1c54;
+  --brush-board: transparent;
+  /* The faces: rounded for everything read, its Japanese behind it, the
+     specimens' face (--font-jp) as it was: a kana is learned in it. */
+  --font-display: 'M PLUS Rounded 1c', 'Tsuji Rounded', 'Noto Sans JP', system-ui, sans-serif;
+  --font-serif: 'M PLUS Rounded 1c', 'Tsuji Rounded', 'Noto Sans JP', system-ui, sans-serif;
+  --font-figure: 'Tsuji Figures', 'M PLUS Rounded 1c', 'Tsuji Rounded', 'Noto Sans JP', system-ui, sans-serif;
+  --font-dot: 'DotGothic16', 'M PLUS Rounded 1c', 'Tsuji Rounded', 'Noto Sans JP', monospace;
+  --tr-caption: 0.08em;
+
+  /* The bars, a finger taller for the chrome that stands in them. */
+  --hud-h: 51px;
+  --tabbar-h: 58px;
+
+  /* Moulded, not cut: every corner a rung rounder. */
+  --surface-radius: 14px;
+  --radius: 16px;
+  --r-plate: 7px;
+  --r-card: 13px;
+  --r-panel: 18px;
+  --r-identity: 20px;
+
+  /* The ground and what lies on it. */
+  --bg-main: #06144a;
+  --bg-card: #0d2a72;
+  --bg-card-hover: #14388c;
+  --bg-panel: #0b2368;
+  --surface: #0f2d7a;
+  --surface-line: #3a66b4;
+  --border: #2f559f;
+  --burger-menu-border: #4a78c4;
+  --overlay-hover: rgba(170, 226, 255, 0.09);
+  --chip-bg: rgba(170, 226, 255, 0.14);
+  --text-primary: #f3fbff;
+  --text-secondary: #c4dbf1;
+  --text-on-panel: #f3fbff;
+  --text-on-panel-soft: #b7d3ec;
+  --text-on-fill: #12260a;
+
+  /* The metal is a lime gel here, and so is everything lit in it. */
+  --metal: linear-gradient(180deg, #f4ffd2 0%, #d0fb6c 20%, #a9ec22 50%, #93dd0c 53%, #c9f95c 100%);
+  --metal-hover: linear-gradient(180deg, #fbffec 0%, #defd8e 20%, #b9f63c 50%, #a5ea22 53%, #dafc7e 100%);
+  --gate-gold-crest: #f4ffd2;
+  --gate-gold-lit: #d0fb6c;
+  --gate-gold: #a9ec22;
+  --gate-gold-deep: #7cc400;
+  --gate-lamp: #c3fa4e;
+  --foil-pale: #e6ffa6;
+  --accent2: #c3fa4e;
+  --sel-wash: rgba(195, 250, 78, 0.2);
+  --sel-line: #b4ee3e;
+  --sel-ink: #e6ffb4;
+  --medal-gold: #ffd76a;
+  --medal-silver: #d4e6f6;
+  --medal-bronze: #ffb088;
+
+  /* The lines keep their hue and take the light of a screen. */
+  --line-kana: #ff8465;
+  --line-vocab: #52c1ff;
+  --line-kanji: #b9a3ff;
+  --line-grammar: #45e3a0;
+  --line-reading: #3fdcd2;
+  --line-rikai: #ffae6b;
+  --line-honyaku: #8fb4ff;
+  --line-kaiseki: #ff9bd2;
+  --line-jisho: #d0fb6c;
+  --line-decks: #ff94ab;
+  --line-exam: #e6c088;
+  --line-kakitori: #63e08a;
+  --line-sakubun: #e3a0ff;
+  --line-kaiwa: #5ad6f2;
+  --line-douga: #cbe06a;
+  --accent: #ff8465;
+  --accent3: #b9a3ff;
+  --accent4: #52c1ff;
+  --accent5: #e6c088;
+  --accent6: #3fdcd2;
+  --accent7: #ffae6b;
+  --accent8: #ff94ab;
+  --accent9: #8fb4ff;
+  --indigo: #6da4ff;
+  --teal: #3fdcd2;
+  --rust: #ffae6b;
+  --success: #6fe39a;
+  --warning: #ffd27a;
+  --danger: #ff7f73;
+  --rating-correct: #52cdf6;
+  --rating-perfect: #9be83a;
+  --rating-wrong: #ff8f80;
+  --state-new: #d9e8f5;
+  --state-learning: #ff8465;
+  --state-mastered: #c3fa4e;
+  --state-due: #b9a3ff;
+  --level-up-overlay-before: rgba(120, 220, 255, 0.2);
+
+  /* The stamps' red on glass, the slip's paper white plastic. */
+  --stamp-ink: #ff7d6b;
+  --seal-ink: #f0523c;
+  --stamp-glyph: #ffb1a4;
+  --paper: #f1faff;
+  --paper-ink-soft: #3e5e8a;
+  --paper-edge: #cfe4f4;
+  --paper-deep: #a9cbe6;
+  --pass-ink: #a9cdff;
+  --pass-band: #0f82d6;
+
+  /* The duels' own, hot. */
+  --duel-plate: #1a0f4a;
+  --duel-plate-ink: #f3fbff;
+  --duel-spark: #fff08a;
+  --duel-gold: #ffc14d;
+  --duel-gold-deep: #e08a1e;
+  --duel-heat: #ff6a4a;
+  --duel-rush: #e8304a;
+  --duel-rush-ink: #ffb0a0;
+  --duel-rival: #ff7a5e;
+  --duel-quick: #8ff0ff;
+
+  --elev-hang: 0 8px 20px rgba(2, 8, 48, 0.34);
+  --elev-board: 0 18px 44px rgba(2, 8, 48, 0.46);
+  --elev-action: 0 5px 14px rgba(2, 10, 50, 0.4);
+
+  /* 材 — the materials. Glass over the lake, the bars' plastic, the
+     two gels, the chrome of what is lit, a key cap. */
+  --dream-glass: linear-gradient(180deg, rgba(48, 98, 196, 0.7), rgba(12, 32, 98, 0.84) 48%, rgba(12, 40, 114, 0.87));
+  --dream-glass-line: rgba(170, 226, 255, 0.42);
+  --dream-glass-lip: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -14px 26px rgba(80, 180, 255, 0.16);
+  --dream-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.02));
+  --dream-bar: linear-gradient(180deg, #143488, #06144c);
+  --dream-mist: linear-gradient(180deg, rgba(130, 176, 240, 0.36), rgba(50, 84, 168, 0.3));
+  --dream-gel-ring: 0 0 0 1px #5c9400, inset 0 -7px 14px rgba(255, 255, 255, 0.55), inset 0 1px 0 #fff;
+  --dream-gel-glow: 0 9px 24px rgba(120, 220, 10, 0.42);
+  --dream-gel-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.08));
+  --dream-aqua-ring: 0 0 0 1px #066a9c, inset 0 -6px 12px rgba(255, 255, 255, 0.5), inset 0 1px 0 #fff;
+  --dream-chrome-ring: 0 0 0 1px #3d6596, inset 0 1px 0 #fff;
+  --dream-lit: linear-gradient(180deg, rgba(195, 250, 78, 0.38), rgba(150, 220, 20, 0.2));
+  --dream-aqua: linear-gradient(180deg, #e2fbff 0%, #96e8ff 20%, #35c6f6 50%, #12b0ea 53%, #8ceaff 100%);
+  --dream-chrome: linear-gradient(180deg, #fff 0%, #dcecf8 34%, #9fbfdd 48%, #6d95c2 51%, #bcd9ef 76%, #f6fcff 100%);
+  --dream-key: linear-gradient(180deg, #5a83cf 0%, #2f549f 46%, #22428a 52%, #2d55a4 100%);
+  --dream-key-foot: #0b1f58;
+  --dream-key-ring: 0 0 0 1px #0c2360, inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -5px 10px rgba(120, 190, 255, 0.28);
+  --dream-track: rgba(0, 8, 44, 0.62);
+  --dream-well: inset 0 1px 3px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.16);
+  --dream-orb: radial-gradient(circle at 50% 14%, #5f86d6 0%, #16357f 42%, #071848 100%);
+  --dream-orb-ink: #fff;
+  --dream-breath: rgba(6, 22, 90, 0.8);
+  --dream-dusk: rgba(6, 26, 96, 0.72);
+  --dream-aqua-ink: #52c1ff;
+  --dream-bezel: rgba(44, 90, 184, 0.72);
+  --dream-bezel-line: rgba(170, 226, 255, 0.5);
+  /* A lit screen, and the handheld it is set in. */
+  --dream-screen: radial-gradient(130% 90% at 50% 0%, #fff 0%, #eef9ff 46%, #cfe9fa 100%);
+  --dream-frame: linear-gradient(180deg, #3563b8 0%, #14327f 40%, #0c2468 78%, #123a86 100%);
+  --dream-frame-line: rgba(170, 226, 255, 0.5);
+  --dream-frame-ink: #f3fbff;
+  --dream-frame-track: rgba(0, 8, 44, 0.62);
+  --dream-frame-well: inset 0 1px 3px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.16);
+  /* A breath over the ground: a ribbon at its brightest took a quiet
+     word set straight on it. */
+  --dream-hush: rgba(8, 26, 92, 0.14);
+  --dream-ground: url('/skin/dream/2/ground-night.webp');
+}
+
+/* The day: the same lake at noon. Its inks and its papers are also what
+   a lit screen is read in at any hour (the run's card, 5 below), so they
+   are said once, for both. `.skn-lit` is a screen of the desk's: its own
+   name may only be written in the desk's section. */
+:root[data-skin="dream"][data-theme="light"],
+:root[data-skin="dream"] .prompt-card,
+:root[data-skin="dream"] :is(.prc-spec, .skn-lit, .exam-page:not(.pvp-page) > .exam-ask, .canvas-holder, .gt-board, .anl-m__subs, .kaiwa-ticket, .kaiwa-head, .prc-card, .ofr-expl-card, .ofr-exam-paper),
+:root[data-skin="dream"] .card-transition ~ :is(.stage-mark, .card-band) {
+  --bg-main: #c4e7fb;
+  --bg-card: #e6f5fe;
+  --bg-card-hover: #d3ebfb;
+  --surface: #f5fbff;
+  --surface-line: #a9d0ec;
+  --border: #8fbfe0;
+  --overlay-hover: rgba(15, 100, 180, 0.08);
+  --chip-bg: rgba(15, 100, 180, 0.11);
+  --text-primary: #0a2250;
+  --text-secondary: #2c4a78;
+  --accent2: #3f7400;
+  --sel-wash: rgba(158, 226, 30, 0.32);
+  --sel-line: #5c9400;
+  --sel-ink: #274a00;
+  --line-kana: #c43a14;
+  --line-vocab: #0b69b0;
+  --line-kanji: #6241d0;
+  --line-grammar: #087a49;
+  --line-reading: #087676;
+  --line-rikai: #a34e0c;
+  --line-honyaku: #2f5fc4;
+  --line-kaiseki: #ad2f80;
+  --line-jisho: #3f7400;
+  --line-decks: #b8335a;
+  --line-exam: #80570f;
+  --line-kakitori: #12772f;
+  --line-sakubun: #8f33b4;
+  --line-kaiwa: #04718c;
+  --line-douga: #5b6a00;
+  --accent: #c43a14;
+  --accent3: #6241d0;
+  --accent4: #0b69b0;
+  --accent5: #80570f;
+  --accent6: #087676;
+  --accent7: #a34e0c;
+  --accent8: #b8335a;
+  --accent9: #2f5fc4;
+  --indigo: #2458b0;
+  --teal: #087676;
+  --rust: #a34e0c;
+  --success: #0b7a3e;
+  --warning: #965c00;
+  --danger: #bd2a20;
+  --rating-wrong: #c43a1c;
+  --state-new: #37608c;
+  --state-learning: #c43a14;
+  --state-mastered: #3f7400;
+  --state-due: #6241d0;
+  --stamp-ink: #b92c1f;
+  --stamp-glyph: #b92c1f;
+  --elev-hang: 0 8px 20px rgba(20, 80, 140, 0.18);
+  --elev-board: 0 18px 44px rgba(20, 80, 140, 0.28);
+  --elev-action: 0 5px 14px rgba(20, 80, 140, 0.28);
+
+  --dream-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(236, 248, 255, 0.92) 48%, rgba(216, 240, 253, 0.95));
+  --dream-glass-line: #fff;
+  --dream-glass-lip: inset 0 1px 0 #fff, inset 0 -12px 20px rgba(96, 184, 245, 0.24), 0 0 0 1px rgba(20, 110, 180, 0.12);
+  --dream-gloss: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.1));
+  --dream-lit: linear-gradient(180deg, #eaffb8, #c4f56a);
+  --dream-key: linear-gradient(180deg, #fff 0%, #f2faff 46%, #dceffb 52%, #edf8ff 100%);
+  --dream-key-foot: #8fbfe0;
+  --dream-key-ring: 0 0 0 1px #8dbcdc, inset 0 1px 0 #fff, inset 0 -5px 10px rgba(96, 184, 245, 0.3);
+  --dream-track: rgba(10, 60, 120, 0.18);
+  --dream-well: inset 0 1px 3px rgba(10, 50, 110, 0.35), 0 1px 0 #fff;
+  --dream-orb: radial-gradient(circle at 50% 18%, #fff 0%, #e8f6ff 38%, #c3e4fa 100%);
+  --dream-orb-ink: var(--orb-color);
+}
+/* The band on the handheld's own glass is lit, not printed. */
+:root[data-skin="dream"]:not([data-theme="light"]) .card-transition ~ .card-band {
+  --state-new: #d9e8f5;
+  --state-learning: #ff8465;
+  --state-mastered: #c3fa4e;
+}
+/* The generic panel stays a deep blue with pale ink (it is the ground
+   every white word in the sheet was written for); the bars take the milk
+   below. */
+:root[data-skin="dream"][data-theme="light"] {
+  --bg-panel: #14408f;
+  --burger-menu-border: #7ab2da;
+  --text-on-panel: #f3fbff;
+  --text-on-panel-soft: #cfe4f7;
+  --medal-gold: #8f5600;
+  --medal-silver: #5b7896;
+  --medal-bronze: #a4532a;
+  --rating-correct: #2ab8ee;
+  --rating-perfect: #8edb1c;
+  --level-up-overlay-before: rgba(255, 255, 255, 0.4);
+  --seal-ink: #b92c1f;
+  --duel-rush-ink: #b81e38;
+  --pass-ink: #1b4a9c;
+  --dream-bar: linear-gradient(180deg, #fff, #d9f0fd);
+  --dream-mist: linear-gradient(180deg, #fff, rgba(226, 244, 255, 0.85));
+  --dream-breath: rgba(240, 250, 255, 0.95);
+  --dream-dusk: rgba(236, 249, 255, 0.72);
+  --dream-aqua-ink: #0a62a8;
+  --dream-frame: linear-gradient(180deg, #fff 0%, #dff2fd 40%, #bfe2f7 78%, #d8effc 100%);
+  --dream-frame-line: #fff;
+  --dream-frame-ink: #0a2250;
+  --dream-frame-track: rgba(10, 60, 120, 0.2);
+  --dream-frame-well: inset 0 1px 3px rgba(10, 50, 110, 0.35), 0 1px 0 #fff;
+  --dream-bezel: rgba(255, 255, 255, 0.75);
+  --dream-bezel-line: rgba(20, 110, 180, 0.28);
+  --dream-hush: rgba(226, 244, 255, 0.06);
+  --dream-ground: url('/skin/dream/2/ground-day.webp');
+}
+
+/* ── the ground: ribbons of light behind every page ──
+   On a layer of its own that does not move, so a page scrolls over it
+   without redrawing it. The document keeps --bg-main under it for the
+   moment before it has come. */
+:root[data-skin="dream"] body,
+:root[data-skin="dream"] #root { background: transparent; }
+:root[data-skin="dream"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--dream-hush), var(--dream-hush)), var(--dream-ground) center / cover no-repeat;
+}
+
+/* ── the bars: glass at night, milk by day ── */
+:root[data-skin="dream"] :is(.hud, .tabbar, .lvlbar, .run-floor) {
+  --chrome-edge: rgba(170, 226, 255, 0.45);
+  background: var(--dream-bar);
+}
+:root[data-skin="dream"] .hud { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(2, 8, 48, 0.3); }
+:root[data-skin="dream"] :is(.tabbar, .lvlbar, .run-floor) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 -6px 18px rgba(2, 8, 48, 0.28); }
+:root[data-skin="dream"][data-theme="light"] :is(.hud, .tabbar, .lvlbar, .run-floor, .stage > .rating-bar) {
+  --bg-panel: #eaf6ff;
+  --text-on-panel: #0a2250;
+  --text-on-panel-soft: #34547f;
+  --chrome-edge: #fff;
+}
+:root[data-skin="dream"][data-theme="light"] :is(.hud, .tabbar, .lvlbar, .run-floor) { box-shadow: inset 0 1px 0 #fff, 0 0 14px rgba(20, 80, 140, 0.24); }
+/* Where you are: the one chromed thing in the bar. */
+:root[data-skin="dream"] .tab { padding-top: var(--sp-1); }
+:root[data-skin="dream"] .tab--on::before { content: none; }
+:root[data-skin="dream"] .tab__ico { width: 54px; height: 32px; }
+:root[data-skin="dream"] .tab--on .tab__ico {
+  background: var(--dream-chrome);
+  box-shadow: var(--dream-chrome-ring), 0 4px 10px rgba(2, 10, 50, 0.4);
+  color: #0a2250;
+}
+:root[data-skin="dream"] .tab__cap { bottom: var(--sp-2); font-size: var(--fs-sm); letter-spacing: 0.04em; }
+:root[data-skin="dream"] :is(.hud__gear--on, .mbx-hud--on) {
+  background: var(--dream-chrome);
+  box-shadow: var(--dream-chrome-ring);
+  color: #0a2250;
+}
+/* What waits: a lime gel, its ink the gel's. */
+:root[data-skin="dream"] :is(.tab__due, .mbx-hud__n, .pvp-key__due) {
+  padding: 0 var(--sp-2);
+  border-color: transparent;
+  background: var(--metal);
+  box-shadow: 0 0 0 1px #5c9400, inset 0 1px 0 #fff, inset 0 -3px 5px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(120, 220, 10, 0.4);
+  color: var(--text-on-fill);
+}
+:root[data-skin="dream"] .tab__due { top: 0; font-size: var(--fs-caption); line-height: 1.35; }
+:root[data-skin="dream"] .hud__ring-dest { font-weight: 900; }
+:root[data-skin="dream"] .hud__status--ring .hud__status-word { font-family: var(--font-dot); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; }
+
+/* ── the glass: what a page is made of ── */
+:root[data-skin="dream"] :is(
+  .plate, .platform-card, .console, .select-console, .decks-console, .route-stop, .prs-card, .stg-list, .card-list, .more-list,
+  .dict-entry-card, .dict-form, .syllabary-cell, .deck-identity, .prc-resume, .records, .balance__rows, .jour-cmps, .sbook,
+  .agd-now, .agd-board, .agd-start__pick, .banzuke, .msn-book, .msn-ins, .ref-invite, .rep-plate, .rep-strip,
+  .anl-entry, .anl-door, .anl-foreign, .anl-explainpanel, .anl-uta__file, .exam-st__hero, .exam-st__row, .tour-leaf, .tour-said,
+  .rad-door, .pf-line, .lang-pick:not(.lang-pick--on), .svc:not(.svc--on), .drl-tile, .radical-tile, .msn-plate, .rep-strip, .empty,
+  .auth-card, .exam-cover, .brd-rows, .rcp__controls, .tdy-board, .rush-proj, .drl-card, .bsc-rows, .bsc-sentences,
+  .pvp-platform, .pvp-console, .pvp-curve, .pvp-list, .pvp-find, .pvp-insert, .pvp-tracks, .pvp-vs__bars, .pvp-vs__gain
+) {
+  border-color: var(--dream-glass-line);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), var(--elev-hang);
+}
+/* A settings page's slips are its panels, as the desk's are: said on the
+   ground itself, a line of small caps crossed the ribbons. */
+:root[data-skin="dream"] .settings .slip {
+  padding: var(--sp-5);
+  border: 1px solid var(--dream-glass-line);
+  border-radius: var(--r-panel);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), var(--elev-hang);
+}
+/* The lattices' cells show the glass they are set in. */
+:root[data-skin="dream"] :is(.records, .balance__rows, .jour-cmps, .rep-strip) { gap: 0; }
+:root[data-skin="dream"] :is(.records, .balance__rows, .jour-cmps, .rep-strip) > * { background: transparent; }
+:root[data-skin="dream"] :is(.records, .balance__rows, .jour-cmps, .rep-strip) > * + * { box-shadow: -1px 0 0 var(--surface-line); }
+:root[data-skin="dream"] .records > .record--door:is(:hover, :focus-visible) { background: var(--overlay-hover); }
+/* A sheet and a dialog stand over a page: the same glass, let nothing
+   through. */
+:root[data-skin="dream"] .sheet {
+  border-color: var(--dream-glass-line);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px);
+  box-shadow: var(--dream-glass-lip), var(--elev-board);
+}
+
+/* The recap is a poster in inks of its own: it hangs in the frame a lit
+   screen hangs in. */
+:root[data-skin="dream"] .rcp__card img { box-sizing: border-box; width: auto; max-width: 100%; aspect-ratio: 9 / 16; border: 8px solid var(--dream-bezel); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--dream-bezel-line), 0 14px 30px rgba(2, 10, 50, 0.4); object-fit: cover; }
+
+/* The gloss: light on the upper lip of a moulded thing. Behind its
+   words, so nothing on it is read through a shine. */
+:root[data-skin="dream"] :is(.plate, .records, .anl-door, .lrn-shelf__door, .prc-resume, .route-stop, .deck-card, .platform-card) {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-skin="dream"] :is(.plate, .records, .anl-door, .lrn-shelf__door, .prc-resume, .route-stop, .deck-card, .platform-card)::before {
+  content: '';
+  position: absolute;
+  inset: 3px 5px auto;
+  z-index: -1;
+  height: 24px;
+  border-radius: 12px 12px 40px 40px / 12px 12px 14px 14px;
+  pointer-events: none;
+  background: var(--dream-gloss);
+}
+
+/* A line's mark: an orb ringed in its light, a gloss on its brow. */
+:root[data-skin="dream"] :is(.bar__roundel, .plate__roundel, .pf-line__roundel, .wmap-roundel, .platform-card__no) {
+  --orb-color: var(--line-color, var(--accent4));
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--orb-color);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.3) 82%, rgba(255, 255, 255, 0)) 50% 10% / 70% 40% no-repeat, var(--dream-orb);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--orb-color) 45%, transparent), inset 0 -4px 8px color-mix(in srgb, var(--orb-color) 36%, transparent);
+  color: var(--dream-orb-ink);
+  font-family: 'Zen Dots', var(--font-display);
+  font-size: var(--fs-caption-xs);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+:root[data-skin="dream"] .platform-card__no { --orb-color: var(--rail); font-size: var(--fs-sm); }
+:root[data-skin="dream"] :is(.pf-line__roundel, .wmap-roundel)[lang="ja"] { font-size: var(--fs-body); }
+:root[data-skin="dream"] .wmap-roundel--sm { width: 26px; height: 26px; }
+:root[data-skin="dream"] .bar__roundel { width: 32px; height: 32px; }
+/* A bar of progress: a tube of the line's light, set in the glass. */
+:root[data-skin="dream"] .plate__stripe { height: 6px; margin: 0 var(--sp-4) var(--sp-3); border-radius: var(--r-pill); background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] :is(.plate__stripe i, .pf-line__done) {
+  --tube: var(--line-color, var(--accent4));
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), var(--tube) 46%);
+  box-shadow: 0 0 9px var(--tube);
+}
+:root[data-skin="dream"] .pf-line__track { height: 6px; background: var(--dream-track); box-shadow: var(--dream-well); }
+
+/* A practice line has no share to tell: its light runs the whole way, thin. */
+:root[data-skin="dream"] .prc-group .plate__stripe { height: 4px; background: transparent; box-shadow: none; }
+
+/* ── a gate's rows: Learn, Practice ── */
+:root[data-skin="dream"] .plate__head { grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--sp-4) var(--sp-4) var(--sp-3); }
+:root[data-skin="dream"] .plate__roundel { width: 44px; height: 44px; font-size: var(--fs-caption); }
+:root[data-skin="dream"] .plate__title { font-size: var(--fs-lead); font-weight: 800; line-height: 1.3; }
+:root[data-skin="dream"] .plate__meta { font-size: var(--fs-sm); font-weight: 700; }
+:root[data-skin="dream"] .lrn-record__stop { color: var(--line-color, var(--accent2)); font-weight: 800; }
+:root[data-skin="dream"] .plate__due { align-items: baseline; gap: var(--sp-2); color: var(--text-primary); font-family: var(--font-figure); font-size: var(--fs-title); }
+:root[data-skin="dream"] .plate__due__unit { color: var(--text-secondary); font-family: var(--font-dot); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; opacity: 1; }
+:root[data-skin="dream"] .lrn-folds { gap: var(--sp-4); }
+/* On a phone the count stands over its word, level with the name and its
+   line: side by side they took the name's own room (Vocabulaire JLPT). */
+@media (max-width: 768px) {
+  :root[data-skin="dream"] .plate__due { flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.3; }
+  :root[data-skin="dream"] .prc-group .plate__title { font-size: var(--fs-body); }
+  :root[data-skin="dream"] .bar__title { font-size: var(--fs-heading-fluid); }
+  :root[data-skin="dream"] .pcf__meta { line-height: 1.25; text-wrap: balance; white-space: normal; }
+}
+/* A word over a group is set on the ground itself. */
+:root[data-skin="dream"] :is(.prc-group__cap, .pvp-group__cap, .mbx-group__cap, .set-group__cap) {
+  color: var(--text-primary);
+  font-family: var(--font-dot);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-indent: 0;
+  text-shadow: 0 0 6px var(--dream-breath);
+}
+:root[data-skin="dream"] .lrn-shelf__door {
+  min-height: 46px;
+  padding: 0 var(--sp-6);
+  border: 1px solid var(--dream-glass-line);
+  border-radius: var(--r-pill);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), 0 8px 22px rgba(1, 6, 34, 0.38);
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+:root[data-skin="dream"] .lrn-shelf__door::before { inset: 3px 12px auto; height: 18px; border-radius: var(--r-pill); }
+
+/* ── the profile's rows ── */
+:root[data-skin="dream"] :is(.pf-line__jp, .record__value--door) { font-weight: 800; }
+:root[data-skin="dream"] .record--door .pf-line__jp { font-size: var(--fs-lead); }
+:root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__jp { font-size: var(--fs-body); }
+:root[data-skin="dream"] .record--door { padding: var(--sp-4); }
+:root[data-skin="dream"] .record--door .pf-line__roundel { --orb-color: var(--text-secondary); }
+:root[data-skin="dream"] .record__chev { color: var(--text-primary); opacity: 1; transform: none; }
+:root[data-skin="dream"] .pf-line__fig { font-size: var(--fs-body); }
+:root[data-skin="dream"] .pf-line__of { font-size: var(--fs-caption); }
+/* A day studied: a coral sweet with its date in it. */
+:root[data-skin="dream"] .sbook__title { font-size: var(--fs-title); font-weight: 900; }
+:root[data-skin="dream"] .sbook__month .fig__l { font-family: var(--font-figure); font-size: var(--fs-sm); letter-spacing: 0; }
+:root[data-skin="dream"] .sbook__dow { font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; }
+:root[data-skin="dream"] .sbook__stamp { font-family: var(--font-figure); font-size: var(--fs-sm); }
+:root[data-skin="dream"] .sbook__stamp:not(.sbook__stamp--missed, .sbook__stamp--future, .sbook__stamp--rest) {
+  border: 1.5px solid #ff7a5a;
+  background: radial-gradient(circle at 40% 8%, #ffb39d, #cb4015 40%, #a92c0c);
+  box-shadow: 0 2px 6px rgba(1, 6, 34, 0.35), inset 0 -3px 6px rgba(255, 200, 175, 0.35);
+  color: #fff;
+}
+:root[data-skin="dream"][data-theme="light"] .sbook__stamp:not(.sbook__stamp--missed, .sbook__stamp--future, .sbook__stamp--rest) {
+  border-color: #e2491f;
+  background: radial-gradient(circle at 40% 22%, #fff6f2, #ffcdbd 60%, #ffb39d);
+  box-shadow: 0 2px 6px rgba(160, 60, 20, 0.25), inset 0 -4px 8px rgba(255, 255, 255, 0.6);
+  color: #7c1c06;
+}
+:root[data-skin="dream"] .sbook__stamp.sbook__stamp--today { box-shadow: 0 0 0 2px var(--sel-line), 0 0 12px color-mix(in srgb, var(--sel-line) 60%, transparent); }
+
+/* ── the dictionary ── */
+:root[data-skin="dream"] .anl-door { min-height: 74px; gap: var(--sp-3); }
+:root[data-skin="dream"] .anl-door__title { font-size: var(--fs-lead); font-weight: 800; }
+:root[data-skin="dream"] .anl-door__desc { font-size: var(--fs-sm); font-weight: 600; }
+:root[data-skin="dream"] .anl-door__roundel { width: 38px; height: 38px; }
+:root[data-skin="dream"] :is(.anl-door__intake, .console__toggle) {
+  border: 1px solid var(--dream-key-foot);
+  border-radius: var(--r-pill);
+  background: var(--dream-key);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -4px 8px rgba(120, 190, 255, 0.28), 0 3px 8px rgba(2, 10, 50, 0.28);
+}
+:root[data-skin="dream"] .anl-door__intake { width: 38px; height: 38px; color: color-mix(in srgb, var(--line-kaiseki) 72%, var(--text-primary)); }
+:root[data-skin="dream"] .anl-door__intakes { gap: var(--sp-1); }
+:root[data-skin="dream"] .console__toggle { width: 46px; height: 46px; color: var(--text-primary); }
+:root[data-skin="dream"] .dict-entry-card { padding-bottom: var(--sp-5); }
+:root[data-skin="dream"] .dict-entry-card .dict-level-badge {
+  color: color-mix(in srgb, var(--level-color, var(--text-secondary)) 82%, var(--text-primary));
+  font-size: var(--fs-sm);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  opacity: 1;
+}
+:root[data-skin="dream"] .dict-entry-card__char rt { color: var(--text-primary); }
+:root[data-skin="dream"] .dict-entry-card__meaning { font-size: var(--fs-body); font-weight: 700; }
+/* The gauge of how far a card has come: the same tube. */
+:root[data-skin="dream"] .dict-entry-card::after {
+  inset: auto var(--sp-4) var(--sp-3);
+  height: 5px;
+  border-radius: var(--r-pill);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 55%) 0 0 / calc(var(--card-band, 1) * 100%) 100% no-repeat,
+    linear-gradient(var(--stage-edge, transparent), var(--stage-edge, transparent)) 0 0 / calc(var(--card-band, 1) * 100%) 100% no-repeat,
+    var(--dream-track);
+  box-shadow: var(--dream-well);
+  opacity: 1;
+}
+
+/* ── the controls ── */
+:root[data-skin="dream"] .chip { color: var(--text-primary); font-size: var(--fs-sm); font-weight: 800; letter-spacing: 0.02em; }
+:root[data-skin="dream"] .console__chips .chip { height: 42px; padding-inline: var(--sp-3); }
+:root[data-skin="dream"] .chip:not(.chip--on, .chip--here, .chip--danger, .console__toggle) {
+  border-color: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+:root[data-skin="dream"] :is(.chip--on, .console__band-opt--on, .seg__opt--on, .study-assist__toggle--on, .study-assist__toggle--go) {
+  background: var(--dream-lit);
+}
+:root[data-skin="dream"] :is(.chip--on, .study-assist__toggle--on, .study-assist__toggle--go) {
+  border-color: var(--sel-line);
+  box-shadow: inset 0 0 0 1px var(--sel-line), inset 0 1px 6px rgba(255, 255, 255, 0.3), 0 0 14px color-mix(in srgb, var(--sel-line) 38%, transparent);
+  color: var(--sel-ink);
+}
+/* A console's band is the same choice across its head. */
+:root[data-skin="dream"] .console__band { background: var(--dream-track); }
+:root[data-skin="dream"] .console__band-opt--on { box-shadow: inset 0 -2px 0 var(--sel-line), inset 0 1px 6px rgba(255, 255, 255, 0.24); color: var(--sel-ink); }
+/* A choice of a few: a dark well, the one taken lit in it. */
+:root[data-skin="dream"] .seg { padding: var(--sp-1); border-color: transparent; border-radius: var(--r-panel); background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .seg__opt { border: 0; border-radius: var(--surface-radius); color: var(--text-primary); font-weight: 700; }
+:root[data-skin="dream"] .seg__opt--on { box-shadow: inset 0 0 0 1.5px var(--sel-line), 0 0 14px color-mix(in srgb, var(--sel-line) 38%, transparent); color: var(--sel-ink); }
+:root[data-skin="dream"] .study-assist__toggle:not(.study-assist__toggle--on, .study-assist__toggle--go) {
+  border-color: color-mix(in srgb, var(--dream-glass-line) 80%, transparent);
+  background: var(--dream-mist);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--text-primary);
+}
+/* What is typed goes in a well: dark by night, white by day. */
+:root[data-skin="dream"] .field--search > input { text-overflow: ellipsis; }
+:root[data-skin="dream"] .field:not(.field--bare) {
+  --field-well: rgba(0, 8, 44, 0.5);
+  border: 1px solid color-mix(in srgb, var(--dream-glass-line) 60%, transparent);
+  box-shadow: inset 0 2px 7px rgba(0, 4, 30, 0.6);
+}
+:root[data-skin="dream"][data-theme="light"] .field:not(.field--bare),
+:root[data-skin="dream"] :is(.prompt-card, .skn-lit, .gt-board) .field:not(.field--bare) { --field-well: #fff; border-color: #6ba5cc; box-shadow: inset 0 2px 7px rgba(20, 80, 150, 0.32); }
+:root[data-skin="dream"] .btn-secondary {
+  border-radius: var(--r-pill);
+  border-color: var(--dream-glass-line);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), 0 6px 16px rgba(1, 6, 34, 0.3);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+:root[data-skin="dream"] .btn-secondary--danger { color: var(--danger); }
+/* The primary: a lime sweet, light gathered at its foot, a gloss on its
+   upper half. */
+:root[data-skin="dream"] :is(.btn-primary, .btn-depart:not(.btn-depart--gate, .btn-depart--ghost)):not(:disabled) {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-pill);
+  box-shadow: var(--dream-gel-ring), var(--dream-gel-glow);
+  font-weight: 800;
+}
+:root[data-skin="dream"] :is(.btn-primary, .btn-depart:not(.btn-depart--gate, .btn-depart--ghost)):not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 2px max(2.5%, 8px) 54%;
+  z-index: -1;
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  background: var(--dream-gel-gloss);
+}
+:root[data-skin="dream"] :is(.btn-depart--gate, .pvp-key) { --gate-drop: 0 7px 16px rgba(2, 10, 50, 0.42), 0 1px 3px rgba(2, 10, 50, 0.4); }
+:root[data-skin="dream"] .btn-depart--gate:not(:disabled) { --gate-drop: var(--dream-gel-glow), 0 7px 16px rgba(2, 10, 50, 0.36); }
+:root[data-skin="dream"] .btn-depart--gate::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.12)) 50% 3px / 96% 44% no-repeat, var(--metal);
+  box-shadow: var(--dream-gel-ring);
+}
+/* The gloss is the gel's own shape: round at both ends. */
+:root[data-skin="dream"] .btn-depart--gate:not(:disabled)::before { background: var(--metal); }
+:root[data-skin="dream"] .btn-depart--gate:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: 3px 9px 53%;
+  z-index: -1;
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  background: var(--dream-gel-gloss);
+}
+:root[data-skin="dream"] .btn-depart--gate { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--sp-2); }
+:root[data-skin="dream"] .btn-depart--gate .btn-depart__jp { font-size: var(--fs-title); font-weight: 900; letter-spacing: 0.02em; }
+:root[data-skin="dream"] .btn-depart__reader {
+  border: 6px solid transparent;
+  background: radial-gradient(circle at 40% 22%, #4a78d2, #0b1f5e 62%) padding-box, var(--dream-chrome) border-box;
+  box-shadow: 0 0 0 1px #3d6596, inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 2px 5px rgba(20, 60, 0, 0.35);
+}
+:root[data-skin="dream"] .btn-depart__reader::after { content: none; }
+/* The boarding stands on the lake's ground as every screen does. */
+:root[data-skin="dream"] .brd { background: transparent; }
+/* The boarding's line is drawn on the bright sky by day: its rail, its
+   stops and the way back take the ink of a drawn line there. */
+:root[data-skin="dream"][data-theme="light"] :is(.brd__back, .brd__stop:not(.brd__stop--passed, .brd__stop--here)) { border-color: #6fa3cc; }
+:root[data-skin="dream"][data-theme="light"] .brd__rail { background: #6fa3cc; }
+:root[data-skin="dream"] :is(.brd__back, .brd__stop:not(.brd__stop--passed, .brd__stop--here)) { background: var(--dream-mist); }
+:root[data-skin="dream"] :is(.theme-pick:not(.theme-pick--on), .skin-pick:not(.skin-pick--on)) { border-color: var(--dream-glass-line); background: var(--dream-mist); box-shadow: var(--dream-glass-lip); }
+/* Words set on the ground itself, where a ribbon of light may cross
+   them. */
+:root[data-skin="dream"] .pvp-page__prompt { font-size: clamp(var(--fs-display), calc(16rem / var(--chars, 7)), var(--fs-specimen-word)); }
+:root[data-skin="dream"] .pvp-run__help { color: var(--text-primary); text-shadow: 0 0 3px var(--dream-breath), 0 0 10px var(--dream-breath); }
+:root[data-skin="dream"] .btn-depart--gate:disabled .btn-depart__reader {
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--surface-line);
+}
+:root[data-skin="dream"] .btn-depart__scan { width: 54%; height: 54%; }
+:root[data-skin="dream"] .pvp-key {
+  --pvp-key-face: radial-gradient(circle at 40% 20%, #4a78d2, #0b1f5e 62%);
+  --pvp-key-rim: var(--dream-chrome);
+  border-width: 8px;
+  box-shadow: 0 0 0 1px #3d6596, inset 0 2px 6px rgba(0, 0, 0, 0.7), var(--gate-drop);
+}
+
+/* ── the card you carry, at the strip's size: white plastic, its foot
+   in the band's aqua, the road of its mark in lime ── */
+:root[data-skin="dream"] .hstrip {
+  border-radius: var(--r-plate);
+  --strip-edge: #1c9fe2;
+  --strip-fig: #0a62a8;
+  background: linear-gradient(180deg, #fff, #eaf6fe 55%, #cbe6f8);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 3px 0 var(--strip-edge), 0 6px 12px rgba(2, 10, 50, 0.4);
+  color: #0a2250;
+}
+:root[data-skin="dream"] .hstrip--pro { --strip-edge: #e2a01c; --strip-fig: #7a4d00; }
+:root[data-skin="dream"] .hstrip--max { --strip-edge: #1b1f3f; --strip-fig: #1b1f3f; }
+:root[data-skin="dream"] .hstrip .hstrip__fig { color: var(--strip-fig); }
+:root[data-skin="dream"] .hstrip__mark { width: 25px; height: 25px; }
+:root[data-skin="dream"] .hstrip__fig small { opacity: 0.9; font-size: var(--fs-sm); }
+/* The mark stands whole in its ink here, and the climb lights its road:
+   the figures beside it say the rest. */
+:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__ink path { fill: #0a2250; }
+:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__ink path:last-child { fill: #5aa400; }
+:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__xp { fill: none; }
+/* The figures' face, on what is read as an instrument. */
+:root[data-skin="dream"] :is(
+  .hstrip__lv b, .hstrip__fig b, .hstrip__fig small, .hud b, .run-floor__lv b, .run-floor__trip, .tab__due, .mbx-hud__n, .pvp-key__due, .today-remaining,
+  .tdy-key b, .tdy-dial__time, .tdy-line__n, .tdy-day__fig, .tdy-rally__n b, .tdy-next__n, .platform-card__num, .plate__fig, .msn-pill__pay, .msn-cpn__take,
+  .balance__fig, .balance__cell b, .record__value, .record__value--door, .fig__v, .pf-line__fig, .rep-fig, .jour-dist__count, .jour-dist__pct, .jour-cmp__v,
+  .pcf__lvl, .pcb__fig, .bzp__mine-rank, .bz-card__fig dd, .lvl-sheet__fig-v, .deck-card__fig, .dict-rd__pct, .exam-timer, .exam-page__fig,
+  .rst-today__n, .pvp-curve__fig, .pvp-card__num, .pvp-insert__num, .pvp-page__worth, .pvp-vs__total, .pvp-vs__gain-fig, .drl-clock, .ref-welcome__sum
+) { font-family: var(--font-figure); }
+/* The dot-matrix face, on the small words around them. */
+:root[data-skin="dream"] :is(.tab__cap, .stage-mark, .stage__where-latin, .plate__unit, .flashcard__hint, .tdy-dial__unit, .pcf__brand, .pcb__key, .month__dow, .rcp__unit) {
+  font-family: var(--font-dot);
+  font-weight: 400;
+}
+
+/* The charcoal card keeps its own dark; --pass-ink is a page's ink here. */
+:root[data-skin="dream"] :is(.ofr-turn__face--pro, .ofr-tkt--pro, .ofr-pass--pro, .jcard--pro, .ofr-photo-menu) { --pass-ink: #1b3f8c; }
+/* ── the pass: a holographic card, its band aqua, its mark in chrome ── */
+/* One card for the three plans, told apart by the band: aqua, gold, and
+   midnight. */
+:root[data-skin="dream"] .pcs,
+:root[data-skin="dream"] .pcf,
+:root[data-skin="dream"] .pcb { --card-band: linear-gradient(180deg, #1c8cdf 0%, #0f72c0 48%, #0a5ca6 100%); --card-foot: #fff; }
+:root[data-skin="dream"] :is(.pcs--pro, .pcf--pro, .pcb--pro) { --card-band: linear-gradient(180deg, #ffd773 0%, #f2b431 48%, #dd9612 100%); --card-foot: #2a1700; }
+:root[data-skin="dream"] :is(.pcs--max, .pcf--max, .pcb--max) { --card-band: linear-gradient(180deg, #3d4478 0%, #1b1f3f 48%, #0d1029 100%); }
+:root[data-skin="dream"] .pcs {
+  background:
+    var(--card-band) 0 100% / 100% 42px no-repeat,
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0) 0 9px, rgba(255, 255, 255, 0.55) 9px 10.5px, rgba(255, 255, 255, 0) 10.5px 16px),
+    linear-gradient(115deg, #fff 0%, #e8f5ff 14%, #ffe1f0 34%, #fff3cf 48%, #dcffe6 60%, #cfeeff 74%, #e6dcff 88%, #fff 100%);
+  box-shadow: inset 0 0 0 1.5px #fff, var(--pcs-lift, 0 12px 28px rgba(2, 10, 50, 0.42), 0 0 0 1px rgba(20, 90, 160, 0.22));
+}
+:root[data-skin="dream"] .pcs__band { display: none; }
+:root[data-skin="dream"] .pcs .pcs__grain { opacity: 0; }
+:root[data-skin="dream"] .pcs::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+:root[data-skin="dream"] .pcf { color: #0a2250; }
+:root[data-skin="dream"] .pcf :is(.pcf__meta, .pcf__class) { background: none; color: var(--card-foot); filter: none; text-shadow: none; }
+:root[data-skin="dream"] .pcf--max .pcf__class { color: #f6cf73; }
+:root[data-skin="dream"] .pcf--max :is(.pcf__name, .pcf__lvl, .pcf__brand) { text-shadow: none; }
+:root[data-skin="dream"] .pcb {
+  --pcb-rule: rgba(34, 36, 40, 0.14);
+  --pcb-fill: linear-gradient(180deg, #4fb8f2, #0f72c0);
+  --pcb-ahead: #2f7a3a;
+  --pcb-late: #a8431a;
+  --pcb-sign: #fff;
+  --pcb-sign-2: #eef4fa;
+  --pcb-focus: #0f72c0;
+  color: #0a2250;
+}
+:root[data-skin="dream"] .pcb .pcb__print { background: rgba(255, 255, 255, 0.42); box-shadow: inset 0 0 0 1px rgba(20, 60, 120, 0.16); color: #0a2250; }
+:root[data-skin="dream"] .pcb :is(.pcb__issued, .pcb__class) { color: var(--card-foot); }
+:root[data-skin="dream"] .pcb--max .pcb__class { color: #f6cf73; }
+:root[data-skin="dream"] .pcb .pcb__fig--inf { color: #0a2250; }
+:root[data-skin="dream"] .pcf .pcf__seal { left: auto; right: var(--sp-2); top: 0; width: 136px; height: 136px; margin: 0; background: url('/skin/dream/2/mark.webp') center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(10, 34, 80, 0.22)); }
+:root[data-skin="dream"] .pcf .pcf__seal > g { display: none; }
+:root[data-skin="dream"] .pcf :is(.ofr-corner, .pcf__brand .ofr-wave) { display: none; }
+:root[data-skin="dream"] .pcf__brand { font-size: var(--fs-sm); letter-spacing: 0; }
+:root[data-skin="dream"] .pcf .pcf__brand { color: #0a2250; }
+:root[data-skin="dream"] .pcf__name { max-width: 128px; font-size: var(--fs-title); font-weight: 900; }
+:root[data-skin="dream"] .pcf__lvl { font-family: 'Zen Dots', var(--font-display); font-size: var(--fs-heading); font-weight: 400; }
+:root[data-skin="dream"] .pcf__meta { font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0; text-transform: none; }
+:root[data-skin="dream"] .pcf__class { font-family: 'Zen Dots', var(--font-display); font-size: var(--fs-lead); font-weight: 400; line-height: 1; letter-spacing: 0; }
+:root[data-skin="dream"] .pcf__row--foot { align-items: center; }
+
+/* ── a run's head and its assists ── */
+:root[data-skin="dream"] .stage__where-jp { font-size: var(--fs-body); font-weight: 800; }
+:root[data-skin="dream"] .stage__where-latin { font-size: var(--fs-caption); letter-spacing: 0; color: var(--text-primary); }
+:root[data-skin="dream"] .stage__leave { color: var(--text-primary); }
+:root[data-skin="dream"] .stage__end--end { gap: var(--sp-2); }
+:root[data-skin="dream"] .fb-flag { border-color: transparent; color: var(--text-primary); }
+:root[data-skin="dream"] .hstrip--solo .ofr-wave { display: none; }
+:root[data-skin="dream"] .today-remaining {
+  border: 1.5px solid var(--sel-line);
+  background: var(--sel-wash);
+  color: var(--sel-ink);
+}
+:root[data-skin="dream"] .study-assist { gap: var(--sp-3); }
+:root[data-skin="dream"] .study-assist__toggle { min-height: 36px; padding-inline: var(--sp-4); font-size: var(--fs-sm); font-weight: 700; }
+
+/* ── the run's card: a lit screen in a glass bezel ──
+   The screen reads in the day's inks at any hour (the token block at the
+   top): what is learned is dark on pale, night or day. */
+:root[data-skin="dream"] .prompt-card {
+  border-color: transparent;
+  background: var(--dream-screen);
+  box-shadow: 0 0 0 7px var(--dream-bezel), 0 0 0 8px var(--dream-bezel-line), inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 14px 30px rgba(2, 10, 50, 0.4);
+  color: var(--text-primary);
+}
+:root[data-skin="dream"] .prompt-card .prompt-card { box-shadow: none; }
+/* With a foot, the card is the handheld itself: the screen set in its
+   glass, and under it, on the glass, where the card is from and how far
+   it has come. */
+:root[data-skin="dream"] .prompt-card--footed {
+  padding: 0;
+  border: 1px solid var(--dream-frame-line);
+  border-radius: var(--r-frame);
+  background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+}
+:root[data-skin="dream"] .prompt-card--footed > .prompt-card__body:last-child { margin-bottom: 14px; }
+:root[data-skin="dream"] .prompt-card--footed > .prompt-card__body {
+  width: auto;
+  align-self: stretch;
+  margin: 14px 12px 0;
+  border-radius: var(--r-screen);
+  background: var(--dream-screen);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
+}
+:root[data-skin="dream"] .prompt-card--footed > .prompt-card__foot {
+  padding: var(--sp-3) var(--sp-5) var(--sp-6);
+  border: 0;
+  color: var(--dream-frame-ink);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+:root[data-skin="dream"] .card-transition:has(.prompt-card--footed) ~ .stage-mark { top: calc(14px + var(--sp-3)); right: calc(12px + var(--sp-4)); }
+:root[data-skin="dream"] .card-transition:has(.prompt-card--footed) ~ .card-band {
+  inset-inline: 18px;
+  bottom: 11px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--dream-frame-track);
+  box-shadow: var(--dream-frame-well);
+}
+:root[data-skin="dream"] .card-band__fill { border-radius: var(--r-pill); background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), var(--band-ink) 50%); box-shadow: 0 0 9px var(--band-ink); }
+:root[data-skin="dream"] .stage-mark { font-size: var(--fs-sm); letter-spacing: 0.02em; }
+:root[data-skin="dream"] .flashcard__hint { font-size: var(--fs-body); letter-spacing: 0.04em; }
+:root[data-skin="dream"] .prompt-card--footed .reveal-actions { top: calc(14px + var(--sp-3)); left: calc(12px + var(--sp-3)); }
+:root[data-skin="dream"] .reveal-action-btn {
+  width: 36px;
+  height: 36px;
+  border-color: #8dbcdc;
+  background: linear-gradient(180deg, #fff 0%, #f2faff 46%, #dceffb 52%, #edf8ff 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px rgba(20, 80, 150, 0.24);
+  color: #0a2250;
+}
+
+/* ── the keys: moulded caps on the ground itself, a bead lit in each ── */
+:root[data-skin="dream"] .stage > .rating-bar { background: transparent; backdrop-filter: blur(14px); }
+:root[data-skin="dream"] .rating-bar__buttons {
+  --key-face: var(--dream-key);
+  --key-face-lift: linear-gradient(180deg, color-mix(in srgb, var(--key-lit) 70%, #fff), var(--key-lit) 48%, var(--key-lit-low) 52%, var(--key-lit));
+  --key-sole: var(--dream-key-foot);
+  --key-foot: 5px;
+  --key-lit: #3f6cc0;
+  --key-lit-low: #2f58a8;
+}
+:root[data-skin="dream"] .rating-bar__btn {
+  --key-light: rgba(255, 255, 255, 0.65);
+  border-radius: var(--r-panel);
+  box-shadow: var(--dream-key-ring), 0 var(--key-foot) 0 var(--key-foot-ink), 0 9px 14px rgba(1, 6, 34, 0.4);
+}
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--pressed { box-shadow: var(--dream-key-ring), 0 calc(var(--key-foot) - var(--key-travel)) 0 var(--key-foot-ink), 0 2px 5px rgba(1, 6, 34, 0.4); }
+:root[data-skin="dream"] .rating-bar__btn-label { font-weight: 800; }
+:root[data-skin="dream"] .rating-bar__btn-lamp {
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle at 40% 28%, #fff 0%, var(--rating-color, #cfe4f7) 54%);
+  box-shadow: 0 0 9px var(--rating-color, transparent);
+}
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--best {
+  --key-foot-ink: color-mix(in srgb, var(--rating-color) 45%, #04233f);
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rating-color) 18%, #fff) 0%, color-mix(in srgb, var(--rating-color) 62%, #fff) 20%, color-mix(in srgb, var(--rating-color) 82%, #00a4e8) 50%, color-mix(in srgb, var(--rating-color) 62%, #0090d0) 53%, color-mix(in srgb, var(--rating-color) 62%, #fff) 100%);
+  box-shadow: 0 0 0 1px var(--key-foot-ink), inset 0 -6px 12px rgba(255, 255, 255, 0.5), inset 0 1px 0 #fff, 0 var(--key-foot) 0 var(--key-foot-ink), 0 8px 18px color-mix(in srgb, var(--rating-color) 42%, transparent);
+  color: #04233f;
+}
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--best::before {
+  content: '';
+  position: absolute;
+  inset: 2px 5px 52%;
+  z-index: -1;
+  border-radius: 13px 13px 22px 22px / 13px 13px 9px 9px;
+  background: var(--dream-gel-gloss);
+}
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--best.rating-bar__btn--pressed { box-shadow: 0 0 0 1px var(--key-foot-ink), inset 0 -6px 12px rgba(255, 255, 255, 0.5), inset 0 1px 0 #fff, 0 calc(var(--key-foot) - var(--key-travel)) 0 var(--key-foot-ink); }
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--key:not(.rating-bar__btn--best) {
+  --key-foot-ink: var(--key-sole);
+  background: var(--key-face);
+  color: var(--text-on-panel);
+}
+:root[data-skin="dream"] .rating-bar__btn.rating-bar__btn--key:not(.rating-bar__btn--best):is(:hover, :focus-visible) { background: var(--key-face-lift); }
+/* By day a key is white: its word takes the page's ink. */
+:root[data-skin="dream"][data-theme="light"] .rating-bar__buttons { --key-lit: #fff; --key-lit-low: #e6f4fd; }
+:root[data-skin="dream"][data-theme="light"] .rating-bar__btn:not(.rating-bar__btn--best) { color: #0a2250; }
+
+/* ── the run's floor: the card's mark whole, the trip in a tube ── */
+:root[data-skin="dream"] .run-floor { --rf-ink: var(--dream-aqua-ink); }
+:root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__ink path { fill: var(--text-on-panel); }
+:root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__ink path:last-child { fill: var(--accent2); }
+:root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__xp { fill: none; }
+:root[data-skin="dream"] :is(.run-floor__track, .lvlbar__track) { height: 7px; background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] :is(.run-floor__fill, .lvlbar__fill) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), var(--rf-ink, var(--accent2)) 46%); box-shadow: 0 0 9px var(--rf-ink, var(--accent2)); }
+:root[data-skin="dream"] .run-floor__trip small { font-family: var(--font-dot); font-weight: 400; }
+
+/* ── the writing board: the lit paper, written on in the day's ink ── */
+:root[data-skin="dream"] :is(.canvas-board, .gt-board) { border: 1px solid #fff; background: var(--dream-screen); box-shadow: inset 0 0 0 1px rgba(20, 110, 180, 0.22), inset 0 6px 18px rgba(20, 80, 150, 0.2); }
+:root[data-skin="dream"] .canvas-grid { --grid-ink: rgba(20, 100, 170, 0.34); }
+:root[data-skin="dream"] .gt-board { --gt-now: var(--line-color); }
+
+/* ── a mock exam's page: the question on the lit screen, its number and
+   its instructions on the glass around it ── */
+:root[data-skin="dream"] .exam-page:not(.pvp-page) {
+  border-color: var(--dream-frame-line);
+  border-radius: var(--r-frame);
+  background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+}
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > :is(.exam-page__head, .exam-page__inst) { border-bottom: 0; color: var(--dream-frame-ink); }
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > .exam-page__inst { padding-top: 0; font-family: var(--font-display); font-weight: 500; }
+:root[data-skin="dream"] .exam-page:not(.pvp-page) > .exam-ask {
+  margin: 0 12px 12px;
+  border-radius: var(--r-screen);
+  background: var(--dream-screen);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
+  color: var(--text-primary);
+}
+
+/* What is written for the sumi (a subtitle, an oval's figure) reads in
+   the screen's ink where a lit screen has taken the sumi's place. */
+:root[data-skin="dream"] :is(.skn-lit, .exam-page > .exam-ask, .anl-m__subs) {
+  --bg-panel: #fff;
+  --text-on-panel: #0a2250;
+  --text-on-panel-soft: #2c4a78;
+}
+/* The analyser's line, on a phone: its own lit screen, over the keys. */
+:root[data-skin="dream"] .anl-m__subs {
+  margin: 0 7px var(--sp-5);
+  padding-inline: var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--dream-screen);
+  box-shadow: 0 0 0 7px var(--dream-bezel), 0 0 0 8px var(--dream-bezel-line), inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 14px 30px rgba(2, 10, 50, 0.4);
+}
+:root[data-skin="dream"] .anl-m__dock { background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+
+/* The answer taken is the lit key, its oval the lime. */
+:root[data-skin="dream"] :is(.exam-dock .exam-tile--on, .gl-tile--on, .mcq-row--selected) { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+:root[data-skin="dream"] :is(.exam-dock .exam-tile--on .exam-tile__b, .gl-tile--on .gl-tile__b) { border-color: var(--accent2); background: var(--accent2); color: var(--text-on-fill); }
+
+/* ── the conversation: its ticket and its route are lit plates, the talk
+   goes back and forth in bubbles on the screen, and the replies are keys ── */
+:root[data-skin="dream"] :is(.kaiwa-ticket, .kaiwa-head, .kaiwa-card) { --line-color: var(--line-kaiwa); }
+:root[data-skin="dream"] :is(.kaiwa-ticket, .kaiwa-route, .kaiwa-stub) {
+  --plate-ink: var(--text-primary);
+  --plate-soft: var(--text-secondary);
+  --step-ink: var(--sel-ink);
+}
+:root[data-skin="dream"] .kaiwa-ticket {
+  background: var(--dream-screen);
+  box-shadow: 0 0 0 7px var(--dream-bezel), 0 0 0 8px var(--dream-bezel-line), inset 0 0 0 1px #fff, 0 14px 30px rgba(2, 10, 50, 0.4);
+}
+:root[data-skin="dream"] :is(.kaiwa-ticket__head, .kaiwa-route) { border-bottom-color: var(--line-color); }
+:root[data-skin="dream"] .kaiwa-ticket__tear { margin-inline: 0; border-top-color: rgba(20, 100, 170, 0.35); }
+:root[data-skin="dream"] .kaiwa-ticket__tear::before,
+:root[data-skin="dream"] .kaiwa-ticket__tear::after { content: none; }
+:root[data-skin="dream"] .kaiwa-step__n { background: linear-gradient(180deg, #fff, #e4ffb0); font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .kaiwa-head { border-radius: var(--r-card); background: var(--dream-screen); box-shadow: 0 0 0 1px #fff, 0 6px 18px rgba(2, 10, 50, 0.32); }
+:root[data-skin="dream"] :is(.kaiwa-route, .kaiwa-stub) { background: none; }
+:root[data-skin="dream"] .kaiwa-stub { border-top-color: rgba(20, 100, 170, 0.35); }
+:root[data-skin="dream"] .kaiwa-stub--open { box-shadow: none; }
+:root[data-skin="dream"] .kaiwa-route__line::before { background: rgba(20, 90, 160, 0.28); }
+:root[data-skin="dream"] .kaiwa-route__stop:not(.kaiwa-route__stop--ok, .kaiwa-route__stop--no) { border-color: #86acd0; background: #fff; }
+:root[data-skin="dream"] .kaiwa-route__stop.kaiwa-route__stop--now { border-color: var(--line-color); }
+:root[data-skin="dream"] .kaiwa-route__n { font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .kaiwa-card .kaiwa-talk { padding: var(--sp-4); }
+:root[data-skin="dream"] .kaiwa-talk > .tour-line--them > .tour-line__text {
+  border: 1px solid #fff;
+  border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-plate);
+  background: linear-gradient(180deg, #fff, #dff1ff);
+  box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.22), 0 4px 12px rgba(20, 80, 150, 0.18);
+}
+:root[data-skin="dream"] .kaiwa-talk > .kaiwa-line--taken > .tour-line__text { border-radius: var(--r-panel) var(--r-panel) var(--r-plate); }
+:root[data-skin="dream"] .kaiwa-talk > .tour-line--me:not(.kaiwa-line--taken) > .tour-line__text {
+  border: 1px solid #fbffe9;
+  border-radius: var(--r-panel) var(--r-panel) var(--r-plate);
+  background: linear-gradient(180deg, #f6ffdd, #cdf480);
+  box-shadow: 0 0 0 1px rgba(70, 130, 0, 0.3), 0 4px 12px rgba(60, 120, 0, 0.18);
+}
+:root[data-skin="dream"] .kaiwa-talk > .tour-line > .tour-speak { border-color: transparent; background: linear-gradient(180deg, #fff, #cfe9fb); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.32), 0 3px 8px rgba(20, 80, 150, 0.25); color: #0a2250; }
+:root[data-skin="dream"] .kaiwa-reply { border-color: transparent; background: var(--dream-key); box-shadow: 0 3px 0 var(--dream-key-foot), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+:root[data-skin="dream"] .kaiwa-reply:is(:hover, :focus-visible) { border-color: var(--sel-line); }
+:root[data-skin="dream"] .kaiwa-reply__n { border-color: currentcolor; color: var(--text-primary); font-family: var(--font-figure); font-weight: 400; }
+
+/* A practice sheet's sample is the run's card in small; its strip of
+   lines stays one row. */
+:root[data-skin="dream"] .prc-card { border-color: #fff; background: var(--dream-screen); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.3), inset 0 6px 18px rgba(20, 80, 150, 0.18); color: var(--text-primary); }
+:root[data-skin="dream"] .prc-sheet__strip { flex-wrap: nowrap; justify-content: space-between; gap: var(--sp-1); }
+:root[data-skin="dream"] .prc-sheet__ring { width: 34px; height: 34px; }
+/* The strokes are drawn on a small lit screen. */
+:root[data-skin="dream"] .dict-form__sheet { background: var(--dream-screen); box-shadow: inset 0 6px 18px rgba(20, 80, 150, 0.18); }
+/* A dictionary entry is a sheet of the same glass, its head clear on it. */
+:root[data-skin="dream"] .dict-dock { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px); }
+
+/* The answers under the thumb are keys as the ratings are, on the bar's
+   own plastic; a key taken, right or wrong keeps what says so. */
+:root[data-skin="dream"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read, .gms-end__foot) { background: var(--dream-bar); }
+:root[data-skin="dream"][data-theme="light"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read) {
+  --bg-panel: #fff;
+  --text-on-panel: #0a2250;
+  --text-on-panel-soft: #27497f;
+}
+:root[data-skin="dream"] :is(.exam-tile:not([class*="tile--"]), .gl-tile:not([class*="tile--"]), .mcq-row:not(.mcq-row--correct, .mcq-row--wrong, .mcq-row--filler, .mcq-row--selected)) {
+  border-color: transparent;
+  background: var(--dream-key);
+  box-shadow: var(--dream-key-ring), 0 3px 0 1px var(--dream-key-foot);
+}
+:root[data-skin="dream"] .mcq-row:not(:disabled, .mcq-row--correct, .mcq-row--wrong):is(:hover, :focus-visible) { border-color: var(--sel-line); }
+
+/* ── the games: a board of lit tiles in the day's ink, the handheld's own
+   keys under the thumb. Their verdicts are gels, one hue each: the lime
+   for right, amber for near, and aqua for where the learner stands ── */
+:root[data-skin="dream"] .stage.gms {
+  --game-ok: #cdf480;
+  --game-no: #ffc2bb;
+  --game-lit: #c9efff;
+  --game-edge: rgba(20, 100, 170, 0.35);
+}
+:root[data-skin="dream"] :is(.gms-dock, .gms-read, .gms-end__foot) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+:root[data-skin="dream"] .gms-end__foot { margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
+:root[data-skin="dream"] .gms-read { border-color: var(--dream-glass-line); }
+:root[data-skin="dream"] :is(.gms-key, .gms-tile) { border-color: transparent; background: var(--dream-key); box-shadow: var(--dream-key-ring), 0 2px 0 1px var(--dream-key-foot); }
+:root[data-skin="dream"] .gms-key { border-radius: var(--r-card); }
+:root[data-skin="dream"] .gms-key:is(:hover, :focus-visible) { filter: brightness(1.08); }
+:root[data-skin="dream"] :is(.gms-key, .gms-tile):active { box-shadow: var(--dream-key-ring); transform: translateY(2px); }
+:root[data-skin="dream"] .gms-key--accent { border-color: var(--sel-line); background: none; box-shadow: none; color: var(--sel-ink); }
+:root[data-skin="dream"] .gms-key--none { background: var(--dream-track); box-shadow: none; }
+:root[data-skin="dream"] .gms-say__need { color: var(--sel-ink); }
+:root[data-skin="dream"] :is(.gms-key--right, .gms-kana--right) { background: var(--metal); color: var(--text-on-fill); }
+:root[data-skin="dream"] :is(.gms-key--near, .gms-kana--near, .gms-kana--accent) { background: linear-gradient(180deg, #fff6d6 0%, #ffe08a 20%, #ffc93c 50%, #ffba1f 53%, #ffe39a 100%); color: #2e1c00; }
+:root[data-skin="dream"] .gms-tile:is(:hover, :focus-visible) { border-color: var(--sel-line); }
+:root[data-skin="dream"] :is(.gms-cell, .gms-card, .gms-cross__tile, .gms-paper) { --text-on-fill: var(--brush-ink); background: var(--dream-screen); }
+:root[data-skin="dream"] :is(.gms-cross__tile, .gms-paper) { border-color: #fff; box-shadow: 0 0 0 1px var(--game-edge), 0 6px 16px rgba(2, 10, 50, 0.24); }
+:root[data-skin="dream"] .gms-cell--word { background: var(--game-lit); }
+:root[data-skin="dream"] :is(.gms-cell--here, .gms-cross__tile--middle) { background: var(--dream-aqua); }
+:root[data-skin="dream"] :is(.gms-cell--right, .gms-cross__tile--middle.is-found) { background: var(--metal); }
+:root[data-skin="dream"] :is(.gms-cell--wrong, .gms-card--wrong) { background: linear-gradient(180deg, #fff1ef, var(--game-no) 60%); }
+:root[data-skin="dream"] .gms-card { border: 2px solid #fff; box-shadow: 0 0 0 2px #57b98a, 0 6px 16px rgba(2, 10, 50, 0.24); }
+:root[data-skin="dream"] .gms-card--shown { box-shadow: 0 0 0 4px #ffc93c, 0 0 18px rgba(255, 201, 60, 0.6); }
+:root[data-skin="dream"] .gms-kana:not([class*="gms-kana--"]) { border-color: transparent; background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .gms-kana--typed { border-color: #fff; background: var(--dream-screen); box-shadow: 0 4px 12px rgba(2, 10, 50, 0.2); color: var(--brush-ink); }
+:root[data-skin="dream"] .gms-read__again { background: var(--dream-key); box-shadow: var(--dream-key-ring); color: var(--text-primary); }
+:root[data-skin="dream"] .gms-words { overflow: hidden; border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
+:root[data-skin="dream"] .gms-words__row { padding-inline: var(--sp-4); }
+:root[data-skin="dream"] .gms-words__row:last-child { border-bottom: 0; }
+:root[data-skin="dream"] .gms-time { background: var(--dream-track); }
+:root[data-skin="dream"] .gms-time i { background: var(--sel-line); }
+:root[data-skin="dream"] .gms-note span { border-color: #fff; background: var(--dream-screen); box-shadow: 0 6px 18px rgba(2, 10, 50, 0.3); color: var(--brush-ink); }
+
+/* ── what plays is a bead of the line's own gel ── */
+:root[data-skin="dream"] :is(.clip-player__play, .clip-player__play:is(:hover, :focus-visible):not(:disabled)) {
+  border: 0;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35) 80%, rgba(255, 255, 255, 0)) 50% 8% / 72% 40% no-repeat,
+    radial-gradient(120% 100% at 50% 100%, color-mix(in srgb, var(--line-color, var(--accent)) 45%, #fff) 0%, var(--line-color, var(--accent)) 46%, color-mix(in srgb, var(--line-color, var(--accent)) 82%, #04103c) 100%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px color-mix(in srgb, var(--line-color, var(--accent)) 60%, #04103c), 0 12px 26px color-mix(in srgb, var(--line-color, var(--accent)) 45%, transparent);
+  color: #04103c;
+}
+:root[data-skin="dream"][data-theme="light"] .clip-player__play.clip-player__play { color: #fff; }
+:root[data-skin="dream"] :is(.exam-run__sheet, .exam-flag:not(.exam-flag--on)) { border-color: var(--dream-glass-line); background: var(--dream-mist); box-shadow: 0 3px 8px rgba(2, 10, 50, 0.14); }
+:root[data-skin="dream"] .btn-icon-toggle { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-mist); color: var(--text-secondary); }
+:root[data-skin="dream"] .btn-icon-toggle--on { border-color: var(--sel-line); background: var(--dream-lit); color: var(--sel-ink); }
+:root[data-skin="dream"] .stage > .stage__foot { background: transparent; box-shadow: none; border-color: transparent; }
+:root[data-skin="dream"] .btn-primary:disabled { border-radius: var(--r-pill); background: var(--dream-mist); box-shadow: inset 0 0 0 1px var(--dream-glass-line); }
+
+/* A foot that floats over a scrolled page: the ground rises under it
+   instead of a slab. */
+:root[data-skin="dream"] :is(.drl-foot, .stage .tour__foot) {
+  margin-inline: calc(-1 * var(--sp-5));
+  padding: var(--sp-6) var(--sp-5) var(--sp-4);
+  border-top: 0;
+  background: linear-gradient(180deg, transparent, var(--bg-main) var(--sp-6));
+}
+
+:root[data-skin="dream"] .tkb-pill { color: color-mix(in srgb, var(--stamp-ink) 45%, #fff); }
+/* A console's own action is the gel, whatever the section's pigment. */
+:root[data-skin="dream"] :is(.console__action, .console__action--gold) { background: var(--metal); box-shadow: var(--dream-gel-ring); color: var(--text-on-fill); font-size: var(--fs-sm); font-weight: 800; }
+:root[data-skin="dream"] :is(.msn-plate--off .msn-plate__jp, .msn-plate--off .msn-plate__kana) { opacity: 0.68; }
+:root[data-skin="dream"][data-theme="light"] .tkb-pill { color: color-mix(in srgb, var(--stamp-ink) 70%, #2a0a02); }
+/* A rank's ring stands on the page's own paper by day, its figure in the
+   metal's deep. */
+:root[data-skin="dream"][data-theme="light"] .leaderboard-row__rank { background: var(--surface); }
+:root[data-skin="dream"][data-theme="light"] .leaderboard-row__rank--gold { color: #7a5200; }
+:root[data-skin="dream"][data-theme="light"] :is(.leaderboard-row__rank--silver, .leaderboard-row__rank--bronze) { color: var(--text-primary); }
+
+/* ── the offers: the button's name keeps clear of its reader, and a
+   price of its stub ── */
+/* ── the ticket gate and the train's doors: glossy plastic, glass that
+   shows the sky, and the line's light in it ── */
+:root[data-skin="dream"] .gate {
+  --gate-ink: #0b2464;
+  --gate-title-ink: #0a2250;
+  --gate-plastic: linear-gradient(180deg, #8fb8f5 0, #3f74cf 7px, #2b58b6 46px, #234a9f 48px, #16337c 100%);
+}
+:root[data-skin="dream"][data-theme="light"] .gate { --gate-plastic: linear-gradient(180deg, #fff 0, #eaf6ff 44px, #d3eafa 48px, #b9daf1 100%); }
+:root[data-skin="dream"] .gate__beyond { background: radial-gradient(120% 76% at 50% 40%, #fff 0%, #e2f6ff 28%, color-mix(in srgb, var(--gate-light) 34%, #86d3ff) 100%); }
+:root[data-skin="dream"] .gate__dim { background: #0a1f66; }
+:root[data-skin="dream"] .gate__sign { border-bottom: 2px solid color-mix(in srgb, var(--gate-light) 70%, #fff); background: linear-gradient(180deg, #1c459c, #0b2464); box-shadow: 0 8px 22px rgba(2, 10, 50, 0.35); }
+:root[data-skin="dream"] .gate__floor { border-top: 1px solid rgba(255, 255, 255, 0.8); background: linear-gradient(180deg, #bfe6fb, #4f9bd6 55%, #1d56a8); }
+:root[data-skin="dream"] .gate__cab--l { --gate-side-band: linear-gradient(270deg, rgba(4, 16, 60, 0.34) 0, rgba(4, 16, 60, 0.1) var(--gate-depth), transparent var(--gate-depth)); }
+:root[data-skin="dream"] .gate__cab--r { --gate-side-band: linear-gradient(90deg, rgba(4, 16, 60, 0.34) 0, rgba(4, 16, 60, 0.1) var(--gate-depth), transparent var(--gate-depth)); }
+:root[data-skin="dream"] .gate__cab::after { opacity: 0.5; }
+:root[data-skin="dream"] .gate__face-plate { border: 1px solid var(--dream-bezel-line); background: var(--gate-side-band), var(--gate-plastic); box-shadow: inset 0 1px 0 #fff, 0 10px 30px rgba(2, 10, 50, 0.32); }
+:root[data-skin="dream"] .gate__cab--l .gate__face-plate { border-top-right-radius: 28px; }
+:root[data-skin="dream"] .gate__cab--r .gate__face-plate { border-top-left-radius: 28px; }
+:root[data-skin="dream"] .gate__face-plate::before { border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--r-panel); background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04)); }
+:root[data-skin="dream"] .gate__flap { border: 1px solid rgba(255, 255, 255, 0.85); background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(150, 214, 255, 0.72) 48%, rgba(96, 178, 245, 0.8)); }
+:root[data-skin="dream"] .gate__flap::after { background: color-mix(in srgb, var(--danger) 80%, #fff); }
+:root[data-skin="dream"] .gate__led,
+:root[data-skin="dream"] .gate__reader { border: 1px solid rgba(255, 255, 255, 0.75); border-radius: var(--r-pill); background: #0a1c5c; box-shadow: inset 0 2px 6px rgba(0, 4, 30, 0.7); }
+:root[data-skin="dream"] .gate__dest { font-family: var(--font-jp); font-weight: 700; }
+:root[data-skin="dream"] .gate__dest-latin { font-family: var(--font-figure); font-weight: 400; }
+:root[data-skin="dream"] .door {
+  --door-plastic: linear-gradient(180deg, #5b8fe4 0, #2f62c2 14%, #2450a8 62%, #142f78 100%);
+  --door-pane: linear-gradient(162deg, rgba(180, 232, 255, 0.92) 0%, rgba(92, 176, 244, 0.8) 46%, rgba(54, 108, 206, 0.85) 47%, rgba(132, 122, 214, 0.75) 100%);
+}
+:root[data-skin="dream"][data-theme="light"] .door {
+  --door-plastic: linear-gradient(180deg, #fff 0, #f4faff 60%, #cfe5f5 100%);
+  --door-pane: linear-gradient(162deg, #fff 0%, #c9ecff 46%, #9ad8fa 47%, #d9f4ff 100%);
+}
+:root[data-skin="dream"] .door__leaf { background: var(--door-plastic); }
+:root[data-skin="dream"] .door__glass { border: 1px solid rgba(255, 255, 255, 0.85); border-radius: var(--r-frame); background: var(--door-pane); box-shadow: 0 0 0 7px rgba(6, 24, 84, 0.22), inset 0 6px 16px rgba(6, 40, 110, 0.35), inset 0 1px 0 #fff; }
+:root[data-skin="dream"] .door__sheen { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75) 42%, rgba(255, 255, 255, 0.25) 62%, transparent); }
+:root[data-skin="dream"] .door__plate { border-color: rgba(255, 255, 255, 0.6); border-radius: var(--r-pill); background: rgba(6, 24, 84, 0.45); color: #fff; font-family: var(--font-figure); font-weight: 400; }
+
+/* A row that opens in its own slab is the slab's, not a key on it. */
+:root[data-skin="dream"] .exam-study__toggle.btn-secondary { border-color: transparent; background: none; box-shadow: none; }
+
+/* The boarding's answers are keys on the same glass. What the chosen
+   one glows with, and what each stands on, passes the room's foot. */
+:root[data-skin="dream"] .brd__body:has(> .brd__stage) { margin-bottom: calc(-1 * var(--sp-5)); padding-bottom: var(--sp-5); }
+:root[data-skin="dream"] :is(.brd-kopt:not(.brd-kopt--on), .brd-cross__ans:not([aria-pressed="true"])) { border-color: var(--dream-glass-line); background: var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 6px 16px rgba(1, 6, 34, 0.25); }
+:root[data-skin="dream"] :is(.brd-kopt--on, .brd-cross__ans[aria-pressed="true"]) { border-color: var(--sel-line); background: linear-gradient(var(--sel-wash), var(--sel-wash)), var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 0 0 1px var(--sel-line), 0 0 18px color-mix(in srgb, var(--sel-line) 40%, transparent); }
+
+/* An offer's stage is the lake by night at any hour, and its words rise
+   over it as a sheet does; what is cut at the foot fades into it. */
+:root[data-skin="dream"] .ofr { background: var(--surface); }
+:root[data-skin="dream"] .ofr__hero {
+  --line-reading: #3fdcd2;
+  --line-rikai: #ffae6b;
+  --line-honyaku: #8fb4ff;
+  --line-kakitori: #63e08a;
+  --line-exam: #e6c088;
+  --line-sakubun: #e3a0ff;
+  background: url('/skin/dream/2/ground-night.webp') 50% 40% / cover no-repeat;
+}
+:root[data-skin="dream"] .ofr__body {
+  --bg-main: var(--surface);
+  position: relative;
+  max-width: none;
+  margin-top: calc(-1 * var(--sp-6));
+  padding-inline: max(var(--sp-5), calc((100% - var(--offer-w)) / 2 + var(--sp-5)));
+  border-top: 1px solid var(--dream-glass-line);
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px);
+}
+:root[data-skin="dream"] .ofr__scroll { mask-image: linear-gradient(180deg, #000 calc(100% - var(--sp-6)), transparent); }
+:root[data-skin="dream"] :is(.ofr-expl-card, .ofr-exam-paper) { border-color: #fff; background: var(--dream-screen); color: var(--text-primary); }
+:root[data-skin="dream"] .ofr .btn-depart--gate .btn-depart__jp { font-size: var(--fs-lead); }
+:root[data-skin="dream"] .ofr-tkt__price { font-family: var(--font-figure); font-size: var(--fs-heading); line-height: 1.3; }
+:root[data-skin="dream"] .ofr-tkt__unit { font-family: var(--font-display); }
+:root[data-skin="dream"] :is(.ofr-tkt__save, .ofr-tkt__free) { font-family: var(--font-figure); }
+:root[data-skin="dream"] .msn-bar { height: 6px; background: var(--dream-track); box-shadow: var(--dream-well); }
+
+/* ── the front door: the lake itself, 辻 in chrome over it ── */
+/* It never scrolls: a narrow window keeps no strip for a scrollbar. */
+:root[data-skin="dream"]:has(.brd-lake) { scrollbar-gutter: auto; }
+:root[data-skin="dream"] .brd-lake {
+  --lake: url('/skin/dream/2/lake-night.webp');
+  --lake-foot: linear-gradient(180deg, rgba(4, 16, 64, 0), rgba(4, 16, 64, 0.86) 62%);
+  position: relative;
+  isolation: isolate;
+}
+:root[data-skin="dream"][data-theme="light"] .brd-lake { --lake: url('/skin/dream/2/lake-day.webp'); --lake-foot: linear-gradient(180deg, rgba(226, 244, 255, 0), rgba(226, 244, 255, 0.9) 62%); }
+:root[data-skin="dream"] .brd-lake::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lake-foot) center bottom / 100% 190px no-repeat, radial-gradient(60vmin 60vmin at 50% 26%, rgba(90, 190, 255, 0.45), rgba(4, 16, 60, 0)) no-repeat, var(--lake) center bottom / cover no-repeat;
+}
+:root[data-skin="dream"] .brd-lake__body.brd__body { align-items: center; justify-content: flex-start; gap: 0; overflow: hidden; }
+:root[data-skin="dream"] .brd-lake__mark {
+  flex: none;
+  width: min(300px, 78vw, 34vh, calc(60vh - 170px));
+  aspect-ratio: 1;
+  margin-top: var(--sp-2);
+  background: url('/skin/dream/2/mark.webp') center / contain no-repeat;
+  filter: drop-shadow(0 18px 26px rgba(1, 8, 50, 0.55));
+}
+:root[data-skin="dream"] .brd-lake__name {
+  margin: min(var(--sp-7), 3vh) 0 0;
+  color: var(--text-primary);
+  font-family: 'Zen Dots', var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px var(--dream-breath);
+}
+:root[data-skin="dream"] .brd-lake .brd-tagline { margin-top: var(--sp-4); color: var(--text-primary); font-weight: 800; text-shadow: 0 0 4px var(--dream-breath), 0 1px 10px var(--dream-breath); }
+:root[data-skin="dream"] .brd-lake__foot { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); padding-inline: var(--sp-5); }
+:root[data-skin="dream"] .brd-lake__foot > .btn-depart { width: 100%; justify-content: center; }
+:root[data-skin="dream"] .brd-lake__foot .btn-depart__reader { display: none; }
+:root[data-skin="dream"] .brd-front__door { color: var(--text-primary); font-size: var(--fs-body); font-weight: 600; text-shadow: 0 0 6px var(--dream-breath); }
+:root[data-skin="dream"] .brd-lake .brd-front__door-btn { padding: 0 var(--sp-1); border: 0; color: var(--sel-ink); font-weight: 800; }
+/* The form's own air: a card of glass holds its fields off its edge. */
+:root[data-skin="dream"] .auth-card { padding: var(--sp-4); border-radius: var(--r-panel); }
+/* The sign-in on it: the same mark, smaller, over a card of glass. */
+:root[data-skin="dream"] .brd-signin__map { height: 168px; background: url('/skin/dream/2/mark.webp') center / contain no-repeat; filter: drop-shadow(0 12px 18px rgba(1, 8, 50, 0.5)); }
+:root[data-skin="dream"] :is(.brd-signin__map > *, .brd-signin__road) { display: none; }
+
+/* ── a number in chrome ── */
+.chrome-num { display: inline-flex; }
+/* Each cell keeps air for the widest digit: the next one closes on it. */
+.chrome-num__d + .chrome-num__d { margin-left: -0.21em; }
+.chrome-num__d {
+  display: block;
+  height: 1em;
+  aspect-ratio: 3185 / 3600;
+  background: url('/skin/dream/2/figures.webp') calc(var(--d, 0) * 100% / 9) 0 / 1000% 100% no-repeat;
+}
+
+/* ── a level gained: the card tilted in a burst of light ──
+   The station's scene and its clock (3.75s, the leave after it): the
+   foot charges with light as the road 辶 filled, full at 2.2s; the ring
+   opens at 2.28s and the new figure lands in it. */
+:root[data-skin="dream"] .levelup--dream {
+  --lu-ink: #a9ec22;
+  --lu-gel: linear-gradient(180deg, #d9ff7a, #93dd0c);
+  --lu-ring: #c3fa4e;
+}
+:root[data-skin="dream"] .levelup--pro { --lu-ink: #ffc14d; --lu-gel: linear-gradient(180deg, #fff0b8, #f0a81e); --lu-ring: #ffd76a; }
+:root[data-skin="dream"] .levelup--max { --lu-ink: #ff9bd2; --lu-gel: linear-gradient(180deg, #ffe6f5, #f78ac6); --lu-ring: #ffb6e0; }
+:root[data-skin="dream"] .levelup--scene {
+  inset: 0 0 calc(var(--lvlbar-h) + var(--safe-bottom));
+  width: auto;
+  margin: 0;
+  overflow: hidden;
+  background: url('/skin/dream/2/ground-night.webp') center / cover no-repeat;
+  pointer-events: auto;
+  animation: levelup-in-scene 260ms ease-out both;
+}
+:root[data-skin="dream"] .levelup--scene.levelup--leaving { animation: levelup-out-scene 320ms ease-in forwards; }
+@keyframes levelup-in-scene { from { opacity: 0; } }
+@keyframes levelup-out-scene { to { opacity: 0; } }
+:root[data-skin="dream"] .levelup__sky { position: absolute; inset: 0; }
+:root[data-skin="dream"] .levelup__halo {
+  position: absolute;
+  left: 50%;
+  top: 48.5%;
+  width: 180vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(160, 240, 255, 0.75) 0%, rgba(70, 180, 255, 0.4) 32%, rgba(60, 120, 255, 0) 66%);
+  animation: levelup-dawn 2280ms ease-in both, levelup-flare 700ms ease-out 2280ms;
+}
+@keyframes levelup-dawn { from { opacity: 0.1; transform: scale(0.5); } }
+@keyframes levelup-flare { 0% { transform: scale(1.35); filter: brightness(1.5); } 100% { transform: none; filter: none; } }
+:root[data-skin="dream"] .levelup__rays { position: absolute; left: 50%; top: 48.5%; width: 260vmax; height: 260vmax; translate: -50% -50%; animation: levelup-turn 40s linear infinite; }
+@keyframes levelup-turn { to { rotate: 1turn; } }
+:root[data-skin="dream"] .levelup__ray { fill: #bff0ff; fill-opacity: 0.05; }
+:root[data-skin="dream"] .levelup__ray--strong { fill-opacity: 0.12; }
+/* The stage: a square the scene is drawn to, a hundredth of its half
+   width the unit of what stands round the card. */
+:root[data-skin="dream"] .levelup__stage {
+  --lu-w: min(100vw, 460px, 62vh);
+  --lu-u: calc(var(--lu-w) / 195);
+  position: absolute;
+  left: 50%;
+  top: 48.5%;
+}
+:root[data-skin="dream"] .levelup__rings { position: absolute; left: 0; top: 0; }
+:root[data-skin="dream"] :is(.levelup__ring, .levelup__hoop, .levelup__halo-ring) {
+  position: absolute;
+  left: calc(-93 * var(--lu-u));
+  top: calc(-93 * var(--lu-u));
+  width: calc(186 * var(--lu-u));
+  height: calc(186 * var(--lu-u));
+  border: 2.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  opacity: 0;
+}
+/* The one that flies out as the figure lands, then the two that stay. */
+:root[data-skin="dream"] .levelup--dream .levelup__ring { box-shadow: 0 0 30px rgba(140, 230, 255, 0.8); animation: levelup-ring 620ms ease-out 2280ms forwards; }
+:root[data-skin="dream"] .levelup__hoop { outline: 6px solid color-mix(in srgb, var(--lu-ring) 75%, transparent); outline-offset: 5px; box-shadow: 0 0 34px rgba(140, 230, 255, 0.45); animation: levelup-hoop 620ms cubic-bezier(0.16, 1.3, 0.3, 1) 2300ms forwards; }
+:root[data-skin="dream"] .levelup__halo-ring { scale: 1.247; border: 2px solid rgba(139, 233, 255, 0.4); animation: levelup-hoop 820ms cubic-bezier(0.16, 1, 0.3, 1) 2340ms forwards; }
+@keyframes levelup-hoop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+:root[data-skin="dream"] .levelup__plate {
+  position: absolute;
+  left: calc(-80.5 * var(--lu-u));
+  top: calc(-50 * var(--lu-u));
+  width: calc(161 * var(--lu-u));
+  height: calc(100 * var(--lu-u));
+  rotate: -5deg;
+  border-radius: calc(12 * var(--lu-u));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(214, 240, 255, 0.88) 28%, rgba(255, 226, 248, 0.88) 46%, rgba(222, 255, 226, 0.88) 62%, rgba(206, 236, 255, 0.94) 100%);
+  box-shadow: 0 0 0 1.5px #fff, 0 0 60px rgba(150, 235, 255, 0.85), 0 24px 50px rgba(1, 6, 50, 0.55);
+  animation: levelup-land 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes levelup-land { from { opacity: 0; transform: scale(0.6) rotate(-9deg); } }
+/* The figures stand past the card's edge, as big as their count lets
+   them: two fill it. */
+:root[data-skin="dream"] .levelup--dream .levelup__num {
+  position: absolute;
+  inset: calc(-56 * var(--lu-u)) -40% calc(-43 * var(--lu-u));
+  display: grid;
+  place-items: center;
+}
+:root[data-skin="dream"] .levelup--dream .levelup__num b { grid-area: 1 / 1; font-size: calc(104 * var(--lu-u)); line-height: 1; filter: drop-shadow(0 12px 14px rgba(2, 16, 70, 0.4)); }
+:root[data-skin="dream"] .levelup__num b:has(.chrome-num__d:nth-of-type(3)) { font-size: calc(66 * var(--lu-u)); }
+:root[data-skin="dream"] .levelup--dream .levelup__was { animation: levelup-was-off 160ms ease-in 2280ms both; }
+:root[data-skin="dream"] .levelup--dream .levelup__now { animation: levelup-now-on 460ms cubic-bezier(0.2, 1.5, 0.4, 1) 2300ms both; }
+@keyframes levelup-was-off { to { opacity: 0; transform: scale(1.5); } }
+@keyframes levelup-now-on { from { opacity: 0; transform: scale(0.35); } }
+:root[data-skin="dream"] .levelup__foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(21 * var(--lu-u));
+  padding: 0 calc(8 * var(--lu-u));
+  overflow: hidden;
+  border-radius: 0 0 calc(12 * var(--lu-u)) calc(12 * var(--lu-u));
+  background: rgba(10, 60, 120, 0.2);
+  box-shadow: inset 0 1px 0 #fff;
+}
+:root[data-skin="dream"] .levelup__charge {
+  position: absolute;
+  inset: 0;
+  background: var(--lu-gel);
+  box-shadow: inset 0 1px 0 #fff;
+  transform-origin: 0 50%;
+  animation: levelup-fill 3000ms linear both, levelup-charge 1700ms cubic-bezier(0.45, 0, 0.85, 0.65) 550ms both;
+}
+@keyframes levelup-charge { from { transform: scaleX(0); } to { transform: none; } }
+:root[data-skin="dream"] .levelup__name { position: relative; overflow: hidden; color: #12260a; font-size: var(--fs-lead); font-weight: 900; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
+:root[data-skin="dream"] .ofr-mark.levelup__mark { position: relative; flex: none; width: calc(15 * var(--lu-u)); height: calc(15 * var(--lu-u)); }
+:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path { fill: #0a2250; }
+:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path:last-child { fill: #4f8f00; }
+:root[data-skin="dream"] .levelup__mark .ofr-mark__xp { fill: none; }
+/* The sparkles: four-pointed, each on its own beat. */
+:root[data-skin="dream"] .levelup__star {
+  position: absolute;
+  left: calc(var(--x, 0) * var(--lu-u));
+  top: calc(var(--y, 0) * var(--lu-u));
+  width: calc(var(--s, 5) * 2px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: var(--star, #fff);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: levelup-pop 420ms cubic-bezier(0.2, 1.6, 0.4, 1) calc(2300ms + var(--beat, 0) * 18ms) both, levelup-twinkle 1300ms ease-in-out calc(2720ms + var(--beat, 0) * 90ms) infinite alternate;
+}
+:root[data-skin="dream"] .levelup__star--l { --star: #c3fa4e; }
+:root[data-skin="dream"] .levelup__star--a { --star: #8be9ff; }
+:root[data-skin="dream"] .levelup__star--p { --star: #ffc0ec; }
+@keyframes levelup-pop { from { opacity: 0; transform: scale(0); } }
+@keyframes levelup-twinkle { to { opacity: 0.45; transform: scale(0.7); } }
+/* Asked to keep still, the scene stands and only fades: the foot is
+   full from the start and one figure fades into the other. The ring
+   that flies out is unseen, and still runs: the burst sounds on it. */
+@keyframes levelup-full { from, to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="dream"] :is(.levelup__halo, .levelup__rays, .levelup__plate, .levelup__star) { animation: none; }
+  :root[data-skin="dream"] .levelup--dream .levelup__ring { visibility: hidden; }
+  :root[data-skin="dream"] :is(.levelup__hoop, .levelup__halo-ring) { animation: none; opacity: 1; }
+  :root[data-skin="dream"] .levelup__charge { animation: levelup-fill 3000ms linear both, levelup-full 1ms both; }
+  :root[data-skin="dream"] .levelup--dream .levelup__was { animation: levelup-out-scene 260ms ease-in 2280ms both; }
+  :root[data-skin="dream"] .levelup--dream .levelup__now { opacity: 1; animation: levelup-in-scene 260ms ease-out 2300ms both; }
+}
+
+/* ── a duel's race: the ground takes fire ──
+   A race is run at dusk whatever the hour: its console is plum glass over
+   a burning ground, its inks the night's warmed, by day as by night. */
+:root[data-skin="dream"] .screen:has(> .pvp-run--race) {
+  --bg-main: #2a0a34;
+  --bg-card: #4a1140;
+  --bg-panel: #3c0c3a;
+  --surface: #4a1140;
+  --surface-line: rgba(255, 214, 180, 0.32);
+  --border: rgba(255, 214, 180, 0.32);
+  --text-primary: #fff7ee;
+  --text-secondary: #ffdcc6;
+  --text-on-panel: #fff7ee;
+  --text-on-panel-soft: #ffdcc6;
+  --chrome-edge: rgba(255, 200, 160, 0.45);
+  --accent2: #ffb84d;
+  --sel-line: #b4ee3e;
+  --sel-ink: #ffe0a0;
+  --pass-ink: #ffcf7a;
+  --duel-rush-ink: #ffb0a0;
+  --duel-rival: #ff8a70;
+  --rating-wrong: #ff8f80;
+  --stage-ink: #ffdcc6;
+  --dream-glass: linear-gradient(180deg, rgba(90, 16, 60, 0.7), rgba(44, 6, 44, 0.84) 50%, rgba(66, 10, 44, 0.86));
+  --dream-glass-line: rgba(255, 214, 180, 0.45);
+  --dream-glass-lip: inset 0 1px 0 rgba(255, 240, 225, 0.5), inset 0 -14px 26px rgba(255, 150, 70, 0.16);
+  --dream-bar: linear-gradient(180deg, #57163f, #2c0a30);
+  --dream-track: rgba(24, 0, 28, 0.62);
+  --dream-well: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 220, 200, 0.16);
+  --dream-key: linear-gradient(180deg, #8d3a78 0%, #6a1f5c 46%, #551349 52%, #74245f 100%);
+  --dream-key-foot: #2e0430;
+  --dream-key-ring: 0 0 0 1px #2e0430, inset 0 1px 0 rgba(255, 225, 240, 0.7), inset 0 -5px 10px rgba(255, 170, 200, 0.22);
+  --dream-breath: rgba(60, 8, 50, 0.7);
+  color: var(--text-primary);
+}
+:root[data-skin="dream"] .pvp-run--race::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/skin/dream/2/ground-heat.webp') center / cover no-repeat;
+  animation: dream-heat 900ms ease-out;
+}
+@keyframes dream-heat { from { opacity: 0; } }
+:root[data-skin="dream"] .screen:has(> .pvp-run--race) .lvlbar {
+  --bg-panel: #3c0c3a;
+  --text-on-panel: #fff7ee;
+  --text-on-panel-soft: #ffdcc6;
+  --chrome-edge: rgba(255, 200, 160, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 210, 0.35), 0 -6px 18px rgba(30, 0, 30, 0.3);
+}
+:root[data-skin="dream"] .pvp-run--race .stage__where-latin { font-family: var(--font-figure); font-size: var(--fs-lead); }
+/* The sprint's time: twenty lamps going out. */
+:root[data-skin="dream"] .pvp-run .pvp-clock {
+  height: 10px;
+  border-radius: 0;
+  background: rgba(40, 6, 40, 0.8);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 10' preserveAspectRatio='none'%3E%3Crect x='1' width='15.5' height='10' rx='2.6'/%3E%3C/svg%3E") 0 0 / 5% 100%;
+}
+:root[data-skin="dream"] .pvp-run .pvp-clock__fill { background: linear-gradient(180deg, #fff2d0 0%, #ffcb62 42%, #ff9c2e 100%); }
+:root[data-skin="dream"] .pvp-run--rush .pvp-clock__fill { background: linear-gradient(90deg, rgba(255, 60, 40, 0.75), rgba(255, 60, 40, 0) 60%) 0 0 / 22.6px 100%, linear-gradient(180deg, #fff2d0 0%, #ffb04a 42%, #ff6a2e 100%); }
+/* The line: a tube lit as far as the train has come, the sleepers
+   before it. */
+:root[data-skin="dream"] .pvp-line-race { --duel-train-w: 128px; gap: var(--sp-4); }
+:root[data-skin="dream"] .pvp-tracks { gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); }
+:root[data-skin="dream"] .pvp-track { position: relative; display: block; --lane-ink: var(--duel-rival); }
+:root[data-skin="dream"] .pvp-track--me { --lane-ink: #b6f23c; }
+:root[data-skin="dream"] .pvp-track__who {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 60%;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-skin="dream"] .pvp-track__fig {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  font-family: var(--font-figure);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text-primary);
+  transform-origin: 100% 50%;
+  animation: pvp-pop 0.3s ease-out;
+}
+:root[data-skin="dream"] .pvp-track__rail { display: block; height: 50px; clip-path: inset(-60px calc(-1 * var(--duel-train-w) - 20px) -10px 0); }
+:root[data-skin="dream"] .pvp-track__rail::before {
+  bottom: 1px;
+  height: 5px;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: repeating-linear-gradient(90deg, rgba(255, 240, 228, 0.78) 0 3px, transparent 3px 11px), rgba(36, 4, 38, 0.85);
+}
+:root[data-skin="dream"] .pvp-track__rail::after { content: none; }
+:root[data-skin="dream"] .pvp-track::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lane-ink) 30%, #fff), var(--lane-ink) 46%);
+}
+:root[data-skin="dream"] .pvp-train { bottom: 1px; }
+:root[data-skin="dream"] .pvp-train::before {
+  content: '';
+  position: absolute;
+  right: calc(100% - var(--duel-train-w) / 2);
+  bottom: 0;
+  width: 200%;
+  height: 5px;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lane-ink) 30%, #fff), var(--lane-ink) 46%);
+  box-shadow: 0 0 9px var(--lane-ink);
+}
+:root[data-skin="dream"] .pvp-train__body { padding-bottom: 4px; }
+:root[data-skin="dream"] .pvp-gapline { display: none; }
+/* The trains, moulded: the learner's banded in lime, the other's in coral. */
+:root[data-skin="dream"] .pvp-t1 { height: calc(var(--duel-train-w) * 0.2173); background: url('/skin/dream/2/train-rival.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(30, 0, 30, 0.45)); }
+:root[data-skin="dream"] .pvp-loco--me .pvp-t1 { background-image: url('/skin/dream/2/train.webp'); }
+:root[data-skin="dream"] .pvp-t1 > * { display: none; }
+/* The question: a warm lit screen in the console's glass, what it is
+   worth going down in the tube over it. */
+:root[data-skin="dream"] .pvp-run--race .pvp-pagebox { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+:root[data-skin="dream"] .pvp-run--race .pvp-page {
+  padding: 0 var(--sp-4) var(--sp-4);
+  border-color: var(--dream-glass-line);
+  border-radius: var(--r-frame);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), 0 12px 28px rgba(40, 0, 30, 0.4);
+}
+:root[data-skin="dream"] .pvp-run--race .pvp-page--right { border-color: var(--sel-line); }
+:root[data-skin="dream"] .pvp-run--race .pvp-page--wrong { border-color: var(--rating-wrong); }
+:root[data-skin="dream"] .pvp-page__head { min-height: 48px; padding: 0 var(--sp-3) 0 var(--sp-3); border: 0; }
+:root[data-skin="dream"] .pvp-page__kind { color: var(--text-primary); font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; }
+:root[data-skin="dream"] .pvp-decay { height: 8px; background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .pvp-decay__fill { border-radius: var(--r-pill); background: linear-gradient(180deg, #fff6de 0%, #ffc65a 46%, #ffa436 100%); box-shadow: 0 0 9px #ffa436; }
+:root[data-skin="dream"] .pvp-page__worth { color: #ffe0a0; font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; }
+:root[data-skin="dream"] .pvp-page__body {
+  border-radius: var(--r-screen);
+  background: radial-gradient(130% 90% at 50% 0%, #fff 0%, #fff6ec 46%, #ffdcbc 100%);
+  box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(150, 60, 20, 0.2), 0 0 26px rgba(255, 190, 120, 0.35);
+  color: #3a0a34;
+}
+:root[data-skin="dream"] .pvp-page__reading { color: #7a3560; }
+:root[data-skin="dream"] .pvp-page--count { padding: 0; }
+:root[data-skin="dream"] .pvp-count { color: #ffe0a0; font-family: var(--font-figure); }
+/* The combo, printed on that screen. */
+:root[data-skin="dream"] .pvp-run--race .pvp-combo {
+  top: calc(48px + var(--sp-3));
+  right: calc(12px + var(--sp-4));
+  gap: var(--sp-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #a52c0c;
+}
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__ring { width: 34px; height: 34px; background: conic-gradient(#e2582f var(--p, 0deg), rgba(165, 44, 12, 0.18) 0); }
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__ring::after { background: #fffaf4; }
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__n { font-family: var(--font-figure); font-size: var(--fs-sm); font-weight: 400; }
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__txt { flex-direction: row; align-items: baseline; gap: var(--sp-2); }
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__cap { font-family: var(--font-dot); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; opacity: 1; }
+:root[data-skin="dream"] .pvp-run--race .pvp-combo__mult { color: inherit; font-family: var(--font-figure); font-size: var(--fs-heading); font-weight: 400; }
+/* The answers: keys of the same plum, the right one a lime sweet. */
+:root[data-skin="dream"] .screen .pvp-run--race .pvp-dock { padding-top: 0; background: none; box-shadow: none; color: var(--text-on-panel); --text-on-panel: #fff7ee; --text-on-panel-soft: #ffdcc6; --bg-panel: #3c0c3a; }
+:root[data-skin="dream"] .pvp-dock .exam-tiles { gap: var(--sp-4); }
+:root[data-skin="dream"] .pvp-run--race .pvp-tile {
+  isolation: isolate;
+  min-height: 62px;
+  border-color: transparent;
+  border-radius: 20px;
+  background: var(--dream-key);
+  box-shadow: var(--dream-key-ring), 0 4px 0 var(--dream-key-foot), 0 9px 14px rgba(40, 0, 30, 0.35);
+  color: #fff;
+}
+:root[data-skin="dream"] .pvp-run--race .pvp-tile .exam-tile__t { font-weight: 800; }
+:root[data-skin="dream"] .pvp-run--race .pvp-tile .exam-tile__t[lang="ja"] { font-weight: 700; }
+:root[data-skin="dream"] .pvp-run--race .pvp-tile.exam-tile--on { background: linear-gradient(180deg, #b45a9c 0%, #8c3079 46%, #741f63 52%, #98397f 100%); transform: translateY(3px); box-shadow: var(--dream-key-ring), 0 1px 0 var(--dream-key-foot); }
+:root[data-skin="dream"] .pvp-run--race .pvp-tile--right { background: var(--metal); box-shadow: var(--dream-gel-ring), var(--dream-gel-glow); color: var(--text-on-fill); }
+:root[data-skin="dream"] .pvp-run--race .pvp-tile--right::after {
+  content: '';
+  position: absolute;
+  inset: 3px 7px 52%;
+  z-index: -1;
+  border-radius: 16px 16px 26px 26px / 16px 16px 10px 10px;
+  background: var(--dream-gel-gloss);
+}
+:root[data-skin="dream"] .pvp-run--race .pvp-tile--right::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 15px;
+  background: currentcolor;
+  clip-path: polygon(0 55%, 14% 38%, 38% 66%, 86% 0, 100% 16%, 40% 100%);
+}
+:root[data-skin="dream"] .pvp-run--race .pvp-tile--wrong { background: linear-gradient(180deg, #ffd9d0 0%, #ff9c86 20%, #f0523c 50%, #d83a28 53%, #ff9c86 100%); box-shadow: 0 0 0 1px #8a1408, inset 0 -7px 14px rgba(255, 255, 255, 0.4), inset 0 1px 0 #fff; color: #3d0500; }
+:root[data-skin="dream"] .pvp-cross { color: #fff; text-shadow: 0 0 4px #7a0c04, 0 1px 2px #7a0c04; }
+:root[data-skin="dream"] .pvp-fly { font-family: var(--font-figure); color: #fff08a; text-shadow: 0 0 5px rgba(60, 0, 40, 0.9), 0 0 12px rgba(60, 0, 40, 0.7); }
+:root[data-skin="dream"] .lvlbar__level { font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; color: var(--text-on-panel); }
+:root[data-skin="dream"] .lvlbar__level-num { margin-left: var(--sp-2); font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; }
+:root[data-skin="dream"] .lvlbar__xp { font-family: var(--font-figure); font-size: var(--fs-sm); font-weight: 400; }
+:root[data-skin="dream"] .lvlbar__unit { font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; }
+
+/* ── Today: the disc, its rings, what is said on the lake ── */
+:root[data-skin="dream"] .tdy-dial__foil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: calc(var(--dial-disc, 1) * 100%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: 0 0 34px rgba(190, 230, 255, 0.4), 0 8px 22px rgba(2, 10, 60, 0.45);
+}
+:root[data-skin="dream"] .tdy-dial__foil i {
+  position: absolute;
+  inset: 0;
+  background: url('/skin/dream/2/disc.webp') center / 100% no-repeat;
+  animation: dream-spin 48s linear infinite;
+}
+@keyframes dream-spin { to { rotate: 1turn; } }
+:root[data-skin="dream"] .tdy-dial--print .tdy-dial__c { gap: var(--sp-2); }
+:root[data-skin="dream"] .tdy-dial--print .tdy-dial__count {
+  background: none;
+  color: #0a2250;
+  font-family: 'Zen Dots', var(--font-display);
+  font-size: calc(54 * var(--tpr-u, 1px));
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+/* Three figures and more, in the same label. */
+:root[data-skin="dream"] .tdy-dial--print .tdy-dial__count--long { font-size: calc(38 * var(--tpr-u, 1px)); }
+:root[data-skin="dream"] .tdy-dial--print .tdy-dial__unit { color: var(--tpr-disc-soft); font-size: var(--fs-body); }
+/* A line's arc is a tube of its light: the air it lights, the glass, a
+   white core. */
+:root[data-skin="dream"] :is(.tdy-dial__air, .tdy-dial__core) { fill: none; stroke-linecap: round; }
+:root[data-skin="dream"] .tdy-dial__air { stroke: var(--lane-color, var(--accent2)); opacity: 0.26; }
+:root[data-skin="dream"] .tdy-dial__core { stroke: #fff; opacity: 0.85; }
+:root[data-skin="dream"] .tdy-dial__line { font-size: var(--fs-body); font-weight: 700; }
+:root[data-skin="dream"] .tdy-dial__line b { font-family: var(--font-display); font-size: var(--fs-title); font-weight: 900; }
+/* The legend's marks: beads of the same gel. */
+:root[data-skin="dream"] .tdy-key { gap: var(--sp-2) var(--sp-5); }
+:root[data-skin="dream"] .tdy-key b { font-size: var(--fs-body); }
+:root[data-skin="dream"] .tdy-key__ring {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  background: radial-gradient(circle at 40% 28%, #fff 0%, var(--lane-color, var(--text-secondary)) 52%);
+  box-shadow: 0 0 8px var(--lane-color, transparent);
+}
+/* The lake's own light: stars at night, in two sheets that take turns,
+   and glints on the open water, in two more. The water is a shape of the
+   picture's (dreamLake.js), clear of the viaduct, the sign and the bench:
+   no glint falls on stone. The box they stand in (.tpr__art) is already at
+   the print's corner, so they are placed from it alone. A short phone
+   lifts its print: the lake goes up further (--lake-lift), or the train
+   would run behind Adjust. The picture's top melts into the sky a taller
+   frame shows over it. */
+:root[data-skin="dream"] .tpr-lake {
+  --lake-top: calc(var(--lake-y, 0) * var(--tpr-u) + min(0 * var(--tpr-u), var(--tpr-y) + 12 * var(--tpr-u)) * var(--lake-lift, 0));
+}
+:root[data-skin="dream"] :is(.tpr-lake__view, .tpr-lake__stars, .tpr-lake__light) {
+  position: absolute;
+  left: calc(var(--lake-x, 0) * var(--tpr-u));
+  top: var(--lake-top);
+  width: calc(var(--lake-w, 0) * var(--tpr-u));
+  height: calc(var(--lake-h, 0) * var(--tpr-u));
+  max-width: none;
+}
+:root[data-skin="dream"] .tpr-lake__view { mask: linear-gradient(180deg, transparent, #000 13%); }
+:root[data-skin="dream"] .tpr-lake__stars {
+  height: calc(var(--lake-h, 0) * var(--lake-sky, 0) * var(--tpr-u));
+  background:
+    radial-gradient(circle at 22% 31%, #fff 0 0.9px, rgba(150, 220, 255, 0.35) 1.4px, transparent 3px) 0 0 / 97px 113px,
+    radial-gradient(circle at 71% 58%, #dff4ff 0 0.8px, transparent 1.6px) 0 0 / 131px 89px,
+    radial-gradient(circle at 44% 82%, #fff 0 1.2px, rgba(150, 220, 255, 0.4) 1.8px, transparent 4.5px) 0 0 / 211px 173px;
+  mask: linear-gradient(180deg, transparent, #000 20% 60%, transparent);
+  animation: dream-twinkle 3.2s ease-in-out infinite alternate;
+}
+:root[data-skin="dream"] .tpr-lake__stars--b { background-position: 53px 61px, 38px 27px, 117px 90px; animation-delay: -3.2s; }
+:root[data-skin="dream"] .tpr-lake__light {
+  top: calc(var(--lake-top) + var(--lake-h, 0) * 0.76 * var(--tpr-u));
+  height: calc(var(--lake-h, 0) * 0.14 * var(--tpr-u));
+}
+:root[data-skin="dream"] .tpr-lake__light::before,
+:root[data-skin="dream"] .tpr-lake__light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--lake-water, inset(50%));
+  background:
+    radial-gradient(5px 0.8px at 30% 40%, rgba(236, 250, 255, 0.85), transparent) 0 0 / 47px 9px,
+    radial-gradient(8px 1px at 64% 55%, rgba(255, 255, 255, 0.8), transparent) 0 0 / 83px 17px,
+    radial-gradient(3px 0.8px at 80% 30%, #fff, transparent) 0 0 / 31px 13px;
+  animation: dream-glint 2.6s ease-in-out infinite alternate;
+}
+:root[data-skin="dream"] .tpr-lake__light::after { background-position: 21px 4px, 40px 9px, 13px 6px; animation-delay: -2.6s; }
+@keyframes dream-twinkle { from { opacity: 0.05; } to { opacity: 0.9; } }
+@keyframes dream-glint { from { opacity: 0; } to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="dream"] :is(.tpr-lake__stars, .tpr-lake__light::before) { animation: none; opacity: 0.5; }
+  :root[data-skin="dream"] :is(.tpr-lake__stars--b, .tpr-lake__light::after) { display: none; }
+}
+/* What is said on the lake is read over clouds, wires and water: a
+   breath of the sky behind the letters. */
+:root[data-skin="dream"] .tdy--print :is(.tdy-dial__line, .tdy-key, .tdy-rally__n) { text-shadow: 0 0 3px var(--dream-breath), 0 0 8px var(--dream-breath), 0 0 14px var(--dream-breath); }
+/* The slip: a white plastic tag, its letters off a dot matrix. */
+:root[data-skin="dream"] .tpr-title {
+  padding: var(--sp-4) var(--sp-2);
+  border: 1px solid #fff;
+  border-radius: var(--r-plate);
+  background: linear-gradient(90deg, #fff, #eef8fe 60%, #d6ebf9);
+  box-shadow: 0 0 0 1px rgba(20, 90, 160, 0.3), 0 0 14px rgba(190, 230, 255, 0.5), 0 6px 14px rgba(2, 10, 60, 0.35);
+  color: #0a2250;
+  font-family: var(--font-dot);
+  font-weight: 400;
+}
+:root[data-skin="dream"] .tpr-title__view { color: #b92c1f; font-weight: 400; }
+/* The day's two slips over the lake: glass by night, milk by day. */
+:root[data-skin="dream"] :is(.tdy-door, .tdy-board, .msn-pill) {
+  --bg-panel: var(--surface);
+  --text-on-panel: var(--text-primary);
+  --text-on-panel-soft: var(--text-secondary);
+  border-color: var(--dream-glass-line);
+  background: var(--dream-glass);
+  box-shadow: var(--dream-glass-lip), 0 8px 22px rgba(1, 6, 34, 0.38);
+  color: var(--text-primary);
+}
+:root[data-skin="dream"] .tdy--print .tdy-door { min-height: 43px; padding: 0 var(--sp-5); border-radius: var(--r-card); font-size: var(--fs-body); font-weight: 600; }
+:root[data-skin="dream"] .tdy--print .tdy-door :is(.tdy-door__what, .tdy-door__what b, .tdy-door__go) { color: var(--text-primary); }
+:root[data-skin="dream"] .tdy--print .tdy-door .tdy-door__what { color: var(--text-secondary); }
+:root[data-skin="dream"] .tdy--print .tdy-door :is(.tdy-door__what b, .tdy-door__go) { font-weight: 800; }
+:root[data-skin="dream"] .msn-pill,
+:root[data-skin="dream"] .msn-pill--waiting,
+:root[data-skin="dream"] .msn-pill--waiting:hover {
+  gap: var(--sp-4);
+  min-height: 44px;
+  padding: 0 var(--sp-4) 0 var(--sp-1);
+  border: 1.5px solid var(--sel-line);
+}
+:root[data-skin="dream"] .msn-pill__glyph,
+:root[data-skin="dream"] .msn-pill--done .msn-pill__glyph {
+  --orb-color: var(--sel-line);
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(56% 38% at 50% 20%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 100%), var(--dream-orb);
+  box-shadow: inset 0 0 0 2px var(--sel-line), 0 0 10px color-mix(in srgb, var(--sel-line) 40%, transparent);
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+}
+:root[data-skin="dream"] .msn-pill__bars i { height: 6px; background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .msn-pill__fill--on { background: var(--metal); }
+:root[data-skin="dream"] .msn-pill :is(.msn-pill__sum, .msn-pill__pay) { color: var(--accent2); font-family: var(--font-figure); font-size: var(--fs-body); }
+:root[data-skin="dream"] .msn-pill__go { color: var(--text-primary); }
+/* ── a phone's width: the round face is wider than the station's, so a
+   pair of doors on one row gives a little ── */
+@media (max-width: 400px) {
+  :root[data-skin="dream"] .stage__where-jp { font-size: var(--fs-sm); }
+  :root[data-skin="dream"] .lrn-shelf__doors { gap: var(--sp-3); }
+  :root[data-skin="dream"] .lrn-shelf__door { padding: 0 var(--sp-4); font-size: var(--fs-sm); white-space: nowrap; }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door { padding-inline: var(--sp-3); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__id { gap: var(--sp-2); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__jp { font-size: var(--fs-sm); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__roundel { width: 28px; height: 28px; }
+  :root[data-skin="dream"] .anl-door__title { font-size: var(--fs-body); }
+}
+/* ── the narrowest phones (320px): the face is wider than the
+   station's, so what stood on one line there gives a little ── */
+@media (max-width: 340px) {
+  :root[data-skin="dream"] .anl-door { flex-wrap: wrap; padding-block: var(--sp-4); }
+  :root[data-skin="dream"] .anl-door__open { flex: 1 0 100%; }
+  :root[data-skin="dream"] .anl-door__intakes { flex: 1; justify-content: space-between; }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__jp { font-size: var(--fs-sm); }
+  :root[data-skin="dream"] .records:not(.records--one) .record--door .pf-line__roundel { width: 26px; height: 26px; }
+  :root[data-skin="dream"] .tdy-dial--print .tdy-dial__unit { font-size: var(--fs-caption); }
+}
+
+/* ═══ 夢 — end of Dream lake ═══ */
 
 /* ═══ 机 — the desk (plan 113) ═══════════════════════════════════
    The computer's design, at and above 1100px (hooks/useDesk.js's
@@ -38636,6 +40545,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      whole board, across the three columns. */
   .desk-bz__foot {
     grid-column: 1 / -1;
+    grid-row: -2 / -1;
     display: flex;
     align-items: center;
     gap: var(--sp-4);
@@ -41316,6 +43226,25 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      the drawing's height; the question's hub, a ring numbered as its
      stop, stands where the drawing puts it -- the climbing line's foot
      (LevelStep's ClimbLine). */
+  /* 衣替え (plan 360): the two styles' picture between its two answers,
+     as tall as the paper lets it stand. */
+  .desk-brd .brd__stage--fill > .brd-style {
+    grid-template: minmax(300px, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: var(--sp-7);
+    align-items: center;
+  }
+  .desk-brd .brd-style > .skn-pic {
+    grid-area: 1 / 2;
+    min-height: 0;
+  }
+  .desk-brd .brd-style__opt {
+    grid-row: 1;
+    gap: var(--sp-3);
+    min-height: 220px;
+    padding: var(--sp-6) var(--sp-5);
+  }
+  .desk-brd .brd-style__opt > .brd-kopt__label { font-size: var(--fs-title); line-height: 1.3; }
+  .desk-brd .brd-style__says { font-size: var(--fs-body); }
   .desk-brd .brd__stage:has(> .desk-brd__climb) {
     display: flex;
     flex: 1 1 auto;
@@ -46432,6 +48361,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex-direction: column;
     gap: var(--sp-3);
     margin-top: auto;
+    /* A long paper's sheet runs past the window: what was asked, and the
+       way to answer it, stand at its foot whatever is scrolled. */
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
     padding: var(--sp-4);
     border: 1px solid var(--warning);
     border-radius: var(--r-card);
@@ -46711,6 +48645,334 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-gate--mail { width: 100%; text-align: left; }
   .desk-gate--mail:hover,
   .desk-gate--mail:focus-visible { filter: none; }
+
+  /* ── 夢 — Dream lake on the desk (plan 360) ──
+     The rail is the phone's bars stood up: glass at night, milk by day,
+     the gate you stand in the one chromed thing on it. */
+  :root[data-skin="dream"] .desk-rail {
+    background: var(--dream-bar);
+    box-shadow: inset -1px 0 0 rgba(170, 226, 255, 0.35), 6px 0 18px rgba(2, 8, 48, 0.28);
+  }
+  :root[data-skin="dream"][data-theme="light"] .desk-rail {
+    --bg-panel: #eaf6ff;
+    --text-on-panel: #0a2250;
+    --text-on-panel-soft: #34547f;
+    box-shadow: inset -1px 0 0 #fff, 6px 0 18px rgba(20, 80, 140, 0.2);
+  }
+  :root[data-skin="dream"] .desk-gate--on,
+  :root[data-skin="dream"] .desk-gate--on:hover,
+  :root[data-skin="dream"] .desk-gate--on:focus-visible {
+    background: linear-gradient(180deg, #fff 0%, #e6f1fa 40%, #bdd4e9 50%, #aac6e0 54%, #dcebf7 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8), 0 3px 8px rgba(2, 10, 50, 0.32);
+    color: #0a2250;
+  }
+  :root[data-skin="dream"] .desk-gate--on::before { content: none; }
+  :root[data-skin="dream"] .desk-gate__due {
+    background: var(--metal);
+    box-shadow: 0 0 0 1px #5c9400;
+    color: var(--text-on-fill);
+    font-family: var(--font-figure);
+    padding: var(--sp-1) var(--sp-3);
+    border: 0;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  :root[data-skin="dream"] :is(.desk-fig__value, .desk-verdict__value) { font-family: var(--font-figure); }
+  /* The rail speaks in the style's own voice: sentence case, and a gate
+     a pill tall enough to press. */
+  :root[data-skin="dream"] .desk-gate { gap: var(--sp-4); padding-inline: var(--sp-4); border-radius: var(--r-pill); color: var(--text-on-panel); font-size: var(--fs-body); letter-spacing: 0; text-transform: none; }
+  :root[data-skin="dream"] .desk-gate--on { color: #0a2250; font-weight: 900; }
+  :root[data-skin="dream"] .desk-gate--on .desk-kbd { color: inherit; }
+  /* Where the places are a row of glyphs, a glyph takes no more room
+     than the station's: five and a count stand in the rail's width. */
+  :root[data-skin="dream"] .desk-rail:has(.desk-rail__stations) .desk-rail__places .desk-gate { gap: var(--sp-1); padding-inline: 0; }
+  :root[data-skin="dream"] .desk-rail:has(.desk-rail__stations) .desk-rail__places .desk-gate__due { padding-inline: var(--sp-2); }
+  @media (max-height: 799px) {
+    :root[data-skin="dream"] .desk-rail__places .desk-gate { gap: var(--sp-1); padding-inline: 0; }
+    :root[data-skin="dream"] .desk-rail__places .desk-gate__due { padding-inline: var(--sp-2); }
+  }
+  :root[data-skin="dream"] .desk-rail__list { gap: var(--sp-1); }
+  :root[data-skin="dream"] .desk-rail__mast { align-items: center; }
+  :root[data-skin="dream"] .desk-rail__head { align-items: center; }
+  :root[data-skin="dream"] .desk-rail__mast > .mark { width: 34px; height: 34px; }
+  :root[data-skin="dream"] .desk-rail__name { color: var(--text-on-panel); font-family: 'Zen Dots', var(--font-display); font-size: var(--fs-body); font-weight: 400; }
+  :root[data-skin="dream"] .desk-rail__help { height: 38px; padding: 0 var(--sp-5) 0 var(--sp-2); color: var(--text-on-panel); letter-spacing: 0; text-transform: none; }
+  :root[data-skin="dream"] .desk-kbd { border-radius: var(--r-plate); font-family: var(--font-figure); }
+
+  /* The pass at the rail's foot: the card itself, holographic, its band
+     in the plan's own colour with the credits and the goal on it. The
+     card that stood behind the case is only drawn while a refill moves
+     it. */
+  :root[data-skin="dream"] .desk-holder {
+    --holder-band: linear-gradient(180deg, #1784d2, #0c68b8 52%, #0a5aa4);
+    --holder-foot: #fff;
+    padding-top: 0;
+  }
+  :root[data-skin="dream"] .desk-holder--pro { --holder-band: linear-gradient(180deg, #ffd773, #f2b431 52%, #dd9612); --holder-foot: #2a1700; }
+  :root[data-skin="dream"] .desk-holder--max { --holder-band: linear-gradient(180deg, #3a3f63, #1b1f3f 52%, #0e1129); }
+  :root[data-skin="dream"] :is(.desk-holder__card, .desk-holder__slot) { top: -32px; opacity: 0; }
+  :root[data-skin="dream"] .desk-holder--refill .desk-holder__card { opacity: 1; }
+  :root[data-skin="dream"] .desk-holder__case {
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-panel);
+    background: linear-gradient(118deg, #fff 0%, #dff3ff 22%, #ffe3f7 40%, #fff6d6 52%, #dcffe6 66%, #d3ecff 82%, #fff 100%);
+    box-shadow: 0 0 0 1.5px #fff, 0 10px 22px rgba(1, 6, 34, 0.45);
+    color: #0a2250;
+  }
+  :root[data-skin="dream"][data-theme="light"] .desk-holder__case { box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px #8fc4e8, 0 8px 18px rgba(20, 80, 140, 0.28); }
+  :root[data-skin="dream"] .desk-holder--low .desk-holder__case { box-shadow: 0 0 0 2px var(--warning), 0 10px 22px rgba(1, 6, 34, 0.45); }
+  :root[data-skin="dream"] .desk-holder--out .desk-holder__case { box-shadow: 0 0 0 2px var(--danger), 0 10px 22px rgba(1, 6, 34, 0.45); }
+  /* The level's figures stand over their tube, not after it. */
+  :root[data-skin="dream"] .desk-holder__lv { grid-template-columns: auto auto minmax(0, 1fr); row-gap: 0; min-height: 66px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-panel) var(--r-panel) 0 0; color: #0a2250; }
+  :root[data-skin="dream"] .desk-holder__engr, :root[data-skin="dream"] .desk-holder__mark { width: 32px; height: 32px; }
+  :root[data-skin="dream"] .desk-holder__track { grid-column: 3; grid-row: 1; height: 7px; background: rgba(10, 60, 120, 0.2); box-shadow: inset 0 1px 2px rgba(10, 40, 90, 0.28); }
+  :root[data-skin="dream"] .desk-holder__track i { border-radius: var(--r-pill); background: linear-gradient(180deg, #8adcff, #0f82d6); }
+  :root[data-skin="dream"] .desk-holder__level { display: contents; font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; }
+  :root[data-skin="dream"] .desk-holder__level small { grid-column: 3; grid-row: 1; justify-self: end; margin-top: var(--sp-7); color: #2b4a78; font-size: var(--fs-caption-xs); font-weight: 400; }
+  :root[data-skin="dream"] .desk-holder__mark .ofr-mark__ink path { fill: #0a2250; }
+  :root[data-skin="dream"] .desk-holder__mark .ofr-mark__ink path:last-child { fill: #5aa400; }
+  :root[data-skin="dream"] .desk-holder__mark .ofr-mark__xp { fill: none; }
+  :root[data-skin="dream"] .desk-holder__row { border-top: 0; background: var(--holder-band); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85); color: var(--holder-foot); }
+  :root[data-skin="dream"] :is(.desk-holder__cr, .desk-holder__st) { gap: var(--sp-2); min-height: 60px; padding: var(--sp-3) var(--sp-4); border: 0; }
+  :root[data-skin="dream"] .desk-holder__st { position: relative; border-radius: 0 0 var(--r-panel); }
+  :root[data-skin="dream"] .desk-holder__st::before { content: ''; position: absolute; inset: var(--sp-4) auto var(--sp-4) 0; width: 1px; background: rgba(255, 255, 255, 0.5); }
+  :root[data-skin="dream"] .desk-holder :is(.desk-holder__fig, .desk-holder__fig small, .desk-holder__cr em, .desk-holder__st em, .desk-holder__st b) { color: var(--holder-foot); }
+  :root[data-skin="dream"] .desk-holder :is(.desk-holder__fig b, .desk-holder__st b) { font-family: 'Zen Dots', var(--font-display); font-size: var(--fs-lead); font-weight: 400; }
+  :root[data-skin="dream"] .desk-holder__fig small { font-family: var(--font-figure); font-weight: 400; }
+  :root[data-skin="dream"] .desk-holder :is(.desk-holder__cr em, .desk-holder__st em) { font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0; text-transform: none; }
+  :root[data-skin="dream"] .desk-holder__lamp { background: #c6ff4f; box-shadow: 0 0 6px #c6ff4f; }
+  :root[data-skin="dream"] .desk-holder--pro .desk-holder__lamp { background: #3f7d00; box-shadow: none; }
+  :root[data-skin="dream"] :is(.desk-holder__st--slightlyBehind, .desk-holder__st--behind) .desk-holder__lamp { background: #ffd35c; box-shadow: 0 0 6px #ffd35c; }
+
+  /* ── the day, on one pane of glass ── */
+  :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); border-color: var(--dream-glass-line); border-radius: var(--r-identity); background: var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 14px 34px rgba(1, 8, 50, 0.32); }
+  :root[data-skin="dream"] .tdy-desk__panel .seg__opt-latin { font-weight: 800; }
+  :root[data-skin="dream"] .tdy-desk__panel :is(.seg__opt-fig, .tdy-seg--two .seg__opt-latin) { font-family: 'Zen Dots', var(--font-display); font-weight: 400; }
+  :root[data-skin="dream"] .tdy-desk__panel .seg__opt-sub { font-size: var(--fs-caption); font-weight: 700; }
+  :root[data-skin="dream"] .tdy-desk__panel .tdy-lines { border-bottom: 0; }
+  :root[data-skin="dream"] .tdy-desk__panel .tdy-line__head { padding-top: 0; column-gap: var(--sp-4); }
+  :root[data-skin="dream"] .tdy-desk__panel .tdy-line__name { font-size: var(--fs-body); font-weight: 800; }
+  :root[data-skin="dream"] .tdy-desk__panel .lane__tick { width: 22px; height: 22px; }
+  :root[data-skin="dream"] .tdy-desk__panel .tdy-line:not(.tdy-line--off) .tdy-line__head .lane__tick {
+    border-color: transparent;
+    border-radius: var(--r-plate);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--lane-color, var(--accent2)) 12%, #fff), var(--lane-color, var(--accent2)) 45%);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--lane-color, var(--accent2)) 55%, transparent);
+    color: #04103c;
+  }
+  :root[data-skin="dream"][data-theme="light"] .tdy-desk__panel .tdy-line:not(.tdy-line--off) .tdy-line__head .lane__tick { background: linear-gradient(180deg, color-mix(in srgb, var(--lane-color, var(--accent2)) 55%, #fff), var(--lane-color, var(--accent2)) 45%); color: #fff; }
+  /* The rows, the figures and the week end with the pane: no second rule
+     across it. */
+  :root[data-skin="dream"] .tdy-desk__day { margin: 0; padding: 0; border: 0; gap: var(--sp-4); }
+  :root[data-skin="dream"] .tdy-day--strip { gap: 0; border: 0; border-radius: var(--r-card); background: var(--dream-track); box-shadow: var(--dream-well); }
+  :root[data-skin="dream"] .tdy-day--strip .tdy-day__cell { padding-block: var(--sp-3); background: none; }
+  :root[data-skin="dream"] .tdy-day--strip .tdy-day__fig { font-weight: 400; }
+  :root[data-skin="dream"] .tdy-day--strip .tdy-day__fig small { font-family: var(--font-figure); font-size: var(--fs-caption-xs); font-weight: 400; }
+  :root[data-skin="dream"] .tdy-day--strip .tdy-day__what { color: var(--text-secondary); font-weight: 700; }
+  :root[data-skin="dream"] .desk-week__n { font-family: var(--font-figure); font-size: var(--fs-caption); font-weight: 400; }
+  :root[data-skin="dream"] .desk-week__d { color: var(--text-primary); font-size: var(--fs-caption); font-weight: 500; }
+  :root[data-skin="dream"] .desk-week__bar { background: linear-gradient(180deg, rgba(226, 246, 255, 0.95), rgba(110, 180, 240, 0.75) 40%, rgba(70, 130, 215, 0.75)); }
+  :root[data-skin="dream"][data-theme="light"] .desk-week__bar { background: linear-gradient(180deg, #d6eeff, #6cb4ea 40%, #3f8fd0); }
+  :root[data-skin="dream"] .desk-week__day--today .desk-week__bar { background: linear-gradient(180deg, #f4ffd2, #b7f23a 40%, #8ed60a); box-shadow: 0 0 10px rgba(180, 250, 60, 0.6); }
+
+  /* ── the disc's stage: the minutes and the key on a breath of dark ── */
+  :root[data-skin="dream"] .tdy-desk .tdy-dial__line b { font-size: var(--fs-heading); }
+  :root[data-skin="dream"] .tdy-desk .tdy-key { gap: var(--sp-3) var(--sp-7); color: var(--text-primary); font-size: var(--fs-body); font-weight: 700; }
+  :root[data-skin="dream"] .tdy-desk .tdy-key b { font-weight: 400; }
+  :root[data-skin="dream"] .tdy-desk .tdy-dial__line:not(.tdy-recap)::before {
+    content: '';
+    position: absolute;
+    inset: -44px -130px -100px;
+    z-index: -1;
+    background: radial-gradient(50% 50% at 50% 50%, var(--dream-dusk) 0%, var(--dream-dusk) 38%, transparent 100%);
+    pointer-events: none;
+  }
+  :root[data-skin="dream"] .btn-depart--gate { min-height: 70px; font-size: var(--fs-title); }
+  :root[data-skin="dream"] .desk-run__panel {
+    border-color: var(--dream-glass-line);
+    border-radius: var(--r-identity);
+    background: var(--dream-glass);
+    box-shadow: var(--dream-glass-lip), var(--elev-hang);
+  }
+  /* The desk's own panels are panes of the same glass, and what a panel
+     shows of an exercise stands on a lit screen let into it. */
+  :root[data-skin="dream"] :is(.desk-band, .desk-linedoors, .desk-station__line, .dict-dock, .gate-panel, .lib-home__featured, .prc-panel, .desk-pane--kaiwa, .desk-prow, .desk-hero, .desk-grades, .desk-rec, .desk-sealed, .dict-entry--band, .anl-card__open, .anl-desk__words, .anl-desk__points, .rad-plate, .desk-lookup .dict-entry, .desk-settings__page .slip, .desk-settings__page .stg-foot) {
+    border-color: var(--dream-glass-line);
+    border-radius: var(--r-identity);
+    background: var(--dream-glass);
+    box-shadow: var(--dream-glass-lip), 0 8px 20px rgba(1, 8, 50, 0.18);
+  }
+  :root[data-skin="dream"] .desk-hero { border-color: var(--sel-line); }
+  :root[data-skin="dream"] :is(.desk-grades, .desk-station__line, .desk-rec) { overflow: hidden; }
+  :root[data-skin="dream"] .desk-rec > * { background: transparent; }
+  :root[data-skin="dream"] .desk-split :is(.radical-tile[aria-current="page"], .rad-door[aria-expanded="true"]) { border-color: var(--sel-line); background: var(--dream-lit), var(--dream-glass); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  /* What is let into a pane is a well, not a second pane. */
+  :root[data-skin="dream"] :is(.anl-desk__words .anl-words__item, .bkd-point, .anl-slip__field) { border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent); background: color-mix(in srgb, var(--dream-track) 55%, transparent); box-shadow: var(--dream-well); }
+  :root[data-skin="dream"] .desk-grade__bar { height: 5px; background: var(--dream-track); box-shadow: var(--dream-well); }
+  :root[data-skin="dream"] :is(.dict-plate, .desk-band .desk-source__row, .desk-band .desk-source__cells > *) { background: transparent; }
+  /* The band's own search is let into its head: no second frame round it. */
+  :root[data-skin="dream"] .desk-band__head > .console { padding: 0; border: 0; background: none; box-shadow: none; }
+  :root[data-skin="dream"] .desk-session > .lvlbar { background: none; box-shadow: none; }
+  :root[data-skin="dream"] .desk-session > .lvlbar :is(.lvlbar__level, .lvlbar__xp) { color: var(--text-primary); }
+  :root[data-skin="dream"] .desk-rhythm { border-radius: 0 0 var(--r-panel) var(--r-panel); background: var(--dream-track); }
+  :root[data-skin="dream"] :is(.desk-spec, .prc-spec, .desk-sample, .desk-parts) {
+    border-color: var(--dream-bezel-line);
+    border-radius: var(--r-card);
+    background: var(--dream-screen);
+    box-shadow: inset 0 0 18px rgba(20, 90, 190, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: var(--text-primary);
+    --exam-ink: #80570f;
+  }
+  :root[data-skin="dream"] :is(.prc-spec__field, .desk-spec__field) { border-color: #fff; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.85); box-shadow: inset 0 2px 5px rgba(20, 80, 150, 0.22), 0 0 0 1px rgba(20, 110, 180, 0.2); }
+  :root[data-skin="dream"] .prc-spec__opt { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-key); }
+  :root[data-skin="dream"][data-theme="light"] .desk-rhythm {
+    --bg-panel: #dcf0fc;
+    --text-on-panel: #0a2250;
+    --text-on-panel-soft: #34547f;
+  }
+  /* A paper's page and the reader's line are lit screens set in glass:
+     the head and the foot on the glass, the Japanese on the screen. */
+  :root[data-skin="dream"] :is(.desk-book, .anl-slab) {
+    border: 1px solid var(--dream-frame-line);
+    border-radius: var(--r-frame);
+    background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+  }
+  :root[data-skin="dream"] .desk-book > :is(.desk-book__head, .desk-book__foot) { border: 0; }
+  :root[data-skin="dream"] .desk-book > .desk-book__body.skn-lit,
+  :root[data-skin="dream"] .anl-subs__stage.skn-lit {
+    margin-inline: 14px;
+    border-radius: var(--r-screen);
+    background: var(--dream-screen);
+    box-shadow: inset 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.22), 0 0 26px rgba(140, 220, 255, 0.4);
+    color: var(--text-primary);
+  }
+  :root[data-skin="dream"] .desk-choice:not([class*="choice--"]) { border-color: transparent; background: var(--dream-key); box-shadow: var(--dream-key-ring); }
+  :root[data-skin="dream"] .desk-choice--on,
+  :root[data-skin="dream"] button.desk-choice--on:not(:disabled):is(:hover, :focus-visible) { border-color: var(--sel-line); background: var(--dream-lit); }
+  :root[data-skin="dream"] .desk-choice--on .desk-choice__o { border-color: var(--accent2); background: var(--accent2); color: #fff; }
+  /* The lesson's two columns are panes as the run's are, and its gate
+     stands on glass where the lesson passes under it. */
+  :root[data-skin="dream"] :is(.tour-route, .tour-ledger) {
+    padding: var(--sp-6) var(--sp-5);
+    border: 1px solid var(--dream-glass-line);
+    border-radius: var(--r-identity);
+    background: var(--dream-glass);
+    box-shadow: var(--dream-glass-lip), var(--elev-hang);
+  }
+  :root[data-skin="dream"] .stage .tour--desk .tour__foot { margin-inline: 0; padding: var(--sp-5); border-radius: var(--r-identity); background: var(--dream-bar); }
+  /* The bezel is drawn outside its screen, and the column cuts at its
+     own edge: the screen steps in by the bezel's width. */
+  /* The run's column scrolls, so it cuts what is drawn past it: here it
+     reaches into the gaps on either side and under it, and what it holds
+     keeps its place, its shadow whole. */
+  :root[data-skin="dream"] .screen.desk-run.desk-run--panels > .stage { width: auto; margin: 0 calc(-1 * var(--sp-5)) calc(-1 * var(--sp-5)); padding-block: 0 var(--sp-5); padding-inline: calc(var(--sp-5) + max(0px, (100% - var(--card-w)) / 2)); }
+  /* In the entry beside a card, that screen is let into the glass and
+     the figures stand on the glass itself. */
+  :root[data-skin="dream"] .dict-entry--band .dict-form { gap: 0; background: none; }
+  :root[data-skin="dream"] .dict-entry--band .dict-form :is(.record, .records__cell) { background: none; }
+  :root[data-skin="dream"] .dict-entry--band .dict-form__sheet { margin: var(--sp-3); border-radius: var(--r-card); box-shadow: 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.18); }
+  /* An offer's two halves stand side by side in one frame. */
+  :root[data-skin="dream"] .ofr { border-color: var(--dream-glass-line); }
+  :root[data-skin="dream"] .ofr__body { margin-top: 0; padding-inline: var(--sp-6); border-top: 0; border-radius: 0; }
+  /* The answers' keys stand on the ground as the card does. */
+  :root[data-skin="dream"] .gl-dock--desk { background: none; }
+  /* A run without panels: its key stands on the ground, on no slab. */
+  :root[data-skin="dream"] .screen > .stage > .stage__foot:not(.browse-nav) { background: none; }
+  /* No screen's edge to run into here: the answers' bar is a slab. */
+  :root[data-skin="dream"] :is(.gms-dock, .gms-end__foot) { border: 1px solid var(--dream-glass-line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 30px rgba(2, 10, 50, 0.3); }
+  :root[data-skin="dream"] .gms-end__foot { bottom: var(--sp-5); margin-inline: 0; padding: var(--sp-4); border-radius: var(--r-panel); }
+  /* A deck's cards are a table on one pane of glass, and the form that
+     edits one a slip of the bar's own plastic over it: the rows pass
+     under, so nothing shows through. */
+  :root[data-skin="dream"] .dk-cards { overflow: hidden; border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
+  :root[data-skin="dream"] .dk-card { padding-inline: var(--sp-4); }
+  :root[data-skin="dream"] .desk-deck__slot--edit { padding: var(--sp-3) var(--sp-4) var(--sp-4); border: 1px solid var(--dream-glass-line); border-radius: var(--r-panel); background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 14px -8px rgba(2, 10, 50, 0.3); }
+  :root[data-skin="dream"] .desk-deck__slot--edit .deckdetail-form { padding: 0; border: 0; background: none; box-shadow: none; }
+  :root[data-skin="dream"] :is(.exam-dock, .gl-dock) { border-radius: var(--r-panel); }
+  /* The ground is the wide one: the phone's stands upright. The strip
+     kept for a scrollbar is drawn by no layer of the page, so the bar is
+     always there (for a cursor: a finger's takes no room) and its track is
+     the ground's own right edge, from the sky to the water; a browser that
+     draws no track (Firefox) gets the ground's middle. A screen that never
+     scrolls keeps no strip. */
+  :root[data-skin="dream"] {
+    --dream-ground: url('/skin/dream/2/ground-night-wide.webp');
+    --dream-edge: linear-gradient(180deg, #07213f 0%, #0c3960 20%, #194f7d 38%, #235d8a 46%, #1d6796 55%, #186d9c 65%, #1976a4 75%, #238bae 87%, #30a0b3 100%);
+    background-color: #1a5f94;
+  }
+  :root[data-skin="dream"][data-theme="light"] {
+    --dream-ground: url('/skin/dream/2/ground-day-wide.webp');
+    --dream-edge: linear-gradient(180deg, #93d1f7 0%, #a3d9f5 20%, #b3e3f5 38%, #c2eaf7 55%, #caecf6 75%, #d7f1f6 87%, #e5f5f4 100%);
+    background-color: #c4ecf8;
+  }
+  :root[data-skin="dream"]:is(:has(.tdy--print), :has(.desk-front), :has(.desk-run), :has(.pvp-run--race)) { scrollbar-gutter: auto; }
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      :root[data-skin="dream"]:not(:has(.tdy--print), :has(.desk-front), :has(.desk-run), :has(.pvp-run--race)) {
+        overflow-y: scroll;
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      :root[data-skin="dream"]::-webkit-scrollbar-track { background: var(--dream-edge); }
+    }
+  }
+  /* The front door: the lake as wide as the window, its foot on the
+     window's. 辻 hangs in the open sky over Fuji, whose peak is 47.4% of
+     the picture up and an eighth of its width right of the middle; the way
+     in ends over the train, whose roof is 38.6% up. */
+  :root[data-skin="dream"] .desk-front.brd-lake {
+    --lake: url('/skin/dream/2/lake-night-wide.webp');
+    --lake-tall: max(100vh, 62.5vw);
+  }
+  :root[data-skin="dream"][data-theme="light"] .desk-front.brd-lake { --lake: url('/skin/dream/2/lake-day-wide.webp'); }
+  :root[data-skin="dream"] .desk-front.brd-lake::before { background: var(--lake) center bottom / cover no-repeat; }
+  :root[data-skin="dream"] .desk-front .desk-front__block:not(.desk-front__block--auth) {
+    grid-template-rows: calc(100% - var(--lake-tall) * 0.386 - 66px - var(--sp-5)) auto minmax(0, 1fr);
+  }
+  /* The sign-in's card has an edge here and so more height: its row grows
+     past the middle before its head is cut. */
+  :root[data-skin="dream"] .desk-front .desk-front__block--auth {
+    grid-template-rows: minmax(calc(50% + var(--sp-9) + var(--sp-3) - 33px), auto) auto minmax(0, 1fr);
+  }
+  :root[data-skin="dream"] .desk-front .desk-front__block--auth > .desk-front__above { padding-top: var(--sp-5); }
+  :root[data-skin="dream"] .desk-front__below > .brd__link { color: var(--text-primary); font-weight: 700; text-shadow: 0 0 4px var(--dream-breath), 0 1px 12px var(--dream-breath); }
+  :root[data-skin="dream"] .desk-front .desk-front__hub {
+    --hub: min(420px, 100vh - var(--lake-tall) * 0.474 - var(--sp-7));
+    top: calc((100vh - var(--lake-tall) * 0.474) / 2 + var(--sp-2));
+    left: calc(50% + var(--lake-tall) * 0.2);
+    width: var(--hub);
+    height: var(--hub);
+    border: 0;
+    background: url('/skin/dream/2/mark.webp') center / contain no-repeat;
+    filter: drop-shadow(0 22px 32px rgba(1, 8, 50, 0.5));
+  }
+  :root[data-skin="dream"] .desk-front__hub > .mark { opacity: 0; }
+  :root[data-skin="dream"] .desk-front :is(.brd__q, .brd-tagline) { color: var(--text-primary); font-weight: 800; text-shadow: 0 0 4px var(--dream-breath), 0 1px 12px var(--dream-breath); }
+  :root[data-skin="dream"] .desk-front__door-btn { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); font-weight: 800; }
+  :root[data-skin="dream"] .desk-front__door { color: var(--text-primary); font-weight: 600; text-shadow: 0 0 6px var(--dream-breath); }
+  /* A run's three columns each scroll, and cut a shadow at their sides:
+     here it falls narrower than what throws it, and is whole. */
+  :root[data-skin="dream"] :is(.desk-run__left, .desk-run__side) > :is(.desk-run__panel, .desk-sealed) {
+    box-shadow: var(--dream-glass-lip), 0 22px 20px -20px rgba(2, 8, 48, 0.5);
+  }
+  :root[data-skin="dream"] .desk-run .prompt-card--footed {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 30px 26px -26px rgba(1, 6, 34, 0.62);
+  }
+  /* A level gained, docked in a run's column: the card alone, at the
+     column's width and the height the column steps down by. */
+  :root[data-skin="dream"] :is(.desk-run__left, .desk-run__side) > .levelup--dream {
+    container-type: inline-size;
+    height: auto;
+    aspect-ratio: 272 / 172;
+    overflow: clip;
+  }
+  :root[data-skin="dream"] .levelup--dream:not(.levelup--scene) .levelup__stage { --lu-u: calc(100cqw / 172); top: 50%; }
+  :root[data-skin="dream"] .levelup--dream:not(.levelup--scene) .levelup__plate { rotate: -3deg; box-shadow: 0 0 0 1.5px #fff, 0 0 14px rgba(150, 235, 255, 0.6); }
+  :root[data-skin="dream"] .levelup--dream:not(.levelup--scene) :is(.levelup__hoop, .levelup__halo-ring) { display: none; }
+  :root[data-skin="dream"] .desk-spec__chip--point { color: color-mix(in srgb, var(--line-color) 40%, var(--text-primary)); }
+  /* ── 夢 — end of Dream lake on the desk ── */
 }
 @media (min-width: 1100px) {
   /* ── 遊び — the solo games on the desk (plan 359) ──

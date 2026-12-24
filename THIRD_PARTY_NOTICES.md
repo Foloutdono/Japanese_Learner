@@ -177,8 +177,10 @@ https://github.com/chrisstaite/lameenc
 
 ## Typefaces
 
-Noto Sans JP and Noto Serif JP (Google) and Space Grotesk (Florian
-Karsten), bundled through `@fontsource/*`, are used under the SIL Open
+Noto Sans JP and Noto Serif JP (Google), Space Grotesk (Florian
+Karsten) and, for the Dream lake style, M PLUS Rounded 1c (The Rounded
+M+ Project Authors), Zen Dots (The Dots Project Authors) and DotGothic16
+(Fontworks), bundled through `@fontsource/*`, are used under the SIL Open
 Font License 1.1. https://openfontlicense.org/
 
 The app's mark, 辻 (`frontend/brand/`, `frontend/src/components/ui/markPaths.js`

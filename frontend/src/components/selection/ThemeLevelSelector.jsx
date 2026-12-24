@@ -53,7 +53,7 @@ export default function ThemeLevelSelector({ session, theme, onSelect, selected 
     code: THEME_LEVEL_JP[key],
     codeLang: 'ja',
     name: themeLevelLabel(t, key),
-    hint: `${counts[key] ?? 0} ${t.wordNoun}`,
+    hint: t.wordCount(counts[key] ?? 0),
   }))
 
   return <RouteStops stops={stops} selected={selected} onSelect={onSelect} linkTo={linkTo} />

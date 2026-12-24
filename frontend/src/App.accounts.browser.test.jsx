@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { pastStyle } from './testing/boardingStyle'
 
 // ── Signing out, and boarding the next account ───────────────────
 // The signed-out continuum (Welcome → the sign-in → the boarding) is
@@ -154,7 +155,8 @@ describe('the boarding reached on a stale address', () => {
     await settle(300)
     expect(screen.container.querySelector('.brd')).not.toBeNull()
 
-    // The two questions, then the card (plan 247), issued as it stands.
+    // The style, the two questions, then the card (plan 247), issued as it stands.
+    await pastStyle()
     await click(screen, '[data-kana="both"]')                    // → the level list
     await click(screen, '[data-level="N5"]')
     await click(screen, '[data-action="continue"]')              // → the card, filled in
@@ -186,6 +188,7 @@ describe('a card kept at the boarding\'s gate', () => {
 
     const screen = await render(<App />)
     await settle(300)
+    await pastStyle()
     await click(screen, '[data-kana="both"]')
     await click(screen, '[data-level="N5"]')
     await click(screen, '[data-action="continue"]')

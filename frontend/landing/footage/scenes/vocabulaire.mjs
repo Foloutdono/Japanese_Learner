@@ -13,6 +13,10 @@ async function rightChoice(page, h) {
 export default {
   id: 'vocabulaire',
   start: '/learn/vocab/N5',
+  async still(page, h) {
+    await h.press(page.locator('button.platform-card').first(), { after: 2200 })
+    await h.press(page.locator('.flashcard'), { after: 1500 })
+  },
   async run(page, h) {
     await h.beat(1400)
     await h.press(page.locator('button.platform-card', { hasText: 'Mot → sens' }), { after: 3000 })

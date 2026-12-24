@@ -10,6 +10,13 @@ export default {
       try { h.phrases.push(...(await r.json()).phrases) } catch { /* not JSON */ }
     })
   },
+  async still(page, h) {
+    await h.press(h.desk ? page.locator('button.prc-go') : page.locator('button.route-stop').first(), { after: 2400 })
+    await h.press(page.locator('button.clip-player__play'), { after: 1200 })
+    await h.type(page.locator('input.field--page'), h.phrases[0].romaji.replace(/[.。!?]$/, ''), { delay: 8 })
+    await page.keyboard.press('Enter')
+    await h.beat(2600)
+  },
   async run(page, h) {
     await h.beat(1400)
     // The phone boards from the level; the desk has N5 open and boards from it.

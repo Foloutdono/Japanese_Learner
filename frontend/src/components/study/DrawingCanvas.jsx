@@ -7,7 +7,9 @@ import { UndoIcon, CheckIcon } from '../ui/Icons'
 import { api } from '../../lib/origin'
 
 // The board stays a fixed sumi slab: it's the writing surface, and it
-// has to stay dark enough for pale ink in either theme.
+// has to stay dark enough for pale ink in either theme. A style with a
+// paper of its own says so in --brush-board (Dream lake's is clear: the
+// sheet draws the paper under the canvas, and hands the brush a dark ink).
 const CANVAS_BOARD_COLOR = '#201d24'
 
 // The ink is the 筆 the sheet defines (see the brush block in
@@ -151,7 +153,8 @@ function Canvas({ canvasRef, onClear, resetKey, ghost, eraser = true }) {
     // The board is wiped with the filter off — a blurred brush must
     // not soften the edges of the slab it's drawn on.
     ctx.filter = 'none'
-    ctx.fillStyle = CANVAS_BOARD_COLOR
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--brush-board').trim() || CANVAS_BOARD_COLOR
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     applyBrush(ctx)
     onClear?.()

@@ -20,11 +20,13 @@ in. The page works without that script.
 | `content.mjs` | The figures, counted from the decks the app serves. |
 | `tokens.mjs` | The app's tokens, copied. `src/landing.test.js` holds them equal to `index.css`. |
 | `page.mjs` | The renderer: the sections, the SEO head, the JSON-LD. |
-| `landing.css` | The stylesheet, phone first, inlined at build. |
+| `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, and the station's look. |
+| `dream.css` | Dream lake over it, the page's own style (plan 360, "The two styles" below), inlined after it. |
 | `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` and `public/robots.txt`. |
-| `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.png`, `og-en.png`, `og-es.png`). |
+| `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.jpg`, `og-en.jpg`, `og-es.jpg`). |
 | `../public/landing/landing.js` | The client script. Not built; served as written. |
-| `footage/` | `npm run landing:footage`: films the feature clips (plan 283, "Footage" below). |
+| `footage/` | `npm run landing:footage`: films the feature clips (plan 283, "Footage" below); `npm run landing:stills`: photographs the same screens in Dream lake. |
+| `../public/landing/app/` | Those photographs, by language. Not built; retaken by the script. |
 
 The built pages are committed, as `public/privacy.html` is: Vite copies
 `public/` as it is, so the deployment needs no step of its own.
@@ -32,6 +34,40 @@ The built pages are committed, as `public/privacy.html` is: Vite copies
 palette (`src/lib/audio/recipes.js` and the trims in `settings.js`), run
 `npm run landing`** and commit what it writes. `src/landing.test.js` fails
 until you do.
+
+## The two styles
+
+The page wears **Dream lake**, by night or by day as the visitor's theme
+has it, and the station for whoever's device keeps the app in the
+station: the head script reads the app's own key (`jp-skin`) before the
+first paint. The footer's switch, drawn by the script, is the app's own
+choice made from here: it keeps it under the same key, marked to go up
+to the account at the next sign-in. A visitor who has never chosen and presses
+Board or signs in meets the app in Dream lake too (`index.html`,
+`stores/skin.js`), where the boarding asks which one they want; a
+learner past the boarding who never chose keeps the station.
+
+- **`dream.css` holds what the style is made of**, on the app's tokens
+  (`tokens.mjs`, `DREAM_*`, held equal by the test). Where a thing stands
+  is `landing.css`'s, for both.
+- **The two legal pages wear it too** (`public/privacy.html`,
+  `public/delete-account.html`): written by hand, not built here, each
+  carries the station's paper itself and takes Dream lake from
+  `public/landing/legal.css`, by the same rule as the page. Its inks are
+  the app's, held equal by `src/legalPages.test.js`.
+- **The front** is a picture of the lake built with the app's own
+  (`scripts/dream-lake`, `front-night`, `front-day`; a phone's is
+  Today's). The words stand in its sky and nothing covers the train.
+- **The four lines** turn round a disc as the app's dial does, in place
+  of the station's four plates on a map.
+- **What the app shows** in the frame is a photograph of the app itself,
+  in the page's language and theme (`public/landing/app/`), until the
+  same scenes are filmed in the style and in the bucket. Then set
+  `DREAM_CLIPS` in `config.mjs` to true, never before: every visit would
+  ask for files that are not there.
+- **The demos sound** in the voices of the style the page wears.
+- The share cards (`og.mjs`) are its front by night, whatever the
+  visitor's theme.
 
 ## Motion
 
@@ -189,6 +225,17 @@ looks for its still, and only a still that loads brings in a player.
 
 The shot list, with what to film in each slot, is the canvas's "Footage
 slots" board.
+
+### Photographing the app in Dream lake (plan 360)
+
+`npm run landing:stills` takes each scene's `still()` on the seeded
+learner (the same set-up as the filming, below), on a phone and at the
+desk, by night and by day, in the page's three languages, and writes
+`public/landing/app/<lang>/<id>[-desk]-<night|day>.webp`, committed.
+Name a scene, `--phone` or `--desk`, `--lang=fr`, `--theme=dark` to take
+some of them, and `--build` after a change to the app. **Retake them when
+a screen they show changes.** The scenes filmed in the style are
+`npm run landing:footage -- --dream`, uploaded under `<id>-dream`.
 
 ### Filming the feature clips (plan 283)
 

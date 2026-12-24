@@ -20,6 +20,8 @@ import RushLine from './RushLine'
 import { RecapLine } from './RecapLine'
 import { useCredits } from '../../stores/credits'
 import { useProfileSummary } from '../../stores/profileSummary'
+import { useSkin } from '../../stores/skin'
+import { useShownTheme } from '../../stores/theme'
 import { useLearnerModes, setExtraModes, MODE_LINES } from '../../stores/learnerModes'
 import { publishLeft } from '../../stores/gateRun'
 import { runFit, isFreeLane, laneFreeShare, nextCreditClock, refillClock } from '../../domain/credits'
@@ -40,7 +42,8 @@ import { TodayDay } from './TodayDay'
 import { DuelKey } from '../pvp/DuelKey'
 import { DuelBoard } from '../pvp/DuelRow'
 import { TodayPrint, PrintTitle } from './TodayPrint'
-import { BELOW, PRINT, at, printHour, printName, printVars, usePrintFrame, preloadPrint } from './print/usePrint'
+import { BELOW, at, frameOf, lookOf, printHour, printName, printVars, usePrintFrame, preloadPrint } from './print/usePrint'
+import { dreamName } from './print/dreamLake'
 import { MissionsGate } from '../missions/Missions'
 import { ReferralNotice } from '../referral/Referral'
 
@@ -291,17 +294,19 @@ function unitOf({ taken, cut, chosenTotal, owed }, t) {
 }
 
 function DialCount({ run, t, roll = null }) {
+  // Three figures: a style whose digits are wide sets them smaller.
+  const long = Math.max(run.taken, roll?.from ?? 0) > 99 ? ' tdy-dial__count--long' : ''
   return (
     <>
       {roll ? (
         // 途中下車 (plan 250, B4·a): the count rolls down from what the gate
         // held before the run to what it holds now.
-        <span className="tdy-dial__count tdy-dial__count--roll">
+        <span className={`tdy-dial__count tdy-dial__count--roll${long}`}>
           <Odometer value={roll.rolled ? run.taken : roll.from} />
           <span className="sr-only">{run.taken}</span>
         </span>
       ) : (
-        <span className="tdy-dial__count">{run.taken}</span>
+        <span className={`tdy-dial__count${long}`}>{run.taken}</span>
       )}
       <span className="tdy-dial__unit">{unitOf(run, t)}</span>
     </>
@@ -334,16 +339,22 @@ function DialTime({ run, t, lang, style }) {
 // phone's layout takes the desk's.
 function usePrint(layout, anchorRef, hourOverride = null) {
   const now = useMinute()
+  const dream = useSkin() === 'dream'
+  const theme = useShownTheme()
   // A month's finish is a night's, whatever the hour (plan 250, B3·b).
-  const hour = hourOverride ?? printHour(now)
-  // The season's print at that hour (plan 261).
-  const look = printName(now, hour)
+  // Dream lake has two (plan 360), and the theme says which.
+  const hour = hourOverride ?? (dream ? (theme === 'light' ? 'day' : 'night') : printHour(now))
+  // The season's print at that hour (plan 261), or the lake at it.
+  const lookAt = h => (dream ? dreamName(h === 'night' ? 'dark' : 'light') : printName(now, h))
+  const look = lookAt(hour)
   const [frameRef, box] = usePrintFrame(layout, anchorRef)
   const print = box?.print ?? layout
-  const frame = PRINT.frames[print]
+  const frame = frameOf(look, print)
   return {
     now, hour, look, frame, frameRef, box, print: box?.print ?? null,
-    style: printVars(look, print, box), dial: { frame, disc: PRINT.prints[look].disc },
+    // The night's look, which a month's finish turns to (plan 250).
+    nightLook: lookAt('night'),
+    style: printVars(look, print, box), dial: { frame, disc: lookOf(look).disc },
   }
 }
 
@@ -860,7 +871,7 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   const { frame } = p
   const nightFalls = kind === 'month' && p.hour !== 'night'
   // The night the finish turns to: the season's (plan 261).
-  const nightLook = printName(p.now, 'night')
+  const { nightLook } = p
   useEffect(() => {
     if (kind === 'month' && p.print) preloadPrint(nightLook, p.print)
   }, [kind, p.print, nightLook])

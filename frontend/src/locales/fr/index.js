@@ -139,6 +139,8 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
+  // 夢の湖 (plan 360): the view Dream lake's Today stands on.
+  dreamView:         'le lac de rêve',
   printViews: {
     'spring-dawn': 'l’aube de printemps', 'spring-day': 'les cerisiers dans la brume',
     'spring-dusk': 'les oies qui repartent', 'spring-night': 'la lune voilée',
@@ -201,7 +203,7 @@ const nav = {
   // ── 定期券 — la carte, face et dos (plan 173) ──
   cardFree:           'Gratuit',
   cardPaid:           'Pass',
-  cardFareFree:       'Pratique · verrouillée',
+  cardFareFree:       'Crédit du jour',
   cardTurn:           'Retourner la carte',
   cardLevelTo:        (a, b) => `Niveau ${a} → ${b}`,
   cardJourney:        'État du trajet',
@@ -650,7 +652,7 @@ const quiz = {
   readingsCap:         "15 lectures, c'est le maximum pour cette carte.",
   modeWriteDesc:     'Le sens seul. Trace le caractère, trait par trait.',
   // Paramétré sur le nom de l'élément étudié ("kanji" ou "mot" — voir
-  // kanjiNoun/wordNoun plus bas et vocabKanjiModes dans quizModes.js).
+  // kanjiNoun/wordCount plus bas et vocabKanjiModes dans quizModes.js).
   // C'étaient des chaînes fixes disant "kanji" quel que soit l'écran,
   // si bien que le sélecteur de mode du vocabulaire annonçait
   // « QCM (kanji → sens) » pour un deck de mots. Les deux noms sont
@@ -1966,7 +1968,7 @@ const misc = {
   unmute:  'Activer le son',
   readingsMore: (n) => `${n} lecture${n > 1 ? 's' : ''} de plus — la fiche du dictionnaire les donne toutes`,
   kanjiNoun: 'kanji',
-  wordNoun:  'mot',
+  wordCount: (n) => `${n} mot${n > 1 ? 's' : ''}`,
   // Affiché par components/study/SessionError quand une session n'a
   // rien à montrer ET que la dernière requête a échoué — cet état
   // n'affichait auparavant qu'un cadre vide, sans explication ni moyen
@@ -2179,6 +2181,12 @@ const settings = {
   sound:             'Son',
   ambiance:          'Ambiance',
   theme:             'Thème',
+  // 衣替え (plan 360): the app's two styles, offered in the boarding and
+  // on Display; a name, and what it is made of.
+  skin:              'Style',
+  skinHint:          'Change l’apparence et les sons de l’appli, rien d’autre.',
+  skinName:          { station: 'Gare', dream: 'Lac de rêve' },
+  skinSays:          { station: 'Estampes, papier et or', dream: 'Verre, lumière et console des années 2000' },
   language:          'Langue',
   languageSample:    'Aujourd’hui · Dictionnaire',
   account:           'Compte',
@@ -2660,6 +2668,8 @@ const boarding = {
   // L’accueil : l’étiquette de chaque démo.
   brdDemoTag: { kanji: 'Kanji', vocab: 'Vocabulaire', grammar: 'Grammaire', dictation: 'Dictée', reading: 'Lecture', kana: 'Kana', translation: 'Traduction', analyzer: 'Analyseur', exam: 'Examen blanc' },
   // Les questions.
+  brdStyleQ: 'Choisis ton style',
+  brdStyleHint: 'La même appli en deux styles, chacun avec ses sons. Tu peux en changer quand tu veux dans les Réglages.',
   brdKanaQ: 'Tu sais lire ça ?',
   brdKana: { hiragana: 'Hiragana', katakana: 'Katakana', both: 'Les deux', none: 'Pas encore' },
   brdKanaWord: { sushi: 'sushi', hotel: 'hôtel', station: 'gare' },
@@ -2813,7 +2823,7 @@ const boarding = {
   // 机 (plan 140) : la colonne du bureau, son nom pour un lecteur
   // d’écran et ses arrêts, un par question.
   brdBuildingAria: 'Préparation de ton trajet',
-  brdStop: { kana: 'Kana', level: 'Niveau', card: 'Carte' },
+  brdStop: { style: 'Style', kana: 'Kana', level: 'Niveau', card: 'Carte' },
   // La fin de la première course (screens/RideReading.jsx).
   brdEnter: 'Entrer en gare',
   // 辻 on a phone (plan 168): the kana over the lines' hub, the board's

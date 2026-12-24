@@ -53,10 +53,19 @@
             ? saved
             : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
           document.documentElement.setAttribute('data-theme', theme)
-          // --bg-main of each theme (index.css :root / [data-theme=light]);
-          // mirrored in NavControls.jsx's THEME_COLOR, keep the two in step.
+          // The style (plan 360, stores/skin.js): the station is no
+          // attribute at all. The colours are domain/skin.js's
+          // CHROME_COLOR; domain/skin.test.js holds the two equal.
+          // Asked by the landing page's Board or its sign-in
+          // (lib/frontEntry.js), the app opens in the style that page
+          // wears unasked, Dream lake, until the learner has one.
+          var skin = localStorage.getItem('jp-skin')
+          var dream = skin === 'dream' || (!skin && /[?&](board|signin)\b/.test(location.search))
+          if (dream) document.documentElement.setAttribute('data-skin', 'dream')
           var meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f1e4' : '#17151a')
+          if (meta) meta.setAttribute('content', dream
+            ? (theme === 'light' ? '#f1faff' : '#0a1e60')
+            : (theme === 'light' ? '#f6f1e4' : '#17151a'))
         } catch (e) {
           /* localStorage can throw in private-mode/blocked-cookie contexts.
              Falling through leaves the :root default (dark) in place, which

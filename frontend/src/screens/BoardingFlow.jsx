@@ -21,6 +21,7 @@ import { useErrorStep } from '../hooks/useErrorStep'
 import { BOARDING_STEPS } from '../domain/flowSteps'
 import { useDesk } from '../hooks/useDesk'
 import { useBoxWidth } from '../hooks/useBoxWidth'
+import { StyleStep } from '../components/boarding/StyleStep'
 import { KanaStep, KanaReveal } from '../components/boarding/KanaStep'
 import { LevelStep } from '../components/boarding/LevelStep'
 import { TestStep } from '../components/boarding/TestStep'
@@ -35,6 +36,7 @@ import { noteAskedToKeep } from '../lib/guest'
 import { arrivalSource } from '../lib/arrival'
 import { isNative } from '../lib/platform'
 import { intlLocale } from '../lib/locale'
+import { currentSkin, previewSkin, rememberSkin } from '../stores/skin'
 
 // ── 乗車 — the boarding (plan 075; the card is the form, plan 247) ──
 // The owner's pick C of the boarding's canvas ("Tsuji — the boarding,
@@ -43,7 +45,9 @@ import { intlLocale } from '../lib/locale'
 // printed field a door to a sheet. Welcome is step zero
 // (components/boarding/Welcome.jsx, mounted by App.jsx); then
 //
-//   the kana check → the reveal (a reader of one script or none)
+//   the style (plan 360: how the app looks and sounds, StyleStep; picked,
+//   it is on this very screen at once)
+//   → the kana check → the reveal (a reader of one script or none)
 //                  → the level (a reader of both; the test is the line's
 //                    quiet way, and its verdict lands back on the line)
 //   → the card (CardStep: the goal, the rhythm, the hour, the lines, the
@@ -67,7 +71,7 @@ import { intlLocale } from '../lib/locale'
 // first, once, and « Continuer en invité » there issues the card as
 // it stands. Kept or sent from it, the card issues too.
 //
-// `onExit` is the way back OUT of the first question: back on the kana
+// `onExit` is the way back OUT of the first question: back on the style
 // has nowhere to go inside the flow, so it leaves for Welcome, where the
 // sign-in is. `onSignIn` is the same door, named (the Welcome's), and
 // the card's line offers it to a session that holds an address: a new
@@ -183,12 +187,12 @@ async function landed(frame, pulling) {
   return undefined
 }
 
-// The track's stops: the kana, a reader's level, the card -- the reveal
+// The track's stops: the style, the kana, a reader's level, the card -- the reveal
 // is the kana's stop's second half and the test the level's own, never
 // stops of their own. Whether the level is asked depends on the kana's
 // answer, so the count reads the answers so far.
 function trackStops(answers) {
-  return ['kana', ...(answers.kana === 'both' ? ['level'] : []), 'card']
+  return ['style', 'kana', ...(answers.kana === 'both' ? ['level'] : []), 'card']
 }
 
 const STOP_OF = { reveal: 'kana', test: 'level' }
@@ -209,6 +213,9 @@ export default function BoardingFlow({
   const [resumed] = useState(takeStash)
 
   const [answers, setAnswers] = useState({
+    // The style picked here (plan 360): null until it is, whatever the
+    // device was wearing, so the question is one.
+    style: null,
     kana: null,
     levelChoice: null,   // 'novice' | 'N5'..'N1' on the level list
     jlpt: null,          // the level the office stores
@@ -225,7 +232,7 @@ export default function BoardingFlow({
     cardName: '',
     ...(resumed?.answers ?? {}),
   })
-  const [step, setStep] = useState(() => (BOARDING_STEPS.includes(resumed?.step) ? resumed.step : 'kana'))
+  const [step, setStep] = useState(() => (BOARDING_STEPS.includes(resumed?.step) ? resumed.step : BOARDING_STEPS[0]))
   useErrorStep(step)
   // The card's open sheet. A Google round trip that came back refused
   // reopens the account's, where the refusal is said; one that worked
@@ -435,6 +442,16 @@ export default function BoardingFlow({
   }, [depth])
 
   // ── The answers ──────────────────────────────────────────────
+  // The style goes on at once and is kept there and then: on the device,
+  // and on the pass the learner is boarding with. Sounded once it is on,
+  // the pick is heard in the style picked.
+  function pickStyle(style) {
+    if (dryRun) previewSkin(style)
+    else rememberSkin(style, session)
+    playUi('click-mode-selection')
+    set({ style })
+  }
+
   // The kana decides the level: a reader of both scripts is asked it on
   // the line; anyone else is a novice, whose card takes the nearest stop
   // ahead (levelAnswers) -- the kana's own stop, still ahead of them, is
@@ -713,6 +730,8 @@ export default function BoardingFlow({
           // The door the learner came in by, a closed class (plan 313,
           // lib/arrival.js): never the page, never the link.
           source: arrivalSource({ native: isNative() }),
+          // The style they ride in (plan 360).
+          skin: currentSkin(),
           // The same measure across the whole line.
           ms: watches.current?.total.read() ?? 0,
         })
@@ -824,6 +843,8 @@ export default function BoardingFlow({
   // the card pulling out takes no sheet with it.
   function renderStep(key, leaving = false) {
     switch (key) {
+      case 'style':
+        return <StyleStep value={answers.style} onPick={pickStyle} onContinue={() => go('kana')} still={leaving} />
       case 'kana':
         return <KanaStep value={answers.kana} onAnswer={answerKana} />
       case 'reveal':
@@ -888,6 +909,7 @@ export default function BoardingFlow({
   // being asked lit; the answer given is said on its stop, and a stop
   // behind is a door back to its question while there is a way back.
   const stopValue = {
+    style: answers.style ? t.skinName[answers.style] : null,
     kana: answers.kana ? t.brdKana[answers.kana] : null,
     level: choice == null ? null : choice === 'novice' ? t.brdNovice : choice,
     card: null,

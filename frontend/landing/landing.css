@@ -439,6 +439,7 @@ button.qcard:hover, button.qcard:focus-visible { border-color: var(--accent2); }
 .frame[data-frame="desk"] .frame__screen { width: min(720px, 100%); aspect-ratio: 16 / 10; border: 10px solid color-mix(in srgb, #000 35%, var(--bg-panel)); border-radius: 14px 14px var(--r-plate) var(--r-plate); box-shadow: var(--elev-board), 0 0 0 1px var(--surface-line); }
 .frame[data-frame="desk"] .frame__base { width: min(800px, 100%); height: 14px; border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--text-on-panel) 12%, var(--bg-panel)); border: 1px solid var(--surface-line); border-top: 0; }
 .clip { position: relative; overflow: hidden; background: var(--bg-main); }
+.clip__still { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; animation: arrive-soft .3s ease; }
 .clip video { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; background: var(--bg-main); animation: arrive-soft .3s ease; }
 .clip__play { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-pill); background: var(--bg-panel); color: var(--gate-lamp); border: 3px solid var(--gate-gold); cursor: pointer; }
 
@@ -720,6 +721,8 @@ button.qcard:hover, button.qcard:focus-visible { border-color: var(--accent2); }
 .foot__brand { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-on-panel); }
 .foot__brand .mark { width: 28px; height: 28px; }
 .foot__end { display: flex; flex-direction: column; gap: var(--sp-3); font-size: var(--fs-caption); }
+.foot__start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5) var(--sp-7); }
+.looks button { min-height: 36px; padding: 0 var(--sp-5); font-size: var(--fs-caption); }
 .foot__links { display: flex; flex-wrap: wrap; gap: var(--sp-6); }
 .foot__links a { text-decoration: none; min-height: 24px; }
 .foot__links a:hover, .foot__links a:focus-visible, .foot__credits a:hover, .foot__credits a:focus-visible { color: var(--text-on-panel); }

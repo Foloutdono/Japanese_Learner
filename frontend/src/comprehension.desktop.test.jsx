@@ -88,6 +88,28 @@ async function toQuestions() {
 }
 
 describe('comprehension on the desk', () => {
+  it('never scrolls its column sideways, in either style (plan 360)', async () => {
+    await mount()
+    // The card has slid in: what follows measures where it rests.
+    await settle(700)
+    const stage = $('.stage')
+    expect($('.pace-chip')).not.toBeNull()
+    expect(stage.scrollWidth).toBe(stage.clientWidth)
+    document.documentElement.dataset.skin = 'dream'
+    try {
+      await settle()
+      expect(stage.scrollWidth).toBe(stage.clientWidth)
+      // The column cuts what is drawn past it, so there it reaches a
+      // rung past the card on each side: the card's shadow is whole.
+      const column = stage.getBoundingClientRect()
+      const card = $('.prompt-card').getBoundingClientRect()
+      expect(card.left - column.left).toBeGreaterThanOrEqual(12)
+      expect(column.right - card.right).toBeGreaterThanOrEqual(12)
+    } finally {
+      delete document.documentElement.dataset.skin
+    }
+  })
+
   it('stands the text whole beside the questions, with no Re-read', async () => {
     await toQuestions()
     const side = $('.desk-run__side')

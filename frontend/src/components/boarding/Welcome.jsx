@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useSkin } from '../../stores/skin'
 import { useLang } from '../../LangContext'
 import { Continue, BoardLink } from './BoardFrame'
 import { GateButton } from '../ui/GateButton'
@@ -96,8 +97,34 @@ function frontGeometry(width, height) {
 
 function PhoneWelcome({ onBoard, board, onSignIn, onBack, boarding, authMode, t }) {
   const signing = authMode != null
+  const dream = useSkin() === 'dream'
+  const door = (
+    <p className="brd-front__door">
+      <span>{signing ? t.brdNoAccountYet : t.brdHaveAccountQ}</span>
+      {signing
+        ? <button type="button" className="brd-front__door-btn" onClick={board} disabled={boarding} data-action="board-corner">{t.brdBoard}</button>
+        : <button type="button" className="brd-front__door-btn" onClick={onSignIn} data-action="sign-in">{t.loginBtn}</button>}
+    </p>
+  )
+  // Dream lake's front (plan 360): the lake itself, 辻 in chrome over it
+  // and the app's name, the other door under Board.
+  if (dream && !signing) {
+    return (
+      <main className="brd brd--welcome brd-front brd-lake" id="main-content">
+        <div className="brd__body brd-lake__body">
+          <span className="brd-lake__mark" aria-hidden="true" />
+          <h1 className="brd-lake__name">Tsuji</h1>
+          <p className="brd-tagline">{t.brdTagline}</p>
+        </div>
+        <div className="brd__foot brd-lake__foot">
+          <Continue keys label={t.brdBoard} onClick={onBoard} disabled={boarding} data-action="board" />
+          {door}
+        </div>
+      </main>
+    )
+  }
   return (
-    <main className={`brd brd--welcome brd-front${signing ? ' brd-front--auth' : ''}`} id="main-content">
+    <main className={`brd brd--welcome brd-front${signing ? ' brd-front--auth' : ''}${dream ? ' brd-lake' : ''}`} id="main-content">
       <div className="brd-front__head">
         {signing && onBack
           ? (
@@ -106,12 +133,7 @@ function PhoneWelcome({ onBoard, board, onSignIn, onBack, boarding, authMode, t 
             </button>
           )
           : <span aria-hidden="true" />}
-        <p className="brd-front__door">
-          <span>{signing ? t.brdNoAccountYet : t.brdHaveAccountQ}</span>
-          {signing
-            ? <button type="button" className="brd-front__door-btn" onClick={board} disabled={boarding} data-action="board-corner">{t.brdBoard}</button>
-            : <button type="button" className="brd-front__door-btn" onClick={onSignIn} data-action="sign-in">{t.loginBtn}</button>}
-        </p>
+        {door}
       </div>
       {signing
         ? <PhoneSignIn key={authMode} authMode={authMode} t={t} />
@@ -326,10 +348,13 @@ function DeskWelcome({ onBoard, board, onSignIn, linkBack, boarding, authMode, t
   const [frameRef, size] = useBoxSize(true)
   const g = size ? deskGeometry(size.width, size.height) : null
   const signing = authMode != null
+  // Dream lake's front (plan 360): 辻 in chrome over the lake, where the
+  // crossroads stood.
+  const dream = useSkin() === 'dream'
   return (
     <main
       ref={frameRef}
-      className={`brd brd--welcome desk-front${boarding ? ' desk-front--leaving' : ''}`}
+      className={`brd brd--welcome desk-front${boarding ? ' desk-front--leaving' : ''}${dream ? ' brd-lake' : ''}`}
       id="main-content"
       // Plain numbers, placed by the sheet: the hub's centre and the
       // paper's margin.
@@ -384,7 +409,7 @@ function DeskWelcome({ onBoard, board, onSignIn, linkBack, boarding, authMode, t
             </>
           )}
       </div>
-      {g && <DeskMap g={g} size={size} t={t} />}
+      {g && !dream && <DeskMap g={g} size={size} t={t} />}
     </main>
   )
 }

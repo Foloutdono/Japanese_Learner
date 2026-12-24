@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "dream-lake",
+      "kind": "update",
+      "date": "2026-12-24",
+      "title": {
+        "en": "Tsuji has a second style: Dream lake",
+        "fr": "Tsuji a un deuxième style : Lac de rêve",
+        "es": "Tsuji tiene un segundo estilo: Lago de ensueño",
+        "id": "Tsuji punya gaya kedua: Danau Mimpi"
+      },
+      "lead": {
+        "en": "A lake at dusk, glass, light and a handheld console from the 2000s: the whole app can now wear another look, with sounds of its own.",
+        "fr": "Un lac au crépuscule, du verre, de la lumière et une console portable des années 2000 : toute l’appli peut maintenant changer d’allure, avec ses propres sons.",
+        "es": "Un lago al anochecer, cristal, luz y una consola portátil de los 2000: ahora toda la app puede cambiar de aspecto, con sus propios sonidos.",
+        "id": "Danau saat senja, kaca, cahaya, dan konsol genggam era 2000-an: kini seluruh aplikasi bisa berganti penampilan, dengan suaranya sendiri."
+      },
+      "body": {
+        "en": "Only the look and the sounds change: your cards, your progress and every screen stay where they are. It follows the light or dark theme you chose, and you can go back to the Station style whenever you like.",
+        "fr": "Seuls l’apparence et les sons changent : tes cartes, tes progrès et tous les écrans restent à leur place. Il suit le thème clair ou sombre que tu as choisi, et tu peux revenir au style Gare quand tu veux.",
+        "es": "Solo cambian el aspecto y los sonidos: tus tarjetas, tu progreso y todas las pantallas siguen en su lugar. Sigue el tema claro u oscuro que elegiste, y puedes volver al estilo Estación cuando quieras.",
+        "id": "Hanya tampilan dan suaranya yang berubah: kartu, kemajuan, dan semua layarmu tetap di tempatnya. Gaya ini mengikuti tema terang atau gelap yang kamu pilih, dan kamu bisa kembali ke gaya Stasiun kapan saja."
+      },
+      "action": {
+        "to": "/profile/settings/display",
+        "label": {
+          "en": "Choose a style",
+          "fr": "Choisir un style",
+          "es": "Elegir un estilo",
+          "id": "Pilih gaya"
+        }
+      }
+    },
+    {
       "id": "solo-games",
       "kind": "update",
       "date": "2026-12-23",

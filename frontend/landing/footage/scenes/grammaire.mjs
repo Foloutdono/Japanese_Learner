@@ -5,6 +5,12 @@
 export default {
   id: 'grammaire',
   start: '/learn/grammar/N5',
+  async still(page, h) {
+    await h.press(h.desk ? page.locator('button.platform-card').first() : page.locator('button.btn-depart'), { after: 2600 })
+    await h.press(page.locator('button.btn-depart'), { after: 1300 })
+    await h.press(page.getByRole('radio', { name: /sujet|subject|sujeto/ }), { after: 600 })
+    await h.press(page.locator('button.btn-depart'), { after: 2600 })
+  },
   async run(page, h) {
     const go = () => page.locator('button.btn-depart')
     await h.beat(1400)

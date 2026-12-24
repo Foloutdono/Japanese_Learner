@@ -106,7 +106,7 @@ export default function DrillStation({ session }) {
     <SelectionScreen aside={<Leave to="/practice">{t.tabPractice}</Leave>}>
       <Console>
         <ConsoleTop>
-          <Chips label={t.drillSourceLabel}>
+          <Chips label={t.drillSourceLabel} className="drl-from">
             <Chip on={src === 'recent'} onClick={() => choose('recent')}>{t.drillRecent}</Chip>
             {order.map(key => <Chip key={key} on={src === key} onClick={() => choose(key)}>{key}</Chip>)}
           </Chips>

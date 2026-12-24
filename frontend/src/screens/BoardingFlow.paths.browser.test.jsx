@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { LangProvider } from '../LangContext'
 import fr from '../locales/fr/index.js'
 import { ApiError } from '../lib/api'
+import { pastStyle } from '../testing/boardingStyle'
 import '../index.css'
 
 // ── No dead end on the way to the card (plan 247) ─────────────────
@@ -116,13 +117,14 @@ function type(el, value) {
 }
 const popped = () => new Promise(r => window.addEventListener('popstate', () => setTimeout(r, 80), { once: true }))
 
-async function renderFlow({ onComplete = vi.fn(), onExit = vi.fn(), guest = false } = {}) {
+async function renderFlow({ onComplete = vi.fn(), onExit = vi.fn(), guest = false, atStyle = false } = {}) {
   const screen = await render(
     <LangProvider>
       <BoardingFlow session={{ access_token: 'tok' }} onComplete={onComplete} onExit={onExit} guest={guest} />
     </LangProvider>
   )
   await settle(120)
+  if (!atStyle) await pastStyle()
   return { screen, onComplete, onExit }
 }
 
@@ -209,8 +211,8 @@ describe('every road from the kana reaches the card', () => {
     expect(onExit).not.toHaveBeenCalled()
   })
 
-  it('leaves the boarding from the kana, and only from there', async () => {
-    const { screen, onExit } = await renderFlow()
+  it('leaves the boarding from the style, its first question, and only from there', async () => {
+    const { screen, onExit } = await renderFlow({ atStyle: true })
     await click(screen, 'button.brd__back')
     expect(onExit).toHaveBeenCalledTimes(1)
   })

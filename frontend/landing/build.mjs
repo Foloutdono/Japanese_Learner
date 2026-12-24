@@ -17,7 +17,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PAGES, SITE_ORIGIN, mediaBase } from './config.mjs'
 import { readFacts } from './content.mjs'
-import { renderPage } from './page.mjs'
+import { DREAM_FACES, renderPage } from './page.mjs'
 import { voicesBundle } from '../scripts/voices-bundle.mjs'
 
 const root = new URL('../', import.meta.url)
@@ -55,7 +55,7 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 
 /** The demos' voices, as the build writes them: the test compares. */
 export async function landingVoices() {
-  return { 'public/landing/voices.js': `${await voicesBundle()}\n` }
+  return { 'public/landing/voices.js': `${await voicesBundle({ dream: true })}\n` }
 }
 
 // The Latin faces the page sets its words in, copied from the package
@@ -68,8 +68,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`wrote ${path}`)
   }
   mkdirSync(out('public/landing/fonts'), { recursive: true })
-  for (const face of FACES) {
-    copyFileSync(out(`node_modules/@fontsource/space-grotesk/files/${face}`), out(`public/landing/fonts/${face}`))
+  const faces = [...FACES, ...DREAM_FACES.map(([, file]) => file)]
+  for (const face of faces) {
+    copyFileSync(out(`node_modules/@fontsource/${face.split('-latin-')[0]}/files/${face}`), out(`public/landing/fonts/${face}`))
   }
-  console.log(`copied ${FACES.length} faces to public/landing/fonts/`)
+  console.log(`copied ${faces.length} faces to public/landing/fonts/`)
 }

@@ -24,6 +24,9 @@ function el(tag, cls, text, attrs = {}) {
   return node
 }
 
+/** Whether the page wears Dream lake (page.mjs's head script, the footer's switch). */
+const inDream = () => document.documentElement.dataset.skin === 'dream'
+
 /** Play a class's animation again: take it off, let the box settle, put it back. */
 function replay(node, cls) {
   node.classList.remove(cls)
@@ -256,7 +259,8 @@ function sound(key, { after = 0 } = {}) {
   const now = performance.now()
   if (now - (lastPlayed.get(key) ?? -Infinity) < RETRIGGER_MS) return
   lastPlayed.set(key, now)
-  const voice = event.variants[0]
+  // The style's own voice, where Dream lake has one (plan 360).
+  const voice = (inDream() && voices.DREAM_VOICES[key]) || event.variants[0]
   const out = voices.voiceOut(audio.ctx, bus(event.category), voices.voiceLevel(event, voice))
   voices.later(after, () => voice.play(audio.ctx, out))
 }
@@ -684,10 +688,22 @@ function drawing() {
 async function loadClip() {
   $('video', screen)?.remove()
   $('.clip__play', screen)?.remove()
+  $('.clip__still', screen)?.remove()
   timed(false)
   if (!armed) return
   const f = data.features[feature]
-  const base = `${data.media}/${device === 'desk' ? `${f.id}-desk` : f.id}`
+  const form = device === 'desk' ? '-desk' : ''
+  // Dream lake shows the app in Dream lake: photographed at the hour the
+  // page is in, its clip over it once one is in the bucket.
+  if (inDream()) {
+    const hour = document.documentElement.dataset.theme === 'light' ? 'day' : 'night'
+    const shot = el('img', 'clip__still', null, { alt: '', decoding: 'async' })
+    shot.addEventListener('error', () => shot.remove())
+    shot.src = `${data.app}/${f.id}${form}-${hour}.webp`
+    screen.append(shot)
+    if (!data.dreamClips) return
+  }
+  const base = `${data.media}/${f.id}${inDream() ? '-dream' : ''}${form}`
   const wanted = `${feature}:${device}`
   if (!(await still(`${base}.jpg`)) || wanted !== `${feature}:${device}`) return
   const video = el('video', null, null, { muted: '', playsinline: '', preload: 'metadata', poster: `${base}.jpg`, 'aria-label': f.name })
@@ -824,6 +840,37 @@ window.matchMedia('(min-width: 1100px)').addEventListener('change', event => {
 
 typing()
 nearView(features, () => { armed = true; loadClip() })
+
+// ── The style ──
+// The page opens in Dream lake, or in the station where the device keeps
+// the app in it; the footer's switch changes both, kept as the app keeps
+// its own (src/stores/skin.js: the device's key, and the account hears of
+// it at the next boot).
+const looks = $('[data-looks]')
+function markLook() {
+  for (const button of $$('[data-look]', looks)) {
+    const on = (button.dataset.look === 'dream') === inDream()
+    button.classList.toggle('on', on)
+    button.setAttribute('aria-pressed', String(on))
+  }
+}
+looks.hidden = false
+markLook()
+for (const button of $$('[data-look]', looks)) {
+  button.addEventListener('click', () => {
+    if (button.classList.contains('on')) return
+    const root = document.documentElement
+    root.dataset.skin = button.dataset.look
+    try {
+      window.localStorage.setItem('jp-skin', button.dataset.look)
+      window.localStorage.setItem('jp-skin-pending', '1')
+    } catch { /* private mode: this page only */ }
+    $('meta[name="theme-color"]')?.setAttribute('content', window.getComputedStyle(root).getPropertyValue('--chrome').trim())
+    markLook()
+    sound('toggle')
+    loadClip()
+  })
+}
 
 // The overview presentation: hidden until its still is in the bucket
 // (or its date is in config.mjs), then a player on the first press.

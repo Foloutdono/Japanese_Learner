@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { pastStyle } from './testing/boardingStyle'
 
 // ── The onboarding gate in App ─────────────────────────────────
 // Four behaviours, two of them load-bearing: a signed-in user whose
@@ -66,7 +67,7 @@ describe('App onboarding gate', () => {
     await settle()
 
     expect(screen.container.querySelector('.brd')).not.toBeNull()
-    expect(screen.container.querySelector('.brd').dataset.step).toBe('kana')
+    expect(screen.container.querySelector('.brd').dataset.step).toBe('style')
     // No router mounted: the flow replaces the app, it doesn't cover it.
     // (.gatehall is the home screen's room — the wall-map redesign's
     // successor to the departure board this assertion used to probe.)
@@ -84,6 +85,7 @@ describe('App onboarding gate', () => {
     const screen = await render(<App />)
     await settle()
     const live = sel => screen.container.querySelector(`.brd__car:not(.brd__car--out) ${sel}`)
+    await pastStyle()
     live('[data-kana="none"]').click()
     await settle(700)
     live('[data-action="continue"]').click()
@@ -132,7 +134,7 @@ describe('App onboarding gate', () => {
     await vi.waitFor(() => {
       expect(screen.container.querySelector('.brd')).not.toBeNull()
     }, { timeout: 6000 })
-    expect(screen.container.querySelector('.brd').dataset.step).toBe('kana')
+    expect(screen.container.querySelector('.brd').dataset.step).toBe('style')
   })
 
   // ── 試乗 — the first ride (plan 098) ──

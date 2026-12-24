@@ -390,12 +390,13 @@ export default function ComprehensionRun({ session }) {
   const breakdown = breakdownOf(exercise)
 
   // One frame for the whole exercise, one way out, and a sub that says
-  // where in it you are.
+  // where in it you are. Which question is the pill's to say on a phone:
+  // said by both, the line was too long for the name's place.
   // A text handed back past the day's ceiling on new ones (the
   // server's `repeat`) says so while it is read (plan 301): the same
   // text again with no word on it read as the app stuck on one text.
   const sub =
-    stage === 'questions' || stage === 'submitting' ? `${level} · ${t.question} ${currentQ + 1} / ${total}` :
+    desk && (stage === 'questions' || stage === 'submitting') ? `${level} · ${t.question} ${currentQ + 1} / ${total}` :
     stage === 'results' ? `${level} · ${t.practiceResult}` :
     stage === 'reading' && exercise?.repeat ? `${level} · ${t.compReadBefore}` :
     level

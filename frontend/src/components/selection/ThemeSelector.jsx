@@ -111,7 +111,7 @@ export default function ThemeSelector({ session, onSelect, color }) {
               </span>
               <span className="platform-card__body">
                 <span className="platform-card__title">{th.label}</span>
-                <span className="platform-card__desc">{th.count} {t.wordNoun}</span>
+                <span className="platform-card__desc">{t.wordCount(th.count)}</span>
               </span>
               <span className="platform-card__go" aria-hidden="true">▶</span>
             </button>

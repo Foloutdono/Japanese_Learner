@@ -22,6 +22,11 @@ export default {
       } catch { /* not JSON */ }
     })
   },
+  async still(page, h) {
+    await h.press(page.locator('button.exam-st__go, button.btn-depart'), { after: 2200 })
+    await h.press(page.locator('button.exam-cover__go, main button.btn-depart'), { after: 2000 })
+    await answer(page, h, { pause: 300 })
+  },
   async run(page, h) {
     await h.beat(1400)
     await h.press(page.locator('button.exam-st__go, button.btn-depart'), { after: 2200 })

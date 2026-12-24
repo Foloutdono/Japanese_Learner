@@ -104,6 +104,10 @@ const MARIA = [[-0.56, -0.42, 0.2, 0.781], [-0.2, -0.66, 0.16, 0.7377], [0.52, -
 // wash a disc this size pale).
 const SEAL_GLOW = 0.42
 
+// The foil's label, a share of the disc: the picture's own cut-out
+// (scripts/dream-lake/art.py, `disc`), a hair over so no edge shows.
+const FOIL_LABEL = 0.675
+
 function CutSeal({ id, mid, r, day, foot, fill }) {
   const s = (2 * r) / 192
   return (
@@ -135,13 +139,17 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
   // The seal keeps the dawn sun's red and glow; at any other hour its own.
   const sun = disc.kind === 'sun_red'
   const [glowInk, glowOp] = seal && !sun ? ['var(--tpr-seal-glow)', SEAL_GLOW] : [disc.glow, disc.glowOp]
+  // Dream lake's disc (plan 360): a foil that turns round a label that
+  // does not, out as far as the rings, so its label holds the count.
+  const foil = disc.kind === 'foil'
   const r = frame.disc
-  const k = r / 80
+  const label = foil ? r * FOIL_LABEL : r
+  const k = foil ? 1.1 : frame.disc / 80
   const glow = r + 70
   const size = 2 * glow
   const mid = glow
-  const width = 3.4 * k
-  const arcs = dialArcs(parts, { r: frame.halo, gap: (11 * frame.halo) / 101, cap: width / 2 })
+  const width = foil ? 0.07 * frame.halo : 3.4 * k
+  const arcs = dialArcs(parts, { r: frame.halo, gap: ((foil ? 18 : 11) * frame.halo) / 101, cap: width / 2 })
   const c = 2 * Math.PI * frame.halo
   const turn = `rotate(-90 ${mid} ${mid})`
   const ring = (key, cls, len, start, w) => (
@@ -156,6 +164,12 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
       strokeDashoffset={start ? -start : undefined}
       transform={turn}
     />
+  )
+  // Its arcs are tubes of light: the air it lights, the glass, and the
+  // core, drawn a hair outside the glass's middle, where a tube shines.
+  const lit = 1 + width / 8 / frame.halo
+  const core = (len, start) => (
+    <circle key="core" className="tdy-dial__core" cx={mid} cy={mid} r={frame.halo * lit} style={{ strokeWidth: width * 0.26 }} strokeDasharray={len >= c ? undefined : `${len * lit} ${c * lit}`} strokeDashoffset={start ? -start * lit : undefined} transform={turn} />
   )
   const paid = fare && fare.total > 0 && fare.rides < fare.total ? fareArc(fare.rides, fare.total, { r: frame.fare, size }) : null
   const fc = 2 * Math.PI * frame.fare
@@ -185,6 +199,7 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
         </defs>
         <circle cx={mid} cy={mid} r={glow} fill={`url(#${id}g)`} />
       </svg>
+      {foil && <span className="tdy-dial__foil" aria-hidden="true"><i /></span>}
       <svg
         className="tdy-dial__disc"
         viewBox={`0 0 ${size} ${size}`}
@@ -212,8 +227,8 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
           </g>
         )}
         {seal && !falling
-          ? <CutSeal id={id} mid={mid} r={r} day={seal.day} foot={seal.foot} fill={sun ? `url(#${id}f)` : null} />
-          : <circle cx={mid} cy={mid} r={r} fill={`url(#${id}f)`} />}
+          ? <CutSeal id={id} mid={mid} r={label} day={seal.day} foot={seal.foot} fill={sun ? `url(#${id}f)` : null} />
+          : <circle cx={mid} cy={mid} r={label} fill={`url(#${id}f)`} />}
         {disc.maria && (!seal || falling) && (
           <g clipPath={`url(#${id}c)`} fill="#c9b68a" opacity="0.2" filter={`url(#${id}s)`}>
             {MARIA.map(([x, y, s, q]) => (
@@ -230,14 +245,16 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
           role="img"
           aria-label={seal.label}
         >
-          <CutSeal id={`${id}st`} mid={mid} r={r} day={seal.day} foot={seal.foot} fill={sun ? `url(#${id}f)` : null} />
+          <CutSeal id={`${id}st`} mid={mid} r={label} day={seal.day} foot={seal.foot} fill={sun ? `url(#${id}f)` : null} />
         </svg>
       )}
       <svg className={`tdy-dial__ring${ringIn ? ' tdy-dial__ring--in' : ''}`} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
         {arcs.map(a => (
           <g key={a.key} style={{ '--lane-color': LINE_COLOR[a.key] ?? 'var(--text-secondary)' }}>
+            {foil && ring('air', 'tdy-dial__air', a.len, a.start, width * 2.3)}
             {ring('all', `tdy-dial__arc${a.cut ? ' tdy-dial__arc--dim' : ''}`, a.len, a.start, width)}
             {a.cut && a.lit > 0 && ring('lit', 'tdy-dial__arc', a.litLen, a.start, width)}
+            {foil && a.lit > 0 && core(a.litLen, a.start)}
           </g>
         ))}
         {paid && (

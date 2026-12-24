@@ -1,45 +1,42 @@
-// ── `npm run landing:og`: the share cards, 1200 × 630 (plan 167) ──
-// Renders public/landing/og-fr.png and og-en.png in Chromium from the
-// canvas's share board: the mark, the page's h1, the seven lines as
-// rings over their stripe. Run it after changing the h1 or the domain;
-// the PNGs are committed. Chromium comes from Playwright; where its own
-// download is missing, point CHROMIUM_PATH at a Chromium binary.
+// ── `npm run landing:og`: the share cards, 1200 × 630 (plans 167, 360) ──
+// Renders public/landing/og-fr.jpg, og-en.jpg and og-es.jpg in Chromium:
+// the page's own front, the lake by night with its train, and over its
+// sky the mark, the name, the page's h1 and the domain. Run it after
+// changing the h1, the domain or the picture; the JPEGs are committed (a
+// PNG of the picture is over what some messengers preview).
+// Chromium comes from Playwright; where its own download is missing,
+// point CHROMIUM_PATH at a Chromium binary.
 import { writeFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { MARK_INK, MARK_ROAD } from '../src/components/ui/markPaths.js'
-import { DARK } from './tokens.mjs'
+import { DREAM_NIGHT } from './tokens.mjs'
 import { PAGES, SITE_ORIGIN } from './config.mjs'
 import { readFacts } from './content.mjs'
 import { STRINGS } from './strings.mjs'
 import { typo } from './page.mjs'
 
+const DREAM_FRONT = '/skin/dream/2/front-night.webp'
 const file = path => pathToFileURL(fileURLToPath(new URL(path, import.meta.url))).href
-const LINES = [['kana', 'あ'], ['vocab', '語'], ['kanji', '漢'], ['grammar', '文'], ['reading', '読'], ['honyaku', '訳'], ['kakitori', '書']]
+
+const face = (family, weight, name) => `@font-face{font-family:'${family}';font-weight:${weight};src:url(${file(`../public/landing/fonts/${name}.woff2`)}) format('woff2')}`
 
 function card(lang, h1) {
-  const c = line => DARK[`--line-${line}`]
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="${file('../node_modules/@fontsource/noto-sans-jp/700.css')}">
 <style>
-@font-face{font-family:'Space Grotesk';font-weight:700;src:url(${file('../public/landing/fonts/space-grotesk-latin-700-normal.woff2')}) format('woff2')}
+${face('Rounded', 700, 'm-plus-rounded-1c-latin-700-normal')}
+${face('Rounded', 800, 'm-plus-rounded-1c-latin-800-normal')}
 body{margin:0}
-.og{width:1200px;height:630px;box-sizing:border-box;position:relative;overflow:hidden;display:flex;align-items:center;gap:72px;padding:0 88px;background:linear-gradient(155deg,color-mix(in srgb,${DARK['--text-primary']} 4%,${DARK['--bg-main']}) 0%,${DARK['--bg-main']} 55%,${DARK['--bg-panel']} 100%);color:${DARK['--text-primary']};font-family:'Space Grotesk',sans-serif}
-.stripe{position:absolute;left:0;right:0;bottom:0;height:8px;display:flex}.stripe i{flex:1}
-.copy{display:flex;flex-direction:column;gap:28px;min-width:0}
-.name{font-weight:700;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:${DARK['--text-secondary']}}
-h1{margin:0;font-weight:700;font-size:50px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
-.rings{display:flex;gap:12px}
-.ring{width:52px;height:52px;box-sizing:border-box;border-radius:999px;border:2.5px solid var(--c);display:flex;align-items:center;justify-content:center;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:20px;line-height:1;color:${DARK['--text-on-panel']}}
-.domain{font-weight:700;font-size:18px;color:${DARK['--accent2']}}
+.og{width:1200px;height:630px;box-sizing:border-box;position:relative;overflow:hidden;padding:54px 72px;background:linear-gradient(180deg,rgba(3,12,64,.42),transparent 54%),url(${file(`../public${DREAM_FRONT}`)}) 50% 100%/1200px auto no-repeat;color:${DREAM_NIGHT['--text-primary']};font-family:Rounded,sans-serif}
+.name{display:flex;align-items:center;gap:16px;font-weight:800;font-size:38px;line-height:1}
+h1{margin:26px 0 0;max-width:980px;font-weight:800;font-size:62px;line-height:1.12;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 18px rgba(2,10,50,.55)}
+.domain{display:inline-block;margin-top:28px;padding:11px 24px;border-radius:999px;font-weight:800;font-size:23px;line-height:1;color:#0f2300;background:linear-gradient(180deg,#eaffb0 0,#c3f54e 46%,#9be21a 52%,#b9f04a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 20px rgba(158,226,30,.45)}
 </style></head><body><div class="og">
-<div class="stripe">${LINES.map(([l]) => `<i style="background:${c(l)}"></i>`).join('')}</div>
-<svg width="300" height="300" viewBox="0 0 1000 1000" style="flex-shrink:0"><path d="${MARK_ROAD}" fill="${DARK['--accent2']}"/><path d="${MARK_INK}" fill="${DARK['--text-primary']}"/></svg>
-<div class="copy"><div class="name">Tsuji</div><h1>${h1}</h1>
-<div class="rings">${LINES.map(([l, g]) => `<div class="ring" style="--c:${c(l)}" lang="ja">${g}</div>`).join('')}</div>
-<div class="domain">${new URL(SITE_ORIGIN).host}</div></div>
+<div class="name"><svg width="60" height="60" viewBox="0 0 1000 1000"><path d="${MARK_ROAD}" fill="${DREAM_NIGHT['--accent2']}"/><path d="${MARK_INK}" fill="#fff"/></svg>Tsuji</div>
+<h1>${h1}</h1>
+<div class="domain">${new URL(SITE_ORIGIN).host}</div>
 </div></body></html>`
 }
 
@@ -54,7 +51,7 @@ for (const p of Object.values(PAGES)) {
   await page.goto(pathToFileURL(html).href, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
   const out = fileURLToPath(new URL(`../public${p.ogImage}`, import.meta.url))
-  await page.screenshot({ path: out, clip: { x: 0, y: 0, width: 1200, height: 630 } })
+  await page.screenshot({ path: out, type: 'jpeg', quality: 90, clip: { x: 0, y: 0, width: 1200, height: 630 } })
   console.log(`wrote public${p.ogImage}`)
 }
 await browser.close()

@@ -34,7 +34,7 @@ function session(userId) {
   return { access_token: token, refresh_token: 'footage', token_type: 'bearer', expires_in: exp - now, expires_at: exp, user }
 }
 
-export async function open({ desk = false, userId, clock = CLOCK }) {
+export async function open({ desk = false, userId, clock = CLOCK, skin = 'station', theme = 'dark', lang = 'fr' }) {
   const v = desk ? DESK : PHONE
   const browser = await chromium.launch(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {})
   const context = await browser.newContext({
@@ -42,20 +42,21 @@ export async function open({ desk = false, userId, clock = CLOCK }) {
     deviceScaleFactor: v.scale,
     isMobile: !desk,
     hasTouch: !desk,
-    colorScheme: 'dark',
-    locale: 'fr-FR',
+    colorScheme: theme,
+    locale: { fr: 'fr-FR', en: 'en-GB', es: 'es-MX' }[lang],
     timezoneId: clock.zone,
   })
-  await context.addInitScript(([s]) => {
+  await context.addInitScript(([s, lang, theme, skin]) => {
     try {
       if (!sessionStorage.getItem('footage')) {
         localStorage.setItem('sb-placeholder-auth-token', JSON.stringify(s))
-        localStorage.setItem('lang', 'fr')
-        localStorage.setItem('jp-theme', 'dark')
+        localStorage.setItem('lang', lang)
+        localStorage.setItem('jp-theme', theme)
+        localStorage.setItem('jp-skin', skin)
         sessionStorage.setItem('footage', '1')
       }
     } catch { /* no storage: the page boards signed out, and the scene fails loudly */ }
-  }, [session(userId)])
+  }, [session(userId), lang, theme, skin])
   await context.addInitScript(at => {
     const Real = Date
     const off = Real.parse(at) - Real.now()
@@ -69,6 +70,23 @@ export async function open({ desk = false, userId, clock = CLOCK }) {
     Clock.UTC = Real.UTC
     globalThis.Date = Clock
   }, clock.at)
+  // The account's own style and language would win over the device's
+  // (App.jsx, syncSkin and syncLang): it says what this browser was asked.
+  await context.route('**/api/profile', async route => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const answer = await route.fetch()
+    const profile = await answer.json().catch(() => null)
+    return profile ? route.fulfill({ response: answer, json: { ...profile, uiSkin: skin, uiLang: lang } }) : route.fulfill({ response: answer })
+  })
+  // A headless browser draws no scrollbar and still keeps its gutter, a
+  // bare strip down the desk's right edge no visitor has.
+  if (desk) {
+    await context.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'html{scrollbar-gutter:auto!important}'
+      document.head.append(style)
+    }))
+  }
   // What the viewer follows, drawn into the page so the screencast has
   // it: the pointer on the desk, a touch's ring on the phone. Neither
   // takes a pointer event.

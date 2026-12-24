@@ -11,6 +11,7 @@ import { Train } from '../components/pvp/Train'
 import { Mix } from '../components/pvp/parts'
 import { apiJson } from '../lib/api'
 import { loadDuelAudio, playClick, releaseDuelAudio, startDuelRace } from '../lib/audio'
+import { useSkin } from '../stores/skin'
 import { SPEED, SPRINT_MS, clockOf, duelErrorKey, errorKey, japaneseChoices, levelName, points, questionWords, speedNote, totalAt } from '../domain/duel'
 import { refreshDuels } from '../stores/duels'
 import { applyXpGain } from '../stores/profileSummary'
@@ -446,19 +447,23 @@ function DuelStage({ id, session }) {
 
   return (
     <div className="screen">
-      <main id="main-content" ref={stage} className={`container stage exam-run pvp-run${finishing ? ' pvp-run--done' : rush ? ' pvp-run--rush' : ''}`} style={{ '--line-color': COLOR }}>
+      <main id="main-content" ref={stage} className={`container stage exam-run pvp-run pvp-run--race${finishing ? ' pvp-run--done' : rush ? ' pvp-run--rush' : ''}`} style={{ '--line-color': COLOR }}>
         <StageHead onLeave={leave} leaveLabel={t.pvpQuit} where={duel.kind === 'ranked' && !duel.them ? t.pvpRanked : t.pvpDuelWith(them)}
           sub={counting ? t.pvpReady : clockOf(left)} pass={false} keys={false} />
-        {run.rules && !counting && (
-          <ComboRing streak={run.streak} tiers={run.rules.tiers} broke={run.broke} tierAt={run.tierAt} now={now} t={t} lang={lang} />
-        )}
         <Line mine={run.total} theirs={opp.total} racing={racing} them={them}
           clock={1 - elapsed / length} t={t} lang={lang} mult={run.mult} rush={rush} finish={finishing}
           go={!counting && now - run.startsAt < BAND_MS}
           pass={run.pass && now - run.pass.at < PASS_MS ? run.pass : null} />
-        {counting
-          ? <section className="exam-page pvp-page pvp-page--count" aria-live="polite"><b className="pvp-count" key={count}>{count}</b></section>
-          : run.q && <Question q={run.q} worth={worth} share={share} flash={run.flash} t={t} />}
+        {/* A box in Dream lake alone (plan 360), whose combo is read on the
+            question's own screen; the station's is display: contents. */}
+        <div className="pvp-pagebox">
+          {counting
+            ? <section className="exam-page pvp-page pvp-page--count" aria-live="polite"><b className="pvp-count" key={count}>{count}</b></section>
+            : run.q && <Question q={run.q} worth={worth} share={share} flash={run.flash} t={t} />}
+          {run.rules && !counting && (
+            <ComboRing streak={run.streak} tiers={run.rules.tiers} broke={run.broke} tierAt={run.tierAt} now={now} t={t} lang={lang} />
+          )}
+        </div>
         <div className="exam-dock pvp-dock">
           {!counting && run.q && <Choices q={run.q} flash={run.flash} onPick={answer} lang={lang} />}
         </div>
@@ -537,7 +542,7 @@ function Question({ q, worth, share, flash, t }) {
       </header>
       <div className="pvp-page__body" lang="ja">
         {q.reading && <span className="pvp-page__reading">{q.reading}</span>}
-        <span className="pvp-page__prompt">{q.prompt}</span>
+        <span className="pvp-page__prompt" style={{ '--chars': q.prompt.length }}>{q.prompt}</span>
       </div>
     </article>
   )
@@ -592,6 +597,8 @@ function Line({ mine, theirs, racing, them, clock, t, lang, mult = 1, rush = fal
   const label = racing ? `${t.pvpYou} ${fig(mine)}, ${them} ${fig(theirs)}` : `${t.pvpYou} ${fig(mine)}`
   const reach = reachOf(mine, theirs)
   const lead = mine - theirs
+  // Dream lake prints a total at the end of its own line, not over the train.
+  const dream = useSkin() === 'dream'
   return (
     <div className="pvp-line-race">
       <span className="pvp-clock" aria-hidden="true"><i className="pvp-clock__fill" style={{ transform: `scaleX(${Math.max(0, clock)})` }} /></span>
@@ -602,6 +609,7 @@ function Line({ mine, theirs, racing, them, clock, t, lang, mult = 1, rush = fal
           return (
             <div key={r.key} className={`pvp-track${r.me ? ' pvp-track--me' : ''}`}>
               <span className="pvp-track__who">{r.who}</span>
+              {dream && <b className="pvp-track__fig" key={`f${r.n}`}>{fig(r.n)}</b>}
               <span className="pvp-track__rail">
                 {trails && (
                   <span className={`pvp-gapline${lead > 0 ? ' pvp-gapline--mine' : ''}`} style={{ '--lo': pct(r.n / reach), '--span': pct(Math.abs(lead) / reach) }}>
@@ -611,7 +619,7 @@ function Line({ mine, theirs, racing, them, clock, t, lang, mult = 1, rush = fal
                 <span className="pvp-train" style={{ '--at': pct(r.n / reach) }}>
                   <span className="pvp-train__body">
                     {pass && pass.me === r.me && <Overtake key={pass.at} me={pass.me} them={them} t={t} />}
-                    <b className="pvp-train__fig" key={r.n}>{fig(r.n)}</b>
+                    {!dream && <b className="pvp-train__fig" key={r.n}>{fig(r.n)}</b>}
                     <Train me={r.me} mult={r.me ? mult : 1} gain={r.n} />
                   </span>
                 </span>

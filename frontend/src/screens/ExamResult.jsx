@@ -335,7 +335,7 @@ export default function ExamResult({ session }) {
                   </div>
                 </div>
               ) : (
-                <div className="desk-book__body">
+                <div className="desk-book__body skn-lit">
                   <div className="desk-q">
                     <span className="desk-q__n" aria-hidden="true">{q.number}</span>
                     <QuestionRenderer question={q} selected={openRow.given} revealed keys paged />
