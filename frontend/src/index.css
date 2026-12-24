@@ -36202,7 +36202,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-size: var(--fs-lead);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--text-on-panel);
+  color: var(--text-primary);
 }
 .drl-card {
   display: grid;

@@ -8,6 +8,7 @@ import { playClick } from '../lib/audio'
 import { track } from '../lib/track'
 import { sampleStroke } from '../domain/strokePath'
 import { strokeNumbers } from '../domain/strokeNumbers'
+import { firstReadings } from '../domain/kanjiReadings'
 import { BLIND_TOL, CELLS, SHEET, cellMode, clampCount, clock, drillQuery, finishPayload } from '../domain/drill'
 import { useTraceRun } from '../hooks/useTraceRun'
 import { usePracticeXp } from '../hooks/usePracticeXp'
@@ -277,8 +278,10 @@ function DrillCell({ kanji, mode, onDone }) {
 }
 
 /** The kanji asked: its model, the strokes numbered, its first meanings
-    and its readings, and where it stands among the sheet's five. */
+    and readings, and where it stands among the sheet's five. */
 function KanjiCard({ kanji, at, count }) {
+  const { on, kun } = firstReadings(kanji.readings)
+  const readings = [...on, ...kun].join('・')
   const numbers = useMemo(() => strokeNumbers(kanji.strokes.map(d => sampleStroke(d)), NUMBER_SIZES), [kanji])
   return (
     <div className="drl-card">
@@ -290,7 +293,7 @@ function KanjiCard({ kanji, at, count }) {
       </svg>
       <span className="drl-card__text">
         <span className="drl-card__gloss"><GlossList meaning={kanji.meaning} room={GLOSS_ROOM} /></span>
-        <span className="drl-card__readings" lang="ja">{kanji.readings}</span>
+        <span className="drl-card__readings" lang="ja">{readings}</span>
       </span>
       <span className="drl-card__pips" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => <span key={i} className={i < at ? 'is-done' : i === at ? 'is-here' : ''} />)}

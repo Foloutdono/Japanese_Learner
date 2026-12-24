@@ -7,6 +7,7 @@ import { MARK_INK, MARK_ROAD } from '../components/ui/markPaths'
 import { CELLS, cellMode, clock, marks as rowMarks, minutes, rowFigures, sheetFigures, sheetMark } from '../domain/drill'
 import { sampleStroke } from '../domain/strokePath'
 import { strokeNumbers } from '../domain/strokeNumbers'
+import { firstReadings } from '../domain/kanjiReadings'
 
 // ── 練習帳 — the drill sheet as an image (plan 353, 353c) ─────────────
 // One look, the page (the owner's call, plan 353c: the desk and the
@@ -147,20 +148,16 @@ function seal(ctx, cx, cy, size, rot = -0.07) {
 
 
 // ── The kanji's text ─────────────────────────────────────────────────
-const isOn = r => /^[\u30a0-\u30ff]/.test(r.replace(/^[-~]/, ''))
 /** く.る as a worksheet prints it, く(る). */
 const okurigana = r => {
   const [stem, tail] = r.split('.')
   return tail ? `${stem}(${tail})` : stem
 }
 
-/** {on, kun}: the deck's packed readings, split by script, the first
-    three and four of each: a sheet prints what a learner meets first. */
+/** {on, kun}: the first readings (domain/kanjiReadings), as it prints them. */
 export function readingsOf(packed) {
-  const all = String(packed ?? '').split('・').map(r => r.trim()).filter(Boolean)
-  const on = all.filter(isOn).map(r => r.replace(/^[-~]|[-~]$/g, ''))
-  const kun = all.filter(r => !isOn(r)).map(r => okurigana(r.replace(/^[-~]|[-~]$/g, '')))
-  return { on: [...new Set(on)].slice(0, 3), kun: [...new Set(kun)].slice(0, 4) }
+  const { on, kun } = firstReadings(packed)
+  return { on, kun: kun.map(okurigana) }
 }
 
 const glossOf = kanji => String(kanji.meaning ?? '').split(/[;,]/)[0].trim()
