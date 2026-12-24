@@ -71,7 +71,7 @@ const LOOPS = {
   'town--1': breath(0.45, 4300, -1700),
   'town--2': breath(0.45, 1900, -800),
   'wave--1': wave(1), 'wave--2': wave(2), 'wave--3': wave(3), 'wave--4': wave(4), 'wave--5': wave(5),
-  // The lamp is steady, but for a flicker.
+  // The lamp's halo swells and sinks, and flickers once on the way.
   lamp: [[[0, 0.5], [0.38, 1], [0.41, 0.7], [0.44, 1], [0.7, 0.8], [1, 0.5]].map(([offset, opacity]) => ({ offset, opacity })), { duration: 5200, easing: 'linear' }],
   // One star falls: a second of every nineteen.
   falling: [[[0, 0, 0], [0.006, 1, -36], [0.04, 0, -240], [1, 0, -240]].map(([offset, opacity, x]) => ({ offset, opacity, transform: `rotate(152deg) translateX(${x}%)` })), { duration: 19000, delay: 3000 }],

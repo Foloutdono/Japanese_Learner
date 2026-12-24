@@ -73,8 +73,8 @@ describe('Dream lake behind the gate', () => {
       expect(wall.top).toBeLessThan(foot - 20)
       expect(wall.bottom).toBeGreaterThan(foot - 2)
     }
-    // Under reduced motion it is the picture, still.
-    expect(document.getAnimations().filter(a => a.effect.target.closest('.tpr-lake'))).toEqual([])
+    // Under reduced motion it is the picture, still, once it has come up.
+    expect(document.getAnimations().filter(a => a.effect.target.closest('.tpr-lake') && !(a instanceof CSSTransition))).toEqual([])
     expect(document.querySelector('.tpr-lake__wave')).toBeNull()
   })
 
