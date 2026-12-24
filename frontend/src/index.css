@@ -9381,7 +9381,11 @@ textarea:focus-visible {
   width: 44px;
   padding: 0;
   border-left: 1px solid var(--surface-line);
-  border-radius: inherit;
+  /* The row's own corners at its end, square at the hairline: rounded
+     there too, the hairline bent into a box of its own. */
+  border-radius: 0;
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
   color: var(--text-on-panel-soft);
 }
 /* A thumb's 44px: the hit runs out over the row's own edge. */
@@ -9393,7 +9397,10 @@ textarea:focus-visible {
    No title over either choice (the owner's word): an option says what
    it is in the body's words, its figure bold after it, a length's
    minutes a line under it. */
-.tdy-sheet { padding-bottom: 0; }
+/* The docked foot is the sheet's floor and carries its room; a sheet
+   without one (the missions, the referral, a news sheet) keeps the
+   sheet's own, or its last row stands cut on the screen's edge. */
+.tdy-sheet:has(> .tdy-sheet__foot) { padding-bottom: 0; }
 /* The sheet scrolls; nothing in it gives way to fit (the day's lattice
    clips its corners, and a clipped flex item would shrink to its seam). */
 .tdy-sheet > * { flex-shrink: 0; }
@@ -29227,7 +29234,10 @@ button.brd-stn { cursor: pointer; }
    pigment lit toward the ink so it reads on the sumi, drawn in from its
    start, three chevrons walking its way inside it, a full dot with its
    number where it starts and a ring where it ends; the ink fills it as
-   the hand goes (TraceBoard). */
+   the hand goes (TraceBoard). What the cues are cut out of -- the lane
+   inside the hollow, the number in its dot, the rim that lifts the dot
+   off a stroke it stands on -- is the board's own ground (--gt-ground),
+   never the panel's: a style that lights the board says it there. */
 .gt-write {
   flex: 1 1 0;
   min-height: 200px;
@@ -29237,6 +29247,7 @@ button.brd-stn { cursor: pointer; }
 }
 .gt-board {
   --gt-now: color-mix(in srgb, var(--line-color) 70%, var(--text-on-panel));
+  --gt-ground: var(--bg-panel);
   position: relative;
   width: min(100cqw, 100cqh, 360px);
   aspect-ratio: 1;
@@ -29260,17 +29271,21 @@ button.brd-stn { cursor: pointer; }
 }
 .gt-stroke--ahead { opacity: 0.16; }
 /* A stroke the board traced for the learner, and « Montre-moi »'s, one
-   after the other, drawn in along their way. */
+   after the other, drawn in along their way. The gap is longer than the
+   stroke: as long as it, the next dash began on the stroke's last point,
+   and each stroke still to come showed the dot of its round cap there. */
 .gt-stroke--given,
-.gt-stroke--shown { stroke-dasharray: 1; animation: gt-draw 600ms ease-in-out both; }
+.gt-stroke--shown { stroke-dasharray: 1 2; animation: gt-draw 600ms ease-in-out both; }
 .gt-stroke--shown { animation-delay: calc(var(--i, 0) * 450ms); }
 @keyframes gt-draw {
   from { stroke-dashoffset: 1; }
   to   { stroke-dashoffset: 0; }
 }
-/* The hollow: an edge in the pigment, the slab inside it, drawn in from
-   the stroke's start (TraceBoard's INTRO_MS). The strokes already traced
-   stand over it, where two cross. */
+/* The hollow: an edge in the pigment, the ground inside it with a breath
+   of the pigment, so the lane to fill stands apart from the board and
+   the strokes ahead, drawn in from the stroke's start (TraceBoard's
+   INTRO_MS). The strokes already traced stand over it, where two
+   cross. */
 .gt-hollow path {
   fill: none;
   stroke-linecap: round;
@@ -29279,12 +29294,12 @@ button.brd-stn { cursor: pointer; }
   animation: gt-draw 520ms ease-out both;
 }
 .gt-hollow__edge { stroke: var(--gt-now); stroke-width: 10.4; }
-.gt-hollow__in { stroke: var(--bg-panel); stroke-width: 8; }
+.gt-hollow__in { stroke: color-mix(in srgb, var(--gt-now) 14%, var(--gt-ground)); stroke-width: 8; }
 /* The chevrons, placed and faded by the board as they walk. */
 .gt-chevron {
   fill: none;
   stroke: var(--gt-now);
-  stroke-width: 1.1;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
@@ -29293,12 +29308,14 @@ button.brd-stn { cursor: pointer; }
    back along the stroke, then goes. */
 .gt-ink--drain { transition: stroke-dasharray 300ms ease-out, opacity 120ms linear 260ms; }
 .gt-start { fill: var(--gt-now); }
+.gt-start circle { stroke: var(--gt-ground); stroke-width: 1.2; }
 .gt-start__n {
-  fill: var(--bg-panel);
+  fill: var(--gt-ground);
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
+  user-select: none;
 }
 /* A stroke begun away from the dot calls the dot. */
 .gt-start--call circle {
@@ -34337,7 +34354,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tkb { flex: 1 0 auto; display: flex; flex-direction: column; padding: var(--sp-8) var(--sp-6) var(--sp-7); }
 /* Under the HUD the screen's own top run is the chrome's, and the tab
    bar's inset is its floor. */
-.phone__content > .tkb { padding-top: 0; padding-bottom: var(--sp-4); }
+.phone__content > .tkb { padding-top: 0; padding-bottom: var(--sp-6); }
 
 /* ── the head: the way back, bare, beside the centred name ── */
 .tkb-head { position: relative; flex: none; }
@@ -35678,7 +35695,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .pvp-news__acts { display: flex; flex-direction: column; gap: var(--sp-4); }
 
 /* ── the hall ── */
-.pvp { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--sp-4); padding: 0 var(--sp-5); }
+.pvp { flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--sp-4); padding: 0 var(--sp-5) var(--sp-6); }
 .pvp-verdict { font-size: var(--fs-caption-xs); font-weight: 700; letter-spacing: var(--tr-caption); text-transform: uppercase; }
 .pvp-verdict--win { color: var(--success); }
 .pvp-verdict--loss { color: var(--danger); }
@@ -36184,14 +36201,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   width: 100%;
   max-width: var(--card-w);
   margin-inline: auto;
-  padding-block: var(--sp-3) var(--sp-5);
+  padding-block: var(--sp-3) var(--sp-6);
 }
 .drl-clock {
   font-family: var(--font-display);
   font-size: var(--fs-lead);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--text-on-panel);
+  color: var(--text-primary);
 }
 .drl-card {
   display: grid;
@@ -36216,9 +36233,15 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.drl-card__n circle { fill: var(--line-kanji); }
-.drl-card__n text {
-  fill: var(--text-on-panel);
+/* The numbers as the sheet prints them (lib/drillSheet's model), each
+   beside its stroke's start (domain/strokeNumbers) in the line's pigment,
+   haloed in the card's ground so a stroke never crosses one. */
+.drl-card__n {
+  fill: color-mix(in srgb, var(--line-kanji) 70%, var(--text-primary));
+  stroke: var(--surface);
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+  paint-order: stroke;
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -37827,7 +37850,13 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* ── the writing board: the lit paper, written on in the day's ink ── */
 :root[data-skin="dream"] :is(.canvas-board, .gt-board) { border: 1px solid #fff; background: var(--dream-screen); box-shadow: inset 0 0 0 1px rgba(20, 110, 180, 0.22), inset 0 6px 18px rgba(20, 80, 150, 0.2); }
 :root[data-skin="dream"] .canvas-grid { --grid-ink: rgba(20, 100, 170, 0.34); }
-:root[data-skin="dream"] .gt-board { --gt-now: var(--line-color); }
+/* Its line is handed down from the page around it, which by night is lit
+   for the dark: it is deepened here, its hue kept, to be read on paper.
+   By day, and where the board names its line itself (the drill's), it is
+   the paper's own already. */
+:root[data-skin="dream"] .gt-board { --gt-now: color-mix(in oklch, var(--line-color) 62%, black); --gt-ground: var(--paper); }
+:root[data-skin="dream"][data-theme="light"] .gt-board,
+:root[data-skin="dream"] .drl-board .gt-board { --gt-now: var(--line-color); }
 
 /* ── a mock exam's page: the question on the lit screen, its number and
    its instructions on the glass around it ── */
@@ -38557,7 +38586,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* The legend's marks: beads of the same gel. */
 :root[data-skin="dream"] .tdy-key { gap: var(--sp-2) var(--sp-5); }
 :root[data-skin="dream"] .tdy-key b { font-size: var(--fs-body); }
-:root[data-skin="dream"] .tdy-key__ring {
+:root[data-skin="dream"] :is(.tdy-key__ring, .tdy-cb__ring, .tdy-fit__ring) {
   width: 12px;
   height: 12px;
   border: 0;
@@ -38632,8 +38661,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-weight: 400;
 }
 :root[data-skin="dream"] .tpr-title__view { color: #b92c1f; font-weight: 400; }
-/* The day's two slips over the lake: glass by night, milk by day. */
-:root[data-skin="dream"] :is(.tdy-door, .tdy-board, .msn-pill) {
+/* The day's slips over the lake: glass by night, milk by day. */
+:root[data-skin="dream"] :is(.tdy-door, .tdy-cb, .tdy-board, .msn-pill) {
   --bg-panel: var(--surface);
   --text-on-panel: var(--text-primary);
   --text-on-panel-soft: var(--text-secondary);
@@ -38646,6 +38675,13 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .tdy--print .tdy-door :is(.tdy-door__what, .tdy-door__what b, .tdy-door__go) { color: var(--text-primary); }
 :root[data-skin="dream"] .tdy--print .tdy-door .tdy-door__what { color: var(--text-secondary); }
 :root[data-skin="dream"] .tdy--print .tdy-door :is(.tdy-door__what b, .tdy-door__go) { font-weight: 800; }
+/* A notice in the foot: the door's glass and its weights, its ring the
+   legend's bead in the state's ink. */
+:root[data-skin="dream"] .tdy-cb__open { padding-left: var(--sp-5); }
+:root[data-skin="dream"] .tdy-cb :is(.tdy-door__what b, .tdy-door__go) { font-weight: 800; }
+:root[data-skin="dream"] :is(.tdy-cb__ring, .tdy-fit__ring) { --lane-color: var(--warning); }
+:root[data-skin="dream"] .tdy-rush__ring { --lane-color: var(--accent2); }
+:root[data-skin="dream"] .tdy-fit--up .tdy-fit__ring { --lane-color: var(--success); }
 :root[data-skin="dream"] .msn-pill,
 :root[data-skin="dream"] .msn-pill--waiting,
 :root[data-skin="dream"] .msn-pill--waiting:hover {
