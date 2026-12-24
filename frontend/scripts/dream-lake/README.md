@@ -67,8 +67,9 @@ into `src/components/station/print/lake.json`:
 `--only=cars` makes what crosses it: `clouds-*`, a strip that joins its own
 end, seen square on so that one does for every frame; and the train, a car
 photographed square on in the light of the place (`car-side`, `car-head`,
-its `car-face`, the `car-arm` on two roofs, and `car-wet`, a car as the
-water gives it back). `print/dreamTrain.js` stands those pictures up in
+its `car-face`, the `car-arm` on two roofs, and `car-wet`, a car's light as
+the water draws it out; the desk's tiles, polished, give back the train's
+own pictures). `print/dreamTrain.js` stands those pictures up in
 metres, along the curve and before the camera `scene.py` has: **the two say
 the same line**, so a change to the curve, the eye, the rails or the car's
 size in `scene.py` is made there too, and the focal length, the horizon and

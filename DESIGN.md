@@ -3427,14 +3427,15 @@ style is a **look and its sounds**, nothing else.
 - **The places are alive.** The lake is laid back from the parts it was
   rendered in (`station/DreamLake.jsx`) and each moves as it would there:
   the train runs down the viaduct in the picture's own perspective
-  (`print/dreamTrain.js` has its camera, in metres), and the water gives it
-  back; the clouds cross behind Fuji, the stars and the far windows breathe by
+  (`print/dreamTrain.js` has its camera, in metres), the water gives back its
+  light and the desk's tiles the train itself; the clouds cross behind Fuji, the stars and the far windows breathe by
   turns, a star falls now and then, the waves melt one into the next. The
   ribbons go by behind the pages (`chrome/DreamFlow.jsx`), and **stop on a
   stage**, where someone is reading a card. Slow, and one thing at a time to
   look at: the train is the event, about once in forty seconds, and the lake is
   left alone between two. **The compositor does all of it**: a transform or an
-  opacity, never a script's frame, never a colour or a shadow, inside a
+  opacity, never a script's frame, never a colour or a shadow, looped by the
+  Web Animations API (a CSS loop wakes the page each time it turns), inside a
   phone's budget for textures (`DreamLake.browser.test.jsx`). Under reduced
   motion it is the still picture, the train where the canvas drew it. On a
   day with nothing left the last train has gone, as in the station's prints.
