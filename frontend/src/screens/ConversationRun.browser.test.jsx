@@ -318,10 +318,14 @@ describe('the talk heard as it is said (plan 221)', () => {
     expect(heard()).toEqual(['them:お弁当は温めますか。', 'me:はい、お願いします。', 'them:お箸はいりますか。'])
   })
 
-  it('stays quiet with the run\'s speaker switched off, and the switch is in the head', async () => {
+  it('stays quiet with the run\'s speaker switched off, and the switch is in the run\'s menu', async () => {
     setSpeakOnReveal(false)
     const root = await started('choose')
-    expect(root.querySelector('.stage__head [data-action="speak-on-reveal"]').getAttribute('aria-pressed')).toBe('false')
+    root.querySelector('.stage__more').click()
+    await settle(300)
+    expect(document.querySelector('.run-menu [data-action="speak-on-reveal"]').getAttribute('aria-checked')).toBe('false')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await settle(300)
     root.querySelectorAll('.kaiwa-reply')[1].click()
     await settle(60)
     root.querySelector('.stage__foot .btn-primary').click()

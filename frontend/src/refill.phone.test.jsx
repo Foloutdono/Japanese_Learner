@@ -84,19 +84,19 @@ beforeEach(() => {
 })
 
 describe('the refill on a phone', () => {
-  it('hangs the card under the strip, at its right edge, and puts it back', async () => {
+  it('hangs the card under the level\'s plate, at its right edge, and puts it back', async () => {
     await mount()
     await settle(1000)
     expect(document.documentElement.dataset.chrome).toBe('shell')
-    const strip = document.querySelector('.hud .hstrip')
+    const strip = document.querySelector('.hud .hud__plate')
     const hang = strip.querySelector('.refill-hang')
     expect(hang).toBeTruthy()
-    // The strip is the empty pocket, over the whole of it.
+    // The plate is the empty pocket, over the whole of it.
     const pocket = strip.querySelector('.hstrip__pocket').getBoundingClientRect()
     const stripBox = strip.getBoundingClientRect()
     expect(pocket.width).toBe(stripBox.width)
     expect(pocket.height).toBe(stripBox.height)
-    // Hung: below the strip, flush with its right edge, as drawn, and
+    // Hung: below the plate, flush with its right edge, as drawn, and
     // the whole card on the screen.
     const cardBox = hang.querySelector('.pcard').getBoundingClientRect()
     expect(Math.round(cardBox.width)).toBe(240)
@@ -112,7 +112,7 @@ describe('the refill on a phone', () => {
     await settle(REFILL_MS - 1000 + 250)
     expect(strip.querySelector('.refill-hang')).toBeNull()
     expect(strip.querySelector('.hstrip__pocket')).toBeNull()
-    expect(strip.querySelector('.hstrip__fig b').textContent).toBe('32')
+    expect(document.querySelector('.hud__bal b').textContent).toBe('32')
     expect(credits.peekBalance()).toBe(32)
   })
 })

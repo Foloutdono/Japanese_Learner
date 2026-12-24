@@ -61,6 +61,8 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 const { Shell, StageFrame } = await import('./components/chrome/Shell')
 const { Bar } = await import('./components/chrome/Bar')
 const { Sheet } = await import('./components/chrome/Sheet')
+const { PassSheet } = await import('./components/chrome/PassSheet')
+const { closePass } = await import('./stores/passSheet')
 
 const settle = (ms = 60) => new Promise(r => setTimeout(r, ms))
 const HUD_H = 48
@@ -83,6 +85,7 @@ function mountShell(path = '/today', screen = <main id="main-content">here</main
             <Route path="/learn/kana" element={screen} />
           </Route>
         </Routes>
+        <PassSheet />
       </MemoryRouter>
     </LangProvider>
   )
@@ -157,8 +160,16 @@ describe('the shell', () => {
   })
 })
 
+// 運行案内, two doors and a line (plan 361, the owner's pick B of the
+// canvas "Tsuji — the two bars"): where you are going, what you carry,
+// and the bar's own foot filled to the share done.
+const GOAL = {
+  goalLevel: 'N4', goalTargetDate: '2027-03-14', goalSetAt: '2026-09-01T00:00:00Z',
+  plannedPerDay: 10, itemsTotal: 1000, itemsDone: 160, actual14: 14, days14: 14,
+}
+
 describe('the HUD', () => {
-  it('is sumi at its height, under the notch, with the learner\'s card as one strip', async () => {
+  it('is sumi at its height, under the notch, with one door and its foot before any contract', async () => {
     await mountShell()
     await settle()
     const hud = document.querySelector('.hud')
@@ -166,166 +177,109 @@ describe('the HUD', () => {
     expect(getComputedStyle(inner).height).toBe(`${HUD_H}px`)
     // ── The chrome's edge, at both ends of the screen ──
     // The HUD and the tab bar are the same object: a panel the page
-    // passes under. Their ground and the page's are seven values apart
-    // in the dark theme, so without an edge the page continued into
-    // them — and the HUD had no edge at all. One line in a cast of the
-    // panel's own ink, and a shadow thrown at the content: down from
-    // the HUD, up from the bar.
+    // passes under. The bar's edge is one line in a cast of the panel's
+    // own ink, the HUD's is its foot, drawn with no journey to fill it,
+    // and each throws a shadow at the content: down from the HUD, up
+    // from the bar.
     const bar = document.querySelector('.tabbar')
-    expect(getComputedStyle(hud).borderBottomWidth).toBe('1px')
     expect(getComputedStyle(bar).borderTopWidth).toBe('1px')
-    // One declaration behind both, so they cannot drift apart.
-    expect(getComputedStyle(hud).borderBottomColor)
-      .toBe(getComputedStyle(bar).borderTopColor)
-    // Thrown in opposite directions — the offsets are one negation.
+    const foot = hud.querySelector('.hud__line')
+    expect(foot.getBoundingClientRect().height).toBe(3)
+    expect(Math.round(foot.getBoundingClientRect().bottom)).toBe(Math.round(hud.getBoundingClientRect().bottom))
+    expect(foot.children).toHaveLength(0)
     const off = cs => cs.boxShadow.match(/(-?\d+)px (-?\d+)px/)?.[2]
     expect(off(getComputedStyle(hud))).toBe('10')
     expect(off(getComputedStyle(bar))).toBe('-10')
     expect(getComputedStyle(hud).paddingTop).toBe('0px') // --safe-top is 0 in chromium
     expect(getComputedStyle(hud).position).toBe('sticky')
-    // 帯 (plan 173): the card as one strip, in its material -- the free
-    // card's, the credits being unknown -- with two doors on it: the
-    // level, its struck 辻 filled to the climb, and the balance.
-    const strip = hud.querySelector('.hstrip')
-    expect(strip.classList.contains('hstrip--free')).toBe(true)
-    const level = strip.querySelector('[data-guide="hud.level"]')
-    expect(level.tagName).toBe('BUTTON')
-    expect(level.textContent).toBe('12')
-    expect(level.querySelector('.hstrip__mark').style.getPropertyValue('--ofr-xp')).toBe('0.4')
-    const balance = strip.querySelector('[data-guide="hud.pass"]')
-    expect(balance.tagName).toBe('BUTTON')
-    // Before the balance arrives, the mark and no figure.
-    expect(balance.querySelector('.ofr-wave')).toBeTruthy()
-    expect(balance.querySelector('.hstrip__fig')).toBeNull()
-    // The strip at the HUD's height, inside it.
-    const sb = strip.getBoundingClientRect()
+    // The pass's door: the level on its plate, its struck 辻 filled to
+    // the climb; before the balance arrives, no figure.
+    expect(inner.querySelectorAll('button, a')).toHaveLength(1)
+    const pass = inner.querySelector('.hud__pass')
+    expect(pass.querySelector('.hud__plate').textContent).toBe('12')
+    expect(pass.querySelector('.hud__mark').style.getPropertyValue('--ofr-xp')).toBe('0.4')
+    expect(pass.querySelector('.hud__bal')).toBeNull()
+    // The door is the bar's height, at its end.
+    const pb = pass.getBoundingClientRect()
     const ib = inner.getBoundingClientRect()
-    expect(sb.top).toBeGreaterThanOrEqual(ib.top)
-    expect(sb.bottom).toBeLessThanOrEqual(ib.bottom)
-    expect(sb.right).toBeLessThanOrEqual(ib.right)
-    // No contract yet: no panel, and nothing pretends there is one.
-    expect(hud.querySelector('.hud__status')).toBeNull()
+    expect(pb.height).toBe(ib.height)
+    expect(pb.right).toBe(ib.right)
   })
 
-  // 環 (plan 199, the owner's pick A of the canvas "Tsuji — Today at a
-  // glance"): the panel is the goal's ring -- the destination's grade in
-  // a roundel whose arc is the share of its items done, in the state's
-  // ink, the share and the signed drift beside it.
-  it('prints the goal as a ring: the destination, the share done and the drift', async () => {
-    journeyRef.current = {
-      goalLevel: 'N4', goalTargetDate: '2027-03-14', goalSetAt: '2026-09-01T00:00:00Z',
-      plannedPerDay: 10, itemsTotal: 1000, itemsDone: 160, actual14: 14, days14: 14,
-    }
+  it('says the goal in words: the destination and the share, then how the journey stands', async () => {
+    journeyRef.current = GOAL
     await mountShell()
     await settle()
-    const panel = document.querySelector('.hud__status')
-    expect(panel).toBeTruthy()
+    const door = document.querySelector('.hud__goal')
     // 1 a day against 10 promised: the projected arrival is far past
-    // the printed one -- late, by a delta the ring prints in days.
-    expect(panel.classList.contains('hud__status--delayed')).toBe(true)
-    expect(panel.classList.contains('hud__status--ring')).toBe(true)
-    expect(panel.querySelector('.hud__ring-dest').textContent).toBe('N4')
+    // the printed one, so it is late, and it says by how many days.
+    expect(door.classList.contains('hud__st--delayed')).toBe(true)
     // French sets the sign after a no-break space (t.percent).
-    expect(panel.querySelector('.hud__ring-figs b').textContent).toBe('16\u00a0%')
-    expect(panel.querySelector('.hud__status-word').textContent).toMatch(/^−\d+j$/)
-    // The arc is the share done, in the state's ink; no white plate.
-    const arc = panel.querySelector('.hud__ring-arc')
-    const c = 2 * Math.PI * 14.5
-    expect(Number.parseFloat(arc.getAttribute('stroke-dasharray'))).toBeCloseTo(0.16 * c, 3)
-    expect(getComputedStyle(arc).stroke).toBe(getComputedStyle(panel.querySelector('.hud__status-word')).color)
-    expect(panel.querySelector('.hud__dest')).toBeNull()
-    // Said whole for a screen reader.
-    expect(panel.getAttribute('aria-label')).toMatch(/N4 · 16\u00a0%/)
-    // Inside the HUD, beside the card's strip.
-    const hb = document.querySelector('.hud__inner').getBoundingClientRect()
-    const pb = panel.getBoundingClientRect()
-    expect(pb.top).toBeGreaterThanOrEqual(hb.top)
-    expect(pb.bottom).toBeLessThanOrEqual(hb.bottom)
-    expect(pb.right).toBeLessThanOrEqual(document.querySelector('.hstrip').getBoundingClientRect().left)
+    expect(door.querySelector('.hud__dest').textContent).toBe('N416\u00a0%')
+    expect(door.querySelector('.hud__says').textContent).toMatch(/^\d+ jours? de retard$/)
+    expect(door.getAttribute('aria-label')).toMatch(/N4 · 16\u00a0% · \d+ jours? de retard/)
+    // The foot: the share done in the state's ink, and today's plan.
+    const done = document.querySelector('.hud__done')
+    expect(done.style.width).toBe('16%')
+    expect(getComputedStyle(done).backgroundColor).toBe(getComputedStyle(door.querySelector('.hud__says')).color)
+    expect(document.querySelector('.hud__plan')).not.toBeNull()
+    // Two doors and no more, each the bar's height, never over the other.
+    const inner = document.querySelector('.hud__inner')
+    expect(inner.querySelectorAll('button, a')).toHaveLength(2)
+    const pass = document.querySelector('.hud__pass').getBoundingClientRect()
+    expect(door.getBoundingClientRect().right).toBeLessThanOrEqual(pass.left)
+    expect(door.getBoundingClientRect().height).toBe(inner.getBoundingClientRect().height)
   })
 
-  it('keeps the word-and-days panel for a pass judged on pace alone', async () => {
+  it('says it on one line for a pass judged on pace alone, and fills no foot', async () => {
     journeyRef.current = {
       goalLevel: null, goalTargetDate: null, goalSetAt: '2026-09-01T00:00:00Z',
       plannedPerDay: 10, itemsTotal: 0, itemsDone: 0, actual14: 140, days14: 14,
     }
     await mountShell()
     await settle()
-    const panel = document.querySelector('.hud__status')
-    expect(panel).toBeTruthy()
-    expect(panel.classList.contains('hud__status--ring')).toBe(false)
-    expect(panel.querySelector('.hud__status-word').textContent.length).toBeGreaterThan(0)
+    const door = document.querySelector('.hud__goal')
+    expect(door.querySelector('.hud__dest')).toBeNull()
+    expect(door.querySelector('.hud__says').textContent.length).toBeGreaterThan(0)
+    expect(document.querySelector('.hud__done')).toBeNull()
   })
 })
 
-// 設定 — the gear (plan 275, the owner's pick C of the canvas "Tsuji —
-// settings in the HUD"): Réglages at the HUD's start, a link, in the
-// soft ink and lit while a settings page is open; a hairline parts it
-// from the panel and goes when there is no panel.
-describe('the HUD\'s gear', () => {
-  const RING = {
-    goalLevel: 'N4', goalTargetDate: '2027-03-14', goalSetAt: '2026-09-01T00:00:00Z',
-    plannedPerDay: 10, itemsTotal: 1000, itemsDone: 160, actual14: 14, days14: 14,
-  }
+// 定期入れ (plan 361): the gear, the envelope and the balance were three
+// more targets in the bar. Each is a row of the sheet the pass opens on.
+describe('the pass, opened', () => {
+  afterEach(() => { closePass() })
 
-  it('opens Réglages from the start of the HUD, before the panel', async () => {
-    journeyRef.current = RING
+  it('holds the level, the credits, the mailbox and the settings, a thumb each', async () => {
     await mountShell()
     await settle()
-    const inner = document.querySelector('.hud__inner')
-    const gear = inner.querySelector('[data-guide="hud.settings"]')
-    expect(gear.tagName).toBe('A')
-    expect(gear.getAttribute('href')).toBe('/profile/settings')
-    expect(gear.getAttribute('aria-label')).toBe('Réglages')
-    expect(gear.hasAttribute('aria-current')).toBe(false)
-    expect(inner.firstElementChild.firstElementChild).toBe(gear)
-    // The glyph on the HUD's gutter, inside the HUD, before the panel.
-    const gb = gear.getBoundingClientRect()
-    const ib = inner.getBoundingClientRect()
-    const pb = inner.querySelector('.hud__status').getBoundingClientRect()
-    expect(gb.top).toBeGreaterThanOrEqual(ib.top)
-    expect(gb.bottom).toBeLessThanOrEqual(ib.bottom)
-    expect(gb.left).toBeGreaterThanOrEqual(ib.left)
-    expect(gb.right).toBeLessThanOrEqual(pb.left)
-    // Unlit: the soft ink, no ground.
-    const panelInk = getComputedStyle(document.documentElement).getPropertyValue('--text-on-panel-soft').trim()
-    const probe = document.createElement('i')
-    probe.style.color = panelInk
-    document.body.appendChild(probe)
-    expect(getComputedStyle(gear).color).toBe(getComputedStyle(probe).color)
-    probe.remove()
-    expect(getComputedStyle(gear).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-    // The hairline between the chrome's doors and the panel: after the
-    // envelope beside the gear since plan 347, never after the gear.
-    const mail = gear.nextElementSibling
-    expect(mail.classList.contains('mbx-hud')).toBe(true)
-    expect(getComputedStyle(gear, '::after').content).toBe('none')
-    expect(getComputedStyle(mail, '::after').content).not.toBe('none')
-    expect(getComputedStyle(mail, '::after').borderRightWidth).toBe('1px')
-    expect(mail.getBoundingClientRect().right).toBeLessThanOrEqual(pb.left)
+    expect(document.querySelector('.psh')).toBeNull()
+    document.querySelector('.hud__pass').click()
+    await settle(300)
+    const rows = [...document.querySelectorAll('.psh-level, .psh .sheet-row')]
+    expect(rows).toHaveLength(4)
+    for (const r of rows) expect(r.getBoundingClientRect().height).toBeGreaterThanOrEqual(56)
+    expect(rows[0].getAttribute('href')).toBe('/profile')
+    expect(rows[0].querySelector('.psh-level__track i').style.width).toBe('40%')
+    expect(rows[0].querySelector('.psh-level__left').textContent).toContain('300')
+    expect(rows[1].dataset.action).toBe('pass-credits')
+    expect(rows[2].dataset.action).toBe('pass-mailbox')
+    expect(rows[3].getAttribute('href')).toBe('/profile/settings')
+    expect(rows[3].hasAttribute('aria-current')).toBe(false)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 
-  it('is lit on every settings page, and loses its hairline with the panel', async () => {
-    await mountShell('/profile/settings/display')
+  it('leads to Réglages and closes behind the learner', async () => {
+    await mountShell()
     await settle()
-    const gear = document.querySelector('[data-guide="hud.settings"]')
-    expect(gear.getAttribute('aria-current')).toBe('page')
-    expect(gear.classList.contains('hud__gear--on')).toBe(true)
-    expect(getComputedStyle(gear).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
-    // No contract: no panel, so nothing to part it from.
-    expect(document.querySelector('.hud__status')).toBeNull()
-    expect(getComputedStyle(gear, '::after').content).toBe('none')
-    // The envelope beside it (plan 347) carries the hairline now, and
-    // loses it the same way.
-    const mail = document.querySelector('.mbx-hud')
-    expect(gear.nextElementSibling).toBe(mail)
-    expect(getComputedStyle(mail, '::after').content).toBe('none')
-  })
-
-  it('is not lit on the profile it used to sit behind', async () => {
-    await mountShell('/profile')
-    await settle()
-    expect(document.querySelector('[data-guide="hud.settings"]').hasAttribute('aria-current')).toBe(false)
+    document.querySelector('.hud__pass').click()
+    await settle(300)
+    document.querySelector('.psh [data-guide="hud.settings"]').click()
+    await settle(400)
+    expect(document.querySelector('.psh')).toBeNull()
+    document.querySelector('.hud__pass').click()
+    await settle(300)
+    expect(document.querySelector('.psh [data-guide="hud.settings"]').getAttribute('aria-current')).toBe('page')
   })
 })
 

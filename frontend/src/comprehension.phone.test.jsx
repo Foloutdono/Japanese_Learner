@@ -215,14 +215,14 @@ describe('comprehension on the phone', () => {
     })
     await mount()
     // The lane's browser may be French: either table's words.
-    expect($('.stage__where-latin').textContent).toMatch(/^N5 · (Read before|Déjà lu)$/)
+    expect($('.stage__where-latin').textContent).toMatch(/^(Read before|Déjà lu)$/)
     $('.stage__foot .btn-primary').click()
     await settle()
-    expect($('.stage__where-latin').textContent).not.toMatch(/Read before|Déjà lu/)
+    expect($('.stage__where').textContent).not.toMatch(/Read before|Déjà lu/)
   })
 
   it('says nothing of the kind over a new text', async () => {
     await mount()
-    expect($('.stage__where-latin').textContent).toBe('N5')
+    expect($('.stage__where-latin')).toBeNull()
   })
 })

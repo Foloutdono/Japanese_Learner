@@ -45,6 +45,11 @@ import { CardContentsSheet } from '../settings/CardContentsPage'
 //               one, so a card that offered nothing (a grammar point on
 //               the ladder, measured to the desk's height) keeps its room
 //
+// The desk's alone since plan 361: a phone draws the hints as keys in the
+// rating bar's slot (HintKeys, RatingBar's `hints`) and keeps the speak
+// switch and Personalize behind the head's three dots (RunMenu), so this
+// row draws nothing there and a card starts right under the head.
+//
 // On the desk (plan 115) C shows and hides the choices, the one hint a
 // learner reaches for card after card — never Ctrl+C, never from a
 // field, never under a dialog — and the switch prints its cap.
@@ -66,7 +71,7 @@ export default function HintBar({ available = [], active = [], onToggle, disable
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [choices, onToggle])
-  if (available.length === 0 && !speaks && !personalize) return null
+  if (!desk || (available.length === 0 && !speaks && !personalize)) return null
 
   const isOn = key => (active instanceof Set ? active.has(key) : active.includes(key))
 

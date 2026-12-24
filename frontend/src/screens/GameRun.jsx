@@ -98,7 +98,7 @@ function Stage({ game, level, session }) {
       : <span className="gms-fig">{fig ?? firstFig(game, deal.body, g)}</span>
   return (
     <main id="main-content" className="container stage gms" style={{ '--line-color': 'var(--pass-ink)' }}>
-      <StageHead onLeave={leave} leaveLabel={g.all} where={g.names[game]} sub={level} pass={false} aside={aside} />
+      <StageHead onLeave={leave} leaveLabel={g.all} where={g.names[game]} sub={level} keepSub pass={false} aside={aside} />
       {failed ? <Empty tone="error" message={t.errorTitle} action={{ label: t.retry, onClick: again }} />
         : !ready ? <Loading />
           : result ? <GameEnd game={game} result={result} record={record} onAgain={again} onLeave={leave} />

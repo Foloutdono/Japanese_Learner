@@ -449,7 +449,7 @@ function DuelStage({ id, session }) {
     <div className="screen">
       <main id="main-content" ref={stage} className={`container stage exam-run pvp-run pvp-run--race${finishing ? ' pvp-run--done' : rush ? ' pvp-run--rush' : ''}`} style={{ '--line-color': COLOR }}>
         <StageHead onLeave={leave} leaveLabel={t.pvpQuit} where={duel.kind === 'ranked' && !duel.them ? t.pvpRanked : t.pvpDuelWith(them)}
-          sub={counting ? t.pvpReady : clockOf(left)} pass={false} keys={false} />
+          sub={counting ? t.pvpReady : clockOf(left)} keepSub pass={false} keys={false} />
         <Line mine={run.total} theirs={opp.total} racing={racing} them={them}
           clock={1 - elapsed / length} t={t} lang={lang} mult={run.mult} rush={rush} finish={finishing}
           go={!counting && now - run.startsAt < BAND_MS}
@@ -724,7 +724,7 @@ function Result({ duel, settled: read, them: named, session, t, lang, onLeave, o
   return (
     <div className="screen">
       <main id="main-content" className="container stage exam-run exam-run--cover pvp-run pvp-result" style={{ '--line-color': COLOR }}>
-        <StageHead onLeave={onLeave} leaveLabel={t.pvpTitle} where={ranked && !duel.them?.username ? t.pvpRanked : t.pvpDuelWith(them)} sub={t.pvpOver} pass={false} keys={false} />
+        <StageHead onLeave={onLeave} leaveLabel={t.pvpTitle} where={ranked && !duel.them?.username ? t.pvpRanked : t.pvpDuelWith(them)} sub={t.pvpOver} keepSub pass={false} keys={false} />
         {body}
         {error && <p className="pvp-run__help pvp-run__help--center pvp-error" role="alert">{t[error]}</p>}
         <div className="exam-cover__foot pvp-result__foot">

@@ -683,19 +683,45 @@ const Fixture = () => (
       <span className="pcf__meta pc-max-meta">Unlimited</span>
     </div>
     <div className="hstrip hstrip--free" style={{ background: '#eae8e4' }}>
-      <span className="hstrip__lv"><b className="hs-free-lv">12</b></span>
       <span className="hstrip__fig hs-free-fig"><b>12</b></span>
     </div>
     <div className="hstrip hstrip--free hstrip--out" style={{ background: '#eae8e4' }}>
       <span className="hstrip__fig hs-out-fig"><b>0</b></span>
     </div>
     <div className="hstrip hstrip--pro" style={{ background: '#221f25' }}>
-      <span className="hstrip__lv"><b className="hs-pro-lv">12</b></span>
       <span className="hstrip__fig hs-pro-fig"><b>24</b></span>
     </div>
     <div className="hstrip hstrip--max" style={{ background: '#e2e4e7' }}>
-      <span className="hstrip__lv"><b className="hs-max-lv">12</b></span>
       <span className="hstrip__fig hs-max-fig">∞</span>
+    </div>
+    {/* The phone's two bars (plan 361): the HUD's doors, a run's hints
+        and the balance on its floor, and the rows of the sheets they
+        open. */}
+    <header className="hud">
+      <div className="hud__inner">
+        <button type="button" className="hud__goal hud__st--ahead"><span className="hud__dest hb-dest">N4<b>27 %</b></span><span className="hud__says hb-ahead">100 days ahead</span></button>
+        <button type="button" className="hud__goal hud__st--slightlyBehind"><span className="hud__says hb-behind">4 days late</span></button>
+        <button type="button" className="hud__goal hud__st--delayed"><span className="hud__says hb-late">40 days late</span></button>
+        <button type="button" className="hud__pass">
+          <span className="hud__bal"><b className="hb-bal">120</b></span>
+          <span className="hud__bal hud__bal--low"><b className="hb-low">3</b></span>
+          <span className="hud__plate"><b className="hb-lv">27</b></span>
+        </button>
+      </div>
+    </header>
+    <main className="stage">
+      <div className="hint-keys hint-keys--2">
+        <button type="button" className="hint-key"><span className="hk-off">Choices</span></button>
+        <button type="button" className="hint-key hint-key--on"><span className="hk-on">Furigana</span></button>
+      </div>
+      <div className="run-floor">
+        <button type="button" className="run-floor__bal"><b className="rf-bal">120</b></button>
+        <button type="button" className="run-floor__bal run-floor__bal--low"><b className="rf-low">3</b></button>
+      </div>
+    </main>
+    <div className="sheet">
+      <div className="run-menu__cap rm-cap">This card</div>
+      <button type="button" className="sheet-row"><span className="sheet-row__label sr2-label">Mailbox</span><span className="sheet-row__value sr2-value">2 to read</span></button>
     </div>
     {/* Plan 074 -- the statistics' notes and caps, the settings' rows,
         the service cards (on the pass-ink wash when chosen), the level
@@ -1420,12 +1446,23 @@ const SITES = [
   ['.pc-max-issued', 'card back: the month issued on platinum'],
   ['.pc-max-class', 'card back: the class in gold on platinum'],
   ['.pc-max-meta', 'card face: the fare on platinum'],
-  ['.hs-free-lv', 'HUD strip: the level on white plastic'],
+  ['.hb-dest', 'HUD: the destination on the sumi'],
+  ['.hb-ahead', 'HUD: a journey ahead, in words'],
+  ['.hb-behind', 'HUD: a journey slightly late, in words'],
+  ['.hb-late', 'HUD: a journey late, in words'],
+  ['.hb-bal', 'HUD: the balance on the sumi'],
+  ['.hb-low', 'HUD: a balance nearly spent'],
+  ['.hb-lv', 'HUD: the level on its plate'],
+  ['.hk-off', 'run: a hint key at rest'],
+  ['.hk-on', 'run: a hint key chosen, gold on its wash'],
+  ['.rf-bal', 'run floor: the balance'],
+  ['.rf-low', 'run floor: a balance nearly spent'],
+  ['.rm-cap', 'run menu: a group\'s caption'],
+  ['.sr2-label', 'sheet row: the words'],
+  ['.sr2-value', 'sheet row: the value'],
   ['.hs-free-fig', 'HUD strip: the balance in the band\'s indigo'],
   ['.hs-out-fig', 'HUD strip: a spent balance in the danger\'s ink'],
-  ['.hs-pro-lv', 'HUD strip: the level on charcoal'],
   ['.hs-pro-fig', 'HUD strip: the balance in gold on charcoal'],
-  ['.hs-max-lv', 'HUD strip: the level on platinum'],
   ['.hs-max-fig', 'HUD strip: ∞ in gold on platinum'],
 ]
 

@@ -493,10 +493,13 @@ export default function TodayRun({ session }) {
       color={color}
       onLeave={leaveToGate}
       report={showRating && card ? { card } : null}
+      menu={{ session, speaks: Boolean(card && !gated && (speaksSentence || speaksWord)), line: hasStrip(card) ? lineOf(card) : null }}
       leaveLabel={t.stageGate}
-      where={where}
+      // A phone's head says the run and how far into it, on one line
+      // (plan 361): the card's own foot says where it is from.
+      where={desk ? where : t.todayTitle}
       sub={sub}
-      remaining={remaining}
+      remaining={desk || length == null ? remaining : `${cleared} / ${length}`}
       // The speak-on-reveal switch for a card that says a sentence, in
       // the head as GrammarRun keeps it.
       aside={card && !gated && speaksSentence ? <SpeakToggle variant="head" /> : undefined}
@@ -709,7 +712,8 @@ export default function TodayRun({ session }) {
             {/* The bar comes up where Choisir's dock (on a phone) and
                 Construire's entry stood (plan 194). */}
             {!(structureKey === 'grammar' && !answered && (entry || (isContrast && !desk))) && (
-              <RatingBar active={showRating && !gates.locked} onRate={postReview} />
+              <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                         hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
             )}
           </>
         )}

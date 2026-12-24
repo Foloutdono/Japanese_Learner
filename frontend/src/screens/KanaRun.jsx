@@ -290,6 +290,7 @@ export default function KanaRun({ session }) {
       color="var(--line-kana)"
       onLeave={leave}
       report={showRating && card ? { card } : null}
+      menu={{ session, speaks: true }}
       leaveLabel={t.kanaTitle}
       where={selectedSet.label}
       sub={title}
@@ -426,7 +427,8 @@ export default function KanaRun({ session }) {
                 onValidate={onDrawValidate}
               />
             )}
-            <RatingBar active={showRating && !gates.locked} onRate={postReview} />
+            <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                       hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
           </>
         )}
     </StudyStage>

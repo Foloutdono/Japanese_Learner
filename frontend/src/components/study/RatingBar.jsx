@@ -7,6 +7,7 @@ import { useDesk } from '../../hooks/useDesk'
 import { dialogOpen } from '../../lib/dialogOpen'
 import { RunPanelsContext } from './runPanels'
 import { CheckIcon } from '../ui/Icons'
+import { HintKeys } from './HintKeys'
 
 // Keys 1-N map to the bar's buttons. On an AZERTY keyboard the
 // unshifted number row types &é"' rather than 1234, so those are
@@ -44,7 +45,7 @@ const isKey = q => q >= 4
 // fade in index.css.
 const PRESSED_MS = 420
 
-export default function RatingBar({ onRate, active, scale, guide, specimen = false }) {
+export default function RatingBar({ onRate, active, scale, guide, specimen = false, hints = null }) {
   const { t } = useLang()
   const preferred = useRatingScale()
   const desk = useDesk()
@@ -173,6 +174,10 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
     )
   }
 
+  // On a phone the slot kept before the answer holds the card's hints
+  // (plan 361, HintKeys): `hints` is their props, null once the card is
+  // answered, so they are not back for the beat its stamp takes.
+  const offers = !desk && !specimen && !active && hints?.available?.length > 0
   // Rendered even before the reveal, inert, so its space is RESERVED.
   // Returning null here used to make the bar appear out of nowhere on
   // reveal -- and because .stage is a centred flex column, adding
@@ -185,7 +190,7 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
   // so nothing is reachable before there is a card to rate. The
   // keyboard handler above is separately gated on `active`.
   return (
-    <Box className={`rating-bar${specimen ? ' rating-bar--specimen' : active ? '' : (panels ? ' rating-bar--unlit' : ' rating-bar--idle')}`} aria-hidden={specimen || !active} data-guide={guide}>
+    <Box className={`rating-bar${specimen ? ' rating-bar--specimen' : active ? '' : offers ? ' rating-bar--hints' : (panels ? ' rating-bar--unlit' : ' rating-bar--idle')}`} aria-hidden={specimen || (!active && !offers)} data-guide={guide}>
       {/* Worst to best, in DOM order too (and therefore tab and
           screen-reader order): the misses, then the passes, two
           groups of the same keys -- see index.css for why.
@@ -193,10 +198,11 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
           The count rides on the container because the phone layout
           depends on it: six wrap to the four misses over the two keys,
           and nth-child cannot count its own siblings. */}
-      <Box className={`rating-bar__buttons rating-bar__buttons--${QUALITY_BTNS.length}`}>
+      <Box className={`rating-bar__buttons rating-bar__buttons--${QUALITY_BTNS.length}`} aria-hidden={offers || undefined}>
         <Box className="rating-bar__misses">{tiles.filter(b => !isKey(b.q)).map(tile)}</Box>
         <Box className="rating-bar__keys">{tiles.filter(b => isKey(b.q)).map(tile)}</Box>
       </Box>
+      {offers && <HintKeys {...hints} />}
     </Box>
   )
 }

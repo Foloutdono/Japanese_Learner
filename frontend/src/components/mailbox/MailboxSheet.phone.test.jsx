@@ -58,6 +58,8 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 const { Shell } = await import('../chrome/Shell')
 const { MailboxSheet } = await import('./MailboxSheet')
 const { closeMailbox } = await import('../../stores/mailbox')
+const { closePass } = await import('../../stores/passSheet')
+const { PassSheet } = await import('../chrome/PassSheet')
 
 const settle = (ms = 80) => new Promise(r => setTimeout(r, ms))
 const session = { access_token: 'tok' }
@@ -73,22 +75,33 @@ function mount() {
             <Route path="/profile" element={<main id="main-content">profile</main>} />
           </Route>
         </Routes>
+        <PassSheet />
         <MailboxSheet session={session} />
       </MemoryRouter>
     </LangProvider>,
   )
 }
 
-describe('the mailbox (plan 347)', () => {
-  beforeEach(() => { closeMailbox(); apiJson.mockClear(); refreshSummary.mockClear() })
+// The pass's door, then its row (plan 361): the pass closes behind it.
+async function openFromPass() {
+  document.querySelector('.hud__pass').click()
+  await settle(300)
+  document.querySelector('[data-action="pass-mailbox"]').click()
+  await settle(300)
+  expect(document.querySelector('.psh')).toBeNull()
+}
 
-  it('stands beside the gear with the count, and asks nothing until opened', async () => {
+describe('the mailbox (plan 347)', () => {
+  beforeEach(() => { closePass(); closeMailbox(); apiJson.mockClear(); refreshSummary.mockClear() })
+
+  it('waits behind a dot on the pass, counted in its sheet, and asks nothing until opened', async () => {
     mount()
     await settle()
-    const mail = document.querySelector('.mbx-hud')
-    expect(mail.previousElementSibling.classList.contains('hud__gear')).toBe(true)
-    expect(mail.classList.contains('mbx-hud--unread')).toBe(true)
-    expect(mail.querySelector('.mbx-hud__n').textContent).toBe('2')
+    expect(document.querySelector('.hud__pass .hud__dot')).not.toBeNull()
+    expect(document.querySelector('.hud__pass').getAttribute('aria-label')).toContain('2')
+    document.querySelector('.hud__pass').click()
+    await settle(300)
+    expect(document.querySelector('[data-action="pass-mailbox"] .sheet-row__value').textContent).toContain('2')
     expect(apiJson).not.toHaveBeenCalled()
     expect(document.querySelector('.mbx-sheet')).toBeNull()
   })
@@ -96,8 +109,7 @@ describe('the mailbox (plan 347)', () => {
   it('opens on the featured letter, then New and Earlier', async () => {
     mount()
     await settle()
-    document.querySelector('.mbx-hud').click()
-    await settle(200)
+    await openFromPass()
     expect(apiJson.mock.calls[0][0]).toBe('/api/mailbox?lang=en')
     const sheet = document.querySelector('.mbx-sheet')
     expect(sheet.querySelector('.mbx-feat__title').textContent).toBe('Title ev')
@@ -113,8 +125,7 @@ describe('the mailbox (plan 347)', () => {
   it('reads a letter, marks it read and follows its door', async () => {
     mount()
     await settle()
-    document.querySelector('.mbx-hud').click()
-    await settle(200)
+    await openFromPass()
     document.querySelector('.mbx-r--new').click()
     await settle(200)
     expect(document.querySelector('.mbx-letter__title').textContent).toBe('Title a')

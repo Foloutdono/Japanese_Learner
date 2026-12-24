@@ -60,10 +60,22 @@ function Gate() {
 }
 
 const settle = (ms = 120) => new Promise(r => setTimeout(r, ms))
-// The cards the run has left, the one in hand among them: the head's
-// pill (the meter under it that counted them since plan 174 is retired
-// by plan 326).
-const left = root => Number(root.querySelector('.today-remaining')?.textContent ?? NaN)
+// The cards the run has left, the one in hand among them, read off the
+// head's "done / length" (plan 361).
+const left = root => {
+  const [done, length] = (root.querySelector('.stage__left')?.textContent ?? '').split(' / ').map(Number)
+  return length - done
+}
+// The run's switches are behind the head's three dots on a phone.
+const openMenu = async root => {
+  root.querySelector('.stage__more').click()
+  await settle(300)
+}
+const inMenu = action => document.querySelector(`.run-menu [data-action="${action}"]`)
+const shutMenu = async () => {
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await settle(300)
+}
 
 function mount(entry = '/today/run') {
   return render(
@@ -101,15 +113,16 @@ describe('TodayRun', () => {
     const screen = await mount()
     await settle(300)
 
-    // The stage, not a screen with a bar: ‹ Gate, the lane in the gate's
-    // words, the mode under it, the cards left in its pill, the pass.
+    // The stage, not a screen with a bar: ‹ Gate, the run and how far into
+    // it, the balance on the floor; the lane is the card's foot's to say.
     const stage = screen.container.querySelector('main.stage')
     expect(stage, `no stage — page: ${screen.container.textContent.slice(0, 300)}`).toBeTruthy()
     expect(document.querySelector('.hud')).toBeNull()
     expect(stage.querySelector('.stage__leave').textContent).toContain('Portique')
-    expect(stage.querySelector('.stage__where-jp').textContent).toContain('Hiragana')
+    expect(stage.querySelector('.stage__where-jp').textContent).toBe('Service du jour')
+    expect(stage.querySelector('.stage__left').textContent).toBe('0 / 1')
     expect(left(stage)).toBe(1)
-    expect(stage.querySelector('.hstrip--solo [data-guide="hud.pass"]')).toBeTruthy()
+    expect(screen.container.querySelector('.run-floor')).toBeTruthy()
     expect(stage.querySelector('.prompt-card')).toBeTruthy()
 
     // Reveal and rate.
@@ -293,7 +306,6 @@ describe('TodayRun speaks on reveal', () => {
     contrast: { ...CHOOSE.contrast, jp: 'ここで写真を撮らないでください。', answer: '〜ないでください' },
   }
   const said = fn => fn.mock.calls.map(c => c[0])
-  const speaker = root => root.querySelector('[data-action="speak-on-reveal"]')
 
   // The queue's first batch holds `cards`; every later one is empty.
   function serve(cards) {
@@ -321,13 +333,15 @@ describe('TodayRun speaks on reveal', () => {
     if (!isSpeakOnReveal()) toggleSpeakOnReveal()
   })
 
-  it('a kana says its sound on the flip, with the switch beside the hints', async () => {
+  it('a kana says its sound on the flip, with the switch in the run\'s menu', async () => {
     serve([CARD])
     const root = (await mount()).container
     await settle(300)
-    // The card offers no hint, and the row stands for the switch alone.
-    expect(root.querySelector('.study-assist [data-action="speak-on-reveal"]')).toBeTruthy()
-    expect(root.querySelector('.stage__head [data-action="speak-on-reveal"]')).toBeNull()
+    // The card offers no hint, and no row stands over it.
+    expect(root.querySelector('.study-assist, .hint-keys')).toBeNull()
+    await openMenu(root)
+    expect(inMenu('speak-on-reveal')).toBeTruthy()
+    await shutMenu()
     expect(playKana).not.toHaveBeenCalled()
 
     root.querySelector('.flashcard').click()
@@ -341,14 +355,18 @@ describe('TodayRun speaks on reveal', () => {
     serve([WORD, DECK_WORD])
     const root = (await mount()).container
     await settle(300)
-    expect(root.querySelector('.study-assist [data-action="speak-on-reveal"]')).toBeTruthy()
+    await openMenu(root)
+    expect(inMenu('speak-on-reveal')).toBeTruthy()
+    await shutMenu()
     root.querySelector('.flashcard').click()
     await settle(80)
     expect(said(speakJapanese)).toEqual(['みず'])
 
     await rate(root)
     await vi.waitFor(() => expect(root.querySelector('.prompt-card')?.textContent).toContain('猫'), { timeout: 5000 })
-    expect(speaker(root)).toBeNull()
+    await openMenu(root)
+    expect(inMenu('speak-on-reveal')).toBeNull()
+    await shutMenu()
     root.querySelector('.flashcard').click()
     await settle(80)
     expect(said(speakJapanese)).toEqual(['みず'])
@@ -358,9 +376,11 @@ describe('TodayRun speaks on reveal', () => {
     serve([WORD])
     const root = (await mount()).container
     await settle(300)
-    speaker(root).click()
+    await openMenu(root)
+    inMenu('speak-on-reveal').click()
     await settle(30)
     expect(isSpeakOnReveal()).toBe(false)
+    await shutMenu()
     root.querySelector('.flashcard').click()
     await settle(80)
     expect(speakJapanese).not.toHaveBeenCalled()
@@ -376,12 +396,13 @@ describe('TodayRun speaks on reveal', () => {
     expect(said(speakJapanese)).toEqual(['みず'])
   }, 20000)
 
-  it("a Choisir card says its sentence once chosen, the switch in the head, and never the next card's before it is answered", async () => {
+  it("a Choisir card says its sentence once chosen, the switch in the menu, and never the next card's before it is answered", async () => {
     serve([CHOOSE, CHOOSE_NOT])
     const root = (await mount()).container
     await settle(300)
-    expect(root.querySelector('.stage__head [data-action="speak-on-reveal"]')).toBeTruthy()
-    expect(root.querySelector('.study-assist [data-action="speak-on-reveal"]')).toBeNull()
+    await openMenu(root)
+    expect(inMenu('speak-on-reveal')).toBeTruthy()
+    await shutMenu()
 
     root.querySelector('.gl-tile[data-choice="1"]').click()
     await vi.waitFor(() => expect(said(speakSentence)).toEqual(['この本を読んでください。']))

@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "two-bars",
+      "kind": "update",
+      "date": "2026-12-24",
+      "title": {
+        "en": "A clearer top bar, and more room for your cards",
+        "fr": "Une barre du haut plus claire, et plus de place pour tes cartes",
+        "es": "Una barra superior más clara y más espacio para tus tarjetas",
+        "id": "Bilah atas yang lebih jelas, dan ruang lebih luas untuk kartumu"
+      },
+      "lead": {
+        "en": "On a phone, the bar now says two things: where you are going and what you carry. In a run, the hints are right under your thumb.",
+        "fr": "Sur téléphone, la barre dit maintenant deux choses : où tu vas et ce que tu as sur toi. Pendant une session, les indices sont juste sous ton pouce.",
+        "es": "En el celular, la barra ahora dice dos cosas: adónde vas y qué llevas contigo. Durante una sesión, las pistas quedan justo bajo tu pulgar.",
+        "id": "Di ponsel, bilah ini kini menunjukkan dua hal: tujuanmu dan apa yang kamu bawa. Saat sesi berjalan, petunjuk ada tepat di bawah jempolmu."
+      },
+      "body": {
+        "en": "Tap your level to find your credits, this mailbox and the settings. In a run, ⋯ at the top holds the rest: report a mistake, set a card aside, read answers aloud, Personalize. Your credits are at the bottom, beside your XP.",
+        "fr": "Touche ton niveau pour retrouver tes crédits, cette boîte aux lettres et les réglages. Pendant une session, ⋯ en haut contient le reste : signaler une erreur, mettre une carte de côté, lire les réponses à voix haute, Personnalisation. Tes crédits sont en bas, à côté de ton XP.",
+        "es": "Toca tu nivel para encontrar tus créditos, este buzón y los ajustes. Durante una sesión, ⋯ arriba guarda lo demás: reportar un error, apartar una tarjeta, leer las respuestas en voz alta, Personalización. Tus créditos están abajo, junto a tu XP.",
+        "id": "Ketuk levelmu untuk menemukan kreditmu, kotak surat ini, dan pengaturan. Saat sesi berjalan, ⋯ di atas menyimpan sisanya: melaporkan kesalahan, menyisihkan kartu, membacakan jawaban, Personalisasi. Kreditmu ada di bawah, di samping XP-mu."
+      },
+      "action": {
+        "to": "/today",
+        "label": {
+          "en": "Go to Today",
+          "fr": "Aller à Aujourd’hui",
+          "es": "Ir a Hoy",
+          "id": "Ke Hari Ini"
+        }
+      }
+    },
+    {
       "id": "dream-lake",
       "kind": "update",
       "date": "2026-12-24",

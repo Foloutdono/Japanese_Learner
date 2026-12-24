@@ -615,6 +615,7 @@ function Run({ session, id, mode }) {
         : null}
       pass={false}
       aside={<SpeakToggle variant="head" />}
+      menu={{ speaks: true }}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records

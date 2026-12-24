@@ -76,6 +76,12 @@ const nav = {
   hudStatusLabel:    'Goal status',
   hudOffline:        'Offline',
   hudDays:           (n) => `${n}d`,
+  // The HUD's goal door says the drift in full (plan 361).
+  hudAhead:          (n) => `${n} ${n === 1 ? 'day' : 'days'} ahead`,
+  hudLate:           (n) => `${n} ${n === 1 ? 'day' : 'days'} late`,
+  // The pass, opened: its credits row, and the climb under the level.
+  passCredits:       'Credits',
+  passXpLeft:        (xp, level) => `${xp} XP to level ${level}`,
   // The station panel's word. Late twice on purpose: the days beside
   // it and the ink tell running behind from delayed.
   hudStatus: {
@@ -719,6 +725,13 @@ const quiz = {
   // Writing practice
   writingPractice:   'Practice writing this kanji',
   toggleWriting:     'Toggle writing practice',
+  // ⋯ in a run's head, on a phone (plan 361): its two groups.
+  runMore:           'This card and this run',
+  runMoreCard:       'This card',
+  runMoreReport:     'Report a mistake',
+  runMoreWriting:    'Write the kanji you miss',
+  // The translation's hint key: shows the grammar point to use.
+  hintPoint:         'Hint',
   yourDrawing:       'Your drawing',
   strokeOrder:       'Stroke order',
   strokeZoom:        'Enlarge the stroke order',
@@ -973,7 +986,7 @@ const stats = {
   prefOtherPresets:   'Other presets',
   prefAsPreset:       'As preset',
   prefChanges:        n => n === 1 ? '1 change' : `${n} changes`,
-  asideEmpty:         'No card set aside. On a card, once its answer shows, the eye beside the flag sets it aside.',
+  asideEmpty:         'No card set aside. Once a card shows its answer, set it aside with the eye beside the flag, or from ⋯ on a phone.',
   asideCount:         n => `${n} ${n === 1 ? 'card' : 'cards'} set aside`,
   asideTakeBack:      'Take back',
   asideTakeBackLabel: jp => `Take back ${jp}`,
@@ -3652,7 +3665,7 @@ const recap = {
 
 
 // ── 347:mailbox ──
-// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// 郵便受け — the mailbox (plan 347): the row of the pass's sheet (plan 361)
 // and its sheet of letters.
 const mailbox = {
   mbxTitle: 'Mailbox',

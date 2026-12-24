@@ -301,6 +301,7 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
       leaveWord
       where={t.rideJp}
       sub={t.readingTitle}
+      keepSub
       pass={false}
       className="ride ride--reading"
       // 机 (plan 133): a practice run's three panels (plan 129).

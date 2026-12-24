@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@fontsource/space-grotesk/latin-700.css'
 import { LangProvider } from '../../LangContext'
@@ -69,6 +70,9 @@ describe('the rating bar\'s keys on a phone', () => {
 
   it('draws every verdict as a key of one make: a gap apart, a foot under each, 64px with it', async () => {
     const c = await dock('390px', 'simple')
+    // The pointer may rest where another file left it, on a key: lit.
+    await userEvent.hover(c.querySelector('.prompt-card'))
+    await settle(250)
     const keys = [...c.querySelectorAll('.rating-bar__btn')]
     const [miss, , correct, pass] = keys
     expect(getComputedStyle(c.querySelector('.rating-bar__misses')).columnGap).toBe('8px')

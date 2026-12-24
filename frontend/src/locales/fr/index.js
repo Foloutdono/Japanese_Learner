@@ -78,6 +78,12 @@ const nav = {
   hudStatusLabel:    'État de l’objectif',
   hudOffline:        'Hors ligne',
   hudDays:           (n) => `${n}j`,
+  // The HUD's goal door says the drift in full (plan 361).
+  hudAhead:          (n) => `${n} ${n === 1 ? 'jour' : 'jours'} d’avance`,
+  hudLate:           (n) => `${n} ${n === 1 ? 'jour' : 'jours'} de retard`,
+  // The pass, opened: its credits row, and the climb under the level.
+  passCredits:       'Crédits',
+  passXpLeft:        (xp, level) => `${xp} XP avant le niveau ${level}`,
   hudStatus: {
     ahead:          'En avance',
     onTime:         'À l’heure',
@@ -699,6 +705,13 @@ const quiz = {
   // Writing practice
   writingPractice:   'Entraîne-toi à écrire ce kanji',
   toggleWriting:     'Activer/désactiver l\'écriture',
+  // ⋯ in a run's head, on a phone (plan 361): its two groups.
+  runMore:           'Cette carte et ce trajet',
+  runMoreCard:       'Cette carte',
+  runMoreReport:     'Signaler une erreur',
+  runMoreWriting:    'Écrire les kanji manqués',
+  // The translation's hint key: shows the grammar point to use.
+  hintPoint:         'Indice',
   yourDrawing:       'Ton dessin',
   strokeOrder:       'Ordre des traits',
   strokeZoom:        'Agrandir l\'ordre des traits',
@@ -935,7 +948,7 @@ const stats = {
   prefOtherPresets:   'Autres profils',
   prefAsPreset:       'Comme le profil',
   prefChanges:        n => n === 1 ? '1 modification' : `${n} modifications`,
-  asideEmpty:         'Aucune carte de côté. Sur une carte, une fois sa réponse affichée, l’œil à côté du drapeau la met de côté.',
+  asideEmpty:         'Aucune carte de côté. Une fois la réponse d’une carte affichée, mets-la de côté avec l’œil à côté du drapeau, ou depuis ⋯ sur téléphone.',
   asideCount:         n => `${n} ${n === 1 ? 'carte' : 'cartes'} de côté`,
   asideTakeBack:      'Reprendre',
   asideTakeBackLabel: jp => `Reprendre ${jp}`,
@@ -3604,7 +3617,7 @@ const recap = {
 
 
 // ── 347:mailbox ──
-// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// 郵便受け — the mailbox (plan 347): the row of the pass's sheet (plan 361)
 // and its sheet of letters.
 const mailbox = {
   mbxTitle: 'Boîte aux lettres',

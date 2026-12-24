@@ -14,7 +14,9 @@ import { CardTransition } from '../components/study/CardTransition'
 import RatingBar from '../components/study/RatingBar'
 import SpeakToggle from '../components/study/SpeakToggle'
 import PointHintToggle from '../components/study/PointHintToggle'
-import { usePointHint } from '../lib/pointHint'
+import { HintKey } from '../components/study/HintKeys'
+import { playToggle } from '../lib/audio'
+import { togglePointHint, usePointHint } from '../lib/pointHint'
 import { useRevealSpeech } from '../hooks/useRevealSpeech'
 // The tutor's review, drawn by the component 作文 shares (plan 125).
 import { TutorReview, TutorVerdict } from '../components/study/TutorReview'
@@ -522,6 +524,12 @@ function SessionView({
   const pointHint = usePointHint()
   const docked = docksInColumn(desk, stage === 'feedback' && feedback?.correct != null, breakdown)
 
+  const submit = (
+    <button type="submit" className="btn-primary" disabled={!answer.trim()}>
+      {t.submit}
+    </button>
+  )
+
   return (
     <StudyStage
       color={TRANSLATION_COLOR}
@@ -536,6 +544,7 @@ function SessionView({
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
       aside={<><PointHintToggle /><SpeakToggle variant="head" /></>}
+      menu={{ speaks: true }}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records
@@ -579,7 +588,7 @@ function SessionView({
               middle, the one thing on the card. */}
           <CardTransition cardKey={data._uiKey}>
             <PromptCard page prose>
-              {/* A hint, so it stays down unless the head's switch is on
+              {/* A hint, so it stays down unless its switch is on
                   (lib/pointHint.js): it names the construction to use. */}
               {pointHint && <PointTag point={data.grammar} label={t.pcardUse} onOpen={point ? () => setLookup(point) : null} />}
               <div className="pcard-group">
@@ -609,9 +618,17 @@ function SessionView({
               spellCheck={false}
               enterKeyHint="done"
             />
-            <button type="submit" className="btn-primary" disabled={!answer.trim()}>
-              {t.submit}
-            </button>
+            {/* On a phone the point's hint is under the thumb, beside the
+                action (plan 361), and only where the sentence carries a
+                point; the desk's switch is in the head. */}
+            {desk || !data.grammar ? submit : (
+              <div className="stage__foot-pair">
+                <HintKey on={pointHint} aria-label={t.pointHint} onClick={() => { playToggle(); togglePointHint() }} data-action="point-hint">
+                  {t.hintPoint}
+                </HintKey>
+                {submit}
+              </div>
+            )}
           </form>
         </>
       )}

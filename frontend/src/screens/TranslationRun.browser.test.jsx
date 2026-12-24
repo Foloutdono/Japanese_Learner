@@ -136,7 +136,7 @@ beforeEach(() => {
 })
 
 describe('TranslationRun', () => {
-  it('keeps the grammar point down while writing until the head\'s switch is on (lib/pointHint.js)', async () => {
+  it('keeps the grammar point down while writing until its hint is asked for (lib/pointHint.js)', async () => {
     const withPoint = [{ ...PHRASES[0], grammar: '〜から' }, PHRASES[1]]
     apiFetch.mockImplementation(async url => {
       const u = String(url)
@@ -146,7 +146,7 @@ describe('TranslationRun', () => {
     })
     window.localStorage.removeItem('jp-app-translation-point-hint')
     const root = await run()
-    const toggle = () => root.querySelector('.stage__head [data-action="point-hint"]')
+    const toggle = () => root.querySelector('.stage__foot [data-action="point-hint"]')
     // Hidden by default: the tag names the construction the answer uses.
     expect(toggle().getAttribute('aria-pressed')).toBe('false')
     expect(root.querySelector('.pcard-tag')).toBeNull()
