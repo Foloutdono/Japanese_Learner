@@ -105,7 +105,7 @@ export const CLIPS = [
   { id: 'examen', glyph: '模', line: 'exam', seconds: 12 },
 ]
 
-// The same features in Dream lake, the page's own style (plan 358): the
+// The same features in Dream lake, the page's own style (plan 360): the
 // app photographed, by night and by day, in the page's language
 // (footage/stills.mjs writes public/landing/app/<lang>/<id>[-desk]-<night
 // |day>.webp). The clips filmed in it (film.mjs --dream) play over them

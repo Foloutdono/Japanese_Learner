@@ -43,7 +43,7 @@ describe('the landing page', () => {
       }
     })
 
-    // Dream lake's (plan 358): by night, by day, and on a lit screen,
+    // Dream lake's (plan 360): by night, by day, and on a lit screen,
     // which is read in the day's inks at any hour.
     it.each([
       ['by night', DREAM_NIGHT, ':root[data-skin="dream"]'],
@@ -239,7 +239,7 @@ describe('the landing page', () => {
 
     // Dream lake's frame shows the app photographed until its clips are in
     // the bucket (DREAM_CLIPS), so every one of them is there, and light.
-    it('photograph every feature in Dream lake, in every language, by night and by day (plan 358)', () => {
+    it('photograph every feature in Dream lake, in every language, by night and by day (plan 360)', () => {
       expect(DREAM_CLIPS).toBe(false)
       const wanted = CLIPS.flatMap(c => ['', '-desk'].flatMap(form => ['night', 'day'].map(hour => `${c.id}${form}-${hour}.webp`))).sort()
       for (const lang of Object.keys(PAGES)) {

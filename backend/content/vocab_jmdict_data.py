@@ -339,6 +339,18 @@ def by_kana(kana: str, limit: int = 8) -> list[dict]:
     return [_row_to_entry(r) for r in rows]
 
 
+def commonest_read(kanas: list[str]) -> dict | None:
+    """The commonest pool row read any of these ways, or None: a game's
+    word spelt without its small kana may be written several (plan 359)."""
+    marks = ",".join("?" * len(kanas))
+    row = _conn().execute(
+        "SELECT id, seq, kanji, kana, meaning, freq_rank, has_examples FROM entries "
+        f"WHERE kana IN ({marks}) ORDER BY freq_rank LIMIT 1",
+        kanas,
+    ).fetchone()
+    return _row_to_entry(row) if row else None
+
+
 def get_by_rank_range(start_rank: int, end_rank_inclusive: int) -> list[dict]:
     """Entries whose freq_rank falls in [start_rank, end_rank_inclusive]
     (0-indexed) — the DB-backed equivalent of slicing the old in-memory

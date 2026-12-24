@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { VOICE_EVENTS, getVoice, getVoiceKey, resetVoices, setVoiceKey } from './voices'
 import { DREAM_VOICES } from './recipesDream'
 
-// The sounds follow the style (plan 358). What they sound like is the
+// The sounds follow the style (plan 360). What they sound like is the
 // recipes' own business; what is held here is who speaks when.
 const wear = skin => { globalThis.document = { documentElement: { getAttribute: () => (skin === 'station' ? null : skin) } } }
 afterEach(() => { delete globalThis.document; resetVoices() })

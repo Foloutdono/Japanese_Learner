@@ -1,4 +1,4 @@
-# 夢の湖 — Dream lake's pictures (plan 358)
+# 夢の湖 — Dream lake's pictures (plan 360)
 
 What the app's second style stands on: the lake behind Today and the
 Welcome, the same lake seen the other way for the public page's front

@@ -5,7 +5,7 @@ import { GateIcon } from '../chrome/GateIcon'
 import { GearIcon, MailIcon, SwapIcon } from './Icons'
 import { MARK_INK, MARK_ROAD } from './markPaths'
 
-// ── 衣替え — a style's picture (plan 358) ───────────────────────
+// ── 衣替え — a style's picture (plan 360) ───────────────────────
 // Today's gate at a glance in one style, drawn the same whatever the app
 // is wearing: the boarding holds the two side by side and Réglages ›
 // Affichage offers them as cards, so neither may follow the tokens on

@@ -6,7 +6,7 @@ What is held is what makes it safe to run on a live service: with no
 --yes it writes nothing at all, with it it makes only what is missing,
 it can be stopped and run again, and a dead engine stops it after a few
 failures rather than after three thousand. The words come from the
-decks (word_tts.deck_readings, tested in test_word_tts.py); here they
+decks (word_tts.deck_words, tested in test_word_tts.py); here they
 are three real readings, so a run costs three stubbed syntheses and no
 engine.
 """
@@ -43,7 +43,7 @@ def _word() -> engine.Pcm:
 def three_words():
     """Three real readings in place of the decks' three thousand, a
     configured engine, and a stubbed synthesis."""
-    with mock.patch.object(word_tts, "deck_readings", lambda levels: list(WORDS)), \
+    with mock.patch.object(word_tts, "deck_words", lambda levels: [word_tts.Word(w) for w in WORDS]), \
             mock.patch.object(engine, "configured", lambda: True), \
             mock.patch.object(engine, "style_for_slot", lambda slot: 100 + slot), \
             mock.patch.object(engine, "say", mock.Mock(side_effect=lambda *a, **k: _word())) as say:
@@ -98,9 +98,9 @@ def test_it_refuses_without_an_engine_and_writes_nothing(store, three_words):
 
 
 def test_a_dead_engine_stops_it_after_a_few_failures(store, caplog):
-    many = [f"{i}" for i in range(prewarm.MAX_CONSECUTIVE_FAILURES * 4)]
-    with mock.patch.object(word_tts, "deck_readings", lambda levels: many), \
-            mock.patch.object(word_tts, "is_made", lambda form: False), \
+    many = [word_tts.Word(f"{i}") for i in range(prewarm.MAX_CONSECUTIVE_FAILURES * 4)]
+    with mock.patch.object(word_tts, "deck_words", lambda levels: many), \
+            mock.patch.object(word_tts, "is_made", lambda form, written=None: False), \
             mock.patch.object(word_tts, "clip_for", mock.Mock(side_effect=tts.TTSFailed("down"))) as clip, \
             mock.patch.object(engine, "configured", lambda: True):
         assert prewarm.main(["--yes"]) == 1
@@ -111,11 +111,11 @@ def test_one_failure_among_successes_is_reported_but_does_not_stop_the_rest(stor
     calls = {"n": 0}
     real = word_tts.clip_for
 
-    def flaky(form):
+    def flaky(form, written=None):
         calls["n"] += 1
         if form == WORDS[1]:
             raise tts.TTSFailed("one bad word")
-        return real(form)
+        return real(form, written)
 
     with mock.patch.object(word_tts, "clip_for", flaky):
         assert prewarm.main(["--yes"]) == 1, "a partial run exits non-zero"
@@ -126,13 +126,13 @@ def test_one_failure_among_successes_is_reported_but_does_not_stop_the_rest(stor
 
 def test_a_level_can_be_asked_for_by_name():
     seen = []
-    with mock.patch.object(word_tts, "deck_readings", lambda levels: seen.append(tuple(levels)) or []):
+    with mock.patch.object(word_tts, "deck_words", lambda levels: seen.append(tuple(levels)) or []):
         assert prewarm.main(["--level", "N5", "--level", "N4"]) == 0
     assert seen == [("N5",), ("N4",)]
 
 
 def test_the_default_levels_are_n5_to_n3():
     seen = []
-    with mock.patch.object(word_tts, "deck_readings", lambda levels: seen.append(tuple(levels)) or []):
+    with mock.patch.object(word_tts, "deck_words", lambda levels: seen.append(tuple(levels)) or []):
         prewarm.main([])
     assert seen == [("N5",), ("N4",), ("N3",)]

@@ -1,4 +1,4 @@
-"""夢の湖 — Dream lake's place, modelled and lit in Blender (plan 358).
+"""夢の湖 — Dream lake's place, modelled and lit in Blender (plan 360).
 
 The lakeside station Today's prints and the ambiance are about: a tiled
 platform with its sign standing on it, the line crossing the water on a low

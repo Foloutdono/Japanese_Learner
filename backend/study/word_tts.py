@@ -21,8 +21,11 @@
 #     speak() of the page happened inside a user gesture, and answers a
 #     refusal with silence rather than an error.
 #
-# The frontend still tries the device first (lib/audio/speech.js): it is
-# instant, free, and needs no network. This is what it falls back to.
+# Since plan 358 (docs/adr/0024) this is what every learner hears first,
+# on a phone and a computer alike, and the device's own voice is what the
+# frontend falls back to (lib/audio/speech.js) when a clip is late or
+# cannot be had. A word comes with its kanji (`written`), which is where
+# its pitch accent is read from (voice_engine.say).
 #
 # ── What keeps it from being the proxy the ADR refused ───────────
 # Text is accepted only if it is a reading (or a written form) this app
@@ -39,6 +42,7 @@ import sqlite3
 import threading
 
 from functools import lru_cache
+from typing import NamedTuple
 
 import content.vocab_jmdict_data as jmdict
 from content.kana_data import get_all_kana
@@ -134,6 +138,50 @@ def speakable(text: str) -> str | None:
         return None
 
 
+# ── The word a reading belongs to (plan 358) ─────────────────────
+class Word(NamedTuple):
+    """What a card asks to hear: a reading, and the word it is the
+    reading of where that word is written in kanji."""
+
+    reading: str
+    written: str | None = None
+
+
+_KANJI = re.compile(r"[\u3400-\u9fff\uf900-\ufaff々]")
+
+
+@lru_cache(maxsize=1)
+def _deck_words() -> frozenset[tuple[str, str]]:
+    """Every (written, reading) pair the vocab decks teach."""
+    return frozenset(
+        (spoken_form(written), spoken_form(reading))
+        for entries in VOCAB_BY_LEVEL.values()
+        for entry in entries
+        for written in _SEPARATORS.split(entry.get("kanji") or "")
+        for reading in _SEPARATORS.split(entry.get("kana") or "")
+    )
+
+
+def written_form(reading: str, written: str | None) -> str | None:
+    """The kanji to read `reading`'s accent from, or None: the word has
+    to be one this app ships with that very reading (the decks, or the
+    JMdict pool), so a caller cannot multiply the clip set by pairing
+    words at will. A lone kana is named by its notation and has no
+    accent to look up. Mirrors lib/audio/speech.js's writtenForm."""
+    form = spoken_form(written) if written else ""
+    if not form or form == reading or not _KANJI.search(form):
+        return None
+    if engine.lone_kana_notation(reading) is not None:
+        return None
+    if (form, reading) in _deck_words():
+        return form
+    try:
+        return form if jmdict.get_by_key(form, reading) else None
+    except sqlite3.Error as e:
+        logger.warning("Could not consult the JMdict pool for %r: %s", form, e)
+        return None
+
+
 # ── The clip store ───────────────────────────────────────────────
 # A subdirectory of the exam audio store, so one setting (EXAM_AUDIO_DIR)
 # and one writability probe cover both -- and one voice epoch
@@ -203,57 +251,64 @@ def _evict_if_over_cap(directory: str) -> None:
         logger.warning("Could not trim the study-audio store: %s", e)
 
 
-def clip_path(form: str) -> str:
+def clip_path(form: str, written: str | None = None) -> str:
     """Where the clip for an already-normalized `form` lives (or will):
     named by content key, so the route and scripts/prewarm_word_audio.py,
-    which both come here, cannot disagree about the file."""
-    key = content_key([{"speaker": "reader", "textJp": form}])
-    return os.path.join(words_dir(), f"{key}.mp3")
+    which both come here, cannot disagree about the file. A word said
+    with its kanji's accent is a clip of its own (橋 and 箸 are both はし);
+    one said from its reading alone keeps the name it always had."""
+    turns = [{"speaker": "reader", "textJp": form}]
+    if written:
+        turns.append({"speaker": "written", "textJp": written})
+    return os.path.join(words_dir(), f"{content_key(turns)}.mp3")
 
 
-def is_made(form: str) -> bool:
+def is_made(form: str, written: str | None = None) -> bool:
     """Whether the clip for `form` is on disk and made by the current
     voice -- the one condition under which clip_for answers without a
     call to the engine."""
-    return is_current(clip_path(form))
+    return is_current(clip_path(form, written))
 
 
-def deck_readings(levels) -> list[str]:
-    """The readings a learner at `levels` is asked to hear, each once,
-    in level order: the first reading of every vocab and kanji entry
-    there, which is exactly what a card sends (it speaks `card.kana`,
-    lib/audio/speech.js's spokenForm, and spoken_form takes the same
-    first reading). The written forms are not in the list, because no
-    card speaks them: they stay speakable for the dictionary, and are
-    made on the request that asks.
+def deck_words(levels) -> list[Word]:
+    """What a learner at `levels` is asked to hear, each once, in level
+    order: the first reading of every vocab entry with the word it reads
+    (Word), and of every kanji entry on its own, which is exactly what a
+    card sends (it speaks `card.kana`, lib/audio/speech.js's spokenForm,
+    and spoken_form takes the same first reading). A kanji's reading goes
+    without its kanji: it is a piece of words, not a word with an accent.
 
     Only forms `speakable` accepts, so every one is something clip_for
     will make. For scripts/prewarm_word_audio.py."""
-    forms: dict[str, None] = {}
+    words: dict[Word, None] = {}
     for level in levels:
         for decks in (VOCAB_BY_LEVEL, KANJI_BY_LEVEL):
             for entry in decks.get(level, []):
                 form = spoken_form(entry.get("kana"))
                 if form and speakable(form):
-                    forms.setdefault(form)
-    return list(forms)
+                    written = written_form(form, entry.get("kanji")) if decks is VOCAB_BY_LEVEL else None
+                    words.setdefault(Word(form, written))
+    return list(words)
 
 
-def clip_for(text: str) -> str:
+def clip_for(text: str, written: str | None = None) -> str:
     """Path to the mp3 for `text`, synthesizing it if this is the first
     time anyone asked -- or if the clip on disk was made by an earlier
-    voice. Raises TTSFailed if it cannot be made, and ValueError if the
-    text is not something this app says."""
+    voice. `written` is the word it reads, for its accent; one that is
+    not this app's word with that reading is left out, never refused.
+    Raises TTSFailed if it cannot be made, and ValueError if the text is
+    not something this app says."""
     form = speakable(text)
     if not form:
         raise ValueError(f"not a reading this app teaches: {text!r}")
 
     directory = words_dir()
-    path = clip_path(form)
+    written = written_form(form, written)
+    path = clip_path(form, written)
     if is_current(path):
         return path
 
-    with _lock_for(path):
+    with engine.place_in_line(), _lock_for(path):
         if is_current(path):
             return path
         # A lone kana (a kanji's one-mora reading, a kana dictionary
@@ -261,7 +316,7 @@ def clip_for(text: str) -> str:
         # the engine's kana notation instead of reading it as text, so
         # は is "ha" rather than the particle "wa".
         pcm = engine.say(form, engine.style_for_slot(_READER_SLOT),
-                         speed=engine.tempo_for_slot(_READER_SLOT))
+                         speed=engine.tempo_for_slot(_READER_SLOT), written=written)
         write_clip(directory, path, engine.encode_mp3(pcm, kbps=engine.DIALOGUE_KBPS))
         _evict_if_over_cap(directory)
     return path

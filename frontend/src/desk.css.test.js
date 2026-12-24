@@ -109,7 +109,7 @@ describe('the desk section of index.css', () => {
       // The practice gate's plates (plan 353): the paper's width by how
       // many plates a row holds, which only the row's own width says.
       /^@container prc-plates \(min-width: 924px\) and \(max-width: 1235\.98px\)$/,
-      // Dream lake's ground runs on under the page's scrollbar (plan 358),
+      // Dream lake's ground runs on under the page's scrollbar (plan 360),
       // drawn by the browsers that let a page draw its track: only they can say.
       /^@supports selector\(::-webkit-scrollbar\)$/,
     ]

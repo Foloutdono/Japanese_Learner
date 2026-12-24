@@ -1,6 +1,6 @@
 import { tones, bar, noiseTicks, noiseSweep, thump } from './synth'
 
-// ── Dream lake's voices (plan 358) ────────────────────────
+// ── Dream lake's voices (plan 360) ────────────────────────
 // What the app's second style sounds like: water, glass and the small
 // electronics of a handheld, in D with its major seventh and its raised
 // fourth, where the station's own voices are bells and wood in C. One

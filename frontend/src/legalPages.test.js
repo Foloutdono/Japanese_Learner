@@ -29,7 +29,7 @@ describe.each(['public/privacy.html', 'public/delete-account.html'])('%s', path 
     expect(nav.match(/<svg /g)).toHaveLength(Object.keys(LANGS).length)
   })
 
-  // The landing page they stand beside opens in Dream lake (plan 358):
+  // The landing page they stand beside opens in Dream lake (plan 360):
   // so do they, for a visitor, over the station's paper they carry.
   it('wears the landing page\'s style for a visitor, the station\'s for whoever keeps it', () => {
     const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]

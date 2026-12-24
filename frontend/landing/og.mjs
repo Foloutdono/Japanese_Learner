@@ -1,4 +1,4 @@
-// ── `npm run landing:og`: the share cards, 1200 × 630 (plans 167, 358) ──
+// ── `npm run landing:og`: the share cards, 1200 × 630 (plans 167, 360) ──
 // Renders public/landing/og-fr.jpg, og-en.jpg and og-es.jpg in Chromium:
 // the page's own front, the lake by night with its train, and over its
 // sky the mark, the name, the page's h1 and the domain. Run it after

@@ -342,7 +342,7 @@ function usePrint(layout, anchorRef, hourOverride = null) {
   const dream = useSkin() === 'dream'
   const theme = useShownTheme()
   // A month's finish is a night's, whatever the hour (plan 250, B3·b).
-  // Dream lake has two (plan 358), and the theme says which.
+  // Dream lake has two (plan 360), and the theme says which.
   const hour = hourOverride ?? (dream ? (theme === 'light' ? 'day' : 'night') : printHour(now))
   // The season's print at that hour (plan 261), or the lake at it.
   const lookAt = h => (dream ? dreamName(h === 'night' ? 'dark' : 'light') : printName(now, h))

@@ -1,7 +1,7 @@
 import { ChromeNumber } from '../ui/ChromeNumber'
 import { StruckMark } from '../offers/StruckMark'
 
-// ── 夢 — a level gained, in Dream lake (plan 358) ───────────────────
+// ── 夢 — a level gained, in Dream lake (plan 360) ───────────────────
 // The canvas's "Level up": the card tilted in a burst of light over the
 // lake's ribbons, the level on it in chrome. It is the station's scene
 // with other scenery, on the same clock: its foot charges with light

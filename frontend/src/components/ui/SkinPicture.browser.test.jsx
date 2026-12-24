@@ -4,7 +4,7 @@ import { LangProvider } from '../../LangContext'
 import { SkinPicture } from './SkinPicture'
 import '../../index.css'
 
-// ── The two styles in one picture (plan 358) ─────────────────────
+// ── The two styles in one picture (plan 360) ─────────────────────
 // What the boarding's first question rests on: the picture presents the
 // two, it holds nobody while it does, and it ends with both standing.
 // (Nothing here reads a colour: each scene carries its own.)

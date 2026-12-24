@@ -1467,7 +1467,7 @@ describe('Guard 4: contrast', () => {
     const violations = []
     const seen = new Set()
 
-    // Dream lake (plan 358) names the same tokens in its own colours, so
+    // Dream lake (plan 360) names the same tokens in its own colours, so
     // the contract is one. Its sites are not measured below: a gel or a
     // sheet of glass is a gradient, which this guard's grounds are not.
     for (const [skin, theme] of [...THEMES.map(theme => ['station', theme]), ...THEMES.map(theme => ['dream', theme])]) {

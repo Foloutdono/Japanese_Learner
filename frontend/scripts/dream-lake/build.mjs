@@ -1,4 +1,4 @@
-// 夢の湖 — Dream lake's pictures, built (plan 358).
+// 夢の湖 — Dream lake's pictures, built (plan 360).
 //
 //   cd frontend && node scripts/dream-lake/build.mjs [--only=lake,grounds,disc,mark,figures,trains,station]
 //

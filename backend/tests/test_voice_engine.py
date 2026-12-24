@@ -50,6 +50,7 @@ class FakeEngine:
         self.synthesis = None           # override the WAV /synthesis answers with
         self.failures: list = []        # exceptions or status codes to answer with first
         self.audio_phrases: list = []   # the accent phrases /audio_query answers with
+        self.phrases_of: dict = {}      # the same, for one text
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         params = {k: v[0] for k, v in parse_qs(request.url.query.decode()).items()}
@@ -66,7 +67,7 @@ class FakeEngine:
         if path == "/speakers":
             return httpx.Response(200, json=SPEAKERS)
         if path == "/audio_query":
-            return httpx.Response(200, json={**engine._QUERY_DEFAULTS, "accent_phrases": self.audio_phrases,
+            return httpx.Response(200, json={**engine._QUERY_DEFAULTS, "accent_phrases": self.phrases_of.get(params["text"], self.audio_phrases),
                                              "kana": params["text"]})
         if path == "/accent_phrases":
             if self.refuse_notation:
@@ -230,6 +231,32 @@ def test_a_particle_read_inside_a_word_is_left_alone(fake):
     fake.audio_phrases = [phrase]
     engine.say("こんにちは", 10005)
     assert fake.calls[-1][2]["accent_phrases"][0]["moras"][1]["text"] == "ワ"
+
+
+# A word's accent is its dictionary entry's, which its kanji names and
+# its kana does not (plan 358): はし was said as 箸 on the card of 橋.
+def _said(moras: str, accent: int) -> list:
+    return [{"moras": [{"text": m, "vowel": "a", "vowel_length": 0.1, "pitch": 5.0} for m in moras], "accent": accent}]
+
+
+def test_a_word_is_said_with_the_accent_of_its_kanji(fake):
+    fake.phrases_of = {"はし": _said("ハシ", 1), "橋": _said("ハシ", 2)}
+    engine.say("はし", 10005, written="橋")
+    assert fake.calls[-1][2]["accent_phrases"][0]["accent"] == 2
+    engine.say("はし", 10005)
+    assert fake.calls[-1][2]["accent_phrases"][0]["accent"] == 1
+
+
+def test_the_kanji_never_changes_the_reading(fake):
+    # 家 is いえ to the engine; the card teaches うち.
+    fake.phrases_of = {"うち": _said("ウチ", 2), "家": _said("イエ", 2)}
+    engine.say("うち", 10005, written="家")
+    assert [m["text"] for m in fake.calls[-1][2]["accent_phrases"][0]["moras"]] == ["ウ", "チ"]
+
+
+def test_a_lone_kana_is_named_whatever_its_kanji(fake):
+    engine.say("き", 10005, written="木")
+    assert "/audio_query" not in fake.paths()
 
 
 # 何 before the copula, a quote, の or な is なん, which Open JTalk reads

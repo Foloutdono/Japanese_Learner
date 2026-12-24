@@ -454,7 +454,7 @@ function DuelStage({ id, session }) {
           clock={1 - elapsed / length} t={t} lang={lang} mult={run.mult} rush={rush} finish={finishing}
           go={!counting && now - run.startsAt < BAND_MS}
           pass={run.pass && now - run.pass.at < PASS_MS ? run.pass : null} />
-        {/* A box in Dream lake alone (plan 358), whose combo is read on the
+        {/* A box in Dream lake alone (plan 360), whose combo is read on the
             question's own screen; the station's is display: contents. */}
         <div className="pvp-pagebox">
           {counting

@@ -6,7 +6,9 @@ import { useJapaneseVoice } from '../../hooks/useJapaneseVoice'
 // Token on demand, through the browser's own SpeechSynthesis rather
 // than a backend TTS endpoint (disk, latency, and an unbounded proxy
 // to a consumer service were the three reasons). It was never built.
-// This is it.
+// This is it, and it stayed so when the server's voice became the one
+// a card is said in (plan 358): what it says is a line the learner
+// brought, so the device is asked first (`own`).
 //
 // It renders NOTHING when the browser has no Japanese voice, which the
 // ADR requires: "The control must detect voice availability and hide or
@@ -54,8 +56,8 @@ export function SpeakButton({ text, label, size = 'md', t, sentence = false }) {
       aria-label={label ?? t.hearThis}
       onClick={e => {
         e.stopPropagation()
-        if (sentence) speakSentence(text)
-        else speakJapanese(text)
+        if (sentence) speakSentence(text, null, { own: true })
+        else speakJapanese(text, { own: true })
       }}
     >
       <SpeakerIcon />

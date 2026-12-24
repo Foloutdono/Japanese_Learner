@@ -659,7 +659,7 @@ function footer(t) {
     ...Object.keys(PAGES).filter(code => code !== t.lang)
       .map(code => `<a href="${PAGES[code].path}" hreflang="${code}" lang="${code}">${esc(LANG_NAMES[code])}</a>`),
   ].join('')
-  // The app's two styles (plan 358), worn by the page: shown by the
+  // The app's two styles (plan 360), worn by the page: shown by the
   // script, which alone can change them, and only the visitor's press does.
   const looks = `<div class="seg looks" role="group" aria-label="${esc(F.look)}" data-looks hidden>${Object.entries(F.looks)
     .map(([skin, name]) => `<button type="button" data-look="${skin}" aria-pressed="false">${esc(name)}</button>`).join('')}</div>`

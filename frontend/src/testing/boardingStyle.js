@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 
-// 衣替え (plan 358): the boarding opens on the two styles, and every other
+// 衣替え (plan 360): the boarding opens on the two styles, and every other
 // question stands behind that one. A test of those answers it as a learner
 // does -- a style, then the gate -- and is handed the flow standing on the
 // kana, its pull over. A flow resumed past it (the stash) is left alone.

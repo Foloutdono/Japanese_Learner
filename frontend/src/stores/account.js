@@ -7,6 +7,7 @@ import { forgetBasics } from './basics'
 import { forgetCredits } from './credits'
 import { forgetDuels } from './duels'
 import { forgetForecast } from './forecast'
+import { forgetGameRecords } from './gameRecords'
 import { forgetMissions } from './missions'
 import { forgetReferral } from './referral'
 import { forgetShown } from './guide'
@@ -41,6 +42,7 @@ import { forgetCardContents } from './cardContents'
 //   the record    what was done at each grade of each practice
 //                 platform (the desk's Practice gate, plan 130), and
 //                 at each stop of a practice station (plan 159)
+//   the games     the best at each solo game, and the day's word (plan 359)
 //   the guide     which gates opened their lesson THIS page load
 //   the answers   every path lib/cachedJson keeps for the learner
 //                 (the tiers met, a stop's figures, plan 211)
@@ -73,6 +75,7 @@ export function forgetAccount() {
   forgetPracticeRecord()
   forgetPracticeStops()
   forgetForecast()
+  forgetGameRecords()
   forgetShown()
   forgetAheadPlan()
   forgetAgenda()

@@ -1,4 +1,4 @@
-"""夢の湖 — Dream lake's pictures, finished and drawn (plan 358).
+"""夢の湖 — Dream lake's pictures, finished and drawn (plan 360).
 
 Called by build.mjs, which renders the scene (sky.cpp, scene.py) and sets
 the type and the masks first. Everything here is light in linear, set in

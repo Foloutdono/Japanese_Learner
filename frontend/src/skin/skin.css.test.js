@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-// ── 衣替え — a style may not touch the other (plan 358) ──────────
+// ── 衣替え — a style may not touch the other (plan 360) ──────────
 // The station carries no attribute and is drawn by the sheet as it always
 // was. What Dream lake adds is two stretches of index.css, the phone's
 // and the desk's own, and every rule in them opens on the attribute: a
@@ -15,8 +15,8 @@ const between = (open, close) => {
   expect(to, close).toBeGreaterThan(from)
   return CSS.slice(from, to)
 }
-const LAKE = between('/* ═══ 夢 — Dream lake (plan 358)', '/* ═══ 夢 — end of Dream lake ═══ */')
-const DESK = between('/* ── 夢 — Dream lake on the desk (plan 358) ──', '/* ── 夢 — end of Dream lake on the desk ── */')
+const LAKE = between('/* ═══ 夢 — Dream lake (plan 360)', '/* ═══ 夢 — end of Dream lake ═══ */')
+const DESK = between('/* ── 夢 — Dream lake on the desk (plan 360) ──', '/* ── 夢 — end of Dream lake on the desk ── */')
 
 // A stretch's rules: [selector, the at-rules it stands in]. Comments and
 // strings go first (a data: url holds braces and semicolons).

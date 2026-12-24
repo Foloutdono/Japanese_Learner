@@ -1,4 +1,4 @@
-// ── The style is kept as the language is (plan 358) ───────────────
+// ── The style is kept as the language is (plan 360) ───────────────
 //
 // What must hold is langChoice.test.js's: a choice reaches the account,
 // the account's answer reaches a device that forgot, a choice only this

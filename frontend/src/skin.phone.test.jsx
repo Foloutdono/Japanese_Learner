@@ -5,7 +5,7 @@ import { LangProvider } from './LangContext'
 import { pastStyle } from './testing/boardingStyle'
 import './index.css'
 
-// ── 衣替え — where the style is chosen, at 390×844 (plan 358) ────
+// ── 衣替え — where the style is chosen, at 390×844 (plan 360) ────
 // The boarding asks it first and Réglages › Affichage offers it again.
 // Pinned here: that a style touched is on the screen at once, that only
 // a pick keeps one, that both answers can be reached and read by a thumb

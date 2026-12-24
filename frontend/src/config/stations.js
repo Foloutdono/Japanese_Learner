@@ -65,6 +65,13 @@ const STATIONS = {
   '/dictionary':            { code: 'JS', kana: 'じしょ' },
   '/learn/decks':           { code: 'KZ', kana: 'きょうざい' },
   '/practice/exam':         { code: 'MS', kana: 'もし' },
+  // 遊び (plan 359): the solo games, on the gate's other side.
+  '/practice/games/crossword': { code: 'CW', kana: 'くろすわーど' },
+  '/practice/games/mystery':   { code: 'NZ', kana: 'なぞ' },
+  '/practice/games/karuta':    { code: 'KR', kana: 'かるた' },
+  '/practice/games/shiritori': { code: 'SR', kana: 'しりとり' },
+  '/practice/games/pieces':    { code: 'KU', kana: 'くみたて' },
+  '/practice/games/cross':     { code: 'JK', kana: 'じゅくご' },
 
   // The hall. Not about Japanese, but still a place you go to — the
   // stats screen holds the record. It had no plate at all, which is

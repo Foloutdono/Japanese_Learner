@@ -131,7 +131,7 @@ function useUnderGate() {
   return departing != null && covered === departing
 }
 
-// ── 夢の湖 — Dream lake's view, where the print stands (plan 358) ──
+// ── 夢の湖 — Dream lake's view, where the print stands (plan 360) ──
 // One picture, drawn once, and over it what the compositor moves by
 // itself: the stars' two halves breathing in turn by night, a light
 // passing on the water. Boxes of one texture each, still under reduced

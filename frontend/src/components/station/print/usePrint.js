@@ -84,7 +84,7 @@ const WIDE = 0.7
 export function preloadHourPrint(desk, now = new Date()) {
   if (typeof window === 'undefined') return
   const device = desk || window.innerWidth / window.innerHeight > WIDE ? 'desk' : 'phone'
-  // Dream lake's own view (plan 358): its picture, no print.
+  // Dream lake's own view (plan 360): its picture, no print.
   const root = document.documentElement
   if (root.getAttribute('data-skin') === 'dream') {
     new Image().src = lakeArt(dreamName(root.getAttribute('data-theme')), device)
@@ -140,14 +140,14 @@ export function usePrintFrame(layout, anchorRef = null) {
   return [ref, box]
 }
 
-/** A look's inks, sky and disc: a print's, or Dream lake's (plan 358). */
+/** A look's inks, sky and disc: a print's, or Dream lake's (plan 360). */
 export const lookOf = name => dreamLook(name) ?? PRINT.prints[name]
 
 /** Dream lake's picture for a look and a frame. */
 export const lakeArt = (name, print) => dreamArt(`lake-${name === 'dream-day' ? 'day' : 'night'}${LAKE[print].wide ? '-wide' : ''}`)
 
 /** Where a look's disc and rings stand in a frame: the print's, with
- *  Dream lake's own dial over it (plan 358). */
+ *  Dream lake's own dial over it (plan 360). */
 export const frameOf = (name, print) => (dreamLook(name) ? { ...PRINT.frames[print], ...LAKE[print].dial } : PRINT.frames[print])
 
 /** The print's inks and geometry as the gate's custom properties. */

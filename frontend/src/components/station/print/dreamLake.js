@@ -1,4 +1,4 @@
-// ── 夢の湖 — Dream lake behind Today's gate (plan 358) ──────────
+// ── 夢の湖 — Dream lake behind Today's gate (plan 360) ──────────
 // The style's own view, where the station has its print of the hour:
 // one place by night and by day, the app's theme saying which (the
 // hour and the season are the prints'). A look is shaped as print.json's

@@ -19,7 +19,7 @@ import { useRadioWalk, radioTab } from '../../hooks/useRadioWalk'
 import { SettingsPage, Slip, SlipRow } from './SettingsPage'
 
 // ── Display & language ────────────────────────────────────────
-// The style first (plan 358), the two the app is drawn in, each as
+// The style first (plan 360), the two the app is drawn in, each as
 // Today's gate wears it. The theme as three screens drawn small (the device's, dark, light:
 // the device's is both, cut on the diagonal), the language as two
 // cards each saying the gates' names in itself (plan 139: a page draws
@@ -86,7 +86,7 @@ export function DisplayPage() {
   )
 }
 
-// ── 衣替え — the style (plan 358) ────────────────────────────
+// ── 衣替え — the style (plan 360) ────────────────────────────
 // The two looks as Today's gate wears them, by the theme on now. Picked,
 // a style is on this page at once and sounds in itself.
 function StyleSlip() {

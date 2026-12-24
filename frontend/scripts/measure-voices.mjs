@@ -95,7 +95,7 @@ async function measureAll(only) {
     if (only.length && !only.includes(event.key)) continue
     const metric = event.meter === 'peak' ? 'peak' : 'loud'
     let base = null
-    // The second style's voice (plan 358) is levelled as a variant is,
+    // The second style's voice (plan 360) is levelled as a variant is,
     // against the station's default.
     for (const variant of [...event.variants, DREAM_VOICES[event.key]].filter(Boolean)) {
       const bus = figures(await render(event, variant, false))

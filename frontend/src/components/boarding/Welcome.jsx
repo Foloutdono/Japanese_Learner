@@ -106,7 +106,7 @@ function PhoneWelcome({ onBoard, board, onSignIn, onBack, boarding, authMode, t 
         : <button type="button" className="brd-front__door-btn" onClick={onSignIn} data-action="sign-in">{t.loginBtn}</button>}
     </p>
   )
-  // Dream lake's front (plan 358): the lake itself, 辻 in chrome over it
+  // Dream lake's front (plan 360): the lake itself, 辻 in chrome over it
   // and the app's name, the other door under Board.
   if (dream && !signing) {
     return (
@@ -348,7 +348,7 @@ function DeskWelcome({ onBoard, board, onSignIn, linkBack, boarding, authMode, t
   const [frameRef, size] = useBoxSize(true)
   const g = size ? deskGeometry(size.width, size.height) : null
   const signing = authMode != null
-  // Dream lake's front (plan 358): 辻 in chrome over the lake, where the
+  // Dream lake's front (plan 360): 辻 in chrome over the lake, where the
   // crossroads stood.
   const dream = useSkin() === 'dream'
   return (

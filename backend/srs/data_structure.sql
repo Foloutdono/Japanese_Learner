@@ -333,7 +333,7 @@ CREATE TABLE user_profiles (
     -- chosen, the device's language applies. Copied back onto the device
     -- on boot (frontend/src/lib/langChoice.js).
     ui_lang TEXT,
-    -- 衣替え (plan 358): the app's style ('station' | 'dream'), its look
+    -- 衣替え (plan 360): the app's style ('station' | 'dream'), its look
     -- and its sounds; NULL = never chosen, the station. Copied back onto
     -- the device on boot (frontend/src/stores/skin.js).
     ui_skin TEXT,
@@ -1142,6 +1142,24 @@ CREATE TABLE mailbox_reads (
     PRIMARY KEY (user_id, letter_id)
 );
 ALTER TABLE mailbox_reads ENABLE ROW LEVEL SECURITY;
+
+-- ── 遊び — the solo games' records ────────────────────────────────
+-- Owned by routes/games.py (plan 359). One row per game and level a
+-- learner has finished: the best figure (null while a mystery word has
+-- never been found), the games played, and the day's word last played
+-- with its tries (0 = not found). No word a learner spelt is kept.
+CREATE TABLE game_records (
+    user_id    TEXT NOT NULL,
+    game       TEXT NOT NULL,
+    level      TEXT NOT NULL,
+    best       INTEGER,
+    plays      INTEGER NOT NULL DEFAULT 0,
+    day        DATE,
+    day_score  INTEGER,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, game, level)
+);
+ALTER TABLE game_records ENABLE ROW LEVEL SECURITY;
 
 -- ── 時間割 — the learner's weekly agenda ───────────────────────────
 -- Owned by routes/agenda.py (plan 181). One row per study block: a

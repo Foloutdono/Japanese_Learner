@@ -52,7 +52,7 @@ function themeChoice() {
   }
 }
 
-/** The style (plan 358, stores/skin.js's key), the station unless the
+/** The style (plan 360, stores/skin.js's key), the station unless the
  *  learner chose the other. */
 function skinChoice() {
   try {

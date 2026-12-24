@@ -48,6 +48,7 @@ import threading
 import time
 import wave
 from array import array
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import httpx
@@ -214,6 +215,28 @@ _client: httpx.Client | None = None
 _client_url: str | None = None
 _slots: threading.BoundedSemaphore | None = None
 _styles: dict[str, int] | None = None
+
+
+# How many requests may be making a word or a line at once, waiting for
+# the engine included. Each holds one of the API's forty threads for as
+# long as it waits, and since plan 358 every device asks here first: on
+# a store the prewarm has not filled, a busy hour would otherwise take
+# the threads the rest of the app answers with. Past it the answer is an
+# immediate TTSFailed (a 503), and the client says the word on the
+# device. Clips already made never come here.
+_LINE = 8
+_line = threading.BoundedSemaphore(_LINE)
+
+
+@contextmanager
+def place_in_line():
+    """Held around making one clip on a learner's request."""
+    if not _line.acquire(blocking=False):
+        raise TTSFailed(f"voice engine busy: {_LINE} clips are already being made")
+    try:
+        yield
+    finally:
+        _line.release()
 
 
 def _make_client(url: str) -> httpx.Client:
@@ -449,12 +472,34 @@ def _toned(tone: dict | None) -> dict:
     return dict(tone)
 
 
+def _query(text: str, style: int) -> dict:
+    """The engine's reading of `text`: its moras and where the pitch
+    falls, with the readings Open JTalk gets wrong put right."""
+    query = _json(_request("POST", "/audio_query", params={"text": read_nan(text), "speaker": style}), "/audio_query")
+    if not isinstance(query, dict):
+        raise TTSFailed("the voice engine returned an audio query that is not an object")
+    _read_leading_ha(text, query)
+    return query
+
+
+def _moras(query: dict) -> list[str]:
+    return [m.get("text") for p in query.get("accent_phrases") or [] for m in p.get("moras") or []]
+
+
 def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGUE_RATE,
-        tone: dict | None = None) -> Pcm:
+        tone: dict | None = None, written: str | None = None) -> Pcm:
     """`text` spoken by the voice `style` (style_for_slot /
     style_named). A lone kana is spoken by its notation (see "Why kana
     are safe here" above); everything else is read as text. `tone`
-    (TONE_KEYS) changes its delivery; none, the voice as it is."""
+    (TONE_KEYS) changes its delivery; none, the voice as it is.
+
+    `written` is the word `text` is the reading of, in its kanji (plan
+    358). The pitch of a word is in its dictionary entry, and kana alone
+    does not say which entry: はし was said as 箸 on the card of 橋, あめ
+    as 飴 on the card of 雨. Of the decks' words in kanji, 80% had their
+    dictionary accent said from the kana and 95% said from the kanji. The
+    kanji gives the accent and never the reading: where the engine reads
+    it otherwise (家 is いえ, on the card of うち), the kana is said."""
     extra = _toned(tone)
     notation = lone_kana_notation(text)
     if notation is not None:
@@ -462,10 +507,11 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
             return say_kana(notation, style, speed=speed, sample_rate=sample_rate, hold=LONE_KANA_HOLD_S, tone=extra)
         except _NotationRefused:
             logger.info("Voice engine refused the notation %r; reading %r as text", notation, text)
-    query = _json(_request("POST", "/audio_query", params={"text": read_nan(text), "speaker": style}), "/audio_query")
-    if not isinstance(query, dict):
-        raise TTSFailed("the voice engine returned an audio query that is not an object")
-    _read_leading_ha(text, query)
+    query = _query(text, style)
+    if written and written != text:
+        as_written = _query(written, style)
+        if _moras(query) and _moras(as_written) == _moras(query):
+            query = as_written
     query.update(speedScale=speed, outputSamplingRate=sample_rate, outputStereo=False, **extra)
     return _synthesize(query, style, sample_rate)
 

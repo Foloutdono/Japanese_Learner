@@ -27,7 +27,7 @@ Two rules that cause the most damage when missed:
 See `DESIGN.md` for the full specification: colour families, type, surfaces,
 space, motion, structure and the density contract.
 
-**The app has two styles (plan 358):** the station, which is what a rule
+**The app has two styles (plan 360):** the station, which is what a rule
 writes when nothing is said, and Dream lake, one section of `index.css`
 under `:root[data-skin="dream"]` (and its share of the desk's). Write a new
 screen on the tokens, with no `data-skin` outside those two stretches
@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **359** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the second style: Dream lake). `git ls-tree HEAD plans/` under-reports
+  The next free number is **361** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -87,7 +87,7 @@ runtime purpose.
   `REV` in `frontend/scripts/duel-music/build.mjs` (a duel's music and
   sounds, plan 285),
   `REV` in `frontend/scripts/dream-lake/build.mjs` (Dream lake's pictures,
-  plan 358; `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`
+  plan 360; `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`
   are held equal).
   An exam id's `generator_version` (`study/exam_catalogue.py`) is one too: a bump
   retires the papers it made without deleting them (plan 257 bumped `vocab-gen`).
@@ -662,6 +662,20 @@ runtime purpose.
   (`source = 'duel'`), dated when the run ended (`award_xp(at=)`) and
   capped that local day (`duels.XP_CAP`). Who reported whom is read with
   `scripts/read_reports`, never on a dashboard.
+- **A solo game costs nothing, pays nothing, and is never thin (plan
+  359).** `study/games.py` deals the six (crossword, mystery, karuta,
+  shiritori, pieces, cross) from the course's own words and kanji, the
+  learner's met ones first, at the levels in `OFFERED` alone
+  (`domain/games.js` holds the same list, `tests/test_games.py` holds them
+  equal and deals each at every level in every language): a level joins a
+  game when it deals full games there. A game takes no credit, writes no
+  XP and makes no studied day, so nothing of it touches `review_log`,
+  `xp_ledger` or a mission; what is kept is `game_records`, a best per
+  game and level and the day's word, and never a word the learner typed.
+  The mystery's day is the learner's own date, the same word for everyone
+  at that level. A new game is a new id in `GAMES`,
+  `OFFERED`, `events._GAMES`, `track.js`, the four locales' `games` and
+  `stations.js`. DESIGN.md, "The solo games", has how one is drawn.
 - **What a learner posts to another is read first (plan 310).** A
   username, a deck's name and description and a written card's text go
   through `core/content_filter.py` before another learner can read them:
@@ -1172,7 +1186,7 @@ runtime purpose.
   guide shows the duels' key) stamps it too, so nobody is told twice,
   and it waits its turn in Today's queue of sheets.
 
-- **The style is the account's, and is a look and its sounds (plan 358).**
+- **The style is the account's, and is a look and its sounds (plan 360).**
   `station` (the default, no attribute) or `dream`, asked by the boarding's
   first question and in Réglages › Affichage, kept as the interface language
   is (below): `user_profiles.ui_skin` and localStorage `jp-skin`, written by
@@ -1269,6 +1283,15 @@ set for listening goes to `--out datas/kana_source/trial-…`. A remade set
 needs a new `KANA_REV` in `lib/audio/playback.js` (`ritsu1` now), or
 returning learners keep the old one for a year.
 
+**The server's voice is heard first (plan 358, ADR 0024).** What the app
+teaches is said by the server's clip on every device, and by the device's
+own voice only where the clip fails or is late (`lib/audio/speech.js`).
+What a learner wrote (a line in the analyser, a card of their own deck) is
+said by the device first and passes `own`, so it is not sent for a clip.
+A word is always asked for with its kanji (`speakJapanese(card.kana,
+spokenAs(card))`, `/api/tts/word`): its pitch accent is read from
+the kanji and its reading from the kana, or 橋 is said as 箸.
+
 The one optional warm-up, and it needs no database:
 
 ```bash
@@ -1284,7 +1307,7 @@ python -m scripts.prewarm_all_audio --yes          # ... and make it (--part, --
 `prewarm_all_audio` gathers the three warm-ups into one run over every
 line the app can say, at every level: the card readings (`words`),
 dictation, the catalogue's examples, the reading bank's sentences
-(`reading`), the tours and the 会話 bank (`conversation`). All of it is about 15,500 clips and 14 hours on the
+(`reading`), the tours and the 会話 bank (`conversation`). All of it is about 19,800 clips and 19 hours on the
 engine at Starter. The words, N5 to N1, fit their store's cap, and
 the grammar store (examples, tours, conversation) fits its 500 MB; it
 still makes the examples first, so if the store ever filled, the
@@ -1293,8 +1316,7 @@ conversation lines, made last, would be the last it evicted.
 The grammar tours (plan 187d) speak through `GET /api/grammar/audio`,
 which voices only lines the catalogue says, by who says them: the reader
 for an example, a twist, a reading-bank sentence or a Tatoeba sentence
-the French layer holds (reading practice's voice on a phone without a
-Japanese one; the deck words' Tatoeba sentences are prewarmed only by
+the French layer holds (reading practice's voice; the deck words' Tatoeba sentences are prewarmed only by
 `prewarm_all_audio --part tatoeba`, ~10,000 clips and twelve hours, and
 a pool word's are made on request), speaker A for the other person in a scene and
 B for the learner. `build_grammar_audio` makes them ahead of the first
@@ -1304,9 +1326,10 @@ voices every example sentence in the catalogue (~2,400 lines).
 
 `prewarm_word_audio` does the same for the `/api/tts` card readings (plan
 209): the first reading of every vocab and kanji entry at the levels asked
-for, N5 to N3 by default, which is what a card sends. That is about 3,000
-clips, an hour and three quarters on the voice service at Starter and
-about 30 MB of the 100 MB the word store is capped at. It reports and
+for, a word's with its kanji, N5 to N3 by default, which is what a card
+sends. That is about 3,400
+clips, two hours on the voice service at Starter and
+about 34 MB of the 100 MB the word store is capped at. It reports and
 makes nothing without `--yes`, resumes where an interrupted run stopped,
 and stops after five failures in a row, so run it from the backend's
 Render Shell in a quiet hour. Run it again after any change of voice:
@@ -1846,12 +1869,12 @@ npm run icons     # rasterise brand/*.svg and regenerate the icon set in public/
 npm run landing   # the landing page (plan 167): public/landing/, sitemap.xml, robots.txt
 npm run landing:og  # its three share cards, rendered in Chromium
 npm run landing:footage  # its sixteen feature clips, filmed on a seeded learner (plan 283)
-npm run landing:stills   # the same screens photographed in Dream lake, by language and hour (plan 358)
+npm run landing:stills   # the same screens photographed in Dream lake, by language and hour (plan 360)
 python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; numpy, Pillow)
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
-node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 358; g++, Blender's bpy, numpy, scipy, Pillow, Chromium)
+node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 360; g++, Blender's bpy, numpy, scipy, Pillow, Chromium)
 ```
 
 Today's gate stands on a print drawn ahead of time (plan 205):
@@ -1890,7 +1913,7 @@ tokens it uses (`landing/tokens.mjs`, held equal to `index.css` by
 deck it counts, or to the sound palette (`src/lib/audio/recipes.js`, the
 trims in `settings.js`), run `npm run landing`**: the same test fails on a
 committed page, or demos' `voices.js`, that differs from what the build
-writes. It opens in Dream lake (plan 358, `landing/dream.css`), the station
+writes. It opens in Dream lake (plan 360, `landing/dream.css`), the station
 in its footer's switch, and shows the app in photographs
 (`public/landing/app/`): after a change to a screen they show, retake them
 with `npm run landing:stills`. Its footage is uploaded to a
@@ -2042,7 +2065,7 @@ Set `DEV_USER_ID` in `backend/.env` and every request is treated as that user wi
 
 ### Backend layout
 - `main.py` — FastAPI app setup: loads `backend/.env`, mounts routers, CORS (deployed frontend origin + `CORS_ORIGINS` env list), static mounts for `kanjivg` (stroke-order diagrams) and `datas/exam_audio` (generated TTS).
-- `routes/` — one file per feature area (kana, vocab, kanji, grammar, phrase, reading, translation, dictation, composition, practice, dictionary, decks, exams, today, stats, profile, frequency, theme_vocab, translations, onboarding, journey, tts, station, transfer, pvp). Thin FastAPI routers; business logic lives in `srs/` and `study/`.
+- `routes/` — one file per feature area (kana, vocab, kanji, grammar, phrase, reading, translation, dictation, composition, practice, dictionary, decks, exams, today, stats, profile, frequency, theme_vocab, translations, onboarding, journey, tts, station, transfer, pvp, games). Thin FastAPI routers; business logic lives in `srs/` and `study/`.
 - `core/` — cross-cutting singletons: `auth.py` (identity), `db.py` (raw psycopg2 connections), `srs_instance.py` / `frequency_store_instance.py` (module-level singletons constructed once at import time from `DATABASE_URL`, imported by routes needing SRS/frequency state).
 - `srs/` — the spaced-repetition engine (`srs.py` is the large one — scheduling, review submission, card state), `scheduler.py` (interval/difficulty math), `storage.py` (DB access), `models.py` (`CardState`/`ReviewResult` dataclasses), `xp.py` (XP curve), `batch_cache.py`, `frequency_store.py`.
 - `study/` — content-generation and evaluation logic that sits above the SRS layer: exam generation (`exam_blueprint.py`, `exam_*_gen.py` per section — vocab/kanji/grammar/reading/listening — `exam_validation.py`, `exam_scoring.py`, `exam_tts.py`), card selection/lookup (`card_index.py`, `card_lookup.py`, `daily_queue.py` for the "Today" queue), difficulty modeling (`difficulty.py`), grammar detection (`grammar_detect.py` — which catalogue points a sentence actually uses, over the tokenizer and the catalogue's own example sentences; `difficulty.points_in` is its name to the rest of the app), a point's own Choisir questions (`grammar_choose.py`, plan 201), Japanese text processing (`furigana.py`, `morphology.py`, `grammar_match.py`, `sound.py`, `romaji.py` — Hepburn conversion and the fold two romanizations are compared under), dictation (`dictation.py` — clip identity and the transcription measure), speech (`voice_engine.py` — the only client of the VOICEVOX Nemo engine; `exam_tts.py` — the clip store, content keys, the voice epoch and dialogue assembly; `word_tts.py` — the `/api/tts` card-reading clips), and study `modes.py`/`structures.py` defining the review-mode taxonomy per content type.

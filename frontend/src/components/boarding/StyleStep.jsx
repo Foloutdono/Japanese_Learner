@@ -7,7 +7,7 @@ import { BoardQuestion, Continue } from './BoardFrame'
 import { PickMark } from './BoardOption'
 import { SkinPicture } from '../ui/SkinPicture'
 
-// ── 衣替え — the style, asked first (plan 358) ──────────────────
+// ── 衣替え — the style, asked first (plan 360) ──────────────────
 // The owner's ask: a little animation presents the two styles, then the
 // learner chooses. The picture plays once as the question arrives (the
 // station, then the lake, then the two side by side: SkinPicture) and

@@ -1,4 +1,4 @@
-// 夢の湖 — Dream lake's sky (plan 358): the air's colour at noon and at
+// 夢の湖 — Dream lake's sky (plan 360): the air's colour at noon and at
 // night, the stars, and towers of cloud marched through a grid of puffs.
 // The place under it is scene.py's; both look from the same camera, so
 // what the water mirrors is what stands over it.

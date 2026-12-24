@@ -1,7 +1,7 @@
 import { useImperativeHandle, useRef, useState } from 'react'
 import { SkinScene } from './SkinScene'
 
-// ── 衣替え — the two styles in one picture (plan 358) ───────────
+// ── 衣替え — the two styles in one picture (plan 360) ───────────
 // Today's gate drawn once in each style, Dream lake laid over the
 // station and drawn back to an edge: where the edge stands is what is
 // shown. `at` says it -- 'station' or 'dream', the one alone, or 'both',

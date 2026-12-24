@@ -239,7 +239,7 @@ def _init_db() -> None:
                 # but the learner's own choice writes it. See
                 # frontend/src/lib/langChoice.js.
                 ("ui_lang", "TEXT"),
-                # 衣替え — the app's style (plan 358): 'station' or
+                # 衣替え — the app's style (plan 360): 'station' or
                 # 'dream' (UI_SKINS), its look and its sounds. NULL =
                 # never chosen: the station. Kept here and in the
                 # browser as ui_lang is, and written by nothing but the
@@ -581,7 +581,7 @@ def _mailbox_unread(user_id: str) -> int:
 
 def _ui_choices(user_id: str) -> dict:
     """What the learner chose of the interface, its language and its
-    style (plan 358), each None if never. Read apart from _profile_row,
+    style (plan 360), each None if never. Read apart from _profile_row,
     whose tuple half the server unpacks."""
     conn = db_conn()
     try:
@@ -711,7 +711,7 @@ DEFAULT_READING_PACE = "standard"
 # plan 312), and es-ES, Spain's Spanish, an interface over the Spanish
 # content (plan 303).
 UI_LANGS = (*SPOKEN, "es-ES")
-# 衣替え — the styles the app is drawn in (plan 358): the station, and
+# 衣替え — the styles the app is drawn in (plan 360): the station, and
 # Dream lake. The client's copy is domain/skin.js's SKINS
 # (tests/test_profile_skin.py holds them equal).
 UI_SKINS = ("station", "dream")
@@ -748,7 +748,7 @@ class LearningPayload(BaseModel):
     # › Affichage; sent on a change and again at boot when the account
     # has not heard it.
     uiLang: str | None = None
-    # 衣替え (plan 358): the style the learner picked (UI_SKINS), from
+    # 衣替え (plan 360): the style the learner picked (UI_SKINS), from
     # the boarding or Réglages › Affichage; sent as uiLang is.
     uiSkin: str | None = None
     # 主 (plan 273): the mode a line is ridden in, {line: mode}, from
@@ -1130,7 +1130,7 @@ def get_profile(user_id: str = Depends(get_user_id)):
         "boardHidden": banzuke.roster().get(user_id, ("", None, False))[2],
         # The interface language the learner chose, null if never: the
         # app copies it onto the device on boot (lib/langChoice.js); and
-        # the style, the same way (plan 358, stores/skin.js).
+        # the style, the same way (plan 360, stores/skin.js).
         **_ui_choices(user_id),
         # The languages in preview the picker offers this account (plan
         # 312): a language in translations.PREVIEW, to the accounts

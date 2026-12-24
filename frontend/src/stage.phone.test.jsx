@@ -58,7 +58,7 @@ describe('the stage at phone width', () => {
   })
 
   // The controls' end takes the width on the narrowest phones: the name
-  // was cut to « Gram… » with room to spare on the left (plan 358's
+  // was cut to « Gram… » with room to spare on the left (plan 360's
   // review), and the mode under it ran beneath the sound key.
   it('says the name whole at 360px, and keeps the mode under it clear of the keys', async () => {
     await page.viewport(360, 780)

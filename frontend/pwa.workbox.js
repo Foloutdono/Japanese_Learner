@@ -72,7 +72,7 @@ export const workbox = {
   globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
   // Nor the landing page (plan 167): a visitor who has not boarded yet
   // is not served by this worker, and a learner has no use for it cached.
-  // Nor Dream lake's faces and pictures (plan 358): the runtime rules
+  // Nor Dream lake's faces and pictures (plan 360): the runtime rules
   // below keep them for who wears it, and nobody else fetches them.
   globIgnores: ['**/noto-*.woff2', '**/m-plus-rounded-*.woff2', '**/zen-dots-*.woff2', '**/dotgothic16-*.woff2',
     'skin/**', 'landing/**'],
@@ -113,7 +113,7 @@ export const workbox = {
       handler: 'CacheFirst',
       options: { cacheName: 'print', expiration: { maxEntries: 16, maxAgeSeconds: 31536000 },
                  cacheableResponse: { statuses: [200] } } },
-    // Dream lake's pictures (plan 358, public/skin/dream/<rev>/): the
+    // Dream lake's pictures (plan 360, public/skin/dream/<rev>/): the
     // same rule, a changed picture being a new URL.
     { urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/skin/'),
       handler: 'CacheFirst',

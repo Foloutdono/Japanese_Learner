@@ -259,7 +259,7 @@ function sound(key, { after = 0 } = {}) {
   const now = performance.now()
   if (now - (lastPlayed.get(key) ?? -Infinity) < RETRIGGER_MS) return
   lastPlayed.set(key, now)
-  // The style's own voice, where Dream lake has one (plan 358).
+  // The style's own voice, where Dream lake has one (plan 360).
   const voice = (inDream() && voices.DREAM_VOICES[key]) || event.variants[0]
   const out = voices.voiceOut(audio.ctx, bus(event.category), voices.voiceLevel(event, voice))
   voices.later(after, () => voice.play(audio.ctx, out))

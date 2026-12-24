@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { SKINS, DEFAULT_SKIN, chromeColor } from '../domain/skin'
 
-// ── 衣替え — the style, kept (plan 358) ─────────────────────────
+// ── 衣替え — the style, kept (plan 360) ─────────────────────────
 // Chosen at the boarding or in Réglages › Affichage, and kept the way
 // the language is (lib/langChoice.js has the reasons): on the device,
 // which the first paint reads before anything else (index.html), and on

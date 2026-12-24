@@ -45,7 +45,7 @@ describe('the print of the hour', () => {
     expect(screen.container.querySelector('.tpr__art--in')).toBeNull()
   })
 
-  // Dream lake's view (plan 358): the picture at the print's corner, and
+  // Dream lake's view (plan 360): the picture at the print's corner, and
   // over it what moves. The corner was once added twice, so the lake slid
   // off the dial on every frame but the drawn one, and the stars and the
   // water's light were spans no rule drew.

@@ -139,7 +139,7 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
   // The seal keeps the dawn sun's red and glow; at any other hour its own.
   const sun = disc.kind === 'sun_red'
   const [glowInk, glowOp] = seal && !sun ? ['var(--tpr-seal-glow)', SEAL_GLOW] : [disc.glow, disc.glowOp]
-  // Dream lake's disc (plan 358): a foil that turns round a label that
+  // Dream lake's disc (plan 360): a foil that turns round a label that
   // does not, out as far as the rings, so its label holds the count.
   const foil = disc.kind === 'foil'
   const r = frame.disc

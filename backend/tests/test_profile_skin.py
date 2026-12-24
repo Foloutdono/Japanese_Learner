@@ -1,4 +1,4 @@
-"""衣替え -- the style a learner chose (plan 358) is the account's, as their
+"""衣替え -- the style a learner chose (plan 360) is the account's, as their
 language is: GET /api/profile hands it back, PATCH /api/profile/learning
 writes it, and nothing else does (frontend/src/stores/skin.js). The styles
 are the client's, name for name."""

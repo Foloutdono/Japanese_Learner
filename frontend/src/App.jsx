@@ -87,6 +87,7 @@ import SentenceStation from './screens/SentenceStation'
 import ReadingRun from './screens/ReadingRun'
 import ComprehensionRun from './screens/ComprehensionRun'
 import DictationRun from './screens/DictationRun'
+import GameRun from './screens/GameRun'
 import DrillRun from './screens/DrillRun'
 import DrillStation from './screens/DrillStation'
 import CompositionRun from './screens/CompositionRun'
@@ -514,7 +515,7 @@ export default function App({ front = NO_FRONT }) {
         // that forgot it reads it back, a choice only this device
         // holds goes up (lib/langChoice.js).
         syncLang(p.uiLang ?? null, session)
-        // And the style, the same way (plan 358, stores/skin.js).
+        // And the style, the same way (plan 360, stores/skin.js).
         syncSkin(p.uiSkin === undefined ? undefined : p.uiSkin, session, { boarding: !p.onboardedAt })
         // A real answer: the device now knows this learner is past
         // the gate, and may wave them through on a day the server is
@@ -841,6 +842,8 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/conversation" element={<ConversationStation session={session} />} />
             {/* 練習帳 (plan 353): the sheet's source, chosen once. */}
             <Route path="/practice/drill" element={<DrillStation session={session} />} />
+            {/* 遊び (plan 359): the gate's other side, the games. */}
+            <Route path="/practice/games" element={<PracticeScreen session={session} side="games" />} />
             <Route path="/dictionary"           element={<DictionaryScreen session={session} />} />
             <Route path="/dictionary/analyzer"  element={<AnalyzerScreen session={session} />} />
             <Route path="/profile"              element={<ProfileScreen session={session} />} />
@@ -890,6 +893,7 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/composition/:level"        element={<CompositionRun session={session} />} />
             <Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={session} />} />
             <Route path="/practice/drill/run"                  element={<DrillRun session={session} />} />
+            <Route path="/practice/games/:game/:level"        element={<GameRun session={session} />} />
             <Route path="/practice/translation/level/:level" element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/tier/:tier"   element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/mastery"      element={<TranslationRun session={session} />} />

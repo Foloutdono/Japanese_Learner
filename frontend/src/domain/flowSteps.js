@@ -7,7 +7,7 @@
 
 // みどりの窓口 — the boarding (screens/BoardingFlow.jsx).
 // `remind` stands after the card, on a native shell alone (plan 294).
-// `style` is the first since plan 358: how the app looks and sounds.
+// `style` is the first since plan 360: how the app looks and sounds.
 export const BOARDING_STEPS = ['style', 'kana', 'reveal', 'level', 'test', 'card', 'remind']
 
 // 試乗 — the cards ride (screens/RideRun.jsx): known, known-back,

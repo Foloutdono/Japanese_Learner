@@ -7,7 +7,7 @@ import fr from '../locales/fr'
 import es from '../locales/es'
 import id from '../locales/id'
 
-// 衣替え (plan 358): the two styles, and the copies of them that cannot
+// 衣替え (plan 360): the two styles, and the copies of them that cannot
 // import this module.
 const HTML = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 

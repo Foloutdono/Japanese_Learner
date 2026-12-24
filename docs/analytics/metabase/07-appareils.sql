@@ -65,7 +65,7 @@ GROUP BY 1 ORDER BY 2 DESC;
 
 -- ==== question
 -- title: Style de l'appli (Gare ou Lac de rêve)
--- description: Le style porté à l'ouverture de la visite (plan 358) : « station » par défaut, « dream » choisi à l'embarquement ou dans Réglages › Affichage.
+-- description: Le style porté à l'ouverture de la visite (plan 360) : « station » par défaut, « dream » choisi à l'embarquement ou dans Réglages › Affichage.
 -- display: pie
 -- size: 6x6
 SELECT props->>'skin' AS "Style", count(DISTINCT user_id) AS "Apprenants"

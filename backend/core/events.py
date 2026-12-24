@@ -67,7 +67,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # the viewport's class (phone / tablet / desk / wide; desk is
     # hooks/useDesk's 1100px line), `os` the family, `input` whether
     # the primary pointer is coarse, `reduced` prefers-reduced-motion.
-    # `skin` is the app's style (plan 358), as `theme` is its light.
+    # `skin` is the app's style (plan 360), as `theme` is its light.
     "session_start":  frozenset({"platform", "vp", "os", "lang", "theme", "skin", "input",
                                  "standalone", "reduced"}),
 
@@ -93,7 +93,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # Google, by a password (plan 270) or a link, boarded on an account
     # already, or a guest's.
     # `motive` stays for a client from before the card, which asked why.
-    # `skin`: the style they left in (plan 358), chosen or kept.
+    # `skin`: the style they left in (plan 360), chosen or kept.
     "boarding_done":  frozenset({"motive", "kana_known", "level", "pace", "notifications", "lines", "ms",
                                  "level_how", "placed",
                                  "edited_goal", "edited_rhythm", "edited_hour", "edited_lines",
@@ -262,6 +262,10 @@ EVENTS: dict[str, frozenset[str]] = {
     "drill_start":    frozenset({"source", "count"}),
     "drill_finish":   frozenset({"cells", "kanji"}),
     "drill_share":    frozenset({"how"}),
+    # 遊び (plan 359): a solo game dealt, and one finished, both written
+    # by the server (routes/games.py). Never a score nor a word spelt.
+    "game_start":     frozenset({"game", "level"}),
+    "game_done":      frozenset({"game", "level"}),
 
     # ── 任務 — missions, discoveries, achievements (plan 331) ─────────
     # Both written by the server (study/missions.py). `scope` is which
@@ -415,14 +419,19 @@ _MISSION_KINDS = frozenset({
     "days_7", "days_30", "days_100", "exam_passed", "ranked_win",
 })
 
-# The styles the app is drawn in (plan 358, routes/profile.UI_SKINS).
+# The styles the app is drawn in (plan 360, routes/profile.UI_SKINS).
 _SKINS = frozenset({"station", "dream"})
+# The solo games and their levels (study/games.py, plan 359).
+_GAMES = frozenset({"crossword", "mystery", "karuta", "shiritori", "pieces", "cross"})
+_GAME_LEVELS = frozenset({"N5", "N4", "N3", "N2", "N1"})
 
 VALUES: dict[str, dict[str, frozenset[str]]] = {
     "recap_share": {
         "period": frozenset({"week", "month"}),
         "theme":  frozenset({"light", "dark"}),
     },
+    "game_start": {"game": _GAMES, "level": _GAME_LEVELS},
+    "game_done":  {"game": _GAMES, "level": _GAME_LEVELS},
     "drill_start": {
         "source": frozenset({"recent", "level", "list"}),
     },

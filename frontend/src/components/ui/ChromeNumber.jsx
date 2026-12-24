@@ -1,4 +1,4 @@
-// 夢 — a number in chrome (plan 358): Dream lake's own cut of the ten
+// 夢 — a number in chrome (plan 360): Dream lake's own cut of the ten
 // digits, one picture (public/skin/dream/<rev>/figures.webp, each digit
 // a tenth of its width), shown a digit at a time. The number itself is
 // text for a reader and the picture is not; the picture's look is

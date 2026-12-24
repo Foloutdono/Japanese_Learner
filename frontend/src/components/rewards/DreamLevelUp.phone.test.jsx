@@ -8,7 +8,7 @@ import { previewSkin } from '../../stores/skin'
 import * as audio from '../../lib/audio'
 import '../../index.css'
 
-// ── 夢 — the level-up in Dream lake (plan 358) ───────────────────
+// ── 夢 — the level-up in Dream lake (plan 360) ───────────────────
 // Another scene on the station's clock (XpToast.browser.test.jsx): the
 // foot charges where the road filled, the new figure lands on the ring,
 // and each sound hangs on the animation it always did.

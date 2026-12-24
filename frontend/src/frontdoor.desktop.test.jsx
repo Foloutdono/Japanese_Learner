@@ -250,7 +250,7 @@ describe('the Welcome\'s Enter (P8)', () => {
 // its stop and a stop behind a door back to its question (plan 140's
 // rules); the floor in the bottom-right corner, Back beside Continue.
 // Since plan 247 the stops are the kana, a reader's level and the card,
-// since plan 358 the style before them,
+// since plan 360 the style before them,
 // and the card is the last screen: its gate issues it.
 
 describe('the boarding frame on the desk (P9, plans 140, 163, 247)', () => {
@@ -689,12 +689,12 @@ function paintOf(token) {
 }
 const LINES = ['kana', 'vocab', 'kanji', 'grammar', 'reading', 'translation', 'dictation']
 
-// Dream lake's front (plan 358): the wide picture stands on the window's
+// Dream lake's front (plan 360): the wide picture stands on the window's
 // foot, as wide as it (or as tall), and what is said over it is placed by
 // where its things are: Fuji's peak 47.4% up, an eighth right of the
 // middle, the train's roof 38.6% up. 辻 once hung over the sign and the
 // train.
-describe('the front door in Dream lake (plan 358)', () => {
+describe('the front door in Dream lake (plan 360)', () => {
   afterEach(async () => {
     document.documentElement.removeAttribute('data-skin')
     await page.viewport(1100, 800)

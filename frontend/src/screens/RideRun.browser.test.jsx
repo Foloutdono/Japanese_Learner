@@ -326,7 +326,7 @@ describe('RideRun', () => {
     expect(root.querySelector('.flashcard rt, .flashcard .furigana-word')?.textContent).toContain('konnichiwa')
     root.querySelector('.flashcard').click()
     await settle(80)
-    expect(speakJapanese).toHaveBeenCalledWith('こんにちは')
+    expect(speakJapanese).toHaveBeenCalledWith('こんにちは', expect.objectContaining({ own: false }))
   })
 
   // Plan 292: the reading held only its plate for a learner with no

@@ -1,4 +1,4 @@
-// ── 衣替え — the app's two styles (plan 358) ─────────────────────
+// ── 衣替え — the app's two styles (plan 360) ─────────────────────
 // The station (sumi, washi, gold: the app as it always was) and Dream
 // lake (the owner's pick A of the canvas "Tsuji — Y2K handheld skin":
 // smoked and milk plastic, lime gel, an iridescent disc over a lake).

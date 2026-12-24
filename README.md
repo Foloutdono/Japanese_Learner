@@ -348,7 +348,7 @@ original error. The method is in
 | Auth | Supabase Auth (email and password, Google) |
 | Japanese | fugashi + UniDic (MeCab), pykakasi, JMdict, KANJIDIC2, KanjiVG |
 | AI | Gemini, OpenAI and OpenRouter through OpenAI-compatible HTTP; Tesseract.js for OCR |
-| Audio | edge-tts for exam listening and dictation; the browser's speech synthesis for study |
+| Audio | a self-hosted VOICEVOX Nemo engine, for study, dictation and exam listening; the browser's speech synthesis as the fallback |
 | Testing | pytest, Vitest with Playwright (Chromium), ESLint, Stylelint |
 | Hosting and CI | Vercel (web), Render (API), GitHub Actions |
 
@@ -362,7 +362,7 @@ flowchart LR
   A --> DB[("PostgreSQL<br/>learner data")]
   A --> R[("SQLite and JSON<br/>dictionary and decks")]
   A --> L["LLM providers<br/>Gemini, OpenAI, OpenRouter"]
-  A --> T["edge-tts<br/>exam audio"]
+  A --> T["VOICEVOX Nemo<br/>exam audio"]
   W -. sign-in .-> S["Supabase Auth"]
   N -. sign-in .-> S
   A -. token check .-> S

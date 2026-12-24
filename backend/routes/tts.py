@@ -1,6 +1,7 @@
 # ── /api/tts — the spoken form of a card ─────────────────────────
-# Study audio's fallback path, for the phones the browser's own
-# SpeechSynthesis does not reach. study/word_tts.py carries the whole
+# What a card says, on every device since plan 358 (docs/adr/0024); the
+# browser's own SpeechSynthesis is what the client falls back to when
+# this is late or fails. study/word_tts.py carries the whole
 # argument for why this endpoint exists at all and what keeps it from
 # being the open TTS proxy docs/adr/0006 refused.
 #
@@ -36,8 +37,25 @@ _CACHE_FOREVER = "public, max-age=31536000, immutable"
 @router.get("/api/tts")
 def study_audio(text: str = Query(min_length=1, max_length=64),
                 v: str | None = Query(default=None, max_length=16)):  # noqa: ARG001 -- cache key only
+    return _clip(text)
+
+
+# A word with its kanji (`written`), which its pitch accent is read from
+# (plan 358). A path of its own and not a parameter of the one above:
+# the web client and this server deploy apart, and a server of before
+# would answer an unknown parameter with the reading's clip, its accent
+# unread, for the browser to keep a year. It answers this path 404,
+# which nothing keeps.
+@router.get("/api/tts/word")
+def word_audio(text: str = Query(min_length=1, max_length=64),
+               written: str = Query(min_length=1, max_length=64),
+               v: str | None = Query(default=None, max_length=16)):  # noqa: ARG001 -- cache key only
+    return _clip(text, written)
+
+
+def _clip(text: str, written: str | None = None) -> FileResponse:
     try:
-        path = clip_for(text)
+        path = clip_for(text, written)
     except ValueError:
         # Not a reading this app teaches. 404 rather than 400: the
         # caller asked for a clip that does not exist, and the client

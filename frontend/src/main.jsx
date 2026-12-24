@@ -44,7 +44,7 @@ try { sessionStorage.removeItem('jp-bundle-reload') } catch { /* private mode */
 // must not take the whole app down on the next change of text.
 guardDom()
 
-// The style index.html put on before the first paint (plan 358) asks for
+// The style index.html put on before the first paint (plan 360) asks for
 // its faces now rather than when the first screen draws them.
 loadSkinFaces()
 

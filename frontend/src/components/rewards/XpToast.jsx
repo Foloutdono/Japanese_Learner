@@ -200,7 +200,7 @@ function RewardScene({ toast, dock, onDone }) {
     if (e.target === e.currentTarget && e.animationName.includes('levelup-out')) onDone?.()
   }
 
-  // ── level, in Dream lake (plan 358) ──
+  // ── level, in Dream lake (plan 360) ──
   // On a phone it is a scene over the page rather than a card at its
   // head, so a tap puts it away at once.
   if (dream) {

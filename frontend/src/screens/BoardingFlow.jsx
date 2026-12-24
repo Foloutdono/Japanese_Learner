@@ -45,7 +45,7 @@ import { currentSkin, previewSkin, rememberSkin } from '../stores/skin'
 // printed field a door to a sheet. Welcome is step zero
 // (components/boarding/Welcome.jsx, mounted by App.jsx); then
 //
-//   the style (plan 358: how the app looks and sounds, StyleStep; picked,
+//   the style (plan 360: how the app looks and sounds, StyleStep; picked,
 //   it is on this very screen at once)
 //   → the kana check → the reveal (a reader of one script or none)
 //                  → the level (a reader of both; the test is the line's
@@ -213,7 +213,7 @@ export default function BoardingFlow({
   const [resumed] = useState(takeStash)
 
   const [answers, setAnswers] = useState({
-    // The style picked here (plan 358): null until it is, whatever the
+    // The style picked here (plan 360): null until it is, whatever the
     // device was wearing, so the question is one.
     style: null,
     kana: null,
@@ -730,7 +730,7 @@ export default function BoardingFlow({
           // The door the learner came in by, a closed class (plan 313,
           // lib/arrival.js): never the page, never the link.
           source: arrivalSource({ native: isNative() }),
-          // The style they ride in (plan 358).
+          // The style they ride in (plan 360).
           skin: currentSkin(),
           // The same measure across the whole line.
           ms: watches.current?.total.read() ?? 0,

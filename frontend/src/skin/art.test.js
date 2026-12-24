@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DREAM_REV, dreamArt } from './art'
 
-// Dream lake's pictures (plan 358, scripts/dream-lake): one revision,
+// Dream lake's pictures (plan 360, scripts/dream-lake): one revision,
 // named in three places that cannot import one another.
 const FRONT = fileURLToPath(new URL('../..', import.meta.url))
 const read = path => readFileSync(join(FRONT, path), 'utf8')

@@ -131,7 +131,7 @@ export const FONTS = {
   '--font-serif': "'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif",
 }
 
-// ── Dream lake (plan 358), the app's second style and the page's own ──
+// ── Dream lake (plan 360), the app's second style and the page's own ──
 // The app's `:root[data-skin="dream"]` blocks, the tokens the page uses:
 // the night, then what a lit screen is read in at any hour (and the whole
 // page by day), then what the day alone changes.

@@ -7,7 +7,7 @@
 //   --look     film nothing: a screenshot at each of the scene's looks, in
 //              out/looks/, and what can be pressed there, to write a scene
 //   --build    build the app again (once built, it is kept in .build/)
-//   --dream    the app in Dream lake (plan 358), written as <id>-dream.*
+//   --dream    the app in Dream lake (plan 360), written as <id>-dream.*
 //
 // Writes out/<id>.mp4 and out/<id>.jpg (out/<id>-desk.* for the desk),
 // which go up to the landing bucket by those names (../README.md,

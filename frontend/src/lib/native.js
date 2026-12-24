@@ -28,7 +28,7 @@ const TsujiWidget = registerPlugin('TsujiWidget')
 // --bg-panel / --bg-main per theme, for the system bars (stores/theme.js
 // carries the same pair for the web's theme-color meta).
 const BAR_COLOR = { dark: '#100e13', light: '#f6f1e4' }
-// ... and Dream lake's (plan 358), its chrome's own ground.
+// ... and Dream lake's (plan 360), its chrome's own ground.
 const barColor = (theme, skin) => (skin === 'dream' ? chromeColor(skin, theme) : BAR_COLOR[theme] ?? BAR_COLOR.dark)
 
 /** The splash stays up until the app has painted its own wait

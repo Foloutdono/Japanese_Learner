@@ -143,7 +143,7 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
-  // 夢の湖 (plan 358): the view Dream lake's Today stands on.
+  // 夢の湖 (plan 360): the view Dream lake's Today stands on.
   dreamView:         'el lago de ensueño',
   printViews: {
     'spring-dawn': 'el alba de primavera', 'spring-day': 'los cerezos en la bruma',
@@ -2235,7 +2235,7 @@ const settings = {
   sound:             'Sonido',
   ambiance:          'Ambiente',
   theme:             'Tema',
-  // 衣替え (plan 358): the app's two styles, offered in the boarding and
+  // 衣替え (plan 360): the app's two styles, offered in the boarding and
   // on Display; a name, and what it is made of.
   skin:              'Estilo',
   skinHint:          'Cambia cómo se ve y cómo suena la app, nada más.',
@@ -4160,6 +4160,117 @@ const referral = {
   },
 }
 
+const soloGames = {
+  // 遊び (plan 359): los juegos en solitario, del otro lado de Práctica.
+  games: {
+    title: 'Juegos',
+    practise: 'Practicar',
+    play: 'Jugar',
+    solo: 'En solitario',
+    all: 'Todos los juegos',
+    names: { crossword: 'Crucigrama', mystery: 'Palabra misteriosa', karuta: 'Karuta', shiritori: 'Shiritori', pieces: 'Kanji en piezas', cross: 'Cruz de kanji' },
+    lines: {
+      crossword: 'Pistas que se responden en kana',
+      mystery: 'Cuatro kana, seis intentos',
+      karuta: 'Escucha y toma la carta correcta',
+      shiritori: 'El final de una palabra empieza la otra',
+      pieces: 'Arma las partes',
+      cross: 'Un kanji, cuatro palabras',
+    },
+    rules: {
+      crossword: 'Toca una casilla, lee su pista y escribe la palabra en kana. Una palabra correcta queda fija.',
+      mystery: 'Encuentra la palabra oculta. Después de cada intento, las marcas te guían. Una palabra al día es la misma para todos; luego juega cuantas quieras.',
+      karuta: 'Una voz dice una palabra. Toma su carta antes de que se acabe el tiempo: cuanto más rápido, más puntos. Diez palabras.',
+      shiritori: 'Responde con una palabra que empiece con el último kana de la anterior. Ocho palabras llevan a la terminal, y una palabra que termina en ん hace perder.',
+      pieces: 'A partir del significado y las lecturas, toca las piezas que forman el kanji. Ocho kanji, tres errores permitidos.',
+      cross: 'Encuentra el kanji del centro: siguiendo las flechas, forma una palabra con cada uno de los otros cuatro. Ocho cruces, tres errores permitidos.',
+    },
+    fullSize: 'Los kana pequeños se escriben grandes: しゃしん pasa a ser しやしん.',
+    best: fig => `Récord: ${fig}`,
+    dayPlayed: tries => (tries ? `Palabra del día: ${tries}/6` : 'Palabra del día: no la encontraste'),
+    dayWord: 'Palabra del día',
+    freeWord: 'Otra palabra',
+    again: { any: 'Jugar otra vez', crossword: 'Otro crucigrama', mystery: 'Otra palabra' },
+    newBest: 'Nuevo récord',
+    over: 'Fin de la partida',
+    copy: 'Copiar mi resultado',
+    copied: 'Copiado',
+    copyFailed: 'No se pudo copiar',
+    // El teclado kana.
+    keys: 'Teclado kana',
+    erase: 'Borrar',
+    dakuten: 'Poner o quitar ゛',
+    handakuten: 'Poner o quitar ゜',
+    plainFirst: (plain, worn) => `Escribe primero el kana simple: ${plain}, luego ${worn}`,
+    notAWord: 'Esa palabra no está en el diccionario',
+    noDictionary: 'El diccionario no responde. Inténtalo de nuevo.',
+    // El crucigrama.
+    across: 'Horizontal',
+    down: 'Vertical',
+    clueAt: (n, across, size) => `${n} ${across ? 'horizontal' : 'vertical'} · ${size} casillas`,
+    clueBefore: 'Pista anterior',
+    clueNext: 'Pista siguiente',
+    allClues: 'Todas las pistas',
+    giveCell: 'Dar esta casilla',
+    cellAt: (row, col, kana) => `Fila ${row}, columna ${col}${kana ? `: ${kana}` : ', vacía'}`,
+    gridDone: 'Crucigrama completo',
+    noHelp: 'Sin ninguna ayuda',
+    helped: n => (n === 1 ? '1 casilla dada' : `${n} casillas dadas`),
+    // La palabra misteriosa.
+    marks: { right: 'Kana correcto, lugar correcto', near: 'En otro lugar de la palabra', accent: 'Lugar correcto, marca equivocada: は, ば o ぱ', none: 'No está en la palabra' },
+    tryIt: 'Probar',
+    showSense: 'Ver el significado',
+    found: 'La encontraste',
+    missed: 'Por poco',
+    wordWas: 'La palabra era:',
+    // Karuta.
+    wordIs: 'La palabra está',
+    aloud: 'Dicha en voz alta',
+    written: 'Escrita en kana',
+    cardsIn: 'Las cartas muestran',
+    japanese: 'El japonés',
+    meaning: 'El significado',
+    look: 'Mira las cartas',
+    startsSoon: 'Empieza en 4 segundos',
+    listen: 'Escucha…',
+    hearAgain: 'Escuchar otra vez',
+    of: (n, all) => `${n} de ${all}`,
+    points: n => `${n} pts`,
+    wrongCard: 'Carta equivocada',
+    tooLate: 'Demasiado tarde',
+    fineHand: 'Buena mano',
+    took: (n, all) => `${n} ${n === 1 ? 'carta' : 'cartas'} de ${all}`,
+    hearBack: 'Para volver a escuchar',
+    // Shiritori.
+    lay: 'Poner',
+    toStart: 'para empezar',
+    appThinks: 'La app está pensando…',
+    helpLeft: n => `Ayuda ×${n}`,
+    noIdea: 'Yo tampoco encuentro ninguna',
+    startOn: kana => `Escribe una palabra que empiece con ${kana}`,
+    mustStart: kana => `Tiene que empezar con ${kana}`,
+    already: 'Esa palabra ya salió',
+    words: n => (n === 1 ? '1 palabra' : `${n} palabras`),
+    lostOnN: 'Perdiste con una ん',
+    endsInN: word => `${word} termina en ん: la línea se detiene ahí.`,
+    terminus: 'Terminal',
+    wholeLine: 'Recorriste toda la línea.',
+    appStuck: 'La app se quedó sin palabras',
+    noWordOn: kana => `No le queda ninguna con ${kana}: ganas tú.`,
+    // Los dos juegos de kanji.
+    lives: n => (n === 1 ? '1 error permitido' : `${n} errores permitidos`),
+    kanji: n => `${n} kanji`,
+    piece: name => `Pieza ${name}`,
+    kanjiToMake: 'El kanji que hay que formar',
+    noMistake: 'Sin errores',
+    mistakes: n => (n === 1 ? '1 error' : `${n} errores`),
+    threeMistakes: 'Tres errores',
+    crossLabel: (top, left, right, foot) => `${top} y ${left} antes del centro, ${right} y ${foot} después`,
+    goOn: 'Continuar',
+    seeResult: 'Ver el resultado',
+  },
+}
+
 const drill = {
   // 練習帳 (plan 353): el cuaderno de kanji.
   drillTitle:        'Cuaderno de kanji',
@@ -4261,4 +4372,5 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...soloGames,
 }

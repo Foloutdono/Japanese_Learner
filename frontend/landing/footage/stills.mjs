@@ -1,4 +1,4 @@
-// ── The app in Dream lake, photographed for the landing page (plan 358) ──
+// ── The app in Dream lake, photographed for the landing page (plan 360) ──
 // node landing/footage/stills.mjs [scene …] [--phone|--desk] [--lang=fr] [--theme=dark] [--build]
 //
 // One picture a feature, taken in each scene's still(): on the phone and

@@ -33,7 +33,7 @@ globalThis.TsujiVoices = { VOICE_EVENTS, VOICE_FAMILIES, voiceOut, later, voiceL
 
 /**
  * The bundle, as the text of one classic script. `dream` adds the second
- * style's voices (plan 358), for the meter and the landing page, which
+ * style's voices (plan 360), for the meter and the landing page, which
  * speaks in the style it wears.
  */
 export async function voicesBundle({ dream = false } = {}) {

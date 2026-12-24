@@ -148,7 +148,7 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
-  // 夢の湖 (plan 358): the view Dream lake's Today stands on.
+  // 夢の湖 (plan 360): the view Dream lake's Today stands on.
   dreamView:         'danau mimpi',
   printViews: {
     'spring-dawn': 'fajar musim semi', 'spring-day': 'sakura dalam kabut',
@@ -2240,7 +2240,7 @@ const settings = {
   sound:             'Suara',
   ambiance:          'Suara latar',
   theme:             'Tema',
-  // 衣替え (plan 358): the app's two styles, offered in the boarding and
+  // 衣替え (plan 360): the app's two styles, offered in the boarding and
   // on Display; a name, and what it is made of.
   skin:              'Gaya',
   skinHint:          'Mengubah tampilan dan suara aplikasi, tidak ada yang lain.',
@@ -4143,6 +4143,117 @@ const referral = {
   },
 }
 
+const soloGames = {
+  // 遊び (plan 359): permainan sendiri, di sisi lain Latihan.
+  games: {
+    title: 'Permainan',
+    practise: 'Berlatih',
+    play: 'Bermain',
+    solo: 'Main sendiri',
+    all: 'Semua permainan',
+    names: { crossword: 'Teka-teki silang', mystery: 'Kata misteri', karuta: 'Karuta', shiritori: 'Shiritori', pieces: 'Kepingan kanji', cross: 'Silang kanji' },
+    lines: {
+      crossword: 'Petunjuk yang dijawab dengan kana',
+      mystery: 'Empat kana, enam percobaan',
+      karuta: 'Dengarkan, ambil kartu yang benar',
+      shiritori: 'Akhir kata memulai kata berikutnya',
+      pieces: 'Susun bagian-bagiannya',
+      cross: 'Satu kanji, empat kata',
+    },
+    rules: {
+      crossword: 'Ketuk sebuah kotak, baca petunjuknya, lalu tulis katanya dengan kana. Kata yang benar akan terkunci.',
+      mystery: 'Temukan kata yang tersembunyi. Setelah setiap percobaan, tandanya memandumu. Satu kata sehari sama untuk semua orang, lalu mainkan sebanyak yang kamu mau.',
+      karuta: 'Sebuah suara mengucapkan kata. Ambil kartunya sebelum waktu habis: makin cepat, makin banyak poin. Sepuluh kata.',
+      shiritori: 'Jawab dengan kata yang dimulai dengan kana terakhir dari kata sebelumnya. Delapan kata membawamu ke stasiun akhir, dan kata yang berakhir dengan ん membuatmu kalah.',
+      pieces: 'Dari arti dan cara bacanya, ketuk bagian-bagian yang membentuk kanji itu. Delapan kanji, boleh salah tiga kali.',
+      cross: 'Temukan kanji di tengah: mengikuti panah, kanji itu membentuk kata dengan masing-masing dari keempat kanji lain. Delapan silang, boleh salah tiga kali.',
+    },
+    fullSize: 'Kana kecil ditulis besar: しゃしん menjadi しやしん.',
+    best: fig => `Rekor: ${fig}`,
+    dayPlayed: tries => (tries ? `Kata hari ini: ${tries}/6` : 'Kata hari ini: tidak ditemukan'),
+    dayWord: 'Kata hari ini',
+    freeWord: 'Kata lain',
+    again: { any: 'Main lagi', crossword: 'Teka-teki lain', mystery: 'Kata lain' },
+    newBest: 'Rekor baru',
+    over: 'Permainan selesai',
+    copy: 'Salin hasilku',
+    copied: 'Tersalin',
+    copyFailed: 'Gagal menyalin',
+    // Papan ketik kana.
+    keys: 'Papan ketik kana',
+    erase: 'Hapus',
+    dakuten: 'Pasang atau lepas ゛',
+    handakuten: 'Pasang atau lepas ゜',
+    plainFirst: (plain, worn) => `Ketik kana polosnya dulu: ${plain}, lalu ${worn}`,
+    notAWord: 'Kata itu tidak ada di kamus',
+    noDictionary: 'Kamus tidak menjawab. Coba lagi.',
+    // Teka-teki silang.
+    across: 'Mendatar',
+    down: 'Menurun',
+    clueAt: (n, across, size) => `${n} ${across ? 'mendatar' : 'menurun'} · ${size} kotak`,
+    clueBefore: 'Petunjuk sebelumnya',
+    clueNext: 'Petunjuk berikutnya',
+    allClues: 'Semua petunjuk',
+    giveCell: 'Isi kotak ini',
+    cellAt: (row, col, kana) => `Baris ${row}, kolom ${col}${kana ? `: ${kana}` : ', kosong'}`,
+    gridDone: 'Teka-teki selesai',
+    noHelp: 'Tanpa bantuan',
+    helped: n => `${n} kotak diisikan`,
+    // Kata misteri.
+    marks: { right: 'Kana benar, tempat benar', near: 'Ada di tempat lain dalam kata', accent: 'Tempat benar, tanda salah: は, ば, atau ぱ', none: 'Tidak ada dalam kata' },
+    tryIt: 'Coba',
+    showSense: 'Lihat artinya',
+    found: 'Ketemu',
+    missed: 'Nyaris',
+    wordWas: 'Katanya adalah:',
+    // Karuta.
+    wordIs: 'Katanya',
+    aloud: 'Diucapkan',
+    written: 'Ditulis dengan kana',
+    cardsIn: 'Kartu menampilkan',
+    japanese: 'Bahasa Jepang',
+    meaning: 'Artinya',
+    look: 'Lihat kartunya',
+    startsSoon: 'Mulai dalam 4 detik',
+    listen: 'Dengarkan…',
+    hearAgain: 'Dengarkan lagi',
+    of: (n, all) => `${n} dari ${all}`,
+    points: n => `${n} poin`,
+    wrongCard: 'Salah kartu',
+    tooLate: 'Terlambat',
+    fineHand: 'Hebat',
+    took: (n, all) => `${n} kartu dari ${all}`,
+    hearBack: 'Untuk didengar lagi',
+    // Shiritori.
+    lay: 'Pasang',
+    toStart: 'untuk memulai',
+    appThinks: 'Aplikasi sedang berpikir…',
+    helpLeft: n => `Bantuan ×${n}`,
+    noIdea: 'Aku juga tidak menemukannya',
+    startOn: kana => `Tulis kata yang dimulai dengan ${kana}`,
+    mustStart: kana => `Harus dimulai dengan ${kana}`,
+    already: 'Kata itu sudah dipakai',
+    words: n => `${n} kata`,
+    lostOnN: 'Kalah karena ん',
+    endsInN: word => `${word} berakhir dengan ん: jalurnya berhenti di sana.`,
+    terminus: 'Stasiun akhir',
+    wholeLine: 'Kamu menempuh seluruh jalur.',
+    appStuck: 'Aplikasi kehabisan kata',
+    noWordOn: kana => `Tidak ada lagi kata dengan ${kana}: kamu menang.`,
+    // Dua permainan kanji.
+    lives: n => `Boleh salah ${n} kali lagi`,
+    kanji: n => `${n} kanji`,
+    piece: name => `Bagian ${name}`,
+    kanjiToMake: 'Kanji yang harus dibentuk',
+    noMistake: 'Tanpa kesalahan',
+    mistakes: n => `${n} kesalahan`,
+    threeMistakes: 'Tiga kesalahan',
+    crossLabel: (top, left, right, foot) => `${top} dan ${left} sebelum tengah, ${right} dan ${foot} sesudahnya`,
+    goOn: 'Lanjut',
+    seeResult: 'Lihat hasil',
+  },
+}
+
 const drill = {
   // 練習帳 (plan 353): buku latihan kanji.
   drillTitle:        'Latihan menulis kanji',
@@ -4244,4 +4355,5 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...soloGames,
 }

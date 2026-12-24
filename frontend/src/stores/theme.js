@@ -49,7 +49,7 @@ export function setThemeChoice(next) {
 }
 
 /** The theme on the screen now, light or dark, live: for what is drawn
- *  from a picture rather than from the sheet's tokens (plan 358). */
+ *  from a picture rather than from the sheet's tokens (plan 360). */
 export function useShownTheme() {
   const [shown, setShown] = useState(() => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark')
   useEffect(() => {

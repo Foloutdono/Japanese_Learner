@@ -35,7 +35,7 @@ import { GrammarChoice } from '../components/study/GrammarPieces'
 import { radicalChoiceRenderer } from '../components/study/radicalChoiceRenderer'
 import { ChevronIcon } from '../components/ui/Icons'
 import { ExampleSentence } from '../components/dictionary/ExampleSentence'
-import { normalizeCard, cardShape, availableHintsFor, wordForm, choiceAnswer, grammarSentence } from '../domain/cardShape'
+import { normalizeCard, cardShape, availableHintsFor, wordForm, choiceAnswer, grammarSentence, spokenAs } from '../domain/cardShape'
 import { RENDER, HINTS, modeLabel } from '../domain/studyModes'
 import { LINE_COLOR } from '../config/tabs'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
@@ -385,7 +385,7 @@ export default function TodayRun({ session }) {
     // iOS speaks only from a gesture (lib/audio/speech.js).
     if (answered || !isSpeakOnReveal()) return
     if (structureKey === 'kana') playKana(kanaSound(nc))
-    else if (speaksWord || renderer === RENDER.DRAW) speakJapanese(nc.kana)
+    else if (speaksWord || renderer === RENDER.DRAW) speakJapanese(nc.kana, spokenAs(nc))
   }
 
   // Construire's answer (plan 194): typed into the entry under the card,

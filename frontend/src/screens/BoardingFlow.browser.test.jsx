@@ -254,7 +254,7 @@ describe('BoardingFlow', () => {
   it('kana → the reveal → the card, filled in with what most keep, and one POST of the whole contract', async () => {
     const { screen, onComplete } = await renderFlow()
 
-    // 2/3: the style, the kana, then the card (plan 358).
+    // 2/3: the style, the kana, then the card (plan 360).
     expect(stepOf(screen)).toBe('kana')
     expect(stepsOf(screen)).toBe('2/3')
     // The answers are the foot: each one advances.

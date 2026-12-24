@@ -21,7 +21,7 @@ in. The page works without that script.
 | `tokens.mjs` | The app's tokens, copied. `src/landing.test.js` holds them equal to `index.css`. |
 | `page.mjs` | The renderer: the sections, the SEO head, the JSON-LD. |
 | `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, and the station's look. |
-| `dream.css` | Dream lake over it, the page's own style (plan 358, "The two styles" below), inlined after it. |
+| `dream.css` | Dream lake over it, the page's own style (plan 360, "The two styles" below), inlined after it. |
 | `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` and `public/robots.txt`. |
 | `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.jpg`, `og-en.jpg`, `og-es.jpg`). |
 | `../public/landing/landing.js` | The client script. Not built; served as written. |
@@ -226,7 +226,7 @@ looks for its still, and only a still that loads brings in a player.
 The shot list, with what to film in each slot, is the canvas's "Footage
 slots" board.
 
-### Photographing the app in Dream lake (plan 358)
+### Photographing the app in Dream lake (plan 360)
 
 `npm run landing:stills` takes each scene's `still()` on the seeded
 learner (the same set-up as the filming, below), on a phone and at the

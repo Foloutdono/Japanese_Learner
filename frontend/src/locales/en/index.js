@@ -139,7 +139,7 @@ const nav = {
   // the view of the print the hour and the season show (plan 261), as
   // the print's series would name it.
   printTitle:        (day, view) => `${day} — ${view}`,
-  // 夢の湖 (plan 358): the view Dream lake's Today stands on.
+  // 夢の湖 (plan 360): the view Dream lake's Today stands on.
   dreamView:         'the lake of dreams',
   printViews: {
     'spring-dawn': 'the spring dawn', 'spring-day': 'the cherries in their haze',
@@ -2231,7 +2231,7 @@ const settings = {
   sound:             'Sound',
   ambiance:          'Ambiance',
   theme:             'Theme',
-  // 衣替え (plan 358): the app's two styles, offered in the boarding and
+  // 衣替え (plan 360): the app's two styles, offered in the boarding and
   // on Display; a name, and what it is made of.
   skin:              'Style',
   skinHint:          'Changes how the app looks and sounds, nothing else.',
@@ -4159,6 +4159,117 @@ const referral = {
   },
 }
 
+const soloGames = {
+  // 遊び (plan 359): the solo games, on Practice's other side.
+  games: {
+    title: 'Games',
+    practise: 'Practise',
+    play: 'Play',
+    solo: 'On your own',
+    all: 'All games',
+    names: { crossword: 'Crossword', mystery: 'Mystery word', karuta: 'Karuta', shiritori: 'Shiritori', pieces: 'Kanji pieces', cross: 'Kanji cross' },
+    lines: {
+      crossword: 'Clues to answer in kana',
+      mystery: 'Four kana, six tries',
+      karuta: 'Listen, take the right card',
+      shiritori: 'A word’s end starts the next',
+      pieces: 'Put the parts together',
+      cross: 'One kanji, four words',
+    },
+    rules: {
+      crossword: 'Tap a square, read its clue and write the word in kana. A right word locks.',
+      mystery: 'Find the hidden word. After each try, the marks guide you. One word a day is the same for everyone, then play as many as you like.',
+      karuta: 'A voice says a word. Take its card before the time runs out: the faster, the more points. Ten words.',
+      shiritori: 'Answer with a word that starts with the last kana of the one before. Eight words take you to the terminus, and a word ending in ん loses.',
+      pieces: 'From its meaning and its readings, tap the parts that make the kanji. Eight kanji, three mistakes allowed.',
+      cross: 'Find the kanji in the middle: following the arrows, it makes a word with each of the four others. Eight crosses, three mistakes allowed.',
+    },
+    fullSize: 'Small kana are written full size: しゃしん becomes しやしん.',
+    best: fig => `Best: ${fig}`,
+    dayPlayed: tries => (tries ? `Today’s word: ${tries}/6` : 'Today’s word: not found'),
+    dayWord: 'Word of the day',
+    freeWord: 'Another word',
+    again: { any: 'Play again', crossword: 'Another grid', mystery: 'Another word' },
+    newBest: 'New best',
+    over: 'Game over',
+    copy: 'Copy my result',
+    copied: 'Copied',
+    copyFailed: 'Couldn’t copy',
+    // The kana keyboard.
+    keys: 'Kana keyboard',
+    erase: 'Erase',
+    dakuten: 'Add or remove ゛',
+    handakuten: 'Add or remove ゜',
+    plainFirst: (plain, worn) => `Type the plain kana first: ${plain}, then ${worn}`,
+    notAWord: 'That word isn’t in the dictionary',
+    noDictionary: 'The dictionary isn’t answering. Try again.',
+    // The crossword.
+    across: 'Across',
+    down: 'Down',
+    clueAt: (n, across, size) => `${n} ${across ? 'across' : 'down'} · ${size} squares`,
+    clueBefore: 'Previous clue',
+    clueNext: 'Next clue',
+    allClues: 'All clues',
+    giveCell: 'Fill this square',
+    cellAt: (row, col, kana) => `Row ${row}, column ${col}${kana ? `: ${kana}` : ', empty'}`,
+    gridDone: 'Grid complete',
+    noHelp: 'With no help',
+    helped: n => (n === 1 ? '1 square filled for you' : `${n} squares filled for you`),
+    // The mystery word.
+    marks: { right: 'Right kana, right place', near: 'Elsewhere in the word', accent: 'Right place, wrong mark: は, ば or ぱ', none: 'Not in the word' },
+    tryIt: 'Submit',
+    showSense: 'Show the meaning',
+    found: 'Found it',
+    missed: 'So close',
+    wordWas: 'The word was:',
+    // Karuta.
+    wordIs: 'The word is',
+    aloud: 'Said aloud',
+    written: 'Written in kana',
+    cardsIn: 'The cards show',
+    japanese: 'Japanese',
+    meaning: 'The meaning',
+    look: 'Look at the cards',
+    startsSoon: 'It starts in 4 seconds',
+    listen: 'Listen…',
+    hearAgain: 'Listen again',
+    of: (n, all) => `${n} of ${all}`,
+    points: n => `${n} pts`,
+    wrongCard: 'Wrong card',
+    tooLate: 'Too late',
+    fineHand: 'A fine hand',
+    took: (n, all) => `${n} cards of ${all}`,
+    hearBack: 'To hear again',
+    // Shiritori.
+    lay: 'Play it',
+    toStart: 'to start with',
+    appThinks: 'The app is thinking…',
+    helpLeft: n => `Help ×${n}`,
+    noIdea: 'I can’t find one either',
+    startOn: kana => `Write a word starting with ${kana}`,
+    mustStart: kana => `It has to start with ${kana}`,
+    already: 'That word has been played',
+    words: n => (n === 1 ? '1 word' : `${n} words`),
+    lostOnN: 'Lost on a ん',
+    endsInN: word => `${word} ends in ん: the line stops there.`,
+    terminus: 'Terminus',
+    wholeLine: 'You rode the whole line.',
+    appStuck: 'The app is stuck',
+    noWordOn: kana => `It has no word left in ${kana}: you win.`,
+    // The two kanji games.
+    lives: n => (n === 1 ? '1 mistake allowed' : `${n} mistakes allowed`),
+    kanji: n => `${n} kanji`,
+    piece: name => `Part ${name}`,
+    kanjiToMake: 'The kanji to make',
+    noMistake: 'Not one mistake',
+    mistakes: n => (n === 1 ? '1 mistake' : `${n} mistakes`),
+    threeMistakes: 'Three mistakes',
+    crossLabel: (top, left, right, foot) => `${top} and ${left} before the middle, ${right} and ${foot} after it`,
+    goOn: 'Continue',
+    seeResult: 'See the result',
+  },
+}
+
 const drill = {
   // 練習帳 (plan 353): the kanji drill sheet.
   drillTitle:        'Kanji drill',
@@ -4260,4 +4371,5 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...soloGames,
 }

@@ -1,4 +1,4 @@
-// ── 書体 — Dream lake's faces (plan 358) ───────────────────────
+// ── 書体 — Dream lake's faces (plan 360) ───────────────────────
 // Three faces, fetched only by who wears the style (stores/skin.js
 // imports this file when it is put on, and at boot when it already is):
 // M PLUS Rounded 1c for everything read, Zen Dots for the figures,
