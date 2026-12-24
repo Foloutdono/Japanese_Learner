@@ -12,8 +12,9 @@ import { closeMailbox, useMailboxOpen } from '../../stores/mailbox'
 import { SEALS, DEFAULT_ART, dayOf, countdown } from '../../domain/mailbox'
 
 // ── 郵便受け — the mailbox (plan 347) ──────────────────────────────
-// The owner's pick of the canvas "Tsuji — mailbox": A+ (the envelope
-// beside the HUD's gear, HudMail) and behind it the featured-card list.
+// The owner's pick of the canvas "Tsuji — mailbox": A+, and behind
+// it the featured-card list. A phone reaches it from the pass's sheet
+// (chrome/PassSheet.jsx, plan 361), the desk from its rail.
 // At the head, one letter set large: the event open or next to open,
 // its countdown on the art, else the newest letter (study/mailbox.py
 // chooses). Under it the rest in two groups, New and Earlier, each a
@@ -23,12 +24,12 @@ import { SEALS, DEFAULT_ART, dayOf, countdown } from '../../domain/mailbox'
 // which marks it read; ‹ goes back to the list.
 //
 // The kind is told by its stamp's glyph (domain/mailbox.js's SEALS),
-// never by a line's pigment. The one metal is the unread dot and the
-// HUD's count.
+// never by a line's pigment. The one metal is the unread dot,
+// here and on the HUD's plate.
 //
 // Mounted for the whole session (App.jsx), so the closed sheet reads
-// nothing: /api/mailbox is asked when it opens, and the envelope's
-// count is /api/profile's `mailboxUnread`.
+// nothing: /api/mailbox is asked when it opens, and the count
+// outside it is /api/profile's `mailboxUnread`.
 
 export function MailboxSheet({ session }) {
   const open = useMailboxOpen()

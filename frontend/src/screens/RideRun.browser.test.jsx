@@ -112,7 +112,7 @@ describe('RideRun', () => {
     expect(root.querySelector('main.stage')).toBeTruthy()
     expect(root.querySelector('.stage__leave').textContent).toContain(fr.rideSkip)
     expect(root.querySelector('.stage__where-jp').textContent).toBe('試乗')
-    expect(root.querySelector('.today-remaining').textContent).toBe('2')
+    expect(root.querySelector('.stage__left').textContent).toBe('2')
     // The known card, front up, and the first note over it.
     expect(root.querySelector('.flashcard').textContent).toContain('こんにちは')
     expect(document.querySelector('.guide-callout__text').textContent).toContain(fr.rideKnownFront)
@@ -130,7 +130,7 @@ describe('RideRun', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }))
     await settle(600)
     // The key rated nothing: the known card is still on the stage.
-    expect(root.querySelector('.today-remaining').textContent).toBe('2')
+    expect(root.querySelector('.stage__left').textContent).toBe('2')
     root.querySelector('[data-guide="card.lookup"]').click()
     await settle(120)
     // The sheet is open, and no note stands over it.
@@ -147,7 +147,7 @@ describe('RideRun', () => {
     await settle(600)
     // The second card: the unknown one, front up, the pill down to 1.
     expect(root.querySelector('.flashcard').textContent).toContain('駅')
-    expect(root.querySelector('.today-remaining').textContent).toBe('1')
+    expect(root.querySelector('.stage__left').textContent).toBe('1')
     expect(document.querySelector('.guide-callout__text').textContent).toContain(fr.rideUnknownFront)
 
     root.querySelector('.flashcard').click()
@@ -164,7 +164,7 @@ describe('RideRun', () => {
     expect(root.querySelector('.ride__done-note')).toBeNull()
     expect(root.querySelector('.flashcard')).toBeNull()
     expect(document.querySelector('.guide-callout')).toBeNull()
-    expect(root.querySelector('.today-remaining')).toBeNull()
+    expect(root.querySelector('.stage__left')).toBeNull()
 
     // Nothing was reviewed and nothing stamped: the lesson's stamp is
     // the reading ride's grade (plan 099). Continue goes there.

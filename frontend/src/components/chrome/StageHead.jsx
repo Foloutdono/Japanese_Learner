@@ -15,15 +15,23 @@ import { useEscHeld } from '../../stores/escHold'
 // `aside` is a screen's own control in the row, before the pass — the
 // writing-practice toggle a kanji session keeps (plan 070).
 //
-// `pass` is on by default, and a run that spends nothing still keeps
-// it: the stage frame takes the HUD away, so this row is the only
-// place inside a run where the balance can be read and the sheet
-// reached. The fast review is the case that says so — a browse rates
-// nothing and is charged nothing, and it shows the pass anyway,
-// because a learner deciding what to do next is exactly who wants to
-// see what is left. It comes off only where the surface is a whole
-// mode outside the fare: the practice sessions and the exam runner
-// (docs/design/mobile/README.md).
+// `pass` is on by default, and on the desk a run that spends nothing
+// still keeps it: a learner deciding what to do next is exactly who
+// wants to see what is left. It comes off only where the surface is a
+// whole mode outside the fare: the practice sessions and the exam
+// runner (docs/design/mobile/README.md).
+//
+// ── One row, on a phone (plan 361) ──
+// The owner found the head and the hint pills under it took too much of
+// a phone's screen, and picked "Hints under the thumb" of the canvas
+// "Tsuji — the two bars". Below the desk the head is one row of 44px:
+// the way out, the name with what counts beside it (the remaining
+// figure; the `sub` only where `keepSub` says it is told nowhere else:
+// a race's clock, a drill's kanji, a game's level), and `menu`, the
+// three dots that hold what was pressed here (study/RunMenu.jsx). The
+// balance is the floor's (study/RunConsole.jsx), and the mode is the
+// card's foot's to say. `aside` still stands before the dots, for what
+// is read and never pressed (a clock, the lives left).
 //
 // On the desk Esc takes the way out too (plan 115, DeskKeys), its cap
 // printed on it -- unless a door in the run's side holds the key
@@ -44,11 +52,28 @@ import { useEscHeld } from '../../stores/escHold'
 // as its name and its tooltip, since a lone ‹ is what leaves a run on
 // every phone; `leaveWord` prints the word for a way out that is not a
 // way back (the first ride's Passer).
-export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, remaining, pass = true, onPass, aside, keys = true, help = false }) {
+export function StageHead({ onLeave, leaveLabel, leaveWord = false, where, sub, keepSub = false, remaining, pass = true, onPass, aside, menu = null, keys = true, help = false }) {
   const desk = useDesk()
   const { t } = useLang() ?? {}
   const held = useEscHeld()
   const esc = desk && !held && keys
+  if (!desk) {
+    return (
+      <div className="stage__head stage__head--row">
+        <span className="stage__end">
+          <Leave onClick={onLeave} bare={!leaveWord} title={leaveWord ? undefined : leaveLabel}>
+            {leaveWord ? leaveLabel : <span className="sr-only">{leaveLabel}</span>}
+          </Leave>
+        </span>
+        <span className="stage__where">
+          <h1 className="stage__where-jp">{where}</h1>
+          {keepSub && sub && <span className="stage__where-latin">{sub}</span>}
+          {remaining != null && <span className="stage__where-latin stage__left">{remaining}</span>}
+        </span>
+        <span className="stage__end stage__end--end">{aside}{menu}</span>
+      </div>
+    )
+  }
   const counts = sub || remaining != null
   return (
     <div className="stage__head">

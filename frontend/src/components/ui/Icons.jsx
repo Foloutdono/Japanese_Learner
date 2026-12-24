@@ -193,7 +193,29 @@ export function InboxIcon({ size = 18, className }) {
   )
 }
 
-// 郵便受け — the mailbox's envelope (plan 347), beside the HUD's gear.
+// ⋯ — what a run's head puts away (plan 361).
+export function MoreIcon({ size = 20, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className} fill="currentColor" stroke="none">
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
+    </svg>
+  )
+}
+
+// The choices a hint adds: two of the answers, one over the other.
+export function ChoicesIcon({ size = 18, className }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <rect x="3.5" y="4" width="17" height="6.5" rx="1.8" />
+      <rect x="3.5" y="13.5" width="17" height="6.5" rx="1.8" />
+      <path d="M7 7.25h.01M7 16.75h.01" strokeWidth="2.6" />
+    </svg>
+  )
+}
+
+// 郵便受け — the mailbox's envelope (plan 347), on the pass's sheet and the desk rail.
 export function MailIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>

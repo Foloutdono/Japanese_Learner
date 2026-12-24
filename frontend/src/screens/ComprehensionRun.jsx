@@ -507,7 +507,8 @@ export default function ComprehensionRun({ session }) {
       onLeave={leave}
       leaveLabel={t[route.backKey]}
       where={t.comprehensionTitle}
-      sub={sub}
+      sub={desk || !exercise?.repeat || stage !== 'reading' ? sub : t.compReadBefore}
+      keepSub={stage === 'reading' && exercise?.repeat}
       // On the desk the count is the run panel's (plan 129).
       remaining={stage === 'questions' && !desk ? `${currentQ + 1} / ${total}` : undefined}
       pass={false}

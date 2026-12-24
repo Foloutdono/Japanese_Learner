@@ -566,6 +566,7 @@ function SessionView({
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
       aside={<SpeakToggle variant="head" />}
+      menu={{ speaks: true }}
       toast={fare.toast}
       onToastDone={fare.toastDone}
       records

@@ -34,50 +34,68 @@ describe('the stage at phone width', () => {
     expect(getComputedStyle(screen.container.querySelector('.today-remaining')).borderRadius).toBe('999px')
   })
 
-  // 両端 (2026-10-20): the name stood wherever "‹ Niveaux" ended. The two
-  // ends grow alike, so it stands on the head's middle whatever each holds.
-  it('centres the name between the way out and the controls, the counts under it', async () => {
+  // 両端 (2026-10-20), on one row (plan 361): the two ends grow alike,
+  // so the name and what counts beside it stand on the head's middle
+  // whatever each end holds, and the card starts 8px under it.
+  it('is one row: the way out, the name centred with its count beside it, the menu', async () => {
     const screen = await render(
       <main className="container stage">
         <StageHead
           onLeave={() => {}} leaveLabel="Niveaux" where="Compréhension écrite" sub="N5" remaining="2 / 5"
-          pass={false} aside={<button type="button" style={{ width: 'var(--sp-7)', height: 'var(--sp-7)' }}>A</button>}
+          menu={<button type="button" className="stage__more">m</button>}
         />
+        <div className="prompt-card" style={{ flex: 'none', height: 100 }} />
       </main>
     )
     const $ = sel => screen.container.querySelector(sel)
-    const mid = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2 }
-    expect(Math.abs(mid($('.stage__where-jp')) - mid($('.stage__head')))).toBeLessThan(1)
-    expect(Math.abs(mid($('.stage__where-line')) - mid($('.stage__head')))).toBeLessThan(1)
-    expect($('.stage__where-line .today-remaining').textContent).toBe('2 / 5')
+    const box = sel => $(sel).getBoundingClientRect()
+    const head = box('.stage__head')
+    expect(head.height).toBe(44)
+    expect(Math.round(box('.prompt-card').top - head.bottom)).toBe(8)
+    const middle = (box('.stage__where-jp').left + box('.stage__left').right) / 2
+    expect(Math.abs(middle - (head.left + head.right) / 2)).toBeLessThan(1)
+    expect(box('.stage__left').left).toBeGreaterThan(box('.stage__where-jp').right)
+    // The level is the card's to say, the balance the floor's.
+    expect($('.stage__where').textContent).toBe('Compréhension écrite2 / 5')
+    expect($('.hstrip')).toBeNull()
     // The way out is its chevron, its place its name and its tooltip.
     const leave = $('.stage__leave')
-    expect(leave.getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
+    expect(box('.stage__leave').width).toBeGreaterThanOrEqual(44)
     expect(leave.getAttribute('title')).toBe('Niveaux')
     expect(leave.querySelector('.sr-only').textContent).toBe('Niveaux')
+    expect(box('.stage__more').width).toBe(44)
   })
 
-  // The controls' end takes the width on the narrowest phones: the name
-  // was cut to « Gram… » with room to spare on the left (plan 360's
-  // review), and the mode under it ran beneath the sound key.
-  it('says the name whole at 360px, and keeps the mode under it clear of the keys', async () => {
+  it('cuts a long name before its count, clear of both ends, at 360px', async () => {
     await page.viewport(360, 780)
     try {
       const screen = await render(
         <main className="container stage">
           <StageHead
-            onLeave={() => {}} leaveLabel="Niveaux" where="Grammaire N5" sub="La forme qui convient ici" remaining="12"
-            pass={false} aside={[0, 1].map(k => <button key={k} type="button" style={{ width: 'var(--sp-7)', height: 'var(--sp-7)', flex: 'none' }}>A</button>)}
+            onLeave={() => {}} leaveLabel="Decks" where="Les mots de mon manuel de la semaine douze" remaining="8 / 40"
+            menu={<button type="button" className="stage__more">m</button>}
           />
         </main>
       )
       const $ = sel => screen.container.querySelector(sel)
-      expect($('.stage__where-jp').scrollWidth).toBeLessThanOrEqual($('.stage__where-jp').clientWidth)
-      expect($('.stage__where-line').getBoundingClientRect().right).toBeLessThanOrEqual($('.stage__end--end button').getBoundingClientRect().left)
-      expect($('.stage__leave').getBoundingClientRect().width).toBeGreaterThanOrEqual(44)
+      const box = sel => $(sel).getBoundingClientRect()
+      expect($('.stage__where-jp').scrollWidth).toBeGreaterThan($('.stage__where-jp').clientWidth)
+      expect($('.stage__left').scrollWidth).toBeLessThanOrEqual($('.stage__left').clientWidth)
+      expect(box('.stage__where-jp').left).toBeGreaterThanOrEqual(box('.stage__leave').right)
+      expect(box('.stage__left').right).toBeLessThanOrEqual(box('.stage__more').left)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360)
     } finally {
       await page.viewport(390, 844)
     }
+  })
+
+  it('keeps what a run says nowhere else, a race\'s clock beside its name', async () => {
+    const screen = await render(
+      <main className="container stage">
+        <StageHead onLeave={() => {}} leaveLabel="Duel" where="Duel" sub="1:42" keepSub pass={false} />
+      </main>
+    )
+    expect(screen.container.querySelector('.stage__where-latin').textContent).toBe('1:42')
   })
 
   it('prints the word of a way out that is not a way back', async () => {

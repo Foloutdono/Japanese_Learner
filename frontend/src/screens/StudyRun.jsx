@@ -291,6 +291,10 @@ export default function StudyRun({ session }) {
       color="var(--line-decks)"
       onLeave={leave}
       report={showRating && card ? { card } : null}
+      menu={{
+        session,
+        writing: deck?.type === 'kanji' && usesWritingDrill(mode) ? { on: drawingEnabled, toggle: () => setDrawingEnabled(d => !d) } : null,
+      }}
       leaveLabel={t.decksTitle}
       where={deck?.name ?? ''}
       sub={title}
@@ -458,7 +462,8 @@ export default function StudyRun({ session }) {
             {/* The bar comes up where Choisir's dock (on a phone) and
                 Construire's entry stood (plan 194). */}
             {!(structureKey === 'grammar' && !answered && (entry || (isContrast && !desk))) && (
-              <RatingBar active={showRating && !gates.locked} onRate={postReview} />
+              <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                         hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
             )}
 
             {showDrawing && (

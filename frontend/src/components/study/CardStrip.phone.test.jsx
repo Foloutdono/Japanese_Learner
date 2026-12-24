@@ -56,6 +56,7 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { CardStrip } = await import('./CardStrip')
 const { default: HintBar } = await import('./HintBar')
+const { RunMenu } = await import('./RunMenu')
 const { CardContentsPage } = await import('../settings/CardContentsPage')
 const { forgetCardContents } = await import('../../stores/cardContents')
 
@@ -176,15 +177,16 @@ describe('the strip under the card', () => {
   })
 })
 
+// On a phone the panel is behind the head's three dots (plan 361).
 describe('Personalize', () => {
-  it('is the row\'s last pill, the sliders alone, and opens the panel over the run (plan 327)', async () => {
+  it('is the run menu\'s last row, and opens the panel over the run (plan 327)', async () => {
     await render(
       <LangProvider>
         <MemoryRouter initialEntries={['/learn/vocab/N4/vocab.flashcard.f2b']}>
           <Routes>
             <Route path="/learn/vocab/:level/:mode" element={
               <>
-                <HintBar available={['indice_1', 'indice_3']} active={[]} onToggle={() => {}} speaks personalize="kanji" session={session} />
+                <RunMenu speaks session={session} line="kanji" />
                 <div className="test-card">card</div>
               </>
             } />
@@ -193,17 +195,16 @@ describe('Personalize', () => {
       </LangProvider>,
     )
     await settle()
-    const row = $('.study-assist')
-    const go = row.lastElementChild
+    $('.stage__more').click()
+    await settle()
+    const go = $('.run-menu').lastElementChild
     expect(go.dataset.action).toBe('personalize')
-    expect(go.textContent).toBe('')
-    expect(go.getAttribute('aria-label')).toBe(fr.settingsPrefs)
-    // One row in French too: the hints say their register alone.
-    const top = new Set([...row.children].map(c => Math.round(c.getBoundingClientRect().top)))
-    expect(top.size).toBe(1)
+    expect(go.textContent).toBe(fr.settingsPrefs)
     go.click()
     await settle()
-    // A panel, the run left standing under it, opened on the card's line.
+    // A panel in the menu's place, the run left standing under it,
+    // opened on the card's line.
+    expect($('.run-menu')).toBeNull()
     expect($('[role="dialog"].cc-sheet')).not.toBeNull()
     expect($('.test-card')).not.toBeNull()
     expect($$('.cc-sheet .cc-row').map(r => r.dataset.field)).toEqual(['words', 'radical', 'strokes'])
@@ -216,22 +217,22 @@ describe('Personalize', () => {
     await render(
       <LangProvider>
         <MemoryRouter>
-          <HintBar available={['indice_1']} active={[]} onToggle={() => {}} session={session} />
+          <RunMenu session={session} />
         </MemoryRouter>
       </LangProvider>,
     )
     await settle()
-    const go = $('.study-assist [data-action="personalize"]')
-    expect(go).not.toBeNull()
-    go.click()
+    $('.stage__more').click()
+    await settle()
+    $('[data-action="personalize"]').click()
     await settle()
     expect($$('.cc-sheet .cc-row')).toHaveLength(0)
     expect($$('.cc-sheet .sound-mixer input[type="range"]')).toHaveLength(2)
     expect($$('.cc-sheet .lang-pick').length).toBeGreaterThan(1)
   })
 
-  it('makes no row of its own on a card that offers nothing else', async () => {
-    await render(<LangProvider><MemoryRouter><HintBar available={[]} active={[]} onToggle={() => {}} session={session} /></MemoryRouter></LangProvider>)
+  it('leaves no row over the card on a phone, whatever it offers', async () => {
+    await render(<LangProvider><MemoryRouter><HintBar available={['indice_1']} active={[]} onToggle={() => {}} speaks personalize="kanji" session={session} /></MemoryRouter></LangProvider>)
     await settle()
     expect($('.study-assist')).toBeNull()
   })

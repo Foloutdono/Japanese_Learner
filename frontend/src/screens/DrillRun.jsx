@@ -199,6 +199,7 @@ export default function DrillRun({ session }) {
       leaveLabel={t.drillLeave}
       where={where}
       sub={sub}
+      keepSub
       pass={false}
       toast={fare.toast}
       onToastDone={fare.toastDone}

@@ -246,9 +246,9 @@ export function DeskRail() {
   )
 }
 
-// 郵便受け — the mailbox among the places (plan 347): the HUD's
-// envelope at the desk, a row that opens the sheet rather than a page,
-// its count in the rail's own badge.
+// 郵便受け — the mailbox among the places (plan 347): the row the pass's
+// sheet has on a phone (plan 361), one that opens the mailbox rather
+// than a page, its count in the rail's own badge.
 function DeskMail() {
   const { t } = useLang()
   const summary = useProfileSummary()

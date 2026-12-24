@@ -151,20 +151,21 @@ describe('the rail', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 
-  it('is sumi, with the HUD\'s own edge turned to face the screen', async () => {
+  it('is sumi, with the tab bar\'s own edge turned to face the screen', async () => {
     await mountShell()
     await settle()
     const ground = getComputedStyle(rail()).backgroundColor
-    // The HUD this replaces, drawn off-screen for its values.
-    const hud = document.createElement('header')
-    hud.className = 'hud'
-    document.body.appendChild(hud)
+    // The bar this replaces, drawn off-screen for its values (the HUD's
+    // edge is its journey's line since plan 361).
+    const bar = document.createElement('nav')
+    bar.className = 'tabbar'
+    document.body.appendChild(bar)
     try {
-      expect(ground).toBe(getComputedStyle(hud).backgroundColor)
-      expect(getComputedStyle(rail()).borderRightColor).toBe(getComputedStyle(hud).borderBottomColor)
+      expect(ground).toBe(getComputedStyle(bar).backgroundColor)
+      expect(getComputedStyle(rail()).borderRightColor).toBe(getComputedStyle(bar).borderTopColor)
       expect(getComputedStyle(rail()).borderRightWidth).toBe('1px')
     } finally {
-      hud.remove()
+      bar.remove()
     }
   })
 

@@ -85,6 +85,12 @@ const nav = {
   hudStatusLabel:    'Status target',
   hudOffline:        'Luring',
   hudDays:           (n) => `${n} hr`,
+  // The HUD's goal door says the drift in full (plan 361).
+  hudAhead:          (n) => `${n} hari lebih awal`,
+  hudLate:           (n) => `Terlambat ${n} hari`,
+  // The pass, opened: its credits row, and the climb under the level.
+  passCredits:       'Kredit',
+  passXpLeft:        (xp, level) => `${xp} XP lagi ke level ${level}`,
   // The station panel's word. Late twice on purpose: the days beside
   // it and the ink tell running behind from delayed.
   hudStatus: {
@@ -704,8 +710,8 @@ const quiz = {
   modeRecallMKj:     'Arti → kata',
   modeRecallGrammar: 'Pola → arti',
   modeRecallDesc:    'Ingat sendiri, atau tampilkan empat pilihan — ganti kapan saja.',
-  assistOff:         'Tampilkan pilihan',
-  assistOn:          'Sembunyikan pilihan',
+  assistOff:         'Pilihan',
+  assistOn:          'Pilihan',
   assistUnavailable: 'Kartu buatanmu — ingat dan nilai sendiri',
 
   modeFcKanaDesc:     'Hanya kana yang tampil. Ucapkan bunyinya, lalu periksa.',
@@ -728,6 +734,13 @@ const quiz = {
   // Writing practice
   writingPractice:   'Latih menulis kanji ini',
   toggleWriting:     'Aktifkan/nonaktifkan latihan menulis',
+  // ⋯ in a run's head, on a phone (plan 361): its two groups.
+  runMore:           'Kartu ini dan perjalanan ini',
+  runMoreCard:       'Kartu ini',
+  runMoreReport:     'Laporkan kesalahan',
+  runMoreWriting:    'Tulis kanji yang salah',
+  // The translation's hint key: shows the grammar point to use.
+  hintPoint:         'Petunjuk',
   yourDrawing:       'Gambarmu',
   strokeOrder:       'Urutan goresan',
   strokeZoom:        'Perbesar urutan goresan',
@@ -981,7 +994,7 @@ const stats = {
   prefOtherPresets:   'Profil lain',
   prefAsPreset:       'Sesuai profil',
   prefChanges:        n => `${n} perubahan`,
-  asideEmpty:         'Belum ada kartu yang disisihkan. Di sebuah kartu, setelah jawabannya muncul, ikon mata di samping bendera menyisihkannya.',
+  asideEmpty:         'Belum ada kartu yang disisihkan. Setelah jawaban sebuah kartu muncul, sisihkan dengan ikon mata di samping bendera, atau dari ⋯ di ponsel.',
   asideCount:         n => `${n} kartu disisihkan`,
   asideTakeBack:      'Ambil kembali',
   asideTakeBackLabel: jp => `Ambil kembali ${jp}`,
@@ -2024,12 +2037,12 @@ const misc = {
   // components/study/HintBar.jsx. These replace the old "MCQ mode"
   // labels, because multiple choice is a help level now, not an
   // exercise.
-  hintChoicesShow:    'Tampilkan pilihan',
-  hintChoicesHide:    'Sembunyikan pilihan',
-  hintSentencesShow:  'Tampilkan kalimat',
-  hintSentencesHide:  'Sembunyikan kalimat',
-  hintFuriganaShow:   'Tampilkan furigana',
-  hintFuriganaHide:   'Sembunyikan furigana',
+  hintChoicesShow:    'Pilihan',
+  hintChoicesHide:    'Pilihan',
+  hintSentencesShow:  'Kalimat',
+  hintSentencesHide:  'Kalimat',
+  hintFuriganaShow:   'Furigana',
+  hintFuriganaHide:   'Furigana',
   // The speak-on-reveal switch beside them (components/study/SpeakToggle.jsx):
   // the name stays, the title says what a tap does.
   speakOnReveal:      'Bacakan saat dibuka',
@@ -3636,7 +3649,7 @@ const recap = {
 
 
 // ── 347:mailbox ──
-// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// 郵便受け — the mailbox (plan 347): the row of the pass's sheet (plan 361)
 // and its sheet of letters.
 const mailbox = {
   mbxTitle: 'Kotak surat',

@@ -4541,186 +4541,189 @@ textarea:focus-visible {
    screen: a panel the page passes under. Their ground and the page's
    are seven values apart in the dark theme (#100e13 on #17151a), so
    without an edge the page simply continued into them — and the HUD
-   had no edge at all. One line in a cast of the panel's own ink, and a
+   had no edge at all. The tab bar's is one line in a cast of the panel's
+   own ink; the HUD's is the journey's line (.hud__line, plan 361). A
    short soft shadow thrown at the content: down from the HUD, up from
-   the bar. Declared once so the two cannot drift apart. */
-.hud,
-.tabbar { --chrome-edge: color-mix(in srgb, var(--text-on-panel) 22%, var(--burger-menu-border)); }
-
+   the bar. */
 .hud {
+  /* The state's ink is said on the bar, whose ground is sumi in both
+     themes: washi's own green and amber are made for paper and read 3:1
+     on it, so there they are lifted toward the panel's ink (below). */
+  --st-ok: var(--success);
+  --st-warn: var(--warning);
+  --st-bad: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel));
+  --hud-gold: var(--gate-gold-lit);
   position: sticky;
   top: 0;
   z-index: 10;
   flex: none;
   background: var(--bg-panel);
   color: var(--text-on-panel);
-  border-bottom: 1px solid var(--chrome-edge);
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.75);
   padding-top: var(--safe-top);
 }
-.hud__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  height: var(--hud-h);
-  padding: 0 var(--sp-5);
+.hud__inner { display: flex; align-items: stretch; height: var(--hud-h); }
+/* ── two doors and a line (plan 361, the owner's pick B of the canvas
+   "Tsuji — the two bars") ──
+   The goal at the start, on two lines of words; what the learner carries
+   at the end, the balance and the level on its plate; and the bar's own
+   foot, filled to the share done, which is the chrome's edge as well. */
+:root[data-theme="light"] .hud {
+  --st-ok: color-mix(in srgb, var(--success) 60%, var(--text-on-panel));
+  --st-warn: color-mix(in srgb, var(--warning) 70%, var(--text-on-panel));
 }
-/* The station panel: a lit board in the bar, the word in the state's
-   ink and the drift in days beside it. The scan lines are the panel's
-   glass. */
-.hud__status {
-  --st-ink: var(--success);
+.hud__st--ahead,
+.hud__st--onTime { --st-ink: var(--st-ok); }
+.hud__st--slightlyBehind { --st-ink: var(--st-warn); }
+.hud__st--delayed,
+.hud__st--suspended,
+.hud__st--offline { --st-ink: var(--st-bad); }
+.hud__goal,
+.hud__pass {
+  display: flex;
+  font-family: var(--font-display);
+  line-height: 1;
+  color: var(--text-on-panel);
+}
+.hud__goal {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  padding: 0 var(--sp-3) var(--sp-1) var(--sp-5);
+  text-align: left;
+}
+.hud__dest {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text-on-panel-soft);
+}
+.hud__dest b,
+.hud__bal b {
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hud__dest b { color: var(--text-on-panel); }
+.hud__says {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--st-ink);
+}
+/* A journey judged on its pace alone, or no network: one line. */
+.hud__says:only-child { font-size: var(--fs-sm); }
+.hud__pass {
+  position: relative;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-left: auto;
+  padding: 0 var(--sp-5) var(--sp-1) var(--sp-3);
+}
+.hud__goal:hover,
+.hud__pass:hover { filter: none; }
+.hud__goal:focus-visible,
+.hud__pass:focus-visible { outline-offset: -3px; }
+.hud__bal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+.hud__plate {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  height: 30px;
-  padding: 0 var(--sp-4);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--r-plate);
-  background: color-mix(in srgb, #000 22%, var(--bg-panel));
-  color: var(--text-on-panel);
-  white-space: nowrap;
-  overflow: hidden;
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--text-on-panel) 34%, var(--bg-panel));
+  border-radius: var(--r-panel);
+  background: color-mix(in srgb, var(--text-on-panel) 11%, var(--bg-panel));
 }
-.hud__status:hover,
-.hud__status:focus-visible { border-color: rgba(255, 255, 255, 0.3); filter: none; }
-.hud__status::after {
-  content: '';
+.hud__plate b { font-size: var(--fs-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hud__mark { flex: none; width: 19px; height: 19px; }
+.hud__pass--gain .hud__mark { animation: mark-gain 700ms ease-out; }
+/* Letters wait: how many is the sheet's to say. */
+.hud__dot {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
-}
-.hud__status-word {
-  font-family: var(--font-display);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: var(--tr-caption);
-  text-transform: uppercase;
-  color: var(--st-ink);
-}
-.hud__status-delta {
-  font-family: var(--font-display);
-  font-size: var(--fs-caption);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-on-panel-soft);
-}
-.hud__status--slightlyBehind { --st-ink: var(--warning); }
-.hud__status--delayed,
-.hud__status--suspended,
-.hud__status--offline { --st-ink: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
-/* 環 — the goal as a ring (plan 199, the owner's pick A of the canvas
-   "Tsuji — Today at a glance", after plan 174's arrival plate, whose
-   white plate on the panel read out of tune): the destination's grade
-   in a roundel, the share done as its arc in the state's ink, the share
-   and the drift beside it. Printed on the chrome's sumi, not lit: no
-   glass, no frame. */
-.hud__status--ring {
-  gap: var(--sp-3);
-  height: 40px;
-  padding: 0 var(--sp-2) 0 0;
-  border: 0;
-  background: none;
-  font-family: var(--font-display);
-  line-height: 1;
-}
-.hud__status--ring::after { content: none; }
-.hud__status--ring:hover,
-.hud__status--ring:focus-visible { background: color-mix(in srgb, var(--text-on-panel) 6%, var(--bg-panel)); }
-.hud__ring { flex: none; width: 34px; height: 34px; }
-.hud__ring-track { fill: none; stroke: color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel)); stroke-width: 2.5; }
-.hud__ring-arc { fill: none; stroke: var(--st-ink); stroke-width: 2.5; stroke-linecap: round; }
-.hud__ring-dest { fill: var(--text-on-panel); font-family: var(--font-display); font-size: var(--fs-caption-xs); font-weight: 700; }
-.hud__ring-figs { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
-.hud__ring-figs b { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
-.hud__status--ring .hud__status-word { font-size: var(--fs-caption-xs); }
-/* 設定 — the gear at the HUD's start (plan 275, the owner's pick C):
-   the soft ink, lit full with the tab bar's lozenge while a settings
-   page is open. Pulled out by a rung so the glyph, not its box, sits on
-   the HUD's gutter; the hairline after it parts it from the panel and
-   goes when there is no panel. */
-.hud__lead { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-.hud__gear {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin-left: calc(-1 * var(--sp-3));
-  border-radius: var(--r-card);
-  color: var(--text-on-panel-soft);
-}
-.hud__gear:hover,
-.hud__gear:focus-visible { color: var(--text-on-panel); }
-.hud__gear--on {
-  color: var(--text-on-panel);
-  background: color-mix(in srgb, var(--text-on-panel) 14%, transparent);
-}
-.hud__gear:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: var(--sp-3);
-  bottom: var(--sp-3);
+  top: calc(-1 * var(--sp-1));
   right: calc(-1 * var(--sp-1));
-  border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
-}
-
-/* ── 郵便受け — the mailbox (plan 347, the owner's pick A+) ──
-   The envelope stands beside the gear, a rung closer than the panel,
-   and the gear's hairline moves after it: gear and envelope are the
-   chrome's two doors, the panel the journey. The soft ink while
-   nothing is new, the gear's full ink while letters wait, and their
-   count on the pass's metal (the one gold here). */
-.hud__gear:has(+ .mbx-hud)::after { content: none; }
-.mbx-hud {
-  position: relative;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: var(--r-card);
-  color: var(--text-on-panel-soft);
-}
-.mbx-hud svg { flex: none; }
-.hud__gear + .mbx-hud { margin-left: calc(-1 * var(--sp-3)); }
-.mbx-hud:hover,
-.mbx-hud:focus-visible { color: var(--text-on-panel); filter: none; }
-.mbx-hud--unread { color: var(--text-on-panel); }
-.mbx-hud--on { color: var(--text-on-panel); background: color-mix(in srgb, var(--text-on-panel) 14%, transparent); }
-.mbx-hud:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: var(--sp-3);
-  bottom: var(--sp-3);
-  right: calc(-1 * var(--sp-1));
-  border-right: 1px solid color-mix(in srgb, var(--text-on-panel) 16%, var(--bg-panel));
-}
-.mbx-hud__n {
-  position: absolute;
-  top: var(--sp-1);
-  right: 0;
-  min-width: 16px;
-  padding: 0 var(--sp-1);
+  width: 10px;
+  height: 10px;
   border-radius: var(--r-pill);
-  font-family: var(--font-display);
-  font-size: var(--fs-caption-xs);
-  font-weight: 700;
-  line-height: 1.45;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
   background: var(--metal);
-  color: var(--bg-panel);
   box-shadow: 0 0 0 2px var(--bg-panel);
 }
+.hud__line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--text-on-panel) 18%, transparent);
+  pointer-events: none;
+}
+.hud__done { position: absolute; inset: 0 auto 0 0; background: var(--st-ink); }
+.hud__plan { position: absolute; bottom: 0; left: clamp(1px, var(--plan, 0%), calc(100% - 1px)); width: 2px; height: 6px; margin-left: -1px; background: var(--text-on-panel); }
+
+/* ── 定期入れ — the pass, opened (plan 361) ──
+   components/chrome/PassSheet.jsx: the level and its climb, then the
+   balance, the mailbox and the settings, a row each. */
+.psh { --psh-gold: var(--gate-gold-lit); display: flex; flex-direction: column; }
+:root[data-theme="light"] .psh { --psh-gold: var(--accent2); }
+.psh-level,
+.sheet-row {
+  display: flex;
+  align-items: center;
+  width: auto;
+  margin-inline: calc(-1 * var(--sp-5));
+  padding-inline: var(--sp-5);
+  font-family: var(--font-display);
+  line-height: 1;
+  text-align: left;
+  text-decoration: none;
+  border-radius: 0;
+  color: var(--text-primary);
+}
+.psh-level { gap: var(--sp-5); padding-block: var(--sp-4) var(--sp-6); }
+.psh-level__mark { flex: none; width: 60px; height: 60px; }
+.psh-level__body { flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.psh-level__n { font-size: var(--fs-title); font-weight: 700; }
+.psh-level__track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text-primary) 15%, transparent);
+}
+.psh-level__track i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--psh-gold); }
+.psh-level__left { font-size: var(--fs-sm); color: var(--text-secondary); }
+/* The rows both sheets stand on (chrome/SheetRow.jsx). */
+.sheet-row { gap: var(--sp-4); min-height: 56px; border-top: 1px solid var(--surface-line); }
+.sheet-row__icon { flex: none; display: inline-flex; justify-content: center; width: 22px; color: var(--text-secondary); }
+.sheet-row__label { flex: 1; min-width: 0; font-size: var(--fs-body); font-weight: 500; line-height: 1.2; }
+.sheet-row__value { flex: none; font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.sheet-row__value--new { color: var(--sel-ink); }
+.sheet-row__value--low { color: color-mix(in srgb, var(--danger) 60%, var(--text-primary)); }
+.psh-level:hover,
+.sheet-row:hover { background: var(--overlay-hover); filter: none; }
+.psh-level:focus-visible,
+.sheet-row:focus-visible { outline-offset: -3px; }
+.sheet-row__chev { flex: none; color: var(--text-secondary); }
+
+/* ── ⋯ — this card and this run (plan 361) ──
+   components/study/RunMenu.jsx: what a run's head held and rarely
+   needed, in two groups under their own words. */
+.run-menu { display: flex; flex-direction: column; }
+.run-menu__cap { padding-block: var(--sp-3) var(--sp-4); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 500; line-height: 1; color: var(--text-secondary); }
+.sheet-row + .run-menu__cap { margin-inline: calc(-1 * var(--sp-5)); padding: var(--sp-5) var(--sp-5) var(--sp-4); border-top: 1px solid var(--surface-line); }
 
 /* The sheet: the featured letter set large on its art, then the rest
    as a lattice of rows in two groups. The kind is its stamp's glyph,
@@ -4894,11 +4897,12 @@ textarea:focus-visible {
 /* ── 改札口 — the tab bar. Sumi, docked, five gates. ── */
 /* The bar is over the page, and has to look it. A 1px hairline was the
    whole of the difference between its ground and the page's, so a card
-   that scrolled up to it read as continuing into it. The line takes the
-   chrome edge the HUD's rule declares, and under it the bar throws that
+   that scrolled up to it read as continuing into it. The line is a cast
+   of the panel's own ink, and under it the bar throws that
    edge's shadow UPWARD onto whatever is passing beneath. Content
    sliding under a lit edge is what says the bar is not part of it. */
 .tabbar {
+  --chrome-edge: color-mix(in srgb, var(--text-on-panel) 22%, var(--burger-menu-border));
   position: fixed;
   left: 0;
   right: 0;
@@ -7384,6 +7388,28 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 .run-floor__trip small { margin-left: var(--sp-1); font-size: var(--fs-caption); font-weight: 700; color: var(--text-on-panel-soft); }
+/* What the next card is paid from, at the floor's end (plan 361): a
+   hairline, the contactless mark and the figure, a door to the balance. */
+.run-floor__bal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--sp-3));
+  padding: 0 var(--sp-3) 0 var(--sp-4);
+  border-radius: var(--r-card);
+  font-family: var(--font-display);
+  line-height: 1;
+  color: var(--text-on-panel);
+}
+.run-floor__bal::before { content: ''; position: absolute; left: 0; top: 50%; width: 1px; height: 24px; margin-top: -12px; background: color-mix(in srgb, var(--text-on-panel) 26%, transparent); }
+.run-floor__bal:hover { filter: none; }
+.run-floor__bal b { font-size: var(--fs-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
+.run-floor__bal .ofr-wave { color: var(--text-on-panel-soft); }
+.run-floor__bal--low,
+.run-floor__bal--low .ofr-wave { color: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
 /* The fare rises off the run's figure, as the bar's did off its XP. */
 .run-floor__fare { left: auto; right: 100%; margin-left: 0; margin-right: var(--sp-2); }
 @media (prefers-reduced-motion: reduce) {
@@ -7475,24 +7501,43 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-/* An answered card adds its two keys to the end, and on the narrowest
-   phones the place had 56px left: the name read "Gram…" and the mode ran
-   under the first key. The row gives up its air, not its words. */
-@media (max-width: 400px) {
-  .stage__head,
-  .stage__end { gap: var(--sp-2); }
-  /* The way out is 44px for the finger and 10px for the eye: the name
-     may stand in what is blank of it, and lets the press through. */
-  .stage__leave--bare { margin-inline-end: calc(-1 * var(--sp-5)); }
-  .stage__where { pointer-events: none; }
-  .stage__where-line { max-width: 100%; }
-  .stage__where-latin {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: var(--tr-term);
-  }
+/* ── one row, on a phone (plan 361, the owner's pick "Hints under the
+   thumb") ── The way out, the name with what counts beside it, and ⋯:
+   44px, and the card starts 8px under it. The row runs 12px past the
+   stage's gutter on both sides, so ‹ and ⋯ stand on the card's edges and
+   their targets reach the screen's. */
+.stage__head--row {
+  gap: 0;
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--sp-4));
+  margin-bottom: calc(-1 * var(--sp-3));
 }
+.stage__head--row .stage__end { gap: var(--sp-3); }
+/* What is read at the end (a clock, the points) stops on the card's edge. */
+.stage__head--row .stage__end--end:not(:has(.stage__more)) { padding-inline-end: var(--sp-4); }
+.stage__head--row .stage__where { flex-direction: row; align-items: baseline; justify-content: center; gap: var(--sp-3); }
+.stage__head--row .stage__where-jp { flex: 0 1 auto; min-width: 0; font-size: var(--fs-body); }
+.stage__head--row .stage__where-latin {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.stage__head--row .stage__leave { color: var(--text-primary); }
+.stage__head--row .stage__leave--bare { justify-content: center; }
+.stage__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp-8);
+  height: var(--sp-8);
+  padding: 0;
+  border-radius: var(--r-plate);
+  color: var(--text-primary);
+}
+.stage__more:hover { filter: none; }
 
 /* ── bottom sheets ── */
 /* A sheet is the topmost transient layer: a picker, a confirm, a
@@ -7971,11 +8016,10 @@ textarea:focus-visible {
 }
 
 /* ── 運賃 — the fare, on the HUD it was paid into ──────────
-   A review's XP reports to the strip's engraving (components/chrome/
-   Hud.jsx's useXpGain; plan 173): the struck 辻 glows gold once — the
-   pass's own metal — and the amount rises off the strip's left edge,
-   clear of its balance. */
-/* (the strip's engraving glows gold once: .hstrip__lv--gain, with the strip) */
+   A review's XP reports to the mark on the pass's plate (components/
+   chrome/Hud.jsx's useXpGain; plans 173, 361): the struck 辻 glows gold
+   once — the pass's own metal (@keyframes mark-gain) — and the amount
+   rises off the door's left edge, clear of its balance. */
 .hud-fare {
   position: absolute;
   top: 50%;
@@ -7994,9 +8038,8 @@ textarea:focus-visible {
   pointer-events: none;
   animation: hud-fare 1000ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-/* On the strip the level is its left door: the fare rises off the
-   strip's left edge, never over its balance (plan 173). */
-.hstrip__lv .hud-fare { left: auto; right: 100%; margin-left: 0; margin-right: var(--sp-3); }
+/* Off the pass's door, never over its balance (plan 173). */
+.hud__pass .hud-fare { left: auto; right: 100%; margin-left: 0; margin-right: var(--sp-3); }
 .hud-fare__unit {
   font-size: var(--fs-caption-xs);
   letter-spacing: var(--tr-caption);
@@ -8679,11 +8722,10 @@ textarea:focus-visible {
 }
 
 /* ── 帯 — the learner's card at pocket size (plan 173) ──
-   One strip in the card's own stuff (components/chrome/Hud.jsx's
-   HudStrip), two doors: the struck 辻 filled to the climb with the
-   level, and the balance at the level's size, its cap a step under;
-   perforated between. The stuff is the card's in both themes, so its
-   inks are its own. Its edge goes warning at ≤5 and danger at 0. */
+   A strip in the card's own stuff (components/chrome/Hud.jsx's HudPass),
+   in a run's head on the desk: the contactless mark and the balance, its
+   cap a step under. The stuff is the card's in both themes, so its inks
+   are its own. Its edge goes warning at ≤5 and danger at 0. */
 .hstrip {
   position: relative;
   display: inline-flex;
@@ -8694,7 +8736,6 @@ textarea:focus-visible {
   font-family: var(--font-display);
   line-height: 1;
 }
-.hstrip__lv,
 .hstrip__bal {
   position: relative;
   display: inline-flex;
@@ -8704,21 +8745,18 @@ textarea:focus-visible {
   border-radius: var(--r-card);
   font-weight: 700;
 }
-.hstrip__lv:hover,
 .hstrip__bal:hover { background: rgba(127, 127, 127, 0.1); filter: none; }
-.hstrip__mark { width: 22px; height: 22px; flex: none; }
-.hstrip__lv b { font-size: var(--fs-body); font-weight: 700; font-variant-numeric: tabular-nums; }
-.hstrip__perf { width: 0; margin: var(--sp-2) 0; border-left: 1.5px dotted currentcolor; opacity: 0.3; }
 .hstrip__fig { display: inline-flex; align-items: baseline; gap: 1px; font-variant-numeric: tabular-nums; }
 .hstrip__fig b { font-size: var(--fs-body); font-weight: 700; }
 .hstrip__fig small { font-size: var(--fs-caption); font-weight: 600; opacity: 0.6; }
 .hstrip__fig--inf .pinf { width: 24px; height: 12px; }
-/* The contactless mark at the strip's size. */
-.hstrip .ofr-wave { width: 10px; height: 12px; }
-.hstrip .ofr-wave__arc { border-width: 1.3px; }
-.hstrip .ofr-wave__arc--1 { width: 4px; height: 4px; margin-top: -2px; }
-.hstrip .ofr-wave__arc--2 { width: 8px; height: 8px; margin-top: -4px; }
-.hstrip .ofr-wave__arc--3 { width: 12px; height: 12px; margin-top: -6px; }
+/* The contactless mark at the strip's size, which is the HUD's and the
+   run floor's too (plan 361). */
+:is(.hstrip, .hud__bal, .run-floor__bal) .ofr-wave { width: 10px; height: 12px; }
+:is(.hstrip, .hud__bal, .run-floor__bal) .ofr-wave__arc { border-width: 1.3px; }
+:is(.hstrip, .hud__bal, .run-floor__bal) .ofr-wave__arc--1 { width: 4px; height: 4px; margin-top: -2px; }
+:is(.hstrip, .hud__bal, .run-floor__bal) .ofr-wave__arc--2 { width: 8px; height: 8px; margin-top: -4px; }
+:is(.hstrip, .hud__bal, .run-floor__bal) .ofr-wave__arc--3 { width: 12px; height: 12px; margin-top: -6px; }
 /* 白: white plastic, the band along its foot; the balance in the band's blue. */
 .hstrip--free {
   background:
@@ -8728,8 +8766,6 @@ textarea:focus-visible {
   color: #222428;
 }
 .hstrip--free .hstrip__fig { color: var(--pass-band); }
-.hstrip--free .ofr-mark:not(.ofr-mark--etched) .ofr-mark__ink { fill: rgba(34, 36, 40, 0.13); }
-.hstrip--free .ofr-mark:not(.ofr-mark--etched) .ofr-mark__xp { fill: var(--pass-band); }
 /* 墨: charcoal, the balance in its gold ink. */
 .hstrip--pro {
   background:
@@ -8739,8 +8775,6 @@ textarea:focus-visible {
   color: var(--text-on-panel);
 }
 .hstrip--pro .hstrip__fig { color: #d2ae68; }
-.hstrip--pro .ofr-mark:not(.ofr-mark--etched) .ofr-mark__ink { fill: rgba(243, 236, 223, 0.16); }
-.hstrip--pro .ofr-mark:not(.ofr-mark--etched) .ofr-mark__xp { fill: #d2ae68; }
 /* 梨地: satin, the balance and its ∞ in the foil's deep gold. */
 .hstrip--max {
   background: linear-gradient(135deg, #c9ccd2 0%, #e6e8eb 32%, #f5f6f7 48%, #e1e3e7 66%, #c2c5cb 100%);
@@ -8748,20 +8782,14 @@ textarea:focus-visible {
   color: rgba(34, 36, 42, 0.9);
 }
 .hstrip--max .hstrip__fig { color: #7a571c; }
-.hstrip--max .ofr-mark.ofr-mark--etched { filter: none; }
-.hstrip--max .ofr-mark.ofr-mark--etched .ofr-mark__ink { fill: rgba(34, 36, 40, 0.13); }
-.hstrip--max .ofr-mark.ofr-mark--etched .ofr-mark__xp { opacity: 1; }
 /* The balance's edge. */
 .hstrip.hstrip--low { outline: 2px solid var(--warning); outline-offset: 1px; }
 .hstrip.hstrip--out { outline: 2px solid var(--danger); outline-offset: 1px; }
 .hstrip--out .hstrip__fig { color: var(--danger); }
-/* A review's XP reports to the strip's engraving (useXpGain): the struck
-   辻 glows gold once -- the pass's own metal -- and the fare rises off
-   the strip's left edge (.hud-fare), clear of its balance. */
-.hstrip__lv--gain .hstrip__mark {
-  animation: hstrip-gain 700ms ease-out;
-}
-@keyframes hstrip-gain {
+/* A review's XP reports to the struck 辻 (useXpGain), the HUD's and the
+   desk holder's: it glows gold once, the pass's own metal, and the fare
+   rises beside it (.hud-fare), clear of the balance. */
+@keyframes mark-gain {
   0%   { filter: drop-shadow(0 0 0 color-mix(in srgb, var(--accent2) 80%, transparent)); }
   40%  { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent2) 80%, transparent)); }
   100% { filter: drop-shadow(0 0 0 transparent); }
@@ -8874,9 +8902,10 @@ textarea:focus-visible {
   0%, 57%   { transform: translateX(-120%); }
   68%, 100% { transform: translateX(120%); }
 }
-/* While the card is out the strip is its empty pocket -- the card is
-   never on the screen twice -- drawn as the holder's mouth is when the
-   card is on the page. Its doors stay under it, and still answer. */
+/* While the card is out its place in the bar is an empty pocket -- the
+   strip on the desk, the plate in the HUD: the card is never on the
+   screen twice -- drawn as the holder's mouth is when the card is on the
+   page. The door stays under it, and still answers. */
 .hstrip__pocket {
   position: absolute;
   inset: 0;
@@ -8931,6 +8960,23 @@ textarea:focus-visible {
   pointer-events: none;
   animation: refill-landed 900ms ease-out both;
 }
+/* ── the strip's parts on the phone's bars (plan 361) ──
+   The bar's and the pass sheet's marks filled in the gate's gold to the
+   level's XP, the wave beside a figure, the refill's card under the
+   level's plate. */
+.hud .hud__mark.ofr-mark .ofr-mark__ink { fill: color-mix(in srgb, var(--text-on-panel) 32%, transparent); }
+.hud .hud__mark.ofr-mark .ofr-mark__xp { fill: var(--hud-gold); }
+.psh .psh-level__mark.ofr-mark .ofr-mark__ink { fill: color-mix(in srgb, var(--text-primary) 28%, transparent); }
+.psh .psh-level__mark.ofr-mark .ofr-mark__xp { fill: var(--psh-gold); }
+/* A glyph beside a figure here, not a print on a card: its arcs whole. */
+:is(.hud__bal, .run-floor__bal, .sheet-row__icon) .ofr-wave__arc { opacity: 1; }
+.hud__bal .ofr-wave { color: var(--text-on-panel-soft); }
+.hud__bal--low,
+.hud__bal--low .ofr-wave { color: var(--st-bad); }
+/* The refill's card drops out from under the plate (plan 278), and the
+   balance it comes back with glints. */
+.hud__plate .hstrip__pocket { inset: -1px; border-radius: inherit; }
+.hud__bal .hstrip__landed { inset: calc(-1 * var(--sp-2)); }
 @keyframes refill-landed {
   0%   { opacity: 0; }
   15%  { opacity: 1; }
@@ -16502,6 +16548,52 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   transition: opacity 0.26s ease 0.16s, visibility 0s linear 0.42s;
 }
 
+/* ── hints under the thumb (plan 361) ──
+   Before the answer, on a phone, the bar's slot holds the hints
+   (components/study/HintKeys.jsx) over the keys it is keeping room for:
+   they are asked for card after card, and stood in a row of their own
+   over the card, out of a thumb's reach. The room is the bar's own, so
+   the card is the same size asked and answered. */
+.rating-bar--hints { position: relative; }
+.hint-keys {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline: max(var(--hint-gutter, 0px), calc((100% - 640px) / 2));
+}
+.hint-key {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 18%, var(--surface));
+  border-radius: var(--r-panel);
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-primary);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.hint-key:hover { filter: none; }
+.hint-key svg { flex: none; }
+.hint-key__ja { font-family: var(--font-jp); font-size: var(--fs-lead); font-weight: 700; }
+.hint-key--on { background: var(--sel-wash); border-color: var(--sel-line); color: var(--sel-ink); }
+.hint-key:disabled { opacity: 0.4; cursor: default; }
+.hint-keys--3 .hint-key { gap: var(--sp-2); padding: 0 var(--sp-1); font-size: var(--fs-sm); }
+/* The translation's: beside the action, over the keyboard. */
+.stage__foot-pair { display: flex; gap: var(--sp-3); }
+.stage__foot-pair > .hint-key { flex: 0 1 auto; padding-inline: var(--sp-5); }
+.stage__foot-pair > .btn-primary { flex: 1; }
+
 /* ── the rating bar ────────────────────────────────
    One instrument, six segments, worst to best. Two decisions here were
    the maintainer's, made from side-by-side specimens, and both reverse
@@ -16595,6 +16687,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
      64px a run's slot reserves (.drawing-quiz__actions). */
   padding-bottom: var(--key-foot);
 }
+.rating-bar--hints > .rating-bar__buttons { visibility: hidden; }
 /* The misses and the passes: two groups of the same keys, kept apart
    in the DOM because the six wraps between them on a phone. No ground
    of their own: each key carries its sumi. */
@@ -21069,7 +21162,9 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
     padding-block: var(--sp-3);
     padding-inline: var(--sp-5);
     background: var(--bg-panel);
+    --hint-gutter: var(--sp-5);
   }
+  .stage > .rating-bar--hints { background: var(--bg-main); }
   /* ── The run's foot docks too ──
      The field and Submit (the canvas's Reading foot), the browse's two
      buttons, comprehension's pair: one control at the bottom of a run,
@@ -24208,6 +24303,7 @@ html {
    floor rather than on it. Declared down here with the other
    compounds, not up in the run's own block, for the reason recorded
    there: two rules it outranks are declared below that block. */
+.stage__foot-pair > .btn-primary,
 form.stage__foot > .btn-primary {
   min-height: 56px;
   padding-block: var(--sp-5);
@@ -24817,7 +24913,8 @@ form.stage__foot > .btn-primary {
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease;
 }
-.bz-switch[aria-checked="true"] { background: var(--accent2); border-color: var(--accent2); }
+.bz-switch[aria-checked="true"],
+[aria-checked="true"] > .bz-switch { background: var(--accent2); border-color: var(--accent2); }
 .bz-switch:focus-visible { outline: 2px solid var(--sel-line); outline-offset: 2px; filter: none; }
 .bz-switch:disabled { opacity: 0.6; cursor: default; }
 .bz-switch__knob {
@@ -24830,7 +24927,8 @@ form.stage__foot > .btn-primary {
   background: var(--text-secondary);
   transition: transform 0.16s ease, background 0.16s ease;
 }
-.bz-switch[aria-checked="true"] .bz-switch__knob { transform: translateX(18px); background: var(--bg-main); }
+.bz-switch[aria-checked="true"] .bz-switch__knob,
+[aria-checked="true"] > .bz-switch .bz-switch__knob { transform: translateX(18px); background: var(--bg-main); }
 @media (prefers-reduced-motion: reduce) {
   .bz-switch,
   .bz-switch__knob { transition: none; }
@@ -28664,8 +28762,7 @@ button.brd-stn { cursor: pointer; }
 .tour-verdict--ok .tour-said__mark { color: var(--success); }
 .tour-guesses--row .tour-guess__text--ja { font-size: var(--fs-title); }
 /* The scene's place, as the station's plate: its name over its caption
-   on the 駅名標's white in either theme (the HUD's arrival plate's,
-   .hud__dest), the line's edge under it. */
+   on the 駅名標's white in either theme, the line's edge under it. */
 .tour-plate {
   --plate-ink: #222428;
   display: flex;
@@ -36657,7 +36754,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   overflow: hidden;
   text-align: left;
 }
-.gms > .stage__head { flex: none; padding-inline: var(--sp-5); }
+.gms > .stage__head { flex: none; margin: 0; padding-inline: var(--sp-5); }
+.gms > .stage__head--row { padding-inline: var(--sp-1); }
 .gms > .loading,
 .gms > .empty { margin: auto; }
 .gms-fig { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -37282,7 +37380,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --chrome-edge: rgba(170, 226, 255, 0.45);
   background: var(--dream-bar);
 }
-:root[data-skin="dream"] .hud { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(2, 8, 48, 0.3); }
+:root[data-skin="dream"] .hud {
+  --hud-gold: var(--accent2);
+  --st-bad: #ff9d94;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(2, 8, 48, 0.3);
+}
 :root[data-skin="dream"] :is(.tabbar, .lvlbar, .run-floor) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 -6px 18px rgba(2, 8, 48, 0.28); }
 :root[data-skin="dream"][data-theme="light"] :is(.hud, .tabbar, .lvlbar, .run-floor, .stage > .rating-bar) {
   --bg-panel: #eaf6ff;
@@ -37301,13 +37403,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   color: #0a2250;
 }
 :root[data-skin="dream"] .tab__cap { bottom: var(--sp-2); font-size: var(--fs-sm); letter-spacing: 0.04em; }
-:root[data-skin="dream"] :is(.hud__gear--on, .mbx-hud--on) {
-  background: var(--dream-chrome);
-  box-shadow: var(--dream-chrome-ring);
-  color: #0a2250;
-}
 /* What waits: a lime gel, its ink the gel's. */
-:root[data-skin="dream"] :is(.tab__due, .mbx-hud__n, .pvp-key__due) {
+:root[data-skin="dream"] :is(.tab__due, .pvp-key__due) {
   padding: 0 var(--sp-2);
   border-color: transparent;
   background: var(--metal);
@@ -37315,8 +37412,21 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   color: var(--text-on-fill);
 }
 :root[data-skin="dream"] .tab__due { top: 0; font-size: var(--fs-caption); line-height: 1.35; }
-:root[data-skin="dream"] .hud__ring-dest { font-weight: 900; }
-:root[data-skin="dream"] .hud__status--ring .hud__status-word { font-family: var(--font-dot); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; }
+/* The two doors (plan 361): the goal's second line in dots, the level on
+   a plate of the bar's own glass, by day of milk. */
+:root[data-skin="dream"] .psh { --psh-gold: var(--accent2); }
+:root[data-skin="dream"][data-theme="light"] .hud { --st-ok: #0b6e38; --st-warn: #8a4f00; --st-bad: #a3261c; }
+:root[data-skin="dream"] .hud__dest { font-weight: 700; }
+:root[data-skin="dream"] .hud__says { font-size: var(--fs-sm); }
+:root[data-skin="dream"] .hud__plate {
+  border-color: rgba(170, 226, 255, 0.6);
+  background: linear-gradient(180deg, #3563b8, #14327f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+:root[data-skin="dream"][data-theme="light"] .hud__plate { border-color: #8dbcdc; background: linear-gradient(180deg, #fff, #eaf6fe 55%, #cbe6f8); }
+:root[data-skin="dream"] .hud__dot { box-shadow: 0 0 0 1px #5c9400, 0 2px 8px rgba(120, 220, 10, 0.4); }
+:root[data-skin="dream"] .hud__line { background: rgba(190, 220, 255, 0.26); }
+:root[data-skin="dream"][data-theme="light"] .hud__line { background: rgba(10, 34, 80, 0.18); }
 
 /* ── the glass: what a page is made of ── */
 :root[data-skin="dream"] :is(
@@ -37639,23 +37749,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .hstrip--pro { --strip-edge: #e2a01c; --strip-fig: #7a4d00; }
 :root[data-skin="dream"] .hstrip--max { --strip-edge: #1b1f3f; --strip-fig: #1b1f3f; }
 :root[data-skin="dream"] .hstrip .hstrip__fig { color: var(--strip-fig); }
-:root[data-skin="dream"] .hstrip__mark { width: 25px; height: 25px; }
 :root[data-skin="dream"] .hstrip__fig small { opacity: 0.9; font-size: var(--fs-sm); }
-/* The mark stands whole in its ink here, and the climb lights its road:
-   the figures beside it say the rest. */
-:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__ink path { fill: #0a2250; }
-:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__ink path:last-child { fill: #5aa400; }
-:root[data-skin="dream"] .hstrip .ofr-mark .ofr-mark__xp { fill: none; }
 /* The figures' face, on what is read as an instrument. */
 :root[data-skin="dream"] :is(
-  .hstrip__lv b, .hstrip__fig b, .hstrip__fig small, .hud b, .run-floor__lv b, .run-floor__trip, .tab__due, .mbx-hud__n, .pvp-key__due, .today-remaining,
+  .hstrip__fig b, .hstrip__fig small, .hud b, .run-floor__lv b, .run-floor__trip, .run-floor__bal b, .psh-level__n, .sheet-row__value, .tab__due, .pvp-key__due, .today-remaining,
   .tdy-key b, .tdy-dial__time, .tdy-line__n, .tdy-day__fig, .tdy-rally__n b, .tdy-next__n, .platform-card__num, .plate__fig, .msn-pill__pay, .msn-cpn__take,
   .balance__fig, .balance__cell b, .record__value, .record__value--door, .fig__v, .pf-line__fig, .rep-fig, .jour-dist__count, .jour-dist__pct, .jour-cmp__v,
   .pcf__lvl, .pcb__fig, .bzp__mine-rank, .bz-card__fig dd, .lvl-sheet__fig-v, .deck-card__fig, .dict-rd__pct, .exam-timer, .exam-page__fig,
   .rst-today__n, .pvp-curve__fig, .pvp-card__num, .pvp-insert__num, .pvp-page__worth, .pvp-vs__total, .pvp-vs__gain-fig, .drl-clock, .ref-welcome__sum
 ) { font-family: var(--font-figure); }
 /* The dot-matrix face, on the small words around them. */
-:root[data-skin="dream"] :is(.tab__cap, .stage-mark, .stage__where-latin, .plate__unit, .flashcard__hint, .tdy-dial__unit, .pcf__brand, .pcb__key, .month__dow, .rcp__unit) {
+:root[data-skin="dream"] :is(.tab__cap, .hud__says, .stage-mark, .stage__where-latin, .plate__unit, .flashcard__hint, .tdy-dial__unit, .pcf__brand, .pcb__key, .month__dow, .rcp__unit) {
   font-family: var(--font-dot);
   font-weight: 400;
 }
@@ -37720,6 +37824,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .stage__where-latin { font-size: var(--fs-caption); letter-spacing: 0; color: var(--text-primary); }
 :root[data-skin="dream"] .stage__leave { color: var(--text-primary); }
 :root[data-skin="dream"] .stage__end--end { gap: var(--sp-2); }
+:root[data-skin="dream"] .stage__head--row .stage__where-latin { font-size: var(--fs-sm); }
+/* A pill of glass a hint, lit when it is on. */
+:root[data-skin="dream"] .hint-key {
+  border-color: rgba(170, 226, 255, 0.5);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(130, 176, 240, 0.4), rgba(50, 84, 168, 0.5));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-weight: 700;
+}
+:root[data-skin="dream"][data-theme="light"] .hint-key { border-color: #8dbcdc; background: linear-gradient(180deg, #fff, rgba(226, 244, 255, 0.92)); }
+:root[data-skin="dream"] .hint-key.hint-key--on { border-color: var(--sel-line); background: var(--dream-lit); }
 :root[data-skin="dream"] .fb-flag { border-color: transparent; color: var(--text-primary); }
 :root[data-skin="dream"] .hstrip--solo .ofr-wave { display: none; }
 :root[data-skin="dream"] .today-remaining {
@@ -37790,6 +37905,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* ── the keys: moulded caps on the ground itself, a bead lit in each ── */
 :root[data-skin="dream"] .stage > .rating-bar { background: transparent; backdrop-filter: blur(14px); }
+:root[data-skin="dream"] .stage > .rating-bar--hints { backdrop-filter: none; }
 :root[data-skin="dream"] .rating-bar__buttons {
   --key-face: var(--dream-key);
   --key-face-lift: linear-gradient(180deg, color-mix(in srgb, var(--key-lit) 70%, #fff), var(--key-lit) 48%, var(--key-lit-low) 52%, var(--key-lit));
@@ -37840,6 +37956,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
 /* ── the run's floor: the card's mark whole, the trip in a tube ── */
 :root[data-skin="dream"] .run-floor { --rf-ink: var(--dream-aqua-ink); }
+/* (The next level's card, further down, prints its own on paper.) */
+:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path { fill: #0a2250; }
+:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path:last-child { fill: #4f8f00; }
+:root[data-skin="dream"] .levelup__mark .ofr-mark__xp { fill: none; }
 :root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__ink path { fill: var(--text-on-panel); }
 :root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__ink path:last-child { fill: var(--accent2); }
 :root[data-skin="dream"] .run-floor .ofr-mark .ofr-mark__xp { fill: none; }
@@ -38299,9 +38419,6 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 @keyframes levelup-charge { from { transform: scaleX(0); } to { transform: none; } }
 :root[data-skin="dream"] .levelup__name { position: relative; overflow: hidden; color: #12260a; font-size: var(--fs-lead); font-weight: 900; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
 :root[data-skin="dream"] .ofr-mark.levelup__mark { position: relative; flex: none; width: calc(15 * var(--lu-u)); height: calc(15 * var(--lu-u)); }
-:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path { fill: #0a2250; }
-:root[data-skin="dream"] .levelup__mark .ofr-mark__ink path:last-child { fill: #4f8f00; }
-:root[data-skin="dream"] .levelup__mark .ofr-mark__xp { fill: none; }
 /* The sparkles: four-pointed, each on its own beat. */
 :root[data-skin="dream"] .levelup__star {
   position: absolute;
@@ -38767,9 +38884,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* ── 机 — the rail ──
      The HUD and the tab bar in one column: the same sumi, the same two
      panel inks, the same lit edge and the shadow it throws — turned to
-     face the screen it borders. --chrome-edge is the one value the HUD
-     and the bar declare together; the rail is the third object of the
-     family and says the same thing (chrome.desktop.test compares them). */
+     face the screen it borders. --chrome-edge is the tab bar's own value,
+     and the rail says the same thing (chrome.desktop.test compares
+     them). */
   .desk-rail {
     --chrome-edge: color-mix(in srgb, var(--text-on-panel) 22%, var(--burger-menu-border));
     position: fixed;
@@ -39248,7 +39365,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .ofr-mark.desk-holder__mark .ofr-mark__ink { fill: rgba(243, 236, 223, 0.16); }
   .ofr-mark.desk-holder__mark .ofr-mark__xp { fill: var(--holder-ink); }
   .desk-holder__lv .hud-fare { left: auto; right: 100%; margin-left: 0; margin-right: var(--sp-2); }
-  .desk-holder__lv--gain .desk-holder__mark { animation: hstrip-gain 700ms ease-out; }
+  .desk-holder__lv--gain .desk-holder__mark { animation: mark-gain 700ms ease-out; }
   .desk-holder__track { position: relative; height: 3px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.1); overflow: hidden; }
   .desk-holder__track i { display: block; width: calc(var(--holder-xp, 0) * 100%); height: 100%; background: var(--holder-ink); }
   .desk-holder__gain {

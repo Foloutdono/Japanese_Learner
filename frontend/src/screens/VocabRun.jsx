@@ -343,6 +343,7 @@ export default function VocabRun({ session }) {
       color="var(--line-vocab)"
       onLeave={leave}
       report={showRating && card ? { card } : null}
+      menu={{ session, speaks: true, line: hasStrip(card) ? lineOf(card) : null }}
       leaveLabel={t.vocabTitle}
       where={`${t.vocabulary} ${sourceLabel}`}
       sub={title}
@@ -497,7 +498,8 @@ export default function VocabRun({ session }) {
                 the question's part before the card is turned. */}
             <CardStrip card={card} revealed={showRating} session={session} />
 
-            <RatingBar active={showRating && !gates.locked} onRate={postReview} />
+            <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                       hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
           </>
         )}
     </StudyStage>

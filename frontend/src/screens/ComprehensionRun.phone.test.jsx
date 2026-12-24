@@ -226,16 +226,14 @@ describe('the pace chip on the clock at 390×844', () => {
   })
 })
 
-// Which question the paper is on is the pill's to say, once: the line
-// beside it said it too ("N5 · Question 1 / 8", then 1 / 8), longer than
-// the name's place on a phone (plan 360).
+// Which question the paper is on is said once, beside the name (plan
+// 360's rule, on plan 361's one row).
 describe('the questions\' head at 390×844', () => {
-  it('says the level, and which question once', async () => {
+  it('says which question once, beside the name', async () => {
     const root = await reading(IN_BAND)
     root.querySelector('.stage__foot button').click()
     await expect.poll(() => root.querySelector('.mcq-row')).not.toBeNull()
-    expect(root.querySelector('.stage__where-latin').textContent).toBe('N5')
-    expect(root.querySelector('.stage__where-line .today-remaining').textContent).toBe('1 / 1')
-    expect(root.querySelector('.stage__where-line').getClientRects()).toHaveLength(1)
+    expect([...root.querySelectorAll('.stage__where-latin')].map(e => e.textContent)).toEqual(['1 / 1'])
+    expect(root.querySelector('.stage__head').getBoundingClientRect().height).toBe(44)
   })
 })

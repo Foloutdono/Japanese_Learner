@@ -111,8 +111,8 @@ the vocab line's indigo by the owner's pick, and it reads `--pass-band`,
 the card's own token at that value, so a change to the line never repaints
 the card. The card is one object everywhere it is drawn
 (`components/pass/`): whole on the profile and in Settings, its back the
-contract; face up in the gate's reader and the level-up; a strip on the
-phone's HUD and a card in its holder at the rail's foot on the desk.
+contract; face up in the gate's reader and the level-up; a card in its
+holder at the rail's foot and a strip in a run's head on the desk.
 
 ### One line, one colour
 
@@ -381,7 +381,7 @@ board set in a station wall, and the page is the one step lighter around
 them. Paper keeps the
 lifted card: a sumi panel there would need the panel's inks in every word it
 holds. A panel never takes a tint of its own to say a state; its edge, a
-figure or a lamp does (the status sheet's drift, the HUD's goal ring).
+figure or a lamp does (the status sheet's drift, the HUD's goal and its line).
 
 ### Two panel idioms, chosen by content
 
@@ -944,7 +944,7 @@ length the minutes it takes), the lines with their modes behind a chevron,
 and the day in figures — the streak, the new cards, the basics, the next
 block of the agenda — as a hairline lattice that never leaves a cell bare.
 Nothing else stands on the phone's screen: the strip, the pace and the
-basics line it carried before are the sheet's figures and the HUD's ring.
+basics line it carried before are the sheet's figures and the HUD's goal.
 **A line's switch is lit while any of it rides**: a tap takes the line out
 of the day; unlit, a tap puts back what the choice of cards would board
 (its main flashcard under Principales, every mode under every mode). The
@@ -1969,18 +1969,26 @@ scrolls away:
   refined"; `components/study/RunConsole.jsx`): a run with a tally splits
   what its floor used to stack. The meter it drew under the head (a
   segment a rating) is retired since plan 326, the owner's call, to give
-  the card's strip its room: the head's pill says `n / total`, or a
-  practice run's score, again. On the floor, **the level** — the card's struck 辻 filled to the
+  the card's strip its room: the head says `n / total`, or a
+  practice run's score, beside its name. On the floor, **the level** — the card's struck 辻 filled to the
   climb, the level, the track with this run's gain lit on it, the run's XP
-  and the fare rising off it (`--run-floor-h`, 60px). The balance stays in
-  the head's pocket pass, where the owner asked to keep it. A run without the console — no tally, or
+  and the fare rising off it (`--run-floor-h`, 60px). **The balance is the
+  floor's end** (plan 361): the wave and the figure after a hairline, a
+  44px door to the balance sheet, on a run a card is paid on and on a fast
+  review, which has no XP to count and keeps it in view all the same. A run without the console — no tally, or
   comprehension, whose answers are graded together at the end so a meter
   would sit empty — keeps the old floor: the head's own count, the level
   bar, and the deck's hairline rule (three inks and no figures, the inks the
   card's own seal wears);
-- the hint switches are one row of pills under the head (plan 326: the
-  hints say their register alone, `+ Choices`, so the row holds in every
-  language beside the read-aloud and Personalize icons);
+- **the hints are under the thumb** (plan 361, the owner's pick B of the
+  canvas "Tsuji — the two bars"; `components/study/HintKeys.jsx`): they
+  stand in the rating bar's slot until the card is answered, one wide key
+  each on the page's own ground, an icon and its register (`Choices`,
+  `Furigana`), in the selection's gold while it is on. The ratings take the
+  slot at the reveal, and the slot is the same height for both, so the card
+  neither moves nor resizes. A translation's hint, its grammar point, is a
+  key beside Submit. Nothing stands between the head and the card. The desk
+  keeps its row of pills under the head (`HintBar`);
 - **the card grows** to fill whatever the answer widget leaves, so a lone
   kana sits in the middle of a tall card and four choices under a kanji
   leave it its floor. The card's seal stays anchored to the card, not to the
@@ -2018,7 +2026,7 @@ moments, three objects, none waiting to be dismissed — and a fourth on
 arrival, the refill, which waits on nothing either:
 
 - **The fare** (運賃) — the XP an answer earns — is reported on the object it
-  was paid into: the **level HUD** on a tab screen, where the strip's struck
+  was paid into: the **level HUD** on a tab screen, where the plate's struck
   辻 glows gold once and the amount rises off it, and the run's floor on a run
   (the console's level on a phone, `components/study/RunConsole.jsx`; the
   level bar where a run has no console, and on the desk the level row of
@@ -2055,7 +2063,7 @@ arrival, the refill, which waits on nothing either:
   the next card for under a second (`CardStamp.browser.test` pins every
   hold and the faintness), because the moment is the press, not a pageant.
 - **The struck 辻 is one vessel.** The climb fills it everywhere the
-  card is drawn (the pass, the HUD's strip, the desk's holder, a run's
+  card is drawn (the pass, the HUD's plate, the desk's holder, a run's
   floor) as **one line rising from the road's foot**: 辶's sweep, its
   zigzag and dot, and the crossing 十, which stands on the road and is
   reached once the line passes its foot, a fifth of the way up. 十 is
@@ -2096,10 +2104,11 @@ arrival, the refill, which waits on nothing either:
   closed — is **charged onto the card**, where the learner carries it
   (plan 278, the owner's pick C2 of the canvas "Tsuji — the refill,
   reloaded"; it replaced plan 141's sheet and its book of stubs). On the
-  phone's HUD and a run's head the card drops out from under its strip
-  and hangs below it at the strip's right edge, swinging once from the
-  top, the strip an empty pocket meanwhile, so the card is never on the
-  screen twice; on the desk it stands up out of the holder's mouth,
+  phone's HUD the card drops out from under the level's plate, in a desk
+  run's head from under its strip, and hangs below it at its right edge,
+  swinging once from the top, the plate an empty pocket meanwhile, so the
+  card is never on the screen twice (a run on a phone hangs no card: the
+  figure on its floor glints); on the desk it stands up out of the holder's mouth,
   clear of the case. While it is out the balance is printed in the
   foot's left, in the fare line's place (the face's middle is the struck
   辻's), and counts up from what was held to what it holds now, a coin a
@@ -2107,7 +2116,7 @@ arrival, the refill, which waits on nothing either:
   rises off the level, the mark's three arcs light one after another,
   and the gauge along the card's foot, in the pass's metal, fills to the
   balance's share of the cap. Then it goes back, the claim is taken,
-  and the figure it went back with glints once on the strip or the case.
+  and the figure it went back with glints once where it is printed.
   It is 2.3 seconds on one clock (`--refill-ms`,
   `components/credits/refill.js`), takes no pointer and asks nothing:
   no scrim, no button, the screen under it answers every tap, and a
@@ -2176,9 +2185,8 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
 ### The chrome (the mobile canvas, plan 068)
 
 - **Two chromes, one line** (owner's call, 2026-09-22; ADR 0018). Below
-  1100px it is the phone's: the HUD across the top (the gear and the
-  goal-status panel at its start · the card as one strip at its end, its
-  level and its balance — plans 173, 275), the five gates across the bottom
+  1100px it is the phone's: the HUD across the top (two doors, the goal and
+  the pass — plan 361, below), the five gates across the bottom
   (Learn · Practice · Today · Dictionary · Profile), the screen between
   them; between 769 and 1099 the same frame is a centred column of
   `--board-w`. At 1100px and up it is **the desk** (below): a rail down
@@ -2233,33 +2241,38 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   Anything modal, a field, a rail that scrolls sideways, the strip down
   each edge where the OS keeps its own back gesture, and a departure
   already in flight all outrank it (`hooks/useGateSwipe.js`).
-- **The HUD's journey panel is the arrival** (到着, plan 174, the owner's pick
-  H4): with a destination, the panel holds the destination's grade on a
-  white plate — the 駅名標's white, edged in the state's ink as a station
-  plate is edged in its line's — then the month the train gets there over
-  the drift, in that ink. Where you are going and when you get there were
-  the two facts the old word made the learner open the sheet for. Without a
-  destination the panel keeps its status word. **The sheet it opens is the
-  card's back** on a phone (定期券の裏, the owner's pick C″;
-  `components/journey/JourneyCard.jsx`), in the card's own material: the
-  drift in days, signed, in the state's ink — no "en avance", no "en
-  retard", the colour and the sign say it — the route start → destination,
-  the line with your train on it and the promise's ghost dashed above it,
-  the next stop and the arrival dated under the line, and the two moves
-  under the card. The desk keeps the full body (`JourneyBody`), in the
-  sheet its rail's stub opens.
-- **With a destination the panel is a ring** (plan 199, replacing H4's
-  arrival plate, which read out of tune with the chrome): the destination's
-  grade in the middle of a ring filled to the share of the journey done, in
-  the state's ink, and beside it the share as a figure over the drift in
-  days, signed, in that ink. The same reading as the plate, drawn as the
-  chrome's other figures are.
-- **Réglages is the HUD's first door** (plan 275, the owner's pick C of
-  the canvas "Tsuji — settings in the HUD"): a gear at the start, in the
-  soft panel ink, a hairline between it and the panel, lit full on the
-  tab bar's lozenge while any settings page is open. It was a door behind
-  Profile, two taps away; that door stays, as the way in from the card's
-  holder. The desk keeps its settings as a place on the rail.
+- **The HUD is two doors and a line** (plan 361, the owner's pick B of the
+  canvas "Tsuji — the two bars"; `components/chrome/Hud.jsx`). It had grown
+  to seven objects and five targets in 48px, and could not be read. Now:
+  **where you are going**, in words on two lines — the destination and the
+  share of its items done (`N4 27 %`), then how the journey stands, said
+  whole in the state's ink (`100 days ahead`, never `−100d`) — and **what
+  you carry** — the balance after its wave, and the level on a plate, its
+  struck 辻 filled to the climb, a dot of the metal on it while letters
+  wait. Each door is half the bar and its full height. The line is the
+  bar's own foot, 3px: filled to the share done in the state's ink, a tick
+  where the plan stands today, and the chrome's edge when there is no
+  journey to fill it. A journey judged on its pace alone says its status on
+  one line; the network gone, the second line says so. **Nothing joins
+  this bar**: what is new goes behind one of the two doors.
+- **The pass's door opens the pass** (定期入れ, `PassSheet.jsx`): the level
+  and its climb (the profile's door), then a 56px row each for the credits,
+  the mailbox and the settings, their figures said in words. The gear (plan
+  275) and the envelope (plan 347) were doors of their own on the bar. A
+  row that opens another sheet closes this one first. The desk keeps its
+  settings as a place on the rail.
+- **The goal's door opens the card's back** on a phone (定期券の裏, plan 174,
+  the owner's pick C″; `components/journey/JourneyCard.jsx`), in the card's
+  own material: the drift in days, signed, in the state's ink — no "en
+  avance", no "en retard", the colour and the sign say it — the route start
+  → destination, the line with your train on it and the promise's ghost
+  dashed above it, the next stop and the arrival dated under the line, and
+  the two moves under the card. The desk keeps the full body
+  (`JourneyBody`), in the sheet its rail's stub opens.
+- **A sheet's row is one part** (`components/chrome/SheetRow.jsx`): an
+  icon, the words, a value or nothing, and a chevron where it leads
+  somewhere or a switch where it turns something on; 56px, the whole row
+  the target, a hairline between two.
 - **A run leaves the chrome.** Both bars go; the level bar takes the bottom
   edge (sumi, the level, the gold track, the XP figure — the fare's home once
   the HUD has left), the rating bar (or the field) docks on top of it and
@@ -2278,6 +2291,18 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   tooltip (the desk's Esc cap stays beside it); a way out that is not a
   way back keeps its word (the first ride's `Passer`, `leaveWord`). A
   head drawn by hand (the exam's cover) uses the same three slots.
+- **On a phone the head is one row** (plan 361, the owner's pick B, "Hints
+  under the thumb"): 44px, the card 8px under it. The name with what counts
+  beside it as a soft figure and no pill (`Today's run 12 / 62`; a long
+  name is cut before its count), and at the end **⋯**
+  (`components/study/RunMenu.jsx`), which holds what the end used to: under
+  *This card*, once it is answered, the report and setting it aside; under
+  *This run* the read-aloud switch, the handwriting drill's and
+  Personalize. The mode is the card's foot's to say, the balance the
+  floor's. A `sub` stays only where nothing else on the screen says it
+  (`keepSub`: a race's clock, a game's level), and an `aside` only where
+  it is read and never pressed. **Nothing joins this row**: a new control
+  of a run is a row of ⋯, and a new hint a key under the thumb.
 - **One filled action per screen**, the metal, 52px, docked at the foot and
   rising with the keyboard; a selection is the selection's gold; disabled
   is the metal unlit (*The primary button*); loading is three gold dots, never a

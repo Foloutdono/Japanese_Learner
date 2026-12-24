@@ -325,6 +325,10 @@ export default function KanjiRun({ session }) {
       color="var(--line-kanji)"
       onLeave={leave}
       report={showRating && card ? { card } : null}
+      menu={{
+        session, line: hasStrip(card) ? lineOf(card) : null,
+        writing: usesWritingDrill(mode) ? { on: drawingEnabled, toggle: () => setDrawingEnabled(d => !d) } : null,
+      }}
       leaveLabel={t.kanjiTitle}
       where={`${t.kanjiTitle} ${sourceLabel}`}
       sub={title}
@@ -561,7 +565,8 @@ export default function KanjiRun({ session }) {
             {/* The strip the learner chose (plan 326). */}
             <CardStrip card={card} revealed={showRating} session={session} />
 
-            <RatingBar active={showRating && !gates.locked} onRate={postReview} />
+            <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                       hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
 
             {showDrawing && (
               <DrawingOverlay

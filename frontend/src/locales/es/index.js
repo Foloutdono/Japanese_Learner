@@ -80,6 +80,12 @@ const nav = {
   hudStatusLabel:    'Estado del objetivo',
   hudOffline:        'Sin conexión',
   hudDays:           (n) => `${n}d`,
+  // The HUD's goal door says the drift in full (plan 361).
+  hudAhead:          (n) => `${n} ${n === 1 ? 'día' : 'días'} de adelanto`,
+  hudLate:           (n) => `${n} ${n === 1 ? 'día' : 'días'} de retraso`,
+  // The pass, opened: its credits row, and the climb under the level.
+  passCredits:       'Créditos',
+  passXpLeft:        (xp, level) => `${xp} XP para el nivel ${level}`,
   // The station panel's word. Late twice on purpose: the days beside
   // it and the ink tell running behind from delayed.
   hudStatus: {
@@ -723,6 +729,13 @@ const quiz = {
   // Writing practice
   writingPractice:   'Practica la escritura de este kanji',
   toggleWriting:     'Activar/desactivar la escritura',
+  // ⋯ in a run's head, on a phone (plan 361): its two groups.
+  runMore:           'Esta tarjeta y este trayecto',
+  runMoreCard:       'Esta tarjeta',
+  runMoreReport:     'Reportar un error',
+  runMoreWriting:    'Escribir los kanji fallados',
+  // The translation's hint key: shows the grammar point to use.
+  hintPoint:         'Pista',
   yourDrawing:       'Tu dibujo',
   strokeOrder:       'Orden de trazos',
   strokeZoom:        'Ampliar el orden de trazos',
@@ -977,7 +990,7 @@ const stats = {
   prefOtherPresets:   'Otros perfiles',
   prefAsPreset:       'Como el perfil',
   prefChanges:        n => n === 1 ? '1 cambio' : `${n} cambios`,
-  asideEmpty:         'No hay tarjetas apartadas. En una tarjeta, una vez que se muestra su respuesta, el ojo junto a la bandera la aparta.',
+  asideEmpty:         'No hay tarjetas apartadas. Cuando una tarjeta muestre su respuesta, apártala con el ojo junto a la bandera, o desde ⋯ en el celular.',
   asideCount:         n => `${n} ${n === 1 ? 'tarjeta apartada' : 'tarjetas apartadas'}`,
   asideTakeBack:      'Recuperar',
   asideTakeBackLabel: jp => `Recuperar ${jp}`,
@@ -3653,7 +3666,7 @@ const recap = {
 
 
 // ── 347:mailbox ──
-// 郵便受け — the mailbox (plan 347): the envelope beside the HUD's gear
+// 郵便受け — the mailbox (plan 347): the row of the pass's sheet (plan 361)
 // and its sheet of letters.
 const mailbox = {
   mbxTitle: 'Buzón',

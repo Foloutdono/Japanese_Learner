@@ -9,7 +9,8 @@ import { LangProvider } from '../LangContext'
 // learner is deciding what to study next as the one screen that would
 // not tell them what is left to spend on it. The stage frame takes the
 // HUD away, so this row is the only place inside a run the balance can
-// be read and the sheet reached (StageHead's `pass`).
+// be read and the sheet reached (StageHead's `pass`); on a phone it is
+// the floor's end (plan 361, StudyStage).
 //
 // Pinned on kana because it is the shortest of the four browses; vocab,
 // kanji and grammar hand StudyStage the same head.
@@ -77,8 +78,10 @@ describe('the kana fast review', () => {
 
     // And the pass, with the balance on it — the whole point of this
     // file.
-    const pass = stage.querySelector('.hstrip--solo [data-guide="hud.pass"]')
+    const pass = screen.container.querySelector('.run-floor [data-guide="hud.pass"]')
     expect(pass, 'the fast review dropped the pocket pass').toBeTruthy()
-    expect(pass.querySelector('.hstrip__fig').textContent).toContain('24')
+    expect(pass.textContent).toBe('24')
+    // A browse counts no trip: nothing it does earns XP.
+    expect(screen.container.querySelector('.run-floor__trip')).toBeNull()
   })
 })

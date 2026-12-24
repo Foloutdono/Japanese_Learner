@@ -1667,9 +1667,8 @@ describe('the three panels (plan 126)', () => {
     expect(bar.classList.contains('rating-bar--idle')).toBe(true)
     expect(bar.classList.contains('rating-bar--unlit')).toBe(false)
     expect([...document.querySelectorAll('.rating-bar__btn')].some(b => b.disabled)).toBe(false)
-    // The count left is the head's pill again since plan 326, which
-    // retired the meter under it.
-    expect(document.querySelector('.today-remaining').textContent).toBe('3')
+    // The count left stands beside the name (plan 361).
+    expect(document.querySelector('.stage__left').textContent).toBe('3')
     expect(document.querySelector('.run-meter')).toBeNull()
     expect(document.querySelector('.screen > .run-floor')).not.toBeNull()
   })
@@ -1678,11 +1677,10 @@ describe('the three panels (plan 126)', () => {
 // ── plans 127, 173 — the holder at the rail's foot, which a phone does without ──
 // On the desk the HUD's doors stand on the case of the holder the
 // learner's card is carried in, at the rail's foot
-// (components/chrome/DeskPass.jsx). A phone keeps its HUD: the station
-// panel and the card as one strip (帯), no holder, no card's edge, no
-// caption under the balance, and no pointer's names.
+// (components/chrome/DeskPass.jsx). A phone keeps its HUD, two doors
+// (plan 361): no holder, no strip, no card's edge, and no pointer's names.
 describe('the rail\'s holder (plans 127, 173)', () => {
-  it('leaves the phone\'s HUD its panel and its strip, and no holder', async () => {
+  it('leaves the phone\'s HUD its doors, and no holder', async () => {
     const { MemoryRouter } = await import('react-router-dom')
     const { Hud } = await import('./components/chrome/Hud')
     await render(
@@ -1693,14 +1691,10 @@ describe('the rail\'s holder (plans 127, 173)', () => {
       </LangProvider>
     )
     await settle()
-    const inner = document.querySelector('.hud__inner')
-    const strip = inner.querySelector(':scope > .hstrip')
-    expect(strip).not.toBeNull()
-    expect(document.querySelector('[class*="desk-"], .pcard')).toBeNull()
-    expect(strip.querySelector('em')).toBeNull()
-    // The pointer's names are the desk's alone.
-    expect(strip.querySelector('.hstrip__lv').hasAttribute('title')).toBe(false)
-    expect(strip.querySelector('.hstrip__bal').hasAttribute('title')).toBe(false)
+    const pass = document.querySelector('.hud__inner > .hud__pass')
+    expect(pass).not.toBeNull()
+    expect(document.querySelector('[class*="desk-"], .pcard, .hstrip')).toBeNull()
+    expect(pass.hasAttribute('title')).toBe(false)
   })
 })
 
@@ -1802,9 +1796,8 @@ describe('the run\'s lines (plan 129)', () => {
     await settle(300)
     expect(document.querySelector('.screen').className).toBe('screen')
     expect(document.querySelector('[class*="desk-"]')).toBeNull()
-    // The head's score is its pill again since plan 326, which retired
-    // the meter under it.
-    expect(document.querySelector('.stage__head .today-remaining').textContent).toBe('1 / 1')
+    // The head's score stands beside the name (plan 361).
+    expect(document.querySelector('.stage__head .stage__left').textContent).toBe('1 / 1')
     expect(document.querySelector('.run-meter')).toBeNull()
     expect(document.querySelector('.screen > .run-floor')).not.toBeNull()
     expect(document.querySelector('.stage .prose__breakdown button')).not.toBeNull()

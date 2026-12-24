@@ -312,6 +312,7 @@ export default function RideRun({ session, onDone, onNext = null, covered = fals
       leaveWord
       where={t.rideJp}
       sub={t.rideCap}
+      keepSub
       remaining={step === 'done' ? undefined : remaining}
       className="ride"
       // 机 (plan 133): a card run's three panels (plan 126) -- this

@@ -316,6 +316,8 @@ export default function GrammarRun({ session }) {
   // card queued before it said nothing, and is gated as it was then.
   const gated = Boolean(card && card.lesson && !card.lesson_seen
     && (card.tutorial ?? card.stage === 'new'))
+  // A card that says its sentence once answered keeps the speak switch.
+  const saysSentence = Boolean(card && !gated && (isFill || isContrast || isBuild || isWrite))
   // The lesson as the sheet and the gate print it: the card's own
   // identity over the embedded lesson.
   const lessonOf = c => c.lesson && ({
@@ -342,6 +344,7 @@ export default function GrammarRun({ session }) {
       color="var(--line-grammar)"
       onLeave={leave}
       report={showRating && card ? { card } : null}
+      menu={{ session, speaks: saysSentence }}
       leaveLabel={t.grammarTitle}
       where={`${t.grammarTitle} ${level}`}
       sub={currentModeLabel}
@@ -349,7 +352,7 @@ export default function GrammarRun({ session }) {
       // the head, as the sentence runs keep it, rather than in a row of
       // its own over a Choisir that has no hint to stand beside and no
       // height to spare on a short desk.
-      aside={card && !gated && (isFill || isContrast || isBuild || isWrite) ? <SpeakToggle variant="head" /> : undefined}
+      aside={saysSentence ? <SpeakToggle variant="head" /> : undefined}
       toast={gates.xpToast}
       onToastDone={gates.toastDone}
       records
@@ -553,7 +556,10 @@ export default function GrammarRun({ session }) {
 
             {/* The bar comes up where Choisir's dock (on a phone) and
                 Construire's entry stood. */}
-            {!(!answered && (isBuild || (isContrast && !desk))) && <RatingBar active={showRating && !gates.locked} onRate={postReview} />}
+            {!(!answered && (isBuild || (isContrast && !desk))) && (
+              <RatingBar active={showRating && !gates.locked} onRate={postReview}
+                         hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
+            )}
           </>
         )}
 

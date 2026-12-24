@@ -11,6 +11,7 @@ import { RunPanel } from './RunPanel'
 import { RunFloor } from './RunConsole'
 import { CardFlag } from '../feedback/FeedbackSheet'
 import { CardSetAside } from './SetAside'
+import { RunMenu } from './RunMenu'
 
 // ── The run's frame (plan 070) ────────────────────────────────
 // The canvas's <main class="stage">: both bars have left, the head
@@ -73,10 +74,15 @@ import { CardSetAside } from './SetAside'
 // eye that sets the card aside (plan 328, ./SetAside.jsx), whose sheet
 // is App's too (SetAsideHost).
 // `aside` is for what the learner presses (StageHead, 両端).
+// `menu` (plan 361): below the desk the head is one row, and what was
+// pressed in it, the report's two and the aside's switches, stands
+// behind its three dots (./RunMenu.jsx, whose props these are). A run
+// that passes one keeps its `aside` for the desk; one that passes none
+// (a drill's clock) draws its aside on both. `keepSub` is StageHead's.
 export function StudyStage({
-  color, onLeave, leaveLabel, leaveWord, where, sub, remaining, pass = true, aside,
+  color, onLeave, leaveLabel, leaveWord, where, sub, keepSub = false, remaining, pass = true, aside,
   toast, onToastDone, className = '', levelBar = true, side, sideLabel, records = false, done = false,
-  panel = null, progress = null, recordsLabel = null, meter = true, report = null, children,
+  panel = null, progress = null, recordsLabel = null, meter = true, report = null, menu = null, children,
 }) {
   const desk = useDesk()
   const { t } = useLang()
@@ -105,9 +111,11 @@ export function StudyStage({
         <EntryDockContext.Provider value={split}>
           <StageHead
             onLeave={onLeave} leaveLabel={leaveLabel} leaveWord={leaveWord}
-            where={where} sub={sub} remaining={panels ? undefined : remaining}
+            where={where} sub={sub} keepSub={keepSub} remaining={panels ? undefined : remaining}
             pass={pass} onPass={openBalance} keys={!panels} help={panels}
-            aside={report ? <>{aside}<CardSetAside card={report.card} /><CardFlag card={report.card} /></> : aside}
+            aside={!desk ? (menu ? null : aside)
+              : report ? <>{aside}<CardSetAside card={report.card} /><CardFlag card={report.card} /></> : aside}
+            menu={!desk && (menu || report) ? <RunMenu card={report?.card ?? null} {...menu} /> : null}
           />
           {runConsole && meter !== true && meter}
           {children}
@@ -119,7 +127,9 @@ export function StudyStage({
           `levelBar={false}` is for the one phase that is bounded to the
           screen and can pay nothing — the comprehension passage. On the
           desk's panels the session panel draws it instead. */}
-      {levelBar && !panels && (runConsole ? <RunFloor /> : <LevelBar />)}
+      {levelBar && !panels && (runConsole || (!desk && pass)
+        ? <RunFloor onPass={pass ? openBalance : null} trip={runConsole} />
+        : <LevelBar />)}
       {split && <RunSide label={sideLabel} color={color} ref={panels ? undefined : setDock}>{side}</RunSide>}
     </div>
     </RunConsoleContext.Provider>

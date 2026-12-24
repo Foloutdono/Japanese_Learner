@@ -92,7 +92,7 @@ function AskPage({ ask, askKey, context, title, text, onClose }) {
       <div className="phone phone--stage">
         <div className="screen">
           <div className="container stage ask-page">
-            <StageHead onLeave={onClose} leaveLabel={t.back} where={t.askTitle} sub={title} pass={false} keys={false} />
+            <StageHead onLeave={onClose} leaveLabel={t.back} where={t.askTitle} sub={title} keepSub pass={false} keys={false} />
             <section className="ask-echo">
               <p className="ask-echo__main" lang={text ? undefined : 'ja'}>{echo.main}</p>
               {echo.sub && <p className="ask-echo__sub">{echo.sub}</p>}

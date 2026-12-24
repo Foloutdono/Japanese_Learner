@@ -198,7 +198,7 @@ describe('ComprehensionRun', () => {
     await settle()
 
     // Question 1: lettered rows, Next waits for a pick.
-    expect(root.querySelector('.today-remaining').textContent).toBe('1 / 2')
+    expect(root.querySelector('.stage__left').textContent).toBe('1 / 2')
     const rows = root.querySelectorAll('.mcq-row')
     expect(rows).toHaveLength(2)
     expect(rows[0].querySelector('.mcq-row__index').textContent).toBe('A')
@@ -213,7 +213,7 @@ describe('ComprehensionRun', () => {
     await settle()
 
     // Question 2, then the submit.
-    expect(root.querySelector('.today-remaining').textContent).toBe('2 / 2')
+    expect(root.querySelector('.stage__left').textContent).toBe('2 / 2')
     root.querySelectorAll('.mcq-row')[0].click()
     await settle()
     root.querySelector('.stage__foot .btn-primary').click()
