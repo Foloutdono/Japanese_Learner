@@ -38,8 +38,12 @@ import { useMediaQuery } from '../../hooks/useMediaQuery'
 const BOX = 109
 const VIEW = `0 0 ${BOX} ${BOX}`
 // The chevrons, in KanjiVG units: their size, the gap between two, how
-// far ahead of the ink the first stands, and how many walk at once.
-const CHEVRON = { size: 2.6, gap: 10, lead: 6, count: 3 }
+// far ahead of the ink the first stands (clear of the dot), how near the
+// stroke's end the last may come, and how many walk at once.
+const CHEVRON = { size: 3.4, gap: 10, lead: 8, tail: 6, count: 3 }
+// How strongly a chevron stands at its place in the walk (0 the first,
+// `count` gone): whole until the last, which alone fades out.
+const chevronInk = place => Math.min(1, (CHEVRON.count - place) * 0.75)
 // The hollow's drawing in (as .gt-hollow's animation), then a chevron's
 // walk of one gap.
 const INTRO_MS = 520
@@ -131,9 +135,9 @@ export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = t
       chevrons.current.forEach((el, k) => {
         if (!el) return
         const l = first + k * CHEVRON.gap
-        const on = shown && l <= total - CHEVRON.lead
+        const on = shown && l <= total - CHEVRON.tail
         el.setAttribute('d', on ? chevron(along(guide, lengths, l), CHEVRON.size) : '')
-        el.style.opacity = on ? String((1 - (k + walk) / CHEVRON.count) * (k === 0 ? rise : 1)) : '0'
+        el.style.opacity = on ? String(chevronInk(k + walk) * (k === 0 ? rise : 1)) : '0'
       })
       frame = requestAnimationFrame(tick)
     }
@@ -251,10 +255,10 @@ export function TraceBoard({ strokes, at, given = [], shownFrom = null, help = t
         {guided && end && <circle key={`end:${at}`} ref={endRef} className="gt-end" cx={end[0]} cy={end[1]} r="5.2" />}
         {guided && start && (
           <g className={`gt-start${called === at ? ' gt-start--call' : ''}`}>
-            <circle cx={start[0]} cy={start[1]} r="5" />
+            <circle cx={start[0]} cy={start[1]} r="6" />
             {/* Sized in the board's own units, as the strokes are: the
                 number is drawn on the glyph, not set in the type scale. */}
-            <text className="gt-start__n" x={start[0]} y={start[1]} fontSize="6" textAnchor="middle" dominantBaseline="central">
+            <text className="gt-start__n" x={start[0]} y={start[1]} fontSize="8" textAnchor="middle" dominantBaseline="central">
               {at + 1}
             </text>
           </g>

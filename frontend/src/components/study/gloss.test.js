@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mergeSenses } from './gloss'
+import { glossParts, glossesWithin, mergeSenses } from './gloss'
 
 // ── Senses that say the same thing (plan 089) ─────────────────
 // JMdict files a word under several senses, and two of them can carry
@@ -71,5 +71,25 @@ describe('mergeSenses', () => {
     mergeSenses(input)
     expect(input[0].tags.map(t => t.code)).toEqual(['v1'])
     expect(input[0].numbers).toBeUndefined()
+  })
+})
+
+describe('glossesWithin', () => {
+  const HATSU = glossParts('départ; décharge; dégagement; publier; émettre; partir de; divulguer; compteur de coups de feu')
+
+  it('keeps whole meanings, the first ones, as many as the room holds', () => {
+    expect(glossesWithin(HATSU, 36)).toEqual(['Départ', 'décharge', 'dégagement'])
+    expect(glossesWithin(HATSU, 30)).toEqual(['Départ', 'décharge', 'dégagement'])
+    expect(glossesWithin(HATSU, 29)).toEqual(['Départ', 'décharge'])
+  })
+
+  it('never skips one that is too long for a shorter one after it', () => {
+    expect(glossesWithin(['soleil', 'compteur de jours', 'jour'], 14)).toEqual(['soleil'])
+  })
+
+  it('says the first whatever its length, and all of them with no bound', () => {
+    expect(glossesWithin(['compteur de coups de feu', 'départ'], 10)).toEqual(['compteur de coups de feu'])
+    expect(glossesWithin(HATSU, Infinity)).toEqual(HATSU)
+    expect(glossesWithin([], 36)).toEqual([])
   })
 })

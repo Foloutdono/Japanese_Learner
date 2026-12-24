@@ -114,6 +114,20 @@ export function formatGlossLine(meaning) {
   return glossParts(meaning).join(' · ')
 }
 
+// The glosses a small place holds: whole ones, in the deck's order (it
+// leads with the commonest), as many as stand in `room` characters with
+// the middots between them, and never fewer than the first.
+// eslint-disable-next-line react-refresh/only-export-components -- glossesWithin is a data helper GlossList builds on; not a component.
+export function glossesWithin(parts, room) {
+  let used = parts[0]?.length ?? 0
+  let kept = 1
+  while (kept < parts.length && used + parts[kept].length + 3 <= room) {
+    used += parts[kept].length + 3
+    kept += 1
+  }
+  return parts.slice(0, kept)
+}
+
 // ── Senses that say the same thing ─────────────────────────
 // JMdict files a word under several senses, and two of them can carry
 // an identical gloss list and differ only by a frequency or usage tag:
@@ -160,9 +174,9 @@ export function mergeSenses(senses) {
 // A full gloss list as elements, with a dimmed middot between them
 // instead of whatever punctuation the deck happened to use — so a
 // kanji's "; " list and a vocab word's "," list are indistinguishable
-// on screen.
-export function GlossList({ meaning }) {
-  const parts = glossParts(meaning)
+// on screen. `room`, where the place is small: glossesWithin's.
+export function GlossList({ meaning, room = Infinity }) {
+  const parts = glossesWithin(glossParts(meaning), room)
   if (parts.length === 0) return null
   return (
     <>
