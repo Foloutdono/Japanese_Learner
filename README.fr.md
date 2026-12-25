@@ -160,12 +160,12 @@ Tout le contenu est classé par niveau du JLPT :
 
 | Niveau | Vocabulaire | Kanji | Points de grammaire |
 |---|---:|---:|---:|
-| N5 | 675 | 103 | 91 |
-| N4 | 642 | 144 | 108 |
-| N3 | 1 771 | 366 | 110 |
-| N2 | 1 767 | 367 | 115 |
-| N1 | 3 235 | 1 232 | 117 |
-| **Total** | **8 090** | **2 212** | **541** |
+| N5 | 675 | 103 | 100 |
+| N4 | 642 | 144 | 133 |
+| N3 | 1 771 | 366 | 148 |
+| N2 | 1 767 | 367 | 148 |
+| N1 | 3 235 | 1 232 | 148 |
+| **Total** | **8 090** | **2 212** | **677** |
 
 - Chaque leçon de grammaire a été rédigée avec l’IA, puis est relue en
   continu par des agents IA chargés d’y trouver des erreurs. Chaque phrase
