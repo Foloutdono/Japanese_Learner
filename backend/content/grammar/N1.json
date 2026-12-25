@@ -19181,6 +19181,1028 @@
     }
   },
   {
+    "pattern": "〜じゃ／〜のう（役割語）",
+    "reading": "〜じゃ／〜のう（やくわりご）",
+    "structure": "noun ／ sentence + じゃ, のじゃ, のう, わい",
+    "structure_fr": "nom ／ phrase + じゃ, のじゃ, のう, わい",
+    "structure_es": "sustantivo ／ oración + じゃ, のじゃ, のう, わい",
+    "structure_id": "kata benda ／ kalimat + じゃ, のじゃ, のう, わい",
+    "meaning": {
+      "en": "(in stories) the old sage's voice: じゃ = だ, のう = ね",
+      "fr": "(dans les récits) la voix du vieux sage : じゃ = だ, のう = ね",
+      "es": "(en relatos) la voz del viejo sabio: じゃ = だ, のう = ね",
+      "id": "(dalam cerita) suara orang tua bijak: じゃ = だ, のう = ね"
+    },
+    "register": "casual",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "In stories, the old sage says **じゃ** for だ and **のう** for ね or なあ: わしは医者じゃ (I am a doctor), 寒いのう (cold, isn't it?). んだ becomes のじゃ, and ない becomes ん: わしは知らんのじゃ.",
+        "fr": "Dans les récits, le vieux sage dit **じゃ** pour だ et **のう** pour ね ou なあ : わしは医者じゃ (je suis médecin), 寒いのう (il fait froid, hein). んだ devient のじゃ, et ない devient ん : わしは知らんのじゃ.",
+        "es": "En los relatos, el viejo sabio dice **じゃ** por だ y **のう** por ね o なあ: わしは医者じゃ (yo soy médico), 寒いのう (qué frío, ¿eh?). んだ se vuelve のじゃ, y ない se vuelve ん: わしは知らんのじゃ.",
+        "id": "Dalam cerita, orang tua bijak memakai **じゃ** untuk だ dan **のう** untuk ね atau なあ: わしは医者じゃ (aku ini tabib), 寒いのう (dingin, ya). んだ menjadi のじゃ, dan ない menjadi ん: わしは知らんのじゃ."
+      },
+      {
+        "kind": "use",
+        "en": "- Stating: これが宝の地図じゃ.\n- Musing, or seeking agreement: いい月じゃのう.\n- Closing with force, わい: もう忘れたわい.",
+        "fr": "- Affirmer : これが宝の地図じゃ.\n- Rêver tout haut, ou chercher l'accord : いい月じゃのう.\n- Conclure avec force, わい : もう忘れたわい.",
+        "es": "- Afirmar: これが宝の地図じゃ.\n- Cavilar, o buscar acuerdo: いい月じゃのう.\n- Cerrar con fuerza, わい: もう忘れたわい.",
+        "id": "- Menyatakan: これが宝の地図じゃ.\n- Merenung, atau mencari persetujuan: いい月じゃのう.\n- Menutup dengan tegas, わい: もう忘れたわい."
+      },
+      {
+        "kind": "careful",
+        "en": "Nobody ages into it: it is 役割語, “role language”, which manga, games and tales give to sages and lords. Around Hiroshima and Okayama じゃ is a living dialect. Understand it, and use it only in play.",
+        "fr": "On ne se met pas à parler ainsi en vieillissant : c'est du 役割語, un « langage de rôle » que mangas, jeux et contes prêtent aux sages et aux seigneurs. Vers Hiroshima et Okayama, じゃ est un dialecte bien vivant. À comprendre, et à n'employer que pour jouer.",
+        "es": "Nadie empieza a hablar así al envejecer: es 役割語, un «lenguaje de rol» que el manga, los juegos y los cuentos dan a sabios y señores. Por Hiroshima y Okayama, じゃ es un dialecto vivo. Entiéndelo, y úsalo solo para jugar.",
+        "id": "Tidak ada orang yang bicara begini karena menua: ini 役割語, “bahasa peran” yang diberikan manga, gim, dan dongeng kepada orang bijak dan bangsawan. Di sekitar Hiroshima dan Okayama, じゃ adalah dialek yang hidup. Pahami, dan pakai hanya untuk bermain."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "です／だ",
+        "en": "だ is today's Japanese; じゃ is the same word in a storybook beard.",
+        "fr": "だ est le japonais d'aujourd'hui ; じゃ est le même mot, avec une barbe de conte.",
+        "es": "だ es el japonés de hoy; じゃ es la misma palabra con barba de cuento.",
+        "id": "だ adalah bahasa Jepang masa kini; じゃ kata yang sama dengan janggut dongeng.",
+        "same": true
+      },
+      {
+        "pattern": "〜んです／〜のです",
+        "en": "のじゃ explains as んだ does, in the sage's voice.",
+        "fr": "のじゃ explique comme んだ, avec la voix du sage.",
+        "es": "のじゃ explica como んだ, con la voz del sabio.",
+        "id": "のじゃ menjelaskan seperti んだ, dengan suara orang bijak.",
+        "same": true
+      },
+      {
+        "pattern": "〜じゃないか",
+        "en": "The じゃ of じゃない is では worn down, and anybody says it.",
+        "fr": "Le じゃ de じゃない est では usé par l'oral, et tout le monde le dit.",
+        "es": "El じゃ de じゃない es では gastado por el habla, y lo dice cualquiera.",
+        "id": "じゃ pada じゃない adalah では yang luluh, dan semua orang memakainya."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "わしは、この山に住む医者じゃ。",
+        "en": "I am a doctor, and I live on this mountain.",
+        "fr": "Je suis médecin, et je vis sur cette montagne.",
+        "es": "Yo soy médico, y vivo en esta montaña.",
+        "id": "Aku ini tabib yang tinggal di gunung ini.",
+        "register": "casual"
+      },
+      {
+        "jp": "今夜は、実にいい月じゃのう。",
+        "en": "What a fine moon there is tonight, eh?",
+        "fr": "Quelle belle lune, ce soir, n'est-ce pas ?",
+        "es": "Qué hermosa luna hay esta noche, ¿eh?",
+        "id": "Indah betul bulan malam ini, ya.",
+        "register": "casual"
+      },
+      {
+        "jp": "若いころのことなど忘れたわい。遠い昔の話じゃ。",
+        "en": "The days of my youth? I've forgotten them. It was all so long ago.",
+        "fr": "Ma jeunesse ? Je l'ai oubliée. Tout cela est si loin.",
+        "es": "¿Mi juventud? Ya la olvidé. Todo eso queda muy lejos.",
+        "id": "Masa mudaku? Sudah kulupakan. Itu cerita lama sekali.",
+        "register": "casual"
+      },
+      {
+        "jp": "お前さんの名は、何と言うのじゃ。",
+        "en": "And what is your name, young one?",
+        "fr": "Et quel est ton nom, mon petit ?",
+        "es": "¿Y cuál es tu nombre, criatura?",
+        "id": "Siapa namamu, Nak?",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "じゃ and わし, a sage's words",
+            "fr": "じゃ et わし, mots de sage",
+            "es": "じゃ y わし, palabras de sabio",
+            "id": "じゃ dan わし, kata orang bijak"
+          },
+          "jp": "その箱を開けてはならんぞ。わしが止めたはずじゃ。",
+          "tr": {
+            "en": "You must not open that box. I told you not to.",
+            "fr": "N'ouvre pas cette boîte. Je te l'avais pourtant interdit.",
+            "es": "No abras esa caja. Te lo había prohibido.",
+            "id": "Kotak itu tidak boleh dibuka. Bukankah sudah kularang?"
+          },
+          "ask": {
+            "en": "With your eyes shut, who is speaking?",
+            "fr": "Les yeux fermés, qui entends-tu parler ?",
+            "es": "Con los ojos cerrados, ¿a quién oyes hablar?",
+            "id": "Dengan mata terpejam, siapa yang bicara?"
+          },
+          "choices": [
+            {
+              "en": "An old master, in a tale or a game.",
+              "fr": "Un vieux maître, dans un conte ou un jeu.",
+              "es": "Un viejo maestro, en un cuento o un juego.",
+              "id": "Seorang guru tua, dalam dongeng atau gim."
+            },
+            {
+              "en": "A young clerk, to a customer in Tokyo.",
+              "fr": "Un jeune vendeur, à un client de Tokyo.",
+              "es": "Un joven vendedor, a un cliente de Tokio.",
+              "id": "Pegawai toko muda, kepada pelanggan di Tokyo."
+            },
+            {
+              "en": "A schoolgirl, to a friend after class.",
+              "fr": "Une lycéenne, à une amie après les cours.",
+              "es": "Una estudiante, a una amiga después de clase.",
+              "id": "Siswi sekolah, kepada temannya usai kelas."
+            }
+          ],
+          "why": {
+            "en": "わし, ならん, じゃ: three brushstrokes and the beard is drawn. That is what role language is for.",
+            "fr": "わし, ならん, じゃ : trois coups de pinceau et la barbe est dessinée. C'est à cela que sert le langage de rôle.",
+            "es": "わし, ならん, じゃ: tres pinceladas y la barba está dibujada. Para eso sirve el lenguaje de rol.",
+            "id": "わし, ならん, じゃ: tiga sapuan kuas dan janggutnya sudah tergambar. Itulah guna bahasa peran."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "ん and おる beside じゃ",
+            "fr": "ん et おる à côté de じゃ",
+            "es": "ん y おる junto a じゃ",
+            "id": "ん dan おる di samping じゃ"
+          },
+          "jp": "何も知らんのか。この森には竜がおるんじゃよ。",
+          "tr": {
+            "en": "You know nothing? There is a dragon in this forest.",
+            "fr": "Tu ne sais donc rien ? Il y a un dragon dans cette forêt.",
+            "es": "¿No sabes nada? En este bosque hay un dragón.",
+            "id": "Kamu tidak tahu apa-apa? Ada naga di hutan ini."
+          },
+          "ask": {
+            "en": "How would you say 知らん and おるんじゃ today?",
+            "fr": "Comment dirais-tu 知らん et おるんじゃ aujourd'hui ?",
+            "es": "¿Cómo dirías hoy 知らん y おるんじゃ?",
+            "id": "Bagaimana 知らん dan おるんじゃ dikatakan sekarang?"
+          },
+          "choices": [
+            {
+              "en": "知らない for the first, いるんだ for the second.",
+              "fr": "知らない pour le premier, いるんだ pour le second.",
+              "es": "知らない para el primero, いるんだ para el segundo.",
+              "id": "知らない untuk yang pertama, いるんだ untuk yang kedua."
+            },
+            {
+              "en": "知ったら for the first, 行くんだ for the second.",
+              "fr": "知ったら pour le premier, 行くんだ pour le second.",
+              "es": "知ったら para el primero, 行くんだ para el segundo.",
+              "id": "知ったら untuk yang pertama, 行くんだ untuk yang kedua."
+            },
+            {
+              "en": "知りたい for the first, いないんだ for the second.",
+              "fr": "知りたい pour le premier, いないんだ pour le second.",
+              "es": "知りたい para el primero, いないんだ para el segundo.",
+              "id": "知りたい untuk yang pertama, いないんだ untuk yang kedua."
+            }
+          ],
+          "why": {
+            "en": "The whole set comes from old western speech: ん for ない, おる for いる, じゃ for だ.",
+            "fr": "Tout vient du vieux parler de l'ouest : ん pour ない, おる pour いる, じゃ pour だ.",
+            "es": "Todo viene del habla antigua del oeste: ん por ない, おる por いる, じゃ por だ.",
+            "id": "Semuanya berasal dari bahasa barat kuno: ん untuk ない, おる untuk いる, じゃ untuk だ."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "じゃ before a negative",
+            "fr": "じゃ devant une négation",
+            "es": "じゃ ante una negación",
+            "id": "じゃ sebelum bentuk negatif"
+          },
+          "jp": "これは、私の傘じゃありません。",
+          "tr": {
+            "en": "This isn't my umbrella.",
+            "fr": "Ce n'est pas mon parapluie.",
+            "es": "Este no es mi paraguas.",
+            "id": "Ini bukan payungku."
+          },
+          "ask": {
+            "en": "Is this speaker an old sage too?",
+            "fr": "Est-ce encore un vieux sage qui parle ?",
+            "es": "¿También habla aquí un viejo sabio?",
+            "id": "Apakah ini juga orang tua bijak?"
+          },
+          "choices": [
+            {
+              "en": "No: this じゃ is では, said by anyone.",
+              "fr": "Non : ce じゃ est では, dans toutes les bouches.",
+              "es": "No: este じゃ es では, en boca de cualquiera.",
+              "id": "Bukan: じゃ ini では, dipakai siapa saja."
+            },
+            {
+              "en": "Yes: じゃ always gives an old man away.",
+              "fr": "Oui : じゃ trahit toujours un vieil homme.",
+              "es": "Sí: じゃ siempre delata a un anciano.",
+              "id": "Ya: じゃ selalu menandakan orang tua."
+            },
+            {
+              "en": "Yes: only a sage would say ありません.",
+              "fr": "Oui : seul un sage dirait ありません.",
+              "es": "Sí: solo un sabio diría ありません.",
+              "id": "Ya: hanya orang bijak yang berkata ありません."
+            }
+          ],
+          "why": {
+            "en": "Look at what follows: before ない or ありません it is では; closing the sentence, it is the sage's だ.",
+            "fr": "Regarde la suite : devant ない ou ありません, c'est では ; en fin de phrase, c'est le だ du sage.",
+            "es": "Mira lo que sigue: ante ない o ありません es では; al cerrar la oración, es el だ del sabio.",
+            "id": "Lihat lanjutannya: sebelum ない atau ありません itu では; di akhir kalimat itu だ sang bijak."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "待合室",
+        "them": {
+          "en": "A friend writing a game",
+          "fr": "Une amie qui écrit un jeu",
+          "es": "Una amiga que escribe un juego",
+          "id": "Teman yang menulis gim"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "jp": "魔法使いのせりふ、読んでみて。",
+            "en": "Try reading the wizard's line.",
+            "fr": "Essaie de lire la réplique du magicien.",
+            "es": "A ver, lee la frase del mago.",
+            "id": "Coba baca dialog penyihirnya."
+          },
+          {
+            "who": "me",
+            "jp": "ほう、よく来たのう。わしがこの森の主じゃ。",
+            "en": "“Ho, so you have come. I am the master of this forest.”",
+            "fr": "« Ho, te voilà donc. Je suis le maître de cette forêt. »",
+            "es": "«Oh, así que viniste. Yo soy el señor de este bosque.»",
+            "id": "“Ho, datang juga kamu. Akulah penguasa hutan ini.”"
+          },
+          {
+            "who": "them",
+            "jp": "うまい！おじいさんにしか聞こえない。",
+            "en": "Brilliant! You sound just like an old man.",
+            "fr": "Génial ! On jurerait un vieillard.",
+            "es": "¡Genial! Suenas igual que un anciano.",
+            "id": "Hebat! Persis suara kakek-kakek."
+          }
+        ],
+        "note": {
+          "en": "わし, のう and じゃ draw the character in one line; in your own name you would never speak so.",
+          "fr": "わし, のう et じゃ dessinent le personnage en une réplique ; en ton propre nom, tu ne parlerais jamais ainsi.",
+          "es": "わし, のう y じゃ dibujan al personaje en una frase; en tu propio nombre nunca hablarías así.",
+          "id": "わし, のう, dan じゃ menggambarkan tokohnya dalam satu kalimat; atas namamu sendiri kamu tidak akan bicara begitu."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "次。おじいさんは、何歳なの？",
+            "en": "Next. “How old are you, grandfather?”",
+            "fr": "Suivante. « Grand-père, tu as quel âge ? »",
+            "es": "La siguiente. «¿Cuántos años tienes, abuelo?»",
+            "id": "Berikutnya. “Kakek umurnya berapa?”"
+          },
+          "task": {
+            "en": "Answer in the wizard's voice: three hundred years old.",
+            "fr": "Réponds avec la voix du magicien : trois cents ans.",
+            "es": "Responde con la voz del mago: trescientos años.",
+            "id": "Jawab dengan suara penyihir: tiga ratus tahun."
+          },
+          "choices": [
+            "わしは、もう三百歳じゃ。",
+            "ぼくは、もう三百歳だよ。",
+            "わたくし、三百歳でございます。"
+          ],
+          "why": {
+            "en": "わし and じゃ are the wizard. ぼく…だよ is a boy, and でございます a shop clerk, whatever their age.",
+            "fr": "わし et じゃ, c'est le magicien. ぼく…だよ est un garçon, et でございます un vendeur, quel que soit l'âge.",
+            "es": "わし y じゃ son el mago. ぼく…だよ es un niño, y でございます un vendedor, tengan la edad que tengan.",
+            "id": "わし dan じゃ adalah sang penyihir. ぼく…だよ anak laki-laki, dan でございます pegawai toko, berapa pun umurnya."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "お前さん、どこから来たの＿＿＿。",
+          "tr": {
+            "en": "And where have you come from, young one?",
+            "fr": "Et d'où viens-tu, mon petit ?",
+            "es": "¿Y de dónde vienes, criatura?",
+            "id": "Dari mana asalmu, Nak?"
+          },
+          "choices": [
+            "じゃ",
+            "わい",
+            "のう"
+          ],
+          "why": {
+            "en": "The の of a question or an explanation is closed by じゃ: のじゃ, today's んだ. わい and のう need a finished sentence.",
+            "fr": "Le の d'une question ou d'une explication se ferme avec じゃ : のじゃ, le んだ d'aujourd'hui. わい et のう veulent une phrase finie.",
+            "es": "El の de una pregunta o explicación se cierra con じゃ: のじゃ, el んだ de hoy. わい y のう piden una oración completa.",
+            "id": "の pada pertanyaan atau penjelasan ditutup dengan じゃ: のじゃ, んだ masa kini. わい dan のう butuh kalimat utuh."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the old man offer?",
+            "fr": "Que propose le vieil homme ?",
+            "es": "¿Qué ofrece el anciano?",
+            "id": "Apa yang ditawarkan orang tua itu?"
+          },
+          "jp": "雪が深いのう。今夜は泊まっていくがよい。",
+          "tr": {
+            "en": "The snow is deep. You had best stay the night.",
+            "fr": "La neige est haute. Reste donc cette nuit.",
+            "es": "Hay mucha nieve. Quédate a dormir esta noche.",
+            "id": "Saljunya tebal. Menginaplah malam ini."
+          },
+          "choices": [
+            {
+              "en": "A bed for the night, as the snow is deep.",
+              "fr": "Un lit pour la nuit, car la neige est haute.",
+              "es": "Una cama para la noche, pues hay mucha nieve.",
+              "id": "Tempat bermalam, karena saljunya tebal."
+            },
+            {
+              "en": "A guide for the road, as the snow is melting.",
+              "fr": "Un guide pour la route, car la neige fond.",
+              "es": "Un guía para el camino, pues la nieve se derrite.",
+              "id": "Pemandu jalan, karena saljunya mencair."
+            },
+            {
+              "en": "A warm coat, as the snow is about to fall.",
+              "fr": "Un manteau chaud, car il va neiger.",
+              "es": "Un abrigo, pues está por nevar.",
+              "id": "Mantel hangat, karena salju akan turun."
+            }
+          ],
+          "why": {
+            "en": "雪が深いのう muses on the snow, and 泊まっていくがよい is an old “do stay the night”.",
+            "fr": "雪が深いのう rêve tout haut de la neige, et 泊まっていくがよい est un vieux « reste donc cette nuit ».",
+            "es": "雪が深いのう cavila sobre la nieve, y 泊まっていくがよい es un antiguo «quédate a dormir».",
+            "id": "雪が深いのう merenungi salju, dan 泊まっていくがよい adalah “menginaplah” versi kuno."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You're writing a game. The village elder warns the hero: that road is dangerous.",
+            "fr": "Tu écris un jeu. L'ancien du village avertit le héros : cette route est dangereuse.",
+            "es": "Escribes un juego. El anciano del pueblo advierte al héroe: ese camino es peligroso.",
+            "id": "Kamu menulis gim. Tetua desa memperingatkan pahlawan: jalan itu berbahaya."
+          },
+          "choices": [
+            "その道は危険じゃ。行ってはならんぞ。",
+            "その道は危険じゃない。行くがよいぞ。",
+            "その道は安全じゃのう。"
+          ],
+          "why": {
+            "en": "危険じゃ is 危険だ in the elder's voice, and 行ってはならん forbids. じゃない says that it isn't dangerous, and 安全じゃのう that it is safe.",
+            "fr": "危険じゃ est 危険だ avec la voix de l'ancien, et 行ってはならん interdit. じゃない dit qu'elle n'est pas dangereuse, et 安全じゃのう qu'elle est sûre.",
+            "es": "危険じゃ es 危険だ con la voz del anciano, y 行ってはならん prohíbe. じゃない dice que no es peligroso, y 安全じゃのう que es seguro.",
+            "id": "危険じゃ adalah 危険だ dengan suara tetua, dan 行ってはならん melarang. じゃない berarti tidak berbahaya, dan 安全じゃのう berarti aman."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the old man say about the secret?",
+            "fr": "Que dit le vieil homme du secret ?",
+            "es": "¿Qué dice el anciano del secreto?",
+            "id": "Apa kata orang tua itu tentang rahasianya?"
+          },
+          "jp": "その秘密なら、とうに知っておるわい。",
+          "tr": {
+            "en": "That secret? I have known it for ages.",
+            "fr": "Ce secret ? Il y a longtemps que je le connais.",
+            "es": "¿Ese secreto? Hace mucho que lo sé.",
+            "id": "Rahasia itu? Sudah lama aku tahu."
+          },
+          "choices": [
+            {
+              "en": "He has known it for ages.",
+              "fr": "Il le connaît depuis longtemps.",
+              "es": "Lo sabe desde hace mucho.",
+              "id": "Dia sudah lama tahu."
+            },
+            {
+              "en": "He would dearly like to know it.",
+              "fr": "Il aimerait beaucoup le connaître.",
+              "es": "Le gustaría mucho saberlo.",
+              "id": "Dia ingin sekali tahu."
+            },
+            {
+              "en": "He knew it, but has forgotten it.",
+              "fr": "Il le savait, mais il l'a oublié.",
+              "es": "Lo sabía, pero lo olvidó.",
+              "id": "Dia pernah tahu, tetapi lupa."
+            }
+          ],
+          "why": {
+            "en": "知っておる is 知っている, and わい closes it with a snort: “as if I didn't know!”.",
+            "fr": "知っておる est 知っている, et わい le ferme avec un grognement : « comme si je ne le savais pas ! ».",
+            "es": "知っておる es 知っている, y わい lo cierra con un bufido: «¡como si no lo supiera!».",
+            "id": "知っておる adalah 知っている, dan わい menutupnya dengan dengusan: “memangnya aku tidak tahu!”."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "昔々の話じゃ。それはそれは、美しい姫＿＿＿。",
+        "tr": {
+          "en": "A tale of long, long ago. She was a princess of the greatest beauty.",
+          "fr": "C'est une histoire d'il y a bien longtemps. C'était une princesse d'une grande beauté.",
+          "es": "Es una historia de hace mucho, mucho tiempo. Era una princesa de gran belleza.",
+          "id": "Ini kisah zaman dahulu kala. Dia dulu putri yang sangat cantik."
+        },
+        "choices": [
+          "じゃった",
+          "じゃない",
+          "わい"
+        ],
+        "why": {
+          "en": "じゃった is だった in the storyteller's voice. じゃない would say that she was no princess, and わい cannot stand on a bare noun.",
+          "fr": "じゃった est だった avec la voix du conteur. じゃない dirait qu'elle n'était pas princesse, et わい ne suit pas un nom seul.",
+          "es": "じゃった es だった con la voz del narrador. じゃない diría que no era princesa, y わい no va tras un sustantivo solo.",
+          "id": "じゃった adalah だった dengan suara pendongeng. じゃない berarti dia bukan putri, dan わい tidak bisa mengikuti kata benda begitu saja."
+        },
+        "slips": [
+          "わい"
+        ]
+      },
+      {
+        "jp": "いやはや、わしもずいぶん年をとった＿＿＿。",
+        "tr": {
+          "en": "Dear me, I too have grown old, haven't I?",
+          "fr": "Eh oui, moi aussi j'ai bien vieilli, hein.",
+          "es": "Ay, yo también me hice viejo, ¿eh?",
+          "id": "Aduh, aku juga sudah tua, ya."
+        },
+        "choices": [
+          "のう",
+          "じゃ",
+          "わけ"
+        ],
+        "why": {
+          "en": "After a verb, のう muses like なあ. じゃ stands where だ would, after a noun or の, never right after とった.",
+          "fr": "Après un verbe, のう soupire comme なあ. じゃ se met là où serait だ, après un nom ou の, jamais juste après とった.",
+          "es": "Tras un verbo, のう suspira como なあ. じゃ va donde iría だ, tras un sustantivo o の, nunca justo tras とった.",
+          "id": "Setelah kata kerja, のう mendesah seperti なあ. じゃ berdiri di tempat だ, setelah kata benda atau の, tidak tepat setelah とった."
+        },
+        "slips": [
+          "じゃ"
+        ]
+      },
+      {
+        "jp": "この剣は、今日からそなたの物＿＿＿。持っていくがよい。",
+        "tr": {
+          "en": "From today this sword is yours. Take it with you.",
+          "fr": "Dès aujourd'hui, cette épée est à toi. Emporte-la.",
+          "es": "Desde hoy esta espada es tuya. Llévatela.",
+          "id": "Mulai hari ini pedang ini milikmu. Bawalah."
+        },
+        "choices": [
+          "じゃ",
+          "わい",
+          "けん"
+        ],
+        "why": {
+          "en": "After the noun 物 comes the sage's だ: 物じゃ. わい needs a verb, an adjective or じゃ before it, and けん gives a reason.",
+          "fr": "Après le nom 物 vient le だ du sage : 物じゃ. わい veut un verbe, un adjectif ou じゃ devant lui, et けん donne une raison.",
+          "es": "Tras el sustantivo 物 va el だ del sabio: 物じゃ. わい pide un verbo, un adjetivo o じゃ delante, y けん da una razón.",
+          "id": "Setelah kata benda 物 datang だ sang bijak: 物じゃ. わい butuh kata kerja, kata sifat, atau じゃ di depannya, dan けん memberi alasan."
+        },
+        "slips": [
+          "わい"
+        ]
+      }
+    ]
+  },
+  {
+    "pattern": "〜や／〜へん／〜ねん（関西弁）",
+    "reading": "〜や／〜へん／〜ねん（かんさいべん）",
+    "structure": "noun + や ／ verb + へん ／ plain form + ねん",
+    "structure_fr": "nom + や ／ verbe + へん ／ forme neutre + ねん",
+    "structure_es": "sustantivo + や ／ verbo + へん ／ forma llana + ねん",
+    "structure_id": "kata benda + や ／ kata kerja + へん ／ bentuk biasa + ねん",
+    "meaning": {
+      "en": "(Kansai speech) や = だ, へん = ない, ねん = んだ",
+      "fr": "(parler du Kansai) や = だ, へん = ない, ねん = んだ",
+      "es": "(habla de Kansai) や = だ, へん = ない, ねん = んだ",
+      "id": "(bahasa Kansai) や = だ, へん = ない, ねん = んだ"
+    },
+    "register": "casual",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "In Osaka, Kyoto and Kobe **や** stands for だ, **へん** for ない and **ねん** for んだ: 学生や (I'm a student), 行かへん (I'm not going), 好きやねん (I love it, you know). する and 来る give せえへん and けえへん.",
+        "fr": "À Osaka, Kyoto et Kobe, **や** remplace だ, **へん** remplace ない et **ねん** remplace んだ : 学生や (je suis étudiant), 行かへん (je n'y vais pas), 好きやねん (j'adore ça, tu sais). する et 来る donnent せえへん et けえへん.",
+        "es": "En Osaka, Kioto y Kobe **や** ocupa el lugar de だ, **へん** el de ない y **ねん** el de んだ: 学生や (soy estudiante), 行かへん (no voy), 好きやねん (me encanta, ¿sabes?). する y 来る dan せえへん y けえへん.",
+        "id": "Di Osaka, Kyoto, dan Kobe **や** menggantikan だ, **へん** menggantikan ない, dan **ねん** menggantikan んだ: 学生や (aku mahasiswa), 行かへん (aku tidak pergi), 好きやねん (aku suka, tahu). する dan 来る menjadi せえへん dan けえへん."
+      },
+      {
+        "kind": "use",
+        "en": "- Stating and guessing: そうや, そうやろ (= そうだろう).\n- Telling, with で: もう行くで (= 行くよ).\n- Pointing out, with やん: ええやん (= いいじゃない).",
+        "fr": "- Affirmer et supposer : そうや, そうやろ (= そうだろう).\n- Annoncer, avec で : もう行くで (= 行くよ).\n- Faire remarquer, avec やん : ええやん (= いいじゃない).",
+        "es": "- Afirmar y suponer: そうや, そうやろ (= そうだろう).\n- Avisar, con で: もう行くで (= 行くよ).\n- Hacer notar, con やん: ええやん (= いいじゃない).",
+        "id": "- Menyatakan dan menduga: そうや, そうやろ (= そうだろう).\n- Memberi tahu, dengan で: もう行くで (= 行くよ).\n- Menunjukkan, dengan やん: ええやん (= いいじゃない)."
+      },
+      {
+        "kind": "careful",
+        "en": "Comedy speaks it on every channel, so understand it; dropped alone into Tokyo speech, one word of it sounds like a joke. Kyoto adds はる for respect: 先生が来はる.",
+        "fr": "Les comiques le parlent sur toutes les chaînes : à comprendre, donc ; glissé seul dans le parler de Tokyo, un de ses mots fait l'effet d'une blague. Kyoto ajoute はる pour le respect : 先生が来はる.",
+        "es": "Los cómicos lo hablan en todos los canales, así que entiéndelo; suelta en el habla de Tokio, una de sus palabras suena a chiste. Kioto añade はる por respeto: 先生が来はる.",
+        "id": "Para komedian memakainya di semua saluran, jadi pahamilah; satu katanya saja di tengah bahasa Tokyo terdengar seperti lelucon. Kyoto menambahkan はる untuk hormat: 先生が来はる."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "です／だ",
+        "en": "や is だ, joined the same way: 雨や, 静かや, 雨やった.",
+        "fr": "や est だ, et s'accroche de la même façon : 雨や, 静かや, 雨やった.",
+        "es": "や es だ, y se une igual: 雨や, 静かや, 雨やった.",
+        "id": "や adalah だ, disambung dengan cara yang sama: 雨や, 静かや, 雨やった.",
+        "same": true
+      },
+      {
+        "pattern": "〜んです／〜のです",
+        "en": "ねん explains or insists as んだ does: 行くねん is 行くんだ.",
+        "fr": "ねん explique ou insiste comme んだ : 行くねん est 行くんだ.",
+        "es": "ねん explica o insiste como んだ: 行くねん es 行くんだ.",
+        "id": "ねん menjelaskan atau menekankan seperti んだ: 行くねん adalah 行くんだ.",
+        "same": true
+      },
+      {
+        "pattern": "や",
+        "en": "The や of a list stands between two nouns; this one closes what is said.",
+        "fr": "Le や d'une liste se tient entre deux noms ; celui-ci ferme ce qu'on dit.",
+        "es": "El や de una lista va entre dos sustantivos; este cierra lo dicho.",
+        "id": "や pada daftar berdiri di antara dua kata benda; yang ini menutup ucapan."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "うちのたこ焼きは最高や。いつも一つも残らへん。",
+        "en": "Our takoyaki are the best. There's never a single one left.",
+        "fr": "Nos takoyaki sont les meilleurs. Il n'en reste jamais un seul.",
+        "es": "Nuestro takoyaki es el mejor. Nunca queda ni uno.",
+        "id": "Takoyaki kami paling enak. Selalu habis tak bersisa.",
+        "register": "casual"
+      },
+      {
+        "jp": "何回聞いても、全然分からへん。",
+        "en": "However many times I hear it, I don't get it at all.",
+        "fr": "J'ai beau l'entendre, je n'y comprends rien.",
+        "es": "Por más veces que lo oiga, no entiendo nada.",
+        "id": "Didengar berkali-kali pun, aku sama sekali tidak mengerti.",
+        "register": "casual"
+      },
+      {
+        "jp": "うち、この町が大好きやねん。",
+        "en": "I just love this town, you know.",
+        "fr": "Moi, cette ville, je l'adore, tu sais.",
+        "es": "A mí esta ciudad me encanta, ¿sabes?",
+        "id": "Aku suka sekali kota ini, tahu.",
+        "register": "casual"
+      },
+      {
+        "jp": "気にせんでもええやん。だれも見てへんで。",
+        "en": "You don't have to worry about it! Nobody's looking.",
+        "fr": "Tu n'as pas à t'en faire, voyons ! Personne ne regarde.",
+        "es": "¡No tienes que preocuparte! Nadie está mirando.",
+        "id": "Tidak usah dipikirkan, kan! Tidak ada yang lihat.",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "や for だ",
+            "fr": "や pour だ",
+            "es": "や por だ",
+            "id": "や untuk だ"
+          },
+          "jp": "明日は休みやから、どこか遊びに行こか。",
+          "tr": {
+            "en": "Tomorrow's a day off, so shall we go out somewhere?",
+            "fr": "Demain, c'est congé : on sort quelque part ?",
+            "es": "Mañana es día libre, ¿salimos a algún lado?",
+            "id": "Besok libur, main ke mana, yuk?"
+          },
+          "ask": {
+            "en": "What is the や after 休み?",
+            "fr": "Qu'est-ce que le や après 休み ?",
+            "es": "¿Qué es el や tras 休み?",
+            "id": "Apa や setelah 休み?"
+          },
+          "choices": [
+            {
+              "en": "The だ of 休みだから, said in Kansai.",
+              "fr": "Le だ de 休みだから, dans le Kansai.",
+              "es": "El だ de 休みだから, dicho en Kansai.",
+              "id": "だ dari 休みだから, versi Kansai."
+            },
+            {
+              "en": "The や of a list: a day off, and more.",
+              "fr": "Le や d'une liste : un congé, et d'autres.",
+              "es": "El や de una lista: día libre, y más.",
+              "id": "や untuk daftar: libur, dan lainnya."
+            },
+            {
+              "en": "A softened order: do take the day off.",
+              "fr": "Un ordre adouci : prends donc congé.",
+              "es": "Una orden suave: tómate el día.",
+              "id": "Perintah halus: ambillah libur."
+            }
+          ],
+          "why": {
+            "en": "Put だ back wherever や follows a noun and closes its clause: 休みだから.",
+            "fr": "Remets だ partout où や suit un nom et ferme sa proposition : 休みだから.",
+            "es": "Pon だ donde や siga a un sustantivo y cierre su frase: 休みだから.",
+            "id": "Kembalikan だ di mana pun や mengikuti kata benda dan menutup klausanya: 休みだから."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "なんでやねん, the comeback",
+            "fr": "なんでやねん, la réplique",
+            "es": "なんでやねん, la réplica",
+            "id": "なんでやねん, balasan lawakan"
+          },
+          "jp": "パンツを頭にかぶるって、なんでやねん！",
+          "tr": {
+            "en": "Pants on your head? What on earth for!",
+            "fr": "Un caleçon sur la tête ? Mais ça ne va pas !",
+            "es": "¿Calzones en la cabeza? ¡Pero qué dices!",
+            "id": "Celana dalam di kepala? Yang benar saja!"
+          },
+          "ask": {
+            "en": "A comedian barks it at his partner. What is it?",
+            "fr": "Un comique le lance à son partenaire. Qu'est-ce que c'est ?",
+            "es": "Un cómico se lo suelta a su pareja. ¿Qué es?",
+            "id": "Seorang komedian melontarkannya kepada partnernya. Apa itu?"
+          },
+          "choices": [
+            {
+              "en": "A comeback: that makes no sense!",
+              "fr": "Une réplique : ça n'a aucun sens !",
+              "es": "Una réplica: ¡eso no tiene sentido!",
+              "id": "Balasan: itu tidak masuk akal!"
+            },
+            {
+              "en": "A question: he needs the reason.",
+              "fr": "Une question : il veut la raison.",
+              "es": "Una pregunta: quiere el motivo.",
+              "id": "Pertanyaan: ia butuh alasannya."
+            },
+            {
+              "en": "An apology: the joke fell flat.",
+              "fr": "Des excuses : la blague a raté.",
+              "es": "Una disculpa: el chiste falló.",
+              "id": "Permintaan maaf: leluconnya gagal."
+            }
+          ],
+          "why": {
+            "en": "Word for word it is なんでなんだ, “why is it so?”; on a stage it is the straight man's slap.",
+            "fr": "Mot à mot, c'est なんでなんだ, « pourquoi donc ? » ; sur scène, c'est la claque du comparse sérieux.",
+            "es": "Palabra por palabra es なんでなんだ, «¿por qué es así?»; en escena es el golpe del cómico serio.",
+            "id": "Kata demi kata itu なんでなんだ, “kenapa begitu?”; di panggung, itu tepukan dari si serius."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "The や of a list",
+            "fr": "Le や d'une liste",
+            "es": "El や de una lista",
+            "id": "や pada daftar"
+          },
+          "jp": "駅前には、銀行や郵便局が並んでいる。",
+          "tr": {
+            "en": "In front of the station stand banks, post offices and the like.",
+            "fr": "Devant la gare s'alignent banques, bureaux de poste, etc.",
+            "es": "Frente a la estación hay bancos, oficinas de correos, etc.",
+            "id": "Di depan stasiun berjajar bank, kantor pos, dan sebagainya."
+          },
+          "ask": {
+            "en": "Is the speaker from Osaka?",
+            "fr": "La personne vient-elle d'Osaka ?",
+            "es": "¿Quien habla es de Osaka?",
+            "id": "Apakah pembicara orang Osaka?"
+          },
+          "choices": [
+            {
+              "en": "や says nothing about it: it is a list.",
+              "fr": "や n'en dit rien : c'est une liste.",
+              "es": "や no dice nada de eso: es una lista.",
+              "id": "や tidak menunjukkannya: ini daftar."
+            },
+            {
+              "en": "Surely: や is always だ, said in Kansai.",
+              "fr": "Sûrement : や est toujours だ, dans le Kansai.",
+              "es": "Seguro: や siempre es だ, en Kansai.",
+              "id": "Pasti: や selalu だ versi Kansai."
+            },
+            {
+              "en": "Surely: Tokyo would say 銀行だ郵便局.",
+              "fr": "Sûrement : Tokyo dirait 銀行だ郵便局.",
+              "es": "Seguro: en Tokio sería 銀行だ郵便局.",
+              "id": "Pasti: di Tokyo menjadi 銀行だ郵便局."
+            }
+          ],
+          "why": {
+            "en": "Between two nouns や lists, everywhere in Japan; closing a clause, it is Kansai's だ.",
+            "fr": "Entre deux noms, や énumère, partout au Japon ; en fin de proposition, c'est le だ du Kansai.",
+            "es": "Entre dos sustantivos, や enumera, en todo Japón; al cerrar una frase, es el だ de Kansai.",
+            "id": "Di antara dua kata benda, や mendaftar, di seluruh Jepang; di akhir klausa, itu だ Kansai."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "売店",
+        "them": {
+          "en": "A shopkeeper in Osaka",
+          "fr": "Une marchande d'Osaka",
+          "es": "Una vendedora de Osaka",
+          "id": "Penjual di Osaka"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "jp": "いらっしゃい。これ、めっちゃうまいで。",
+            "en": "Welcome. These are ever so good, I tell you.",
+            "fr": "Bienvenue. C'est drôlement bon, ça, hein.",
+            "es": "Pase, pase. Esto está buenísimo, ¿eh?",
+            "id": "Silakan. Ini enak sekali, lho."
+          },
+          {
+            "who": "me",
+            "jp": "おいしそうですね。いくらですか。",
+            "en": "They look delicious. How much are they?",
+            "fr": "Ça a l'air délicieux. C'est combien ?",
+            "es": "Se ve delicioso. ¿Cuánto cuesta?",
+            "id": "Kelihatannya enak. Berapa harganya?"
+          },
+          {
+            "who": "them",
+            "jp": "三つで五百円や。安いやろ？",
+            "en": "Five hundred yen for three. Cheap, eh?",
+            "fr": "Cinq cents yens les trois. C'est donné, non ?",
+            "es": "Tres por quinientos yenes. Barato, ¿no?",
+            "id": "Tiga lima ratus yen. Murah, kan?"
+          }
+        ],
+        "note": {
+          "en": "で is よ, や is だ and やろ is だろう; you can answer in the です of anywhere.",
+          "fr": "で est よ, や est だ et やろ est だろう ; tu peux répondre avec le です de partout.",
+          "es": "で es よ, や es だ y やろ es だろう; puedes responder con el です de cualquier lugar.",
+          "id": "で adalah よ, や adalah だ, dan やろ adalah だろう; kamu bisa menjawab dengan です yang umum."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "大阪に住んで三年か。もう慣れたやろ？",
+            "en": "Three years in Osaka, eh? You must be used to it by now?",
+            "fr": "Trois ans à Osaka, hein ? Tu dois t'y être fait, non ?",
+            "es": "¿Tres años en Osaka? Ya te habrás acostumbrado, ¿no?",
+            "id": "Sudah tiga tahun di Osaka? Pasti sudah terbiasa, kan?"
+          },
+          "task": {
+            "en": "Surprise her with her own speech: you love this city.",
+            "fr": "Surprends-la dans son propre parler : tu adores cette ville.",
+            "es": "Sorpréndela con su propia habla: te encanta esta ciudad.",
+            "id": "Kejutkan dia dengan bahasanya sendiri: kamu suka sekali kota ini."
+          },
+          "choices": [
+            "うん、大阪が大好きやねん。",
+            "うん、大阪が好きだった。",
+            "うん、大阪が好きじゃ。"
+          ],
+          "why": {
+            "en": "大好きやねん is 大好きなんだ, as Osaka says it. だった would put the love in the past, and じゃ is a storybook sage.",
+            "fr": "大好きやねん est 大好きなんだ, à la mode d'Osaka. だった mettrait cet amour au passé, et じゃ est un sage de conte.",
+            "es": "大好きやねん es 大好きなんだ, como se dice en Osaka. だった pondría ese amor en pasado, y じゃ es un sabio de cuento.",
+            "id": "大好きやねん adalah 大好きなんだ gaya Osaka. だった menjadikan rasa suka itu masa lalu, dan じゃ adalah orang bijak dalam dongeng."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "高いし、今日は買わ＿＿＿。",
+          "tr": {
+            "en": "It's expensive, so I'm not buying it today.",
+            "fr": "C'est cher, alors je ne l'achète pas aujourd'hui.",
+            "es": "Es caro, así que hoy no lo compro.",
+            "id": "Mahal, jadi hari ini aku tidak beli."
+          },
+          "choices": [
+            "へん",
+            "ねん",
+            "やん"
+          ],
+          "why": {
+            "en": "買わ is the stem that ない takes, and へん is Kansai's ない: 買わへん. ねん and やん follow a whole word: 買うねん, 買うやん.",
+            "fr": "買わ est la base que prend ない, et へん est le ない du Kansai : 買わへん. ねん et やん suivent un mot entier : 買うねん, 買うやん.",
+            "es": "買わ es la base que toma ない, y へん es el ない de Kansai: 買わへん. ねん y やん siguen a una palabra entera: 買うねん, 買うやん.",
+            "id": "買わ adalah akar untuk ない, dan へん adalah ない versi Kansai: 買わへん. ねん dan やん mengikuti kata utuh: 買うねん, 買うやん."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker mean?",
+            "fr": "Que veut dire la personne ?",
+            "es": "¿Qué quiere decir quien habla?",
+            "id": "Apa maksud pembicara?"
+          },
+          "jp": "そんなこと、一言も言うてへんやろ。",
+          "tr": {
+            "en": "I never said a word of that, did I?",
+            "fr": "Je n'ai jamais dit un mot de ça, non ?",
+            "es": "Yo no dije ni una palabra de eso, ¿verdad?",
+            "id": "Aku tidak pernah bilang sepatah kata pun soal itu, kan?"
+          },
+          "choices": [
+            {
+              "en": "I never said that, did I?",
+              "fr": "Je n'ai jamais dit ça, non ?",
+              "es": "Yo nunca dije eso, ¿verdad?",
+              "id": "Aku tidak pernah bilang begitu, kan?"
+            },
+            {
+              "en": "I told you so, didn't I?",
+              "fr": "Je te l'avais dit, non ?",
+              "es": "Te lo dije, ¿verdad?",
+              "id": "Sudah kubilang, kan?"
+            },
+            {
+              "en": "Don't you say that, all right?",
+              "fr": "Ne dis pas ça, d'accord ?",
+              "es": "No digas eso, ¿de acuerdo?",
+              "id": "Jangan bilang begitu, ya?"
+            }
+          ],
+          "why": {
+            "en": "言うてへん is 言っていない, and やろ is だろう: “I haven't said that, have I?”.",
+            "fr": "言うてへん est 言っていない, et やろ est だろう : « je n'ai pas dit ça, si ? ».",
+            "es": "言うてへん es 言っていない, y やろ es だろう: «yo no dije eso, ¿no?».",
+            "id": "言うてへん adalah 言っていない, dan やろ adalah だろう: “aku tidak bilang begitu, kan?”."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "In Osaka, a friend frets over a tiny scratch on a bag. Tell them, the local way, that it's fine.",
+            "fr": "À Osaka, un ami s'inquiète d'une petite rayure sur un sac. Dis-lui, à la mode du coin, que ce n'est rien.",
+            "es": "En Osaka, a un amigo le preocupa un rayoncito en una bolsa. Dile, a la manera local, que no es nada.",
+            "id": "Di Osaka, seorang teman cemas soal goresan kecil di tas. Katakan dengan gaya setempat bahwa itu tidak apa-apa."
+          },
+          "choices": [
+            "そんなん、気にせんでもええやんか。",
+            "そんなん、気にせなあかんやん。",
+            "そんなん、気になってしゃあない。"
+          ],
+          "why": {
+            "en": "せんでもええ is しなくてもいい. せなあかん is しなければいけない, “you must worry”, and 気になってしゃあない says that it bothers you no end.",
+            "fr": "せんでもええ est しなくてもいい. せなあかん est しなければいけない, « il faut s'en soucier », et 気になってしゃあない dit que ça te tracasse sans cesse.",
+            "es": "せんでもええ es しなくてもいい. せなあかん es しなければいけない, «hay que preocuparse», y 気になってしゃあない dice que te molesta sin parar.",
+            "id": "せんでもええ adalah しなくてもいい. せなあかん adalah しなければいけない, “harus cemas”, dan 気になってしゃあない berarti itu sangat mengganggumu."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "外は雨＿＿＿から、今日は家におるわ。",
+          "tr": {
+            "en": "It's raining out, so I'm staying in today.",
+            "fr": "Il pleut dehors, alors je reste à la maison aujourd'hui.",
+            "es": "Está lloviendo, así que hoy me quedo en casa.",
+            "id": "Di luar hujan, jadi hari ini aku di rumah saja."
+          },
+          "choices": [
+            "や",
+            "ねん",
+            "へん"
+          ],
+          "why": {
+            "en": "After the noun 雨 the place is だ's, so や: 雨やから. ねん and へん need a verb or や before them.",
+            "fr": "Après le nom 雨, c'est la place de だ, donc や : 雨やから. ねん et へん veulent un verbe ou や devant eux.",
+            "es": "Tras el sustantivo 雨 el lugar es de だ, así que や: 雨やから. ねん y へん piden un verbo o や delante.",
+            "id": "Setelah kata benda 雨 itu tempat だ, jadi や: 雨やから. ねん dan へん butuh kata kerja atau や di depannya."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "それ、うちの＿＿＿。はよ返して。",
+        "tr": {
+          "en": "That's mine! Give it back, quick.",
+          "fr": "C'est à moi, ça ! Rends-le-moi, vite.",
+          "es": "¡Eso es mío! Devuélvemelo, rápido.",
+          "id": "Itu punyaku! Cepat kembalikan."
+        },
+        "choices": [
+          "や",
+          "へん",
+          "ねん"
+        ],
+        "why": {
+          "en": "うちのや is うちのだ, “it's mine”. ねん would need や before it (うちのやねん), and へん follows only a verb.",
+          "fr": "うちのや est うちのだ, « c'est à moi ». ねん voudrait や devant lui (うちのやねん), et へん ne suit qu'un verbe.",
+          "es": "うちのや es うちのだ, «es mío». ねん pediría や delante (うちのやねん), y へん solo sigue a un verbo.",
+          "id": "うちのや adalah うちのだ, “itu punyaku”. ねん butuh や di depannya (うちのやねん), dan へん hanya mengikuti kata kerja."
+        },
+        "slips": [
+          "ねん",
+          "へん"
+        ]
+      },
+      {
+        "jp": "眠たいけど、仕事が残ってるからまだ寝られ＿＿＿。",
+        "tr": {
+          "en": "I'm sleepy, but I've work left, so I can't go to bed yet.",
+          "fr": "J'ai sommeil, mais il me reste du travail, je ne peux pas encore dormir.",
+          "es": "Tengo sueño, pero me queda trabajo, así que aún no puedo dormir.",
+          "id": "Aku mengantuk, tapi masih ada kerjaan, jadi belum bisa tidur."
+        },
+        "choices": [
+          "へん",
+          "ねん",
+          "やん"
+        ],
+        "why": {
+          "en": "寝られへん is 寝られない. ねん and やん follow the whole verb, 寝られるねん, and would say that you can.",
+          "fr": "寝られへん est 寝られない. ねん et やん suivent le verbe entier, 寝られるねん, et diraient que tu peux.",
+          "es": "寝られへん es 寝られない. ねん y やん siguen al verbo entero, 寝られるねん, y dirían que puedes.",
+          "id": "寝られへん adalah 寝られない. ねん dan やん mengikuti kata kerja utuh, 寝られるねん, dan berarti kamu bisa."
+        },
+        "slips": [
+          "ねん",
+          "やん"
+        ]
+      },
+      {
+        "jp": "実は明日、東京へ引っ越す＿＿＿。",
+        "tr": {
+          "en": "The fact is, I'm moving to Tokyo tomorrow.",
+          "fr": "En fait, je déménage à Tokyo demain.",
+          "es": "La verdad es que mañana me mudo a Tokio.",
+          "id": "Sebenarnya besok aku pindah ke Tokyo."
+        },
+        "choices": [
+          "ねん",
+          "へん",
+          "や"
+        ],
+        "why": {
+          "en": "実は brings news that explains, and ねん is Kansai's んだ: 引っ越すねん. へん needs another stem (引っ越さへん), and や a noun.",
+          "fr": "実は amène une nouvelle qui explique, et ねん est le んだ du Kansai : 引っ越すねん. へん veut une autre base (引っ越さへん), et や un nom.",
+          "es": "実は trae una noticia que explica, y ねん es el んだ de Kansai: 引っ越すねん. へん pide otra base (引っ越さへん), y や un sustantivo.",
+          "id": "実は membawa kabar yang menjelaskan, dan ねん adalah んだ versi Kansai: 引っ越すねん. へん butuh akar lain (引っ越さへん), dan や kata benda."
+        },
+        "slips": [
+          "へん",
+          "や"
+        ]
+      }
+    ]
+  },
+  {
     "pattern": "〜ともなると",
     "structure": "noun + ともなると",
     "structure_fr": "nom + ともなると",

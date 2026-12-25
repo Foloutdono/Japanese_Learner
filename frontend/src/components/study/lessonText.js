@@ -125,3 +125,43 @@ export function readUse(line) {
   const f = forms(cut[1])
   return f ? { say: cut[0].trim(), forms: f } : null
 }
+
+// ── A formula of several constructions (plan 362) ──
+// "plain form + おかげで ／ noun + の + おかげで" is two formulas, one a
+// line; read as one, the ／ between them drew a slot of "おかげで ／ noun".
+// A spaced ／ sets two apart only where each side is a formula (a slot, a
+// plus, a pattern): "noun ／ sentence + じゃ" is one with two words for its
+// slot. A plus inside brackets, (+ の), makes no formula. `parts` are the
+// structure's furigana parts, or its text as one; each line is parts too.
+const EITHER = /\s／\s/
+const said = parts => parts.map(p => p.text).join('')
+const isFormula = parts => said(parts).replace(/[（(][^（）()]*[）)]/g, '').includes('+')
+
+export function formulaLines(parts) {
+  const chunks = [[]]
+  for (const part of parts) {
+    if (part.reading) {
+      chunks[chunks.length - 1].push(part)
+      continue
+    }
+    String(part.text).split(EITHER).forEach((piece, i) => {
+      if (i > 0) chunks.push([])
+      if (piece) chunks[chunks.length - 1].push({ text: piece })
+    })
+  }
+  const or = { text: ' ／ ' }
+  const lines = []
+  let open = null
+  for (const chunk of chunks) {
+    const line = open ? [...open, or, ...chunk] : chunk
+    if (isFormula(line)) {
+      lines.push(line)
+      open = null
+    } else open = line
+  }
+  if (open) {
+    if (lines.length) lines[lines.length - 1].push(or, ...open)
+    else lines.push(open)
+  }
+  return lines
+}

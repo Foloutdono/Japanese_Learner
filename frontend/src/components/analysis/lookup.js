@@ -18,7 +18,9 @@
 //                                         reading (routes/dictionary's
 //                                         `kana` parameter)
 //   {category: 'kanji',   term}        -- one character
-//   {category: 'grammar', id}          -- a rule, by its card id
+//   {category: 'grammar', id, use}     -- a rule, by its card id, and the
+//                                         use it has on the line where it
+//                                         has several (plan 362)
 //   {category: 'sentence', term, tr}   -- an entry's example sentence,
 //                                         broken down (plan 214,
 //                                         dictionary/SentenceFrame)
@@ -62,7 +64,11 @@ export function kanjiLookup(match) {
 // parameter).
 export function grammarLookup(point) {
   if (!point?.raw_id) return null
-  return { category: 'grammar', id: point.raw_id }
+  // A lesson of several uses, opened from a line, says the one it has
+  // there (`use`, plan 362): って that quotes, or that hands on a rumour.
+  return point.use
+    ? { category: 'grammar', id: point.raw_id, use: point.use }
+    : { category: 'grammar', id: point.raw_id }
 }
 
 // The point a practice card's tag names (plan 213): by the card id the
@@ -90,6 +96,7 @@ export function lookupKey(lookup) {
   // The same letters in two places of a line, or on two lines, are two
   // cards: の "'s" and の that explains.
   if (lookup.part) parts.push(lookup.part.start ?? '', lookup.part.line ?? '')
+  if (lookup.use) parts.push(lookup.use.en ?? '')
   return parts.join(':')
 }
 

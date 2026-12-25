@@ -38,7 +38,7 @@ RICH_LEVELS: frozenset[str] = frozenset({"N5", "N4", "N3", "N2", "N1"})
 # The smallest catalogue each level may carry. Raised in the same commit
 # as the content that meets it, never ahead of it. Monotonic on purpose:
 # see tests/test_grammar_points.py.
-MIN_PER_LEVEL: dict[str, int] = {"N5": 90, "N4": 100, "N3": 100, "N2": 110, "N1": 110}
+MIN_PER_LEVEL: dict[str, int] = {"N5": 90, "N4": 110, "N3": 115, "N2": 115, "N1": 115}
 
 # The languages a text of the catalogue is written in: English and French
 # on every one, Spanish (plan 302) and Indonesian (plan 312) where they

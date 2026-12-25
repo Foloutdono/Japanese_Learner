@@ -12,7 +12,7 @@ import { ExampleSentence } from '../dictionary/ExampleSentence'
 import { StageMark } from './StageMark'
 import { FuriganaParts } from './Readings'
 import { joinRuns } from '../../domain/rubyRuns'
-import { inline, readUse, SHORT_RUN } from './lessonText'
+import { formulaLines, inline, readUse, SHORT_RUN } from './lessonText'
 import { GrammarTour } from './GrammarTour'
 import { intlLocale } from '../../lib/locale'
 
@@ -196,10 +196,9 @@ function readSegment(seg) {
   return { slot: plain }
 }
 
-function formulaSegments(text, parts) {
-  const source = parts?.length ? parts : [{ text: text ?? '' }]
+function formulaSegments(line) {
   const segs = [[]]
-  for (const part of source) {
+  for (const part of line) {
     if (part.reading) {
       segs[segs.length - 1].push(part)
       continue
@@ -220,8 +219,21 @@ function formulaSegments(text, parts) {
     .filter(seg => seg.length)
 }
 
+// One line a construction: "plain form + おかげで ／ noun + の + おかげで" is
+// two of them (lessonText's formulaLines).
 function Formula({ text, parts }) {
-  const segs = formulaSegments(text, joinRuns(parts))
+  const joined = joinRuns(parts)
+  const lines = formulaLines(joined?.length ? joined : [{ text: text ?? '' }])
+  if (lines.length === 1) return <FormulaLine line={lines[0]} />
+  return (
+    <div className="gl-formulas">
+      {lines.map((line, i) => <FormulaLine key={i} line={line} />)}
+    </div>
+  )
+}
+
+function FormulaLine({ line }) {
+  const segs = formulaSegments(line)
   return (
     <p className="gl-formula">
       {segs.map((seg, i) => {

@@ -2630,7 +2630,7 @@ class HeldOutPointTests(unittest.TestCase):
             ("歩きながらの電話は危ない。", "の", "の"),
             ("もっと勉強せねばならない。", "〜なければなりません", "ねばならない"),
             ("規則は守らねばなりません。", "〜なければなりません", "ねばなりません"),
-            ("明日は晴れるかなぁ。", "〜かな", "かな"),
+            ("明日は晴れるかなぁ。", "〜かな", "かなぁ"),    # (drawn out, it is かな whole, plan 362)
         ):
             with self.subTest(sentence=sentence):
                 self.assertEqual(found_in(sentence).get(pattern), text, found_in(sentence))
@@ -4331,10 +4331,11 @@ class PhraseBreakTests(unittest.TestCase):
     def test_its_gloss_is_the_same_on_both(self) -> None:
         from study import analysis
         for sentence in ("何をしていたの　何を見ていたの", "何をしていたの 何を見ていたの"):
-            tokens = [t for t in analysis.analyze_local(sentence)["tokens"] if t["surface"] == "の"]
-            self.assertEqual(len(tokens), 2, sentence)
-            for token in tokens:
-                self.assertTrue((token["gloss"] or {}).get("en", "").startswith("(at the end) explains"), sentence)
+            # (its lesson's use on this line, since plan 362)
+            points = [g for g in analysis.analyze_local(sentence)["grammar"] if g["pattern"] == "〜の（文末）"]
+            self.assertEqual(len(points), 2, sentence)
+            for point in points:
+                self.assertTrue(point["use"]["en"].startswith("(at the end) explains"), sentence)
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
@@ -4643,3 +4644,84 @@ class LessonsOwnFormsTests(unittest.TestCase):
     def test_its_lookalike_is_not(self) -> None:
         for sentence, pattern in self.NOT_FOUND:
             self.assertNotIn(pattern, found_in(sentence), sentence)
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
+class LessonsOfSpeechTests(unittest.TestCase):
+    """Plan 362: the points a dialogue, a song or a story is made of and no
+    lesson taught. Each is read off what stands around its letters, which
+    ordinary words hold everywhere, and is pinned beside them."""
+
+    SAGE = "〜じゃ／〜のう（役割語）"
+    WEST = "〜や／〜へん／〜ねん（関西弁）"
+    FOUND = (
+        ("もう行くの？", "〜の（文末）", "の"), ("なんで泣いてるん？", "〜の（文末）", "ん"), ("まだ慣れてないのかもね。", "〜の（文末）", "の"),
+        ("猫ってかわいい。", "〜って", "って"), ("もう帰ったって。", "〜って", "って"), ("明日は雨だって。", "〜って", "って"),
+        ("いいなあ。", "〜なあ", "なあ"), ("早く夏にならないかなあ。", "〜かな", "かなあ"), ("何分かな。", "〜かな", "かな"),
+        ("もう行くわ。", "〜わ", "わ"), ("雨は降るわ、電車は止まるわ。", "〜わ", "わ"), ("行くぞ。", "〜ぞ／〜ぜ", "ぞ"), ("いいぜ。", "〜ぞ／〜ぜ", "ぜ"),
+        ("大丈夫さ。", "〜さ（話し言葉）", "さ"), ("昨日さ、駅でさ、会ったんだ。", "〜さ（話し言葉）", "さ"),
+        ("だって、眠いんだもん。", "〜もん", "もん"), ("時間がなかったんだもの。", "〜もん", "もの"), ("どこかしら。", "〜かしら", "かしら"),
+        ("走ったって間に合わない。", "〜たって", "たって"), ("飲んだって治らない。", "〜たって", "だって"), ("いくら言ったって聞かない。", "〜たって", "たって"),
+        ("逃げやがった。", "〜やがる", "やがっ"), ("何を見てやがる。", "〜やがる", "やがる"),
+        ("分かったってば。", "〜ってば／〜ったら", "ってば"), ("お父さんったら、また寝てる。", "〜ってば／〜ったら", "ったら"),
+        ("ここにいやがったか。", "〜やがる", "やがっ"), ("これは本やで。", WEST, "で"), ("これは何かしら。", "〜かしら", "かしら"),
+        ("いつかさ、旅行しようよ。", "〜さ（話し言葉）", "さ"), ("いくら言ったって、誰も聞かない。", "〜たって", "たって"),
+        ("行くったら行く。", "〜ってば／〜ったら", "ったら"),
+        ("夏は海に限る。", "〜に限る", "に限る"), ("早く寝るに限るよ。", "〜に限る", "に限る"), ("一人二枚に限ります。", "〜に限る", "に限り"),
+        ("さよならと共に去った。", "〜とともに", "と共に"), ("待つほかない。", "〜ほかない", "ほかない"), ("あきらめるよりほかはない。", "〜ほかない", "よりほかはない"),
+        ("引き返すほかなかった。", "〜ほかない", "ほかなかっ"),
+        ("わしは医者じゃ。", SAGE, "じゃ"), ("いい月じゃのう。", SAGE, "のう"), ("もう忘れたわい", SAGE, "わい"), ("美しい姫じゃった。", SAGE, "じゃっ"),
+        ("お前のせいじゃ！", SAGE, "じゃ"), ("何と言うのじゃ。", SAGE, "じゃ"),
+        ("行かへん。", WEST, "へん"), ("食べられへんかった。", WEST, "へんかっ"), ("好きやねん。", WEST, "ねん"), ("もう時間やで。", WEST, "で"),
+        ("行ったやん！", WEST, "やん"), ("気にせんでもええやんか。", WEST, "やんか"), ("そうや。", WEST, "や"), ("雨やったら行かへん。", WEST, "やっ"),
+    )
+    NOT_FOUND = (
+        ("私の本だ。", "〜の（文末）"), ("食べるのが好きだ。", "〜の（文末）"), ("赤いのをください。", "〜の（文末）"), ("行くのだ。", "〜の（文末）"),
+        ("待って。", "〜って"), ("買って帰る。", "〜って"), ("雨にあって困る。", "〜って"),
+        ("そこへ行くな。", "〜なあ"), ("できるかなあ。", "〜なあ"), ("静かな部屋だ。", "〜なあ"),
+        ("わたしは行く。", "〜わ"), ("それでは、また。", "〜わ"), ("どうぞ。", "〜ぞ／〜ぜ"), ("ここぞとばかりに話した。", "〜ぞ／〜ぜ"),
+        ("高さを測る。", "〜さ（話し言葉）"), ("この町の便利さ", "〜さ（話し言葉）"), ("大丈夫さ。", "〜さ"), ("寒さに負けた。", "〜さ（話し言葉）"),
+        ("ものを買う。", "〜もん"), ("それは古いものだ。", "〜もん"), ("もんを開ける。", "〜もん"),
+        ("子どもだって分かる。", "〜たって"), ("もう帰ったって。", "〜たって"), ("来るって言ったって聞いた。", "〜たって"), ("歌って踊る。", "〜たって"),
+        ("いやがる子どもを連れていく。", "〜やがる"), ("やがて春が来る。", "〜やがる"),
+        ("雨がふったら行かない。", "〜ってば／〜ったら"), ("走ったら間に合う。", "〜ってば／〜ったら"),
+        ("その日に限って雨が降る。", "〜に限る"), ("女性に限らず人気だ。", "〜に限る"), ("雨が降るとは限らない。", "〜に限る"), ("主な機能に限れば使える。", "〜に限る"),
+        ("この本のほかにない。", "〜ほかない"), ("ほかの人はいない。", "〜ほかない"), ("成功にほかならない。", "〜ほかない"),
+        ("本じゃない。", SAGE), ("もう読んじゃった。", SAGE), ("じゃあ、またね。", SAGE), ("かのうせいがある。", SAGE), ("たわいない話だ。", SAGE),
+        ("りんごや梨を買う。", WEST), ("たいへんだ。", WEST), ("駅で待つ。", WEST), ("宿題、全部やった？", WEST), ("この辺で休もう。", WEST),
+        ("もう時間やで。", "や"),
+        # (the exam papers' own lines, which the first draft misread)
+        ("名前があるかさと、名前がないかさです。", "〜さ（話し言葉）"), ("とうめいなかさ", "〜さ（話し言葉）"),
+        ("となりの本やで、本を見ていました。", WEST), ("駅のまえのラーメンやと、となりのビルです。", WEST),
+        ("お湯がわいてから入れる。", SAGE), ("写真もいやがる人なので", "〜やがる"),
+        ("毎日何かしら新しい発見がある。", "〜かしら"), ("大きいのと、小さいのと。", "〜の（文末）"),
+        ("二十ページを読んでおくのは……。", "〜の（文末）"),
+        ("きれいにしたって、先生言ってなかった？", "〜たって"), ("たくさんもらったって、中山さんが言ってた。", "〜たって"),
+        ("朝、起きたって連絡があった。", "〜たって"),
+    )
+
+    def test_each_is_found(self) -> None:
+        for sentence, pattern, written in self.FOUND:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                self.assertIn((pattern, written), keys(sentence))
+
+    def test_and_never_in_its_lookalike(self) -> None:
+        for sentence, pattern in self.NOT_FOUND:
+            with self.subTest(sentence=sentence, pattern=pattern):
+                self.assertNotIn(pattern, found_in(sentence))
+
+    def test_a_lesson_of_several_uses_says_which(self) -> None:
+        """`use`, the line's own: a って that quotes is no topic's."""
+        from study import analysis
+        said = {}
+        for sentence in ("猫ってかわいい。", "もう帰ったって。", "アイスって書いてある。"):
+            point = next(g for g in analysis.analyze_local(sentence)["grammar"] if g["pattern"] == "〜って")
+            self.assertEqual(set(point["use"]), {"en", "fr", "es"})
+            said[sentence] = point["use"]["en"]
+        self.assertEqual(len(set(said.values())), 3, said)
+        self.assertNotIn("use", next(g for g in analysis.analyze_local("海に限る。")["grammar"] if g["pattern"] == "〜に限る"))
+
+    def test_the_gate_reads_no_speech_inside_a_word(self) -> None:
+        from study import difficulty
+        for sentence in ("雨がふったら、家にいます。", "うたっていませんでした。", "たいへんです。", "じゃあ、またね。"):
+            self.assertEqual([p for p, _ in difficulty.grammar_over_level(sentence, "N5") if p in difficulty.GATE_BLIND], [], sentence)

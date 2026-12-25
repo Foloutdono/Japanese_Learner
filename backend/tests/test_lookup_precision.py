@@ -5471,3 +5471,49 @@ class ThePlacementAuditsCardsTests(unittest.TestCase):
         for sentence in ("思い切ってください。", "思い切っている。", "彼は悪い習慣を思い切った。"):
             with self.subTest(sentence=sentence):
                 self.assertEqual(token_of(sentence, "思い切っ")["vocab_match"]["entry"]["kanji"], "思い切る")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
+class WordsBesideTheLessonsOfSpeechTests(unittest.TestCase):
+    """Plan 362: what the lessons of speech would have been written on, had
+    the words around them not been read first -- かさ, "umbrella", is no か
+    + さ; となりの本やで a bookshop and no Osaka's やで; とどきました 届く and
+    no と + 退く; お湯がわいて no old man's わい; いやがる 嫌がる unless
+    somebody is somewhere; 何かしら one word unless it closes what is asked;
+    and the west's せんで, a sage's せいじゃ."""
+
+    CARDS = (
+        ("さっきかさが一本とどきました。", "かさ", "傘"), ("名前があるかさと、名前がないかさです。", "かさ", "傘"), ("とうめいなかさ", "かさ", "傘"),
+        ("さっきかさが一本とどきました。", "とどき", "届く"), ("荷物、もうとどいた？", "とどい", "届く"),
+        ("となりの本やで、本を見ていました。", "本や", "本屋"), ("お湯がわいてから入れる。", "わい", "沸く"),
+        ("写真もいやがる人です。", "いやがる", "嫌がる"), ("薬をいやがる。", "いやがる", "嫌がる"),
+        ("毎日何かしら新しい発見がある。", "何かしら", "何かしら"),
+    )
+
+    def test_their_cards(self) -> None:
+        for sentence, surface, kanji in self.CARDS:
+            with self.subTest(sentence=sentence, surface=surface):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["entry"]["kanji"], kanji)
+
+    def test_their_lookalikes(self) -> None:
+        for sentence, parts in (("いつかさ、旅行しようよ。", ["か", "さ"]), ("これは何かしら。", ["何", "かしら"]),
+                                ("ここにいやがったか。", ["い", "やがっ"]), ("友だちと、どく。", ["と", "どく"])):
+            with self.subTest(sentence=sentence):
+                said = [m.surface for m in morphology.tokenize(sentence)]
+                for part in parts:
+                    self.assertIn(part, said)
+        # (a comma after the shop, and what is done there; closing, it is だよ)
+        self.assertTrue(gloss_of("となりの本やで、本を見ていました。", "で").startswith("at,"))
+        self.assertTrue(gloss_of("これは本やで。", "や").startswith("(Kansai) is"))
+        self.assertTrue(gloss_of("千円やで、千円！", "や").startswith("(Kansai) is"))
+
+    def test_the_wests_verb_and_the_sages_noun(self) -> None:
+        said = [(m.surface, m.lemma) for m in morphology.tokenize("気にせんでもええ。")]
+        self.assertEqual(said[2:], [("せ", "為る"), ("ん", "ず"), ("で", "て"), ("も", "も"), ("ええ", "良い"), ("。", "。")])
+        self.assertIn("せい", [m.surface for m in morphology.tokenize("お前のせいじゃ！")])
+        self.assertIn("聖者", [m.surface for m in morphology.tokenize("あの人は聖者だ。")])
+        self.assertEqual([m.pos for m in morphology.tokenize("ええ、行きます。")][0], "interjection")
+
+    def test_a_set_phrase_keeps_its_card_beside_a_lesson(self) -> None:
+        token = token_of("どうしたの？", "どうしたの")
+        self.assertIsNotNone(token.get("vocab_match"))

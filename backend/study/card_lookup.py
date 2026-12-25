@@ -5910,6 +5910,7 @@ _EXPRESSIONS: dict[str, tuple[str, str]] = {
         "どうにかこうにか", "どうにもこうにも", "ともすれば", "おめでとう", "つまらない", "いつのまにか")},
     "つまんない": ("", "つまらない"), "つまんねえ": ("", "つまらない"), "つまんねー": ("", "つまらない"),
     "いつの間にか": ("", "いつのまにか"),
+    "何かしら": ("何かしら", "なにかしら"), "なにかしら": ("何かしら", "なにかしら"),
     "しょうがねえ": ("", "しょうがない"), "しょうがねー": ("", "しょうがない"),
     "しかたがない": ("仕方がない", "しかたがない"), "仕方がない": ("仕方がない", "しかたがない"),
     "なんてこった": ("何てこった", "なんてこった"), "何てこった": ("何てこった", "なんてこった"),
@@ -5978,6 +5979,9 @@ def resolve_expression(morphemes, i: int):
             continue
         if said == "よくも" and i + n < len(morphemes) and morphemes[i + n].surface in ("悪く", "わるく", "ない", "なく"):
             continue                        # (よくも悪くも, "for better or worse")
+        if said in ("何かしら", "なにかしら") and (i + n >= len(morphemes) or morphemes[i + n].pos == "symbol"
+                                                 or morphemes[i + n].surface in ("ね", "と", "って")):
+            continue                        # (これは何かしら。, "I wonder what this is")
         if said == "間違いない" and before is not None and before.surface in ("の", "が"):
             continue
         cards = [(level, entry) for level, entry in _VOCAB_BY_KANA.get(kana, ()) if entry.get("kana") == kana and not entry.get("kanji")]

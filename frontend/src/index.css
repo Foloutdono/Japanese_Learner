@@ -29576,6 +29576,11 @@ button.brd-stn { cursor: pointer; }
   gap: var(--sp-3);
   margin: 0;
 }
+/* Two constructions, a line each (plan 362). */
+.gl-formulas {
+  display: grid;
+  gap: var(--sp-4);
+}
 .gl-formula__slot {
   display: inline-block;
   padding: var(--sp-2) var(--sp-4);

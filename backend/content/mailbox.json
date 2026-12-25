@@ -18,10 +18,10 @@
         "id": "Partikel, akhiran, kata seru, dialek: setiap bagian kalimat kini menyala, dan satu ketukan membuka kartu yang menjelaskan fungsinya."
       },
       "body": {
-        "en": "Set phrases such as きりがない or もしかすると are read whole, and a verb in kana that could be several words shows each of them. When a part has more than one use and the line does not say which, its card names them all.",
-        "fr": "Les expressions toutes faites comme きりがない ou もしかすると sont lues d’un bloc, et un verbe en kana qui peut être plusieurs mots les montre tous. Quand un morceau a plusieurs emplois et que la ligne ne dit pas lequel, sa carte les nomme tous.",
-        "es": "Las expresiones hechas como きりがない o もしかすると se leen enteras, y un verbo en kana que puede ser varias palabras las muestra todas. Cuando una parte tiene más de un uso y la línea no dice cuál, su tarjeta los nombra todos.",
-        "id": "Ungkapan tetap seperti きりがない atau もしかすると dibaca utuh, dan kata kerja dalam kana yang bisa berarti beberapa kata menampilkan semuanya. Jika suatu bagian punya lebih dari satu fungsi dan barisnya tidak menunjukkan yang mana, kartunya menyebut semuanya."
+        "en": "Set phrases such as きりがない or もしかすると are read whole, and a verb in kana that could be several words shows each of them. When a part has more than one use and the line does not say which, its card names them all. Fifteen new grammar lessons cover speech itself: って, わ, ぞ, もん, かしら, the old sage's じゃ, Osaka's へん and more.",
+        "fr": "Les expressions toutes faites comme きりがない ou もしかすると sont lues d’un bloc, et un verbe en kana qui peut être plusieurs mots les montre tous. Quand un morceau a plusieurs emplois et que la ligne ne dit pas lequel, sa carte les nomme tous. Quinze nouvelles leçons de grammaire couvrent la langue parlée : って, わ, ぞ, もん, かしら, le じゃ du vieux sage, le へん d’Osaka et d’autres.",
+        "es": "Las expresiones hechas como きりがない o もしかすると se leen enteras, y un verbo en kana que puede ser varias palabras las muestra todas. Cuando una parte tiene más de un uso y la línea no dice cuál, su tarjeta los nombra todos. Quince nuevas lecciones de gramática cubren el habla: って, わ, ぞ, もん, かしら, el じゃ del viejo sabio, el へん de Osaka y más.",
+        "id": "Ungkapan tetap seperti きりがない atau もしかすると dibaca utuh, dan kata kerja dalam kana yang bisa berarti beberapa kata menampilkan semuanya. Jika suatu bagian punya lebih dari satu fungsi dan barisnya tidak menunjukkan yang mana, kartunya menyebut semuanya. Lima belas pelajaran tata bahasa baru membahas bahasa lisan: って, わ, ぞ, もん, かしら, じゃ sang orang bijak, へん khas Osaka, dan lainnya."
       },
       "action": {
         "to": "/dictionary/analyzer",

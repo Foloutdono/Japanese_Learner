@@ -8641,6 +8641,641 @@
     }
   },
   {
+    "pattern": "〜って",
+    "structure": "word or clause + って",
+    "structure_fr": "mot ou proposition + って",
+    "structure_es": "palabra u oración + って",
+    "structure_id": "kata atau klausa + って",
+    "meaning": {
+      "en": "(spoken) quotes, names, or takes up what was said",
+      "fr": "(oral) cite, nomme ou reprend ce qui est dit",
+      "es": "(oral) cita, nombra o retoma lo que se dice",
+      "id": "(lisan) mengutip, menamai, atau mengangkat apa yang dikatakan"
+    },
+    "register": "casual",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**って** is と, という and というのは in one spoken syllable: 行くって言った (they said they'd go), 田中さんって人 (someone called Tanaka). After a word it takes it up as the topic: カタカナって、むずかしいね (katakana is hard, isn't it).",
+        "fr": "**って** réunit と, という et というのは à l'oral : 行くって言った (la personne a dit qu'elle irait), 田中さんって人 (quelqu'un du nom de Tanaka). Après un mot, il en fait le sujet de la conversation : カタカナって、むずかしいね (les katakana, c'est dur, hein).",
+        "es": "**って** reúne と, という y というのは al hablar: 行くって言った (dijo que iría), 田中さんって人 (alguien que se llama Tanaka). Tras una palabra, la convierte en tema: カタカナって、むずかしいね (los katakana son difíciles, ¿no?).",
+        "id": "**って** adalah と, という, dan というのは dalam satu bunyi lisan: 行くって言った (katanya mau pergi), 田中さんって人 (orang bernama Tanaka). Setelah sebuah kata, ia mengangkatnya sebagai topik: カタカナって、むずかしいね (katakana itu susah, ya)."
+      },
+      {
+        "kind": "use",
+        "en": "- Quoting: 来ないって言っていたよ.\n- Naming, or asking about a word: 「さくら」って店; これって何？\n- Passing on what you heard, at the end: 明日は雨だって.",
+        "fr": "- Citer : 来ないって言っていたよ.\n- Nommer, ou interroger sur un mot : 「さくら」って店 ; これって何 ?\n- Transmettre ce qu'on a entendu, en fin de phrase : 明日は雨だって.",
+        "es": "- Citar: 来ないって言っていたよ.\n- Nombrar, o preguntar por una palabra: 「さくら」って店; これって何？\n- Transmitir lo que oíste, al final: 明日は雨だって.",
+        "id": "- Mengutip: 来ないって言っていたよ.\n- Menamai, atau menanyakan sebuah kata: 「さくら」って店; これって何？\n- Meneruskan apa yang didengar, di akhir: 明日は雨だって."
+      },
+      {
+        "kind": "careful",
+        "en": "Casual: in writing and to a superior, use と, という or そうです. Closing your own words, said for the second time, it insists: いいって！ (I said it's fine!).",
+        "fr": "Familier : à l'écrit et envers un supérieur, と, という ou そうです. À la fin de ses propres mots, dits pour la deuxième fois, il insiste : いいって ! (je te dis que ça va !).",
+        "es": "Coloquial: por escrito y ante un superior, と, という o そうです. Al final de tus propias palabras, dichas por segunda vez, insiste: いいって！ (¡te digo que está bien!).",
+        "id": "Santai: dalam tulisan dan kepada atasan, pakai と, という, atau そうです. Di akhir ucapanmu sendiri yang diulang, ia menegaskan: いいって！ (sudah kubilang tidak apa-apa!)."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜という",
+        "en": "って before a noun is the spoken という: 田中さんって人.",
+        "fr": "って devant un nom est le という de l'oral : 田中さんって人.",
+        "es": "って ante un sustantivo es el という hablado: 田中さんって人.",
+        "id": "って sebelum kata benda adalah という versi lisan: 田中さんって人.",
+        "same": true
+      },
+      {
+        "pattern": "〜そうだ（伝聞）",
+        "en": "At the end, って passes news on among friends; そうだ is its neutral form.",
+        "fr": "En fin de phrase, って transmet une nouvelle entre amis ; そうだ en est la forme neutre.",
+        "es": "Al final, って transmite una noticia entre amigos; そうだ es su forma neutra.",
+        "id": "Di akhir kalimat, って meneruskan kabar di antara teman; そうだ bentuk netralnya.",
+        "same": true
+      },
+      {
+        "pattern": "は",
+        "en": "って takes a word up, as if to ask what it really is; は simply sets the topic.",
+        "fr": "って reprend un mot, comme pour demander ce que c'est au juste ; は pose simplement le thème.",
+        "es": "って retoma una palabra, como preguntando qué es en realidad; は solo fija el tema.",
+        "id": "って mengangkat sebuah kata, seolah bertanya apa itu sebenarnya; は sekadar menetapkan topik.",
+        "same": true
+      }
+    ],
+    "examples": [
+      {
+        "jp": "田中さんは、明日は来ないって言っていたよ。",
+        "en": "Tanaka said they aren't coming tomorrow.",
+        "fr": "Tanaka a dit qu'il ne venait pas demain.",
+        "es": "Tanaka dijo que mañana no viene.",
+        "id": "Tanaka bilang besok tidak datang.",
+        "register": "casual"
+      },
+      {
+        "jp": "「さくら」って店、知っている？",
+        "en": "Do you know a shop called Sakura?",
+        "fr": "Tu connais un magasin qui s'appelle Sakura ?",
+        "es": "¿Conoces una tienda que se llama Sakura?",
+        "id": "Kamu tahu toko yang namanya Sakura?",
+        "register": "casual"
+      },
+      {
+        "jp": "日本の夏って、ほんとうにあついね。",
+        "en": "Summer in Japan really is hot, isn't it?",
+        "fr": "L'été au Japon, il fait vraiment chaud, hein ?",
+        "es": "El verano en Japón es muy caluroso, ¿verdad?",
+        "id": "Musim panas di Jepang itu panas sekali, ya.",
+        "register": "casual"
+      },
+      {
+        "jp": "ニュースで見たよ。明日は大雨だって。",
+        "en": "I saw it on the news: they say it'll pour tomorrow.",
+        "fr": "Je l'ai vu aux infos : il paraît qu'il va pleuvoir très fort demain.",
+        "es": "Lo vi en las noticias: dicen que mañana lloverá mucho.",
+        "id": "Aku lihat di berita: katanya besok hujan deras.",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "って before a noun",
+            "fr": "って devant un nom",
+            "es": "って ante un sustantivo",
+            "id": "って sebelum kata benda"
+          },
+          "jp": "さっき、山田さんって人から電話があったよ。",
+          "tr": {
+            "en": "Someone called Yamada phoned a moment ago.",
+            "fr": "Quelqu'un du nom de Yamada a appelé tout à l'heure.",
+            "es": "Hace un rato llamó alguien que se llama Yamada.",
+            "id": "Tadi ada telepon dari orang bernama Yamada."
+          },
+          "ask": {
+            "en": "What does って do between 山田さん and 人?",
+            "fr": "Que fait って entre 山田さん et 人 ?",
+            "es": "¿Qué hace って entre 山田さん y 人?",
+            "id": "Apa fungsi って di antara 山田さん dan 人?"
+          },
+          "choices": [
+            {
+              "en": "It names: a person called Yamada.",
+              "fr": "Il nomme : une personne appelée Yamada.",
+              "es": "Nombra: una persona llamada Yamada.",
+              "id": "Menamai: orang bernama Yamada."
+            },
+            {
+              "en": "It quotes: Yamada said there was a person.",
+              "fr": "Il cite : Yamada a dit qu'il y avait quelqu'un.",
+              "es": "Cita: Yamada dijo que había una persona.",
+              "id": "Mengutip: Yamada bilang ada seseorang."
+            },
+            {
+              "en": "It adds: Yamada and one more person.",
+              "fr": "Il ajoute : Yamada et une autre personne.",
+              "es": "Suma: Yamada y otra persona más.",
+              "id": "Menambahkan: Yamada dan satu orang lagi."
+            }
+          ],
+          "why": {
+            "en": "Before a noun って is という: a person you do not know, presented by name.",
+            "fr": "Devant un nom, って est という : une personne qu'on ne connaît pas, présentée par son nom.",
+            "es": "Ante un sustantivo, って es という: alguien que no conoces, presentado por su nombre.",
+            "id": "Sebelum kata benda, って adalah という: orang yang tidak kamu kenal, diperkenalkan dengan namanya."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "って to take up a topic",
+            "fr": "って pour lancer un sujet",
+            "es": "って para retomar un tema",
+            "id": "って untuk mengangkat topik"
+          },
+          "jp": "大学のせいかつって、どう？",
+          "tr": {
+            "en": "So, what's university life like?",
+            "fr": "Alors, la vie à la fac, c'est comment ?",
+            "es": "Y la vida en la universidad, ¿qué tal?",
+            "id": "Kehidupan di kampus itu bagaimana?"
+          },
+          "ask": {
+            "en": "Nobody is being quoted. What does って do here?",
+            "fr": "On ne cite personne. Que fait って ici ?",
+            "es": "No se cita a nadie. ¿Qué hace って aquí?",
+            "id": "Tidak ada yang dikutip. Apa fungsi って di sini?"
+          },
+          "choices": [
+            {
+              "en": "It takes up university life, to ask about it.",
+              "fr": "Il prend la vie à la fac comme sujet, pour en parler.",
+              "es": "Toma la vida universitaria como tema, para preguntar.",
+              "id": "Mengangkat kehidupan kampus sebagai topik, untuk bertanya."
+            },
+            {
+              "en": "It passes on what people say about university.",
+              "fr": "Il rapporte ce qu'on dit de l'université.",
+              "es": "Transmite lo que la gente dice de la universidad.",
+              "id": "Meneruskan apa kata orang tentang universitas."
+            },
+            {
+              "en": "It says that university life is over.",
+              "fr": "Il dit que la vie à la fac est finie.",
+              "es": "Dice que la vida universitaria ya terminó.",
+              "id": "Mengatakan bahwa kehidupan kampus sudah selesai."
+            }
+          ],
+          "why": {
+            "en": "After the word, って is というのは: « this thing, university life, what is it like? ».",
+            "fr": "Après le mot, って est というのは : « cette chose, la vie à la fac, c'est comment ? ».",
+            "es": "Tras la palabra, って es というのは: «eso de la vida universitaria, ¿cómo es?».",
+            "id": "Setelah kata itu, って adalah というのは: “yang namanya kehidupan kampus itu bagaimana?”."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "って that closes the sentence",
+            "fr": "って qui ferme la phrase",
+            "es": "って que cierra la oración",
+            "id": "って penutup kalimat"
+          },
+          "jp": "田中さん、来月けっこんするって。",
+          "tr": {
+            "en": "Tanaka is getting married next month, I hear.",
+            "fr": "Il paraît que Tanaka se marie le mois prochain.",
+            "es": "Dicen que Tanaka se casa el mes que viene.",
+            "id": "Katanya Tanaka menikah bulan depan."
+          },
+          "ask": {
+            "en": "Nothing follows って. Where does the news come from?",
+            "fr": "Rien ne suit って. D'où vient la nouvelle ?",
+            "es": "Nada sigue a って. ¿De dónde sale la noticia?",
+            "id": "Tidak ada apa-apa setelah って. Dari mana kabarnya?"
+          },
+          "choices": [
+            {
+              "en": "From someone else: the speaker passes it on.",
+              "fr": "De quelqu'un d'autre : la personne la transmet.",
+              "es": "De otra persona: quien habla la transmite.",
+              "id": "Dari orang lain: pembicara meneruskannya."
+            },
+            {
+              "en": "From the speaker, who is only guessing.",
+              "fr": "De la personne elle-même, qui suppose.",
+              "es": "De quien habla, que solo supone.",
+              "id": "Dari pembicara sendiri, yang hanya menduga."
+            },
+            {
+              "en": "From the listener, who has just said it.",
+              "fr": "De l'autre, qui vient de le dire.",
+              "es": "Del otro, que lo acaba de decir.",
+              "id": "Dari pendengar, yang baru mengatakannya."
+            }
+          ],
+          "why": {
+            "en": "って at the end leaves out 言っていた: « …, they said ». It is hearsay among friends.",
+            "fr": "って en fin de phrase sous-entend 言っていた : « …, a-t-on dit ». C'est le ouï-dire entre amis.",
+            "es": "って al final deja sobreentendido 言っていた: «…, dijeron». Es el «dicen que» entre amigos.",
+            "id": "って di akhir menyiratkan 言っていた: “…, katanya”. Ini kabar dari mulut ke mulut di antara teman."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "って that insists",
+            "fr": "って qui insiste",
+            "es": "って que insiste",
+            "id": "って yang menegaskan"
+          },
+          "jp": "だいじょうぶだって。一人でできるよ。",
+          "tr": {
+            "en": "I told you, it's fine. I can do it by myself.",
+            "fr": "Je te dis que ça va. Je sais le faire sans aide.",
+            "es": "Te digo que está bien. Puedo hacerlo por mi cuenta.",
+            "id": "Sudah kubilang tidak apa-apa. Aku bisa sendiri."
+          },
+          "ask": {
+            "en": "A friend keeps offering to help. What does this って add?",
+            "fr": "Un ami propose encore son aide. Qu'ajoute ce って ?",
+            "es": "Un amigo ofrece ayuda una y otra vez. ¿Qué añade este って?",
+            "id": "Seorang teman terus menawarkan bantuan. Apa yang ditambahkan って ini?"
+          },
+          "choices": [
+            {
+              "en": "Insistence: I'm telling you, it's fine.",
+              "fr": "L'insistance : je te dis que ça va.",
+              "es": "Insistencia: te digo que está bien.",
+              "id": "Penegasan: sudah kubilang tidak apa-apa."
+            },
+            {
+              "en": "Hearsay: people say that it's fine.",
+              "fr": "Le ouï-dire : il paraît que ça va.",
+              "es": "Rumor: dicen que está bien.",
+              "id": "Kabar: katanya tidak apa-apa."
+            },
+            {
+              "en": "Doubt: I'm not sure that it's fine.",
+              "fr": "Le doute : pas certain que ça aille.",
+              "es": "Duda: no es seguro que esté bien.",
+              "id": "Keraguan: belum tentu tidak apa-apa."
+            }
+          ],
+          "why": {
+            "en": "The words are the speaker's own, said again: って quotes them to someone who does not listen.",
+            "fr": "Ce sont ses propres mots, répétés : って les cite à quelqu'un qui n'écoute pas.",
+            "es": "Son sus propias palabras, repetidas: って se las cita a quien no escucha.",
+            "id": "Itu kata-kata pembicara sendiri, diulang: って mengutipnya untuk orang yang tidak mendengarkan."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "と言っていました in place of って",
+            "fr": "と言っていました au lieu de って",
+            "es": "と言っていました en lugar de って",
+            "id": "と言っていました sebagai ganti って"
+          },
+          "jp": "山田は、三時にもどると言っていました。",
+          "tr": {
+            "en": "Yamada said they would be back at three.",
+            "fr": "Yamada a dit qu'il serait de retour à trois heures.",
+            "es": "Yamada dijo que volvería a las tres.",
+            "id": "Yamada bilang akan kembali jam tiga."
+          },
+          "ask": {
+            "en": "On the phone, to a client. Why と言っていました and not って?",
+            "fr": "Au téléphone, à un client. Pourquoi と言っていました et pas って ?",
+            "es": "Por teléfono, a un cliente. ¿Por qué と言っていました y no って?",
+            "id": "Di telepon, kepada klien. Mengapa と言っていました, bukan って?"
+          },
+          "choices": [
+            {
+              "en": "って is for friends; a polite report says と.",
+              "fr": "って est pour les amis ; un compte rendu poli dit と.",
+              "es": "って es para amigos; un aviso cortés dice と.",
+              "id": "って untuk teman; laporan yang sopan memakai と."
+            },
+            {
+              "en": "って would mean that Yamada is back already.",
+              "fr": "って voudrait dire que Yamada est déjà de retour.",
+              "es": "って significaría que Yamada ya volvió.",
+              "id": "って akan berarti Yamada sudah kembali."
+            },
+            {
+              "en": "って may never follow the name of a person.",
+              "fr": "って ne peut jamais suivre un nom de personne.",
+              "es": "って nunca puede seguir al nombre de una persona.",
+              "id": "って tidak pernah boleh mengikuti nama orang."
+            }
+          ],
+          "why": {
+            "en": "They say the same; only the company differs: って among friends, と言っていました to a client.",
+            "fr": "Ils disent la même chose ; seule la compagnie change : って entre amis, と言っていました à un client.",
+            "es": "Dicen lo mismo; solo cambia la compañía: って entre amigos, と言っていました a un cliente.",
+            "id": "Isinya sama; hanya lawan bicaranya berbeda: って di antara teman, と言っていました kepada klien."
+          },
+          "pair": [
+            "もどるって",
+            "もどると言っていました"
+          ],
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "them": {
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Seorang teman"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "jp": "今のアナウンス、何だった？",
+            "en": "What was that announcement?",
+            "fr": "C'était quoi, cette annonce ?",
+            "es": "¿Qué fue ese anuncio?",
+            "id": "Tadi pengumumannya apa?"
+          },
+          {
+            "who": "me",
+            "jp": "つぎの駅で十分止まるって。",
+            "en": "It said we stop for ten minutes at the next station.",
+            "fr": "Il paraît qu'on s'arrête dix minutes à la prochaine gare.",
+            "es": "Dicen que paramos diez minutos en la próxima estación.",
+            "id": "Katanya kereta berhenti sepuluh menit di stasiun berikutnya."
+          },
+          {
+            "who": "them",
+            "jp": "じゃあ、お茶を買ってこよう。",
+            "en": "Then I'll go and get some tea.",
+            "fr": "Alors je vais aller acheter du thé.",
+            "es": "Entonces voy a comprar un té.",
+            "id": "Kalau begitu, aku beli teh dulu."
+          }
+        ],
+        "note": {
+          "en": "At the end of the sentence って passes on what was said; to a stranger you would say 止まると言っていました.",
+          "fr": "En fin de phrase, って transmet ce qui a été dit ; à un inconnu, on dirait 止まると言っていました.",
+          "es": "Al final de la oración, って transmite lo que se dijo; a un desconocido le dirías 止まると言っていました.",
+          "id": "Di akhir kalimat, って meneruskan apa yang dikatakan; kepada orang asing kamu akan berkata 止まると言っていました."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "リンさんは、今日来るの？",
+            "en": "Is Lin coming today?",
+            "fr": "Lin vient aujourd'hui ?",
+            "es": "¿Lin viene hoy?",
+            "id": "Lin datang hari ini?"
+          },
+          "task": {
+            "en": "Lin has told you: at three o'clock. Pass it on to your friend, casually.",
+            "fr": "Lin te l'a dit : à trois heures. Transmets-le à ton amie, familièrement.",
+            "es": "Lin te lo dijo: a las tres. Pásaselo a tu amiga, en tono coloquial.",
+            "id": "Lin sudah memberitahumu: jam tiga. Teruskan kepada temanmu dengan santai."
+          },
+          "choices": [
+            "三時に来るって。",
+            "三時に来るかな。",
+            "三時に来てね。"
+          ],
+          "why": {
+            "en": "You pass on what Lin said: って. かな would wonder about it, and 来てね would ask your friend to come.",
+            "fr": "Tu transmets ce que Lin a dit : って. かな se le demanderait, et 来てね demanderait à ton amie de venir.",
+            "es": "Transmites lo que dijo Lin: って. かな se lo preguntaría, y 来てね le pediría a tu amiga que venga.",
+            "id": "Kamu meneruskan ucapan Lin: って. かな akan bertanya-tanya, dan 来てね akan meminta temanmu datang."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker want to know?",
+            "fr": "Que veut savoir la personne ?",
+            "es": "¿Qué quiere saber quien habla?",
+            "id": "Apa yang ingin diketahui pembicara?"
+          },
+          "jp": "ねえ、このかん字って、どう読むの？",
+          "tr": {
+            "en": "Hey, how do you read this kanji?",
+            "fr": "Dis, comment on lit ce kanji ?",
+            "es": "Oye, ¿cómo se lee este kanji?",
+            "id": "Eh, kanji ini dibaca bagaimana?"
+          },
+          "choices": [
+            {
+              "en": "How this kanji is read.",
+              "fr": "Comment se lit ce kanji.",
+              "es": "Cómo se lee este kanji.",
+              "id": "Bagaimana kanji ini dibaca."
+            },
+            {
+              "en": "Who said that this kanji is hard.",
+              "fr": "Qui a dit que ce kanji est difficile.",
+              "es": "Quién dijo que este kanji es difícil.",
+              "id": "Siapa yang bilang kanji ini sulit."
+            },
+            {
+              "en": "Whether the other has read this kanji before.",
+              "fr": "Si l'autre a déjà lu ce kanji.",
+              "es": "Si el otro ya leyó este kanji antes.",
+              "id": "Apakah lawan bicaranya pernah membaca kanji ini."
+            }
+          ],
+          "why": {
+            "en": "って takes « this kanji » up as the topic, and the question is どう読むの: how is it read? No one is quoted.",
+            "fr": "って prend « ce kanji » comme sujet, et la question est どう読むの : comment ça se lit ? Personne n'est cité.",
+            "es": "って toma «este kanji» como tema, y la pregunta es どう読むの: ¿cómo se lee? No se cita a nadie.",
+            "id": "って mengangkat “kanji ini” sebagai topik, dan pertanyaannya どう読むの: bagaimana cara membacanya? Tidak ada yang dikutip."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "ねえ、川口さん＿＿＿人、知ってる？",
+          "tr": {
+            "en": "Hey, do you know someone called Kawaguchi?",
+            "fr": "Dis, tu connais quelqu'un du nom de Kawaguchi ?",
+            "es": "Oye, ¿conoces a alguien que se llama Kawaguchi?",
+            "id": "Eh, kamu kenal orang yang namanya Kawaguchi?"
+          },
+          "choices": [
+            "って",
+            "から",
+            "には"
+          ],
+          "why": {
+            "en": "Before 人, って is という: « a person called Kawaguchi ». から would say « from Kawaguchi », and には « to Kawaguchi ».",
+            "fr": "Devant 人, って est という : « une personne appelée Kawaguchi ». から dirait « de la part de Kawaguchi », et には « à Kawaguchi ».",
+            "es": "Ante 人, って es という: «una persona llamada Kawaguchi». から diría «de Kawaguchi», y には «a Kawaguchi».",
+            "id": "Sebelum 人, って adalah という: “orang bernama Kawaguchi”. から berarti “dari Kawaguchi”, dan には “kepada Kawaguchi”."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your mother asks you to tell your sister: dinner is at seven. Tell her.",
+            "fr": "Ta mère te charge de prévenir ta sœur : on dîne à sept heures. Dis-le-lui.",
+            "es": "Tu madre te pide que le avises a tu hermana: se cena a las siete. Díselo.",
+            "id": "Ibumu memintamu memberi tahu adikmu: makan malam jam tujuh. Sampaikanlah."
+          },
+          "choices": [
+            "ばんごはんは七時だって。",
+            "ばんごはんって、七時？",
+            "ばんごはんは七時かな。"
+          ],
+          "why": {
+            "en": "You pass your mother's words on, so って closes the sentence. ばんごはんって、七時？ asks about dinner, and かな wonders.",
+            "fr": "Tu transmets les mots de ta mère : って ferme la phrase. ばんごはんって、七時 ? pose une question, et かな s'interroge.",
+            "es": "Transmites las palabras de tu madre: って cierra la oración. ばんごはんって、七時？ pregunta por la cena, y かな duda.",
+            "id": "Kamu meneruskan kata ibumu, jadi って menutup kalimatnya. ばんごはんって、七時？ menanyakan makan malam, dan かな bertanya-tanya."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Someone keeps reminding the speaker. What does the speaker answer?",
+            "fr": "On n'arrête pas de le rappeler à la personne. Que répond-elle ?",
+            "es": "No paran de recordárselo a quien habla. ¿Qué responde?",
+            "id": "Pembicara terus-menerus diingatkan. Apa jawabannya?"
+          },
+          "jp": "もう、分かったって！",
+          "tr": {
+            "en": "All right, I get it, I said!",
+            "fr": "C'est bon, j'ai compris, je te dis !",
+            "es": "¡Que sí, que ya entendí!",
+            "id": "Iya, sudah kubilang aku mengerti!"
+          },
+          "choices": [
+            {
+              "en": "Yes, I know: I've already told you so.",
+              "fr": "Oui, je sais : je te l'ai déjà dit.",
+              "es": "Sí, ya lo sé: ya te lo dije.",
+              "id": "Ya, aku tahu: sudah kubilang."
+            },
+            {
+              "en": "Someone else says that they know.",
+              "fr": "Quelqu'un d'autre dit qu'il le sait.",
+              "es": "Otra persona dice que lo sabe.",
+              "id": "Orang lain yang bilang bahwa dia tahu."
+            },
+            {
+              "en": "I'm not sure that I know it.",
+              "fr": "Je ne suis pas certain de le savoir.",
+              "es": "No es seguro que lo sepa.",
+              "id": "Aku tidak yakin apakah aku tahu."
+            }
+          ],
+          "why": {
+            "en": "Closing one's own words, said once already, って insists: « I've got it, I tell you ».",
+            "fr": "À la fin de ses propres mots, déjà dits, って insiste : « j'ai compris, je te dis ».",
+            "es": "Al final de las propias palabras, ya dichas, って insiste: «que ya entendí».",
+            "id": "Di akhir ucapan sendiri yang sudah pernah dikatakan, って menegaskan: “sudah kubilang, aku mengerti”."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "兄からメールが来た。今日は、おそくなる＿＿＿。",
+          "tr": {
+            "en": "I got a message from my brother. He says he'll be late today.",
+            "fr": "J'ai reçu un message de mon frère. Il dit qu'il rentrera tard aujourd'hui.",
+            "es": "Me llegó un mensaje de mi hermano. Dice que hoy llega tarde.",
+            "id": "Ada pesan dari kakakku. Katanya hari ini dia pulang telat."
+          },
+          "choices": [
+            "って",
+            "かな",
+            "よね"
+          ],
+          "why": {
+            "en": "It is what your brother said, passed on: おそくなるって. かな would be your own doubt, and よね would ask the listener to confirm.",
+            "fr": "C'est ce que ton frère a dit, transmis : おそくなるって. かな serait ton propre doute, et よね demanderait confirmation.",
+            "es": "Es lo que dijo tu hermano, transmitido: おそくなるって. かな sería tu propia duda, y よね pediría confirmación.",
+            "id": "Itu ucapan kakakmu yang diteruskan: おそくなるって. かな adalah keraguanmu sendiri, dan よね meminta konfirmasi pendengar."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "つぎは、北山＿＿＿駅でおりてね。",
+        "tr": {
+          "en": "Next, get off at a station called Kitayama.",
+          "fr": "Ensuite, descends à une gare qui s'appelle Kitayama.",
+          "es": "Luego, bájate en una estación que se llama Kitayama.",
+          "id": "Berikutnya, turun di stasiun yang namanya Kitayama, ya."
+        },
+        "choices": [
+          "って",
+          "を",
+          "に"
+        ],
+        "why": {
+          "en": "北山って駅 is « a station called Kitayama »: って names the noun after it. を and に cannot join 北山 to 駅.",
+          "fr": "北山って駅 veut dire « une gare qui s'appelle Kitayama » : って donne son nom au nom qui suit. を et に ne peuvent pas relier 北山 à 駅.",
+          "es": "北山って駅 es «una estación llamada Kitayama»: って le da nombre al sustantivo que sigue. を y に no pueden unir 北山 con 駅.",
+          "id": "北山って駅 berarti “stasiun bernama Kitayama”: って memberi nama kata benda sesudahnya. を dan に tidak bisa menghubungkan 北山 dengan 駅."
+        }
+      },
+      {
+        "jp": "父は、今日は早く帰る＿＿＿言っていたよ。",
+        "tr": {
+          "en": "My father said he'd be home early today.",
+          "fr": "Mon père a dit qu'il rentrerait tôt aujourd'hui.",
+          "es": "Mi padre dijo que hoy volvería temprano.",
+          "id": "Ayahku bilang hari ini pulang cepat."
+        },
+        "choices": [
+          "って",
+          "を",
+          "は"
+        ],
+        "why": {
+          "en": "Before 言う, って quotes the words, as と does. を and は cannot follow a whole sentence that is being quoted.",
+          "fr": "Devant 言う, って cite les paroles, comme と. を et は ne peuvent pas suivre une phrase citée.",
+          "es": "Ante 言う, って cita las palabras, como と. を y は no pueden seguir a una oración citada.",
+          "id": "Sebelum 言う, って mengutip kata-katanya, seperti と. を dan は tidak bisa mengikuti kalimat yang dikutip."
+        }
+      },
+      {
+        "jp": "さっき先生に聞いたよ。テストは来週だ＿＿＿。",
+        "tr": {
+          "en": "I asked the teacher just now. The test is next week, they say.",
+          "fr": "Je viens de demander au prof. Il paraît que le test est la semaine prochaine.",
+          "es": "Le acabo de preguntar al profesor. Dice que el examen es la próxima semana.",
+          "id": "Barusan aku tanya guru. Katanya tesnya minggu depan."
+        },
+        "choices": [
+          "って",
+          "っけ",
+          "ろう"
+        ],
+        "why": {
+          "en": "You heard it from the teacher and pass it on: って. っけ would check what you half remember, and だろう would guess.",
+          "fr": "Tu le tiens du prof et tu le transmets : って. っけ vérifierait un souvenir flou, et だろう supposerait.",
+          "es": "Lo sabes por el profesor y lo transmites: って. っけ comprobaría algo que recuerdas a medias, y だろう supondría.",
+          "id": "Kamu mendengarnya dari guru dan meneruskannya: って. っけ memastikan hal yang samar diingat, dan だろう menduga."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜はずです",
     "structure": "plain form + はずです",
     "structure_fr": "forme neutre + はずです",
@@ -20929,6 +21564,597 @@
     }
   },
   {
+    "pattern": "〜の（文末）",
+    "reading": "〜の（ぶんまつ）",
+    "structure": "plain form + の",
+    "structure_fr": "forme neutre + の",
+    "structure_es": "forma llana + の",
+    "structure_id": "bentuk biasa + の",
+    "meaning": {
+      "en": "(at the end of a sentence) asks with interest, or explains",
+      "fr": "(en fin de phrase) interroge avec intérêt, ou explique",
+      "es": "(al final de la oración) pregunta con interés, o explica",
+      "id": "(di akhir kalimat) bertanya dengan penuh minat, atau menjelaskan"
+    },
+    "register": "casual",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**plain form + の** closing a sentence is のです said between friends: rising it asks, どこへ行くの？ (where are you going?), falling it explains, 用事があるの (I have something on, you see). A noun or な-adjective takes な: 休みなの.",
+        "fr": "**forme neutre + の** en fin de phrase est のです entre amis : en montant, il interroge, どこへ行くの？ (tu vas où ?) ; en descendant, il explique, 用事があるの (c'est que j'ai à faire). Un nom ou un adjectif en な prend な : 休みなの.",
+        "es": "**forma llana + の** al final de la oración es のです entre amigos: si la voz sube, pregunta, どこへ行くの？ (¿adónde vas?); si baja, explica, 用事があるの (es que tengo un asunto). Un sustantivo o adjetivo en な lleva な: 休みなの.",
+        "id": "**bentuk biasa + の** di akhir kalimat adalah のです di antara teman: dengan nada naik ia bertanya, どこへ行くの？ (mau ke mana?); dengan nada turun ia menjelaskan, 用事があるの (soalnya aku ada urusan). Kata benda atau kata sifat な memakai な: 休みなの."
+      },
+      {
+        "kind": "use",
+        "en": "- Asking, with interest: 何を食べているの？\n- Giving your reason: 今日は用事があるの.\n- Telling a child, firmly, what to do: 早くねるの！",
+        "fr": "- Interroger avec intérêt : 何を食べているの？\n- Donner sa raison : 今日は用事があるの.\n- Dire fermement à un enfant ce qu'il doit faire : 早くねるの！",
+        "es": "- Preguntar con interés: 何を食べているの？\n- Dar tu razón: 今日は用事があるの.\n- Decirle con firmeza a un niño lo que debe hacer: 早くねるの！",
+        "id": "- Bertanya dengan penuh minat: 何を食べているの？\n- Memberi alasan: 今日は用事があるの.\n- Menyuruh anak dengan tegas: 早くねるの！"
+      },
+      {
+        "kind": "careful",
+        "en": "Casual: to a superior or a stranger, ask with 〜んですか and explain with 〜んです. Everyone asks with の？; the の that explains is heard more from women and children.",
+        "fr": "Familier : à un supérieur ou à un inconnu, on demande avec 〜んですか et on explique avec 〜んです. Tout le monde demande avec の？ ; le の qui explique s'entend plus chez les femmes et les enfants.",
+        "es": "Coloquial: a un superior o a un desconocido, pregunta con 〜んですか y explica con 〜んです. Todo el mundo pregunta con の？; el の que explica se oye más en mujeres y niños.",
+        "id": "Santai: kepada atasan atau orang asing, bertanyalah dengan 〜んですか dan jelaskan dengan 〜んです. Semua orang bertanya dengan の？; の yang menjelaskan lebih sering terdengar dari perempuan dan anak-anak."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜んです／〜のです",
+        "en": "の is the casual end of のです; to someone you owe respect, say the whole of it.",
+        "fr": "の est la fin familière de のです ; à quelqu'un qu'on respecte, on le dit en entier.",
+        "es": "の es el final coloquial de のです; a quien debes respeto, dilo entero.",
+        "id": "の adalah ujung santai dari のです; kepada orang yang kamu hormati, ucapkan utuh.",
+        "same": true
+      },
+      {
+        "pattern": "か",
+        "en": "の？ asks a friend, with interest in the answer; か after a plain form is blunt.",
+        "fr": "の？ interroge un ami, avec intérêt pour la réponse ; か après une forme neutre est brusque.",
+        "es": "の？ pregunta a un amigo, con interés por la respuesta; か tras una forma llana es brusco.",
+        "id": "の？ bertanya kepada teman dengan minat pada jawabannya; か setelah bentuk biasa terdengar kasar.",
+        "same": true
+      },
+      {
+        "pattern": "よ",
+        "en": "の explains why; よ only tells something the listener may not know.",
+        "fr": "の explique pourquoi ; よ apprend seulement une chose que l'autre ignore peut-être.",
+        "es": "の explica por qué; よ solo cuenta algo que el otro quizá no sabe.",
+        "id": "の menjelaskan sebabnya; よ hanya memberi tahu hal yang mungkin belum diketahui pendengar."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "ねえ、どこへ行くの？",
+        "en": "Hey, where are you going?",
+        "fr": "Dis, tu vas où ?",
+        "es": "Oye, ¿adónde vas?",
+        "id": "Eh, kamu mau ke mana?",
+        "register": "casual"
+      },
+      {
+        "jp": "ごめん、今日は用事があるの。",
+        "en": "Sorry, I have something on today, you see.",
+        "fr": "Pardon, c'est que j'ai quelque chose de prévu aujourd'hui.",
+        "es": "Perdón, es que hoy tengo un asunto.",
+        "id": "Maaf, soalnya hari ini aku ada urusan.",
+        "register": "casual"
+      },
+      {
+        "jp": "どうして何も食べないの？",
+        "en": "Why aren't you eating anything?",
+        "fr": "Pourquoi tu ne manges rien ?",
+        "es": "¿Por qué no comes nada?",
+        "id": "Kenapa kamu tidak makan apa-apa?",
+        "register": "casual"
+      },
+      {
+        "jp": "母は、明日は休みなの。",
+        "en": "My mother is off tomorrow, you see.",
+        "fr": "C'est que ma mère est en congé demain.",
+        "es": "Es que mi madre descansa mañana.",
+        "id": "Soalnya ibuku besok libur.",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "の with a falling voice",
+            "fr": "の, la voix qui descend",
+            "es": "の con la voz que baja",
+            "id": "の dengan nada turun"
+          },
+          "jp": "今日は早く帰るの。母が来るから。",
+          "tr": {
+            "en": "I'm going home early today, you see. My mother is coming.",
+            "fr": "Je rentre tôt aujourd'hui, tu vois. Ma mère vient.",
+            "es": "Hoy vuelvo temprano a casa, ¿sabes? Es que viene mi madre.",
+            "id": "Hari ini aku pulang cepat, soalnya ibuku datang."
+          },
+          "ask": {
+            "en": "There is no question mark. What does this の do?",
+            "fr": "Il n'y a pas de point d'interrogation. Que fait ce の ?",
+            "es": "No hay signo de interrogación. ¿Qué hace este の?",
+            "id": "Tidak ada tanda tanya. Apa fungsi の ini?"
+          },
+          "choices": [
+            {
+              "en": "It explains: the speaker is going home early, for a reason.",
+              "fr": "Il explique : la personne rentre tôt, et elle a une raison.",
+              "es": "Explica: quien habla vuelve temprano, y tiene un motivo.",
+              "id": "Menjelaskan: pembicara pulang cepat, dan ada alasannya."
+            },
+            {
+              "en": "It asks: is the listener going home early, and why?",
+              "fr": "Il interroge : l'autre rentre-t-il tôt, et pourquoi ?",
+              "es": "Pregunta: ¿el otro vuelve temprano, y por qué?",
+              "id": "Bertanya: apakah pendengar pulang cepat, dan kenapa?"
+            },
+            {
+              "en": "It names a thing: the act of going home early.",
+              "fr": "Il nomme une chose : le fait de rentrer tôt.",
+              "es": "Nombra una cosa: el hecho de volver temprano.",
+              "id": "Menamai suatu hal: tindakan pulang cepat."
+            }
+          ],
+          "why": {
+            "en": "With a falling voice の is the んです of friends: it hands over the reason.",
+            "fr": "Quand la voix descend, の est le んです des amis : il donne la raison.",
+            "es": "Con la voz que baja, の es el んです de los amigos: da la razón.",
+            "id": "Dengan nada turun, の adalah んです di antara teman: ia menyampaikan alasannya."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "な before の",
+            "fr": "な devant の",
+            "es": "な ante の",
+            "id": "な sebelum の"
+          },
+          "jp": "あの店、日よう日は休みなの？",
+          "tr": {
+            "en": "Is that shop closed on Sundays?",
+            "fr": "Ce magasin est fermé le dimanche ?",
+            "es": "¿Esa tienda cierra los domingos?",
+            "id": "Toko itu tutup hari Minggu, ya?"
+          },
+          "ask": {
+            "en": "Why is there a な between 休み and の?",
+            "fr": "Pourquoi y a-t-il un な entre 休み et の ?",
+            "es": "¿Por qué hay una な entre 休み y の?",
+            "id": "Mengapa ada な di antara 休み dan の?"
+          },
+          "choices": [
+            {
+              "en": "After a noun, の needs な before it.",
+              "fr": "Après un nom, の a besoin de な devant lui.",
+              "es": "Tras un sustantivo, の necesita な delante.",
+              "id": "Setelah kata benda, の butuh な di depannya."
+            },
+            {
+              "en": "The な asks the listener to agree.",
+              "fr": "Le な demande à l'autre d'être d'accord.",
+              "es": "La な pide al otro que esté de acuerdo.",
+              "id": "な itu meminta persetujuan pendengar."
+            },
+            {
+              "en": "The な makes the question a refusal.",
+              "fr": "Le な fait de la question un refus.",
+              "es": "La な hace de la pregunta un rechazo.",
+              "id": "な itu menjadikan pertanyaannya penolakan."
+            }
+          ],
+          "why": {
+            "en": "A noun or a な-adjective takes な before の: 休みなの, しずかなの.",
+            "fr": "Un nom ou un adjectif en な prend な devant の : 休みなの, しずかなの.",
+            "es": "Un sustantivo o un adjetivo en な lleva な ante の: 休みなの, しずかなの.",
+            "id": "Kata benda atau kata sifat な memakai な sebelum の: 休みなの, しずかなの."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "の！, a firm order",
+            "fr": "の !, un ordre ferme",
+            "es": "の！, una orden firme",
+            "id": "の！, perintah tegas"
+          },
+          "jp": "もうおそいから、早くねるの！",
+          "tr": {
+            "en": "It's late now, so off to bed!",
+            "fr": "Il est tard, alors au lit !",
+            "es": "Ya es tarde, ¡así que a dormir!",
+            "id": "Sudah malam, ayo cepat tidur!"
+          },
+          "ask": {
+            "en": "A mother to her child. What does this の do?",
+            "fr": "Une mère à son enfant. Que fait ce の ?",
+            "es": "Una madre a su hijo. ¿Qué hace este の?",
+            "id": "Seorang ibu kepada anaknya. Apa fungsi の ini?"
+          },
+          "choices": [
+            {
+              "en": "It tells the child firmly to go to bed now.",
+              "fr": "Il dit fermement à l'enfant d'aller au lit.",
+              "es": "Le dice al niño con firmeza que se acueste ya.",
+              "id": "Menyuruh anak dengan tegas untuk tidur sekarang."
+            },
+            {
+              "en": "It explains that the child is asleep already.",
+              "fr": "Il explique que l'enfant dort déjà.",
+              "es": "Explica que el niño ya está dormido.",
+              "id": "Menjelaskan bahwa anaknya sudah tidur."
+            },
+            {
+              "en": "It asks the child whether it is bedtime.",
+              "fr": "Il demande à l'enfant si c'est l'heure du lit.",
+              "es": "Le pregunta al niño si es hora de dormir.",
+              "id": "Bertanya kepada anak apakah sudah waktunya tidur."
+            }
+          ],
+          "why": {
+            "en": "Said to a child, の states what is to be done, and there is nothing to discuss.",
+            "fr": "Dit à un enfant, の énonce ce qui est à faire, et cela ne se discute pas.",
+            "es": "Dicho a un niño, の enuncia lo que hay que hacer, y no se discute.",
+            "id": "Diucapkan kepada anak, の menyatakan apa yang harus dilakukan, tanpa bisa ditawar."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "〜んですか in place of の？",
+            "fr": "〜んですか au lieu de の ?",
+            "es": "〜んですか en lugar de の？",
+            "id": "〜んですか sebagai ganti の？"
+          },
+          "jp": "先生、どこへ行くんですか。",
+          "tr": {
+            "en": "Where are you going, sensei?",
+            "fr": "Où allez-vous, professeur ?",
+            "es": "¿Adónde va, profesor?",
+            "id": "Pak Guru mau ke mana?"
+          },
+          "ask": {
+            "en": "Said to a teacher. Why 行くんですか and not 行くの？",
+            "fr": "Dit à un professeur. Pourquoi 行くんですか et pas 行くの ?",
+            "es": "Dicho a un profesor. ¿Por qué 行くんですか y no 行くの？",
+            "id": "Diucapkan kepada guru. Mengapa 行くんですか, bukan 行くの？"
+          },
+          "choices": [
+            {
+              "en": "の？ is for friends; んですか asks politely.",
+              "fr": "の ? est pour les amis ; んですか est poli.",
+              "es": "の？ es para los amigos; んですか es cortés.",
+              "id": "の？ untuk teman; んですか bertanya dengan sopan."
+            },
+            {
+              "en": "の？ is for places; んですか is for people.",
+              "fr": "の ? est pour les lieux ; んですか, pour les gens.",
+              "es": "の？ es para lugares; んですか, para personas.",
+              "id": "の？ untuk tempat; んですか untuk orang."
+            },
+            {
+              "en": "の？ asks about the past, and this is now.",
+              "fr": "の ? porte sur le passé, et ici c'est maintenant.",
+              "es": "の？ pregunta por el pasado, y esto es ahora.",
+              "id": "の？ menanyakan masa lalu, padahal ini sekarang."
+            }
+          ],
+          "why": {
+            "en": "It is the same question, with the です put back: 行くの？, 行くんですか.",
+            "fr": "C'est la même question, avec です remis à sa place : 行くの ?, 行くんですか.",
+            "es": "Es la misma pregunta, con です de vuelta: 行くの？, 行くんですか.",
+            "id": "Pertanyaannya sama, dengan です dikembalikan: 行くの？, 行くんですか."
+          },
+          "pair": [
+            "行くの？",
+            "行くんですか"
+          ],
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "them": {
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Seorang teman"
+        },
+        "lines": [
+          {
+            "who": "them",
+            "jp": "あれ、のらないの？",
+            "en": "Oh, aren't you getting on?",
+            "fr": "Tiens, tu ne montes pas ?",
+            "es": "Anda, ¿no te subes?",
+            "id": "Lho, kamu tidak naik?"
+          },
+          {
+            "who": "me",
+            "jp": "うん、友だちを待っているの。",
+            "en": "No, I'm waiting for a friend, you see.",
+            "fr": "Non, c'est que j'attends quelqu'un.",
+            "es": "No, es que espero a alguien.",
+            "id": "Tidak, soalnya aku sedang menunggu teman."
+          },
+          {
+            "who": "them",
+            "jp": "そうなんだ。じゃあ、また明日ね。",
+            "en": "I see. Well, see you tomorrow.",
+            "fr": "D'accord. Alors à demain.",
+            "es": "Ya veo. Entonces, hasta mañana.",
+            "id": "Oh, begitu. Kalau begitu, sampai besok, ya."
+          }
+        ],
+        "note": {
+          "en": "の？ asks with interest and の explains, among friends; to the station staff it would be 〜んですか and 〜んです.",
+          "fr": "の ? demande avec intérêt et の explique, entre amis ; au personnel de la gare, ce serait 〜んですか et 〜んです.",
+          "es": "の？ pregunta con interés y の explica, entre amigos; al personal de la estación sería 〜んですか y 〜んです.",
+          "id": "の？ bertanya dengan minat dan の menjelaskan, di antara teman; kepada petugas stasiun, 〜んですか dan 〜んです."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "どうして走っているの？",
+            "en": "Why are you running?",
+            "fr": "Pourquoi tu cours ?",
+            "es": "¿Por qué corres?",
+            "id": "Kenapa kamu lari?"
+          },
+          "task": {
+            "en": "Explain to your friend, casually: you're taking the three o'clock train.",
+            "fr": "Explique à ton amie, familièrement : tu prends le train de trois heures.",
+            "es": "Explícale a tu amiga, en tono coloquial: vas a tomar el tren de las tres.",
+            "id": "Jelaskan kepada temanmu dengan santai: kamu naik kereta jam tiga."
+          },
+          "choices": [
+            "三時の電車にのるの。",
+            "三時の電車にのるな。",
+            "三時の電車にのろうか。"
+          ],
+          "why": {
+            "en": "の gives your reason. のるな would forbid it, and のろうか would propose taking the train together.",
+            "fr": "の donne ta raison. のるな l'interdirait, et のろうか proposerait de prendre le train ensemble.",
+            "es": "の da tu razón. のるな lo prohibiría, y のろうか propondría tomar el tren juntos.",
+            "id": "の memberikan alasanmu. のるな akan melarangnya, dan のろうか akan mengajak naik kereta bersama."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "お兄さんは、まだ学生＿＿＿？",
+          "tr": {
+            "en": "Is your brother still a student?",
+            "fr": "Ton frère est encore étudiant ?",
+            "es": "¿Tu hermano todavía es estudiante?",
+            "id": "Kakakmu masih mahasiswa?"
+          },
+          "choices": [
+            "なの",
+            "の",
+            "だの"
+          ],
+          "why": {
+            "en": "学生 is a noun, so の takes な before it: 学生なの. The だ of 学生だ never stands before this の.",
+            "fr": "学生 est un nom : の prend な devant lui, 学生なの. Le だ de 学生だ ne se met jamais devant ce の.",
+            "es": "学生 es un sustantivo, así que の lleva な delante: 学生なの. El だ de 学生だ nunca va ante este の.",
+            "id": "学生 adalah kata benda, jadi の memakai な di depannya: 学生なの. だ dari 学生だ tidak pernah berdiri sebelum の ini."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What is the speaker doing?",
+            "fr": "Que fait la personne qui parle ?",
+            "es": "¿Qué hace quien habla?",
+            "id": "Apa yang sedang dilakukan pembicara?"
+          },
+          "jp": "えっ、明日のパーティーに来ないの？",
+          "tr": {
+            "en": "What, you're not coming to the party tomorrow?",
+            "fr": "Quoi, tu ne viens pas à la fête demain ?",
+            "es": "¿Qué, no vienes a la fiesta mañana?",
+            "id": "Hah, kamu tidak datang ke pesta besok?"
+          },
+          "choices": [
+            {
+              "en": "Asking, surprised, whether the other is not coming.",
+              "fr": "Elle demande, avec surprise, si l'autre ne vient pas.",
+              "es": "Pregunta, con sorpresa, si el otro no va a venir.",
+              "id": "Bertanya dengan heran apakah lawan bicaranya tidak datang."
+            },
+            {
+              "en": "Telling the other person not to come tomorrow.",
+              "fr": "Elle dit à l'autre de ne pas venir demain.",
+              "es": "Le dice al otro que no venga mañana.",
+              "id": "Menyuruh lawan bicaranya untuk tidak datang besok."
+            },
+            {
+              "en": "Explaining why the speaker will stay at home tomorrow.",
+              "fr": "Elle explique pourquoi elle restera chez elle demain.",
+              "es": "Explica por qué se quedará en casa mañana.",
+              "id": "Menjelaskan mengapa pembicara akan tinggal di rumah besok."
+            }
+          ],
+          "why": {
+            "en": "The voice rises on の: it asks, and asks because the news is a surprise. To forbid it would be 来るな or 来ないで.",
+            "fr": "La voix monte sur の : c'est une question, posée parce que la nouvelle surprend. Interdire serait 来るな ou 来ないで.",
+            "es": "La voz sube en の: es una pregunta, hecha porque la noticia sorprende. Prohibirlo sería 来るな o 来ないで.",
+            "id": "Nadanya naik di の: ini pertanyaan, diajukan karena kabarnya mengejutkan. Melarang adalah 来るな atau 来ないで."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "先月の旅行、だれと＿＿＿？",
+          "tr": {
+            "en": "Who did you go with on last month's trip?",
+            "fr": "Avec qui es-tu parti en voyage le mois dernier ?",
+            "es": "¿Con quién fuiste al viaje del mes pasado?",
+            "id": "Bulan lalu kamu jalan-jalan sama siapa?"
+          },
+          "choices": [
+            "行ったの",
+            "行くの",
+            "行ったな"
+          ],
+          "why": {
+            "en": "The trip is over, so the verb is in the plain past: 行ったの？ 行くの？ asks about a trip to come, and な does not ask.",
+            "fr": "Le voyage est passé, le verbe est donc au passé neutre : 行ったの ? 行くの ? porte sur un voyage à venir, et な n'interroge pas.",
+            "es": "El viaje ya pasó, así que el verbo va en pasado llano: 行ったの？ 行くの？ pregunta por un viaje futuro, y な no pregunta.",
+            "id": "Perjalanannya sudah lewat, jadi kata kerjanya lampau bentuk biasa: 行ったの？ 行くの？ menanyakan perjalanan yang akan datang, dan な tidak bertanya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your friend asks why you're not having any beer. Explain that you came by car.",
+            "fr": "Ton ami demande pourquoi tu ne prends pas de bière. Explique que tu es là en voiture.",
+            "es": "Tu amigo pregunta por qué no tomas cerveza. Explícale que viniste en auto.",
+            "id": "Temanmu bertanya kenapa kamu tidak minum bir. Jelaskan bahwa kamu datang naik mobil."
+          },
+          "choices": [
+            "今日は車で来たの。",
+            "今日は車で来たの？",
+            "今日は車で来るの。"
+          ],
+          "why": {
+            "en": "You are giving a reason, so の falls: 来たの。 With a rising voice you would be asking your friend, and 来るの speaks of a trip you have not made yet.",
+            "fr": "Tu donnes une raison, donc の descend : 来たの。 En montant, tu interrogerais ton ami, et 来るの parle d'un trajet pas encore fait.",
+            "es": "Das una razón, así que の baja: 来たの。 Si la voz subiera, le preguntarías a tu amigo, y 来るの habla de un viaje que aún no haces.",
+            "id": "Kamu memberi alasan, jadi の turun: 来たの。 Dengan nada naik kamu justru bertanya kepada temanmu, dan 来るの membicarakan perjalanan yang belum dilakukan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "An older sister to her little brother. What is she saying?",
+            "fr": "Une grande sœur à son petit frère. Que dit-elle ?",
+            "es": "Una hermana mayor a su hermanito. ¿Qué le dice?",
+            "id": "Seorang kakak kepada adik laki-lakinya. Apa yang ia katakan?"
+          },
+          "jp": "ほら、もうなかないの。",
+          "tr": {
+            "en": "Come on, no more crying.",
+            "fr": "Allez, on ne pleure plus.",
+            "es": "Vamos, ya no llores.",
+            "id": "Ayo, jangan menangis lagi."
+          },
+          "choices": [
+            {
+              "en": "Come on, stop crying now.",
+              "fr": "Allez, arrête de pleurer.",
+              "es": "Vamos, deja de llorar ya.",
+              "id": "Ayo, berhenti menangis."
+            },
+            {
+              "en": "Oh, have you stopped crying?",
+              "fr": "Tiens, tu as fini de pleurer ?",
+              "es": "Anda, ¿ya dejaste de llorar?",
+              "id": "Wah, kamu sudah berhenti menangis?"
+            },
+            {
+              "en": "You never cry, do you?",
+              "fr": "Tu ne pleures jamais, toi ?",
+              "es": "Tú nunca lloras, ¿verdad?",
+              "id": "Kamu tidak pernah menangis, ya?"
+            }
+          ],
+          "why": {
+            "en": "After ない, the falling の tells a child what not to do, kindly but firmly: もうなかないの。",
+            "fr": "Après ない, の qui descend dit à un enfant ce qu'il ne doit pas faire, gentiment mais fermement : もうなかないの。",
+            "es": "Tras ない, el の que baja le dice a un niño lo que no debe hacer, con cariño y firmeza: もうなかないの。",
+            "id": "Setelah ない, の bernada turun memberi tahu anak apa yang tidak boleh dilakukan, lembut tetapi tegas: もうなかないの。"
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "どうしてきのう、学校を休んだ＿＿＿？",
+        "tr": {
+          "en": "Why did you miss school yesterday?",
+          "fr": "Pourquoi tu as manqué l'école hier ?",
+          "es": "¿Por qué faltaste ayer a la escuela?",
+          "id": "Kenapa kemarin kamu tidak masuk sekolah?"
+        },
+        "choices": [
+          "の",
+          "よ",
+          "ね"
+        ],
+        "why": {
+          "en": "どうして asks for a reason, and の？ is how friends ask for one. よ tells and ね seeks agreement: neither can ask « why ».",
+          "fr": "どうして demande une raison, et の ? est la façon de la demander entre amis. よ informe et ね cherche l'accord : aucun ne peut demander « pourquoi ».",
+          "es": "どうして pide una razón, y の？ es como la piden los amigos. よ informa y ね busca acuerdo: ninguno puede preguntar «por qué».",
+          "id": "どうして menanyakan alasan, dan の？ adalah cara teman menanyakannya. よ memberi tahu dan ね mencari persetujuan: keduanya tidak bisa bertanya “kenapa”."
+        }
+      },
+      {
+        "jp": "土よう日は、いつもひま＿＿＿？",
+        "tr": {
+          "en": "Are you always free on Saturdays?",
+          "fr": "Tu es toujours libre le samedi ?",
+          "es": "¿Siempre estás libre los sábados?",
+          "id": "Kamu selalu senggang hari Sabtu?"
+        },
+        "choices": [
+          "なの",
+          "の",
+          "だの"
+        ],
+        "why": {
+          "en": "ひま is a な-adjective, so の takes な before it: ひまなの？",
+          "fr": "ひま est un adjectif en な : の prend な devant lui, ひまなの ?",
+          "es": "ひま es un adjetivo en な, así que の lleva な delante: ひまなの？",
+          "id": "ひま adalah kata sifat な, jadi の memakai な di depannya: ひまなの？"
+        },
+        "slips": [
+          "の",
+          "だの"
+        ]
+      },
+      {
+        "jp": "ごめん、明日は行けない＿＿＿。アルバイトがあるから。",
+        "tr": {
+          "en": "Sorry, I can't go tomorrow, you see. I have my part-time job.",
+          "fr": "Pardon, c'est que je ne peux pas venir demain. J'ai mon petit boulot.",
+          "es": "Perdón, es que mañana no puedo ir. Tengo mi trabajo de medio tiempo.",
+          "id": "Maaf, besok aku tidak bisa pergi, soalnya ada kerja paruh waktu."
+        },
+        "choices": [
+          "の",
+          "か",
+          "っけ"
+        ],
+        "why": {
+          "en": "You are giving your friend the reason, so の closes the sentence. か would ask, and っけ would check something half remembered.",
+          "fr": "Tu donnes la raison à ton ami, donc の ferme la phrase. か interrogerait, et っけ vérifierait un souvenir flou.",
+          "es": "Le das la razón a tu amigo, así que の cierra la oración. か preguntaría, y っけ comprobaría algo que se recuerda a medias.",
+          "id": "Kamu memberi alasan kepada temanmu, jadi の menutup kalimatnya. か akan bertanya, dan っけ memastikan hal yang samar-samar diingat."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜てほしい",
     "structure": "verb て-form + ほしい",
     "structure_fr": "verbe forme en て + ほしい",
@@ -25324,6 +26550,593 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "〜なあ",
+    "structure": "plain form + なあ",
+    "structure_fr": "forme neutre + なあ",
+    "structure_es": "forma llana + なあ",
+    "structure_id": "bentuk biasa + なあ",
+    "meaning": {
+      "en": "a feeling let out, half to oneself: how…!, I wish…",
+      "fr": "un sentiment qui s'échappe, à moitié pour soi : que…!, si seulement…",
+      "es": "un sentimiento que se escapa, medio para sí: ¡qué…!, ojalá…",
+      "id": "perasaan yang terucap, setengah kepada diri sendiri: alangkah…!, andai…"
+    },
+    "register": "casual",
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**plain form + なあ** lets a feeling out, half to yourself: いい天気だなあ (what lovely weather!). After 〜たい it is a wish, 海へ行きたいなあ (I'd love to go to the sea), and な is the same, shorter: いいな.",
+        "fr": "**forme neutre + なあ** laisse échapper un sentiment, à moitié pour soi : いい天気だなあ (quel beau temps !). Après 〜たい, c'est un souhait, 海へ行きたいなあ (j'aimerais tant aller à la mer), et な est la même chose en plus court : いいな.",
+        "es": "**forma llana + なあ** deja escapar un sentimiento, medio para sí: いい天気だなあ (¡qué buen tiempo!). Tras 〜たい es un deseo, 海へ行きたいなあ (cómo me gustaría ir al mar), y な es lo mismo, más corto: いいな.",
+        "id": "**bentuk biasa + なあ** mengungkapkan perasaan, setengah kepada diri sendiri: いい天気だなあ (cerahnya hari ini!). Setelah 〜たい menjadi keinginan, 海へ行きたいなあ (pengin sekali ke laut), dan な sama saja, lebih pendek: いいな."
+      },
+      {
+        "kind": "use",
+        "en": "- Marvelling: きれいだなあ.\n- Wishing: 日本へ行きたいなあ.\n- Envying: 新しいカメラ？いいなあ.",
+        "fr": "- S'émerveiller : きれいだなあ.\n- Souhaiter : 日本へ行きたいなあ.\n- Envier : 新しいカメラ ? いいなあ.",
+        "es": "- Maravillarse: きれいだなあ.\n- Desear: 日本へ行きたいなあ.\n- Envidiar: 新しいカメラ？いいなあ.",
+        "id": "- Kagum: きれいだなあ.\n- Berharap: 日本へ行きたいなあ.\n- Iri: 新しいカメラ？いいなあ."
+      },
+      {
+        "kind": "careful",
+        "en": "Casual, and said to no one in particular; to share a feeling with someone, use ね. Right after a dictionary verb, in an order, な forbids: 行くな is « don't go ».",
+        "fr": "Familier, et adressé à personne en particulier ; pour partager un sentiment, ね. Juste après un verbe au dictionnaire, dans un ordre, な interdit : 行くな veut dire « n'y va pas ».",
+        "es": "Coloquial, y sin dirigirse a nadie en particular; para compartir un sentimiento, ね. Justo tras un verbo en forma diccionario, en una orden, な prohíbe: 行くな es «no vayas».",
+        "id": "Santai, dan tidak ditujukan kepada siapa pun; untuk berbagi perasaan, pakai ね. Tepat setelah kata kerja bentuk kamus, dalam perintah, な melarang: 行くな berarti “jangan pergi”."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "ね",
+        "en": "なあ is said half to yourself; ね turns to the listener and asks them to agree.",
+        "fr": "なあ se dit à moitié pour soi ; ね se tourne vers l'autre et cherche son accord.",
+        "es": "なあ se dice medio para sí; ね se dirige al otro y busca su acuerdo.",
+        "id": "なあ diucapkan setengah kepada diri sendiri; ね menghadap pendengar dan meminta persetujuan."
+      },
+      {
+        "pattern": "〜かな",
+        "en": "なあ lets out what you feel; かな wonders about what you don't know.",
+        "fr": "なあ laisse échapper ce qu'on ressent ; かな s'interroge sur ce qu'on ignore.",
+        "es": "なあ deja salir lo que sientes; かな se pregunta por lo que no sabes.",
+        "id": "なあ mengungkapkan yang kamu rasakan; かな bertanya-tanya tentang yang tidak kamu ketahui."
+      },
+      {
+        "pattern": "〜な（禁止）",
+        "en": "なあ sighs or marvels; the な of an order, after a dictionary verb, forbids.",
+        "fr": "なあ soupire ou s'émerveille ; le な d'un ordre, après un verbe au dictionnaire, interdit.",
+        "es": "なあ suspira o se maravilla; la な de una orden, tras un verbo en forma diccionario, prohíbe.",
+        "id": "なあ mendesah atau mengagumi; な dalam perintah, setelah kata kerja bentuk kamus, melarang."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "ああ、今日はいい天気だなあ。",
+        "en": "Ah, what lovely weather today!",
+        "fr": "Ah, quel beau temps aujourd'hui !",
+        "es": "Ah, ¡qué buen tiempo hace hoy!",
+        "id": "Ah, cerah sekali hari ini!",
+        "register": "casual"
+      },
+      {
+        "jp": "夏休みに、海へ行きたいなあ。",
+        "en": "I'd love to go to the sea in the summer holidays.",
+        "fr": "J'aimerais tant aller à la mer pendant les vacances d'été.",
+        "es": "Cómo me gustaría ir al mar en las vacaciones de verano.",
+        "id": "Pengin sekali ke laut waktu libur musim panas.",
+        "register": "casual"
+      },
+      {
+        "jp": "この花、とてもきれいだなあ。",
+        "en": "These flowers are so beautiful!",
+        "fr": "Que ces fleurs sont belles !",
+        "es": "¡Qué bonitas son estas flores!",
+        "id": "Bunga ini cantik sekali!",
+        "register": "casual"
+      },
+      {
+        "jp": "新しいカメラか。いいなあ。",
+        "en": "A new camera? Lucky you!",
+        "fr": "Un nouvel appareil photo ? La chance !",
+        "es": "¿Una cámara nueva? ¡Qué envidia!",
+        "id": "Kamera baru? Enaknya!",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "いいなあ, to envy",
+            "fr": "いいなあ, pour envier",
+            "es": "いいなあ, para envidiar",
+            "id": "いいなあ, untuk iri"
+          },
+          "jp": "来週からハワイ？いいなあ。",
+          "tr": {
+            "en": "Hawaii from next week? Lucky you!",
+            "fr": "Hawaï à partir de la semaine prochaine ? La chance !",
+            "es": "¿Hawái desde la próxima semana? ¡Qué envidia!",
+            "id": "Hawaii mulai minggu depan? Enaknya!"
+          },
+          "ask": {
+            "en": "A friend is off on holiday. What does いいなあ say?",
+            "fr": "Une amie part en vacances. Que dit いいなあ ?",
+            "es": "Una amiga se va de vacaciones. ¿Qué dice いいなあ?",
+            "id": "Seorang teman akan berlibur. Apa arti いいなあ?"
+          },
+          "choices": [
+            {
+              "en": "How lucky: I wish I were going.",
+              "fr": "Quelle chance : moi aussi j'irais bien.",
+              "es": "Qué suerte: ojalá fuera yo también.",
+              "id": "Beruntungnya: aku juga ingin ikut."
+            },
+            {
+              "en": "It's fine by me: off you go.",
+              "fr": "D'accord pour moi : tu peux y aller.",
+              "es": "Por mí está bien: puedes irte.",
+              "id": "Aku tidak keberatan: pergilah."
+            },
+            {
+              "en": "It's good weather for a holiday.",
+              "fr": "Il fait un temps idéal pour des vacances.",
+              "es": "Hace buen tiempo para vacaciones.",
+              "id": "Cuacanya bagus untuk berlibur."
+            }
+          ],
+          "why": {
+            "en": "いいなあ is the word for envy: what the other has is good, and it is not mine.",
+            "fr": "いいなあ est le mot de l'envie : ce que l'autre a est bien, et ce n'est pas à moi.",
+            "es": "いいなあ es la palabra de la envidia: lo que tiene el otro es bueno, y no es mío.",
+            "id": "いいなあ adalah kata untuk iri: yang dimiliki orang lain itu bagus, dan bukan milikku."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "な, the short form",
+            "fr": "な, la forme courte",
+            "es": "な, la forma corta",
+            "id": "な, bentuk pendek"
+          },
+          "jp": "もう少し休みたいな。",
+          "tr": {
+            "en": "I'd like to rest a little longer.",
+            "fr": "J'aimerais bien me reposer encore un peu.",
+            "es": "Me gustaría descansar un poco más.",
+            "id": "Pengin istirahat sebentar lagi."
+          },
+          "ask": {
+            "en": "な alone, murmured. What does it say?",
+            "fr": "な tout seul, murmuré. Que dit-il ?",
+            "es": "な sola, en un murmullo. ¿Qué dice?",
+            "id": "な saja, digumamkan. Apa artinya?"
+          },
+          "choices": [
+            {
+              "en": "A wish: I'd like to rest some more.",
+              "fr": "Un souhait : me reposer encore un peu.",
+              "es": "Un deseo: descansar un poco más.",
+              "id": "Keinginan: istirahat sebentar lagi."
+            },
+            {
+              "en": "An order: you must not rest any more.",
+              "fr": "Un ordre : tu ne dois plus te reposer.",
+              "es": "Una orden: ya no debes descansar.",
+              "id": "Perintah: kamu tidak boleh istirahat lagi."
+            },
+            {
+              "en": "A question: may I rest some more?",
+              "fr": "Une question : puis-je encore me reposer ?",
+              "es": "Una pregunta: ¿puedo descansar más?",
+              "id": "Pertanyaan: bolehkah istirahat lagi?"
+            }
+          ],
+          "why": {
+            "en": "After 〜たい, な and なあ say the same wish; the short one is a little lighter.",
+            "fr": "Après 〜たい, な et なあ disent le même souhait ; le plus court est un peu plus léger.",
+            "es": "Tras 〜たい, な y なあ dicen el mismo deseo; la corta es un poco más ligera.",
+            "id": "Setelah 〜たい, な dan なあ menyatakan keinginan yang sama; yang pendek sedikit lebih ringan."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "な after a verb: don't!",
+            "fr": "な après un verbe : interdit !",
+            "es": "な tras un verbo: ¡no!",
+            "id": "な setelah kata kerja: jangan!"
+          },
+          "jp": "ここで写真をとるな！",
+          "tr": {
+            "en": "Don't take photos here!",
+            "fr": "Ne prends pas de photos ici !",
+            "es": "¡No saques fotos aquí!",
+            "id": "Jangan memotret di sini!"
+          },
+          "ask": {
+            "en": "Shouted, right after とる. What is being said?",
+            "fr": "Crié, juste après とる. Que dit-on ?",
+            "es": "Gritado, justo tras とる. ¿Qué se dice?",
+            "id": "Diteriakkan, tepat setelah とる. Apa yang dikatakan?"
+          },
+          "choices": [
+            {
+              "en": "An order: no photos here!",
+              "fr": "Un ordre : pas de photos ici !",
+              "es": "Una orden: ¡nada de fotos aquí!",
+              "id": "Perintah: dilarang memotret di sini!"
+            },
+            {
+              "en": "A wish: I'd love a photo here!",
+              "fr": "Un souhait : j'aimerais une photo ici !",
+              "es": "Un deseo: ¡quiero una foto aquí!",
+              "id": "Keinginan: pengin foto di sini!"
+            },
+            {
+              "en": "A marvel: what a photo this is!",
+              "fr": "Une admiration : quelle photo !",
+              "es": "Una admiración: ¡qué foto!",
+              "id": "Kekaguman: bagusnya foto ini!"
+            }
+          ],
+          "why": {
+            "en": "After a dictionary verb said as an order, な forbids; the wish would be とりたいな.",
+            "fr": "Après un verbe au dictionnaire dit comme un ordre, な interdit ; le souhait serait とりたいな.",
+            "es": "Tras un verbo en forma diccionario dicho como orden, な prohíbe; el deseo sería とりたいな.",
+            "id": "Setelah kata kerja bentuk kamus yang diucapkan sebagai perintah, な melarang; keinginannya adalah とりたいな."
+          },
+          "pair": [
+            "とるな",
+            "とりたいな"
+          ],
+          "kind": "trap"
+        },
+        {
+          "notion": {
+            "en": "ね in place of なあ",
+            "fr": "ね au lieu de なあ",
+            "es": "ね en lugar de なあ",
+            "id": "ね sebagai ganti なあ"
+          },
+          "jp": "今日はさむいですね。",
+          "tr": {
+            "en": "It's cold today, isn't it?",
+            "fr": "Il fait froid aujourd'hui, n'est-ce pas ?",
+            "es": "Hoy hace frío, ¿verdad?",
+            "id": "Hari ini dingin, ya."
+          },
+          "ask": {
+            "en": "Said to a neighbour. Why ね and not なあ?",
+            "fr": "Dit à un voisin. Pourquoi ね et pas なあ ?",
+            "es": "Dicho a un vecino. ¿Por qué ね y no なあ?",
+            "id": "Diucapkan kepada tetangga. Mengapa ね, bukan なあ?"
+          },
+          "choices": [
+            {
+              "en": "ね turns to the other; なあ is said to oneself.",
+              "fr": "ね se tourne vers l'autre ; なあ se dit pour soi.",
+              "es": "ね se dirige al otro; なあ se dice para sí.",
+              "id": "ね untuk orang lain; なあ untuk diri sendiri."
+            },
+            {
+              "en": "ね is for the cold; なあ is for the heat.",
+              "fr": "ね est pour le froid ; なあ, pour la chaleur.",
+              "es": "ね es para el frío; なあ, para el calor.",
+              "id": "ね untuk dingin; なあ untuk panas."
+            },
+            {
+              "en": "ね is sure of it; なあ is only a guess.",
+              "fr": "ね en est certain ; なあ ne fait que supposer.",
+              "es": "ね está seguro; なあ solo supone.",
+              "id": "ね berarti yakin; なあ hanya menduga."
+            }
+          ],
+          "why": {
+            "en": "With a neighbour you share the remark: ね invites them to agree, politely after です.",
+            "fr": "Avec un voisin, on partage la remarque : ね l'invite à être d'accord, poliment après です.",
+            "es": "Con un vecino compartes el comentario: ね lo invita a estar de acuerdo, con cortesía tras です.",
+            "id": "Dengan tetangga, kamu berbagi komentar: ね mengajaknya setuju, dengan sopan setelah です."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "them": {
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Seorang teman"
+        },
+        "lines": [
+          {
+            "who": "me",
+            "jp": "わあ、海が見える。きれいだなあ。",
+            "en": "Oh, you can see the sea. How beautiful!",
+            "fr": "Oh, on voit la mer. Que c'est beau !",
+            "es": "¡Oh, se ve el mar! ¡Qué bonito!",
+            "id": "Wah, lautnya kelihatan. Indahnya!"
+          },
+          {
+            "who": "them",
+            "jp": "ほんとうだね。",
+            "en": "It really is.",
+            "fr": "C'est vrai.",
+            "es": "Es verdad.",
+            "id": "Iya, benar."
+          },
+          {
+            "who": "me",
+            "jp": "ああ、およぎたいなあ。",
+            "en": "Ah, I'd love to go for a swim.",
+            "fr": "Ah, j'aimerais tant nager.",
+            "es": "Ah, qué ganas de nadar.",
+            "id": "Ah, pengin sekali berenang."
+          }
+        ],
+        "note": {
+          "en": "なあ lets out what you feel; ね, in your friend's answer, shares it with you.",
+          "fr": "なあ laisse échapper ce que tu ressens ; ね, dans la réponse de ton amie, le partage avec toi.",
+          "es": "なあ deja salir lo que sientes; ね, en la respuesta de tu amiga, lo comparte contigo.",
+          "id": "なあ mengungkapkan yang kamu rasakan; ね, dalam jawaban temanmu, ikut merasakannya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "来月、おきなわへ行くんだ。",
+            "en": "I'm going to Okinawa next month.",
+            "fr": "Je vais à Okinawa le mois prochain.",
+            "es": "El mes que viene voy a Okinawa.",
+            "id": "Bulan depan aku ke Okinawa."
+          },
+          "task": {
+            "en": "You'd love to go too. Let the wish out, half to yourself.",
+            "fr": "Tu aimerais y aller aussi. Laisse échapper ce souhait, à moitié pour toi.",
+            "es": "A ti también te gustaría ir. Deja salir el deseo, medio para ti.",
+            "id": "Kamu juga ingin pergi. Ungkapkan keinginan itu, setengah kepada dirimu sendiri."
+          },
+          "choices": [
+            "私も行きたいなあ。",
+            "私も行くかな。",
+            "私も行ったよ。"
+          ],
+          "why": {
+            "en": "行きたいなあ sighs a wish. 行くかな wonders whether you will go, and 行ったよ tells your friend that you have been.",
+            "fr": "行きたいなあ soupire un souhait. 行くかな se demande si tu iras, et 行ったよ annonce que c'est déjà fait.",
+            "es": "行きたいなあ suspira un deseo. 行くかな se pregunta si irás, y 行ったよ cuenta que ya estuviste.",
+            "id": "行きたいなあ mendesahkan keinginan. 行くかな bertanya-tanya apakah kamu akan pergi, dan 行ったよ memberi tahu bahwa kamu sudah pernah."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What is the speaker feeling?",
+            "fr": "Que ressent la personne ?",
+            "es": "¿Qué siente quien habla?",
+            "id": "Apa yang dirasakan pembicara?"
+          },
+          "jp": "もっと日本語が上手になりたいなあ。",
+          "tr": {
+            "en": "I wish I were better at Japanese.",
+            "fr": "J'aimerais tellement progresser en japonais.",
+            "es": "Ojalá hablara mejor japonés.",
+            "id": "Andai bahasa Jepangku lebih bagus."
+          },
+          "choices": [
+            {
+              "en": "A wish to speak Japanese better.",
+              "fr": "L'envie de mieux parler japonais.",
+              "es": "Ganas de hablar mejor japonés.",
+              "id": "Keinginan untuk lebih pandai berbahasa Jepang."
+            },
+            {
+              "en": "Pride in how good their Japanese is.",
+              "fr": "La fierté de bien parler japonais.",
+              "es": "Orgullo por lo bien que habla japonés.",
+              "id": "Bangga karena bahasa Jepangnya sudah bagus."
+            },
+            {
+              "en": "Fear that their Japanese is getting worse.",
+              "fr": "La peur que son japonais baisse.",
+              "es": "Miedo de que su japonés empeore.",
+              "id": "Takut bahasa Jepangnya makin buruk."
+            }
+          ],
+          "why": {
+            "en": "なりたい says what one wants to become, and なあ sighs it. Pride would be 上手になったなあ.",
+            "fr": "なりたい dit ce qu'on voudrait devenir, et なあ le soupire. La fierté serait 上手になったなあ.",
+            "es": "なりたい dice lo que uno quiere llegar a ser, y なあ lo suspira. El orgullo sería 上手になったなあ.",
+            "id": "なりたい menyatakan yang ingin dicapai, dan なあ mendesahkannya. Bangga adalah 上手になったなあ."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "この子は、ほんとうによく食べる＿＿＿。",
+          "tr": {
+            "en": "My, this child really eats a lot!",
+            "fr": "Eh bien, cet enfant mange vraiment beaucoup !",
+            "es": "¡Vaya, cuánto come este niño!",
+            "id": "Wah, anak ini makannya banyak sekali!"
+          },
+          "choices": [
+            "なあ",
+            "だなあ",
+            "のなあ"
+          ],
+          "why": {
+            "en": "食べる is a verb, so なあ follows it directly. だ comes in only after a noun or a な-adjective: 元気だなあ.",
+            "fr": "食べる est un verbe : なあ le suit directement. だ n'apparaît qu'après un nom ou un adjectif en な : 元気だなあ.",
+            "es": "食べる es un verbo, así que なあ lo sigue directamente. だ solo aparece tras un sustantivo o adjetivo en な: 元気だなあ.",
+            "id": "食べる adalah kata kerja, jadi なあ langsung mengikutinya. だ hanya muncul setelah kata benda atau kata sifat な: 元気だなあ."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You open the window: the hills are white with snow. Say to yourself how beautiful it is.",
+            "fr": "Tu ouvres la fenêtre : les collines sont blanches de neige. Dis pour toi que c'est beau.",
+            "es": "Abres la ventana: los cerros están blancos de nieve. Di para ti qué bonito es.",
+            "id": "Kamu membuka jendela: bukit-bukit putih oleh salju. Katakan pada dirimu betapa indahnya."
+          },
+          "choices": [
+            "山がきれいだなあ。",
+            "山がきれいだったなあ。",
+            "山はきれいかな。"
+          ],
+          "why": {
+            "en": "You see it now, so it is きれいだなあ. だった looks back on a sight that is gone, and かな wonders whether it is beautiful at all.",
+            "fr": "Tu le vois maintenant : きれいだなあ. だった se souvient d'une vue passée, et かな se demande si c'est beau.",
+            "es": "Lo ves ahora: きれいだなあ. だった recuerda una vista que ya pasó, y かな se pregunta si es bonito.",
+            "id": "Kamu melihatnya sekarang: きれいだなあ. だった mengenang pemandangan yang sudah lewat, dan かな bertanya-tanya apakah itu indah."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la oración?",
+            "id": "Bentuk mana yang melengkapi kalimat ini?"
+          },
+          "jp": "先週のコンサートは、＿＿＿。",
+          "tr": {
+            "en": "Last week's concert was so much fun!",
+            "fr": "Qu'est-ce que c'était bien, le concert de la semaine dernière !",
+            "es": "¡Qué divertido estuvo el concierto de la semana pasada!",
+            "id": "Seru sekali konser minggu lalu!"
+          },
+          "choices": [
+            "たのしかったなあ",
+            "たのしいなあ",
+            "たのしかったかな"
+          ],
+          "why": {
+            "en": "The concert was last week, so the feeling looks back: たのしかったなあ. たのしいなあ is said in the middle of it, and かな doubts that it was fun.",
+            "fr": "Le concert était la semaine dernière : le sentiment se tourne vers le passé, たのしかったなあ. たのしいなあ se dit pendant, et かな doute que c'était bien.",
+            "es": "El concierto fue la semana pasada: el sentimiento mira atrás, たのしかったなあ. たのしいなあ se dice durante, y かな duda de que fuera divertido.",
+            "id": "Konsernya minggu lalu, jadi perasaannya menoleh ke belakang: たのしかったなあ. たのしいなあ diucapkan saat berlangsung, dan かな meragukan keseruannya."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "How does the speaker feel about the time?",
+            "fr": "Que pense la personne de l'heure ?",
+            "es": "¿Qué le parece la hora a quien habla?",
+            "id": "Bagaimana perasaan pembicara tentang waktunya?"
+          },
+          "jp": "もう六時か。早いなあ。",
+          "tr": {
+            "en": "Six already? How time flies!",
+            "fr": "Déjà six heures ? Que ça passe vite !",
+            "es": "¿Ya son las seis? ¡Qué rápido pasa el tiempo!",
+            "id": "Sudah jam enam? Cepat sekali waktu berlalu!"
+          },
+          "choices": [
+            {
+              "en": "It has flown: six o'clock already!",
+              "fr": "Il a filé : déjà six heures !",
+              "es": "Ha volado: ¡ya son las seis!",
+              "id": "Cepat sekali berlalu: sudah jam enam!"
+            },
+            {
+              "en": "It is slow: only six o'clock!",
+              "fr": "Il traîne : seulement six heures !",
+              "es": "Va lento: ¡apenas son las seis!",
+              "id": "Lambat sekali: baru jam enam!"
+            },
+            {
+              "en": "It is a pity: not six o'clock yet.",
+              "fr": "C'est dommage : pas encore six heures.",
+              "es": "Qué lástima: aún no son las seis.",
+              "id": "Sayang: belum jam enam."
+            }
+          ],
+          "why": {
+            "en": "もう says « already », and 早いなあ marvels at how fast the hours went.",
+            "fr": "もう dit « déjà », et 早いなあ s'étonne que les heures soient passées si vite.",
+            "es": "もう dice «ya», y 早いなあ se asombra de lo rápido que pasaron las horas.",
+            "id": "もう berarti “sudah”, dan 早いなあ heran betapa cepatnya waktu berlalu."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "この川の水は、ほんとうにつめたい＿＿＿。",
+        "tr": {
+          "en": "My, the water of this river is really cold!",
+          "fr": "Que l'eau de cette rivière est froide !",
+          "es": "¡Qué fría está el agua de este río!",
+          "id": "Wah, air sungai ini dingin sekali!"
+        },
+        "choices": [
+          "なあ",
+          "っけ",
+          "だろう"
+        ],
+        "why": {
+          "en": "You feel the cold and let it out: なあ. っけ would check something half remembered, and だろう would only guess.",
+          "fr": "Tu sens le froid et tu le laisses échapper : なあ. っけ vérifierait un souvenir flou, et だろう ne ferait que supposer.",
+          "es": "Sientes el frío y lo dejas salir: なあ. っけ comprobaría algo que se recuerda a medias, y だろう solo supondría.",
+          "id": "Kamu merasakan dinginnya dan mengungkapkannya: なあ. っけ memastikan hal yang samar diingat, dan だろう hanya menduga."
+        }
+      },
+      {
+        "jp": "わあ、大きい＿＿＿。こんな犬は、はじめて見た。",
+        "tr": {
+          "en": "Wow, how big it is! I've never seen a dog like this.",
+          "fr": "Oh, qu'il est grand ! Je n'avais jamais vu un chien pareil.",
+          "es": "¡Vaya, qué grande es! Nunca había visto un perro así.",
+          "id": "Wah, besar sekali! Baru kali ini aku melihat anjing seperti ini."
+        },
+        "choices": [
+          "なあ",
+          "だなあ",
+          "っけ"
+        ],
+        "why": {
+          "en": "大きい is an い-adjective, so なあ follows it directly: 大きいなあ. だなあ is for nouns and な-adjectives: きれいだなあ.",
+          "fr": "大きい est un adjectif en い : なあ le suit directement, 大きいなあ. だなあ va avec les noms et les adjectifs en な : きれいだなあ.",
+          "es": "大きい es un adjetivo en い, así que なあ lo sigue directamente: 大きいなあ. だなあ va con sustantivos y adjetivos en な: きれいだなあ.",
+          "id": "大きい adalah kata sifat い, jadi なあ langsung mengikutinya: 大きいなあ. だなあ untuk kata benda dan kata sifat な: きれいだなあ."
+        },
+        "slips": [
+          "だなあ"
+        ]
+      },
+      {
+        "jp": "いつか、月へ行ってみたい＿＿＿。",
+        "tr": {
+          "en": "How I'd love to go to the moon someday!",
+          "fr": "Comme j'aimerais aller sur la Lune un jour !",
+          "es": "¡Cómo me gustaría ir a la Luna algún día!",
+          "id": "Pengin sekali suatu hari pergi ke bulan!"
+        },
+        "choices": [
+          "なあ",
+          "っけ",
+          "だろう"
+        ],
+        "why": {
+          "en": "行ってみたいなあ sighs a dream of your own. だろう would guess at someone else's, and っけ would check a memory.",
+          "fr": "行ってみたいなあ soupire ton propre rêve. だろう supposerait celui de quelqu'un d'autre, et っけ vérifierait un souvenir.",
+          "es": "行ってみたいなあ suspira un sueño tuyo. だろう supondría el de otra persona, y っけ comprobaría un recuerdo.",
+          "id": "行ってみたいなあ mendesahkan impianmu sendiri. だろう menduga impian orang lain, dan っけ memastikan ingatan."
+        }
+      }
+    ]
   },
   {
     "pattern": "〜のは〜だ",

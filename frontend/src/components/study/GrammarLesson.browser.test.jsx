@@ -143,6 +143,13 @@ describe('the grammar lesson', () => {
     expect(mixed.container.querySelector('.gl-formula__pat').textContent).toBe('です・だ')
   })
 
+  it('sets two constructions on two lines, no pattern of one in the slot of the other', async () => {
+    const screen = await mount(<GrammarLesson point={{ ...RICH, structure: 'plain form + おかげで ／ noun + の + おかげで' }} variant="sheet" />)
+    const lines = [...screen.container.querySelectorAll('.gl-sec--structure .gl-formula')]
+    expect(lines.map(l => [...l.querySelectorAll('.gl-formula__slot')].map(s => s.textContent))).toEqual([['plain form'], ['noun']])
+    expect(lines[1].getBoundingClientRect().top).toBeGreaterThanOrEqual(lines[0].getBoundingClientRect().bottom)
+  })
+
   it('makes a compare row a door where a shell can open one, and a fact where it cannot', async () => {
     const onCompare = vi.fn()
     const screen = await mount(<GrammarLesson point={RICH} variant="sheet" onCompare={onCompare} />)

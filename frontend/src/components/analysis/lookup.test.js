@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lineLookup, lookupKey, partLookup, pointOn, tokenLookup, wordLookup } from './lookup'
+import { grammarLookup, lineLookup, lookupKey, partLookup, pointOn, tokenLookup, wordLookup } from './lookup'
 
 describe('tokenLookup', () => {
   it('opens a deck word on its lemma', () => {
@@ -70,5 +70,21 @@ describe('lineLookup', () => {
     const no = (start, line) => lookupKey(partLookup(at('の', start, { pos: 'particle' }), { text: line }))
     expect(no(1, '君のなの')).not.toBe(no(3, '君のなの'))
     expect(no(1, '君のなの')).not.toBe(no(1, '猫の'))
+  })
+})
+
+// ── The use a lesson has on this line (plan 362) ──
+describe('a lesson of several uses, opened from a line', () => {
+  const tte = use => ({ raw_id: 'grammar_N4_〜って', pattern: '〜って', use })
+  const quotes = { en: 'quotes', fr: 'cite', es: 'cita' }
+  const rumour = { en: 'they say', fr: 'il paraît', es: 'dicen' }
+
+  it('carries the use, and is another card where the use is another', () => {
+    expect(grammarLookup(tte(quotes))).toEqual({ category: 'grammar', id: 'grammar_N4_〜って', use: quotes })
+    expect(lookupKey(grammarLookup(tte(quotes)))).not.toBe(lookupKey(grammarLookup(tte(rumour))))
+  })
+
+  it('carries nothing for a lesson of one use', () => {
+    expect(grammarLookup(tte(undefined))).toEqual({ category: 'grammar', id: 'grammar_N4_〜って' })
   })
 })

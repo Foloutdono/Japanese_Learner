@@ -276,6 +276,15 @@ runtime purpose.
   the points written inside it. One that is a clause as often (何でもない,
   この前) stays in its words. Every lit part opens: a word its card, a
   point its lesson, anything else its own page (`PartFrame`).
+  A point of speech (〜の（文末）, 〜って, 〜わ, 〜じゃ／〜のう（役割語）,
+  〜や／〜へん／〜ねん（関西弁）: `grammar_detect.SPOKEN_POINTS`) is read
+  off the use `particle_glosses.key_at` finds, never off its letters,
+  which ordinary words hold everywhere; it is blind to the substring gate
+  (`difficulty.GATE_BLIND`), does not stop a set phrase from folding
+  (どうしたの), and carries the use it has on the line (`use`, printed for
+  the lesson's own gloss by `grammarGloss`, on the line's cards and on the
+  lesson a tap opens from it). A structure of two constructions
+  ("A + X ／ B + Y") is a formula a line (`lessonText.formulaLines`).
 - **A breakdown rule is held to text it was not written for (plan
   272).** A rule found on one sentence is decided by what any sentence
   says (its clause, the verb that governs it, the word it modifies),

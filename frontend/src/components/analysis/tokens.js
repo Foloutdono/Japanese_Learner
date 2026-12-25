@@ -1,5 +1,6 @@
 import { coversToken } from './grammarSpans'
 import { kanaToRomaji } from '../../lib/romaji'
+import { weld } from '../../locales/frenchSpacing'
 
 // The token's state and reading on a sentence line, shared by the
 // breakdown's layouts and the desk's subtitle line (plan 134). A module
@@ -126,5 +127,6 @@ export function wordGloss(tok, lang) {
   const entry = tok?.vocab_match?.entry
   if (entry) return (lang !== 'en' && entry[`meaning_${lang}`]) || entry.meaning || ''
   const own = tok?.gloss
-  return (own && ((lang !== 'en' && own[lang]) || own.en)) || ''
+  const line = (own && ((lang !== 'en' && own[lang]) || own.en)) || ''
+  return lang === 'fr' ? weld(line) : line
 }

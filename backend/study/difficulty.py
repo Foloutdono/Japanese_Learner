@@ -357,7 +357,14 @@ EXTRA_MARKERS: dict[str, tuple[str, ...]] = {
 # reduces to 別に which 特別に contains. Defined once, in
 # study/grammar_detect, and imported here under the name the gate has
 # always used -- two copies of a list like this drift.
-GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS
+# Beside them, the points of speech (plan 362), which the detector finds by
+# what stands around them and a substring finds everywhere: ったら is in
+# 雨がふったら, たって in うたって, やがる in いやがる, もん in 問題 written
+# in kana, へん in たいへん, に限 in the verb 限る.
+GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | {
+    "〜って", "〜なあ", "〜もん", "〜たって", "〜ってば／〜ったら", "〜やがる", "〜に限る",
+    "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
+}
 
 
 @lru_cache(maxsize=1)

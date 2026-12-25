@@ -80,13 +80,18 @@ export function rowsOf(tokens) {
 // + ます), which ride it as tags rather than taking a number. A word of
 // speech the course has no rule for -- ぞ, かしら, the negative ん --
 // carries the line the server wrote for it (`gloss`, plan 272), and a
-// row is the one place that line is read.
+// row is the one place that line is read. Where a lesson teaches it
+// (plan 362) the point carries that line (`use`), and its card prints it:
+// no row says it twice.
+const hasLesson = (tok, grammar) => grammar.some(p => p.use && coversToken(p, tok))
+
 export function wordRowsOf(analysis) {
   const tokens = analysis?.tokens ?? analysis?.words ?? []
   const grammar = analysis?.grammar ?? []
   const endings = grammar.filter(isEnding)
   return rowsOf(tokens)
-    .filter(row => row.head.vocab_match || row.head.gloss || lineState(row.head, grammar) !== 'particle')
+    .filter(row => row.head.vocab_match || (row.head.gloss && !hasLesson(row.head, grammar))
+      || lineState(row.head, grammar) !== 'particle')
     .map(row => ({
       ...row,
       endings: endings.filter(p => row.tokens.some(tok => coversToken(p, tok))),

@@ -113,6 +113,9 @@ def _grammar_entries(sentence: str, morphemes=None) -> list[dict]:
     pieces (frontend grammarSpans.js); the tokens a point covers are
     the pieces' tokens (_attach_grammar).
     """
+    if morphemes is None:
+        morphemes = morphology.tokenize(sentence)
+    places = {m.start: i for i, m in enumerate(morphemes or ())}
     out = []
     for hit in grammar_detect.hits(sentence, morphemes):
         pattern, level = hit["pattern"], hit["level"]
@@ -134,6 +137,11 @@ def _grammar_entries(sentence: str, morphemes=None) -> list[dict]:
             # cached and handed around, and nothing downstream may be
             # able to edit the catalogue through it.
             "meaning": dict(meaning) if isinstance(meaning, dict) else (meaning or ""),
+            # One lesson, several uses (plan 362): 〜って quotes, names a
+            # topic or closes on hearsay, and the line says which it is
+            # here. None of a point whose lesson is one use.
+            **({"use": dict(use)} if pattern in grammar_detect.SPEECH and hit["start"] in places
+               and (use := particle_glosses.gloss(morphemes, places[hit["start"]])) else {}),
             "structure": entry.get("structure", ""),
             # The formation line in French (plan 215), Spanish (plan 302)
             # and Indonesian (plan 312), beside the English, as `meaning`
@@ -1852,7 +1860,11 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
     # resolve_pool_compound asks of it.
     pool_hits = [hit or (j in ruled) for j, hit in enumerate(deck_hits)]
     # What explains each morpheme before any fold: its card or a point.
-    explained = [bool(hit) or j in ruled for j, hit in enumerate(deck_hits)]
+    # (A lesson of speech on what closes a phrase explains the ending, not
+    # the phrase: どうしたの is one thing said. Nor does it stand for the
+    # part's own line, which says the use it has here, plan 362.)
+    taught = _in_grammar(morphemes, [g for g in grammar or [] if g.get("pattern") not in grammar_detect.SPEECH])
+    explained = [bool(hit) or j in taught for j, hit in enumerate(deck_hits)]
     conjunctions = _conjunction_runs(morphemes, grammar or [])
     # A word whose only points are its own forms -- エモくない, the
     # adjective's -- is still the pool's word (plan 272); one inside a
@@ -2329,9 +2341,9 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
         elif deck is None and pool is None and morphemes[i].pos == "prefix" and morphemes[i].surface in _PREFIX_GLOSSES \
                 and (morphemes[i].surface != "長" or morphemes[i].reading == "ちょう"):
             token["gloss"] = dict(_PREFIX_GLOSSES[morphemes[i].surface])
-        elif deck is None and pool is None and i not in ruled and not named and "gloss" not in token:
-            # A word of speech the course has no lesson for (plan 272):
-            # ぞ, かしら, the negative ん, the って that quotes.
+        elif deck is None and pool is None and i not in taught and not named and "gloss" not in token:
+            # A word of speech (plan 272): ぞ, かしら, the negative ん, the
+            # って that quotes -- its lesson, where it has one, beside it.
             said = particle_glosses.gloss(morphemes, i)
             if said:
                 token["gloss"] = said
@@ -2730,6 +2742,8 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # do not say them are read whole (きりがない, もしかすると), the lessons'
 # spoken twins are found (とすると, とのことだ, 知らんのじゃ), and speech
 # the tokenizer miscut is cut again (てらんない, 皮ごと, 分かったって！).
+# Fifteen lessons of speech are read (〜って, 〜わ, 〜もん, 〜たって, the sage's
+# じゃ, the west's へん), a point saying the use it has on the line (`use`).
 LOCAL_REV = 61
 
 

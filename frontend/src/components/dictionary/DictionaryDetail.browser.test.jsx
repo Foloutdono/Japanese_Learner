@@ -1726,6 +1726,19 @@ describe('the lookup sheet — a grammar point by its card id', () => {
     await screen.unmount()
   })
 
+  it('says the use the point has on the line it was opened from (plan 362)', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({ ok: true, status: 200, json: async () => ({ results: [GRAMMAR] }) })
+    const screen = await render(
+      <LangProvider>
+        <DictionaryLookupSheet id="grammar_N5_〜てから" category="grammar" use={{ en: 'the use on this line', fr: 'x', es: 'x' }}
+          session={{ access_token: 'tok' }} onClose={() => {}} />
+      </LangProvider>
+    )
+    await settle(120)
+    expect(document.querySelector('.dict-sheet .dict-plate__caption').textContent).toBe('the use on this line')
+    await screen.unmount()
+  })
+
   it('says so when the page comes back without that id, rather than opening whatever is first', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ ok: true, status: 200, json: async () => ({ results: [{ ...GRAMMAR, raw_id: 'grammar_N5_other', pattern: 'ほか' }] }) })
     const screen = await render(

@@ -14,7 +14,8 @@ import { FuriganaParts, ReadingText, splitReadingTokens } from '../study/Reading
 import { ExampleSentence, SenseNumeral } from './ExampleSentence'
 import { SentenceFrame } from './SentenceFrame'
 import { PartFrame } from './PartFrame'
-import { tokenLookup, wordLookup } from '../analysis/lookup'
+import { grammarGloss } from '../analysis/grammarGloss'
+import { grammarLookup, tokenLookup, wordLookup } from '../analysis/lookup'
 import { GrammarLesson } from '../study/GrammarLesson'
 import { StrokeOrderAnimation } from '../study/StrokeOrderAnimation'
 import { StrokeZoom } from '../study/StrokeStudy'
@@ -924,7 +925,7 @@ function headwordSize(text) {
 // without `favorites`, no deck row without `mining` and a card — and
 // with neither there is no ＋ at all: a sheet over a quiz files
 // nowhere.
-export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, onDrill, mining, favorites, band = false }) {
+export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, onDrill, mining, favorites, band = false }) {
   const { t, lang, contentMaps } = useLang()
   const map = entry.type === 'vocab' ? contentMaps?.vocab
     : entry.type === 'kanji' ? contentMaps?.kanji
@@ -1073,7 +1074,9 @@ export function DictionaryDetail({ entry, onClose, onBack, onRadicalClick, onKan
   // mistaken for the one word a caption normally carries.
   const meaningAbsent = isKanji && !firstGloss(meaning)
   const caption = isKana ? entry.romaji
-    : isGrammar ? meaning
+    // (Opened from a line, a point of several uses says the one it has
+    // there, as the line's own card does: plan 362.)
+    : isGrammar ? grammarGloss({ use, meaning }, lang)
     : meaningAbsent ? t.noMeaningRecorded
     : senses.length > 0 ? null
     : meaning
@@ -1785,11 +1788,11 @@ function useDictionaryLookup(session, term, category, lang, active, kana, id, ex
 // entry at its head. Shared by the sheet (a portal over a quiz or the
 // catalogue) and the body the desk docks beside the catalogue (plan
 // 114), so the two walk their doors the same way.
-function useLookupStack(session, { term, kana, category, id, tr, part }, exact = false, cached = false) {
+function useLookupStack(session, { term, kana, category, id, tr, part, use }, exact = false, cached = false) {
   const { lang } = useLang()
   // Reset by the caller remounting on a new term (the key it is opened
   // with is the term itself).
-  const [stack, setStack] = useState([{ term, kana, category, id, tr, part }])
+  const [stack, setStack] = useState([{ term, kana, category, id, tr, part, use }])
   const here = stack[stack.length - 1]
   // Only the first lookup is the unasked one: a door opened from it is
   // the learner's own tap and keeps the nearest match. A sentence (plan
@@ -1844,7 +1847,7 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
         onBack={back}
         onClose={onClose}
         onToken={(token, analysis) => push(wordLookup(token, analysis) ?? tokenLookup(token))}
-        onGrammar={point => openId(point?.raw_id)}
+        onGrammar={point => push(grammarLookup(point))}
       />
     )
   }
@@ -1871,6 +1874,7 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
       {!loading && entry && (
         <DictionaryDetail
           entry={entry}
+          use={here.use}
           band={band}
           onClose={onClose}
           onBack={back}
@@ -1895,9 +1899,9 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
 
 // `onSheet`: opened from inside a bottom sheet (Sheet, z 230 as a whole),
 // so it stands on the sheets' layer, not under it at the `over` 220.
-export function DictionaryLookupSheet({ term, kana, category, id, tr, part, session, mining, favorites, onClose, over = false, onSheet = false, onRadicalClick, onReview }) {
+export function DictionaryLookupSheet({ term, kana, category, id, tr, part, use, session, mining, favorites, onClose, over = false, onSheet = false, onRadicalClick, onReview }) {
   const { t } = useLang()
-  const look = useLookupStack(session, { term, kana, category, id, tr, part })
+  const look = useLookupStack(session, { term, kana, category, id, tr, part, use })
   const { here, entry } = look
   const dialogRef = useDialog(onClose, { capture: over || onSheet })
 
@@ -1930,8 +1934,8 @@ export function DictionaryLookupSheet({ term, kana, category, id, tr, part, sess
 // way. No portal, no scrim, no dialog: it is a column's content.
 // `band` (plan 126): the entry in the desk run's band layout -- the plate
 // and the learner's record in a top panel, the dictionary under it.
-export function DictionaryLookupBody({ term, kana, category, id, tr, part, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, cached = false }) {
-  const look = useLookupStack(session, { term, kana, category, id, tr, part }, exact, cached)
+export function DictionaryLookupBody({ term, kana, category, id, tr, part, use, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, cached = false }) {
+  const look = useLookupStack(session, { term, kana, category, id, tr, part, use }, exact, cached)
   // `escBack` (plan 123): a host with no way out of its own -- the run's
   // session panel, docked beside the card -- lets Escape step back out
   // of the doors opened in it, to the entry it was opened on. The key

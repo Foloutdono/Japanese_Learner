@@ -30,6 +30,15 @@ def _token(line: str, surface: str) -> dict:
     return next(t for t in analysis.analyze_local(line)["tokens"] if t["surface"] == surface)
 
 
+def _said(line: str, surface: str) -> list:
+    """What the line says of each `surface` in it: the token's own line, or
+    the use its lesson has there (`use`, plan 362)."""
+    found = analysis.analyze_local(line)
+    return [t.get("gloss") or next((g["use"] for g in found["grammar"] if "use" in g and any(
+        a <= t["start"] and t["end"] <= b for a, b in g["segments"])), None)
+            for t in found["tokens"] if t["surface"] == surface]
+
+
 def _card(line: str, surface: str) -> str:
     entry = (_token(line, surface).get("vocab_match") or {}).get("entry") or {}
     return entry.get("kanji") or entry.get("kana") or ""
@@ -61,7 +70,7 @@ class EveryPartSaysSomethingTests(unittest.TestCase):
         # A part with a card, a point or a line of its own keeps it.
         for line, surface in (("良さそうじゃの。", "じゃ"), ("良さそうじゃの。", "の"), ("鏡の中のあんたが、", "あんた")):
             self.assertNotIn("broad", _token(line, surface), line)
-        self.assertTrue(_token("さよならと共に", "と")["broad"])
+        self.assertTrue(_token("説明していると擁護しました。", "と")["broad"])
         # (a mark, and a word in Latin letters, are no part of the Japanese)
         self.assertNotIn("gloss", _token("はい、OK。", "、"))
 
@@ -85,11 +94,11 @@ class EveryPartSaysSomethingTests(unittest.TestCase):
 
     def test_the_old_copula_and_what_closes_it(self) -> None:
         for line in ("良さそうじゃの。", "そうじゃの。", "いい天気じゃのう", "雨じゃから帰る"):
-            self.assertEqual(_token(line, "じゃ")["gloss"], particle_glosses._GLOSSES["じゃ_da"], line)
-        self.assertEqual(_token("良さそうじゃの。", "の")["gloss"], particle_glosses._GLOSSES["のう"])
+            self.assertEqual(_said(line, "じゃ")[0], particle_glosses._GLOSSES["じゃ_da"], line)
+        self.assertEqual(_said("良さそうじゃの。", "の")[0], particle_glosses._GLOSSES["のう"])
         # じゃない is no old man's, and もう行くの asks.
-        self.assertNotEqual(_token("本じゃない", "じゃ").get("gloss"), particle_glosses._GLOSSES["じゃ_da"])
-        self.assertEqual(_token("もう行くの？", "の")["gloss"], particle_glosses._GLOSSES["の_explain"])
+        self.assertNotEqual(_said("本じゃない", "じゃ")[0], particle_glosses._GLOSSES["じゃ_da"])
+        self.assertEqual(_said("もう行くの？", "の")[0], particle_glosses._GLOSSES["の_explain"])
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
@@ -157,11 +166,10 @@ class ConstructionGlossTests(unittest.TestCase):
     part (particle_glosses._plan_362)."""
 
     def _says(self, line: str, surface: str, key: str) -> None:
-        self.assertEqual(_token(line, surface).get("gloss"), particle_glosses._GLOSSES[key], line)
+        self.assertEqual(_said(line, surface)[0], particle_glosses._GLOSSES[key], line)
 
     def _never(self, line: str, surface: str, key: str) -> None:
-        self.assertNotIn(particle_glosses._GLOSSES[key],
-                         [t.get("gloss") for t in analysis.analyze_local(line)["tokens"] if t["surface"] == surface], line)
+        self.assertNotIn(particle_glosses._GLOSSES[key], _said(line, surface), line)
 
     def test_each_is_said(self) -> None:
         for line, surface, key in (
