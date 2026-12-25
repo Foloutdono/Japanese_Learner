@@ -201,11 +201,12 @@ def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, warm=0., q
     within, its windows light the air before them (`warm`)."""
     x = load(f)
     h, w = x.shape[:2]
+    points = w / (maglev.LEN + maglev.GAP)
     # The grain of its glass is a third of what it weighs, and nobody sees it.
     x[..., 3] = median_filter(x[..., 3], 5)
     glass = blur((median_filter(x[..., 3], 5) < .6).astype(float), 1) * (blur(x[..., 3], 6) < .75)
     x = x + (median_filter(x, (7, 7, 1)) - x) * glass[..., None]
-    points = w / (maglev.LEN + maglev.GAP)
+    x = blur(x, (0, .016 * points, 0), mode='nearest')
     row, end = load(f'{f}.tail')[0].T * points
     tail = np.interp(np.arange(h) + .5, row, end)[:, None]     # where a car ends, each of its rows
     if rear:
@@ -220,6 +221,11 @@ def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, warm=0., q
         deep = np.clip(past * points + 1.5, 0, 1) * (past < maglev.GAP + .1) * (x[..., 3].max(1) > .5)[:, None]
         deep = deep * (1 - np.clip(x[..., 3], 0, 1))
         x = x + np.dstack([fold[:, None] * (deep * (1 - .45 * smooth(0, maglev.GAP, past)))[..., None], deep])
+        # Laid out it is shrunk along more than up, and a browser leaves such
+        # an edge in steps: it is a soft one. Nor is it seen on the crown, where
+        # it lies along the roof.
+        x = x + (blur(x, (0, .036 * points, 0)) - x) * (smooth(-.16, -.08, past) * smooth(maglev.GAP + .2, maglev.GAP + .12, past))[..., None]
+        x = x * (1 - smooth(-.02, .02, past) * smooth(row[0] + .25 * points, row[0] + .09 * points, np.arange(h))[:, None])[..., None]
         # And there it goes out, by its picture's edge.
         over = np.clip(w / points - tail / points - maglev.GAP, .06, OVER)
         x = x * smooth(maglev.GAP + over, maglev.GAP, past)[..., None]
