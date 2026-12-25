@@ -7146,6 +7146,320 @@
     }
   },
   {
+    "pattern": "〜には（目的）",
+    "reading": "〜には（もくてき）",
+    "structure": "verb dictionary form + には",
+    "structure_fr": "verbe forme dictionnaire + には",
+    "structure_es": "verbo forma diccionario + には",
+    "structure_id": "kata kerja bentuk kamus + には",
+    "meaning": {
+      "en": "to …, in order to …: for that aim, here is what it takes",
+      "fr": "pour … : pour ce but, voilà ce qu'il faut",
+      "es": "para …: para ese fin, esto es lo que hace falta",
+      "id": "untuk …: untuk tujuan itu, inilah yang diperlukan"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "A verb in its dictionary form + に (aim) + は (as for): « when it comes to doing it ». What follows is what the aim requires, costs or allows: 駅へ行く**には**、バスが便利です.",
+        "fr": "Un verbe à la forme dictionnaire + に (but) + は (quant à) : « pour ce qui est de le faire ». La suite dit ce que le but demande, coûte ou permet : 駅へ行く**には**、バスが便利です.",
+        "es": "Un verbo en forma diccionario + に (fin) + は (en cuanto a): «si se trata de hacerlo». Lo que sigue dice qué exige, cuesta o permite el fin: 駅へ行く**には**、バスが便利です.",
+        "id": "Kata kerja bentuk kamus + に (tujuan) + は (mengenai): \"kalau mau melakukannya\". Lanjutannya mengatakan apa yang dituntut, dihabiskan, atau dimungkinkan: 駅へ行く**には**、バスが便利です."
+      },
+      {
+        "kind": "use",
+        "en": "- Asking how: 予約するには、どうすればいいですか.\n- What it takes: 医者になるには、六年かかる.\n- Too much or too little: 一人で食べるには多すぎる.",
+        "fr": "- Demander comment : 予約するには、どうすればいいですか.\n- Ce qu'il faut : 医者になるには、六年かかる.\n- Trop ou pas assez : 一人で食べるには多すぎる.",
+        "es": "- Preguntar cómo: 予約するには、どうすればいいですか.\n- Lo que se necesita: 医者になるには、六年かかる.\n- Demasiado o muy poco: 一人で食べるには多すぎる.",
+        "id": "- Menanyakan cara: 予約するには、どうすればいいですか.\n- Yang diperlukan: 医者になるには、六年かかる.\n- Terlalu banyak atau sedikit: 一人で食べるには多すぎる."
+      },
+      {
+        "kind": "careful",
+        "en": "What follows judges the aim; it is not something you did for it. 日本へ行くには、お金をためた is wrong: say 行くために.",
+        "fr": "La suite juge le but ; ce n'est pas ce que tu as fait pour lui. 日本へ行くには、お金をためた est faux : dis 行くために.",
+        "es": "Lo que sigue valora el fin; no es algo que hiciste por él. 日本へ行くには、お金をためた está mal: di 行くために.",
+        "id": "Lanjutannya menilai tujuan, bukan yang kamu lakukan untuknya. 日本へ行くには、お金をためた salah: pakai 行くために."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜ために",
+        "en": "ために: I act for the aim. には: what the aim requires, whoever acts.",
+        "fr": "ために : j'agis pour le but. には : ce que le but exige, qui que ce soit.",
+        "es": "ために: actúo por el fin. には: lo que exige el fin, sea quien sea.",
+        "id": "ために: aku bertindak demi tujuan. には: apa yang dituntut tujuan, siapa pun pelakunya."
+      },
+      {
+        "pattern": "〜のに",
+        "en": "のに after a verb can also say « for doing » (切るのに使う); it names a use or a cost, with no « as for ».",
+        "fr": "のに après un verbe dit aussi « pour faire » (切るのに使う) ; il nomme un usage ou un coût, sans « quant à ».",
+        "es": "のに tras un verbo también dice «para hacer» (切るのに使う); nombra un uso o un costo, sin «en cuanto a».",
+        "id": "のに setelah kata kerja juga berarti \"untuk melakukan\" (切るのに使う); menyebut kegunaan atau biaya, tanpa \"mengenai\"."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "空港へ行くには、どのバスに乗ればいいですか。",
+        "en": "Which bus should I take to get to the airport?",
+        "fr": "Pour aller à l'aéroport, quel bus faut-il prendre ?",
+        "es": "Para ir al aeropuerto, ¿qué autobús hay que tomar?",
+        "id": "Untuk ke bandara, saya harus naik bus yang mana?"
+      },
+      {
+        "jp": "この山に登るには、いい靴が必要だ。",
+        "en": "To climb this mountain you need good shoes.",
+        "fr": "Pour gravir cette montagne, il faut de bonnes chaussures.",
+        "es": "Para subir esta montaña se necesitan buenos zapatos.",
+        "id": "Untuk mendaki gunung ini diperlukan sepatu yang bagus."
+      },
+      {
+        "jp": "会員になるには、写真が二まいいります。",
+        "en": "To become a member you need two photos.",
+        "fr": "Pour devenir membre, il faut deux photos.",
+        "es": "Para hacerse socio se necesitan dos fotos.",
+        "id": "Untuk menjadi anggota diperlukan dua lembar foto.",
+        "contrast": true
+      },
+      {
+        "jp": "外で遊ぶには、今日は寒すぎる。",
+        "en": "It's too cold today to play outside.",
+        "fr": "Il fait trop froid aujourd'hui pour jouer dehors.",
+        "es": "Hoy hace demasiado frío para jugar afuera.",
+        "id": "Hari ini terlalu dingin untuk bermain di luar."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The aim's price, not my own act",
+            "fr": "Le prix du but, pas mon geste",
+            "es": "Lo que cuesta el fin, no mi acto",
+            "id": "Harga tujuan, bukan tindakanku"
+          },
+          "jp": "この店で働くには、日本語が話せなければならない。",
+          "tr": {
+            "en": "To work in this shop you have to be able to speak Japanese.",
+            "fr": "Pour travailler dans cette boutique, il faut savoir parler japonais.",
+            "es": "Para trabajar en esta tienda hay que saber hablar japonés.",
+            "id": "Untuk bekerja di toko ini, harus bisa berbahasa Jepang."
+          },
+          "ask": {
+            "en": "What does the sentence give?",
+            "fr": "Que donne la phrase ?",
+            "es": "¿Qué da la frase?",
+            "id": "Apa yang disampaikan kalimat ini?"
+          },
+          "choices": [
+            {
+              "en": "A condition that anyone must meet.",
+              "fr": "Une condition valable pour tous.",
+              "es": "Una condición válida para todos.",
+              "id": "Syarat yang berlaku bagi siapa pun."
+            },
+            {
+              "en": "What the speaker did to be hired.",
+              "fr": "Ce que la personne fit pour l'emploi.",
+              "es": "Lo que hizo quien habla por el puesto.",
+              "id": "Yang dilakukan pembicara agar diterima."
+            },
+            {
+              "en": "The reason why the shop was opened.",
+              "fr": "La raison d'ouvrir la boutique.",
+              "es": "La razón de abrir la tienda.",
+              "id": "Alasan toko itu dibuka."
+            }
+          ],
+          "why": {
+            "en": "には sets the aim up and says what it takes. Studying in order to be hired would be 働くために勉強した.",
+            "fr": "には pose le but et dit ce qu'il exige. Étudier pour être embauché serait 働くために勉強した.",
+            "es": "には plantea el fin y dice qué exige. Estudiar para que te contraten sería 働くために勉強した.",
+            "id": "には menetapkan tujuan dan mengatakan syaratnya. Belajar agar diterima: 働くために勉強した."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "このカードを作るには、何が必要ですか。",
+            "en": "What do I need to get this card?",
+            "fr": "Pour obtenir cette carte, que faut-il ?",
+            "es": "Para sacar esta tarjeta, ¿qué se necesita?",
+            "id": "Untuk membuat kartu ini, apa yang diperlukan?"
+          },
+          {
+            "who": "them",
+            "jp": "お名前とご住所が分かるものをお願いします。",
+            "en": "Something showing your name and address, please.",
+            "fr": "Un document avec votre nom et votre adresse, s'il vous plaît.",
+            "es": "Un documento con su nombre y domicilio, por favor.",
+            "id": "Tolong sesuatu yang menunjukkan nama dan alamat Anda."
+          }
+        ],
+        "them": {
+          "en": "The clerk",
+          "fr": "L'employé",
+          "es": "El empleado",
+          "id": "Petugas"
+        },
+        "note": {
+          "en": "には puts the aim first and asks what it takes.",
+          "fr": "には pose le but d'abord et demande ce qu'il exige.",
+          "es": "には pone primero el fin y pregunta qué exige.",
+          "id": "には menaruh tujuan di depan dan menanyakan syaratnya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "美術館は、ここから歩けますか。",
+            "en": "Can I walk to the art museum from here?",
+            "fr": "On peut aller au musée à pied d'ici ?",
+            "es": "¿Se puede ir a pie al museo desde aquí?",
+            "id": "Museumnya bisa jalan kaki dari sini?"
+          },
+          "task": {
+            "en": "It's too far to go on foot. Say so.",
+            "fr": "C'est trop loin pour y aller à pied. Dis-le.",
+            "es": "Está demasiado lejos para ir a pie. Dilo.",
+            "id": "Terlalu jauh untuk berjalan kaki. Katakan."
+          },
+          "choices": [
+            "歩いて行くには遠すぎますよ。",
+            "歩いて行くために遠いですよ。",
+            "歩いて行ったら遠かったですよ。"
+          ],
+          "why": {
+            "en": "The aim measured against the distance: 行くには遠すぎる. ために needs an act, and 行ったら tells of a walk already made.",
+            "fr": "Le but mesuré à la distance : 行くには遠すぎる. ために demande un acte, et 行ったら raconte une marche déjà faite.",
+            "es": "El fin medido con la distancia: 行くには遠すぎる. ために pide un acto, y 行ったら cuenta una caminata ya hecha.",
+            "id": "Tujuan diukur dengan jarak: 行くには遠すぎる. ために butuh tindakan, dan 行ったら menceritakan jalan kaki yang sudah terjadi."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "東京で部屋を＿＿＿には、いくらぐらいかかりますか。",
+          "tr": {
+            "en": "About how much does it cost to rent a room in Tokyo?",
+            "fr": "Combien faut-il à peu près pour louer une chambre à Tokyo ?",
+            "es": "¿Cuánto cuesta más o menos alquilar un cuarto en Tokio?",
+            "id": "Kira-kira berapa biaya untuk menyewa kamar di Tokyo?"
+          },
+          "choices": [
+            "借りる",
+            "借りた",
+            "借りて"
+          ],
+          "why": {
+            "en": "The aim is a verb in its dictionary form: 借りるには.",
+            "fr": "Le but est un verbe à la forme dictionnaire : 借りるには.",
+            "es": "El fin es un verbo en forma diccionario: 借りるには.",
+            "id": "Tujuannya kata kerja bentuk kamus: 借りるには."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker think of the bag?",
+            "fr": "Que pense-t-elle du sac ?",
+            "es": "¿Qué piensa del bolso?",
+            "id": "Apa pendapatnya tentang tas itu?"
+          },
+          "jp": "旅行に持っていくには、このかばんは少し小さい。",
+          "tr": {
+            "en": "This bag is a little small to take on a trip.",
+            "fr": "Ce sac est un peu petit pour partir en voyage.",
+            "es": "Este bolso es un poco pequeño para llevarlo de viaje.",
+            "id": "Tas ini agak kecil untuk dibawa bepergian."
+          },
+          "choices": [
+            {
+              "en": "Fine perhaps, but not for a trip.",
+              "fr": "Bien peut-être, mais pas en voyage.",
+              "es": "Quizá bueno, pero no para viajar.",
+              "id": "Mungkin bagus, tetapi bukan untuk bepergian."
+            },
+            {
+              "en": "Small, and so handy on a trip.",
+              "fr": "Petit, donc pratique en voyage.",
+              "es": "Pequeño, así que práctico en viaje.",
+              "id": "Kecil, jadi praktis untuk bepergian."
+            },
+            {
+              "en": "Smaller since the last trip.",
+              "fr": "Plus petit depuis le dernier voyage.",
+              "es": "Más pequeño desde el último viaje.",
+              "id": "Mengecil sejak perjalanan lalu."
+            }
+          ],
+          "why": {
+            "en": "には sets the measure: for this aim it is too small. It says nothing against the bag otherwise.",
+            "fr": "には donne la mesure : pour ce but, il est trop petit. Rien contre le sac autrement.",
+            "es": "には da la medida: para ese fin es pequeño. Nada en contra del bolso por lo demás.",
+            "id": "には memberi ukuran: untuk tujuan ini terlalu kecil. Selebihnya tasnya tidak dicela."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Ask a teacher what it takes to pass the exam.",
+            "fr": "Demande au professeur ce qu'il faut pour réussir l'examen.",
+            "es": "Pregúntale al profesor qué hace falta para aprobar.",
+            "id": "Tanyakan kepada guru apa yang diperlukan untuk lulus ujian."
+          },
+          "choices": [
+            "試験に受かるには、何をすればいいですか。",
+            "試験に受かったので、何をすればいいですか。",
+            "試験を休むには、だれに言えばいいですか。"
+          ],
+          "why": {
+            "en": "The aim still ahead: 受かるには. 受かったので has already passed, and 休むには asks how to skip it.",
+            "fr": "Le but est devant : 受かるには. 受かったので a déjà réussi, et 休むには demande comment le manquer.",
+            "es": "El fin está por delante: 受かるには. 受かったので ya aprobó, y 休むには pregunta cómo faltar.",
+            "id": "Tujuannya masih di depan: 受かるには. 受かったので sudah lulus, dan 休むには bertanya cara tidak ikut."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending follows?",
+            "fr": "Quelle suite convient ?",
+            "es": "¿Qué sigue?",
+            "id": "Lanjutan mana yang cocok?"
+          },
+          "jp": "きれいな写真をとるには、＿＿＿。",
+          "tr": {
+            "en": "To take a beautiful picture, the light matters.",
+            "fr": "Pour prendre une belle photo, la lumière est importante.",
+            "es": "Para sacar una buena foto, la luz es importante.",
+            "id": "Untuk mengambil foto yang indah, cahaya itu penting."
+          },
+          "choices": [
+            "光が大切だ",
+            "光を見ました",
+            "早く起きました"
+          ],
+          "why": {
+            "en": "After には comes what the aim requires, not an act already done: that would follow とるために.",
+            "fr": "Après には vient ce que le but exige, pas un geste accompli : lui suivrait とるために.",
+            "es": "Tras には viene lo que el fin exige, no un acto ya hecho: eso seguiría a とるために.",
+            "id": "Setelah には datang syarat tujuan, bukan tindakan yang sudah dilakukan: itu mengikuti とるために."
+          }
+        }
+      ]
+    }
+  },
+  {
     "pattern": "〜たびに",
     "structure": "verb dictionary form/noun + の + たびに",
     "structure_fr": "verbe forme du dictionnaire/nom + の + たびに",
@@ -7579,6 +7893,320 @@
             "fr": "La première partie reste à la forme du dictionnaire même au passé : 行くたびに. Le passé se lit au dernier verbe : もらいました. もらいます est une habitude présente, et もらいたいです un souhait, pas ce qui suit à chaque fois.",
             "es": "La primera parte se queda en forma de diccionario incluso al contar el pasado: 行くたびに. El pasado va en el último verbo: もらいました. もらいます es un hábito presente, y もらいたいです un deseo, no lo que sigue cada vez.",
             "id": "Bagian pertama tetap bentuk kamus, bahkan dalam cerita masa lalu: 行くたびに. Bentuk lampau muncul di kata kerja terakhir: もらいました. もらいます adalah kebiasaan sekarang, dan もらいたいです keinginan, bukan hal yang menyusul setiap kali."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "pattern": "〜ついでに",
+    "structure": "verb dictionary form ・ た-form + ついでに ・ noun + の + ついでに",
+    "structure_fr": "verbe forme dictionnaire ・ en た + ついでに ・ nom + の + ついでに",
+    "structure_es": "verbo forma diccionario ・ en た + ついでに ・ sustantivo + の + ついでに",
+    "structure_id": "kata kerja bentuk kamus ・ bentuk た + ついでに ・ kata benda + の + ついでに",
+    "meaning": {
+      "en": "while you're at it: using one errand to do another",
+      "fr": "par la même occasion, tant qu'à faire : profiter d'une chose pour en faire une autre",
+      "es": "de paso: aprovechar una cosa para hacer otra",
+      "id": "sekalian, sambil lalu: memanfaatkan satu urusan untuk urusan lain"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "The first act is the reason you moved; the second is picked up on the way: 買い物に行く**ついでに**、手紙を出す. The main errand stands before ついでに, the extra after.",
+        "fr": "Le premier acte est la raison de bouger ; le second se fait au passage : 買い物に行く**ついでに**、手紙を出す. Le but principal est avant ついでに, le petit plus après.",
+        "es": "El primer acto es la razón de moverse; el segundo se hace de paso: 買い物に行く**ついでに**、手紙を出す. Lo principal va antes de ついでに; lo añadido, después.",
+        "id": "Tindakan pertama alasan kamu bergerak; yang kedua dilakukan sekalian: 買い物に行く**ついでに**、手紙を出す. Urusan utama sebelum ついでに, tambahannya sesudahnya."
+      },
+      {
+        "kind": "use",
+        "en": "- Out on an errand: 銀行へ行くついでに、パンを買う.\n- After a noun: 散歩のついでに、本屋に寄った.\n- By itself, « while we're at it »: ついでに、これもお願いします.",
+        "fr": "- En sortant : 銀行へ行くついでに、パンを買う.\n- Après un nom : 散歩のついでに、本屋に寄った.\n- Seul, « tant qu'on y est » : ついでに、これもお願いします.",
+        "es": "- Al salir: 銀行へ行くついでに、パンを買う.\n- Tras un sustantivo: 散歩のついでに、本屋に寄った.\n- Solo, «ya que estamos»: ついでに、これもお願いします.",
+        "id": "- Saat keluar: 銀行へ行くついでに、パンを買う.\n- Setelah kata benda: 散歩のついでに、本屋に寄った.\n- Sendiri, \"sekalian\": ついでに、これもお願いします."
+      },
+      {
+        "kind": "careful",
+        "en": "The one you came for goes first. お見舞いのついでに買い物 is fine; telling your sick friend 買い物のついでに来た says the shopping mattered more.",
+        "fr": "Ce pour quoi tu es là vient d'abord. Dire à un ami malade 買い物のついでに来た, c'est dire que les courses comptaient plus.",
+        "es": "Aquello por lo que viniste va primero. Decirle a un amigo enfermo 買い物のついでに来た es decir que importaban más las compras.",
+        "id": "Tujuan utama disebut dulu. Berkata kepada teman yang sakit 買い物のついでに来た berarti belanjanya lebih penting."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜ながら",
+        "en": "ながら does two things in the same moment (eat and talk); ついでに one after the other, on one trip.",
+        "fr": "ながら fait deux choses au même moment (manger et parler) ; ついでに l'une après l'autre, en un seul trajet.",
+        "es": "ながら hace dos cosas a la vez (comer y hablar); ついでに una tras otra, en una sola salida.",
+        "id": "ながら melakukan dua hal bersamaan (makan sambil bicara); ついでに satu setelah yang lain dalam satu perjalanan."
+      },
+      {
+        "pattern": "〜途中で",
+        "en": "途中で only says where on the way; ついでに says the second errand took advantage of the first.",
+        "fr": "途中で dit seulement où, en chemin ; ついでに dit que le second geste a profité du premier.",
+        "es": "途中で solo dice en qué punto del camino; ついでに dice que lo segundo aprovechó lo primero.",
+        "id": "途中で hanya menyebut di mana di perjalanan; ついでに berarti yang kedua memanfaatkan yang pertama."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "駅へ友だちを迎えに行くついでに、ケーキを買ってきた。",
+        "en": "While I was picking up a friend at the station, I bought a cake.",
+        "fr": "En allant chercher un ami à la gare, j'en ai profité pour acheter un gâteau.",
+        "es": "Ya que iba a buscar a un amigo a la estación, compré un pastel.",
+        "id": "Sekalian menjemput teman di stasiun, aku membeli kue.",
+        "contrast": true
+      },
+      {
+        "jp": "散歩のついでに、手紙を出してきてくれる？",
+        "en": "Since you're going for a walk, could you post this letter?",
+        "fr": "Puisque tu vas te promener, tu peux poster cette lettre ?",
+        "es": "Ya que sales a caminar, ¿me echas esta carta?",
+        "id": "Sekalian jalan-jalan, bisa tolong poskan surat ini?",
+        "register": "casual"
+      },
+      {
+        "jp": "自分の部屋をそうじしたついでに、台所もきれいにした。",
+        "en": "I cleaned my room and, while I was at it, did the kitchen too.",
+        "fr": "J'ai fait ma chambre et, tant qu'à faire, la cuisine aussi.",
+        "es": "Limpié mi cuarto y, de paso, la cocina.",
+        "id": "Aku membersihkan kamarku, sekalian dapurnya juga."
+      },
+      {
+        "jp": "京都へしゅっちょうするついでに、古い友人に会うつもりです。",
+        "en": "I'm off to Kyoto on business, and I mean to see an old friend while I'm there.",
+        "fr": "Je vais à Kyoto pour le travail et j'en profiterai pour voir un vieil ami.",
+        "es": "Voy a Kioto por trabajo y, de paso, pienso ver a un viejo amigo.",
+        "id": "Aku dinas ke Kyoto, dan sekalian ingin menemui teman lama."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The main errand comes first",
+            "fr": "Le but principal vient d'abord",
+            "es": "Lo principal va primero",
+            "id": "Urusan utama disebut dulu"
+          },
+          "jp": "図書館に行ったついでに、となりの店でコーヒーを飲んだ。",
+          "tr": {
+            "en": "I went to the library and, while I was there, had a coffee at the shop next door.",
+            "fr": "Je suis allé à la bibliothèque et j'en ai profité pour prendre un café à côté.",
+            "es": "Fui a la biblioteca y, de paso, tomé un café en la tienda de al lado.",
+            "id": "Aku ke perpustakaan, sekalian minum kopi di toko sebelah."
+          },
+          "ask": {
+            "en": "Why did the speaker go out?",
+            "fr": "Pourquoi est-elle sortie ?",
+            "es": "¿Por qué salió?",
+            "id": "Mengapa ia keluar?"
+          },
+          "choices": [
+            {
+              "en": "For the library; the coffee was extra.",
+              "fr": "Pour la bibliothèque ; le café, en plus.",
+              "es": "Por la biblioteca; el café fue un extra.",
+              "id": "Untuk perpustakaan; kopinya tambahan."
+            },
+            {
+              "en": "For the coffee; the library was extra.",
+              "fr": "Pour le café ; la bibliothèque, en plus.",
+              "es": "Por el café; la biblioteca fue un extra.",
+              "id": "Untuk kopi; perpustakaannya tambahan."
+            },
+            {
+              "en": "For both, planned as equals.",
+              "fr": "Pour les deux, prévus à égalité.",
+              "es": "Por ambos, planeados por igual.",
+              "id": "Untuk keduanya, sama pentingnya."
+            }
+          ],
+          "why": {
+            "en": "What stands before ついでに is the errand; what comes after is picked up on the way.",
+            "fr": "Ce qui précède ついでに est le but ; ce qui suit se fait au passage.",
+            "es": "Lo que va antes de ついでに es el recado; lo que sigue se hace de paso.",
+            "id": "Yang sebelum ついでに adalah tujuan; yang sesudahnya dilakukan sekalian."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "売店",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "飲み物を買ってくるね。ここで待ってて。",
+            "en": "I'll go buy a drink. Wait here.",
+            "fr": "Je vais acheter à boire. Attends ici.",
+            "es": "Voy a comprar algo de beber. Espera aquí.",
+            "id": "Aku mau beli minuman. Tunggu di sini, ya."
+          },
+          {
+            "who": "me",
+            "jp": "じゃあ、ついでに私のお茶もお願い。",
+            "en": "Then get me a tea too, while you're at it.",
+            "fr": "Alors, prends-moi un thé, tant que tu y es.",
+            "es": "Entonces tráeme un té, ya que vas.",
+            "id": "Kalau begitu, sekalian teh untukku, ya."
+          }
+        ],
+        "them": {
+          "en": "A friend at the counter",
+          "fr": "Une amie au comptoir",
+          "es": "Una amiga en el mostrador",
+          "id": "Teman di konter"
+        },
+        "note": {
+          "en": "Your friend is going anyway; ついでに asks for no extra trip.",
+          "fr": "Ton amie y va de toute façon ; ついでに ne demande aucun trajet de plus.",
+          "es": "Tu amiga va de todos modos; ついでに no pide otro viaje.",
+          "id": "Temanmu toh pergi; ついでに tidak meminta perjalanan tambahan."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "週末、京都へ行くんだって？何しに？",
+            "en": "You're going to Kyoto this weekend? What for?",
+            "fr": "Tu vas à Kyoto ce week-end ? Pour quoi faire ?",
+            "es": "¿Vas a Kyoto el fin de semana? ¿A qué?",
+            "id": "Akhir pekan ini ke Kyoto? Mau apa?"
+          },
+          "task": {
+            "en": "To see your sister; you'll also eat Chinese food while you're there.",
+            "fr": "Voir ta sœur ; tu en profiteras pour manger chinois.",
+            "es": "A ver a tu hermana; de paso comerás comida china.",
+            "id": "Menemui kakakmu; sekalian makan masakan Cina."
+          },
+          "choices": [
+            "姉に会うついでに、中国料理を食べてくるよ。",
+            "中国料理を食べるついでに、姉に会ってくるよ。",
+            "姉に会わないで、中国料理を食べてくるよ。"
+          ],
+          "why": {
+            "en": "The sister is the reason, so she goes before ついでに. The second makes her the extra, and 会わないで leaves her out.",
+            "fr": "La sœur est la raison, elle vient avant ついでに. La deuxième en fait le petit plus, et 会わないで l'oublie.",
+            "es": "La hermana es la razón, así que va antes de ついでに. La segunda la vuelve lo añadido, y 会わないで la deja fuera.",
+            "id": "Kakaklah alasannya, jadi disebut sebelum ついでに. Yang kedua menjadikannya tambahan, dan 会わないで melewatkannya."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "買い物＿＿＿、薬を買ってきてもらえますか。",
+          "tr": {
+            "en": "While you're out shopping, could you get some medicine?",
+            "fr": "Pendant tes courses, tu pourrais prendre un médicament ?",
+            "es": "Ya que vas de compras, ¿podrías traer una medicina?",
+            "id": "Sekalian belanja, bisa tolong belikan obat?"
+          },
+          "choices": [
+            "のついでに",
+            "ついでに",
+            "なついでに"
+          ],
+          "why": {
+            "en": "A noun takes の before ついでに: 買い物のついでに.",
+            "fr": "Un nom prend の devant ついでに : 買い物のついでに.",
+            "es": "Un sustantivo lleva の antes de ついでに: 買い物のついでに.",
+            "id": "Kata benda memakai の sebelum ついでに: 買い物のついでに."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What was the main purpose?",
+            "fr": "Quel était le but principal ?",
+            "es": "¿Cuál era el fin principal?",
+            "id": "Apa tujuan utamanya?"
+          },
+          "jp": "本社での会議のついでに、昔の部長にあいさつしてきた。",
+          "tr": {
+            "en": "I had a meeting at head office and, while there, went to greet my old department head.",
+            "fr": "J'avais une réunion au siège et j'en ai profité pour saluer mon ancien directeur.",
+            "es": "Tenía una reunión en la sede y, de paso, saludé a mi antiguo jefe.",
+            "id": "Aku ada rapat di kantor pusat, sekalian menyapa mantan kepala bagianku."
+          },
+          "choices": [
+            {
+              "en": "The meeting.",
+              "fr": "La réunion.",
+              "es": "La reunión.",
+              "id": "Rapat itu."
+            },
+            {
+              "en": "The greeting.",
+              "fr": "Les salutations.",
+              "es": "El saludo.",
+              "id": "Sapaan itu."
+            },
+            {
+              "en": "A new position.",
+              "fr": "Un nouveau poste.",
+              "es": "Un puesto nuevo.",
+              "id": "Jabatan baru."
+            }
+          ],
+          "why": {
+            "en": "会議 stands before ついでに, so it is what the trip was for.",
+            "fr": "会議 précède ついでに : c'est le but du déplacement.",
+            "es": "会議 va antes de ついでに: para eso fue el viaje.",
+            "id": "会議 ada sebelum ついでに, jadi itulah tujuan perjalanannya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your roommate is getting up to get water. Ask for a glass too.",
+            "fr": "Ton colocataire se lève pour prendre de l'eau. Demande-lui un verre aussi.",
+            "es": "Tu compañero se levanta por agua. Pídele un vaso también.",
+            "id": "Teman sekamarmu bangun mengambil air. Minta segelas juga."
+          },
+          "choices": [
+            "ついでに、私の分も持ってきてくれる？",
+            "ついでに、自分の分だけ持ってきたら？",
+            "そのうちに、私の分も持ってくるよ。"
+          ],
+          "why": {
+            "en": "ついでに rides on their trip. 自分の分だけ asks for nothing, and そのうちに、持ってくるよ says you'll bring yours some day.",
+            "fr": "ついでに profite de son trajet. 自分の分だけ ne demande rien, et そのうちに、持ってくるよ dit que tu iras un jour.",
+            "es": "ついでに aprovecha su viaje. 自分の分だけ no pide nada, y そのうちに、持ってくるよ dice que algún día irás tú.",
+            "id": "ついでに memanfaatkan perjalanannya. 自分の分だけ tidak meminta apa-apa, dan そのうちに、持ってくるよ berarti kamu sendiri suatu saat."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "母に電話を＿＿＿ついでに、カレーの作り方を聞いた。",
+          "tr": {
+            "en": "I called my mother and, while I was at it, asked how to make curry.",
+            "fr": "J'ai appelé ma mère et j'en ai profité pour demander la recette du curry.",
+            "es": "Llamé a mi madre y, de paso, le pregunté cómo se hace el curry.",
+            "id": "Aku menelepon ibu, sekalian bertanya cara membuat kari."
+          },
+          "choices": [
+            "した",
+            "して",
+            "しよう"
+          ],
+          "why": {
+            "en": "ついで is a noun, so a plain form stands before it: したついでに.",
+            "fr": "ついで est un nom : une forme neutre le précède, したついでに.",
+            "es": "ついで es un sustantivo: lo precede una forma simple, したついでに.",
+            "id": "ついで kata benda, jadi didahului bentuk biasa: したついでに."
           }
         }
       ]
@@ -21329,6 +21957,380 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "〜たて",
+    "structure": "verb stem + たて",
+    "structure_fr": "verbe radical + たて",
+    "structure_es": "verbo raíz + たて",
+    "structure_id": "kata kerja akar + たて",
+    "meaning": {
+      "en": "fresh from …, just …-ed: still new from having been done",
+      "fr": "tout juste …, frais de … : encore neuf de ce qui vient d'être fait",
+      "es": "recién …: aún fresco de haberse hecho",
+      "id": "baru saja di-…: masih segar karena baru dilakukan"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Put **たて** on the stem of a verb and the thing is still fresh from it: やきたてのパン, bread hot from the oven. It becomes a noun, so の links it to the next: やきたて**の**パン; and です／だ closes it.",
+        "fr": "Mets **たて** au radical d'un verbe et la chose en est encore toute fraîche : やきたてのパン, du pain sorti du four. Cela devient un nom : の le relie à la suite, やきたて**の**パン, et です／だ le termine.",
+        "es": "Pon **たて** en la raíz de un verbo y la cosa está aún fresca: やきたてのパン, pan recién horneado. Se vuelve sustantivo: の lo une a lo siguiente, やきたて**の**パン, y です／だ lo cierra.",
+        "id": "Tambahkan **たて** pada akar kata kerja dan bendanya masih segar: やきたてのパン, roti baru keluar dari oven. Ia menjadi kata benda: disambung dengan の, やきたて**の**パン, dan ditutup です／だ."
+      },
+      {
+        "kind": "use",
+        "en": "- Food: やきたて, 作りたて, とれたて.\n- Paint, laundry: ぬりたて, 洗いたて.\n- People new to a state: 日本に来たて, 生まれたて.",
+        "fr": "- La nourriture : やきたて, 作りたて, とれたて.\n- La peinture, le linge : ぬりたて, 洗いたて.\n- Qui débute : 日本に来たて, 生まれたて.",
+        "es": "- La comida: やきたて, 作りたて, とれたて.\n- Pintura, ropa: ぬりたて, 洗いたて.\n- Quien es nuevo en algo: 日本に来たて, 生まれたて.",
+        "id": "- Makanan: やきたて, 作りたて, とれたて.\n- Cat, cucian: ぬりたて, 洗いたて.\n- Orang yang baru: 日本に来たて, 生まれたて."
+      },
+      {
+        "kind": "careful",
+        "en": "Only with verbs whose result can be fresh or new. 読みたて, 食べたて are not said: use 読んだばかり, 食べたばかり.",
+        "fr": "Seulement avec des verbes dont le résultat peut être frais. 読みたて, 食べたて ne se disent pas : 読んだばかり, 食べたばかり.",
+        "es": "Solo con verbos cuyo resultado puede ser fresco. 読みたて, 食べたて no se dicen: 読んだばかり, 食べたばかり.",
+        "id": "Hanya untuk kata kerja yang hasilnya bisa segar. 読みたて, 食べたて tidak dipakai: 読んだばかり, 食べたばかり."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜たばかり",
+        "en": "たばかり is about time, with any verb; たて is about freshness, with a few.",
+        "fr": "たばかり parle du temps, avec tout verbe ; たて de fraîcheur, avec quelques-uns.",
+        "es": "たばかり habla del tiempo, con cualquier verbo; たて de frescura, con unos pocos.",
+        "id": "たばかり soal waktu, dengan semua kata kerja; たて soal kesegaran, hanya beberapa."
+      },
+      {
+        "pattern": "〜かける",
+        "en": "かける stops half-way (飲みかけ, half drunk); たて has only just been completed.",
+        "fr": "かける s'arrête en route (飲みかけ, à moitié bu) ; たて vient d'être achevé.",
+        "es": "かける se queda a medias (飲みかけ, a medio beber); たて acaba de completarse.",
+        "id": "かける berhenti di tengah (飲みかけ, setengah diminum); たて baru saja selesai."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "やきたてのパンは本当においしい。",
+        "en": "Freshly baked bread is really good.",
+        "fr": "Le pain tout juste sorti du four est vraiment bon.",
+        "es": "El pan recién horneado está riquísimo.",
+        "id": "Roti yang baru dipanggang benar-benar enak."
+      },
+      {
+        "jp": "洗いたてのシャツを着ると、気持ちがいい。",
+        "en": "It feels good to put on a freshly washed shirt.",
+        "fr": "Mettre une chemise tout juste lavée, c'est agréable.",
+        "es": "Da gusto ponerse una camisa recién lavada.",
+        "id": "Rasanya enak memakai kemeja yang baru dicuci."
+      },
+      {
+        "jp": "このベンチはペンキがぬりたてです。すわらないでください。",
+        "en": "This bench has just been painted. Please don't sit on it.",
+        "fr": "Ce banc vient d'être peint. Ne vous asseyez pas.",
+        "es": "Este banco está recién pintado. No se siente.",
+        "id": "Bangku ini baru dicat. Jangan diduduki."
+      },
+      {
+        "jp": "日本に来たてのころは、漢字が一つも読めなかった。",
+        "en": "When I was new in Japan, I couldn't read a single kanji.",
+        "fr": "À mon arrivée au Japon, je ne lisais pas un seul kanji.",
+        "es": "Recién llegado a Japón, no leía ni un kanji.",
+        "id": "Waktu baru datang ke Jepang, aku tidak bisa membaca satu kanji pun."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "Fresh, not only recent",
+            "fr": "Frais, pas seulement récent",
+            "es": "Fresco, no solo reciente",
+            "id": "Segar, bukan sekadar baru lewat"
+          },
+          "jp": "生まれたての子犬は、まだ目が見えません。",
+          "tr": {
+            "en": "A newborn puppy cannot see yet.",
+            "fr": "Un chiot tout juste né ne voit pas encore.",
+            "es": "Un cachorro recién nacido aún no ve.",
+            "id": "Anak anjing yang baru lahir belum bisa melihat."
+          },
+          "ask": {
+            "en": "What does たて say about the puppy?",
+            "fr": "Que dit たて du chiot ?",
+            "es": "¿Qué dice たて del cachorro?",
+            "id": "Apa kata たて tentang anak anjing itu?"
+          },
+          "choices": [
+            {
+              "en": "It is as new as can be.",
+              "fr": "Il est tout neuf au monde.",
+              "es": "Está muy nuevo.",
+              "id": "Ia masih sangat baru."
+            },
+            {
+              "en": "It is about to be born.",
+              "fr": "Il est sur le point de naître.",
+              "es": "Está por nacer.",
+              "id": "Ia akan segera lahir."
+            },
+            {
+              "en": "It was born half-way.",
+              "fr": "Sa naissance est à moitié faite.",
+              "es": "Nació solo a medias.",
+              "id": "Kelahirannya setengah jalan."
+            }
+          ],
+          "why": {
+            "en": "生まれ + たて: fresh from birth. About to be born would be 生まれそう, and half-way 生まれかけ.",
+            "fr": "生まれ + たて : frais de sa naissance. Sur le point de naître : 生まれそう ; à moitié : 生まれかけ.",
+            "es": "生まれ + たて: recién salido del parto. A punto de nacer: 生まれそう; a medias: 生まれかけ.",
+            "id": "生まれ + たて: segar dari kelahiran. Hampir lahir: 生まれそう; setengah jalan: 生まれかけ."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "売店",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "このパン、まだあたたかいですね。",
+            "en": "This bread is still warm!",
+            "fr": "Ce pain est encore chaud !",
+            "es": "¡Este pan todavía está tibio!",
+            "id": "Roti ini masih hangat!"
+          },
+          {
+            "who": "them",
+            "jp": "はい、やきたてです。どうぞ、今のうちに。",
+            "en": "Yes, it's just out of the oven. Have it while it's hot.",
+            "fr": "Oui, il sort du four. Profitez-en.",
+            "es": "Sí, está recién horneado. Cómalo ahora.",
+            "id": "Iya, baru keluar dari oven. Silakan, mumpung hangat."
+          }
+        ],
+        "them": {
+          "en": "The baker",
+          "fr": "La boulangère",
+          "es": "La panadera",
+          "id": "Penjual roti"
+        },
+        "note": {
+          "en": "たて closes the sentence with です: it behaves like a noun.",
+          "fr": "たて termine la phrase avec です : il se comporte comme un nom.",
+          "es": "たて cierra la frase con です: se comporta como un sustantivo.",
+          "id": "たて menutup kalimat dengan です: berlaku seperti kata benda."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "いらっしゃいませ。どのトマトにしましょうか。",
+            "en": "Welcome. Which tomatoes would you like?",
+            "fr": "Bonjour. Quelles tomates voulez-vous ?",
+            "es": "Bienvenido. ¿Qué tomates quiere?",
+            "id": "Selamat datang. Mau tomat yang mana?"
+          },
+          "task": {
+            "en": "Ask for the ones just picked.",
+            "fr": "Demande celles qu'on vient de cueillir.",
+            "es": "Pide los recién cosechados.",
+            "id": "Minta yang baru dipetik."
+          },
+          "choices": [
+            "とれたてのをください。",
+            "とりかけのをください。",
+            "とるだけのをください。"
+          ],
+          "why": {
+            "en": "Fresh from the picking: とれたて. とりかけ is half picked, and とるだけ « only to pick ».",
+            "fr": "Frais cueillies : とれたて. とりかけ est à moitié cueilli, et とるだけ « juste à cueillir ».",
+            "es": "Recién cosechados: とれたて. とりかけ es a medio cosechar, y とるだけ «solo cosechar».",
+            "id": "Baru dipetik: とれたて. とりかけ setengah dipetik, dan とるだけ \"tinggal dipetik\"."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "＿＿＿たてのコーヒーを飲みながら、本を読む。",
+          "tr": {
+            "en": "I read while drinking freshly made coffee.",
+            "fr": "Je lis en buvant un café tout juste préparé.",
+            "es": "Leo mientras tomo un café recién hecho.",
+            "id": "Aku membaca sambil minum kopi yang baru dibuat."
+          },
+          "choices": [
+            "いれ",
+            "いれた",
+            "いれる"
+          ],
+          "why": {
+            "en": "たて goes on the stem: いれたて.",
+            "fr": "たて se met au radical : いれたて.",
+            "es": "たて va en la raíz: いれたて.",
+            "id": "たて menempel pada akar: いれたて."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What is the warning about?",
+            "fr": "Contre quoi met-on en garde ?",
+            "es": "¿De qué se avisa?",
+            "id": "Peringatan tentang apa?"
+          },
+          "jp": "ペンキぬりたて。さわらないでください。",
+          "tr": {
+            "en": "Wet paint. Please do not touch.",
+            "fr": "Peinture fraîche. Ne pas toucher.",
+            "es": "Pintura fresca. No tocar.",
+            "id": "Cat basah. Jangan disentuh."
+          },
+          "choices": [
+            {
+              "en": "The paint has not dried yet.",
+              "fr": "La peinture n'est pas encore sèche.",
+              "es": "La pintura aún no se seca.",
+              "id": "Catnya belum kering."
+            },
+            {
+              "en": "The painting starts soon.",
+              "fr": "On va bientôt peindre.",
+              "es": "Pronto van a pintar.",
+              "id": "Pengecatan segera dimulai."
+            },
+            {
+              "en": "The paint is old and falling off.",
+              "fr": "La peinture est vieille et tombe.",
+              "es": "La pintura es vieja y se cae.",
+              "id": "Catnya tua dan mengelupas."
+            }
+          ],
+          "why": {
+            "en": "ぬりたて, just painted, so still wet. It is what every wet-paint sign says.",
+            "fr": "ぬりたて, tout juste peint, donc encore humide. C'est ce que disent les panneaux.",
+            "es": "ぬりたて, recién pintado, así que aún húmedo. Es lo que dicen los letreros.",
+            "id": "ぬりたて, baru dicat, jadi masih basah. Itulah tulisan di papan peringatan."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Offer a friend a cookie you have just baked.",
+            "fr": "Offre à un ami un biscuit que tu viens de cuire.",
+            "es": "Ofrécele a un amigo una galleta que acabas de hornear.",
+            "id": "Tawari temanmu kue kering yang baru kamu panggang."
+          },
+          "choices": [
+            "クッキー、やきたてだよ。どうぞ。",
+            "クッキー、やきすぎだよ。どうぞ。",
+            "パンはやきたてだけど、クッキーは古いよ。"
+          ],
+          "why": {
+            "en": "やきたて is what makes it tempting. やきすぎ is burnt, and the last one says the cookies are old.",
+            "fr": "やきたて, c'est ce qui donne envie. やきすぎ est trop cuit, et la dernière dit que les biscuits sont vieux.",
+            "es": "やきたて es lo que tienta. やきすぎ es demasiado cocido, y la última dice que las galletas son viejas.",
+            "id": "やきたて membuatnya menggoda. やきすぎ terlalu gosong, dan yang terakhir bilang kuenya sudah lama."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending fits this verb?",
+            "fr": "Quelle terminaison convient à ce verbe ?",
+            "es": "¿Qué terminación va con este verbo?",
+            "id": "Akhiran mana yang cocok dengan kata kerja ini?"
+          },
+          "jp": "この本は、昨日＿＿＿です。",
+          "tr": {
+            "en": "I finished reading this book only yesterday.",
+            "fr": "Ce livre, je l'ai lu pas plus tard qu'hier.",
+            "es": "Este libro lo leí apenas ayer.",
+            "id": "Buku ini baru kemarin kubaca."
+          },
+          "choices": [
+            "読みたて",
+            "読んだばかり",
+            "読みかけ"
+          ],
+          "why": {
+            "en": "A read book is not « fresh », so it's a matter of time: 読んだばかり. 読みかけ is half read.",
+            "fr": "Un livre lu n'est pas « frais » : question de temps, 読んだばかり. 読みかけ est à moitié lu.",
+            "es": "Un libro leído no es «fresco»: es cuestión de tiempo, 読んだばかり. 読みかけ es a medio leer.",
+            "id": "Buku yang dibaca tidak \"segar\", jadi soal waktu: 読んだばかり. 読みかけ setengah dibaca."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "朝、畑のそばで買った＿＿＿のやさいは、味がちがう。",
+        "tr": {
+          "en": "Vegetables fresh from the field, bought by the field in the morning, taste different.",
+          "fr": "Les légumes tout juste cueillis, achetés le matin près du champ, ont un autre goût.",
+          "es": "Las verduras recién cosechadas, compradas por la mañana junto al campo, saben distinto.",
+          "id": "Sayuran yang baru dipetik, dibeli pagi hari di dekat ladang, rasanya beda."
+        },
+        "choices": [
+          "とれたて",
+          "とりかけ",
+          "とりすぎ"
+        ],
+        "why": {
+          "en": "Just picked, so fresh: とれたて. とりかけ is half picked, とりすぎ too much picked.",
+          "fr": "Tout juste cueillis, donc frais : とれたて. とりかけ est à moitié cueilli, とりすぎ trop cueilli.",
+          "es": "Recién cosechadas: とれたて. とりかけ es a medio cosechar, とりすぎ, cosechado de más.",
+          "id": "Baru dipetik, jadi segar: とれたて. とりかけ setengah dipetik, とりすぎ dipetik terlalu banyak."
+        }
+      },
+      {
+        "jp": "日本語は＿＿＿で、まだひらがなしか読めません。",
+        "tr": {
+          "en": "I've only just started learning Japanese, and can read only hiragana.",
+          "fr": "Je débute tout juste en japonais et ne lis que les hiragana.",
+          "es": "Acabo de empezar con el japonés y solo leo hiragana.",
+          "id": "Aku baru saja mulai belajar bahasa Jepang dan baru bisa membaca hiragana."
+        },
+        "choices": [
+          "習いたて",
+          "習いっぱなし",
+          "習いおわり"
+        ],
+        "why": {
+          "en": "New to learning it: 習いたて. っぱなし leaves a thing at that, and 習いおわり would have finished the course.",
+          "fr": "On débute : 習いたて. っぱなし en reste là, et 習いおわり aurait fini le cours.",
+          "es": "Recién empieza: 習いたて. っぱなし lo deja ahí, y 習いおわり habría terminado el curso.",
+          "id": "Baru mulai belajar: 習いたて. っぱなし membiarkan begitu saja, dan 習いおわり berarti sudah selesai."
+        }
+      },
+      {
+        "jp": "＿＿＿のタオルは、お日さまのにおいがする。",
+        "tr": {
+          "en": "A freshly washed towel smells of sunshine.",
+          "fr": "Une serviette tout juste lavée sent le soleil.",
+          "es": "Una toalla recién lavada huele a sol.",
+          "id": "Handuk yang baru dicuci berbau matahari."
+        },
+        "choices": [
+          "洗いたて",
+          "洗いかけ",
+          "洗いよう"
+        ],
+        "why": {
+          "en": "Fresh from washing: 洗いたて. 洗いかけ is still soapy, half done, and 洗いよう a way of washing.",
+          "fr": "Tout juste lavée : 洗いたて. 洗いかけ est encore à moitié faite, et 洗いよう une façon de laver.",
+          "es": "Recién lavada: 洗いたて. 洗いかけ está a medio lavar, y 洗いよう es un modo de lavar.",
+          "id": "Baru dicuci: 洗いたて. 洗いかけ baru setengah dicuci, dan 洗いよう cara mencuci."
+        }
+      }
+    ]
   },
   {
     "pattern": "〜かける",

@@ -23718,6 +23718,380 @@
     }
   },
   {
+    "pattern": "あげる／もらう／くれる",
+    "structure": "giver は + person に + thing を + あげる ・ くれる (to me) ・ receiver は + giver に + thing を + もらう",
+    "structure_fr": "donneur は + personne に + chose を + あげる ・ くれる (à moi) ・ receveur は + donneur に + chose を + もらう",
+    "structure_es": "quien da は + persona に + cosa を + あげる ・ くれる (a mí) ・ quien recibe は + quien da に + cosa を + もらう",
+    "structure_id": "pemberi は + orang に + benda を + あげる ・ くれる (kepadaku) ・ penerima は + pemberi に + benda を + もらう",
+    "meaning": {
+      "en": "give (away from me), receive, give (to me)",
+      "fr": "donner (vers les autres), recevoir, donner (à moi)",
+      "es": "dar (a otros), recibir, dar (a mí)",
+      "id": "memberi (ke orang lain), menerima, memberi (kepadaku)"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Japanese has two verbs for « give »: **あげる** when the thing goes away from me, **くれる** when it comes to me or my family. **もらう** is « receive »; the giver takes に: 母に本をもらいました.",
+        "fr": "Le japonais a deux verbes pour « donner » : **あげる** quand la chose part vers les autres, **くれる** quand elle vient vers moi ou ma famille. **もらう** est « recevoir » ; qui donne prend に : 母に本をもらいました.",
+        "es": "El japonés tiene dos verbos para «dar»: **あげる** cuando la cosa va hacia otros, **くれる** cuando viene hacia mí o mi familia. **もらう** es «recibir»; quien da lleva に: 母に本をもらいました.",
+        "id": "Bahasa Jepang punya dua kata untuk \"memberi\": **あげる** saat benda pergi ke orang lain, **くれる** saat datang kepadaku atau keluargaku. **もらう** berarti \"menerima\"; pemberinya memakai に: 母に本をもらいました."
+      },
+      {
+        "kind": "use",
+        "en": "- A gift I give: 友だちに花をあげました.\n- A gift given to me: 友だちが花をくれました.\n- The same gift, told by me who got it: 友だちに花をもらいました.",
+        "fr": "- Un cadeau que je fais : 友だちに花をあげました.\n- Un cadeau qu'on me fait : 友だちが花をくれました.\n- Le même, raconté du côté de qui reçoit : 友だちに花をもらいました.",
+        "es": "- Un regalo que hago: 友だちに花をあげました.\n- Un regalo que me hacen: 友だちが花をくれました.\n- El mismo, contado por quien lo recibe: 友だちに花をもらいました.",
+        "id": "- Hadiah dariku: 友だちに花をあげました.\n- Hadiah untukku: 友だちが花をくれました.\n- Hadiah yang sama, dari sisi penerima: 友だちに花をもらいました."
+      },
+      {
+        "kind": "careful",
+        "en": "Never say 友だちが私に花をあげました. Something coming to me is くれました.",
+        "fr": "Ne dis jamais 友だちが私に花をあげました. Ce qui vient vers moi, c'est くれました.",
+        "es": "Nunca digas 友だちが私に花をあげました. Lo que viene hacia mí es くれました.",
+        "id": "Jangan katakan 友だちが私に花をあげました. Yang datang kepadaku adalah くれました."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜がほしいです",
+        "en": "ほしい is wanting a thing; もらう is having received it.",
+        "fr": "ほしい, c'est vouloir une chose ; もらう, l'avoir reçue.",
+        "es": "ほしい es querer una cosa; もらう, haberla recibido.",
+        "id": "ほしい berarti ingin punya; もらう berarti sudah menerimanya."
+      },
+      {
+        "pattern": "に",
+        "en": "The same に marks who gets (母にあげる) and who gives (母にもらう): the verb decides.",
+        "fr": "Le même に marque qui reçoit (母にあげる) et qui donne (母にもらう) : c'est le verbe qui décide.",
+        "es": "El mismo に marca quién recibe (母にあげる) y quién da (母にもらう): decide el verbo.",
+        "id": "に yang sama menandai penerima (母にあげる) dan pemberi (母にもらう): kata kerjanya yang menentukan."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "母に花をあげる。",
+        "en": "I'll give my mother flowers.",
+        "fr": "Je vais offrir des fleurs à ma mère.",
+        "es": "Le voy a dar flores a mi madre.",
+        "id": "Aku akan memberi bunga kepada ibu."
+      },
+      {
+        "jp": "友だちが本をくれました。",
+        "en": "A friend gave me a book.",
+        "fr": "Un ami m'a donné un livre.",
+        "es": "Un amigo me dio un libro.",
+        "id": "Temanku memberiku buku."
+      },
+      {
+        "jp": "先生に日本のお金をもらいました。",
+        "en": "I got some Japanese money from my teacher.",
+        "fr": "J'ai reçu de l'argent japonais de mon professeur.",
+        "es": "Recibí dinero japonés de mi profesor.",
+        "id": "Aku menerima uang Jepang dari guruku."
+      },
+      {
+        "jp": "父はいつもお金をくれる。",
+        "en": "My father always gives me money.",
+        "fr": "Mon père me donne toujours de l'argent.",
+        "es": "Mi padre siempre me da dinero.",
+        "id": "Ayahku selalu memberiku uang."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "くれる comes to me",
+            "fr": "くれる vient vers moi",
+            "es": "くれる viene hacia mí",
+            "id": "くれる datang kepadaku"
+          },
+          "jp": "山川さんが水をくれました。",
+          "tr": {
+            "en": "Yamakawa gave me some water.",
+            "fr": "Yamakawa m'a donné de l'eau.",
+            "es": "Yamakawa me dio agua.",
+            "id": "Yamakawa memberiku air."
+          },
+          "ask": {
+            "en": "Who has the water now?",
+            "fr": "Qui a l'eau maintenant ?",
+            "es": "¿Quién tiene el agua ahora?",
+            "id": "Siapa yang memegang airnya sekarang?"
+          },
+          "choices": [
+            {
+              "en": "The speaker, or their family.",
+              "fr": "La personne qui parle.",
+              "es": "Quien habla, o su familia.",
+              "id": "Pembicara atau keluarganya."
+            },
+            {
+              "en": "Yamakawa, who was given it.",
+              "fr": "Yamakawa, qui l'a reçue.",
+              "es": "Yamakawa, que la recibió.",
+              "id": "Yamakawa, yang menerimanya."
+            },
+            {
+              "en": "Someone else, not named.",
+              "fr": "Une autre personne, non nommée.",
+              "es": "Otra persona, sin nombrar.",
+              "id": "Orang lain yang tidak disebut."
+            }
+          ],
+          "why": {
+            "en": "くれる only brings things to me and mine. Given to somebody else it would be あげました.",
+            "fr": "くれる n'amène les choses que vers moi et les miens. Vers quelqu'un d'autre, ce serait あげました.",
+            "es": "くれる solo trae las cosas hacia mí y los míos. A otra persona sería あげました.",
+            "id": "くれる hanya membawa benda kepadaku dan keluargaku. Untuk orang lain: あげました."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "いいかばんですね。",
+            "en": "That's a nice bag.",
+            "fr": "Il est beau, ton sac.",
+            "es": "Qué lindo bolso.",
+            "id": "Tasmu bagus."
+          },
+          {
+            "who": "me",
+            "jp": "母にもらいました。",
+            "en": "I got it from my mother.",
+            "fr": "C'est ma mère qui me l'a donné.",
+            "es": "Me lo dio mi madre.",
+            "id": "Ini dari ibuku."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Un ami",
+          "es": "Un amigo",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "You tell it from the side of who received: もらいました, with the giver in に.",
+          "fr": "Tu le racontes du côté de qui reçoit : もらいました, et qui donne prend に.",
+          "es": "Lo cuentas desde quien recibe: もらいました, y quien da lleva に.",
+          "id": "Kamu menceritakannya dari sisi penerima: もらいました, pemberinya memakai に."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "きれいな花ですね。友だちの花ですか。",
+            "en": "What pretty flowers. Are they your friend's?",
+            "fr": "Quelles jolies fleurs. Elles sont à ton ami ?",
+            "es": "Qué flores tan bonitas. ¿Son de tu amigo?",
+            "id": "Bunganya cantik. Punya temanmu?"
+          },
+          "task": {
+            "en": "They're yours now: your friend gave them to you.",
+            "fr": "Elles sont à toi : ton ami te les a données.",
+            "es": "Ahora son tuyas: tu amigo te las dio.",
+            "id": "Sekarang milikmu: temanmu memberikannya padamu."
+          },
+          "choices": [
+            "わたしのです。友だちがくれました。",
+            "わたしのです。友だちにあげました。",
+            "わたしのです。友だちがもらいました。"
+          ],
+          "why": {
+            "en": "They came to you: くれました. あげました sends them to your friend, and 友だちがもらいました makes your friend receive.",
+            "fr": "Elles sont venues vers toi : くれました. あげました les envoie à ton ami, et 友だちがもらいました le fait recevoir.",
+            "es": "Vinieron hacia ti: くれました. あげました se las manda a tu amigo, y 友だちがもらいました lo hace recibir.",
+            "id": "Bunganya datang padamu: くれました. あげました mengirimnya ke temanmu, dan 友だちがもらいました membuat temanmu menerima."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which verb completes the sentence?",
+            "fr": "Quel verbe complète la phrase ?",
+            "es": "¿Qué verbo completa la frase?",
+            "id": "Kata kerja mana yang melengkapi kalimat?"
+          },
+          "jp": "先生がわたしに本を＿＿＿。",
+          "tr": {
+            "en": "The teacher gave me a book.",
+            "fr": "Le professeur m'a donné un livre.",
+            "es": "El profesor me dio un libro.",
+            "id": "Guru memberiku buku."
+          },
+          "choices": [
+            "くれました",
+            "あげました",
+            "もらいました"
+          ],
+          "why": {
+            "en": "It comes to 私: くれました. あげる never goes towards me, and もらう would make the teacher receive.",
+            "fr": "Cela vient vers 私 : くれました. あげる ne va jamais vers moi, et もらう ferait recevoir le professeur.",
+            "es": "Viene hacia 私: くれました. あげる nunca va hacia mí, y もらう haría recibir al profesor.",
+            "id": "Datang kepada 私: くれました. あげる tidak pernah menuju aku, dan もらう membuat guru yang menerima."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Who gave the money?",
+            "fr": "Qui a donné l'argent ?",
+            "es": "¿Quién dio el dinero?",
+            "id": "Siapa yang memberi uang?"
+          },
+          "jp": "友だちは父に五千円もらいました。",
+          "tr": {
+            "en": "My friend got five thousand yen from my father.",
+            "fr": "Mon ami a reçu cinq mille yens de mon père.",
+            "es": "Mi amigo recibió cinco mil yenes de mi padre.",
+            "id": "Temanku menerima lima ribu yen dari ayahku."
+          },
+          "choices": [
+            {
+              "en": "The father.",
+              "fr": "Le père.",
+              "es": "El padre.",
+              "id": "Ayah."
+            },
+            {
+              "en": "The friend.",
+              "fr": "L'ami.",
+              "es": "El amigo.",
+              "id": "Teman itu."
+            },
+            {
+              "en": "The speaker.",
+              "fr": "La personne qui parle.",
+              "es": "Quien habla.",
+              "id": "Pembicara."
+            }
+          ],
+          "why": {
+            "en": "With もらう, は is who receives and に who gives: 父に is the father giving.",
+            "fr": "Avec もらう, は est qui reçoit et に qui donne : 父に, c'est le père qui donne.",
+            "es": "Con もらう, は es quien recibe y に quien da: 父に es el padre que da.",
+            "id": "Pada もらう, は adalah penerima dan に pemberi: 父に berarti ayah yang memberi."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "It's a friend's birthday. Say you'll give them this flower.",
+            "fr": "C'est l'anniversaire d'un ami. Dis que tu vas lui offrir cette fleur.",
+            "es": "Es el cumpleaños de un amigo. Di que le vas a dar esta flor.",
+            "id": "Temanmu berulang tahun. Katakan kamu akan memberinya bunga ini."
+          },
+          "choices": [
+            "この花を友だちにあげます。",
+            "この花を友だちにもらいます。",
+            "友だちがこの花をくれます。"
+          ],
+          "why": {
+            "en": "From you to a friend is あげます. In the other two the flower comes to you.",
+            "fr": "De toi vers un ami, c'est あげます. Dans les deux autres, la fleur vient vers toi.",
+            "es": "De ti a un amigo es あげます. En las otras dos la flor viene hacia ti.",
+            "id": "Dari kamu ke teman adalah あげます. Pada dua yang lain bunganya datang padamu."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which particle marks the giver?",
+            "fr": "Quelle particule marque qui donne ?",
+            "es": "¿Qué partícula marca a quien da?",
+            "id": "Partikel mana yang menandai pemberi?"
+          },
+          "jp": "友だち＿＿＿チケットをもらいました。",
+          "tr": {
+            "en": "I got a ticket from a friend.",
+            "fr": "J'ai reçu un billet d'un ami.",
+            "es": "Recibí un boleto de un amigo.",
+            "id": "Aku menerima tiket dari teman."
+          },
+          "choices": [
+            "に",
+            "を",
+            "が"
+          ],
+          "why": {
+            "en": "The giver of もらう takes に. が would make the friend the one who received.",
+            "fr": "Qui donne, avec もらう, prend に. が ferait de l'ami celui qui reçoit.",
+            "es": "Quien da, con もらう, lleva に. が haría del amigo quien recibe.",
+            "id": "Pemberi pada もらう memakai に. が membuat teman menjadi penerima."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "花はどこで買いましたか。――いいえ、母が＿＿＿。",
+        "tr": {
+          "en": "Where did you buy the flowers? — I didn't, my mother gave them to me.",
+          "fr": "Où as-tu acheté les fleurs ? — Non, c'est ma mère qui me les a données.",
+          "es": "¿Dónde compraste las flores? — No, me las dio mi madre.",
+          "id": "Bunganya beli di mana? — Bukan, ibuku yang memberikannya."
+        },
+        "choices": [
+          "くれました",
+          "あげました",
+          "もらいました"
+        ],
+        "why": {
+          "en": "My mother gave, and I received: くれました. あげました sends them to someone else; もらいました makes her receive.",
+          "fr": "Ma mère donne et je reçois : くれました. あげました les envoie à d'autres ; もらいました la fait recevoir.",
+          "es": "Mi madre da y yo recibo: くれました. あげました las manda a otros; もらいました la hace recibir.",
+          "id": "Ibuku memberi dan aku menerima: くれました. あげました untuk orang lain; もらいました membuat ibu menerima."
+        }
+      },
+      {
+        "jp": "わたしは子どもに水を＿＿＿。",
+        "tr": {
+          "en": "I gave the child some water.",
+          "fr": "J'ai donné de l'eau à l'enfant.",
+          "es": "Le di agua al niño.",
+          "id": "Aku memberi anak itu air."
+        },
+        "choices": [
+          "あげました",
+          "くれました",
+          "もらいました"
+        ],
+        "why": {
+          "en": "From me to the child: あげました. くれました needs me at the other end, and もらいました means the child gave it to me.",
+          "fr": "De moi vers l'enfant : あげました. くれました me veut à l'autre bout, et もらいました dit que l'enfant me l'a donnée.",
+          "es": "De mí al niño: あげました. くれました me quiere en el otro extremo, y もらいました dice que el niño me la dio.",
+          "id": "Dariku ke anak: あげました. くれました menuntut aku sebagai penerima, dan もらいました berarti anak itu yang memberi."
+        }
+      },
+      {
+        "jp": "わたしは先生に本を＿＿＿。とてもいい本ですから、毎日読んでいます。",
+        "tr": {
+          "en": "I got a book from my teacher. It's such a good book that I read it every day.",
+          "fr": "J'ai reçu un livre de mon professeur. Il est si bon que je le lis tous les jours.",
+          "es": "Recibí un libro de mi profesor. Es tan bueno que lo leo todos los días.",
+          "id": "Aku menerima buku dari guruku. Bukunya bagus sekali, jadi kubaca setiap hari."
+        },
+        "choices": [
+          "もらいました",
+          "あげました",
+          "くれました"
+        ],
+        "why": {
+          "en": "I read it, so I received it: もらいました. あげました gives it away, and くれました needs 先生が.",
+          "fr": "Je le lis, je l'ai donc reçu : もらいました. あげました le donne, et くれました demande 先生が.",
+          "es": "Lo leo, así que lo recibí: もらいました. あげました lo regala, y くれました pide 先生が.",
+          "id": "Aku membacanya, jadi aku menerimanya: もらいました. あげました memberikannya, dan くれました butuh 先生が."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜でしょう",
     "structure": "plain form + でしょう",
     "structure_fr": "forme neutre + でしょう",
@@ -33161,6 +33535,329 @@
     }
   },
   {
+    "pattern": "でも／だけど",
+    "structure": "sentence。 + でも、 ・ だけど、 + sentence",
+    "structure_fr": "phrase。 + でも、 ・ だけど、 + phrase",
+    "structure_es": "oración。 + でも、 ・ だけど、 + oración",
+    "structure_id": "kalimat。 + でも、 ・ だけど、 + kalimat",
+    "meaning": {
+      "en": "but (starting a sentence, in speech)",
+      "fr": "mais (en tête de phrase, à l'oral)",
+      "es": "pero (al empezar la frase, al hablar)",
+      "id": "tetapi (di awal kalimat, dalam percakapan)"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "The everyday « but » that opens a sentence. **でも** is what everyone says; **だけど** is a little more casual. Both answer what was just said, by you or by the other person.",
+        "fr": "Le « mais » de tous les jours, en tête de phrase. **でも** est ce que tout le monde dit ; **だけど** est un peu plus familier. Tous deux répondent à ce qui vient d'être dit, par toi ou par l'autre.",
+        "es": "El «pero» de todos los días, al empezar la frase. **でも** es lo que dice todo el mundo; **だけど** es algo más informal. Ambos responden a lo que se acaba de decir.",
+        "id": "\"Tetapi\" sehari-hari di awal kalimat. **でも** dipakai semua orang; **だけど** sedikit lebih santai. Keduanya menanggapi apa yang baru saja dikatakan."
+      },
+      {
+        "kind": "use",
+        "en": "- Two facts that pull apart: 高いです。でも、おいしいです.\n- To object: でも、お金がありません.\n- Among friends: だけど、行きたい.",
+        "fr": "- Deux faits qui s'opposent : 高いです。でも、おいしいです.\n- Objecter : でも、お金がありません.\n- Entre amis : だけど、行きたい.",
+        "es": "- Dos hechos que se oponen: 高いです。でも、おいしいです.\n- Objetar: でも、お金がありません.\n- Entre amigos: だけど、行きたい.",
+        "id": "- Dua fakta yang berlawanan: 高いです。でも、おいしいです.\n- Membantah: でも、お金がありません.\n- Dengan teman: だけど、行きたい."
+      },
+      {
+        "kind": "careful",
+        "en": "After a noun, でも is another word: おちゃでも is « tea or something ». The « but » stands at the head of the sentence, before a pause.",
+        "fr": "Après un nom, でも est un autre mot : おちゃでも veut dire « un thé, par exemple ». Le « mais » ouvre la phrase, avant une pause.",
+        "es": "Tras un sustantivo, でも es otra palabra: おちゃでも es «un té o algo así». El «pero» abre la frase, antes de una pausa.",
+        "id": "Setelah kata benda, でも adalah kata lain: おちゃでも berarti \"teh atau semacamnya\". \"Tetapi\" membuka kalimat, sebelum jeda."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "しかし",
+        "en": "The same « but »; しかし is for writing and speeches.",
+        "fr": "Le même « mais » ; しかし est pour l'écrit et les discours.",
+        "es": "El mismo «pero»; しかし es para textos y discursos.",
+        "id": "\"Tetapi\" yang sama; しかし untuk tulisan dan pidato.",
+        "same": true
+      },
+      {
+        "pattern": "〜けど",
+        "en": "けど joins two clauses in one sentence; でも starts a new one.",
+        "fr": "けど joint deux propositions dans une phrase ; でも en commence une autre.",
+        "es": "けど une dos oraciones en una frase; でも empieza otra.",
+        "id": "けど menghubungkan dua klausa dalam satu kalimat; でも memulai kalimat baru.",
+        "same": true
+      },
+      {
+        "pattern": "そして",
+        "en": "そして adds something that goes the same way; でも turns.",
+        "fr": "そして ajoute dans le même sens ; でも fait demi-tour.",
+        "es": "そして añade en el mismo sentido; でも da la vuelta.",
+        "id": "そして menambahkan yang searah; でも berbalik arah."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "この本は高いです。でも、とてもいい本です。",
+        "en": "This book is expensive. But it's a very good book.",
+        "fr": "Ce livre est cher. Mais c'est un très bon livre.",
+        "es": "Este libro es caro. Pero es un libro muy bueno.",
+        "id": "Buku ini mahal. Tetapi bukunya sangat bagus."
+      },
+      {
+        "jp": "日本に行きたいです。でも、お金がありません。",
+        "en": "I want to go to Japan. But I have no money.",
+        "fr": "Je veux aller au Japon. Mais je n'ai pas d'argent.",
+        "es": "Quiero ir a Japón. Pero no tengo dinero.",
+        "id": "Aku ingin pergi ke Jepang. Tetapi tidak punya uang.",
+        "contrast": true
+      },
+      {
+        "jp": "今日は休みだ。だけど、はやくおきた。",
+        "en": "Today's a day off. But I got up early.",
+        "fr": "Aujourd'hui, c'est congé. Mais je me suis levé tôt.",
+        "es": "Hoy es día libre. Pero me levanté temprano.",
+        "id": "Hari ini libur. Tetapi aku bangun pagi.",
+        "register": "casual"
+      },
+      {
+        "jp": "雨ですね。でも、出かけましょう。",
+        "en": "It's raining, isn't it? But let's go out.",
+        "fr": "Il pleut, hein. Mais sortons.",
+        "es": "Llueve, ¿no? Pero salgamos.",
+        "id": "Hujan, ya. Tetapi ayo keluar."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "Opening a sentence, or after a noun",
+            "fr": "En tête de phrase, ou après un nom",
+            "es": "Al empezar, o tras un sustantivo",
+            "id": "Di awal kalimat, atau setelah kata benda"
+          },
+          "jp": "おちゃを飲みましょう。でも、ここは高いですね。",
+          "tr": {
+            "en": "Let's have tea. But it's expensive here, isn't it?",
+            "fr": "Prenons un thé. Mais c'est cher ici, non ?",
+            "es": "Tomemos un té. Pero aquí es caro, ¿no?",
+            "id": "Ayo minum teh. Tetapi di sini mahal, ya?"
+          },
+          "ask": {
+            "en": "What does the second sentence do?",
+            "fr": "Que fait la deuxième phrase ?",
+            "es": "¿Qué hace la segunda frase?",
+            "id": "Apa fungsi kalimat kedua?"
+          },
+          "choices": [
+            {
+              "en": "It raises a problem with the idea.",
+              "fr": "Elle oppose un problème à l'idée.",
+              "es": "Le pone un problema a la idea.",
+              "id": "Mengemukakan masalah pada ide itu."
+            },
+            {
+              "en": "It offers tea or another drink.",
+              "fr": "Elle propose un thé ou autre chose.",
+              "es": "Ofrece un té u otra bebida.",
+              "id": "Menawarkan teh atau minuman lain."
+            },
+            {
+              "en": "It gives a reason to drink here.",
+              "fr": "Elle donne une raison de boire ici.",
+              "es": "Da una razón para beber aquí.",
+              "id": "Memberi alasan minum di sini."
+            }
+          ],
+          "why": {
+            "en": "でも opens the sentence, so it is « but ». In おちゃでも it would be « tea or something ».",
+            "fr": "でも ouvre la phrase : c'est « mais ». Dans おちゃでも, ce serait « un thé, par exemple ».",
+            "es": "でも abre la frase: es «pero». En おちゃでも sería «un té o algo».",
+            "id": "でも membuka kalimat, jadi artinya \"tetapi\". Pada おちゃでも artinya \"teh atau semacamnya\"."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "売店",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "このパン、おいしいですよ。",
+            "en": "This bread is good.",
+            "fr": "Ce pain est bon.",
+            "es": "Este pan está rico.",
+            "id": "Roti ini enak, lho."
+          },
+          {
+            "who": "me",
+            "jp": "でも、ちょっと高いですね。",
+            "en": "But it's a bit expensive.",
+            "fr": "Mais il est un peu cher.",
+            "es": "Pero es un poco caro.",
+            "id": "Tetapi agak mahal, ya."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Un ami",
+          "es": "Un amigo",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "でも takes what your friend said and turns it.",
+          "fr": "でも reprend ce que dit ton ami et le retourne.",
+          "es": "でも toma lo que dice tu amigo y le da la vuelta.",
+          "id": "でも mengambil kata-kata temanmu lalu membaliknya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "毎日日本語の本を読んでいますか。すごいですね。",
+            "en": "You read a Japanese book every day? That's impressive.",
+            "fr": "Tu lis un livre en japonais tous les jours ? Bravo.",
+            "es": "¿Lees un libro en japonés cada día? Qué bien.",
+            "id": "Kamu membaca buku bahasa Jepang setiap hari? Hebat."
+          },
+          "task": {
+            "en": "Say yes, but you don't understand it well.",
+            "fr": "Dis que oui, mais que tu ne comprends pas bien.",
+            "es": "Di que sí, pero que no lo entiendes bien.",
+            "id": "Katakan ya, tetapi kamu belum terlalu mengerti."
+          },
+          "choices": [
+            "はい。でも、まだよく分かりません。",
+            "はい。それから、とてもよく分かります。",
+            "はい。だから、もう読みたくないです。"
+          ],
+          "why": {
+            "en": "Reading and not understanding pull apart: でも. それから adds, and だから draws a result.",
+            "fr": "Lire et ne pas comprendre s'opposent : でも. それから ajoute, et だから tire une conséquence.",
+            "es": "Leer y no entender se oponen: でも. それから añade, y だから saca una consecuencia.",
+            "id": "Membaca dan tidak mengerti berlawanan: でも. それから menambahkan, dan だから menarik akibat."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word completes the text?",
+            "fr": "Quel mot complète le texte ?",
+            "es": "¿Qué palabra completa el texto?",
+            "id": "Kata mana yang melengkapi teks?"
+          },
+          "jp": "今日は天気がいいです。＿＿＿、とてもさむいです。",
+          "tr": {
+            "en": "The weather is nice today. But it's very cold.",
+            "fr": "Il fait beau aujourd'hui. Mais il fait très froid.",
+            "es": "Hoy hace buen tiempo. Pero hace mucho frío.",
+            "id": "Hari ini cuacanya cerah. Tetapi sangat dingin."
+          },
+          "choices": [
+            "でも",
+            "だから",
+            "それから"
+          ],
+          "why": {
+            "en": "Nice, yet cold: でも. だから would make the cold a result of the good weather.",
+            "fr": "Beau, et pourtant froid : でも. だから ferait du froid une conséquence du beau temps.",
+            "es": "Bueno y sin embargo frío: でも. だから haría del frío una consecuencia.",
+            "id": "Cerah, namun dingin: でも. だから menjadikan dingin sebagai akibat cuaca cerah."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Did the speaker go?",
+            "fr": "La personne y est-elle allée ?",
+            "es": "¿Fue quien habla?",
+            "id": "Apakah pembicara pergi?"
+          },
+          "jp": "友だちは行きました。だけど、わたしは休みました。",
+          "tr": {
+            "en": "My friends went. But I stayed home.",
+            "fr": "Mes amis y sont allés. Mais moi, je me suis reposé.",
+            "es": "Mis amigos fueron. Pero yo descansé.",
+            "id": "Teman-temanku pergi. Tetapi aku istirahat."
+          },
+          "choices": [
+            {
+              "en": "No, unlike the friends.",
+              "fr": "Non, elle est restée.",
+              "es": "No, a diferencia de los amigos.",
+              "id": "Tidak, berbeda dengan teman-temannya."
+            },
+            {
+              "en": "Yes, together with them.",
+              "fr": "Oui, avec eux.",
+              "es": "Sí, junto con ellos.",
+              "id": "Ya, bersama mereka."
+            },
+            {
+              "en": "Yes, but after them.",
+              "fr": "Oui, mais après eux.",
+              "es": "Sí, pero después de ellos.",
+              "id": "Ya, tetapi setelah mereka."
+            }
+          ],
+          "why": {
+            "en": "だけど sets me against my friends: they went, I rested.",
+            "fr": "だけど m'oppose à mes amis : eux y sont allés, moi non.",
+            "es": "だけど me opone a mis amigos: ellos fueron, yo no.",
+            "id": "だけど mempertentangkan aku dengan teman-teman: mereka pergi, aku tidak."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your friend says to buy the car. Object that it's old.",
+            "fr": "Ton ami te dit d'acheter la voiture. Objecte qu'elle est vieille.",
+            "es": "Tu amigo te dice que compres el auto. Objeta que es viejo.",
+            "id": "Temanmu menyuruhmu membeli mobil itu. Bantah: mobilnya tua."
+          },
+          "choices": [
+            "でも、この車は古いですよ。",
+            "そして、この車は古いですよ。",
+            "それから、この車は古いですよ。"
+          ],
+          "why": {
+            "en": "To object, start with でも. そして and それから only add to what your friend said.",
+            "fr": "Pour objecter, commence par でも. そして et それから ne font qu'ajouter.",
+            "es": "Para objetar, empieza con でも. そして y それから solo añaden.",
+            "id": "Untuk membantah, mulai dengan でも. そして dan それから hanya menambahkan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word, among friends?",
+            "fr": "Quel mot, entre amis ?",
+            "es": "¿Qué palabra, entre amigos?",
+            "id": "Kata mana, di antara teman?"
+          },
+          "jp": "行きたい。＿＿＿、時間がない。",
+          "tr": {
+            "en": "I want to go. But I have no time.",
+            "fr": "Je veux y aller. Mais je n'ai pas le temps.",
+            "es": "Quiero ir. Pero no tengo tiempo.",
+            "id": "Aku ingin pergi. Tetapi tidak ada waktu."
+          },
+          "choices": [
+            "だけど",
+            "だから",
+            "そして"
+          ],
+          "why": {
+            "en": "Wanting to and having no time pull apart: だけど. だから is « so », そして « and ».",
+            "fr": "Vouloir et ne pas avoir le temps s'opposent : だけど. だから est « donc », そして « et ».",
+            "es": "Querer y no tener tiempo se oponen: だけど. だから es «así que», そして «y».",
+            "id": "Ingin dan tidak punya waktu berlawanan: だけど. だから berarti \"jadi\", そして \"dan\"."
+          }
+        }
+      ]
+    }
+  },
+  {
     "pattern": "〜に行きます",
     "reading": "〜にいきます",
     "structure": "verb stem + に行きます",
@@ -39996,6 +40693,319 @@
             "fr": "Le sac est dans la main de la vendeuse : elle dit この. その, c'est ainsi que toi tu le désignerais, comme la chose proche de l'autre.",
             "es": "El bolso está en la mano de la propia dependienta, así que dice この. その es como lo nombrarías tú desde tu lado, como lo que está cerca de quien escucha.",
             "id": "Tas itu ada di tangan pramuniaga sendiri, jadi pramuniaga berkata この. その adalah kata yang akan kamu pakai dari sisimu, untuk benda yang dekat lawan bicara."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "pattern": "ここ／そこ／あそこ／どこ",
+    "structure": "ここ (here) ・ そこ (there) ・ あそこ (over there) ・ どこ (where)",
+    "structure_fr": "ここ (ici) ・ そこ (là) ・ あそこ (là-bas) ・ どこ (où)",
+    "structure_es": "ここ (aquí) ・ そこ (ahí) ・ あそこ (allá) ・ どこ (dónde)",
+    "structure_id": "ここ (di sini) ・ そこ (di situ) ・ あそこ (di sana) ・ どこ (di mana)",
+    "meaning": {
+      "en": "here, there, over there, where: the place words",
+      "fr": "ici, là, là-bas, où : les mots de lieu",
+      "es": "aquí, ahí, allá, dónde: las palabras de lugar",
+      "id": "di sini, di situ, di sana, di mana: kata tempat"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Four words point at a place. **ここ** is where I am, **そこ** is where you are, **あそこ** is far from us both, and **どこ** asks. They are nouns, so a particle follows: ここで食べます.",
+        "fr": "Quatre mots montrent un lieu. **ここ** est là où je suis, **そこ** là où tu es, **あそこ** loin de nous deux, et **どこ** interroge. Ce sont des noms, donc une particule les suit : ここで食べます.",
+        "es": "Cuatro palabras señalan un lugar. **ここ** es donde estoy yo, **そこ** donde estás tú, **あそこ** lejos de los dos, y **どこ** pregunta. Son sustantivos, así que les sigue una partícula: ここで食べます.",
+        "id": "Empat kata menunjuk tempat. **ここ** tempatku, **そこ** tempatmu, **あそこ** jauh dari kita berdua, dan **どこ** bertanya. Semuanya kata benda, jadi diikuti partikel: ここで食べます."
+      },
+      {
+        "kind": "use",
+        "en": "- To ask the way: えきはどこですか.\n- To point: 学校はあそこです.\n- To say where something happens: ここで食べます.",
+        "fr": "- Demander son chemin : えきはどこですか.\n- Montrer : 学校はあそこです.\n- Dire où cela se passe : ここで食べます.",
+        "es": "- Preguntar el camino: えきはどこですか.\n- Señalar: 学校はあそこです.\n- Decir dónde ocurre algo: ここで食べます.",
+        "id": "- Menanyakan jalan: えきはどこですか.\n- Menunjuk: 学校はあそこです.\n- Mengatakan tempat kejadian: ここで食べます."
+      },
+      {
+        "kind": "careful",
+        "en": "そこ is not simply « there »: it is the listener's side, or a place just mentioned. For a place far from both of you, say あそこ.",
+        "fr": "そこ n'est pas simplement « là » : c'est du côté de la personne qui écoute, ou un lieu dont on vient de parler. Pour un lieu loin de vous deux, dis あそこ.",
+        "es": "そこ no es solo «ahí»: es el lado de quien escucha, o un lugar recién mencionado. Para un lugar lejos de los dos, di あそこ.",
+        "id": "そこ bukan sekadar \"di sana\": itu sisi pendengar, atau tempat yang baru disebut. Untuk tempat yang jauh dari kalian berdua, pakai あそこ."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "これ／それ／あれ／どれ",
+        "en": "これ points at a thing, ここ at a place. They share こ・そ・あ・ど.",
+        "fr": "これ montre une chose, ここ un lieu. Ils partagent こ・そ・あ・ど.",
+        "es": "これ señala una cosa; ここ, un lugar. Comparten こ・そ・あ・ど.",
+        "id": "これ menunjuk benda, ここ menunjuk tempat. Keduanya memakai こ・そ・あ・ど."
+      },
+      {
+        "pattern": "何か／誰か／どこか",
+        "en": "どこ asks which place; どこか says « somewhere » and asks nothing.",
+        "fr": "どこ demande quel lieu ; どこか dit « quelque part » et ne demande rien.",
+        "es": "どこ pregunta qué lugar; どこか dice «en algún lugar» y no pregunta.",
+        "id": "どこ menanyakan tempat mana; どこか berarti \"suatu tempat\" dan tidak bertanya."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "ここはわたしの学校です。",
+        "en": "This is my school.",
+        "fr": "Ici, c'est mon école.",
+        "es": "Esta es mi escuela.",
+        "id": "Ini sekolahku."
+      },
+      {
+        "jp": "すみません、駅はどこですか。",
+        "en": "Excuse me, where is the station?",
+        "fr": "Excusez-moi, où est la gare ?",
+        "es": "Disculpe, ¿dónde está la estación?",
+        "id": "Permisi, stasiun di mana?",
+        "contrast": true
+      },
+      {
+        "jp": "本はそこにありますよ。",
+        "en": "The book is there, next to you.",
+        "fr": "Le livre est là, à côté de toi.",
+        "es": "El libro está ahí, a tu lado.",
+        "id": "Bukunya ada di situ, di dekatmu."
+      },
+      {
+        "jp": "あそこに大きい山があります。",
+        "en": "There's a big mountain over there.",
+        "fr": "Il y a une grande montagne là-bas.",
+        "es": "Allá hay una montaña grande.",
+        "id": "Di sana ada gunung besar."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "そこ is the listener's side",
+            "fr": "そこ est du côté de l'autre",
+            "es": "そこ es el lado del otro",
+            "id": "そこ adalah sisi pendengar"
+          },
+          "jp": "日本語の本は、そこです。",
+          "tr": {
+            "en": "The Japanese book is there, by you.",
+            "fr": "Le livre de japonais est là, près de toi.",
+            "es": "El libro de japonés está ahí, junto a ti.",
+            "id": "Buku bahasa Jepangnya di situ, di dekatmu."
+          },
+          "ask": {
+            "en": "Who can reach the book first?",
+            "fr": "Qui peut prendre le livre en premier ?",
+            "es": "¿Quién puede tomar el libro primero?",
+            "id": "Siapa yang bisa mengambil buku itu lebih dulu?"
+          },
+          "choices": [
+            {
+              "en": "The person listening.",
+              "fr": "La personne qui écoute.",
+              "es": "La persona que escucha.",
+              "id": "Orang yang mendengar."
+            },
+            {
+              "en": "The person speaking.",
+              "fr": "La personne qui parle.",
+              "es": "La persona que habla.",
+              "id": "Orang yang berbicara."
+            },
+            {
+              "en": "Neither: it's far from both.",
+              "fr": "Aucune, il est loin des deux.",
+              "es": "Ninguna: está lejos de ambas.",
+              "id": "Tidak keduanya: letaknya jauh."
+            }
+          ],
+          "why": {
+            "en": "そこ is the listener's place. ここ would be the speaker's, and あそこ far from both.",
+            "fr": "そこ est le lieu de l'autre. ここ serait celui de la personne qui parle, あそこ loin des deux.",
+            "es": "そこ es el lugar del que escucha. ここ sería el de quien habla, y あそこ, lejos de ambos.",
+            "id": "そこ tempat pendengar. ここ tempat pembicara, dan あそこ jauh dari keduanya."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "改札",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "すみません、トイレはどこですか。",
+            "en": "Excuse me, where is the restroom?",
+            "fr": "Excusez-moi, où sont les toilettes ?",
+            "es": "Disculpe, ¿dónde está el baño?",
+            "id": "Permisi, toilet di mana?"
+          },
+          {
+            "who": "them",
+            "jp": "あそこです。水の前ですよ。",
+            "en": "Over there, in front of the water.",
+            "fr": "Là-bas, devant l'eau.",
+            "es": "Allá, delante del agua.",
+            "id": "Di sana, di depan air minum."
+          }
+        ],
+        "them": {
+          "en": "The station attendant",
+          "fr": "L'agent de la gare",
+          "es": "El empleado de la estación",
+          "id": "Petugas stasiun"
+        },
+        "note": {
+          "en": "You ask with どこ; the place is far from you both, so the answer is あそこ.",
+          "fr": "Tu demandes avec どこ ; le lieu est loin de vous deux, la réponse est donc あそこ.",
+          "es": "Preguntas con どこ; el lugar está lejos de los dos, así que la respuesta es あそこ.",
+          "id": "Kamu bertanya dengan どこ; tempatnya jauh dari kalian berdua, jadi jawabannya あそこ."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "すみません、ここは日本語のクラスですか。",
+            "en": "Excuse me, is this the Japanese class?",
+            "fr": "Excusez-moi, c'est ici le cours de japonais ?",
+            "es": "Disculpe, ¿aquí es la clase de japonés?",
+            "id": "Permisi, apakah ini kelas bahasa Jepang?"
+          },
+          "task": {
+            "en": "It isn't; the Japanese class is far down the hall. Point to it.",
+            "fr": "Non ; le cours de japonais est loin dans le couloir. Montre-le.",
+            "es": "No; la clase de japonés está lejos, al fondo del pasillo. Señálala.",
+            "id": "Bukan; kelas bahasa Jepang jauh di ujung lorong. Tunjukkan."
+          },
+          "choices": [
+            "いいえ、日本語のクラスはあそこです。",
+            "いいえ、日本語のクラスはどこですか。",
+            "はい、日本語のクラスはここです。"
+          ],
+          "why": {
+            "en": "Far from you both is あそこ. どこですか would ask again, and ここ says this is the room.",
+            "fr": "Loin de vous deux, c'est あそこ. どこですか redemanderait, et ここ dirait que c'est cette salle.",
+            "es": "Lejos de los dos es あそこ. どこですか volvería a preguntar, y ここ diría que es esta sala.",
+            "id": "Jauh dari kalian berdua adalah あそこ. どこですか akan bertanya lagi, dan ここ berarti ruangan ini."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word completes the question?",
+            "fr": "Quel mot complète la question ?",
+            "es": "¿Qué palabra completa la pregunta?",
+            "id": "Kata mana yang melengkapi pertanyaan?"
+          },
+          "jp": "山川さんの車は＿＿＿ですか。",
+          "tr": {
+            "en": "Where is Yamakawa's car?",
+            "fr": "Où est la voiture de Yamakawa ?",
+            "es": "¿Dónde está el auto de Yamakawa?",
+            "id": "Mobil Yamakawa di mana?"
+          },
+          "choices": [
+            "どこ",
+            "だれ",
+            "どれ"
+          ],
+          "why": {
+            "en": "A place is asked with どこ. だれ asks who, どれ which thing.",
+            "fr": "Un lieu se demande avec どこ. だれ demande qui, どれ quelle chose.",
+            "es": "Un lugar se pregunta con どこ. だれ pregunta quién, どれ qué cosa.",
+            "id": "Tempat ditanya dengan どこ. だれ menanyakan siapa, どれ benda yang mana."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Where will they eat?",
+            "fr": "Où vont-ils manger ?",
+            "es": "¿Dónde van a comer?",
+            "id": "Di mana mereka akan makan?"
+          },
+          "jp": "ここで食べましょう。",
+          "tr": {
+            "en": "Let's eat here.",
+            "fr": "Mangeons ici.",
+            "es": "Comamos aquí.",
+            "id": "Ayo makan di sini."
+          },
+          "choices": [
+            {
+              "en": "Right where the speaker is.",
+              "fr": "Là où est la personne qui parle.",
+              "es": "Justo donde está quien habla.",
+              "id": "Tepat di tempat pembicara."
+            },
+            {
+              "en": "At a place far from both of them.",
+              "fr": "Dans un lieu loin d'eux deux.",
+              "es": "En un lugar lejos de los dos.",
+              "id": "Di tempat yang jauh dari mereka."
+            },
+            {
+              "en": "At a place not chosen yet.",
+              "fr": "Dans un lieu pas encore choisi.",
+              "es": "En un lugar aún sin elegir.",
+              "id": "Di tempat yang belum dipilih."
+            }
+          ],
+          "why": {
+            "en": "ここ is the speaker's own place. A far one would be あそこ, an open question どこ.",
+            "fr": "ここ est le lieu de la personne qui parle. Loin, ce serait あそこ ; une question, どこ.",
+            "es": "ここ es el lugar de quien habla. Lejos sería あそこ; una pregunta, どこ.",
+            "id": "ここ adalah tempat pembicara. Yang jauh あそこ, pertanyaan どこ."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your friend is looking for the bag, which is at their own feet. Tell them.",
+            "fr": "Ton ami cherche le sac, qui est à ses propres pieds. Dis-le-lui.",
+            "es": "Tu amigo busca el bolso, que está a sus propios pies. Díselo.",
+            "id": "Temanmu mencari tas yang ada di dekat kakinya sendiri. Beri tahu dia."
+          },
+          "choices": [
+            "かばんは、そこですよ。",
+            "かばんは、ここですよ。",
+            "かばんは、どこですか。"
+          ],
+          "why": {
+            "en": "At your friend's feet is their side: そこ. ここ is your own side, and どこ asks.",
+            "fr": "Aux pieds de ton ami, c'est son côté : そこ. ここ est le tien, et どこ interroge.",
+            "es": "A los pies de tu amigo es su lado: そこ. ここ es el tuyo, y どこ pregunta.",
+            "id": "Di dekat kaki temanmu adalah sisinya: そこ. ここ sisimu, dan どこ bertanya."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which particle fits?",
+            "fr": "Quelle particule convient ?",
+            "es": "¿Qué partícula va?",
+            "id": "Partikel mana yang tepat?"
+          },
+          "jp": "父はあそこ＿＿＿はたらいています。",
+          "tr": {
+            "en": "My father works over there.",
+            "fr": "Mon père travaille là-bas.",
+            "es": "Mi padre trabaja allá.",
+            "id": "Ayahku bekerja di sana."
+          },
+          "choices": [
+            "で",
+            "に",
+            "を"
+          ],
+          "why": {
+            "en": "An action happens **at** a place: で. に marks where something is or goes, を what is acted on.",
+            "fr": "Une action se passe à un endroit : で. に marque où l'on est ou va, を l'objet de l'action.",
+            "es": "Una acción ocurre en un lugar: で. に marca dónde está o va algo, を el objeto.",
+            "id": "Tindakan terjadi di suatu tempat: で. に menandai letak atau tujuan, を objeknya."
           }
         }
       ]

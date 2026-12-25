@@ -210,7 +210,7 @@ import re
 from functools import lru_cache, partial
 
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, find
-from study import grammar_groups, morphology
+from study import grammar_groups, grammar_rules, morphology
 from study.grammar_match import alternatives, stems
 
 logger = logging.getLogger(__name__)
@@ -805,8 +805,10 @@ def _catalogue() -> tuple[tuple[str, str, tuple, tuple], ...]:
         for point in GRAMMAR_POINTS_BY_LEVEL.get(level, []):
             pattern = point.get("pattern", "")
             # (a point that groups others is read from its parts, never by
-            # its letters: study/grammar_groups, plan 364)
-            if not pattern or pattern in AMBIGUOUS or pattern in grammar_groups.GROUPS:
+            # its letters: study/grammar_groups, plan 364; nor is one whose
+            # letters are other words' as often: study/grammar_rules)
+            if (not pattern or pattern in AMBIGUOUS or pattern in grammar_groups.GROUPS
+                    or pattern in grammar_rules.RULE_ONLY):
                 continue
             parts = _parts(pattern)
             if not parts:
@@ -10672,6 +10674,8 @@ _EXTRA_RULES = (
     ("〜ってば／〜ったら", _telling_you_spans),
     ("〜に限る", _nothing_beats_spans),
     ("〜ほかない", _no_choice_but_spans),
+    # plan 364
+    *grammar_rules.RULES.items(),
 )
 
 
