@@ -8,12 +8,15 @@ import BOXES from './lake.json'
 // picture stands in the print's own frames: the light in its sky under
 // the dial, its shore on the print's horizon.
 //
+// Its sky runs out into its ground: it is what stands there until the lake is
+// up, and a horizon with nothing on it is a line across the screen.
+//
 // `disc.kind: 'foil'` is the dial as a disc (TodayDial): the foil turns,
 // the label the count is set on stands still.
 const LOOKS = {
   'dream-night': {
     view: '夢の湖',
-    sky: [[0, '#0d2460'], [0.2, '#0d2460'], [0.4, '#0c3488'], [0.55, '#13549f'], [0.8, '#2f93b4'], [1, '#c78f93']],
+    sky: [[0, '#0d2460'], [0.2, '#0d2460'], [0.4, '#0c3488'], [0.55, '#13549f'], [0.78, '#2b84ac'], [1, '#0b2a63']],
     band: '#0d2460',
     ground: '#0b2a63',
     disc: { kind: 'foil', fill: ['#ffffff', '#dcebf8'], glow: '#6fb8ff', glowOp: 0.5, haloGlow: 0.4, maria: false, fare: '#f3fbff' },
@@ -21,7 +24,7 @@ const LOOKS = {
   },
   'dream-day': {
     view: '夢の湖',
-    sky: [[0, '#4a90dc'], [0.2, '#4a90dc'], [0.4, '#68b3f4'], [0.6, '#96d4fa'], [0.85, '#d3effd'], [1, '#ecf8fd']],
+    sky: [[0, '#4a90dc'], [0.2, '#4a90dc'], [0.4, '#68b3f4'], [0.6, '#96d4fa'], [0.85, '#d3effd'], [1, '#bfe3f6']],
     band: '#4a90dc',
     ground: '#bfe3f6',
     disc: { kind: 'foil', fill: ['#ffffff', '#eaf5fd'], glow: '#ffffff', glowOp: 0.7, haloGlow: 0, maria: false, fare: '#0a2250' },

@@ -38834,8 +38834,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .tpr-lake__rotor { display: block; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 :root[data-skin="dream"] .tpr-lake__beacon {
   position: absolute;
-  inset: 41%;
-  border-radius: 50%;
+  inset: 43%;
   background: radial-gradient(closest-side, #ff8a7a, rgba(255, 74, 74, 0.55) 45%, rgba(255, 60, 70, 0));
   will-change: opacity;
 }
@@ -38851,6 +38850,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.tpr-lake__in, .tpr-lake__sky, .tpr-lake__nose) { will-change: transform; }
 :root[data-skin="dream"] .tpr-lake__looks { position: absolute; inset: 0; will-change: opacity; }
 :root[data-skin="dream"] .tpr-lake__gloss { position: absolute; overflow: hidden; }
+/* It comes in as the nose, which has its own, goes out. */
+:root[data-skin="dream"] .tpr-lake__car[data-window="body"] .tpr-lake__gloss { mask: linear-gradient(90deg, transparent 5%, #000 70%); }
 /* What the train lights: the beam, its piers and the water it goes by,
    each as much as it took in the scene; and the glare of its lamps. */
 :root[data-skin="dream"] .tpr-lake__glare { will-change: transform, opacity; }

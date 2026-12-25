@@ -88,11 +88,11 @@ try {
     // missions and Depart leave open. The rest is where things stand in it,
     // in metres: scene.py.
     const frames = {
-      'lake-*': [1080, 2337, spp(96), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
+      'lake-*': [1080, 2337, spp(40), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
         ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'mills=-.155', 'fuji=1100']],
-      'lake-*-wide': [1920, 1200, spp(96), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
+      'lake-*-wide': [1920, 1200, spp(40), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
         ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'mills=-.57', 'head=3.5', 'fuji=900']],
-      'front-*': [1920, 1080, spp(96), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36'],
+      'front-*': [1920, 1080, spp(40), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36'],
         ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'mills=-.12', 'fuji=1150', 'bench=3.6', 'benchy=8.2']],
     }
     // Its sky: the clear one, and the photographed clouds on it, in the frame
@@ -143,19 +143,19 @@ try {
               run('./sky', ['star', 'star.bin', size[0], String(Math.round(height * down)), ...air, `down=${down}`, `hand=${hand}`])
               art('lone', 'star.bin', file(`star${hand}`), `exposure=${exposure}`)
               boxes[`star${hand}`] = [0, 0, 1, down]
-              cut(`town${hand}`, band(.105, .097), spp(48), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
+              cut(`town${hand}`, band(.105, .097), spp(24), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
             }
           }
           if (day === '0') {
             const [top, foot] = band(.06, .27).map(k => Number(k.split('=')[1]))
-            scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(64))
+            scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(32))
             art('cast', 'cast.bin', file('cast'), '1.6')
             boxes.cast = [0, top, 1, Number((foot - top).toFixed(6))]
           }
           // The waves the near part's own water melts into, a moment apart.
           const [top, foot] = band(.024, .27).map(k => Number(k.split('=')[1]))
           for (const wave of [1, 2, 3, 4, 5]) {
-            scene('wave', ['part=water', `t=${wave * .6}`, `top=${top}`, `foot=${foot}`], spp(64))
+            scene('wave', ['part=water', `t=${wave * .6}`, `top=${top}`, `foot=${foot}`], spp(32))
             art('lone', 'wave.bin', file(`wave${wave}`), `exposure=${exposure}`)
             boxes[`wave${wave}`] = [0, top, 1, Number((foot - top).toFixed(6))]
           }
@@ -186,17 +186,17 @@ try {
         const seen = (part, metres, tall, points, rays, keys = []) => run(python, [join(HERE, 'scene.py'), `${part}.bin`, String(Math.round(metres * points)), String(Math.round(tall * points)), String(spp(rays)), day, ...frame, ...place, `part=${part}`, ...keys])
         for (const [who, lead, kind] of [['lead', 1, 0], ['a', 0, 0], ['b', 0, 1]]) {
           if (kind === 0 && has('side')) {
-            seen('side', 16.82, 4.12, 88, 64, [`lead=${lead}`])
+            seen('side', 16.82, 4.12, 88, 48, [`lead=${lead}`])
             art('lone', 'side.bin', file(lead ? 'body' : 'side'), ...light)
           }
           if (kind === 0 && has('flat')) {
             const flat = lead ? 'flat-lead' : 'flat'
-            seen('flat', lead ? 19.22 : 16.82, 4.12, 34, 96, [`lead=${lead}`])
+            seen('flat', lead ? 19.22 : 16.82, 4.12, 34, 32, [`lead=${lead}`])
             art('lone', 'flat.bin', file(flat), light[0])
             art('wet', file(flat), file(flat.replace('flat', 'wet')), day === '0' ? '1.35' : '1')
           }
           if (has('inside')) for (const pose of [0, 1]) {
-            seen('inside', 20, 1.71, 88, 96, [`lead=${lead}`, `kind=${kind}`, `pose=${pose}`])
+            seen('inside', 20, 1.71, 88, 48, [`lead=${lead}`, `kind=${kind}`, `pose=${pose}`])
             if (!pose) art('lone', 'inside.bin.far', file(`${who}-far`), light[0])
             art('lone', 'inside.bin.near', file(`${who}-near${pose}`), light[0])
           }
@@ -204,7 +204,7 @@ try {
         if (has('sky')) art('gloss', 'env.bin', file('sky'), exposure, '1.5')
         if (has('nose')) {
           writeFileSync(join(work, 'nose.txt'), NOSE.join(' '))
-          seen('nose', 6, 4.12, 84, 48)
+          seen('nose', 6, 4.12, 84, 24)
           art('noses', 'nose.bin', file('nose0'), file('nose1'), String(NOSE.length), exposure)
         }
       }
