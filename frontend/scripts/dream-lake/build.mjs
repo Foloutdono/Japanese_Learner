@@ -102,7 +102,7 @@ try {
     // under a sky with no cloud: the clouds are the app's own (sky.cpp's
     // `bank`), and so is the train.
     const keep = join(FRONT, 'src/components/station/print/lake.json')
-    const only1 = process.env.DREAM_FRAME      // one frame's parts alone: 'lake-night-wide'
+    const only1 = process.env.DREAM_FRAME      // one frame alone: 'lake-night-wide'
     if (wants('living')) {
       for (const [name, day, exposure, bloom] of hours) {
         for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames).filter(([n]) => n.startsWith('lake'))) {
@@ -188,6 +188,7 @@ try {
     }
     if (wants('lake')) for (const [name, day, exposure, bloom] of hours) {
       for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames)) {
+        if (only1 && only1 !== frameName.replace('*', name)) continue
         const size = [width, height].map(String)
         const air = [day, ...frame, `ar=${width / height}`]
         run('./sky', ['env', 'env.bin', '2048', '1024', ...air])

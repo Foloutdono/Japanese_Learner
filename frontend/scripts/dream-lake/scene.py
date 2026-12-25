@@ -357,7 +357,7 @@ def spill(s0):
     lake's own share of it, which comes back up under the arches."""
     def strip(side, z, w, power, lean):
         l = bpy.data.lights.new('spill', 'AREA')
-        l.shape, l.size, l.size_y, l.color, l.energy = 'RECTANGLE', LEN - 1.6, w, (1, .60, .24), power * P.warm
+        l.shape, l.size, l.size_y, l.color, l.energy = 'RECTANGLE', LEN - 1.6, w, (1, .60, .24) if CAST else (1, .40, .06), power * P.warm
         ob = bpy.data.objects.new('spill', l)
         scene.collection.objects.link(ob)
         ob.visible_camera = ob.visible_glossy = False
@@ -712,9 +712,9 @@ def lights():
     bg.inputs['Strength'].default_value = pick(.86, P.dusk)
     t.links.new(tex.outputs[0], bg.inputs['Color'])
 
-    def sun(to, power, color, soft, shine):
+    def sun(to, power, color, soft):
         l = bpy.data.lights.new('sun', 'SUN')
-        l.energy, l.color, l.angle, l.specular_factor = power, color, soft, shine
+        l.energy, l.color, l.angle = power, color, soft
         ob = bpy.data.objects.new('sun', l)
         scene.collection.objects.link(ob)
         ob.rotation_euler = Vector(to).to_track_quat('Z', 'Y').to_euler()
@@ -722,8 +722,15 @@ def lights():
     disc = ((P.sx - .5) * W / H / P.f, 1, (P.hz - P.sy) / P.f)
     # The disc is before us, so it lights edges and the water; the rest is the
     # key's.
-    sun(disc, pick(1.2, 1.0), pick((1, .97, .9), (.62, .80, 1)), .03, .012)
-    sun(KEY, pick(2.6, P.moon), pick((1, .955, .87), (.70, .85, 1)), .03, 1.)
+    ink, power = pick((1, .97, .9), (.62, .80, 1)), pick(1.2, 1.0)
+    low = sun(disc, power, ink, .03)
+    if P.turned:
+        # In the public page's front it stands where the platform's gloss
+        # throws it straight at us, a white hole in the floor: it keeps its
+        # light, and a hundredth of its glint.
+        low.visible_glossy = False
+        sun(disc, power * .01, ink, .03).visible_diffuse = False
+    sun(KEY, pick(2.6, P.moon), pick((1, .955, .87), (.70, .85, 1)), .03)
 
 
 def shoot(alpha=False):
