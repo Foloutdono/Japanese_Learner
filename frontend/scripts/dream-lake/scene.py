@@ -413,10 +413,10 @@ def paint(lead):
     clear = tex('clear')
     out = m.node('ShaderNodeMixShader', {0: clear, 1: skin, 2: pane}).outputs[0]
     # From within, by night, a pane gives the lit car back more than it shows
-    # the lake: its people stand against the glow.
+    # the lake: its people stand against the glow. The cab is kept dark.
     far_ = m.node('ShaderNodeBsdfTransparent', {'Color': (.85, .9, .92)}).outputs[0]
     if not DAY and not CAST:
-        far_ = m.node('ShaderNodeMixShader', {0: .62, 1: far_, 2: m.node('ShaderNodeEmission', {'Color': lin(0xdcaa6c)}).outputs[0]}).outputs[0]
+        far_ = m.node('ShaderNodeMixShader', {0: m.math('MULTIPLY', m.math('GREATER_THAN', clear, .6), .62), 1: far_, 2: m.node('ShaderNodeEmission', {'Color': lin(0xdcaa6c)}).outputs[0]}).outputs[0]
     within = m.node('ShaderNodeMixShader', {0: m.math('GREATER_THAN', clear, .2), 1: wall, 2: far_}).outputs[0]
     back = m.node('ShaderNodeNewGeometry').outputs['Backfacing']
     return m.close(m.node('ShaderNodeMixShader', {0: back, 1: out, 2: within}).outputs[0])
@@ -563,15 +563,18 @@ class Cars:
                     rod('loop', [(e * .62, y + .055 * math.cos(t), 1.805 + .055 * math.sin(t)) for t in a], .009, loop, sides=6)
         self.seats = {**getattr(self, 'seats', {}), lead: self.chairs(lead)}
         if lead:
-            box('bulkhead', (-1.42, end, F), (1.42, end + .05, 2.5), cream)
+            # The wall behind the driver, cut to the shell.
+            x, z = maglev.section(65).T
+            x, z = x[z > F] * .965, F + (z[z > F] - F) * .955
+            mesh('bulkhead', np.stack([np.stack([e * x, np.full_like(x, end), z], -1) for e in (-1, 1)], 1).reshape(-1, 3), lattice(len(x), 2), grey('bulkhead', 0x2a323c, .7), soft=False)
             box('desk', (-.95, LEN - 3.0, F), (.95, LEN - 2.35, 1.22), grey('desk', 0x1d2733, .5), .12)
         # Each end: a wall, and the glass door to the next car.
         for y in (.08,) if lead else (.08, LEN - .08):
             wall = 'end wall' if y < 1 else 'front wall'
-            box(wall, (-1.42, y - .02, F), (-.45, y + .02, 2.5), cream)
-            box(wall, (.45, y - .02, F), (1.42, y + .02, 2.5), cream)
-            box(wall, (-.45, y - .02, 2.15), (.45, y + .02, 2.5), cream)
-            box(wall, (-.45, y - .01, F), (.45, y + .01, 2.15), grey('smoked', 0x4d5a66, .15))
+            box(wall, (-1.42, y - .02, F), (-.45, y + .02, 2.1), cream)
+            box(wall, (.45, y - .02, F), (1.42, y + .02, 2.1), cream)
+            box(wall, (-1.16, y - .02, 2.1), (1.16, y + .02, 2.5), cream)
+            box(wall, (-.45, y - .01, F), (.45, y + .01, 2.1), grey('smoked', 0x4d5a66, .15))
         bellows = grey('bellows', 0x151c26, .9)
         # Round as the car is, and a hand smaller; pleated.
         x, z = maglev.section(33).T
