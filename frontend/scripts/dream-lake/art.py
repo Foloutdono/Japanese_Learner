@@ -201,6 +201,10 @@ def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, warm=0., q
     within, its windows light the air before them (`warm`)."""
     x = load(f)
     h, w = x.shape[:2]
+    # The grain of its glass is a third of what it weighs, and nobody sees it.
+    x[..., 3] = median_filter(x[..., 3], 5)
+    glass = blur((median_filter(x[..., 3], 5) < .6).astype(float), 1) * (blur(x[..., 3], 6) < .75)
+    x = x + (median_filter(x, (7, 7, 1)) - x) * glass[..., None]
     points = w / (maglev.LEN + maglev.GAP)
     row, end = load(f'{f}.tail')[0].T * points
     tail = np.interp(np.arange(h) + .5, row, end)[:, None]     # where a car ends, each of its rows
