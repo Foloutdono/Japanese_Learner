@@ -261,7 +261,9 @@ def wheel(f, out, exposure=1.):
     y = sum(rotate(x, 72 * k + d, reshape=False, order=1) for k in range(5) for d in (-7, -3.5, 0, 3.5, 7)) / 25
     v, u = np.mgrid[0:side, 0:side] - (side - 1) / 2
     disc = np.clip(.43 / .90 * side - np.hypot(u, v) + .5, 0, 1)
-    c = y[..., :3] / np.maximum(y[..., 3:], 1e-3)
+    # Its tread is polished, and square on it is all sky: a ring of light.
+    r = np.hypot(u, v) / side * .90
+    c = y[..., :3] / np.maximum(y[..., 3:], 1e-3) * (1 - .62 * smooth(.370, .386, r))[..., None]
     write(np.dstack([srgb(shoulder(c * exposure * 1.9)), disc]), out, 84)
 
 
