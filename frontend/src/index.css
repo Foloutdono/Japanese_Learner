@@ -10193,8 +10193,9 @@ textarea:focus-visible {
 
 /* At the thumb, over the print's foreground: the row on a sumi glass
    (its panel inks, in both themes), the gate as it is, and no fade of
-   the page's ground behind them. */
-.tdy--print .tdy__foot { border-image: none; }
+   the page's ground behind them. By its source: the build's minifier
+   empties the shorthand's `none` (src/minify.css.test.js). */
+.tdy--print .tdy__foot { border-image-source: none; }
 /* The air gives way first, down to the room the lines under the dial
    take: a screen shorter than that scrolls rather than set the row
    over the legend. */
