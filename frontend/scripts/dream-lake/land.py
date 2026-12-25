@@ -61,7 +61,7 @@ def land(at, tall, day, nu=2400, nv=760, wide=1.15):
     rock = lin(sh) + (lin(li) - lin(sh)) * (lit ** 1.1)[..., None]
     ws, wl = ((0x7fa5da, 0xffffff) if day else (0x3a62ab, 0xdcebff))
     white = lin(ws) + (lin(wl) - lin(ws)) * smooth(.10, .92, lit)[..., None]
-    ts, tl = ((0x17403f, 0x7fa86c) if day else (0x061735, 0x1c4a72))
+    ts, tl = ((0x1d4552, 0x78a392) if day else (0x061735, 0x1c4a72))
     wood = (lin(ts) + (lin(tl) - lin(ts)) * (lit ** .9)[..., None]) * (.75 + .4 * amb)[..., None]
     k = smooth(1500, 2350, alt + 90 * g2)[..., None]
     c = (wood * (1 - k) + rock * k) * (1 - snow) + white * snow

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { dreamArt } from '../../skin/art'
 import { CLOUDS, LAKE } from './print/dreamLake'
-import { APART, FLOOR, GLARE, TURN, arm, beam, carAt, cast, face, lampAt, run, shade, side, units, wheels } from './print/dreamTrain'
+import { APART, FLOOR, GLARE, SHEET, WINDOWS, carAt, insideAt, lampAt, noseRun, noseStill, run, size, sky, skyAt, units, within } from './print/dreamTrain'
 import { loadLake } from './print/loadLake'
 import BOXES from './print/lake.json'
 
@@ -11,12 +11,12 @@ import BOXES from './print/lake.json'
 // over the other, each moved by the compositor alone, so nothing here
 // asks the main thread for a frame: the air; the stars, in three hands
 // that breathe by turns, and one that falls now and then; the clouds
-// crossing behind Fuji, a few moments of the same vapour, each growing in
-// over the one that thins out under it; the far shore, its windows and the mist
-// along it; the train, coming down the viaduct in the picture's own perspective
-// (print/dreamTrain.js), its wheels turning, what it lights going with it,
-// and what the water gives back of it; the viaduct, the platform and the
-// lake before it, whose waves are moments of one water as the clouds are.
+// crossing behind Fuji as slowly as clouds do, a few moments of the same
+// vapour, each growing in over the one that thins out under it; the far
+// shore, its windows and the mist along it, the lake and the beam over it;
+// the train, coming down the line in the picture's own perspective
+// (print/dreamTrain.js), its people behind their glass, what it lights going
+// with it, and what the water gives back of it; and the platform before it.
 // Under reduced motion it is the still picture: the train where the canvas
 // drew it, the rest at rest.
 
@@ -72,12 +72,11 @@ const wave = i => {
 // A moment of the clouds grows in while the one before it holds, holds while
 // the next grows in, and thins away as the one after does: one of them is
 // always whole, so no sky comes through their hearts, and it is their edges
-// that fray. All at one pace, or they would be seen to breathe. It rises a
-// little all the while, as what it is made of does.
-const PUFF = 7000
+// that fray. All at one pace, or they would be seen to breathe.
+const PUFF = 9000
 const puff = i => {
-  const rise = [[0, 0, 2.4], [1, 1, 0.8], [2, 1, -0.8], [3, 0, -2.4], [CLOUDS, 0, -2.4]]
-  return [rise.map(([at, opacity, y]) => ({ offset: at / CLOUDS, opacity, transform: `translateY(${y}%)` })), { duration: CLOUDS * PUFF, delay: (i - 1) * PUFF }]
+  const seen = [[0, 0], [1, 1], [2, 1], [3, 0], [CLOUDS, 0]]
+  return [seen.map(([at, opacity]) => ({ offset: at / CLOUDS, opacity })), { duration: CLOUDS * PUFF, delay: (i - 1) * PUFF }]
 }
 // The gulls: how far behind the first each is and how low (in the frame's
 // units), its size, and its own beat. A few strokes, then it glides.
@@ -86,6 +85,9 @@ const beat = duration => {
   const at = [[0, 1, 0], [0.05, -0.55, -5], [0.1, 1, 0], [0.15, -0.55, -5], [0.2, 1, -2], [0.25, -0.5, -7], [0.31, 0.8, -4], [0.62, 0.62, 14], [0.94, 0.7, 6], [1, 1, 0]]
   return [at.map(([offset, y, up]) => ({ offset, transform: `translateY(${up}%) scaleY(${y})`, easing: 'ease-in-out' })), { duration }]
 }
+// The clouds' strip, in the frame's focal lengths: how long it is before it
+// comes round, how tall, and how far it is carried.
+const STRIP = { long: 3.2, tall: 0.42 }, WAY = 0.8
 const LOOPS = {
   'star--1': breath(0.25, 2900, -2000),
   'star--2': breath(0.25, 4700, -4000),
@@ -99,15 +101,25 @@ const LOOPS = {
   // The gulls take half a minute to go by, and are gone as long.
   gulls: [[[0, 0, -36, 40], [0.01, 1, -34, 36], [0.12, 1, -2, 4], [0.25, 1, 34, 20], [0.38, 1, 70, -14], [0.52, 1, 108, -62], [0.53, 0, 110, -64], [1, 0, 110, -64]].map(([offset, opacity, x, y]) => ({ offset, opacity, transform: `translate(${x}%, ${y}%)` })), { duration: 58000, delay: 2500 }],
   mist: [[{ transform: 'translateX(calc(-1 * var(--lake-loop)))' }, { transform: 'translateX(0px)' }], { duration: 160000 }],
-  clouds: [[{ transform: 'scale(var(--lake-soft)) translateX(calc(-1 * var(--lake-loop)))' }, { transform: 'scale(var(--lake-soft)) translateX(0px)' }], { duration: 280000 }],
+  // A quarter of an hour from one end of their way to the other, and back: a
+  // real one's pace. The wind turns before the strip runs out.
+  clouds: [[{ transform: 'scale(var(--lake-soft)) translateX(0px)' }, { transform: 'scale(var(--lake-soft)) translateX(var(--lake-way))' }], { duration: 900000, direction: 'alternate' }],
 }
+
+// Its people look up, or round, and back, in the time a head takes: the
+// moment they are in is whole until the next has come in over it.
+const LOOKS = 11000
+const looks = [
+  [[0, 1], [0.03, 1], [0.045, 0], [0.5, 0], [0.515, 1], [1, 1]],
+  [[0, 0], [0.03, 1], [0.515, 1], [0.545, 0], [1, 0]],
+].map(at => at.map(([offset, opacity]) => ({ offset, opacity })))
 
 // The train, seen through a window on the frame (`box`, in its shares): the
 // eye is the frame's wherever the window is. There are four of it: the train
 // itself; what the water gives back (`wet`), its light alone, drawn out long
-// by the ripples; what the desk's tiles do (`tiled`), polished, its own
-// pictures; and what its windows throw on all it goes by (`cast`), seen
-// through a mask of how much of that each place takes.
+// by the ripples; what the desk's tiles do (`tiled`), polished; and what its
+// windows throw on all it goes by (`cast`), seen through a mask of how much
+// of that each place takes. The train itself is whole; the others are flat.
 const MIRROR = { wet: 0, tiled: FLOOR }
 
 function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1], moving, style }) {
@@ -118,32 +130,41 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
   const lit = time === 'night' && (whole || as === 'wet')
   const line = useRef(null)
   const trip = useMemo(() => ({ from, to, cars, rest }), [from, to, cars, rest])
-  const art = name => `url('${dreamArt(`car-${name}`)}')`
+  const art = name => dreamArt(`car-${name}`)
   const mine = name => art(`${name}-${time}`)
-  const nose = face(k), reach = arm(k), rolls = wheels(k), throws = cast(k), ahead = beam(k), under = shade(k), glare = GLARE * k
-  const flat = (w, image, more) => ({ width: units(w.width), height: units(w.height), transform: w.transform, backgroundImage: image, ...more })
+  const glare = GLARE * k
+  const still = noseStill(drawn)
+  // Which window each car is, and who rides in it.
+  const stands = i => (as === 'cast' ? 'cast' : i === cars - 1 ? 'last' : i ? 'side' : whole ? 'body' : 'flat')
+  const riders = i => (i ? 'ab'[i % 2] : 'lead')
 
   useLayoutEffect(() => {
     if (!moving || !line.current.animate) return undefined
-    const start = (el, round) => {
-      const a = el.animate(round.frames, { duration: round.round, iterations: Infinity })
+    const start = (el, round, frames = round.frames) => {
+      const a = el.animate(frames, { duration: round.round, iterations: Infinity })
       // The lead is `opens` metres up the line when the lake first opens.
       const ago = performance.now() - began + round.when(opens) - Number(el.dataset.car) * round.behind
       a.currentTime = ((ago % round.round) + round.round) % round.round
       return a
     }
     const all = sel => [...line.current.querySelectorAll(sel)]
-    const round = run(trip, s => ({ transform: carAt(s, k, depth, mirrored) }))
+    const moves = (el, at) => start(el, run(trip, s => ({ transform: at(s) })))
+    const nose = run(trip, () => ({}))
     const going = [
-      ...all('.tpr-lake__car').map(el => start(el, round)),
-      ...all('.tpr-lake__glare').map(el => start(el, run(trip, s => lampAt(s, Number(el.dataset.hand), k, depth, mirrored)))),
-      ...all('.tpr-lake__wheel').map(el => {
-        const { at } = wheels(k)[Number(el.dataset.axle)]
-        return el.animate([{ transform: at(0) }, { transform: at(-360) }], { duration: TURN, iterations: Infinity })
+      ...all('.tpr-lake__car').map(el => moves(el, s => carAt(s, el.dataset.window, k, depth, mirrored))),
+      ...all('.tpr-lake__in').map(el => moves(el, s => insideAt(s, el.dataset.depth, el.dataset.window, k))),
+      ...all('.tpr-lake__sky').map(el => moves(el, s => skyAt(s, el.dataset.window, k))),
+      ...all('.tpr-lake__nose').flatMap(el => {
+        const { turns, fades } = noseRun(nose, Number(el.dataset.hand))
+        return [start(el, nose, turns), ...(el.dataset.hand === '1' ? [start(el, nose, fades)] : [])]
       }),
+      ...all('.tpr-lake__glare').map(el => start(el, run(trip, s => lampAt(s, Number(el.dataset.hand), k, depth, mirrored)))),
+      ...all('.tpr-lake__looks').map(el => el.animate(looks[Number(el.dataset.pose)], { duration: LOOKS + Number(el.dataset.car) * 1700, delay: Number(el.dataset.car) * -2300, iterations: Infinity })),
     ]
     return () => going.forEach(a => a.cancel())
   }, [trip, k, depth, mirrored, opens, moving])
+
+  const picture = (src, box_, more) => <img src={src} alt="" decoding="sync" draggable="false" style={box_} {...more} />
 
   // The eye is the line's own corner. Each car stands in a space of its own,
   // the far ones drawn first: put in one, the browser sorts them by cutting
@@ -152,30 +173,36 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
   return (
     <span className={`tpr-lake__seen tpr-lake__${as}`} style={{ top: `${top * 100}%`, height: `${tall * 100}%`, ...style }}>
       <span className="tpr-lake__line" ref={line} style={{ top: units((hz - top) * h), perspective: units(depth) }}>
-        {lit && whole && (
-          <span className="tpr-lake__car" data-car={0} style={{ transform: carAt(drawn, k, depth) }}><i style={flat(ahead, art('beam'))} /></span>
-        )}
         {Array.from({ length: cars }, (_, i) => cars - 1 - i).map(i => {
-          const w = side(k, { from: i ? 0.0357 : 0, last: i === cars - 1, wet: as === 'wet' })
+          const w = stands(i), s = drawn + i * APART, who = riders(i)
+          const here = { 'data-car': i, 'data-window': w }
+          const in_ = depth_ => ({ ...within(k), transform: insideAt(s, depth_, w, k) })
           return (
-            <span key={i} className="tpr-lake__car" data-car={i} style={{ transform: carAt(drawn + i * APART, k, depth, mirrored) }}>
-              {whole && <i style={flat(under, art('shade'))} />}
-              {whole && rolls.map((r, j) => <i key={j} className="tpr-lake__wheel" data-axle={j} style={flat({ width: r.size, height: r.size, transform: r.at(0) }, mine('wheel'))} />)}
-              {as === 'cast' ? <i style={flat(throws, art('cast'))} /> : (
-                <i className="tpr-lake__side" style={flat(w, mine(as === 'wet' ? 'wet' : i ? 'side' : 'head'), { backgroundSize: w.size, backgroundPosition: '0 100%' })} />
-              )}
-              {/* Two of the cars take the current off the wire. */}
-              {(i === 1 || i === 4) && whole && <i style={flat(reach, mine('arm'))} />}
-              {i === 0 && (whole || as === 'tiled') && nose.cells.map((c, j) => (
-                <i key={j} style={flat(c, mine('face'), { backgroundSize: nose.size, backgroundPosition: `${units(c.x)} ${units(c.y)}` })} />
-              ))}
+            <span key={i} className="tpr-lake__car" {...here} style={{ ...size(w, k), transform: carAt(s, w, k, depth, mirrored) }}>
+              {whole ? (
+                <>
+                  {picture(mine(`${who}-far`), in_('far'), { className: 'tpr-lake__in', 'data-depth': 'far', ...here })}
+                  {(moving ? [0, 1] : [0]).map(pose => (
+                    <span key={pose} className="tpr-lake__looks" data-car={i} data-pose={pose} style={{ opacity: 1 - pose }}>
+                      {picture(mine(`${who}-near${pose}`), in_('near'), { className: 'tpr-lake__in', 'data-depth': 'near', ...here })}
+                    </span>
+                  ))}
+                  {picture(mine(i ? 'side' : 'body'), { ...size('side', k), left: units((WINDOWS[w].y - WINDOWS.side.y) * k) })}
+                  {picture(mine('sky'), { ...sky(k), transform: skyAt(s, w, k) }, { className: 'tpr-lake__sky', ...here })}
+                </>
+              ) : picture(as === 'cast' ? art('cast') : mine(`${as === 'wet' ? 'wet' : 'flat'}${i ? '' : '-lead'}`), size(w === 'last' ? 'side' : w, k))}
             </span>
           )
         })}
+        {whole && (
+          <span className="tpr-lake__car" data-car={0} data-window="nose" style={{ ...size('nose', k), transform: carAt(drawn, 'nose', k, depth) }}>
+            {(moving ? [0, 1] : [still.hand]).map(hand => picture(mine(`nose${hand}`), { width: `${SHEET.across * 100}%`, height: `${SHEET.down * 100}%`, transform: moving ? undefined : still.transform }, { key: hand, className: 'tpr-lake__nose', 'data-hand': hand, 'data-car': 0 }))}
+          </span>
+        )}
         {/* Its lamps, which look at us as they come. */}
         {lit && [-1, 1].map(hand => (
           <span key={hand} className="tpr-lake__glare" data-car={0} data-hand={hand} style={lampAt(drawn, hand, k, depth, mirrored)}>
-            <i style={{ width: units(glare), height: units(glare), left: units(-glare / 2), top: units(-glare / 2), backgroundImage: art('glare') }} />
+            {picture(art('glare'), { width: units(glare), height: units(glare), left: units(-glare / 2), top: units(-glare / 2) })}
           </span>
         ))}
       </span>
@@ -196,7 +223,7 @@ function useLakeUp(up) {
 }
 
 export function DreamLake({ look, device, train = true }) {
-  const { w, h, name: frame, hz, line, lamp, soft } = LAKE[device]
+  const { w, h, name: frame, hz, line: { depth: f }, lamp, soft } = LAKE[device]
   const night = look === 'dream-night'
   const time = night ? 'night' : 'day'
   const name = `lake-${time}${frame}`
@@ -204,10 +231,10 @@ export function DreamLake({ look, device, train = true }) {
   const moving = !useReducedMotion()
   const moments = useLake(look, device, ready && moving && 'later')
   useLakeUp(ready)
-  // The clouds' strip in the frame (sky.cpp's `bank`): a unit of it, and how
-  // long the clouds have been coming, kept as the train's round is.
-  // They are laid out small and drawn up (`soft`): vapour has no edge to lose.
-  const u = line.depth / 220 / soft
+  // The clouds' strip (scripts/dream-lake/clouds.py) is measured in focal
+  // lengths, and so is all it can be seen of on its way. It is laid out a
+  // little small and drawn up (`soft`): vapour has no edge to lose.
+  const u = f / soft, across = w / soft + WAY * u
   const lake = useRef(null)
   useLayoutEffect(() => {
     if (!moving || !lake.current.animate) return undefined
@@ -239,13 +266,13 @@ export function DreamLake({ look, device, train = true }) {
       {night && <span className="tpr-lake__falling" />}
       <span
         className="tpr-lake__clouds"
-        style={{ '--lake-soft': soft, '--lake-loop': units(640 * u), '--lake-from': units(w / 2 / soft - 290 * u), top: units(hz * h - 120 * u * soft), height: units(120 * u) }}
+        style={{ '--lake-soft': soft, '--lake-way': units(WAY * u), left: units(-WAY * f), width: units(across), top: units(hz * h - STRIP.tall * f), height: units(STRIP.tall * u), '--lake-strip': units(STRIP.long * u), '--lake-from': units(w / 2 / soft + WAY * u) }}
       >
         {Array.from({ length: moments ? CLOUDS : 1 }, (_, i) => <i key={i} className="tpr-lake__cloud" style={{ backgroundImage: `url('${dreamArt(`clouds${i}-${time}`)}')` }} />)}
       </span>
       <Part name={name} id="far" />
       {night && [0, 1, 2].map(i => <Part key={i} name={name} id={`town${i}`} className={`tpr-lake__town tpr-lake__town--${i}`} />)}
-      <span className="tpr-lake__mist" style={{ '--lake-loop': units(1.6 * w), top: units(hz * h - 0.062 * line.depth), height: units(0.082 * line.depth), backgroundImage: `url('${dreamArt(`mist-${time}`)}')` }} />
+      <span className="tpr-lake__mist" style={{ '--lake-loop': units(1.6 * w), top: units(hz * h - 0.062 * f), height: units(0.082 * f), backgroundImage: `url('${dreamArt(`mist-${time}`)}')` }} />
       {!night && moving && (
         <span className="tpr-lake__gulls" style={{ top: `${(hz - 0.17) * 100}%` }}>
           {GULLS.map(([back, down, size], i) => (

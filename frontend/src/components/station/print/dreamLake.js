@@ -58,19 +58,26 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 // seen the clouds' strip is laid out: a texture is as big as its layout.
 export const LAKE = {
   phone: {
-    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 2.4,
+    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 1.5,
     hz: 0.712, lamp: [0.0703, 0.604],
-    line: { depth: 420.3, k: 24, from: 92, to: -20, cars: 6, rest: 11, drawn: 6, opens: 27 },
+    line: { depth: 420.3, k: 24, from: 84, to: -15, cars: 7, rest: 11, drawn: 6, opens: 27 },
   },
   desk: {
-    name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 2,
+    name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 1.5,
     hz: 0.742, lamp: [0.933, 0.6405],
-    line: { depth: 810, k: 44, from: 168, to: -26, cars: 6, rest: 11, drawn: 3.5, opens: 34 },
+    line: { depth: 810, k: 44, from: 154, to: -22, cars: 7, rest: 11, drawn: 3.5, opens: 34 },
   },
 }
 
 /** How many moments of the clouds there are (scripts/dream-lake/build.mjs). */
 export const CLOUDS = 6
+
+// The train's: its sides and their sky, its nose, its people, near and far,
+// a moment and the next, and what the water and the tiles give back of it.
+const CAR = [
+  'body', 'side', 'sky', 'nose0', 'nose1', 'wet', 'wet-lead', 'flat', 'flat-lead',
+  ...['lead', 'a', 'b'].flatMap(who => ['far', 'near0', 'near1'].map(depth => `${who}-${depth}`)),
+].map(part => `car-${part}`)
 
 /** Every picture a view is made of, by name (skin/art.js): what it comes up
  *  with, and what it can wait for (`later`): the waves and the clouds' other
@@ -82,8 +89,7 @@ export function lakePictures(look, device, later = false) {
   if (later) return [...parts, ...Array.from({ length: CLOUDS - 1 }, (_, i) => `clouds${i + 1}-${time}`)]
   return [
     ...parts,
-    ...['clouds0', 'car-head', 'car-side', 'car-face', 'car-arm', 'car-wheel', 'car-wet', 'mist'].map(part => `${part}-${time}`),
-    'car-shade',
-    ...(time === 'night' ? ['car-cast', 'car-beam', 'car-glare'] : []),
+    ...['clouds0', 'mist', ...CAR].map(part => `${part}-${time}`),
+    ...(time === 'night' ? ['car-cast', 'car-glare'] : []),
   ]
 }

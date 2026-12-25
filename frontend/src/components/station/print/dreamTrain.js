@@ -1,80 +1,148 @@
-// ── 夢の湖 — the train on Dream lake's viaduct (plan 360) ─────────
+// ── 夢の湖 — the train on Dream lake's beam (plan 360) ────────────
 // The picture's line and its camera, said again for the browser: the
 // train runs along the curve the picture was built round
-// (scripts/dream-lake/scene.py, `turn` and P.head), seen by the eye the
+// (scripts/dream-lake/scene.py, `line` and `place`), seen by the eye the
 // picture was seen by, so it is the picture's own train wherever it is.
 //
-// A car is a few flat pictures of itself stood up in space: its side, its
-// four near wheels, which turn, and for the lead car a face folded along
-// its lean and its near corner. What it lights goes with it, flat pictures
-// too: its windows' light on the wall, its lamps' on the line ahead, and
-// their glare, which faces us wherever it is. The browser's perspective
-// does the rest, and one animation carries a car down the line, which the
-// compositor turns by itself (no script runs while it goes). Metres
-// everywhere; x right, y away, z up, as scene.py.
+// A car is a window stood up where its side is (scene.py's SIDE), and what
+// one sees through it: its shell, its panes clear; behind them, on two
+// planes of their own, the people and the seats on our side and all that is
+// further in, each slid on the glass as it is from where we stand; and over
+// them the sky its paint gives back, which stays where it is while the train
+// goes by under it. The nose is round, and no plane will do: it was
+// photographed at thirty places down the line (NOSE), across a window that
+// cuts its corner, and each is melted into the next. The browser's
+// perspective does the rest, by animations the compositor turns by itself.
+// Metres everywhere; x right, y away, z up, as scene.py.
 
 const RAD = Math.PI / 180
 export const EYE = 4                 // the camera's height over the water
-const RAIL = 2.92
+const BEAM = 3.7                     // the beam's top
 export const FLOOR = 1.5             // the platform's, whose tiles mirror the train
-const LEN = 19.5, HALF = 1.45, SILL = 0.92
-export const APART = LEN + 0.55             // a car's nose to the next one's
+const LEN = 16.4, HALF = 1.58, GAP = 0.42
+export const APART = LEN + GAP              // a car's nose to the next one's
 const SPEED = 7                      // metres a second
+
+// The windows' head and foot, over the beam: every one of them's.
+const TOP = 3.02, TALL = 4.12
 
 // The curve: it opens as it goes away, .3 of a degree a metre.
 const R = 1 / (0.3 * RAD)
 const S0 = 62 * RAD
 const bend = s => (62 - 0.3 * s) * RAD
-const at = s => [-11.5 + R * (Math.sin(S0) - Math.sin(bend(s))), 21 + R * (Math.cos(bend(s)) - Math.cos(S0))]
+const at = s => [-11.5 + R * (Math.sin(S0) - Math.sin(bend(s))), 17.5 + R * (Math.cos(bend(s)) - Math.cos(S0))]
 
 /** Where a car stands, its nose `s` metres up the line: the point under
- *  the back of it, and how far it is turned. It rides on its bogies, so it
- *  cuts the curve. */
+ *  the back of it, and how far it is turned. It holds the beam near its
+ *  ends, so it cuts the curve. */
 export function pose(s) {
-  const [ax, ay] = at(s + 2.9), [bx, by] = at(s + LEN - 2.9)
+  const [ax, ay] = at(s + 2.6), [bx, by] = at(s + LEN - 2.6)
   const d = Math.hypot(ax - bx, ay - by)
   const dx = (ax - bx) / d, dy = (ay - by) / d
-  return { x: (ax + bx) / 2 - dx * LEN / 2, y: (ay + by) / 2 - dy * LEN / 2, turn: Math.atan2(dy, dx) - Math.PI / 2 }
+  // atan2 turns over behind us: kept on the one side, or a car would spin
+  // round between two steps.
+  const turn = Math.atan2(dy, dx) - Math.PI / 2
+  return { x: (ax + bx) / 2 - dx * LEN / 2, y: (ay + by) / 2 - dy * LEN / 2, turn: turn < -Math.PI ? turn + 2 * Math.PI : turn }
+}
+
+/** A place on a car (x to its right, y ahead), in the scene. */
+const on = (p, x, y) => [p.x + Math.cos(p.turn) * x - Math.sin(p.turn) * y, p.y + Math.sin(p.turn) * x + Math.cos(p.turn) * y]
+
+/** Where the eye is, seen from the car: how far out from its side, and how
+ *  far along it. */
+function eye(p) {
+  const c = Math.cos(p.turn), i = Math.sin(p.turn)
+  return { out: p.x * c + p.y * i - HALF, along: p.x * i - p.y * c }
 }
 
 const n = v => +v.toFixed(3)
 /** A length in the frame's units (index.css, .tpr-lake's --lake-u). */
 export const units = v => `calc(var(--lake-u) * ${n(v)})`
 
-// How it rides the joints of the rails: a centimetre or two, up and down.
-// In the car's own round, never a turn of its own inside it: Chromium then
-// loses the tail of a car whose nose has gone past us.
-const ride = s => 0.016 * Math.sin(s * 1.9) + 0.012 * Math.sin(s * 0.77 + 1)
-
-/** A car's place as a transform, `k` units to the metre, seen from
- *  `depth` units before the glass (the frame's `perspective`); given back
- *  by a mirror that lies `mirrored` metres up, the water or the tiles. */
-export function carAt(s, k, depth, mirrored = null) {
-  const p = pose(s)
-  // atan2 turns over behind us: kept on the one side, or a car would spin
-  // round between two steps.
-  const turn = p.turn < -Math.PI ? p.turn + 2 * Math.PI : p.turn
-  const back = mirrored == null ? '' : `translateY(${units(2 * (EYE - mirrored) * k)}) scaleY(-1) `
-  return `${back}translate3d(${units(p.x * k)}, ${units((EYE - RAIL + ride(s)) * k)}, ${units(depth - p.y * k)}) rotateY(${n(turn / RAD)}deg)`
+// What stands on a car: its top corner on our left, and which way it runs
+// from there, in degrees round from the car's own right.
+const cut = 4.9                      // how far back from its tip the nose is its own picture
+const CORNER = Math.atan2(-5, -2.58) // the chamfer's, from (1, LEN + .1) to (-HALF, LEN - cut)
+export const WINDOWS = {
+  side: { x: -HALF, y: LEN, turn: -90, w: APART, z: TOP },
+  // The lead's side, from where the nose leaves it.
+  body: { x: -HALF, y: LEN - cut, turn: -90, w: APART - cut, z: TOP },
+  // And the last car has nobody behind it to walk through to.
+  last: { x: -HALF, y: LEN, turn: -90, w: LEN, z: TOP },
+  // The lead whole, on the one plane: its nose is seen further on.
+  flat: { x: -HALF, y: LEN + 2.4, turn: -90, w: APART + 2.4, z: TOP },
+  nose: { x: -HALF - Math.cos(CORNER) * 5.45, y: LEN - cut - Math.sin(CORNER) * 5.45, turn: CORNER / RAD, w: 6, z: TOP },
+  // What the car's windows throw down on all it goes by.
+  cast: { x: -HALF - 0.1, y: LEN + 3, turn: -90, w: LEN + 6, z: 1.6, tall: 5.2 },
 }
 
-// Its lamps: how far to each side, over the rail, and back from the nose.
-const LAMP = { x: 0.97, z: 2.03, back: 0.3 }
+/** The size a window is laid out at, `k` units to the metre. */
+export const size = (w, k) => ({ width: units(WINDOWS[w].w * k), height: units((WINDOWS[w].tall ?? TALL) * k) })
+
+/** A car's window as a transform, seen from `depth` units before the glass
+ *  (the frame's `perspective`); given back by a mirror that lies `mirrored`
+ *  metres up, the water or the tiles. */
+export function carAt(s, w, k, depth, mirrored = null) {
+  const p = pose(s), { x, y, turn, z } = WINDOWS[w]
+  const [X, Y] = on(p, x, y)
+  const back = mirrored == null ? '' : `translateY(${units(2 * (EYE - mirrored) * k)}) scaleY(-1) `
+  return `${back}translate3d(${units(X * k)}, ${units((EYE - BEAM - z) * k)}, ${units(depth - Y * k)}) rotateY(${n(p.turn / RAD + turn)}deg)`
+}
+
+// The planes behind the glass (scene.py's DEPTHS and BAND): how far across
+// the car, and the pictures that stand on them.
+const INSIDE = { near: -1, far: 1 }
+const BAND = { top: 2.13, w: LEN + 3.6, h: 1.71 }
+export const within = k => ({ width: units(BAND.w * k), height: units(BAND.h * k) })
+
+/** What is on one of them, slid and shrunk on the glass as the eye goes by:
+ *  in the window's own axes. */
+export function insideAt(s, depth, w, k) {
+  const { out, along } = eye(pose(s)), f = out / (out + INSIDE[depth] + HALF), up = EYE - BEAM
+  const x = (LEN - along) * (1 - f) - (LEN - WINDOWS[w].y), y = TOP - up - (BAND.top - up) * f
+  return `translate(${units(x * k)}, ${units(y * k)}) scale(${f.toFixed(4)})`
+}
+
+// The sky its paint gives back, on a strip from MIRRORS[0] to MIRRORS[1]
+// degrees round from straight ahead (art.py's `gloss`), laid out `STRIP`
+// metres long, soft as it is, and drawn up.
+const MIRRORS = [5, 130], STRIP = 20, HIGH = 1.03
+export const sky = k => ({ width: units(STRIP * k), height: units(HIGH * k) })
+
+/** Where that strip is on a car: which way each of its ends looks, by the
+ *  mirror it is. */
+export function skyAt(s, w, k) {
+  const p = pose(s), facing = Math.atan2(-Math.cos(p.turn), -Math.sin(p.turn)) / RAD
+  const looks = y => {
+    const [x, z] = on(p, -HALF, y)
+    return ((2 * facing - Math.atan2(x, z) / RAD + 180) % 360 + 360) % 360
+  }
+  const { y, w: long } = WINDOWS[w], a = looks(y), b = looks(y - long)
+  const deg = long / (b - a)                                      // metres of the car to a degree
+  const wide = (MIRRORS[1] - MIRRORS[0]) * deg
+  return `translateX(${units((MIRRORS[0] - a) * deg * k)}) scale(${(wide / STRIP).toFixed(4)}, ${(TALL / HIGH).toFixed(4)})`
+}
+
+// Its lamps: how far to each side, over the beam, and back from the tip.
+const LAMP = { x: 1.2, z: 1.045, back: 1.2 }
 
 /** One of the lead's lamps (`hand`, -1 or 1) as we see it, its nose `s`
  *  metres up the line: where its glare stands, facing us, and how much of
  *  it is turned our way. The water draws it out (`mirrored`). */
 export function lampAt(s, hand, k, depth, mirrored = null) {
-  const p = pose(s), c = Math.cos(p.turn), i = Math.sin(p.turn)
-  const x = p.x + c * hand * LAMP.x - i * (LEN - LAMP.back), y = p.y + i * hand * LAMP.x + c * (LEN - LAMP.back)
-  // Its own way is (-sin, cos): how nearly that is the way to the eye.
-  const facing = Math.max(0, (i * x - c * y) / Math.hypot(x, y))
+  const p = pose(s), [x, y] = on(p, hand * LAMP.x, LEN - LAMP.back)
+  // It looks ahead and out: how nearly that is the way to the eye.
+  const [ax, ay] = [-Math.sin(p.turn) + 0.45 * hand * Math.cos(p.turn), Math.cos(p.turn) + 0.45 * hand * Math.sin(p.turn)]
+  const facing = Math.max(0, -(ax * x + ay * y) / Math.hypot(x, y) / Math.hypot(ax, ay))
   const back = mirrored == null ? '' : `translateY(${units(2 * (EYE - mirrored) * k)}) scaleY(-1) `
   return {
-    transform: `${back}translate3d(${units(x * k)}, ${units((EYE - RAIL - LAMP.z) * k)}, ${units(depth - y * k)})`,
-    opacity: n(Math.min(1, facing ** 1.3 * 1.25)),
+    transform: `${back}translate3d(${units(x * k)}, ${units((EYE - BEAM - LAMP.z) * k)}, ${units(depth - y * k)})`,
+    opacity: n(Math.min(1, facing ** 1.6 * 1.1)),
   }
 }
+
+/** A lamp's glare, in metres each way. */
+export const GLARE = 5
 
 /** The run: a car's keyframes from out of the frame on the right (`from`
  *  metres up the line) until it has gone by on the left (`to`), each what
@@ -89,124 +157,51 @@ export function run({ from, to, cars, rest }, place) {
     ...place(from + (to - from) * i / steps),
   }))
   frames.push({ ...frames[steps], offset: 1 })
-  return { frames, round: round * 1000, behind: APART / SPEED * 1000, when: s => (from - s) / SPEED * 1000 }
+  const when = s => (from - s) / SPEED * 1000
+  return { frames, round: round * 1000, behind: APART / SPEED * 1000, when, share: s => Math.min(1, Math.max(0, when(s) / 1000 / round)) }
 }
 
-// ── the pictures, stood up ──
-// A flat picture is placed by where its corner goes and which way its two
-// edges run, a car's own way round: x to its right as it goes, y ahead,
-// z over the rail.
-function plane(corner, u, v, k) {
-  // To the page's axes: x right, y down, z toward us (y ahead is away).
-  const css = ([x, y, z]) => [x, -z, -y]
-  const U = css(u), V = css(v)
-  const N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]]
-  const l = Math.hypot(...N) || 1
-  const O = css(corner).map(a => units(a * k))
-  return `translate3d(${O.join(', ')}) matrix3d(${[...U, 0, ...V, 0, ...N.map(a => a / l), 0, 0, 0, 0, 1].map(a => +a.toFixed(5)).join(',')})`
-}
+// ── the nose ──
 
-// The studio's boxes (scene.py's STUDIO_BOX): what each picture shows.
-const SIDE = { w: 21, h: 5.6, top: 5.35 }
-// Where a side's picture stops, short of the box; and where the last car's
-// does, which has nobody behind it to walk through to.
-const END = 0.9905, TAIL = 0.964
-// Over this there is nothing on it.
-const ROOF = 3.98
-const ARM = { w: 2.4, h: 1.8, top: 5.45, ahead: 17 }
+/** Where on the line it was seen (build.mjs reads them here): each as far
+ *  from the next as a pixel and a half of it slips. */
+export const NOSE = [
+  150, 81.4, 38.2, 29.3, 23.8, 19.8, 16.7, 14.1, 11.9, 9.9, 8.3, 6.7, 5.4, 4.1, 3, 1.9, 0.9, 0,
+  -0.8, -1.7, -2.4, -3.2, -3.9, -4.5, -5.2, -5.8, -6.4, -6.9, -7.5, -8,
+]
+/** The two sheets it is dealt to by turns, five across. */
+export const SHEET = { across: 5, down: 3 }
+const cell = j => `translate(${-(j % SHEET.across) * 100 / SHEET.across}%, ${n(-Math.floor(j / SHEET.across) * 100 / SHEET.down)}%)`
 
-/** A car's side: which of its picture's width it takes, and where it
- *  stands: a little out from the car, over the wheels and the face's near
- *  edge and never across it, or the cut shows. The water's (`wet`) is drawn out long,
- *  over the roof too. */
-export function side(k, { from = 0, last = false, wet = false } = {}) {
-  const roof = wet ? SIDE.top : ROOF
-  return {
-    width: ((last ? TAIL : END) - from) * SIDE.w * k,
-    height: (SIDE.h - SIDE.top + roof) * k,
-    size: `${units((END - from) * SIDE.w * k)} ${units(SIDE.h * k)}`,
-    transform: plane([-HALF - 1.5 / k, LEN + 0.75 - from * SIDE.w, roof], [0, -1, 0], [0, 0, -1], k),
-  }
-}
-
-// Its wheels: how big they are, and where, from the back of it.
-const WHEEL = 0.43
-const AXLES = [1.85, 3.95, LEN - 3.95, LEN - 1.85]
-/** Once round, in milliseconds: what they roll. */
-export const TURN = 2 * Math.PI * WHEEL / SPEED * 1000
-
-/** The near wheels, just behind the side, seen where its picture has
- *  nothing: `at(deg)` is each one's transform, turned that far. */
-export function wheels(k) {
-  const r = n(WHEEL * k)
-  return AXLES.map(y => {
-    const there = plane([-HALF - 1 / k, y + WHEEL, 2 * WHEEL], [0, -1, 0], [0, 0, -1], k)
-    return { size: 2 * r, at: deg => `${there} translate(${units(r)}, ${units(r)}) rotate(${deg}deg) translate(${units(-r)}, ${units(-r)})` }
-  })
-}
-
-// How far out the viaduct's near wall stands, and what of it, of the lake
-// and of the platform the light comes down over (art.py's `shine`).
-const CAST = { out: 2.39, w: 25.5, h: 5.2, top: 0.04, spare: 3 }
-
-/** What a car's windows throw, on the wall it goes by. */
-export function cast(k) {
-  return { width: CAST.w * k, height: CAST.h * k, transform: plane([-CAST.out, LEN + CAST.spare, CAST.top], [0, -1, 0], [0, 0, -1], k) }
-}
-
-// A soft picture lying on the line, `w` metres of it from `ahead`: laid out
-// a third of the size it is seen at, since it has no edge to lose.
-const SOFT = 3
-const lying = (ahead, w, wide, z, k) => ({
-  width: w * k / SOFT,
-  height: wide * k / SOFT,
-  transform: plane([wide / 2, LEN + ahead, z], [0, -SOFT, 0], [-SOFT, 0, 0], k),
-})
-
-/** What its lamps push ahead of it, flat on the line. */
-export const beam = k => lying(24, 24, 4.6, -0.28, k)
-
-/** What it keeps the light off, under it. */
-export const shade = k => lying(1.2, 22, 3, -0.3, k)
-
-/** A lamp's glare, in metres each way. */
-export const GLARE = 6
-
-/** The arm that takes the current off the wire, down the middle of the
- *  roof. */
-export function arm(k) {
-  return { width: ARM.w * k, height: ARM.h * k, transform: plane([0, ARM.ahead, ARM.top], [0, -1, 0], [0, 0, -1], k) }
-}
-
-// The lead car's face as scene.py leans and rounds it: back `lean` as it
-// goes up, back `round` toward its corners. The two add up, so any cell of
-// the grid between them is flat.
-const lean = z => 0.95 * Math.max(0, Math.min(1, (z - 0.95) / 1.85)) ** 1.7
-const FACE = { w: 4, h: 4.4, top: 4.25 }
-const ROWS = [2.86, 2.4, 1.85, 0.95, -0.92]
-const COLS = [[1.45, 0.05], [-0.95, 0.10], [-1.45, 0.48]]   // x, and how far back
-
-/** The face's cells: a piece of its picture each, and where it stands. */
-export function face(k) {
-  // A hair over its neighbours, or the seam between two shows: half a unit,
-  // however small it is laid out.
-  const o = 0.5 / k
-  const cells = []
-  for (let r = 0; r < ROWS.length - 1; r++) {
-    for (let c = 0; c < COLS.length - 1; c++) {
-      const [z0, z1] = [ROWS[r], ROWS[r + 1]], [[x0, b0], [x1, b1]] = [COLS[c], COLS[c + 1]]
-      const w = x0 - x1, h = z0 - z1
-      const l0 = lean(z0), l1 = lean(z1)
-      cells.push({
-        width: (w + 2 * o) * k,
-        height: (h + 2 * o) * k,
-        x: -(FACE.w / 2 - x0 - o) * k,
-        y: -(FACE.top - SILL - z0 - o) * k,
-        transform: plane(
-          [x0 + o, LEN - b0 - l0 + o * ((b1 - b0) / w + (l1 - l0) / h), z0 + SILL + o],
-          [-1, -(b1 - b0) / w, 0], [0, (l0 - l1) / h, -1], k),
-      })
+/** One of its two sheets on the way (`hand`, 0 or 1), as keyframes. The one
+ *  under is always whole; the one over it comes and goes, and each changes
+ *  its picture while it is not seen. */
+export function noseRun({ share }, hand) {
+  const turns = [], fades = []
+  const last = NOSE.length - 1
+  for (let i = 0; i <= last; i++) {
+    const at = share(NOSE[i])
+    fades.push({ offset: at, opacity: i % 2 })
+    // At the other's places this one changes.
+    if (i % 2 !== hand) {
+      const before = i - 1, after = i + 1
+      if (before >= 0) turns.push({ offset: at, transform: cell((before - hand) / 2) })
+      if (after <= last) turns.push({ offset: Math.min(1, at + 1e-5), transform: cell((after - hand) / 2) })
     }
   }
-  return { cells, size: `${units(FACE.w * k)} ${units(FACE.h * k)}` }
+  return { turns: whole(turns), fades: whole(fades) }
+}
+
+/** The picture nearest to where it stands still. */
+export function noseStill(s) {
+  const i = NOSE.reduce((best, v, j) => (Math.abs(v - s) < Math.abs(NOSE[best] - s) ? j : best), 0)
+  return { hand: i % 2, transform: cell((i - i % 2) / 2) }
+}
+
+// Keyframes that go all the way: held before the first and after the last,
+// and of those crowded at the start (places further than the line goes) the
+// last alone.
+function whole(frames) {
+  const going = frames.filter((f, i) => f.offset > 0 || frames[i + 1]?.offset > 0 || i === frames.length - 1)
+  return [{ ...going[0], offset: 0 }, ...going.filter(f => f.offset > 0 && f.offset < 1), { ...going[going.length - 1], offset: 1 }]
 }

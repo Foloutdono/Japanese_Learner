@@ -1,35 +1,37 @@
 """夢の湖 — Dream lake's place, modelled and lit in Blender (plan 360).
 
 The lakeside station Today's prints and the ambiance are about: a tiled
-platform with its sign standing on it, the line crossing the water on a low
-arched viaduct, a local coming in along the curve, Fuji over the far shore.
-The sky over it is sky.cpp's, looked at from the same camera; the train's
-paint and the sign's face are livery.html's and sign.html's.
+platform with its sign standing on it, one slim beam crossing the water on
+its piers, a maglev coming in along the curve with people in it, and the
+real Fuji over the far shore. The train and its beam are maglev.py's, the
+people folk.py's, the land its own survey's (land.py); the sky is sky.cpp's
+with clouds.py's clouds on it, looked at from the same camera; the sign's
+face is sign.html's.
 
     scene.py OUT W H SAMPLES DAY key=value ...
 
-It is called by build.mjs from the folder the prints and the two skies are
+It is called by build.mjs from the folder the sign and the two skies are
 in, and writes two ints and linear floats, top row first, which art.py
 finishes. x right, y forward, z up, in metres; the water is z = 0.
 
 The lake moves in the app, so the same place is also drawn in parts, each
 over nothing, that the app lays one on the other (part=, with its alpha):
 
-    far      what the train runs before: Fuji, the shore, the lake out
-             there, the masts and the wire
+    far      what the train runs before: Fuji, the shore, the lake, the beam
+             on its piers
     town0-2  the far shore's windows, in three hands, to shine by turns
-    near     what it runs behind: the viaduct's face, the lake under it,
-             the platform and all that stands on it
+    near     what it runs behind: the platform and all that stands on it
     water    the lake alone, cut out round what stands in it, at the wave's
              time t
-    cast     what the near part takes of the train's light, were the line all
+    cast     what the place takes of the train's light, were the line all
              train, in the dark
-    side     a car seen square on from the side, in the light it stands in,
-             and where its wheels are, nothing
-    head     the lead car, the same
-    face     its face, seen square on from ahead
-    arm      what takes the current off the wire, which two cars carry
-    wheel    one of its wheels, square on
+    side     a car (lead=1, the first) as its side is seen through a window
+             stood on it, its glass see-through
+    inside   what is in it, at two depths, each on a plane of its own: the
+             near seats and their people (near), all the rest (far). `kind`
+             is who rides in it, `pose` a moment or the next
+    flat     the whole of it on one plane, for what the water gives back
+    nose     its nose, at the places nose.txt says, one under the other
 """
 import math
 import os
@@ -49,7 +51,7 @@ DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
 K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.85,
-         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, kind=0, part='', t=0., top=0., foot=1.)
+         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
 K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
@@ -310,7 +312,7 @@ def guideway():
     def concrete(name, tint, stain):
         m = Mat(name)
         uv = m.node('ShaderNodeUVMap').outputs[0]
-        cast = m.picture('concrete.jpg', False, uv, 'REPEAT')
+        cast = m.picture(os.path.join(os.environ['DREAM_SOURCES'], 'tex/c34/Concrete034_2K-JPG_Color.jpg'), False, uv, 'REPEAT')
         stone = m.node('ShaderNodeHueSaturation', {'Saturation': .35, 'Value': 1., 'Color': cast}).outputs[0]
         stone = m.node('ShaderNodeMix', {0: .74, 6: stone, 7: (*lin(tint), 1)}, data_type='RGBA', blend_type='MULTIPLY').outputs[2]
         where = m.node('ShaderNodeNewGeometry').outputs['Position']
@@ -353,7 +355,7 @@ def guideway():
     for k in range(-2, 13):
         at = frame(k * SPAN_)
         # One length of beam to the next.
-        box(f'joint {k}', (-b - .003, -.008, TOPZ - 2.1), (b + .003, .008, TOPZ + .002), dark, 0., at)
+        box(f'joint {k}', (-b - .002, -.005, TOPZ - 2.0), (b + .002, .005, TOPZ - .02), grey('groove', pick(0x6f7a84, 0x27323f), .9), 0., at)
         # The pier: a stem that opens like a stalk into the cradle the beam
         # lies in, and a foot the ice and the boats keep off.
         h = np.linspace(-1.2, 1, 34)
@@ -404,6 +406,8 @@ def paint(lead):
                                                'Emission Color': lin(0xb6ff3c), 'Emission Strength': m.math('MULTIPLY', tex('lit'), 0. if CAST else pick(1.6, 5.))}).outputs[0]
     fres = m.node('ShaderNodeFresnel', {'IOR': 1.62}).outputs[0]
     pane = m.node('ShaderNodeMixShader', {0: fres, 1: m.node('ShaderNodeBsdfTransparent', {'Color': pick((.80, .88, .90), (.86, .90, .92))}).outputs[0], 2: m.node('ShaderNodeBsdfGlossy', {'Color': (1., 1., 1.), 'Roughness': 0.}).outputs[0]}).outputs[0]
+    if P.part == 'side':                  # clear, and no more: its sheen is the app's
+        pane = m.node('ShaderNodeBsdfTransparent', {'Color': (.86, .91, .92)}).outputs[0]
     wall = m.node('ShaderNodeBsdfDiffuse', {'Color': lin(0xe9e4da)}).outputs[0]
     clear = tex('clear')
     out = m.node('ShaderNodeMixShader', {0: clear, 1: skin, 2: pane}).outputs[0]
@@ -423,7 +427,8 @@ def cloth(name, pic=None, color=None, rough=.85):
 
 
 # The passengers: who they are, what they wear, and how they sit or stand
-# (folk.py). `head` is how far each looks round, to its left, and down.
+# (folk.py). `head` is how far each looks round, to its left, and down; `then`,
+# a moment later (P.pose), for the app to have them turn.
 def crowd():
     import folk as F
     f, m = dict(sex='female'), dict(sex='male')
@@ -431,18 +436,18 @@ def crowd():
     lap, hang, phone = both(F.LAP), both(F.HANG), both(F.PHONE)
     sit, cross, rest = 'callharvey3d_sittingdefault', 'callharvey3d_sittinglegscrossed', 'callharvey3d_sittingnatural'
     seated = [
-        dict(shape=f, wear=['toigo_female_suit', 'bob01'], skin_name='young_asian_female', pose=sit, arms=phone, head=(0, 26), phone='L'),
-        dict(shape=m, wear=['toigo_male_suit_3', 'short02'], skin_name='young_asian_male', pose=rest, head=(38, 0)),
-        dict(shape=f, wear=['toigo_fisherman_sweater', 'toigo_wool_pants', 'toigo_blunt_bob_with_bangs'], skin_name='young_asian_female', pose=cross, head=(46, -4)),
+        dict(shape=f, wear=['toigo_female_suit', 'bob01'], skin_name='young_asian_female', pose=sit, arms=phone, head=(0, 26), phone='L', then=(44, 2)),
+        dict(shape=m, wear=['toigo_male_suit_3', 'short02'], skin_name='young_asian_male', pose=rest, head=(38, 0), then=(-26, 6)),
+        dict(shape=f, wear=['toigo_fisherman_sweater', 'toigo_wool_pants', 'toigo_blunt_bob_with_bangs'], skin_name='young_asian_female', pose=cross, head=(46, -4), then=(8, 10)),
         dict(shape=dict(sex='male', old=.4), wear=['male_casualsuit05', 'short04'], skin_name='middleage_asian_male', pose='anrico_sitting04'),
-        dict(shape=dict(sex='female', old=.3), wear=['mindfront_kimono', 'rehmanpolanski_hair_bun_brown'], skin_name='middleage_asian_female', pose='milkman_sit_01a', head=(10, 4)),
+        dict(shape=dict(sex='female', old=.3), wear=['mindfront_kimono', 'rehmanpolanski_hair_bun_brown'], skin_name='middleage_asian_female', pose='milkman_sit_01a', head=(10, 4), then=(40, -2)),
         dict(shape=m, wear=['male_casualsuit02', 'short01'], skin_name='young_asian_male', pose=sit, arms=phone, head=(-6, 30), phone='R'),
-        dict(shape=f, wear=['female_casualsuit01', 'ponytail01'], skin_name='young_asian_female', pose=rest, head=(-34, -6)),
-        dict(shape=dict(sex='male', old=1.), wear=['toigo_male_suit_tie_and_jacket', 'short03'], skin_name='old_asian_male', pose=rest, head=(6, 30)),
+        dict(shape=f, wear=['female_casualsuit01', 'ponytail01'], skin_name='young_asian_female', pose=rest, head=(-34, -6), then=(28, 0)),
+        dict(shape=dict(sex='male', old=1.), wear=['toigo_male_suit_tie_and_jacket', 'short03'], skin_name='old_asian_male', pose=rest, head=(6, 30), then=(2, 36)),
         dict(shape=dict(sex='female', old=1.), wear=['female_casualsuit02', 'rehmanpolanski_hair_bun_brown'], skin_name='old_asian_female', pose=sit, arms=lap, head=(24, 6)),
-        dict(shape=dict(sex='female', age='child'), wear=['female_casualsuit02', 'bob02'], skin_name='young_asian_female', pose=sit, arms=lap, head=(62, -4)),
-        dict(shape=f, wear=['toigo_shift_dress', 'long01'], skin_name='young_asian_female', pose=cross, head=(30, 8)),
-        dict(shape=dict(sex='male', weight=.4), wear=['namuhekam_male_polo_shirt', 'male_casualsuit04', 'short01'], skin_name='middleage_asian_male', pose=rest, head=(-30, 0)),
+        dict(shape=dict(sex='female', age='child'), wear=['female_casualsuit02', 'bob02'], skin_name='young_asian_female', pose=sit, arms=lap, head=(62, -4), then=(20, -14)),
+        dict(shape=f, wear=['toigo_shift_dress', 'long01'], skin_name='young_asian_female', pose=cross, head=(30, 8), then=(-18, 2)),
+        dict(shape=dict(sex='male', weight=.4), wear=['namuhekam_male_polo_shirt', 'male_casualsuit04', 'short01'], skin_name='middleage_asian_male', pose=rest, head=(-30, 0), then=(24, 4)),
         # The driver, who sits alone.
         dict(shape=m, wear=['toigo_male_suit_tie_and_jacket', 'short02'], skin_name='young_asian_male', pose=sit, arms=both(((.30, -1, .55), (-.12, .10, 1))), head=(12, 2)),
     ]
@@ -454,6 +459,9 @@ def crowd():
         dict(shape=dict(sex='male', old=.6), wear=['toigo_suit_with_jacket_and_bowtie', 'short03'], skin_name='middleage_asian_male', arms=hang, head=(30, 6)),
     ]
     def made_(i, who):
+        then = who.pop('then', None)
+        if P.pose and then:
+            who['head'] = then
         parts, held, foot = F.person(**who)
         out = []
         for n, v, faces, uv, pic in parts:
@@ -559,9 +567,15 @@ class Cars:
             box(wall, (-.45, y - .02, 2.15), (.45, y + .02, 2.5), cream)
             box(wall, (-.45, y - .01, F), (.45, y + .01, 2.15), grey('smoked', 0x4d5a66, .15))
         bellows = grey('bellows', 0x151c26, .9)
+        # Round as the car is, and a hand smaller; pleated.
+        x, z = maglev.section(33).T
+        x, z = np.r_[x, -x[::-1][1:]] * .90, np.r_[z, z[::-1][1:]] * .93 + .02
+        ys = np.linspace(.03, -maglev.GAP - .03, 25)
+        pleat = 1 - .022 * (np.arange(25) % 2)
         for e in (-1, 1):
-            box('gangway' if e == NEAR else 'far gangway', (e * 1.30 - .02, -maglev.GAP - .02, -.35), (e * 1.30 + .02, .02, 2.62), bellows)
-        box('far gangway', (-1.30, -maglev.GAP - .02, 2.58), (1.30, .02, 2.62), bellows)
+            half = np.sign(x) == e
+            v = np.stack([np.stack([x[half] * k, np.full(half.sum(), y), z[half]], -1) for y, k in zip(ys, pleat)]).reshape(-1, 3)
+            mesh('gangway' if e == NEAR else 'far gangway', v, lattice(len(ys), int(half.sum())), bellows)
         obs = [ob for ob in bpy.data.objects if ob not in before]
         # Each a mesh of its own, its modifiers done.
         now = bpy.context.evaluated_depsgraph_get()
@@ -633,7 +647,7 @@ LAMPS = maglev.LAMPS
 
 def depth(x):
     """Which of a car's depths a thing `x` metres to its right is at."""
-    return 'near' if x < -.5 else 'mid' if x < .5 else 'far'
+    return 'near' if x < -.3 else 'far'
 
 
 def car(k, at, lead, inside=True):
@@ -774,7 +788,7 @@ def lake():
     # where it does not reach.
     calm = m.node('ShaderNodeMapRange', {'Value': rip(.35, 1., .055, 2.), 1: .40, 2: .62, 3: .22, 4: 1.}).outputs[0]
     height = m.math('ADD', m.math('MULTIPLY', rip(.55, 1.5, .85, 3., .30, .16), calm), m.math('MULTIPLY', rip(.4, 1., .16, 2., .75, .05), 1.3))
-    bump = m.node('ShaderNodeBump', {'Height': height, 'Strength': m.math('MULTIPLY', fade, pick(.62, .60)), 'Distance': .16}).outputs[0]
+    bump = m.node('ShaderNodeBump', {'Height': height, 'Strength': m.math('MULTIPLY', fade, pick(.44, .42)), 'Distance': .16}).outputs[0]
     fres = m.node('ShaderNodeFresnel', {'IOR': 1.36, 'Normal': bump}).outputs[0]
     tone = m.mix(m.node('ShaderNodeMapRange', {'Value': away, 1: 8., 2: 260.}).outputs[0], lin(pick(0x22b4d2, 0x0f5f8e)), lin(pick(0x1c84c8, 0x0b3f7c)))
     deep = m.node('ShaderNodeMixShader', {0: .5, 1: m.node('ShaderNodeEmission', {'Color': tone, 'Strength': 0. if CAST else pick(.75, .42)}).outputs[0], 2: m.node('ShaderNodeBsdfDiffuse', {'Color': tone}).outputs[0]}).outputs[0]
@@ -1014,6 +1028,19 @@ def made(build):
     return [ob for ob in bpy.data.objects if ob not in before and ob.type == 'MESH']
 
 
+def spill(s0):
+    """A car's light with no car: its windows', on both sides, and what comes
+    out from under its skirt."""
+    at = place(s0)
+    for e in (-1, 1):
+        for a, z0, z1, hue, power in ((1.50, 1.05, 2.05, WARM, 9.), (1.26, maglev.LOW - .02, maglev.LOW + .10, (.45, .85, 1.), 10.)):
+            m = Mat('spill', 1e-6)
+            m = m.close(m.node('ShaderNodeEmission', {'Color': hue, 'Strength': power}).outputs[0])
+            ob = mesh('spill', [(e * a, .3, z0), (e * a, LEN - .3, z0), (e * a, LEN - .3, z1), (e * a, .3, z1)], [(0, 1, 2, 3)], m)
+            ob.matrix_world = at
+            ob.visible_camera = False
+
+
 def parts():
     """One part of the place, over nothing. What is not in it is unseen by
     the camera alone: it is still in the light, the water and the tiles.
@@ -1051,12 +1078,14 @@ TOP_, FOOT_ = maglev.TOP + .10, maglev.LOW - .06
 SIDE = ((-maglev.HALF, LEN, TOP_), (0, -1, 0), LEN + maglev.GAP, TOP_ - FOOT_)
 _a, _b = Vector((-maglev.HALF, LEN - 4.9, 0)), Vector((1.0, LEN + .1, 0))
 _u = (_a - _b).normalized()
+TIP = 2.4
 FACE_W, FACE_BACK = 6.0, .55
 FACE = (tuple(_a - _u * (FACE_W - FACE_BACK) + Vector((0, 0, TOP_))), tuple(_u), FACE_W, TOP_ - FOOT_)
 # Its windows' band, and how far across the car each thing seen in them is
 # taken to be: from their glass, what is on a plane behind it slides on it.
 BAND = (2.13, .42)
-DEPTHS = {'near': -1.05, 'mid': 0., 'far': 1.10}
+DEPTHS = {'near': -1.0, 'far': 1.0}
+SEEN = 16.                 # where on the line a car is when it is seen the best
 BACK = 3.6                 # how far past its tail the eye looks, through it
 
 
@@ -1098,9 +1127,9 @@ def studio():
         keep_floats(OUT, np.concatenate(out))
         return
     # A car where it is seen the best, and the ones before and behind it.
-    lead, s0 = P.lead > 0, 16.
+    lead, s0 = P.lead > 0, SEEN
     at = place(s0)
-    here = car(int(P.kind), at, lead)
+    here = car(int(P.kind), at, lead, inside=P.part != 'side')
     for k in (-1, 1):
         if not (lead and k < 0):
             for g in car(1, place(s0 + k * APART), False, inside=False).values():
@@ -1116,14 +1145,22 @@ def studio():
         show('shell', 'under')
         keep_floats(OUT, seen_on(cam, at, SIDE, W, H))
         return
+    if P.part == 'flat':
+        show(*here)
+        corner, right, wide, tall = SIDE
+        ahead = TIP if lead else 0.          # its nose, from before it, is seen further on
+        keep_floats(OUT, seen_on(cam, at, ((corner[0], corner[1] + ahead, corner[2]), right, wide + ahead, tall), W, H))
+        return
     for name, x in DEPTHS.items():
+        if P.pose and name == 'far':
+            continue
         show(*((name, 'cabin', 'off') if name == 'far' else (name,)))
         window = ((x, LEN, BAND[0]), (0, -1, 0), LEN + BACK, BAND[0] - BAND[1])
         keep_floats(f'{OUT}.{name}', seen_on(cam, at, window, W, H))
 
 
 lights()
-if P.part in ('nose', 'side', 'inside'):
+if P.part in ('nose', 'side', 'inside', 'flat'):
     studio()
 elif P.part:
     parts()

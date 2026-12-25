@@ -2,8 +2,9 @@
 sky and lit again by ours.
 
     clouds.py bank DAY MOMENTS          bank0.bin ... in the work folder
-    clouds.py behind DAY key=value ...  the same ones, laid on env.bin and
-                                        view.bin (sky.cpp's), where they are
+    clouds.py behind DAY key=value ...  the same ones, laid on env.bin and,
+                                        its W and H given, on view.bin
+                                        (sky.cpp's), where they are
 
 The skies are ambientCG's (CC0; sources.py fetches them), each mirrored, so
 that its sun is on our right. A cloud is what is not as blue as the clear sky
@@ -16,11 +17,12 @@ at its thin edges it comes and goes.
 """
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from scipy import ndimage as ndi
 
-PERIOD, TALL, PPU = 3.2, .60, 750           # focal lengths, and points to one
+PERIOD, TALL, PPU = 3.2, .42, 960           # focal lengths, and points to one
 SKIES = os.path.join(os.environ.get('DREAM_SOURCES', '.'), 'sky')
 # What is taken: of which sky, from where to where round it (shares of the
 # turn) and over what height (degrees), how large, and where its left and
@@ -153,7 +155,8 @@ def moment(day, turn):
     t = 2 * np.pi * turn
     dx = dy = come = 0
     # Slow and wide for the towers, small and quick for what boils on them.
-    for s, r, k in ((60, 5., 1), (24, 2.2, 1), (9, .7, 2)):
+    u_ = PPU / 750
+    for s, r, k in ((60 * u_, 5. * u_, 1), (24 * u_, 2.4 * u_, 1), (9 * u_, .8 * u_, 2)):
         a, b = field(s), field(s)
         u, v = np.gradient(a), np.gradient(b)
         n = np.hypot(*u).mean(), np.hypot(*v).mean()
@@ -181,6 +184,11 @@ def moment(day, turn):
     return c * (1 - far) + lin(AIR[day]) * far, a * smooth(0, .035, v[..., 0])
 
 
+def banked(day, i, n):
+    c, a = moment(day, i / n)
+    write(f'bank{i}.bin', np.dstack([c * a[..., None], a]))
+
+
 def floats(name):
     w, h = np.fromfile(name, '<i4', 2)
     return np.fromfile(name, '<f4', offset=8).reshape(h, w, -1)
@@ -192,10 +200,12 @@ def write(name, a):
         a.astype('<f4').tofile(f)
 
 
-def behind(day, f, hz, W, H, left=0.):
+def behind(day, f, hz, W=0, H=1, left=0., faint=1.):
     """Laid on the clear sky: on the frame's, and all round the dome's, the
-    half behind us the strip's other half."""
+    half behind us the strip's other half. `faint` is how much of them there
+    is: a breath, in a dome whose clouds are the app's to move."""
     c, a = moment(day, 0.)
+    a = a * faint
     h, w = a.shape
 
     def on(sky_, u, v):
@@ -203,10 +213,11 @@ def behind(day, f, hz, W, H, left=0.):
         seen = (v > 0) & (v < TALL)
         k = np.where(seen, round_it(a, *at), 0)[..., None]
         return sky_ * (1 - k) + np.stack([round_it(c[..., i], *at) for i in range(3)], -1) * k
-    view = floats('view.bin')
-    h_, w_ = view.shape[:2]
-    y, x = np.mgrid[0:h_, 0:w_]
-    write('view.bin', on(view, ((x + .5) / w_ - .5) * W / H / f, (hz - (y + .5) / h_) / f))
+    if W:
+        view = floats('view.bin')
+        h_, w_ = view.shape[:2]
+        y, x = np.mgrid[0:h_, 0:w_]
+        write('view.bin', on(view, ((x + .5) / w_ - .5) * W / H / f, (hz - (y + .5) / h_) / f))
     env = floats('env.bin')
     h_, w_ = env.shape[:2]
     y, x = np.mgrid[0:h_, 0:w_]
@@ -220,8 +231,8 @@ def behind(day, f, hz, W, H, left=0.):
 if __name__ == '__main__':
     what, day, *args = sys.argv[1:]
     if what == 'bank':
-        for i in range(int(args[0])):
-            c, a = moment(day == '1', i / int(args[0]))
-            write(f'bank{i}.bin', np.dstack([c * a[..., None], a]))
+        strip()
+        with ProcessPoolExecutor() as at_once:
+            list(at_once.map(banked, *zip(*((day == '1', i, int(args[0])) for i in range(int(args[0]))))))
     else:
         behind(day == '1', **{k: float(v) for k, v in (a.split('=') for a in args)})

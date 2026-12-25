@@ -6,7 +6,7 @@ import { TodayPrint } from './TodayPrint'
 import { DreamFlow } from '../chrome/DreamFlow'
 import { previewSkin } from '../../stores/skin'
 import { printVars } from './print/usePrint'
-import { EYE, pose } from './print/dreamTrain'
+import { APART, EYE, pose } from './print/dreamTrain'
 import { CLOUDS, LAKE } from './print/dreamLake'
 import { loadLake } from './print/loadLake'
 import PRINT from './print/print.json'
@@ -15,7 +15,7 @@ import '../../index.css'
 // ── 夢の湖 — Dream lake, alive (plan 360) ────────────────────────
 // The place is laid back from the parts it was rendered in, and moved by
 // the compositor alone. What these hold is what a part gone astray would
-// break: the lake under the dial, the train on its rails, and a phone's
+// break: the lake under the dial, the train on its beam, and a phone's
 // budget for textures.
 
 let calm = false
@@ -71,24 +71,25 @@ describe('Dream lake behind the gate', () => {
 
   // The picture's own camera, said again (scene.py): a point `x` right,
   // `y` away and `z` up stands at f·x/y and f·(EYE - z)/y of the frame.
-  it.each(['phone', 'desk'])('stands the train on its rails, in the picture\'s perspective: %s', async device => {
+  it.each(['phone', 'desk'])('stands the train on its beam, in the picture\'s perspective: %s', async device => {
     calm = true
     await lake(device)
     const { hz, w, h, line } = LAKE[device], view = at('.tpr-lake')
     for (const i of [0, 2]) {
-      const s = line.drawn + i * 20.05, p = pose(s)
-      const wall = document.querySelector(`.tpr-lake__line .tpr-lake__car[data-car="${i}"] .tpr-lake__side`).getBoundingClientRect()
-      // Its back, .3 in from the picture's edge, a body's half width to the
-      // side the platform sees.
-      const x = view.left + w / 2 + (p.x - 1.45 * Math.cos(p.turn)) / (p.y - 1.45 * Math.sin(p.turn)) * line.depth
-      expect(Math.abs(wall.right - x), `car ${i}`).toBeLessThan(7)
-      const foot = view.top + hz * h + (EYE - 2.92) / (p.y - 1.45 * Math.sin(p.turn)) * line.depth
-      expect(wall.top).toBeLessThan(foot - 20)
-      expect(wall.bottom).toBeGreaterThan(foot - 2)
+      const p = pose(line.drawn + i * APART), c = Math.cos(p.turn), n = Math.sin(p.turn)
+      const car = document.querySelector(`.tpr-lake__train .tpr-lake__car[data-car="${i}"]:not([data-window="nose"])`).getBoundingClientRect()
+      // The next one's nose, on the side the platform sees.
+      const [x, y] = [p.x - 1.58 * c + 0.42 * n, p.y - 1.58 * n - 0.42 * c]
+      expect(Math.abs(car.right - (view.left + w / 2 + x / y * line.depth)), `car ${i}`).toBeLessThan(2)
+      // Its skirt hangs a metre under the beam's top: it holds it.
+      const under = z => view.top + hz * h + (EYE - z) / y * line.depth
+      expect(car.top).toBeLessThan(under(3.7) - 20)
+      expect(car.bottom).toBeGreaterThan(under(3.7 - 1))
     }
     // Under reduced motion it is the picture, still, once it has come up.
     expect(document.getAnimations().filter(a => a.effect.target.closest('.tpr-lake') && !(a instanceof CSSTransition))).toEqual([])
     expect(document.querySelector('.tpr-lake__wave')).toBeNull()
+    expect(document.querySelectorAll('.tpr-lake__nose').length).toBe(1)
   })
 
   it.each([['phone', 'dream-night'], ['phone', 'dream-day'], ['desk', 'dream-night'], ['desk', 'dream-day']])('moves by transform and opacity alone: %s, %s', async (device, look) => {
@@ -101,14 +102,16 @@ describe('Dream lake behind the gate', () => {
     expect(of('.tpr-lake__clouds')).toBe(1)
     expect(of('.tpr-lake__cloud')).toBe(CLOUDS)
     expect(of('.tpr-lake__wave')).toBe(5)
-    // The train and what the water gives back of it; by night what it lights
-    // on the wall and its lamps' way ahead too; on the desk, the tiles'.
-    expect(of('.tpr-lake__car')).toBe(cars * (2 + (night ? 1 : 0) + (device === 'desk' ? 1 : 0)) + (night ? 1 : 0))
+    // The train, its nose and what the water gives back of it; by night what
+    // it lights too; on the desk, the tiles'.
+    expect(of('.tpr-lake__car')).toBe(1 + cars * (2 + (night ? 1 : 0) + (device === 'desk' ? 1 : 0)))
     expect(of('.tpr-lake__glare')).toBe(night ? 4 : 0)
-    expect(of('.tpr-lake__wheel')).toBe(cars * 4)
-    // Nothing else in a car has a round of its own: with one on its side,
-    // Chromium lost the tail of a car whose nose had gone past us.
-    expect(moving.filter(a => a.effect.target.closest('.tpr-lake__car') && !a.effect.target.matches('.tpr-lake__car, .tpr-lake__wheel'))).toEqual([])
+    // In a car: what is far in it, its people a moment and the next, who
+    // look up, and the sky on it.
+    expect(of('.tpr-lake__in')).toBe(cars * 3)
+    expect(of('.tpr-lake__looks')).toBe(cars * 2)
+    expect(of('.tpr-lake__sky')).toBe(cars)
+    expect(of('.tpr-lake__nose')).toBe(3)
     expect(of('.tpr-lake__star')).toBe(night ? 2 : 0)
     expect(of('.tpr-lake__gull')).toBe(night ? 0 : 5)
     const kept = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity'])
@@ -116,10 +119,10 @@ describe('Dream lake behind the gate', () => {
     expect([...props]).toEqual([])
   })
 
-  // The clouds melt one moment into the next, and a car's wheels turn with the
-  // line that goes by under them: as much as they roll, or they slide.
-  it('keeps a whole cloud under the one that comes, and rolls the wheels by what they run', async () => {
-    const root = await lake('phone')
+  // The clouds melt one moment into the next, and go no faster than a cloud:
+  // a pixel a second at most (they once crossed the lake like cut paper).
+  it('keeps a whole cloud under the one that comes, and carries them slowly', async () => {
+    const root = await lake('desk')
     await expect.poll(() => root.querySelectorAll('.tpr-lake__cloud').length, { timeout: 5000 }).toBe(CLOUDS)
     const clouds = [...root.querySelectorAll('.tpr-lake__cloud')], all = document.getAnimations()
     const puffs = clouds.map(el => all.find(a => a.effect.target === el))
@@ -129,8 +132,14 @@ describe('Dream lake behind the gate', () => {
       puffs.forEach(a => { a.currentTime = duration + t / 40 * duration })
       expect(Math.max(...clouds.map(el => Number(getComputedStyle(el).opacity))), `at ${t / 40}`).toBeGreaterThan(0.98)
     }
-    const turn = all.find(a => a.effect.target.matches('.tpr-lake__wheel')).effect.getTiming().duration
-    expect(2 * Math.PI * 0.43 / turn * 1000).toBeCloseTo(7, 1)
+    const drift = all.find(a => a.effect.target.matches('.tpr-lake__clouds'))
+    drift.pause()
+    drift.currentTime = 0
+    const from = at('.tpr-lake__clouds').left
+    drift.currentTime = 60_000
+    const went = at('.tpr-lake__clouds').left - from
+    expect(went).toBeGreaterThan(10)
+    expect(went).toBeLessThan(60)
   })
 
   it('leaves the line empty on a day with nothing left', async () => {
@@ -147,7 +156,7 @@ describe('Dream lake behind the gate', () => {
     await expect.poll(() => root.querySelectorAll('.tpr-lake__cloud').length, { timeout: 5000 }).toBe(CLOUDS)
     const { w, h } = LAKE[device]
     let sum = 0
-    for (const el of root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling, .tpr-lake__car i, .tpr-lake__glare i')) sum += el.offsetWidth * el.offsetHeight
+    for (const el of root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling, .tpr-lake__car img, .tpr-lake__glare img')) sum += el.offsetWidth * el.offsetHeight
     expect(sum / (w * h)).toBeLessThan(most)
   })
 

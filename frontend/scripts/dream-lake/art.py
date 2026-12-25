@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter as blur, rotate, zoom
+from scipy.ndimage import gaussian_filter as blur, map_coordinates, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
 
@@ -39,9 +39,10 @@ def ramp(t, stops):
     return np.dstack([np.interp(t, at, [lin(s[1])[c] for s in stops]) for c in range(3)])
 
 
-def write(y, out, q):
+def write(y, out, q, thin=100):
+    """`thin` is how well its alpha is kept: vapour does with less."""
     im = Image.fromarray((np.clip(y, 0, 1) * 255 + .5).astype('u1'), 'RGBA' if y.shape[2] == 4 else 'RGB')
-    im.save(out, quality=int(q), method=6)
+    im.save(out, quality=int(q), alpha_quality=int(thin), method=6)
 
 
 # ── the scene ──
@@ -83,14 +84,14 @@ def finish(f, out, exposure=1., bloom=.22, q=82):
 # the cut in the frame is written where it was rendered (a .json), for
 # build.mjs to gather.
 
-def lay(y, a, out, q, top, foot, whole=False):
+def lay(y, a, out, q, top, foot, whole=False, thin=100):
     h, w = a.shape
     a = np.clip(np.maximum(a, y.max(2)), 0, 1)
     y = np.clip(y / np.maximum(a, 1e-4)[..., None], 0, 1)
     on = a > 1.5 / 255
     rows, cols = np.flatnonzero(on.any(1)), np.flatnonzero(on.any(0))
     y0, y1, x0, x1 = (0, h, 0, w) if whole else (rows[0], rows[-1] + 1, cols[0], cols[-1] + 1)
-    write(np.dstack([y, a])[y0:y1, x0:x1], out, q)
+    write(np.dstack([y, a])[y0:y1, x0:x1], out, q, thin)
     deep = (foot - top) / h
     box = [x0 / w, top + y0 * deep, (x1 - x0) / w, (y1 - y0) * deep]
     with open(out.split('/')[-1].replace('.webp', '.json'), 'w') as f:
@@ -129,36 +130,84 @@ def part(f, sky, out, behind=None, exposure=1., bloom=.22, top=0., foot=1., btop
     lay(y + grain * a, a[..., 0], out, q, top, foot)
 
 
-def lone(f, out, exposure=1., q=80, small=1., bloom=0., x0=0., x1=1., nose=0., melt=0.):
+def lone(f, out, exposure=1., q=80, bloom=0., melt=0., thin=100):
     """What is moved over any of it, cloud, wave, star or car: its own
-    colour. `x0` to `x1` of its width; `nose` takes the face off the lead
-    car's side, which has pictures of its own; `melt` is the rows its foot
-    goes out over, so that an edge laid under something leaves no line of
-    its own."""
+    colour. `melt` is the rows its foot goes out over, so that an edge laid
+    under something leaves no line of its own."""
     x = load(f)
     if x.shape[2] == 3:                     # a light: what it adds is all it is
         x = np.dstack([x, x[..., 0] * 0])
-    h, w = x.shape[:2]
-    if nose:
-        # The studio's box (scene.py's STUDIO_BOX): 21 metres by 5.6, the
-        # nose .75 in. The face leans back as `nose` says there.
-        back = .75 + (np.arange(w) + .5) / w * -21.                  # over the nose, in metres
-        up = 5.35 - (np.arange(h) + .5) / h * 5.6 - .92              # over the sill
-        lean = np.where(up > 0, .42 + .95 * np.clip((up - .95) / 1.85, 0, 1) ** 1.7, .40)
-        x = x * np.clip((-back[None, :] - lean[:, None]) * w / 21 + .5, 0, 1)[..., None]
-    x = x[:, round(x0 * w):round(x1 * w)]
-    if small != 1:
-        x = zoom(x, (small, small, 1), order=1)
     if melt:
         x = x * np.clip((x.shape[0] - 1 - np.arange(x.shape[0])) / melt, 0, 1)[:, None, None]
+    y, a = own(x, exposure, bloom)
+    lay(y, a, out, q, 0., 1., whole=True, thin=thin)
+
+
+def own(x, exposure, bloom=0.):
+    """A picture's own colour, laid on nothing, and how much it hides."""
     a, c = np.clip(x[..., 3], 0, 1), np.maximum(x[..., :3], 0)
     y = srgb(shoulder(c / np.maximum(a, 1e-3)[..., None] * exposure)) * a[..., None] if a.any() else srgb(shoulder(c * exposure))
     if bloom:
         # Lit from within, it lights the air round it.
-        s = h / 333
+        s = x.shape[0] / 333
         glow = sum(blur(np.clip(c - .62, 0, 4), (r * s, r * s, 0)) for r in (2, 6, 14)) * bloom
         y = np.clip(y + srgb(glow) * (1 - y) * .5, 0, 1)
-    lay(y, a, out, q, 0., 1., whole=True)
+    return y, a
+
+
+def noses(f, even, odd, count, exposure=1., q=82):
+    """The train's nose at `count` places down the line (scene.py's `nose`),
+    dealt by turns to two sheets, five across, so that the app can melt each
+    into the next. It goes out where the car's side takes over."""
+    x = load(f)
+    count = int(count)
+    x = x.reshape(count, x.shape[0] // count, x.shape[1], 4)
+    w = x.shape[2]
+    x = x * smooth(w - 1, w * (1 - .45 / 6), np.arange(w))[None, None, :, None]
+    for first, out in ((0, even), (1, odd)):
+        cells = [own(c, float(exposure), .10) for c in x[first::2]]
+        cells += [(cells[0][0] * 0, cells[0][1] * 0)] * (-len(cells) % 5)
+        y, a = (np.concatenate([np.concatenate([c[i] for c in cells[r:r + 5]], 1) for r in range(0, len(cells), 5)]) for i in (0, 1))
+        lay(y, a, out, q, 0., 1., whole=True)
+
+
+# From where to where round us, in degrees right of ahead, the train's side
+# can be a mirror of (dreamTrain.js has the same).
+MIRRORS = (5., 130.)
+
+
+def gloss(env, out, exposure=1., gain=1.):
+    """What the train's side gives back of the sky as it goes by: a strip as
+    high as it is and as long as all it can mirror, which stands still while
+    the train slides under it. Its crown has the sky, its middle the shore,
+    its skirt the lake."""
+    import maglev
+    e = load(env)
+    h, w = e.shape[:2]
+    e = blur(e, (h / 260, w / 520, 0), mode=('nearest', 'wrap', 'nearest'))
+    x, z = maglev.section().T
+    dx, dz = np.gradient(x), np.gradient(z)
+    l = np.hypot(dx, dz)
+    H, W = 128, 768
+    zs = maglev.SPAN[1] - (np.arange(H) + .5) / H * (maglev.SPAN[1] - maglev.SPAN[0])
+    # Which way it faces: out, and up.
+    no, nu = np.interp(zs, z, dz / l)[:, None], np.interp(zs, z, -dx / l)[:, None]
+    az = np.radians(MIRRORS[0] + (np.arange(W) + .5) / W * (MIRRORS[1] - MIRRORS[0]))[None]
+    turn = np.clip(np.radians(122.8) - az, -1.4, 1.4)
+    up = (zs[:, None] - .3) / 19 * np.cos(turn)
+    into = np.cos(turn) * no - up * nu
+    el = np.arctan2(up + 2 * into * nu, np.hypot(-np.cos(turn) + 2 * into * no, np.sin(turn)))
+    at = lambda el_: np.stack([map_coordinates(e[..., c], [np.clip((.5 - el_ / np.pi) * h - .5, 0, h - 1), np.broadcast_to(((az / (2 * np.pi) + .25) % 1) * w, el_.shape)], order=1, mode='grid-wrap') for c in range(3)], -1)
+    sky = at(np.abs(el))
+    # The lake is the sky again, darker; between the two, the far hills.
+    lake = smooth(.004, -.02, el)[..., None]
+    c = sky * (1 - lake) + (sky * .42 + sky.mean((0, 1)) * [.10, .20, .26]) * lake
+    hill = np.exp(-((el - .022) / .020) ** 2)[..., None]
+    c = c * (1 - .72 * hill)
+    fres = .045 + .955 * (1 - np.clip(into / np.sqrt(1 + up ** 2), 0, 1)) ** 5
+    c = c * (fres * gain * smooth(maglev.TOP + .02, maglev.TOP - .22, zs)[:, None] * smooth(maglev.LOW - .02, maglev.LOW + .12, zs)[:, None])[..., None]
+    y = srgb(shoulder(c * exposure))
+    lay(y, y[..., 0] * 0, out, 84, 0., 1., whole=True)
 
 
 def cast(f, out, gain=1.):
@@ -173,27 +222,22 @@ def cast(f, out, gain=1.):
     im.save(out, quality=1, method=6)
 
 
-def shine(lit, to):
-    """The train's light, on the move: what a car's windows (`lit`, the
-    livery's own) throw down on what it goes by, sharp under the sill and
-    spread as it falls; the pool its lamps push ahead of it on the line; and
-    the glare of one of them."""
-    im = np.asarray(Image.open(lit).convert('RGB')).astype('f4') / 255
-    row = (im ** 2.2).max(2)[round(im.shape[0] * .18):round(im.shape[0] * .62)].mean(0)
+def shine(to):
+    """The train's light, on the move: what a car's windows throw down on what
+    it goes by, sharp under the sill and spread as it falls; and the glare of
+    its lamps."""
+    import maglev
     # A metre is 24 of it; three spare at each end.
-    m, W, H = 24, round(25.5 * 24), 192
+    m, W, H = 24, round((maglev.LEN + 6) * 24), 192
     x = np.zeros(W)
-    x[3 * m:3 * m + round(19.5 * m)] = np.interp(np.linspace(0, 1, round(19.5 * m)), np.linspace(0, 1, len(row)), row / row.max())
+    panes, doors = maglev.windows(False)
+    for a, b, k in [(*p, 1.) for p in panes] + [(d, d + maglev.DOOR, .9) for d in doors]:
+        x[round((3 + maglev.LEN - b) * m):round((3 + maglev.LEN - a) * m)] = k
     down = np.linspace(0, 1, H)
     a = np.stack([blur(x, (.10 + 1.5 * d ** 1.3) * m) for d in down])
     a = a / a.max() * smooth(0, .035, down)[:, None] * smooth(1, .72, down)[:, None]
-    c = np.array([1, .80, .46]) * (1 - down[:, None, None] ** .6) + np.array([1, .56, .24]) * down[:, None, None] ** .6
+    c = np.array([1, .82, .52]) * (1 - down[:, None, None] ** .6) + np.array([1, .62, .32]) * down[:, None, None] ** .6
     write(np.dstack([np.repeat(c, W, 1), np.clip(a * 1.1, 0, 1)]), f'{to}/car-cast.webp', 82)
-    # The pool: from the nose, at the right, 24 metres on.
-    v, u = np.meshgrid(np.linspace(-1, 1, 96), np.linspace(1, 0, 480), indexing='ij')
-    wide = .34 + .66 * smooth(0, .4, u)
-    a = np.exp(-(v / wide) ** 2 * 2.6) * smooth(0, .05, u) * np.exp(-u * 3.) * smooth(1, .8, u) * smooth(1, .7, np.abs(v))
-    write(np.dstack([np.full_like(a, k) for k in (1, .93, .76)] + [np.clip(a * 1.15, 0, 1)]), f'{to}/car-beam.webp', 82)
     # The glare: a hot middle, a wide breath, and the lens's own thin stroke.
     y, x = np.mgrid[-1:1:320j, -1:1:320j]
     r = np.hypot(x, y)
@@ -201,7 +245,7 @@ def shine(lit, to):
     a = a + .60 * np.exp(-np.abs(y) / .012) * np.exp(-np.abs(x) / .28) + .22 * np.exp(-np.abs(x) / .012) * np.exp(-np.abs(y) / .12)
     a = np.clip(a, 0, 1) * smooth(1, .72, r)
     hot = np.clip(a * 1.5, 0, 1)[..., None]
-    write(np.dstack([np.array([1, .84, .56]) * (1 - hot) + np.array([1, .985, .94]) * hot, a]), f'{to}/car-glare.webp', 82)
+    write(np.dstack([np.array([.62, .84, 1]) * (1 - hot) + np.array([.97, .99, 1]) * hot, a]), f'{to}/car-glare.webp', 82)
 
 
 def ripple(f, out, focal, hz, ar, top, foot, eye=4.):
@@ -229,14 +273,6 @@ def ripple(f, out, focal, hz, ar, top, foot, eye=4.):
     im.save(out, quality=1, alpha_quality=70, method=6)
 
 
-def shade(out):
-    """What a car keeps the light off, on the line under it."""
-    a = np.zeros((48, 352))
-    a[8:-8, 16:-16] = 1
-    a = blur(a, 5) * .62
-    write(np.dstack([a * 0 + k for k in srgb(lin(0x061233))] + [a]), out, 80)
-
-
 def mist(out, hue):
     """The breath that lies on the lake at the foot of the far shore: a strip
     that joins its own end, in long banks with holes in them."""
@@ -250,21 +286,6 @@ def mist(out, hue):
 def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
-
-
-def wheel(f, out, exposure=1.):
-    """A wheel, for the app to turn: its light is taken off it, or it would
-    turn with it (its five spokes, laid one on the other), and it is seen as
-    a turning thing is, its spokes a little drawn out."""
-    x = load(f)
-    side = x.shape[0]
-    y = sum(rotate(x, 72 * k + d, reshape=False, order=1) for k in range(5) for d in (-7, -3.5, 0, 3.5, 7)) / 25
-    v, u = np.mgrid[0:side, 0:side] - (side - 1) / 2
-    disc = np.clip(.43 / .90 * side - np.hypot(u, v) + .5, 0, 1)
-    # Its tread is polished, and square on it is all sky: a ring of light.
-    r = np.hypot(u, v) / side * .90
-    c = y[..., :3] / np.maximum(y[..., 3:], 1e-3) * (1 - .62 * smooth(.370, .386, r))[..., None]
-    write(np.dstack([srgb(shoulder(c * exposure * 1.9)), disc]), out, 84)
 
 
 def wet(src, out, gain=1.):
@@ -474,16 +495,16 @@ if __name__ == '__main__':
         wet(args[0], args[1], float(args[2]))
     elif what == 'cast':
         cast(args[0], args[1], float(args[2]))
+    elif what == 'noses':
+        noses(*args)
+    elif what == 'gloss':
+        gloss(args[0], args[1], *(float(a) for a in args[2:]))
     elif what == 'shine':
-        shine(*args)
+        shine(args[0])
     elif what == 'ripple':
         ripple(args[0], args[1], *(float(a) for a in args[2:]))
-    elif what == 'shade':
-        shade(args[0])
     elif what == 'mist':
         mist(args[0], int(args[1], 16))
-    elif what == 'wheel':
-        wheel(args[0], args[1], float(args[2]))
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':
