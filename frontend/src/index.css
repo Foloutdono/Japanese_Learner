@@ -9468,7 +9468,8 @@ textarea:focus-visible {
    Settings draws (.svc) and, for a spread, its days as Today's seg. */
 .cb-lead { display: flex; flex-direction: column; gap: var(--sp-2); }
 .cb-lead__hello { font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 700; text-wrap: pretty; }
-.tdy-seg .seg__opt { height: auto; min-height: 44px; gap: var(--sp-2); padding-inline: var(--sp-3); white-space: nowrap; }
+/* Halves, until a name and its count need more than theirs. */
+.tdy-seg .seg__opt { min-width: max-content; height: auto; min-height: 44px; gap: var(--sp-2); padding-inline: var(--sp-2); white-space: nowrap; }
 .tdy-seg .seg__opt-latin {
   font-size: var(--fs-body);
   font-weight: 600;
@@ -10097,6 +10098,92 @@ textarea:focus-visible {
   letter-spacing: var(--tr-term);
 }
 .tpr-title__view { margin-inline-start: var(--sp-2); font-weight: 900; color: var(--tpr-shu); }
+
+/* 手札 — the day's new cards (plan 362, station/NewCards.jsx): a hand of
+   three at the print's free corner, across the dial from the title slip,
+   on the slip's own washi and sumi and rimmed in the gate's gold. Left
+   out of the day, it folds to the one empty place it would take: the
+   print through a sumi glass, a dashed edge, the number they would add. */
+.tdy-hand {
+  --hand-lit: #fbf5e6;
+  --hand-low: #eadfc6;
+  --hand-edge: 0 0 0 1px color-mix(in srgb, var(--tpr-sumi) 55%, transparent);
+  --hand-drop: 0 3px 8px rgba(10, 8, 20, 0.35);
+  position: absolute;
+  top: var(--sp-5);
+  left: calc(var(--sp-5) + var(--sp-1));
+  z-index: 2;
+  width: 66px;
+  height: 76px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: none;
+  box-shadow: none;
+  color: var(--tpr-sumi);
+  font-family: var(--font-display);
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tdy-hand:hover,
+.tdy-hand:focus-visible { background: none; filter: none; }
+.tdy-hand:focus-visible { outline: 2px solid var(--tpr-washi); outline-offset: 3px; }
+.tdy-hand__card {
+  position: absolute;
+  left: 3px;
+  top: var(--sp-2);
+  width: 55px;
+  height: 64px;
+  border-radius: var(--r-card);
+  background: linear-gradient(170deg, var(--hand-lit), var(--hand-low));
+  box-shadow: var(--hand-edge), var(--hand-drop);
+  transition: rotate 0.22s var(--ease-out), translate 0.22s var(--ease-out), opacity 0.18s ease-out;
+}
+.tdy-hand__card--a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  rotate: -5deg;
+  box-shadow: var(--hand-edge), inset 0 0 0 2px var(--hand-lit), inset 0 0 0 3px var(--gate-gold), var(--hand-drop);
+}
+.tdy-hand__card--b { rotate: 5deg; translate: 5px 0; }
+.tdy-hand__card--c { rotate: 15deg; translate: 11px 3px; }
+.tdy-hand__n {
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.tdy-hand__n i { font-style: normal; font-size: var(--fs-body); vertical-align: 0.1em; }
+.tdy-hand__w { font-size: var(--fs-caption-xs); font-weight: 600; line-height: 1; }
+.tdy-hand--out .tdy-hand__card { rotate: 0deg; translate: 0 0; }
+.tdy-hand--out :is(.tdy-hand__card--b, .tdy-hand__card--c) { opacity: 0; }
+.tdy-hand--out .tdy-hand__card--a {
+  background: color-mix(in srgb, var(--tpr-sumi) 62%, transparent);
+  box-shadow: none;
+  outline: 1.5px dashed var(--tpr-washi);
+  outline-offset: -1px;
+  color: var(--tpr-washi);
+}
+.tdy-hand--out .tdy-hand__n,
+.tdy-hand--long .tdy-hand__n { font-size: var(--fs-title); }
+/* The narrowest phone: clear of the dial's ring. */
+@media (max-width: 340px) {
+  .tdy-hand { top: var(--sp-4); left: var(--sp-3); }
+}
+@media (hover: hover) {
+  .tdy-hand:hover .tdy-hand__card--a { translate: 0 -2px; }
+}
+.tdy-hand:active .tdy-hand__card--a { translate: 0 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .tdy-hand__card { transition: none; }
+}
 
 /* At the thumb, over the print's foreground: the row on a sumi glass
    (its panel inks, in both themes), the gate as it is, and no fade of
@@ -38778,6 +38865,23 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-weight: 400;
 }
 :root[data-skin="dream"] .tpr-title__view { color: #b92c1f; font-weight: 400; }
+/* The hand of new cards: the tag's white plastic, their figure off the
+   dial's face, rimmed in the lake's lime; left out, a dashed place in the
+   day's glass. */
+:root[data-skin="dream"] .tdy-hand {
+  --hand-lit: #fff;
+  --hand-low: #d9effc;
+  --hand-edge: 0 0 0 1px rgba(20, 90, 160, 0.45);
+  --hand-drop: 0 4px 10px rgba(2, 10, 60, 0.35);
+  color: #0a2250;
+}
+:root[data-skin="dream"] .tdy-hand:focus-visible { outline-color: var(--text-primary); }
+:root[data-skin="dream"] .tdy-hand__card { border-radius: var(--r-plate); }
+:root[data-skin="dream"] .tdy-hand__card--a { box-shadow: var(--hand-edge), inset 0 0 0 2px var(--hand-lit), inset 0 0 0 4px #a9ec22, var(--hand-drop); }
+:root[data-skin="dream"] .tdy-hand__n { font-family: var(--font-figure); font-size: var(--fs-title); font-weight: 400; letter-spacing: -0.02em; }
+:root[data-skin="dream"] .tdy-hand__w { font-family: var(--font-dot); font-weight: 400; }
+:root[data-skin="dream"] .tdy-hand--out .tdy-hand__card--a { background: var(--dream-glass); box-shadow: none; outline-color: var(--text-primary); color: var(--text-primary); }
+:root[data-skin="dream"] :is(.tdy-hand--out, .tdy-hand--long) .tdy-hand__n { font-size: var(--fs-lead); }
 /* The day's slips over the lake: glass by night, milk by day. */
 :root[data-skin="dream"] :is(.tdy-door, .tdy-cb, .tdy-board, .msn-pill) {
   --bg-panel: var(--surface);
@@ -40573,6 +40677,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     );
     top: var(--sp-7);
   }
+  /* The hand of new cards (plan 362) stands across the dial from it, as
+     far from the print's middle, and never under the rail. */
+  .tdy--desk .tdy-hand { left: max(var(--sp-5), calc(var(--tpr-x) + 88 * var(--tpr-u) - 62px)); top: var(--sp-7); }
   .tdy--desk .tdy-desk__keys { gap: var(--sp-4); }
 
   /* The profile: the holder opened flat — the pass and its stamp book
@@ -48916,6 +49023,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* ── the day, on one pane of glass ── */
   :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); border-color: var(--dream-glass-line); border-radius: var(--r-identity); background: var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 14px 34px rgba(1, 8, 50, 0.32); }
   :root[data-skin="dream"] .tdy-desk__panel .seg__opt-latin { font-weight: 800; }
+  /* This style's words are wide, and a column holds two of them and
+     their counts at the narrowest desk: a rung down. */
+  :root[data-skin="dream"] .tdy-desk__svc .tdy-seg:not(.tdy-seg--two) .seg__opt-latin { font-size: var(--fs-sm); }
   :root[data-skin="dream"] .tdy-desk__panel :is(.seg__opt-fig, .tdy-seg--two .seg__opt-latin) { font-family: 'Zen Dots', var(--font-display); font-weight: 400; }
   :root[data-skin="dream"] .tdy-desk__panel .seg__opt-sub { font-size: var(--fs-caption); font-weight: 700; }
   :root[data-skin="dream"] .tdy-desk__panel .tdy-lines { border-bottom: 0; }

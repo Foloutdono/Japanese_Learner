@@ -38,6 +38,7 @@ vi.mock('../lib/audio', async (o) => ({
 globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
 
 const { default: TodayRun } = await import('./TodayRun')
+const { chooseNewCards } = await import('../stores/newCards')
 const { playKana, speakJapanese, speakSentence, isSpeakOnReveal, toggleSpeakOnReveal } = await import('../lib/audio')
 
 const LANE = { id: 's~kana~hiragana_basic~kana.flashcard.f2b', kind: 'section', source: 'kana', deck: 'hiragana_basic', mode: 'kana.flashcard.f2b', due: 1 }
@@ -417,4 +418,38 @@ describe('TodayRun speaks on reveal', () => {
     root.querySelector('.gl-tile[data-choice="0"]').click()
     await vi.waitFor(() => expect(said(speakSentence)).toEqual(['この本を読んでください。', 'ここで写真を撮らないでください。']))
   }, 20000)
+})
+
+// ── 手札 — the day's new cards, left or taken (plan 362) ─────────
+describe('a run boarded on the day\'s new cards', () => {
+  const FRESH = { ...CARD, stage: 'new' }
+  const asked = path => apiJson.mock.calls.filter(([url]) => String(url).startsWith(path))
+
+  it('is dealt once the server has heard the choice', async () => {
+    let hear
+    apiJson.mockImplementation(async url => {
+      if (url === '/api/today/new') return new Promise(resolve => { hear = resolve })
+      return String(url).startsWith('/api/today/cards') ? { cards: [CARD] } : {}
+    })
+    chooseNewCards({}, true)
+    await mount()
+    await settle(300)
+    expect(asked('/api/today/cards')).toHaveLength(0)
+    hear({ taken: true })
+    await vi.waitFor(() => expect(asked('/api/today/cards').length).toBeGreaterThan(0))
+  })
+
+  it('resumed, asks after its new cards by name', async () => {
+    apiJson.mockImplementation(async url => (
+      String(url).startsWith('/api/today/cards') ? { cards: [FRESH, { ...CARD, card_id: 'kana_ka', kana: 'か', romaji: 'ka' }] } : { stale: [] }))
+    const first = await mount()
+    await vi.waitFor(() => expect(first.container.querySelector('.prompt-card')).not.toBeNull())
+    await first.unmount()
+    await mount()
+    await vi.waitFor(() => expect(asked('/api/today/stale')).toHaveLength(1))
+    expect(JSON.parse(asked('/api/today/stale')[0][2].body).cards).toEqual([
+      { card_id: 'kana_no', mode: 'kana.flashcard.f2b', new: true },
+      { card_id: 'kana_ka', mode: 'kana.flashcard.f2b' },
+    ])
+  })
 })

@@ -40,6 +40,7 @@ import { RENDER, HINTS, modeLabel } from '../domain/studyModes'
 import { LINE_COLOR } from '../config/tabs'
 import { postReview as sendReview, staleCards } from '../lib/reviews'
 import { useTodaySummary, refreshToday } from '../stores/today'
+import { newCardsSettled } from '../stores/newCards'
 import { laneWhere as whereOf, laneTypeOf, parseQuota, quotaParam } from '../domain/lanes'
 import { kanaSetLabel } from '../domain/kanaSets'
 import { useCardSession, sessionKey } from '../hooks/useCardSession'
@@ -131,6 +132,8 @@ export default function TodayRun({ session }) {
   // cleared gate -- the reviews the learner's ceiling held back today.
   // Its own session: it must not resume the day's.
   const extra = !only && !unit && params.get('extra') === '1'
+  // The day's own queue, new cards and all, whichever lanes of it.
+  const theDay = !only && !unit && !extra
   // 区間 (plan 135): a run of a chosen length carries each lane's share
   // (`?quota=id:n,...`, domain/lanes.splitTake). The run counts what it
   // has answered and holds per lane and asks only for the rest.
@@ -202,6 +205,9 @@ export default function TodayRun({ session }) {
       }
       quotaPart = `&quota=${encodeURIComponent(rest)}`
     }
+    // The day's new cards just taken or left on the gate (plan 362): the
+    // server hears it before it deals.
+    await newCardsSettled()
     const data = await apiJson(
       `/api/today/cards?lang=${lang}&count=${count}`
       + `&exclude=${encodeURIComponent(excludeIds.join(','))}`
@@ -229,11 +235,12 @@ export default function TodayRun({ session }) {
 
   // What the saved queue must not replay: cards answered since, here
   // or anywhere else (lib/reviews, staleCards).
-  const checkCached = useCallback((cards, signal) => {
+  const checkCached = useCallback(async (cards, signal) => {
     // A resumed queue's cards name their lanes too (plan 135).
     for (const c of cards ?? []) if (c?.lane?.id) laneOfRef.current.set(cardKey(c), c.lane.id)
-    return staleCards(session, cards, signal)
-  }, [session, cardKey])
+    await newCardsSettled()
+    return staleCards(session, cards, signal, { day: theDay })
+  }, [session, cardKey, theDay])
   const { current: card, queueLength, loading, done, error, retry, advance, updateCurrent } = useCardSession({
     // The choice is part of the key: picking different lanes is a
     // different session, and resuming the previous one's cached queue

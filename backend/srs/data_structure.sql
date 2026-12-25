@@ -267,8 +267,9 @@ CREATE TABLE user_profiles (
     -- ceiling on the day's reviews (NULL none), a catch-up chosen on
     -- the comeback sheet (its share a day, its days -- NULL for gentle,
     -- which has no end -- and its first day; all NULL when none runs),
-    -- the day "all of them now" was answered, and an absence declared
-    -- ahead. All NULL is the gate as it always was.
+    -- the day "all of them now" was answered, an absence declared
+    -- ahead, and the last day whose new cards the learner left out of
+    -- it (plan 362). All NULL is the gate as it always was.
     review_cap INTEGER,
     catchup_cap INTEGER,
     catchup_days SMALLINT,
@@ -276,6 +277,7 @@ CREATE TABLE user_profiles (
     comeback_declined_on DATE,
     away_from DATE,
     away_until DATE,
+    new_declined_on DATE,
     -- 増発 — the new cards a catch-up left behind (plan 343,
     -- core/rush.py): the pause's first day without new cards, the
     -- offer made the day the catch-up ended (the cards missed, and

@@ -928,6 +928,33 @@ met Today before the key stood there is told of it once, over Today
 (`DuelsNewsSheet`, the profile's `duelsNews`); a learner new to Today meets
 it as a stop of the gate's guide.
 
+**The day's new cards are a hand of cards at Today's free corner** (手札,
+plan 362, the owner's pick of the canvas "Tsuji — the day's new cards, a
+choice", lit). A learner may ride a day on its reviews alone, and says so
+on the gate (`components/station/NewCards.jsx`), at the top left of the
+print, across the dial from its title slip:
+
+- **Lit, the day has them**: three cards fanned on the slip's washi and
+  sumi, the front one rimmed in the gate's gold with their number and one
+  word. The day starts so, every day.
+- **Out, one empty place**: the hand folds to a dashed card, the print
+  seen through it, the figure a rung smaller and signed (« +10 »): what a
+  tap would add. Nothing else on the gate says it; the dial's count, its
+  ring and the minutes are the day as it now is.
+- **It takes no row** (the owner's word on the first drawings: too much
+  place): it stands on the print and moves nothing. Its box is 66×76,
+  clear of the count and the slip at 320px too.
+- **The services open on the same choice in words** (« Avec nouvelles 58 |
+  Révisions seules 48 »), each side with what it rides, and **a day done
+  without them** opens its board on the way to them (« Nouvelles · 10
+  cartes · Apprendre › »), over the reviews held back. The corner is bare
+  then: one way to them at a time.
+
+No corner on a day with nothing to choose: a plan that pauses the new cards
+says so in its own row, and a first day is new cards alone. It is no
+precedent for a control on the print, which holds this and its title slip.
+Dream lake draws it in the tag's white plastic, rimmed in the lake's lime.
+
 **Today is read at a glance** (一目, plan 199, the owner's pick A2 of the
 canvas "Tsuji — Today at a glance"). The order is the learner's: how many
 cards and how long, then what they are, then the way in. The run is a

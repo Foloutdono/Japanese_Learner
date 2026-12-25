@@ -176,7 +176,8 @@ WITH gestes(feature, action) AS (VALUES
   ('ocr', 'scan'), ('ask', 'send'), ('explain', 'open'), ('dictionary', 'search'), ('export', 'progress'),
   ('level_fit', 'open'), ('level_fit', 'move'), ('level_fit', 'stay'), ('conversation', 'search'),
   ('comeback', 'open'), ('comeback', 'hide'), ('readings', 'open'),
-  ('duels_key', 'open'), ('duels_board', 'open'), ('duels_news', 'open'), ('duels_news', 'hide')
+  ('duels_key', 'open'), ('duels_board', 'open'), ('duels_news', 'open'), ('duels_news', 'hide'),
+  ('new_cards', 'leave'), ('new_cards', 'take')
 ), used AS (
   SELECT props->>'feature' AS feature, props->>'action' AS action,
          count(DISTINCT user_id) AS apprenants, sum((props->>'n')::int) AS n

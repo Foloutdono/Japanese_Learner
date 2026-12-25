@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, cleanup } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { userEvent, page } from 'vitest/browser'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import { PRINT } from './components/station/print/usePrint'
@@ -422,6 +422,44 @@ describe('the reviews waiting past the share, on the desk', () => {
 })
 
 // ── 主 — the main flashcards alone, and Depart as the gate ──────────
+// 手札 (plan 362, the owner's pick): the day's new cards in the print's
+// free corner, across the dial from its title slip, and the same choice
+// at the head of the services beside it.
+describe('the day\'s new cards, a choice', () => {
+  beforeEach(() => {
+    localStorage.removeItem('tsuji.gateMain')
+    const day = todayOf(EIGHT.map(l => (l.mode === 'vocab.flashcard.f2b' ? { ...l, new: 10, main: true } : l)))
+    todayRef.current = { ...day, total: day.total + 10, new_cards: { count: 10, taken: true, lanes: [{ ...EIGHT[2], new: 10 }] } }
+  })
+
+  it.each([[1100, 700], [1280, 600], [1440, 900], [1920, 1080]])('the hand stands clear of the dial and of the rail at %i×%i', async (w, h) => {
+    await page.viewport(w, h)
+    await mount()
+    const hand = $('.tdy-hand').getBoundingClientRect()
+    const hero = $('.tdy-hero').getBoundingClientRect()
+    expect(hand.left).toBeGreaterThanOrEqual(hero.left)
+    expect(hand.right).toBeLessThan($('.tdy-dial__ring').getBoundingClientRect().left + 24)
+    expect(hand.right).toBeLessThan($('.tpr-title').getBoundingClientRect().left)
+    // No word says what a tap does there but the pointer's own.
+    expect($('.tdy-hand').title).toBe('Les laisser pour aujourd’hui')
+  })
+
+  it('heads the services with the same choice, each side with what it rides', async () => {
+    await mount()
+    const seg = $('.tdy-desk__svc .tdy-seg')
+    expect([...seg.querySelectorAll('[role="radio"]')].map(words)).toEqual(['Avec nouvelles 86', 'Révisions seules 76'])
+    expect(text(seg.querySelector('[aria-checked="true"]'))).toContain('Avec')
+    expect(seg.scrollWidth).toBeLessThanOrEqual(seg.clientWidth)
+  })
+
+  it('is nowhere on a day with nothing to choose', async () => {
+    todayRef.current = { ...todayRef.current, new_cards: null }
+    await mount()
+    expect($('.tdy-hand')).toBeNull()
+    expect($$('.tdy-desk__svc .tdy-seg:not(.tdy-seg--two)')).toHaveLength(1)
+  })
+})
+
 // The owner's ask: a way to board each line's main flashcard (the
 // recognition card, `<source>.flashcard.f2b`) and nothing else, and
 // Depart drawn as the boarding's gate button (改札, plan 164).

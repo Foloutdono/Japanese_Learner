@@ -107,6 +107,9 @@ function dayUnasked(today) {
     && (today.reviewed?.total ?? 0) > 0 && !today.rest?.unseen?.length
 }
 
+/** The finish of a day done with no run of its own, by its day. */
+const dayRun = () => `day:${utcToday()}`
+
 export default function TodayScreen({ session }) {
   const { t, lang } = useLang()
   const desk = useDesk()
@@ -130,9 +133,8 @@ export default function TodayScreen({ session }) {
   // A day done with no finish asked for (plan 357): the run was left once
   // its main cards were, or they were reviewed from their own deck. The
   // gate asks as a run's end does, with what the day reviewed.
-  if (!run && dayUnasked(today)) {
-    setRun({ at: `day:${utcToday()}`, cleared: today.reviewed.total, xp: 0, minutes: null, cards: [] })
-  }
+  const askDay = () => setRun({ at: dayRun(), cleared: today.reviewed.total, xp: 0, minutes: null, cards: [] })
+  if (!run && dayUnasked(today)) askDay()
   const clear = useDayClear(run, session)
   const reduced = useReducedMotion()
   const fin = useFinishScreen({
@@ -141,6 +143,10 @@ export default function TodayScreen({ session }) {
     onEnd: () => navigate('/today', { replace: true, state: null }),
   })
   const finishing = Boolean(run) && !fin.ended
+  // A run that left cards came back to the gate, and the new cards it
+  // left were then taken out of the day (plan 362): done after all, so
+  // the day is asked for, once.
+  if (run && fin.ended && fin.kind === 'partial' && run.at !== dayRun() && dayUnasked(today)) askDay()
   // A finish with no run to finish (a reload, a typed address) is the gate's.
   useEffect(() => {
     if (pathname === '/today/clear' && !run) navigate('/today', { replace: true, state: null })
