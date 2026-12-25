@@ -3462,8 +3462,11 @@ style is a **look and its sounds**, nothing else.
   rendered in (`station/DreamLake.jsx`) and each moves as it would there:
   the train runs along its beam in the picture's own perspective
   (`print/dreamTrain.js` has its camera, in metres), holding it in its skirt,
-  the sky sliding on its paint and the people behind its glass looking up now
-  and then; by night its windows light the beam, the piers and the water it
+  the people behind its glass looking up now and then. **One perspective**:
+  the platform, its tiles, its bench and its sign are turned to run along the
+  line, so all of it closes on the place the train comes from; and a car is
+  drawn at about the size it is seen, never much larger, or its windows
+  glitter as it comes. By night its windows light the beam, the piers and the water it
   goes by; the water gives back its light on its ripples and the desk's tiles
   the train itself. The clouds are photographed ones and go as slowly as
   clouds do, a third of a pixel a second: what is seen of them is that they

@@ -49166,8 +49166,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-holder--pro .desk-holder__lamp { background: #3f7d00; box-shadow: none; }
   :root[data-skin="dream"] :is(.desk-holder__st--slightlyBehind, .desk-holder__st--behind) .desk-holder__lamp { background: #ffd35c; box-shadow: 0 0 6px #ffd35c; }
 
-  /* ── the day, on one pane of glass ── */
-  :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); border-color: var(--dream-glass-line); border-radius: var(--r-identity); background: var(--dream-glass); box-shadow: var(--dream-glass-lip), 0 14px 34px rgba(1, 8, 50, 0.32); }
+  /* ── the day, on one pane of glass ── its shadow is the column's
+     (.tdy-desk__col's drop shadow): one of its own is cut at the scroller's edge */
+  :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); border-color: var(--dream-glass-line); border-radius: var(--r-identity); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
   :root[data-skin="dream"] .tdy-desk__panel .seg__opt-latin { font-weight: 800; }
   /* This style's words are wide, and a column holds two of them and
      their counts at the narrowest desk: a rung down. */
