@@ -43,11 +43,22 @@ describe('Dream lake\'s pictures', () => {
     expect(kept.filter(name => !asked.has(name))).toEqual([])
   })
 
+  // The mills' towers are in the picture and their blades are the app's: the
+  // two are told where they stand apart (scene.py is Python).
+  it('stand their mills where the app turns the blades', () => {
+    const table = (text, name) => [...text.match(new RegExp(`${name} = [[(]{2}([^\\n]+)[\\])]{2}`))[1].matchAll(/[\d.]+/g)].map(m => Number(m[0]))
+    const scene = read('scripts/dream-lake/scene.py'), app = read('src/components/station/print/dreamLake.js'), build = read('scripts/dream-lake/build.mjs')
+    expect(table(scene, 'MILLS').length).toBe(9)
+    expect(table(app, 'MILLS')).toEqual(table(scene, 'MILLS'))
+    expect(scene).toContain(`HUB, BLADE, FACING = ${app.match(/HUB = (\d+)/)[1]}., ${app.match(/BLADE = (\d+)/)[1]}., `)
+    for (const { mills } of Object.values(LAKE)) expect(build).toContain(`'mills=${String(mills).replace('-0.', '-.')}'`)
+  })
+
   // The lake is moved in its parts, so it is more to fetch than the one
   // picture it was (92 KB): the clouds are a strip three frames long, the
-  // train a few pictures of a car and what it lights. The waves and the
-  // clouds' other moments come after it is up, and never under reduced
-  // motion.
+  // train its cars, its people near and far, its nose at every angle it is
+  // seen at and what it lights. The waves and the clouds' other moments come
+  // after it is up, and never under reduced motion.
   it('stay light: what a phone fetches of the lake, its page\'s ground and the disc', () => {
     const size = name => statSync(join(OUT, `${name}.webp`)).size
     for (const theme of ['night', 'day']) {

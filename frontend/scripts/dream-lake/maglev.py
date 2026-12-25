@@ -39,18 +39,19 @@ def section(n=97):
 
 def nose(q):
     """The nose `q` metres back from its tip: how wide it is and how high,
-    of the whole, and where its edge is (its mouth, over the beam)."""
+    of the whole, and where its edge is: its mouth, which is over the beam
+    until it is wide enough to come down on both sides of it."""
     t = np.clip(q / NOSE, 0, 1)
     wide = (1 - (1 - np.clip(t / .80, 0, 1)) ** 2.7) ** (1 / 2.25)
     tall = (1 - (1 - t) ** 2.25) ** (1 / 1.80)
-    return wide, tall, LOW + 1.46 * (1 - smooth(0, .27, t)) ** 1.5
+    return wide, tall, LOW + 1.46 * (1 - smooth(.10, .32, t)) ** 1.5
 
 
 def shell(lead, side=-1):
     """Half the shell, (along, up, 3): its `side`, -1 its left."""
     x, z = section().T
     if lead:
-        q = np.concatenate([[0, .003, .010, .022, .04, .065, .10, .14, .19, .25, .32, .40, .50, .62, .76, .92], np.arange(1.1, NOSE, .14), np.linspace(NOSE, LEN - .1, 26), [LEN - .05, LEN]])
+        q = np.concatenate([[0, .003, .010, .022, .04, .065, .10, .14, .19, .25, .32, .40, .50, .62, .74, .84], np.arange(.92, 2.3, .07), np.arange(2.3, NOSE, .14), np.linspace(NOSE, LEN - .1, 26), [LEN - .05, LEN]])
     else:
         q = np.concatenate([[0, .05, .1], np.linspace(.4, LEN - .4, 30), [LEN - .1, LEN - .05, LEN]])
     out = []
@@ -69,7 +70,7 @@ def lining(lead):
     P = shell(lead)[:, 0]
     P = P[P[:, 1] < LEN - .24] if lead else P
     w, y, e = -P[:, 0], P[:, 1], P[:, 2]
-    xi = np.minimum(CHANNEL, w * .80)
+    xi = np.minimum(CHANNEL, np.maximum(w * .80, w - .07))
     lid = np.maximum(.15, e + .10)
     rows = [(w, e), (w - .05 * np.minimum(1, w), e - .012), (xi + .02, e + .01), (xi, e + .06), (xi, lid - .08), (xi - .06, lid), (xi * 0, lid + .02)]
     rows += [(-a, b) for a, b in rows[::-1][1:]]
@@ -165,7 +166,7 @@ def paint(lead):
         seams = np.maximum(seams, line(y - d - DOOR / 2, .014) * (leaf < 0))
     if lead:
         # The cab's: dark, and one can just see in.
-        clear = np.maximum(clear, .46 * on(foot + .10 - z) * on(z - head + .14) * smooth(4.86, 4.80, q))
+        clear = np.maximum(clear, .30 * on(foot + .10 - z) * on(z - head + .14) * smooth(4.86, 4.80, q))
     clear = clear * g
     c = c * (1 - g[..., None]) + black * g[..., None]
     rough = rough * (1 - g) + .035 * g

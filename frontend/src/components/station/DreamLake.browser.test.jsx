@@ -7,7 +7,7 @@ import { DreamFlow } from '../chrome/DreamFlow'
 import { previewSkin } from '../../stores/skin'
 import { printVars } from './print/usePrint'
 import { APART, EYE, pose } from './print/dreamTrain'
-import { CLOUDS, LAKE } from './print/dreamLake'
+import { CLOUDS, LAKE, mills } from './print/dreamLake'
 import { loadLake } from './print/loadLake'
 import PRINT from './print/print.json'
 import '../../index.css'
@@ -92,6 +92,21 @@ describe('Dream lake behind the gate', () => {
     expect(document.querySelectorAll('.tpr-lake__nose').length).toBe(1)
   })
 
+  // Their blades are drawn here and their masts in the picture: one off the
+  // other is a windmill turning in the sky.
+  it.each(['phone', 'desk'])('stands the mills\' blades on the picture\'s masts: %s', async device => {
+    calm = true
+    await lake(device)
+    const { hz, w, h } = LAKE[device], view = at('.tpr-lake')
+    const drawn = [...document.querySelectorAll('.tpr-lake__mill')].map(el => el.getBoundingClientRect())
+    expect(drawn.length).toBe(mills(device).length)
+    mills(device).forEach(({ x, up }, i) => {
+      expect(Math.abs(drawn[i].left + drawn[i].width / 2 - view.left - w / 2 - x), `mill ${i}`).toBeLessThan(1)
+      expect(Math.abs(drawn[i].top + drawn[i].height / 2 - view.top - hz * h + up), `mill ${i}`).toBeLessThan(1)
+      expect(drawn[i].left).toBeGreaterThan(view.left)
+    })
+  })
+
   it.each([['phone', 'dream-night'], ['phone', 'dream-day'], ['desk', 'dream-night'], ['desk', 'dream-day']])('moves by transform and opacity alone: %s, %s', async (device, look) => {
     const root = await lake(device, { look })
     const night = look === 'dream-night', { cars } = LAKE[device].line
@@ -114,6 +129,9 @@ describe('Dream lake behind the gate', () => {
     expect(of('.tpr-lake__nose')).toBe(3)
     expect(of('.tpr-lake__star')).toBe(night ? 2 : 0)
     expect(of('.tpr-lake__gull')).toBe(night ? 0 : 5)
+    // The mills turn at every hour, and by night each has its light.
+    expect(of('.tpr-lake__rotor')).toBe(mills(device).length)
+    expect(of('.tpr-lake__beacon')).toBe(night ? mills(device).length : 0)
     const kept = new Set(['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity'])
     const props = new Set(moving.flatMap(a => a.effect.getKeyframes()).flatMap(Object.keys).filter(k => !kept.has(k)))
     expect([...props]).toEqual([])

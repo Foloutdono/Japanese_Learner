@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter as blur, map_coordinates, zoom
+from scipy.ndimage import gaussian_filter as blur, map_coordinates, median_filter, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
 
@@ -155,7 +155,7 @@ def own(x, exposure, bloom=0.):
     return y, a
 
 
-def noses(f, even, odd, count, exposure=1., q=82):
+def noses(f, even, odd, count, exposure=1., q=74):
     """The train's nose at `count` places down the line (scene.py's `nose`),
     dealt by turns to two sheets, five across, so that the app can melt each
     into the next. It goes out where the car's side takes over."""
@@ -167,11 +167,16 @@ def noses(f, even, odd, count, exposure=1., q=82):
     # Its glow stops short of the next one's cell, or a line of it is seen there.
     x[:, :3] = x[:, -3:] = 0
     x[:, :, :3] = 0
+    # What it hides comes off the render unsmoothed, grain and all, and grain
+    # is most of what such a picture weighs.
+    pane = round(w * .6)
+    for c in x:
+        c[:, :pane, 3] = median_filter(c[:, :pane, 3], 5)
     for first, out in ((0, even), (1, odd)):
         cells = [own(c, float(exposure), .10) for c in x[first::2]]
         cells += [(cells[0][0] * 0, cells[0][1] * 0)] * (-len(cells) % 5)
         y, a = (np.concatenate([np.concatenate([c[i] for c in cells[r:r + 5]], 1) for r in range(0, len(cells), 5)]) for i in (0, 1))
-        lay(y, a, out, q, 0., 1., whole=True)
+        lay(y, a, out, q, 0., 1., whole=True, thin=60)
 
 
 # From where to where round us, in degrees right of ahead, the train's side
