@@ -314,14 +314,33 @@ def _was(tokens, lemma, *surfaces):
             and _is(tokens, i + 1, "だっ", "でし") and _is(tokens, i + 2, "た", pos="auxiliary")]
 
 
+def _was_not(tokens, lemma, *surfaces):
+    """The same noun denied in the past: つもりはなかった, はずじゃなかった."""
+    out = []
+    for i in range(1, len(tokens) - 3):
+        if tokens[i].lemma != lemma and tokens[i].surface not in surfaces:
+            continue
+        k = i + 2 if _is(tokens, i + 1, "は", "も", "じゃ") else i + 3 if _is(tokens, i + 1, "で") and _is(tokens, i + 2, "は") else None
+        end = _negative(tokens, k) if k is not None else None
+        if end is None:
+            continue
+        k = end + 1 if _is(tokens, end, "でし") else end
+        if _is(tokens, k, "た", pos="auxiliary"):
+            out.append((tokens[i].start, tokens[k].end))
+    return out
+
+
 def _meant_to(tokens):
-    """〜つもりだった."""
-    return _was(tokens, "積り", "つもり", "積もり")
+    """〜つもりだった／〜つもりはなかった: an intention told in the past,
+    denied too (泣かせるつもりじゃなかった)."""
+    names = ("積り", "つもり", "積もり")
+    return _was(tokens, *names) + _was_not(tokens, *names)
 
 
 def _was_supposed_to(tokens):
-    """〜はずだった."""
-    return _was(tokens, "筈", "はず", "ハズ")
+    """〜はずだった, こんなはずじゃなかった."""
+    names = ("筈", "はず", "ハズ")
+    return _was(tokens, *names) + _was_not(tokens, *names)
 
 
 def _refuses_to(tokens):
@@ -587,7 +606,7 @@ GROUPS = {
     "〜んだって": _i_hear,
     "〜んだったら／〜のなら": _if_that_is_so,
     "〜ばいいのに／〜たらいいのに": _if_only,
-    "〜つもりだった": _meant_to,
+    "〜つもりだった／〜つもりはなかった": _meant_to,
     "〜はずだった": _was_supposed_to,
     "〜ようとしない": _refuses_to,
     "〜というか": _or_rather,

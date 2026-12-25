@@ -1448,6 +1448,12 @@ def _attaches(start: int, tokens, befores, heads, exact: bool = False) -> bool:
         at = next((t for t in tokens if t.start == start), None)
         if at is not None and at.surface in ("わけ", "はず", "訳", "筈"):
             return True
+    if token.surface in ("の", "な") and token.pos in ("particle", "auxiliary"):
+        # 会議のはずだ, 元気なはずだ, 冗談のつもりだった: the lessons' own
+        # rule for a noun and a な-adjective (plan 364)
+        at = next((t for t in tokens if t.start == start), None)
+        if at is not None and at.pos == "noun" and at.lemma in ("筈", "積り"):
+            return True
     if token.lemma in ("有る", "ある") and "auxiliary" in befores:
         # である is the copula written out: 選手であるといっても is 医者だ
         # といっても (plan 152)
