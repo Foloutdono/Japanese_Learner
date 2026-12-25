@@ -109,7 +109,7 @@ Tsuji est organisé en cinq onglets.
 - **Kanji** : 2 212 caractères par niveau, avec l’ordre des traits. Vous
   les lisez, puis vous les écrivez de mémoire. Vous pouvez aussi étudier par
   radical, une famille de caractères à la fois.
-- **Grammaire** : 541 points du N5 au N1. Chacun a une leçon rédigée (à
+- **Grammaire** : 677 points du N5 au N1. Chacun a une leçon rédigée (à
   quoi il s’attache, ce qu’il fait, en quoi il diffère de ses voisins) et
   des phrases d’exemple.
 - **Decks** : vos propres cartes, saisies à la main ou importées d’un
