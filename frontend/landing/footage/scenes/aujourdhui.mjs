@@ -9,6 +9,9 @@ export default {
       await page.keyboard.press('Escape')
       await page.waitForTimeout(900)
     }
+    // Its lake up, and what comes in over it in.
+    await page.locator(':root[data-lake]').waitFor({ state: 'attached' })
+    await page.waitForTimeout(1500)
   },
   async run(page, h) {
     await h.beat(1800)
