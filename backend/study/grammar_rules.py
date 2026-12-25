@@ -397,6 +397,31 @@ def _how_it_must(tokens):
     return out
 
 
+# ── N1 ──────────────────────────────────────────────────────────
+
+def _written(surface, lemma):
+    """A point that is one word in one form (べし, of べき and べく)."""
+    def rule(tokens):
+        return [(t.start, t.end) for t in tokens if t.surface == surface and t.lemma == lemma]
+    return rule
+
+
+def _no_question_of(tokens):
+    """〜もなにも: a word taken up to be brushed aside (知ってるも何も、),
+    or a noun and all its kind that are not there (理由も何もない); never
+    the も of a person who knows nothing (彼も何も知らない)."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        if not (_is(tokens, i, "も") and tokens[i + 1].surface in ("何", "なに") and _is(tokens, i + 2, "も")):
+            continue
+        word, after = tokens[i - 1], tokens[i + 3] if i + 3 < len(tokens) else None
+        if after is not None and (after.surface == "、" or after.lemma in ("無い", "ない")
+                                  or after.surface == "あり" and tokens[i + 4].surface == "ませ"
+                                  or word.pos in ("verb", "adjective", "auxiliary")):
+            out.append((tokens[i].start, tokens[i + 2].end))
+    return out
+
+
 RULES = {
     "あげる／もらう／くれる": _give_and_get,
     "でも／だけど": _but_opening,
@@ -418,6 +443,8 @@ RULES = {
     "かえって": _backfires,
     "〜ては〜ては": _over_and_over,
     "さぞ〜だろう／さぞ〜でしょう": _how_it_must,
+    "〜べし": _written("べし", "べし"),
+    "〜もなにも": _no_question_of,
     "〜とみえる": _it_seems,
     "〜つもりで": _in_that_spirit,
     "〜だけのことはある": _worth_it,
@@ -431,5 +458,5 @@ RULE_ONLY = frozenset({
     "まるで〜よう", "〜とすると／〜となると", "必ずしも〜ない", "〜向き",
     "〜とみえる", "〜つもりで", "〜を除いて／〜を除けば",
     "〜といった", "〜てみせる", "したがって", "かえって", "〜ては〜ては",
-    "さぞ〜だろう／さぞ〜でしょう",
+    "さぞ〜だろう／さぞ〜でしょう", "〜べし", "〜もなにも",
 })

@@ -2656,10 +2656,12 @@ def _imperative_spans(tokens):
                 i + 1 >= len(tokens) or tokens[i + 1].surface in _SENTENCE_ENDS):
             continue                   # 和服にしろ洋服にしろ, 移動するにせよ: the points', no order (plan 272)
         if t.lemma in ("呉れる", "くれる", "下さる", "くださる", "為さる", "なさる", "居らっしゃる", "いらっしゃる",
-                       "仰る", "おっしゃる") and (t.auxiliary_use or t.surface.endswith("い")):
+                       "仰る", "おっしゃる") and (t.auxiliary_use or t.surface.endswith("い")) or (
+                           t.surface == "たまえ" and t.lemma in ("給う", "たまう")):
             # (くれ, ください, なさい are their points', the requests; the
             # other verbs after て are ordered all the same -- 燃やしてしまえ,
-            # やってみろ -- and 参れ alone is "come!", plan 272.)
+            # やってみろ -- and 参れ alone is "come!", plan 272. 待ちたまえ is
+            # 〜たまえ's.)
             continue
         if i + 1 < len(tokens) and tokens[i + 1].pos in ("auxiliary", "verb"):
             continue
@@ -8853,7 +8855,7 @@ _REFUSALS = {
     "〜とは": _towa_refused,
     "〜とか": _toka_refused,
     "〜か〜か": lambda tokens, s, e, g: _ka_ka_refused(tokens, s, e, g) or _ka_nanika(tokens, s, e, g)
-    or _same_twice(tokens, g),
+    or _same_twice(tokens, g) or any(t.surface == "否" and s < t.start < e for t in tokens),
     "〜も〜も": _mo_mo_refused,
     "〜ば〜ほど": _ba_hodo_refused,
     "〜も〜ば〜も": _mo_ba_mo_refused,
