@@ -18,7 +18,7 @@ import { readFacts } from './content.mjs'
 import { STRINGS } from './strings.mjs'
 import { typo } from './page.mjs'
 
-const DREAM_FRONT = '/skin/dream/2/front-night.webp'
+const DREAM_FRONT = '/skin/dream/4/front-night.webp'
 const file = path => pathToFileURL(fileURLToPath(new URL(path, import.meta.url))).href
 
 const face = (family, weight, name) => `@font-face{font-family:'${family}';font-weight:${weight};src:url(${file(`../public/landing/fonts/${name}.woff2`)}) format('woff2')}`

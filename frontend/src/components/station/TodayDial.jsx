@@ -200,6 +200,19 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
         <circle cx={mid} cy={mid} r={glow} fill={`url(#${id}g)`} />
       </svg>
       {foil && <span className="tdy-dial__foil" aria-hidden="true"><i /></span>}
+      {/* The lines' halo on a sheet of its own too, for the same reason. */}
+      {disc.haloGlow > 0 && arcs.length > 0 && (
+        <svg className="tdy-dial__halo" style={{ '--ho': disc.haloGlow }} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+          <filter id={`${id}h`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={4.5 * k} /></filter>
+          <g filter={`url(#${id}h)`}>
+            {arcs.map(a => (
+              <g key={a.key} style={{ '--lane-color': LINE_COLOR[a.key] ?? 'var(--text-secondary)' }}>
+                {ring('glow', 'tdy-dial__arc', a.len, a.start, 13 * k)}
+              </g>
+            ))}
+          </g>
+        </svg>
+      )}
       <svg
         className="tdy-dial__disc"
         viewBox={`0 0 ${size} ${size}`}
@@ -214,18 +227,8 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
             <stop offset="1" stopColor={disc.fill[1]} />
           </radialGradient>
           <clipPath id={`${id}c`}><circle cx={mid} cy={mid} r={r} /></clipPath>
-          <filter id={`${id}h`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={4.5 * k} /></filter>
           <filter id={`${id}s`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation={2.4 * k} /></filter>
         </defs>
-        {disc.haloGlow > 0 && arcs.length > 0 && (
-          <g className="tdy-dial__halo" style={{ '--ho': disc.haloGlow }} filter={`url(#${id}h)`}>
-            {arcs.map(a => (
-              <g key={a.key} style={{ '--lane-color': LINE_COLOR[a.key] ?? 'var(--text-secondary)' }}>
-                {ring('glow', 'tdy-dial__arc', a.len, a.start, 13 * k)}
-              </g>
-            ))}
-          </g>
-        )}
         {seal && !falling
           ? <CutSeal id={id} mid={mid} r={label} day={seal.day} foot={seal.foot} fill={sun ? `url(#${id}f)` : null} />
           : <circle cx={mid} cy={mid} r={label} fill={`url(#${id}f)`} />}

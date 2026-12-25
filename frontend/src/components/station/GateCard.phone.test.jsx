@@ -20,6 +20,10 @@ vi.mock('../../lib/audio', async o => ({
   ...(await o()), playUi: vi.fn(), playClick: vi.fn(), playAnnouncement: vi.fn(),
 }))
 const creditsRef = vi.hoisted(() => ({ current: null }))
+// The gate's words and boxes are measured here, eight gates in a row in one
+// test: the living lake behind them (DreamLake.browser.test.jsx has it) is
+// drawn by the processor on a runner, and was most of its fifteen seconds.
+vi.mock('./DreamLake', () => ({ DreamLake: () => null }))
 vi.mock('../../stores/credits', () => ({ useCredits: () => creditsRef.current, openBalance: vi.fn(), useClaimOffer: () => null, useClaimLanded: () => 0 }))
 vi.mock('../../stores/departure', () => ({ beginDeparture: vi.fn(), useDeparture: () => null }))
 vi.mock('../../stores/profileSummary', async o => ({

@@ -3359,7 +3359,7 @@ const onboarding = {
   settingsYourPace: 'Ton rythme',
   settingsYourPaceSub: n => `${n} / jour · 14 derniers jours`,
   settingsInsteadOf: d => `au lieu du ${d}`,
-  creditsWhat: { dictionary: 'Dictionnaire', kanji: 'Kanji', strokes: 'Ordre des traits', sentences: 'Phrases d’exemple', voice: 'Voix des gares', speech: 'Voix japonaise', kana: 'Voix des kana', type: 'Polices' },
+  creditsWhat: { dictionary: 'Dictionnaire', kanji: 'Kanji', strokes: 'Ordre des traits', sentences: 'Phrases d’exemple', voice: 'Voix des gares', speech: 'Voix japonaise', kana: 'Voix des kana', type: 'Polices', pictures: 'Décor du lac' },
   // La licence d'une source qui a ses propres conditions (domain/attributions.js).
   creditsTerms: name => `conditions de ${name}`,
   themeDark: 'Sombre',

@@ -3450,15 +3450,41 @@ style is a **look and its sounds**, nothing else.
   learned, keeps the station's face (`--font-jp`): a shape is learned in it.
   They are fetched only by who wears the style (`skin/faces.js`).
 - **The places.** The lake behind Today and the Welcome: the platform with its
-  sign and its lamp, a train coming in over the viaduct, Fuji on the far
+  sign and its lamp, a maglev coming in along its beam, Fuji on the far
   shore. It is composed round what stands over it: on an ordinary screen
   nothing crosses the train, and only a short one loses the sign under the
   gate. A change to Today's or the front door's layout is looked at against
   it. Ribbons of light behind every other page, and the same ribbons on fire
-  under a duel's race. All of them, the disc, 辻 in chrome and the chrome
+  under a duel's race. The lake, the ribbons on fire, the disc, 辻 in chrome and the chrome
   digits are pictures built by `frontend/scripts/dream-lake/` (its README);
   the scene is ours, and so is every shape: nothing here copies a console's
   own menu, marks or button glyphs.
+- **The places are alive.** The lake is laid back from the parts it was
+  rendered in (`station/DreamLake.jsx`) and each moves as it would there:
+  the train runs along its beam in the picture's own perspective
+  (`print/dreamTrain.js` has its camera, in metres), holding it in its skirt,
+  the people behind its glass looking up now and then. **One perspective**:
+  the platform, its tiles, its bench and its sign are turned to run along the
+  line, so all of it closes on the place the train comes from; and a car is
+  drawn at about the size it is seen, never much larger, or its windows
+  glitter as it comes. By night its windows light the beam, the piers and the water it
+  goes by; the water gives back its light on its ripples and the desk's tiles
+  the train itself. The clouds are photographed ones and go as slowly as
+  clouds do, a third of a pixel a second: what is seen of them is that they
+  billow and fray, one moment growing in over the last. Three mills turn far
+  out on the water. The stars and the far windows breathe by turns, the mist goes along the
+  shore, the waves melt one into the next; a star falls now and then, and by day
+  a few gulls go by. **One light falls on all of it**, from the right, on Fuji
+  as on the clouds and the train, and what moves lights what it passes. The
+  ribbons go by behind the pages (`chrome/DreamFlow.jsx`), and **stop on a
+  stage**, where someone is reading a card. Slow, and one thing at a time to
+  look at: the train is the event, about once in forty seconds, and the lake is
+  left alone between two. **The compositor does all of it**: a transform or an
+  opacity, never a script's frame, never a colour or a shadow, looped by the
+  Web Animations API (a CSS loop wakes the page each time it turns), inside a
+  phone's budget for textures (`DreamLake.browser.test.jsx`). Under reduced
+  motion it is the still picture, the train where the canvas drew it. On a
+  day with nothing left the last train has gone, as in the station's prints.
 - **The public page wears it.** `/` opens in Dream lake, the station one press
   away in its footer (`frontend/landing/dream.css`, its README, "The two
   styles"): the same tokens, the same lake seen the other way, photographs of

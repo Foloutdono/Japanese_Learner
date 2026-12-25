@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useSkin } from '../../stores/skin'
+import { useShownTheme } from '../../stores/theme'
+import { DreamLake } from '../station/DreamLake'
+import { dreamName } from '../station/print/dreamLake'
 import { useLang } from '../../LangContext'
 import { Continue, BoardLink } from './BoardFrame'
 import { GateButton } from '../ui/GateButton'
@@ -111,6 +114,7 @@ function PhoneWelcome({ onBoard, board, onSignIn, onBack, boarding, authMode, t 
   if (dream && !signing) {
     return (
       <main className="brd brd--welcome brd-front brd-lake" id="main-content">
+        <LakePlace device="phone" />
         <div className="brd__body brd-lake__body">
           <span className="brd-lake__mark" aria-hidden="true" />
           <h1 className="brd-lake__name">Tsuji</h1>
@@ -125,6 +129,7 @@ function PhoneWelcome({ onBoard, board, onSignIn, onBack, boarding, authMode, t 
   }
   return (
     <main className={`brd brd--welcome brd-front${signing ? ' brd-front--auth' : ''}${dream ? ' brd-lake' : ''}`} id="main-content">
+      {dream && <LakePlace device="phone" />}
       <div className="brd-front__head">
         {signing && onBack
           ? (
@@ -344,6 +349,13 @@ function deskGeometry(width, height) {
   return { pad, cx, cy, reach, from: pad + WAY_IN }
 }
 
+// Dream lake's front door opens on the lake itself (plan 360), the one
+// behind Today, moving as it does there.
+function LakePlace({ device }) {
+  const theme = useShownTheme()
+  return <div className="brd-lake__place" aria-hidden="true"><DreamLake look={dreamName(theme)} device={device} /></div>
+}
+
 function DeskWelcome({ onBoard, board, onSignIn, linkBack, boarding, authMode, t }) {
   const [frameRef, size] = useBoxSize(true)
   const g = size ? deskGeometry(size.width, size.height) : null
@@ -360,6 +372,7 @@ function DeskWelcome({ onBoard, board, onSignIn, linkBack, boarding, authMode, t
       // paper's margin.
       style={g ? { '--cx': Math.round(g.cx), '--cy': Math.round(g.cy), '--pad': Math.round(g.pad) } : undefined}
     >
+      {dream && <LakePlace device="desk" />}
       {/* The pass being issued is a round trip: its wait is drawn where
           the next screen's will stand, timed from this, the press. */}
       {boarding && <PaperWait />}

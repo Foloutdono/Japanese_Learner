@@ -18,9 +18,11 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter as blur, zoom
+from scipy.ndimage import gaussian_filter as blur, median_filter, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
+
+import maglev
 
 
 def lin(h):
@@ -39,16 +41,27 @@ def ramp(t, stops):
     return np.dstack([np.interp(t, at, [lin(s[1])[c] for s in stops]) for c in range(3)])
 
 
-def write(y, out, q):
+def write(y, out, q, thin=100):
+    """`thin` is how well its alpha is kept: vapour does with less."""
     im = Image.fromarray((np.clip(y, 0, 1) * 255 + .5).astype('u1'), 'RGBA' if y.shape[2] == 4 else 'RGB')
-    im.save(out, quality=q, method=6)
+    im.save(out, quality=int(q), alpha_quality=int(thin), method=6)
 
 
 # ── the scene ──
 
 def load(f):
     w, h = np.fromfile(f, '<i4', 2)
-    return np.fromfile(f, '<f4', offset=8).reshape(h, w, 3)
+    return np.fromfile(f, '<f4', offset=8).reshape(h, w, -1)
+
+
+def shoulder(x):
+    return np.where(x < .7, x, .7 + .3 * (1 - np.exp(-(x - .7) / .3)))
+
+
+def vignette(h, w, top=0., foot=1.):
+    """The corners' shade, over a band of the frame."""
+    yy, xx = np.meshgrid(np.linspace(top, foot, h), np.linspace(0, 1, w), indexing='ij')
+    return (1 - .06 * np.clip(np.hypot(xx - .5, yy - .5) * 1.4 - .35, 0, 1))[..., None]
 
 
 def finish(f, out, exposure=1., bloom=.22, q=82):
@@ -59,18 +72,275 @@ def finish(f, out, exposure=1., bloom=.22, q=82):
     x = x + sum(blur(hi, (r * s, r * s, 0)) for r in (4, 14, 44)) / 3 * bloom * 3
     x = x * .7 + blur(x, (1.2 * s, 1.2 * s, 0)) * .3
     x = x * exposure
-    x = np.where(x < .7, x, .7 + .3 * (1 - np.exp(-(x - .7) / .3)))
-    y = srgb(x)
-    yy, xx = np.mgrid[0:h, 0:w]
-    r = np.hypot((xx - w / 2) / w, (yy - h / 2) / h)
-    y = y * (1 - .06 * np.clip(r * 1.4 - .35, 0, 1)[..., None])
+    y = srgb(shoulder(x)) * vignette(h, w)
     y = y + np.random.default_rng(1).normal(0, .004, (h, w, 1))
     write(y, out, q)
+
+
+# ── the scene in parts, for the app to move ──
+#
+# Each is finished as the whole is, over the sky it stands before, then
+# taken off it again: what it adds to the picture and how much of the sky
+# it hides, so that laid back on that sky it is the same picture, its own
+# light spilling round it. A part is cut to what is in it, and the place of
+# the cut in the frame is written where it was rendered (a .json), for
+# build.mjs to gather.
+
+def lay(y, a, out, q, top, foot, whole=False, thin=100):
+    h, w = a.shape
+    a = np.clip(np.maximum(a, y.max(2)), 0, 1)
+    y = np.clip(y / np.maximum(a, 1e-4)[..., None], 0, 1)
+    on = a > 1.5 / 255
+    rows, cols = np.flatnonzero(on.any(1)), np.flatnonzero(on.any(0))
+    y0, y1, x0, x1 = (0, h, 0, w) if whole else (rows[0], rows[-1] + 1, cols[0], cols[-1] + 1)
+    write(np.dstack([y, a])[y0:y1, x0:x1], out, q, thin)
+    deep = (foot - top) / h
+    box = [x0 / w, top + y0 * deep, (x1 - x0) / w, (y1 - y0) * deep]
+    with open(out.split('/')[-1].replace('.webp', '.json'), 'w') as f:
+        f.write('[%s]' % ', '.join(f'{v:.5f}' for v in box))
+
+
+def part(f, sky, out, behind=None, exposure=1., bloom=.22, top=0., foot=1., btop=0., bfoot=1., q=82, shine=1., tall=0.):
+    """A part of the place. `sky` is the air behind it, the whole frame; and
+    where another part stands between the two, `behind` is that one, from
+    `btop` to `bfoot`: the far windows shine on the dark shore, and lit over
+    the sky they would come off it green. `tall` is the whole frame's rows: a
+    band is a row more or less than its share of them, and worked out from a
+    thin one they put what is behind it some rows off."""
+    x, b = load(f), load(sky)
+    h, w = x.shape[:2]
+    full = round(tall or h / (foot - top))
+    foot = top + h / full
+    b = zoom(b, (full / b.shape[0], w / b.shape[1], 1), order=1)
+    if behind:
+        k = load(behind)
+        at = slice(round(btop * full), round(btop * full) + k.shape[0])
+        b[at] = k[..., :3] + b[at] * (1 - np.clip(k[..., 3:], 0, 1))
+    b = b[round(top * full):][:h]
+    a, x = np.clip(x[..., 3:], 0, 1), x[..., :3]
+    s = min(w, full) / 780
+    soft = lambda v: v * .7 + blur(v, (1.2 * s, 1.2 * s, 0)) * .3
+    # Its own light, over what the sky gives there.
+    hi = np.clip(x + b * (1 - a) - .62, 0, 4) - np.clip(b - .62, 0, 4)
+    glow = sum(blur(np.clip(hi, 0, 4), (r * s, r * s, 0)) for r in (4, 14, 44)) * bloom * shine
+    a, x = soft(a), soft(x)
+    shade = vignette(h, w, top, foot)
+    over = srgb(shoulder((x + b * (1 - a) + glow) * exposure)) * shade
+    under = srgb(shoulder(b * exposure)) * shade
+    y = np.clip(over - (1 - a) * under, 0, 1)
+    grain = np.random.default_rng(1).normal(0, .004, (h, w, 1)) * (a > .5)
+    lay(y + grain * a, a[..., 0], out, q, top, foot)
+
+
+def lone(f, out, exposure=1., q=80, bloom=0., melt=0., thin=100):
+    """What is moved over any of it, cloud, wave, star or car: its own
+    colour. `melt` is the rows its foot goes out over, so that an edge laid
+    under something leaves no line of its own."""
+    x = load(f)
+    if x.shape[2] == 3:                     # a light: what it adds is all it is
+        x = np.dstack([x, x[..., 0] * 0])
+    if melt:
+        x = x * np.clip((x.shape[0] - 1 - np.arange(x.shape[0])) / melt, 0, 1)[:, None, None]
+    y, a = own(x, exposure, bloom)
+    lay(y, a, out, q, 0., 1., whole=True, thin=thin)
+
+
+def own(x, exposure, bloom=0.):
+    """A picture's own colour, laid on nothing, and how much it hides."""
+    a, c = np.clip(x[..., 3], 0, 1), np.maximum(x[..., :3], 0)
+    y = srgb(shoulder(c / np.maximum(a, 1e-3)[..., None] * exposure)) * a[..., None] if a.any() else srgb(shoulder(c * exposure))
+    if bloom:
+        # Lit from within, it lights the air round it.
+        s = x.shape[0] / 333
+        glow = sum(blur(np.clip(c - .62, 0, 4), (r * s, r * s, 0)) for r in (2, 6, 14)) * bloom
+        y = np.clip(y + srgb(glow) * (1 - y) * .5, 0, 1)
+    return y, a
+
+
+def noses(f, even, odd, count, exposure=1., q=74):
+    """The train's nose at `count` places down the line (scene.py's `nose`),
+    dealt by turns to two sheets, five across, so that the app can melt each
+    into the next. It goes out where the car's side takes over."""
+    x = load(f)
+    count = int(count)
+    x = x.reshape(count, x.shape[0] // count, x.shape[1], 4)
+    w = x.shape[2]
+    x = x * smooth(w - 1, w * (1 - .45 / 6), np.arange(w))[None, None, :, None]
+    # Its glow stops short of the next one's cell, or a line of it is seen there.
+    x[:, :3] = x[:, -3:] = 0
+    x[:, :, :3] = 0
+    # What it hides comes off the render unsmoothed, grain and all, and grain
+    # is most of what such a picture weighs.
+    pane = round(w * .6)
+    for c in x:
+        c[:, :pane, 3] = median_filter(c[:, :pane, 3], 5)
+    for first, out in ((0, even), (1, odd)):
+        cells = [own(c, float(exposure), .10) for c in x[first::2]]
+        cells += [(cells[0][0] * 0, cells[0][1] * 0)] * (-len(cells) % 5)
+        y, a = (np.concatenate([np.concatenate([c[i] for c in cells[r:r + 5]], 1) for r in range(0, len(cells), 5)]) for i in (0, 1))
+        lay(y, a, out, q, 0., 1., whole=True, thin=60)
+
+
+# How far before its own front a car is drawn: under the tail of the one
+# before it, whose round end shows it (dreamTrain.js has the same).
+FRONT = 1.75
+
+
+# How long it takes, past the joint, to go out over the next one.
+OVER = .35
+
+# Where the last car's tail begins, from its front: the cab's back wall.
+TAIL = 11.2
+
+
+def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, warm=0., q=70, thin=60):
+    """A car's side (scene.py's `side`), as far as the next: what joins them is
+    on it, and there it goes out over the front of that one, which is carried
+    on under it. The last (`rear`) has nobody behind it: past its cab's back
+    wall it is a nose that looks the other way, and nothing seen through. Lit
+    within, its windows light the air before them (`warm`)."""
+    x = load(f)
+    h, w = x.shape[:2]
+    points = w / (maglev.LEN + maglev.GAP)
+    # The grain of its glass is a third of what it weighs, and nobody sees it.
+    x[..., 3] = median_filter(x[..., 3], 5)
+    glass = blur((median_filter(x[..., 3], 5) < .6).astype(float), 1) * (blur(x[..., 3], 6) < .75)
+    x = x + (median_filter(x, (7, 7, 1)) - x) * glass[..., None]
+    x = blur(x, (0, .016 * points, 0), mode='nearest')
+    row, end = load(f'{f}.tail')[0].T * points
+    tail = np.interp(np.arange(h) + .5, row, end)[:, None]     # where a car ends, each of its rows
+    if rear:
+        a = np.clip(x[..., 3:], 0, 1)
+        shut = np.where(np.arange(w)[None, :, None] > TAIL * points, np.clip(a / .6, 0, 1), a)
+        x = np.concatenate([x[..., :3] + (shut - a) * dark, shut], -1)
+    else:
+        past = (np.arange(w)[None] - tail) / points
+        # Its bellows, as dark as they are where they are seen, on to the next.
+        on = smooth(.01, .03, past) * smooth(.10, .08, past) * x[..., 3]
+        fold = blur((x[..., :3] * on[..., None]).sum(1), (2, 0)) / np.maximum(blur(on.sum(1), 2), 1e-3)[:, None]
+        deep = np.clip(past * points + 1.5, 0, 1) * (past < maglev.GAP + .1) * (x[..., 3].max(1) > .5)[:, None]
+        deep = deep * (1 - np.clip(x[..., 3], 0, 1))
+        x = x + np.dstack([fold[:, None] * (deep * (1 - .45 * smooth(0, maglev.GAP, past)))[..., None], deep])
+        # Laid out it is shrunk along more than up, and a browser leaves such
+        # an edge in steps: it is a soft one. Nor is it seen on the crown, where
+        # it lies along the roof.
+        x = x + (blur(x, (0, .036 * points, 0)) - x) * (smooth(-.16, -.08, past) * smooth(maglev.GAP + .2, maglev.GAP + .12, past))[..., None]
+        x = x * (1 - smooth(-.02, .02, past) * smooth(row[0] + .25 * points, row[0] + .09 * points, np.arange(h))[:, None])[..., None]
+        # And there it goes out, by its picture's edge.
+        over = np.clip(w / points - tail / points - maglev.GAP, .06, OVER)
+        x = x * smooth(maglev.GAP + over, maglev.GAP, past)[..., None]
+    if not lead:
+        ahead = round(FRONT * points)
+        front = np.repeat(x[:, 2:6].mean(1, keepdims=True), ahead, 1)
+        # Never behind the glass of the one before it.
+        front = front * np.clip(np.arange(ahead)[None] + w - ahead - tail, 0, 1)[..., None]
+        x = np.concatenate([front, x], 1)
+        x[:, ahead:ahead + 2] = x[:, ahead + 2:ahead + 3]       # no seam between the two
+    y, a = own(x, exposure, bloom)
+    if warm:
+        zs = maglev.TOP + .10 - (np.arange(h) + .5) / points
+        along = (np.arange(x.shape[1]) - (0 if lead else ahead)) / points
+        pane = np.clip(1 - x[..., 3] / .5, 0, 1) * ((zs > maglev.SILL - .8) & (zs < maglev.HEAD))[:, None] * ((along > (4.5 if lead else 0)) & (along < (TAIL if rear else maglev.LEN)))
+        veil = (warm * sum(blur(pane, r * points / 88) for r in (3, 9, 24)) / 3 * (a > .01))[..., None]
+        y, a = y * (1 - veil) + veil * np.array([1., .88, .68]), a * (1 - veil[..., 0]) + veil[..., 0]
+    lay(y, a, out, q, 0., 1., whole=True, thin=thin)
+
+
+def cast(f, out, gain=1.):
+    """How much of the train's light falls on each place (scene.py's `cast`):
+    a mask, for the app to show the light through as it goes by."""
+    x = load(f)
+    v = (x[..., :3] * (.35, .5, .15)).sum(2)
+    v = blur(v, 1.2)[::2, ::2]
+    # What light creeps round to what faces us is none: the sign's face.
+    a = np.clip((srgb(shoulder(v * gain)) - .1) / .9, 0, 1)
+    im = Image.fromarray((np.dstack([a * 0 + 1] * 3 + [a]) * 255 + .5).astype('u1'), 'RGBA')
+    im.save(out, quality=1, method=6)
+
+
+def shine(to):
+    """The train's light, on the move: what a car's windows throw down on what
+    it goes by, sharp under the sill and spread as it falls; and the glare of
+    its lamps."""
+    # A metre is 24 of it; three spare at each end.
+    m, W, H = 24, round((maglev.LEN + 6) * 24), 192
+    x = np.zeros(W)
+    panes, doors = maglev.windows(False)
+    for a, b, k in [(*p, 1.) for p in panes] + [(d, d + maglev.DOOR, .9) for d in doors]:
+        x[round((3 + maglev.LEN - b) * m):round((3 + maglev.LEN - a) * m)] = k
+    down = np.linspace(0, 1, H)
+    a = np.stack([blur(x, (.10 + 1.5 * d ** 1.3) * m) for d in down])
+    a = a / a.max() * smooth(0, .035, down)[:, None] * smooth(1, .72, down)[:, None]
+    c = np.array([1, .82, .52]) * (1 - down[:, None, None] ** .6) + np.array([1, .62, .32]) * down[:, None, None] ** .6
+    write(np.dstack([np.repeat(c, W, 1), np.clip(a * 1.1, 0, 1)]), f'{to}/car-cast.webp', 82)
+    # The glare: a hot middle, a wide breath, and the lens's own thin stroke.
+    y, x = np.mgrid[-1:1:320j, -1:1:320j]
+    r = np.hypot(x, y)
+    a = np.exp(-(r / .062) ** 2) + .62 * np.exp(-r / .10) + .26 * np.exp(-(r / .44) ** 2)
+    a = a + .60 * np.exp(-np.abs(y) / .012) * np.exp(-np.abs(x) / .28) + .22 * np.exp(-np.abs(x) / .012) * np.exp(-np.abs(y) / .12)
+    a = np.clip(a, 0, 1) * smooth(1, .72, r)
+    hot = np.clip(a * 1.5, 0, 1)[..., None]
+    write(np.dstack([np.array([.62, .84, 1]) * (1 - hot) + np.array([.97, .99, 1]) * hot, a]), f'{to}/car-glare.webp', 82)
+
+
+def ripple(f, out, focal, hz, ar, top, foot, eye=4.):
+    """Where the lake gives a light back: on the faces of its ripples that look
+    at us, close and thin far off and long near by, inside the water's own
+    outline (a wave of it, `f`). A mask."""
+    water = np.clip(load(f)[..., 3], 0, 1)[::2, ::2]
+    H, W = water.shape
+    v, u = np.meshgrid(top + (np.arange(H) + .5) / H * (foot - top), (np.arange(W) + .5) / W, indexing='ij')
+    z = eye * focal / np.maximum(v - hz, 1e-3)
+    x, dz = (u - .5) * ar / focal * z, z * z / (eye * focal) * (foot - top) / H
+    rng = np.random.default_rng(4)
+    n, all_ = 0, 0
+    for long, deep, much in ((5.2, 1.3, .55), (2.1, .52, .9), (.9, .22, 1.), (.42, .10, .8)):
+        g = rng.random((256, 256))
+        i, j = np.floor(z / deep), np.floor(x / long)
+        a, b = z / deep - i, x / long - j
+        a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+        at = lambda p, q: g[(i + p).astype(int) % 256, (j + q).astype(int) % 256]
+        w = much * np.clip(1.5 - dz / deep, 0, 1)          # finer than a row of the picture, it is even
+        n = n + w * ((at(0, 0) * (1 - b) + at(0, 1) * b) * (1 - a) + (at(1, 0) * (1 - b) + at(1, 1) * b) * a - .5)
+        all_ = all_ + w * w
+    a = smooth(-.55, 1.15, n / np.sqrt(all_ + .04) * 3.2)
+    im = Image.fromarray((np.dstack([a * 0 + 1] * 3 + [a * water]) * 255 + .5).astype('u1'), 'RGBA')
+    im.save(out, quality=1, alpha_quality=70, method=6)
+
+
+def mist(out, hue):
+    """The breath that lies on the lake at the foot of the far shore: a strip
+    that joins its own end, in long banks with holes in them."""
+    rng, (H, W) = np.random.default_rng(12), (72, 1024)
+    n = sum(k * (lambda b: b / b.std())(blur(rng.normal(size=(H, W)), s, mode=('nearest', 'wrap'))) for k, s in ((1., (10, 80)), (.62, (6, 35)), (.34, (2.6, 13)), (.14, (1.2, 5))))
+    y = np.linspace(0, 1, H)[:, None]
+    a = smooth(-.7, 2.1, n / 1.24 + 1.1 * np.exp(-((y - .66) / .20) ** 2) - .45) * smooth(0, .45, y) * smooth(1, .80, y)
+    write(np.dstack([a * 0 + k for k in srgb(lin(hue))] + [a * .85]), out, 60)
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def wet(src, out, gain=1.):
+    """A car as the lake gives it back, from its side: ripples draw what is
+    lit out long, up and down."""
+    im = Image.open(src).convert('RGBA')
+    x = np.asarray(im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).astype('f4') / 255
+    x = np.pad(np.dstack([x[..., :3] ** 2.2 * x[..., 3:], x[..., 3]]), ((60, 60), (0, 0), (0, 0)))
+    x = blur(x, (11, 1.6, 0))[60:-60]
+    tint = np.array([1.1, .80, .48] if gain > 1 else [1, 1, 1])        # by night it is lamplight
+    write(np.dstack([srgb(x[..., :3] / np.maximum(x[..., 3:], 1e-3) * gain * tint), x[..., 3]]), out, 80)
 
 
 # ── the ground ──
 
 def ribbon(W, H, out, stops, lines, cy=.42, amp=.10, q=80, glow=(), n=64, tilt=-.10, strength=1.0, width=1.0):
+    if 'heat' not in out and n:
+        # The ramp alone, small, for the pages where the app's own ribbons go
+        # by over it (chrome/DreamFlow.jsx).
+        ribbon(W // 2, H // 2, out.replace('ground', 'ramp'), stops, lines, q=95, glow=glow, n=0, tilt=tilt)
     yy, xx = np.mgrid[0:H, 0:W].astype('f4')
     u, v = xx / W, yy / H
     c = ramp(v + (u - .5) * tilt, stops)
@@ -252,6 +522,22 @@ if __name__ == '__main__':
     what, *args = sys.argv[1:]
     if what == 'finish':
         finish(args[0], args[1], float(args[2]), float(args[3]))
+    elif what in ('part', 'lone', 'coach'):
+        # The files first, then key=value.
+        keys = dict(a.split('=') for a in args if '=' in a)
+        {'part': part, 'lone': lone, 'coach': coach}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
+    elif what == 'wet':
+        wet(args[0], args[1], float(args[2]))
+    elif what == 'cast':
+        cast(args[0], args[1], float(args[2]))
+    elif what == 'noses':
+        noses(*args)
+    elif what == 'shine':
+        shine(args[0])
+    elif what == 'ripple':
+        ripple(args[0], args[1], *(float(a) for a in args[2:]))
+    elif what == 'mist':
+        mist(args[0], int(args[1], 16))
     elif what == 'grounds':
         grounds(args[0])
     elif what == 'disc':

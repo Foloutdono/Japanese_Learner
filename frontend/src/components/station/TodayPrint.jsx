@@ -4,8 +4,9 @@ import { kanjiNumber } from '../../domain/dayClear'
 import { useDeparture } from '../../stores/departure'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { handOver, liftLayer } from './print/liftPrint'
-import { lakeArt, lookOf, usePrintScene } from './print/usePrint'
+import { lookOf, usePrintScene } from './print/usePrint'
 import { LAKE, dreamLook } from './print/dreamLake'
+import { DreamLake } from './DreamLake'
 import { intlLocale } from '../../lib/locale'
 
 // ── 浮世絵 — the print of the hour, behind Today's gate (plan 205) ──
@@ -131,20 +132,12 @@ function useUnderGate() {
   return departing != null && covered === departing
 }
 
-// ── 夢の湖 — Dream lake's view, where the print stands (plan 360) ──
-// One picture, drawn once, and over it what the compositor moves by
-// itself: the stars' two halves breathing in turn by night, a light
-// passing on the water. Boxes of one texture each, still under reduced
-// motion.
-function DreamLake({ look, device }) {
-  const { x, y, w, h, lift, sky, water } = LAKE[device]
-  const night = look === 'dream-night'
+// Dream lake's view (plan 360), where the print stands.
+function DreamView({ look, device, train }) {
+  const { x, y, lift } = LAKE[device]
   return (
-    <div className="tpr__art tpr__art--in tpr-lake" style={{ '--lake-x': x, '--lake-y': y, '--lake-w': w, '--lake-h': h, '--lake-lift': lift, '--lake-sky': sky, '--lake-water': water }}>
-      <img className="tpr-lake__view" src={lakeArt(look, device)} alt="" draggable="false" decoding="async" />
-      {night && <span className="tpr-lake__stars" />}
-      {night && <span className="tpr-lake__stars tpr-lake__stars--b" />}
-      <span className="tpr-lake__light" />
+    <div className="tpr__art tpr__art--in tpr__art--lake" style={{ '--lake-x': x, '--lake-y': y, '--lake-lift': lift }}>
+      <DreamLake look={look} device={device} train={train} />
     </div>
   )
 }
@@ -155,7 +148,7 @@ export function TodayPrint({ look, device, frameRef, train = true }) {
   const box = scene ? `0 0 ${scene.w} ${scene.h}` : null
   return (
     <div className={`tpr${under ? ' tpr--under-gate' : ''}`} ref={frameRef} aria-hidden="true">
-      {dreamLook(look) ? (device && <DreamLake look={look} device={device} />) : <div className={`tpr__art${scene ? ' tpr__art--in' : ''}`}>
+      {dreamLook(look) ? (device && <DreamView look={look} device={device} train={train} />) : <div className={`tpr__art${scene ? ' tpr__art--in' : ''}`}>
         {scene && (
           <>
             <PrintLayer scene={scene} name="sky" />

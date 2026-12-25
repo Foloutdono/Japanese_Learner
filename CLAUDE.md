@@ -1191,7 +1191,11 @@ runtime purpose.
   (the winter's evening snow did, from the night the season turned, with
   no deploy behind it). `liftPrint.budget.browser.test.js` holds every
   print of the year to it; a crowd is drawn on few dense boxes
-  (`scripts/today-print/README.md`).
+  (`scripts/today-print/README.md`), and
+  `DreamLake.browser.test.jsx` the lake (plan 360). What moves behind a
+  screen moves by a transform or an opacity, never by a script's frame,
+  stands still under reduced motion, and stops on a stage, where a card is
+  being read.
 - **No browser translates the app (2026-11-25).** `index.html` carries
   `translate="no"` and Google's `notranslate`: a translated page swaps
   React's text nodes for `<font>`, and the next change of text threw
@@ -1942,7 +1946,7 @@ python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; num
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
-node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 360; g++, Blender's bpy, numpy, scipy, Pillow, Chromium)
+node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 360; g++, Blender's bpy, numpy, scipy, Pillow, Chromium, and what sources.py fetches)
 ```
 
 Today's gate stands on a print drawn ahead of time (plan 205):
