@@ -210,7 +210,7 @@ import re
 from functools import lru_cache, partial
 
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, find
-from study import morphology
+from study import grammar_groups, morphology
 from study.grammar_match import alternatives, stems
 
 logger = logging.getLogger(__name__)
@@ -804,7 +804,9 @@ def _catalogue() -> tuple[tuple[str, str, tuple, tuple], ...]:
     for level in LEVELS:
         for point in GRAMMAR_POINTS_BY_LEVEL.get(level, []):
             pattern = point.get("pattern", "")
-            if not pattern or pattern in AMBIGUOUS:
+            # (a point that groups others is read from its parts, never by
+            # its letters: study/grammar_groups, plan 364)
+            if not pattern or pattern in AMBIGUOUS or pattern in grammar_groups.GROUPS:
                 continue
             parts = _parts(pattern)
             if not parts:
@@ -11057,6 +11059,17 @@ def _indefinite_ka(tokens, start: int) -> bool:
 
 
 def _detect(sentence: str, tokens) -> list[tuple[str, str, int, int, str, tuple[tuple[int, int], ...]]]:
+    """Every point the sentence uses (_singles), and every point that
+    groups some of them (study/grammar_groups, plan 364), in the
+    sentence's order, the wider first."""
+    if tokens is None and sentence:
+        tokens = morphology.tokenize(sentence)
+    singles = _singles(sentence, tokens)
+    grouped = grammar_groups.hits(tokens, singles)
+    return sorted(singles + grouped, key=lambda h: (h[2], -(h[3] - h[2]))) if grouped else singles
+
+
+def _singles(sentence: str, tokens) -> list[tuple[str, str, int, int, str, tuple[tuple[int, int], ...]]]:
     if not sentence:
         return []
     if tokens is None:

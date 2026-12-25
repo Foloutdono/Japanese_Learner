@@ -32,7 +32,7 @@ from study.llm_shared import sentence_kanji_ok
 # Indonesian): each text may carry them, and is held as the two are where
 # it does (tests/test_languages.py is what requires them, part by part).
 LATER = tuple(lang for lang in TEXT_LANGS if lang not in ("en", "fr"))
-ENTRY_KEYS = frozenset({"pattern", "reading", "structure", "structure_reading", "structure_fr", "meaning", "register", "steps", "compare", "examples", "choose", "tour",
+ENTRY_KEYS = frozenset({"pattern", "reading", "structure", "structure_reading", "structure_fr", "meaning", "register", "steps", "compare", "examples", "choose", "tour", "parts",
                         *(f"structure_{lang}" for lang in LATER)})
 REQUIRED_KEYS = frozenset({"pattern", "structure", "structure_fr", "meaning", "steps", "compare", "examples"})
 STEP_KINDS = ("rule", "use", "careful")
@@ -754,6 +754,28 @@ def _repeat_problems(entry: dict) -> list[str]:
     return out
 
 
+def _parts_problems(level: str, entry: dict, catalogue: dict[str, list[dict]]) -> list[str]:
+    """The singles a grouping point is made of (plan 364): two at least,
+    each a point of the catalogue with a lesson of its own, none taught
+    after the group -- a learner opens the whole knowing its parts, or
+    able to learn them first."""
+    parts = entry["parts"]
+    if not isinstance(parts, list) or len(parts) < 2 or any(not isinstance(p, str) for p in parts):
+        return ["parts must be two patterns or more"]
+    out = []
+    if len(set(parts)) != len(parts):
+        out.append("parts repeat")
+    for part in parts:
+        at = next((lvl for lvl, entries in catalogue.items() if any(e.get("pattern") == part for e in entries)), None)
+        if part == entry.get("pattern"):
+            out.append("is a part of itself")
+        elif at is None:
+            out.append(f"part {part!r} names no catalogue point")
+        elif LEVELS.index(at) > LEVELS.index(level):
+            out.append(f"part {part!r} is taught at {at}, after the group")
+    return out
+
+
 def check_entry(level: str, entry: dict, catalogue: dict[str, list[dict]] | None = None) -> list[str]:
     """Every problem with one entry, as reasons; [] when it is clean."""
     catalogue = catalogue if catalogue is not None else GRAMMAR_POINTS_BY_LEVEL
@@ -850,6 +872,9 @@ def check_entry(level: str, entry: dict, catalogue: dict[str, list[dict]] | None
         rivals.append(rp)
         out += [f"{tag}: compare {rp!r} {p}" for p in _text_problems(
             "text", _with_later({"en": rival["en"], "fr": rival["fr"]}, rival), rich, MAX_COMPARE_CHARS)]
+
+    if "parts" in entry:
+        out += [f"{tag}: {p}" for p in _parts_problems(level, entry, catalogue)]
 
     # ── examples ──
     examples = entry["examples"]
