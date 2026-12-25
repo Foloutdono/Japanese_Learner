@@ -41,7 +41,9 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 //
 // `dial` is the disc's own size, over the print's sun: a disc wide enough
 // to hold the count on its label, its lines' ring just off it and the
-// fare's outside that. `lift` is how much further than its print the
+// fare's outside that. `rise` is how far up a short frame may take that
+// dial (usePrint.js's LIFT is the print's, whose rings are narrower): the
+// rings keep a margin under the HUD. `lift` is how much further than its print the
 // picture goes up on a short frame, so that the train still runs between
 // the missions and Adjust. `sky` is how far down the picture its stars are
 // alone, and `water` the open lake, in the band of the picture from 76 to
@@ -50,7 +52,7 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 export const LAKE = {
   phone: {
     file: 'lake', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 },
-    lift: 1.6, sky: 0.44, water: 'polygon(9% 38%, 24% 24%, 50% 8%, 63% 5%, 100% 5%, 100% 38%)',
+    rise: 38, lift: 1.6, sky: 0.44, water: 'polygon(9% 38%, 24% 24%, 50% 8%, 63% 5%, 100% 5%, 100% 38%)',
   },
   desk: {
     file: 'lake', wide: true, x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 },

@@ -16,9 +16,10 @@ import './index.css'
 // whole, the dial over its legend over the row and the gate, and the
 // dock is the guard it was should a day ever outgrow it.
 
+const missions = vi.hoisted(() => ({ now: null }))
 vi.mock('./lib/api', () => ({
   api: p => p,
-  apiFetch: vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) })),
+  apiFetch: vi.fn(async url => ({ ok: true, status: 200, json: async () => (url === '/api/missions' && missions.now) || {} })),
   apiJson: vi.fn(async () => ({})),
   apiJsonWithTimeout: vi.fn(), apiUpload: vi.fn(),
   ApiError: class extends Error {},
@@ -68,11 +69,16 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { Shell } = await import('./components/chrome/Shell')
 const { default: TodayScreen } = await import('./screens/TodayScreen')
+const { seedMissions, forgetMissions } = await import('./stores/missions')
+const { missionsFixture } = await import('./components/missions/fixtures')
 const settle = (ms = 300) => new Promise(r => setTimeout(r, ms))
 const rect = sel => document.querySelector(sel).getBoundingClientRect()
 
 afterEach(async () => {
   document.scrollingElement.scrollTop = 0
+  delete document.documentElement.dataset.skin
+  missions.now = null
+  forgetMissions()
   await page.viewport(390, 844)
 })
 
@@ -119,6 +125,33 @@ describe('the gate on a full day', () => {
       // float32 in the layout, so a row at a fractional top near 600px
       // reads 44 - 2^-14 tall (it failed CI so at 360×725).
       expect(Math.round(door.height)).toBeGreaterThanOrEqual(44)
+    })
+  }
+})
+
+// Dream lake's print lifted the dial further than the station's on a
+// short phone, until its rings stood against the HUD (2026-12-24).
+describe('the dial under the HUD in Dream lake', () => {
+  for (const [w, h] of [[390, 844], [360, 725]]) {
+    it(`leaves the rings air at ${w}×${h}, and the pill clear of the row under it`, async () => {
+      document.documentElement.dataset.skin = 'dream'
+      await page.viewport(w, h)
+      missions.now = missionsFixture()
+      seedMissions(missions.now)
+      await render(
+        <LangProvider>
+          <MemoryRouter initialEntries={['/today']}>
+            <Routes><Route element={<Shell />}><Route path="/today" element={<TodayScreen session={{}} />} /></Route></Routes>
+          </MemoryRouter>
+        </LangProvider>
+      )
+      await settle(900)
+      const rings = [...document.querySelectorAll('.tdy-dial__core, .tdy-dial__air, .tdy-dial__fare-ride, .tdy-dial__fare-wait')]
+        .map(el => el.getBoundingClientRect().top)
+      expect(rings.length).toBeGreaterThan(0)
+      expect(Math.min(...rings) - rect('.hud').bottom).toBeGreaterThanOrEqual(12)
+      expect(rect('.tdy-door').top).toBeGreaterThanOrEqual(rect('.msn-pill').bottom)
+      expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight)
     })
   }
 })

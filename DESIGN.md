@@ -1278,7 +1278,8 @@ built and shot in the run screen (https://claude.ai/artifact/UvcN4n5xuFrN1JzEDY2
   **its entry stands under the card as the practice runs' does**
   (`BuildEntry`, a `form.stage__foot`: the page's field, two for a point
   written in two pieces, and the filled Check), docked over the thumb on
-  a phone and one row on the desk. What is typed (kana or rōmaji) shows
+  a phone (two fields side by side, Check under them; the level HUD steps
+  out while the keyboard is up) and one row on the desk. What is typed (kana or rōmaji) shows
   in the hole as it is typed: the run holds the answer (`useBuild`) and
   hands it to both. The rating bar comes up in the entry's place.
 - **Write** (書く) is a platform of its own: the situation at
@@ -2020,6 +2021,12 @@ scrolls away:
   kana sits in the middle of a tall card and four choices under a kanji
   leave it its floor. The card's seal stays anchored to the card, not to the
   space around it;
+- **a choice's meaning is short while it is asked** (`shortGlosses`): the
+  whole glosses that stand on two lines, never one cut in half, and the full
+  list on the answered rows. Four of them stand over the hint's key at
+  360×725 (`src/runLayout.phone.test.jsx`), for which the card gives up its
+  floor. What a docked foot covers it hides: its ground is opaque in both
+  styles, never the card read through it;
 - the rating bar is **docked**, stuck above the level HUD and clear of the
   home bar, with its space reserved from the first paint so revealing a card
   never moves it. `--hud-h` is the one number every docked thing clears by;

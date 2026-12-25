@@ -9132,6 +9132,10 @@ textarea:focus-visible {
 .seg__opt--on .seg__opt-latin { color: var(--sel-ink); }
 .seg--full { width: 100%; margin-left: 0; }
 .seg--full .seg__opt { flex: 1; justify-content: center; align-items: center; height: 40px; }
+/* A sheet is a column that scrolls, and a box that clips has no height a
+   column must keep: taller than the phone, the sheet pressed the control
+   flat, its words gone (a run's Personalize). */
+.sheet > .seg { flex: none; }
 /* A glyph before the word (the analyser's three sources, plan 136). */
 .seg__opt-icon { flex: none; align-self: center; }
 /* The board's tabs (.bz__head): the segment with no box, no wash. */
@@ -12367,7 +12371,9 @@ button.cstrip__row {
   align-items: center;
   gap: var(--sp-5);
   width: 100%;
-  max-height: 96px;
+  /* The open state of the collapse a filler makes, never what a choice
+     is cut to: well over what one says while it is asked. */
+  max-height: 160px;
   padding: var(--sp-5);
   background: var(--surface);
   border: 1px solid var(--surface-line);
@@ -12444,6 +12450,8 @@ button.cstrip__row {
 .mcq-row--wrong   { --mcq-color: var(--danger); }
 .mcq-row--correct,
 .mcq-row--wrong {
+  /* A meaning answered says all its glosses (MCQGrid's `glosses`). */
+  max-height: 280px;
   background: color-mix(in srgb, var(--mcq-color) 12%, var(--bg-card));
   border-color: var(--mcq-color);
 }
@@ -19658,14 +19666,8 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 /* An option shares its row's height with the other options, so every
    pattern option -- a reading over it or not -- stands on the same
    ruby-ready line: at any shorter one Chromium grows a line by what its
-   reading overflows, and the rows with a kanji stood a few px taller.
-   The row's ceiling (.mcq-row's 96px, the open state of the collapse
-   a filler makes) is raised by the two readings a wrapped option
-   carries, which it would otherwise cut; a filler still collapses. */
+   reading overflows, and the rows with a kanji stood a few px taller. */
 .grammar-choice { line-height: calc(1.2em + 2 * var(--fs-caption)); }
-.mcq-row:not(.mcq-row--filler):has(.grammar-choice) {
-  max-height: calc(96px + 2 * var(--fs-caption));
-}
 .grammar-structure ruby,
 .gl-formula__pat ruby,
 .review-grammar-explanation ruby,
@@ -21333,6 +21335,28 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   }
   .mcq-row + .mcq-row { margin-top: var(--sp-3); }
   .mcq-row__index { width: 28px; height: 28px; }
+  /* Meanings are read, not recognised at a glance: at the reading size
+     four of them stand under the card and over the hint's key. */
+  .mcq-list--glosses .mcq-row:not(.mcq-row--filler) { padding-block: var(--sp-3); }
+  /* ...and the card above them gives up its empty floor, so the fourth
+     choice stands over the hint's key on a short phone. The floor holds
+     a card still as it is turned; under a list it is the list that
+     moves. */
+  .stage:has(> .mcq-list--glosses) .prompt-card--footed { --card-pad-y: var(--sp-5); }
+  .stage:has(> .mcq-list--glosses) .prompt-card__body { min-height: 0; }
+  /* The reveal's keys are not on the card yet, so neither is their
+     room; and a lone kanji stands between them and the stage's word,
+     so it never needs it, and the marked answer stays that much higher. */
+  .stage:has(> .mcq-list--glosses):not(:has(.mcq-row--correct)) .prompt-card--footed,
+  .stage:has(> .mcq-list--glosses) .specimen-card-stage .prompt-card--footed { --card-pad-top: var(--sp-7); }
+  .mcq-list--glosses .mcq-row__text { font-size: var(--fs-body); line-height: 1.35; }
+  /* Construire's two holes are two fields on one row, over Check: one
+     under the other, they took the translation's room from the card. */
+  .gl-entry:has(> .field + .field) { flex-flow: row wrap; }
+  .gl-entry > .field:has(+ .field),
+  .gl-entry > .field + .field { flex: 1 1 0; min-width: 0; padding-inline: var(--sp-4); }
+  .gl-entry > .field::placeholder { font-size: var(--fs-sm); }
+  .gl-entry > .btn-primary { flex: 1 0 100%; }
   /* The drawing quiz: the board IS the screen. The card above it
      stops growing into the stage (the .stage rule below), the quiz
      takes what that leaves, and the chain hands it down to
@@ -21558,7 +21582,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   .prompt-card {
     --card-pad-y: var(--sp-6);
     --card-pad-x: var(--sp-4);
-    --card-pad-top: var(--sp-7);
+    --card-pad-top: var(--sp-8);
     border-radius: var(--r-panel);
   }
   .flashcard {
@@ -24379,6 +24403,13 @@ html {
 /* Compounds that override a base rule declared above them (the
    picker's field, the form's record) — plan 073. */
 .picker-row--create .field { flex: 1; }
+/* A phone with its keyboard up: Construire's sentence and its translation
+   are both the question, and what is left of the screen holds them only
+   without the run's floor, which comes back with the answer. */
+@media (max-width: 768px) and (max-height: 600px) {
+  .screen:has(> .stage > .gl-entry) > .run-floor { display: none; }
+  .screen > .stage:has(> .gl-entry) { --dock-bottom: var(--safe-bottom); }
+}
 /* The run's Submit (see "The run's entry", above, for the field it
    sits under). `form.stage__foot` is exactly the three entry feet --
    reading's, translation's and dictation's, each a field with one
@@ -28899,8 +28930,9 @@ button.brd-stn { cursor: pointer; }
 
 /* The roundel: where the stage's word (.stage-mark) stands on a card off
    the ladder, and in its register; the line's ring cut into the group's
-   steps, the step's number inside, the group named beside it. The footed
-   card's body is its containing block (its inline-size containment). */
+   steps, the step's number inside, the group named beside it. It is
+   placed on the card, as the reveal's buttons are: a style whose body is
+   set in from the card's edges sets it in too. */
 .gl-ring {
   position: absolute;
   top: var(--sp-3);
@@ -37981,6 +38013,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .stage-mark { font-size: var(--fs-sm); letter-spacing: 0.02em; }
 :root[data-skin="dream"] .flashcard__hint { font-size: var(--fs-body); letter-spacing: 0.04em; }
 :root[data-skin="dream"] .prompt-card--footed .reveal-actions { top: calc(14px + var(--sp-3)); left: calc(12px + var(--sp-3)); }
+:root[data-skin="dream"] .prompt-card--footed .gl-ring { top: calc(14px + var(--sp-3)); right: calc(12px + var(--sp-4)); }
 :root[data-skin="dream"] .reveal-action-btn {
   width: 36px;
   height: 36px;
@@ -37993,6 +38026,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* ── the keys: moulded caps on the ground itself, a bead lit in each ── */
 :root[data-skin="dream"] .stage > .rating-bar { background: transparent; backdrop-filter: blur(14px); }
 :root[data-skin="dream"] .stage > .rating-bar--hints { backdrop-filter: none; }
+/* What docks on a phone's run with a card or its choices behind it: the
+   ground rises under it, or the two are read through each other. */
+@media (max-width: 768px) {
+  :root[data-skin="dream"] .stage > :is(.stage__foot, .rating-bar--hints) { background: linear-gradient(180deg, transparent, var(--bg-main) var(--sp-3)); }
+}
 :root[data-skin="dream"] .rating-bar__buttons {
   --key-face: var(--dream-key);
   --key-face-lift: linear-gradient(180deg, color-mix(in srgb, var(--key-lit) 70%, #fff), var(--key-lit) 48%, var(--key-lit-low) 52%, var(--key-lit));
@@ -38226,7 +38264,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.exam-run__sheet, .exam-flag:not(.exam-flag--on)) { border-color: var(--dream-glass-line); background: var(--dream-mist); box-shadow: 0 3px 8px rgba(2, 10, 50, 0.14); }
 :root[data-skin="dream"] .btn-icon-toggle { border-color: var(--dream-glass-line); border-radius: var(--r-pill); background: var(--dream-mist); color: var(--text-secondary); }
 :root[data-skin="dream"] .btn-icon-toggle--on { border-color: var(--sel-line); background: var(--dream-lit); color: var(--sel-ink); }
-:root[data-skin="dream"] .stage > .stage__foot { background: transparent; box-shadow: none; border-color: transparent; }
+:root[data-skin="dream"] .stage > .stage__foot { box-shadow: none; border-color: transparent; }
 :root[data-skin="dream"] .btn-primary:disabled { border-radius: var(--r-pill); background: var(--dream-mist); box-shadow: inset 0 0 0 1px var(--dream-glass-line); }
 
 /* A foot that floats over a scrolled page: the ground rises under it
@@ -38806,7 +38844,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    would run behind Adjust. The picture's top melts into the sky a taller
    frame shows over it. */
 :root[data-skin="dream"] .tpr-lake {
-  --lake-top: calc(var(--lake-y, 0) * var(--tpr-u) + min(0 * var(--tpr-u), var(--tpr-y) + 12 * var(--tpr-u)) * var(--lake-lift, 0));
+  --lake-top: calc(var(--lake-y, 0) * var(--tpr-u) + min(0 * var(--tpr-u), var(--tpr-up) + 12 * var(--tpr-u)) * var(--lake-lift, 0));
 }
 :root[data-skin="dream"] :is(.tpr-lake__view, .tpr-lake__stars, .tpr-lake__light) {
   position: absolute;
