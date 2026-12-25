@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { splitTake, parseQuota, quotaParam, runPathFor, laneCount, isMainLane, mainRunPath } from './lanes'
+import { splitTake, parseQuota, quotaParam, runPathFor, laneCount, isMainLane, mainRunPath, withNewCards } from './lanes'
 
 // ── 区間 — the run's length dealt as the queue deals (plan 135) ──
 // backend study/daily_queue.interleave takes one card from each lane in
@@ -87,5 +87,41 @@ describe('mainRunPath', () => {
     expect(mainRunPath([lane('v', true, 0), lane('w', false, 9)])).toBeNull()
     expect(mainRunPath([])).toBeNull()
     expect(mainRunPath(undefined)).toBeNull()
+  })
+})
+
+// ── 手札 — the day with its new cards, or without (plan 362) ─────
+describe('withNewCards', () => {
+  const WORDS = { id: 'w', kind: 'section', source: 'vocab', deck: 'N4', mode: 'vocab.flashcard.f2b', main: true }
+  const RULES = { id: 'g', kind: 'section', source: 'grammar', deck: 'N4', mode: 'grammar.ladder', main: true }
+  const DRILL = { id: 'd', kind: 'section', source: 'kanji', deck: 'N4', mode: 'kanji.write_kanji', main: false, due: 6, new: 0 }
+  // Words back and new, a rule nobody has met: its lane is the new cards'.
+  const DAY = {
+    lanes: [{ ...WORDS, due: 20, new: 5 }, { ...RULES, due: 0, new: 2 }, DRILL],
+    total: 33, main_total: 27,
+    new_cards: { count: 7, taken: true, lanes: [{ ...WORDS, new: 5 }, { ...RULES, new: 2 }] },
+  }
+
+  it('leaves them out: the reviews alone, and no lane they held alone', () => {
+    const out = withNewCards(DAY, false)
+    expect(out.lanes.map(l => [l.id, l.due, l.new])).toEqual([['w', 20, 0], ['d', 6, 0]])
+    expect([out.total, out.main_total]).toEqual([26, 20])
+    expect(out.new_cards).toEqual({ ...DAY.new_cards, taken: false })
+    // What the store holds is never written on.
+    expect(DAY.lanes).toHaveLength(3)
+  })
+
+  it('takes them back: the day as it was, whichever lanes were left', () => {
+    const back = withNewCards(withNewCards(DAY, false), true)
+    expect([back.total, back.main_total]).toEqual([33, 27])
+    expect(Object.fromEntries(back.lanes.map(l => [l.id, laneCount(l)]))).toEqual({ w: 25, g: 2, d: 6 })
+    expect(back.lanes.find(l => l.id === 'g')).toMatchObject({ due: 0, new: 2, main: true })
+  })
+
+  it('is the day itself where there is nothing to choose, or it is chosen', () => {
+    expect(withNewCards(DAY, true)).toBe(DAY)
+    const plain = { ...DAY, new_cards: null }
+    expect(withNewCards(plain, false)).toBe(plain)
+    expect(withNewCards(null, false)).toBe(null)
   })
 })

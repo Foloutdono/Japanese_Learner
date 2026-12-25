@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **362** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb). `git ls-tree HEAD plans/` under-reports
+  The next free number is **363** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -536,6 +536,23 @@ runtime purpose.
   `rush.first_reviews`) and only summed and drawn by the client
   (`domain/rushProjection`); the goal's date is the journey's straight
   line, never a promise.
+- **The day's new cards are the learner's choice, for the day (plan 362,
+  the owner's pick: a hand of cards, lit).** A day starts with its ration
+  in it; Today's corner, the services' switch or a day done's board leaves
+  it out or takes it back (`POST /api/today/new`,
+  `user_profiles.new_declined_on`: the queue's own UTC day, so tomorrow
+  starts with its own and nothing carries over or is owed). What serves or
+  counts a day's new cards leaves them out on a plan's pause and on the
+  learner's answer alike (`Plan.no_new`), never on `new_paused` alone: the
+  gate, the run, the ahead and the saved run's check (`/api/today/stale`,
+  whose cards say they are `new`) all do, so the widget, the reminder and
+  the badges follow. A day without them is a whole day: cleared, stamped and paid as
+  any other. Whether there is a choice, and what it holds, is the server's
+  to say (`/api/today`'s `new_cards`, `_new_choice`; null while a plan
+  pauses them or when the day is nothing else), and the client moves the
+  gate on the tap from the lanes it names (`domain/lanes.withNewCards`,
+  `stores/newCards`: one request at a time, the last answer the one that
+  stands, a run waiting for it).
 - **The ration goes on to the goal, and a day is its main cards (plan
   357).** Only the learner moves their level, so the ration never stops at
   it: a line whose level holds no unmet card deals the next stop's, up to

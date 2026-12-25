@@ -17,7 +17,7 @@ vi.mock('./supabase', () => ({
 
 const { ApiError } = await import('./api')
 const credits = await import('../stores/credits')
-const { postReview } = await import('./reviews')
+const { postReview, staleCards } = await import('./reviews')
 
 const FREE = { balance: 10, cap: 50, dailyRefill: 30, nextCreditAt: null, plan: 'free', unlimited: false, enforced: true }
 
@@ -86,5 +86,19 @@ describe('postReview', () => {
     expect(e.message).toBe('Subtitle file must be UTF-8 text')
     expect(new ApiError(422, { detail: { code: 'overlap', blocks: [] } }, '/x').code).toBe('overlap')
     expect(new ApiError(400, { detail: { code: 'Not A Code' } }, '/x').code).toBe(null)
+  })
+})
+
+// ── A saved queue, and the day's new cards left since (plan 362) ─
+describe('staleCards', () => {
+  const SAVED = [{ card_id: 'a', mode: 'm', stage: 'review' }, { card_id: 'b', mode: 'm', stage: 'new' }]
+  const asked = () => JSON.parse(apiJson.mock.calls.at(-1)[2].body).cards
+
+  it('says which of the day\'s cards are new, and of no other run\'s', async () => {
+    apiJson.mockResolvedValue({ stale: [{ card_id: 'b', mode: 'm' }] })
+    expect(await staleCards({}, SAVED, undefined, { day: true })).toEqual([{ card_id: 'b', mode: 'm' }])
+    expect(asked()).toEqual([{ card_id: 'a', mode: 'm' }, { card_id: 'b', mode: 'm', new: true }])
+    await staleCards({}, SAVED)
+    expect(asked()).toEqual([{ card_id: 'a', mode: 'm' }, { card_id: 'b', mode: 'm' }])
   })
 })

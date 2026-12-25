@@ -14,6 +14,14 @@
 #                     new cards stop two days before it, so the learner
 #                     comes back to less.
 #
+# And one for a single day, about its NEW cards (plan 362):
+#
+#   new_declined_on   "not today", said of the day's new cards on
+#                     Today's gate: the day holds its reviews alone.
+#                     It is that day's (UTC, the queue's) and lapses
+#                     with it: nothing is owed the day after, whose
+#                     ration is its own.
+#
 # The day's share itself is study/review_cap.share's: this module reads
 # what it needs, writes what the learner chose, and says what the gate
 # offers. Like the pace, every read is a comfort: a failed lookup is no
@@ -66,6 +74,7 @@ COLUMNS = (
     ("comeback_declined_on", "DATE"),
     ("away_from", "DATE"),
     ("away_until", "DATE"),
+    ("new_declined_on", "DATE"),
 )
 
 
@@ -83,6 +92,7 @@ class Plan:
     declined_on: date | None = None
     away_from: date | None = None
     away_until: date | None = None
+    new_declined_on: date | None = None
 
     @property
     def catching_up(self) -> bool:
@@ -103,6 +113,18 @@ class Plan:
         if self.away_from and self.away_until:
             return self.away_from - timedelta(days=NEW_PAUSE_BEFORE) <= today <= self.away_until
         return False
+
+    def new_declined(self, today: date) -> bool:
+        """The learner left the day's new cards out of it (plan 362):
+        today, and no other day."""
+        return self.new_declined_on == today
+
+    def no_new(self, today: date) -> bool:
+        """No new card in the day, whoever decided it: the plan's pause
+        or the learner's "not today". What counts or serves a day's new
+        cards reads this one; what asks whether the learner may still
+        choose reads new_paused."""
+        return self.new_paused(today) or self.new_declined(today)
 
     def catchup_payload(self, today: date) -> dict | None:
         """GET /api/today's `catchup`: the share a day, which day of the
@@ -179,6 +201,12 @@ def stop_catchup(user_id: str) -> None:
 
 def decline(user_id: str) -> None:
     _write(user_id, {"comeback_declined_on": _today()})
+
+
+def take_new(user_id: str, taken: bool) -> None:
+    """The day's new cards, in the day or out of it (plan 362, POST
+    /api/today/new)."""
+    _write(user_id, {"new_declined_on": None if taken else _today()})
 
 
 def set_away(user_id: str, start: date | None, until: date | None) -> None:

@@ -570,13 +570,16 @@ def _new_pools(user_id: str, level: str, budget: int):
 class DayQueue(NamedTuple):
     """What the day's queue holds now: the lanes /api/today counts and
     the run serves, and what they were read from -- the review plan
-    (plan 217) and what its ceiling did to the reviews."""
+    (plan 217) and what its ceiling did to the reviews. `offered` is the
+    day's new cards by lane, whether they are in the lanes (`fresh`) or
+    the learner left them out of the day (plan 362)."""
     due_rows: list
     level: str
     lanes: "OrderedDict[tuple, list[str]]"
     fresh: dict
     plan: review_plan.Plan = review_plan.NO_PLAN
     cut: review_plan.Cut | None = None
+    offered: dict | None = None
 
     @property
     def total(self) -> int:
@@ -617,8 +620,12 @@ def _day_queue(user_id: str) -> DayQueue:
         cut = review_plan.cut(user_id, due, due_rows, plan)
     # The day's ration of new cards rides beside the reviews (plan
     # 098): never past the hold's own line, so the hold never touches it.
-    lanes, fresh = daily_queue.merge_new(cut.lanes, _new_lanes(user_id, level, plan))
-    return DayQueue(due_rows, level, lanes, fresh, plan, cut)
+    lanes, offered = daily_queue.merge_new(cut.lanes, _new_lanes(user_id, level, plan))
+    # Left out of the day by the learner (plan 362): the day is its
+    # reviews, and `offered` what the gate says taking them would add.
+    if plan.new_declined(datetime.now(timezone.utc).date()):
+        return DayQueue(due_rows, level, cut.lanes, {}, plan, cut, offered)
+    return DayQueue(due_rows, level, lanes, offered, plan, cut, offered)
 
 
 @router.get("/api/today")
@@ -753,6 +760,8 @@ def get_today(user_id: str = Depends(get_user_id)):
         # plan 098, the budget the lanes' `new` figures were drawn
         # against (see the module docstring and _new_lanes).
         "pace": pace.payload() if pace else None,
+        # The day's new cards as the learner's choice (plan 362).
+        "new_cards": _new_choice(user_id, queue, modes),
         # 終着 and 運休 (plan 191): whether the day is cleared and what
         # clearing it pays, and the rest days.
         **_day_status(user_id),
@@ -760,6 +769,49 @@ def get_today(user_id: str = Depends(get_user_id)):
         # and the comeback offer when the gate has one (its notice).
         "review": _review_status(user_id, queue),
     }
+
+
+# ── 手札 — the day's new cards, taken or left (plan 362) ──────────
+# A learner asked to pause the new cards and see to their reviews. The
+# day starts with its ration in it, as it always has; one tap on Today's
+# hand of cards (the owner's pick of the canvas) leaves it out, and the
+# same tap, Today's options or a cleared day's board takes it back. Left
+# out, the day is its reviews: the dial, the run, the clear, the
+# reminder and the widget all count without them (Plan.no_new), and the
+# day after brings its own ration, never two.
+
+def _new_choice(user_id: str, queue: DayQueue, modes: main_modes.Modes) -> dict | None:
+    """GET /api/today's `new_cards`: how many the day may still bring,
+    whether they are in it, and their lanes, so the gate can redraw the
+    day on the tap without waiting for the answer. None when there is
+    nothing to choose: no ration left, a plan that pauses them, or a day
+    that is nothing but new cards (nothing owed, nothing reviewed yet),
+    where leaving them would leave no day at all."""
+    count = sum((queue.offered or {}).values())
+    if not count:
+        return None
+    taken = not queue.plan.new_declined(datetime.now(timezone.utc).date())
+    if taken and queue.main_total(modes) <= count and srs.get_reviews_today(user_id) == 0:
+        return None
+    return {
+        "count": count,
+        "taken": taken,
+        "lanes": [{**_label(key, modes), "new": n} for key, n in queue.offered.items()],
+    }
+
+
+class NewCardsPayload(BaseModel):
+    """The day's new cards: in the day, or left out of it."""
+    taken: bool
+
+
+@router.post("/api/today/new")
+def post_today_new(payload: NewCardsPayload, user_id: str = Depends(get_user_id)):
+    """Take the day's new cards or leave them out of it (plan 362), for
+    today alone and as often as the learner changes their mind. Pays,
+    spends and schedules nothing."""
+    review_plan.take_new(user_id, payload.taken)
+    return {"taken": payload.taken}
 
 
 def _review_status(user_id: str, queue: DayQueue) -> dict:
@@ -1135,9 +1187,10 @@ def get_today_ahead(at: str = Query(..., description="comma-separated ISO instan
     # 回復運転 (plan 217): what the gate will hold is the day's share
     # under the learner's ceiling or catch-up -- today's what is left of
     # it, a later day's a whole one -- and no new card on a day the plan
-    # pauses them. Without a ceiling, a point whose reviews would put
-    # the comeback offer on the gate says so (`comeback`), and the
-    # notification invites back rather than counting the backlog.
+    # pauses them, nor today once the learner left them out (plan 362).
+    # Without a ceiling, a point whose reviews would put the comeback
+    # offer on the gate says so (`comeback`), and the notification
+    # invites back rather than counting the backlog.
     plan = review_plan.read_plan(user_id)
     prefix = len(user_id) + 1
     row_of = {(r["card_id"][prefix:], r["mode"]): r for r in due_rows}
@@ -1154,7 +1207,7 @@ def get_today_ahead(at: str = Query(..., description="comma-separated ISO instan
             else:
                 due, _held = review_cap.share(due, row_of, plan.cap, 0, set(), t)
         offered = today_new if t.date() == today_utc else later_new
-        if plan.new_paused(t.date()):
+        if plan.no_new(t.date()):
             offered = OrderedDict()
         lanes, fresh = daily_queue.merge_new(due, offered)
         reviews = review_cap.owed(due, set())
@@ -1263,7 +1316,9 @@ def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = Q
             # The day's share (plan 217), cut as the gate cut it: the
             # run serves what the gate counted.
             plan = review_plan.read_plan(user_id)
-            new_lanes = _new_lanes(user_id, level, plan)
+            # Nor a new card the learner left out of the day (plan 362).
+            declined = plan.new_declined(datetime.now(timezone.utc).date())
+            new_lanes = OrderedDict() if declined else _new_lanes(user_id, level, plan)
             new_rules = {raw_id for key, ids in new_lanes.items()
                          if key[1] == daily_queue.GRAMMAR for raw_id in ids}
             merged, _fresh = daily_queue.merge_new(
@@ -1520,6 +1575,10 @@ MAX_STALE_CHECK = 200
 class SavedCard(BaseModel):
     card_id: str = Field(max_length=CARD_ID_MAX)
     mode: str = Field(max_length=MODE_MAX)
+    # One of the day's new cards, saved in the day's own run (plan 362).
+    new: bool = False
+
+
 class StaleCheckPayload(BaseModel):
     cards: list[SavedCard] = Field(default_factory=list, max_length=MAX_STALE_CHECK)
 
@@ -1544,10 +1603,17 @@ def post_today_stale(payload: StaleCheckPayload, user_id: str = Depends(get_user
     already speaks in (id, mode) pairs. Scoped by the caller's own
     prefix like every review endpoint, so it can only ever read the
     caller's rows.
+
+    A new card of the day's run is stale too once the day holds none
+    (Plan.no_new): saved before the learner left them out of it (plan
+    362), it would be dealt all the same.
     """
     pairs = [(f"{user_id}:{c.card_id}", c.mode) for c in payload.cards]
-    stale = srs.get_stale(pairs)
+    stale = set(srs.get_stale(pairs))
+    fresh = {pair for pair, c in zip(pairs, payload.cards) if c.new}
+    if fresh and review_plan.read_plan(user_id).no_new(datetime.now(timezone.utc).date()):
+        stale |= fresh
     return {"stale": [
         {"card_id": unprefixed(card_id, user_id), "mode": mode}
-        for card_id, mode in stale
+        for card_id, mode in pairs if (card_id, mode) in stale
     ]}

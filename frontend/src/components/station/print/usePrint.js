@@ -72,6 +72,10 @@ export function preloadPrint(name, device) {
 // gives way instead: the room above the dial's ring, less a margin.
 const LIFT = { phone: 56, desk: 64 }
 
+// The same for a look: Dream lake's rings stand wider than the print's,
+// so its dial goes up less far (LAKE's `rise`), or they touch the HUD.
+const liftOf = (name, print) => (dreamLook(name) && LAKE[print].rise) || LIFT[print]
+
 // The canvas drew two prints, for a phone's frame and the desk's. A
 // frame wider than this to its height (a tablet, a phone on its side)
 // takes the desk's print, centred on its dial: the phone's, filled to
@@ -155,19 +159,24 @@ export const frameOf = (name, print) => (dreamLook(name) ? { ...PRINT.frames[pri
 export function printVars(name, print, box) {
   const look = lookOf(name)
   const frame = frameOf(name, print)
-  const { u, x, y } = box ?? { u: 1, x: 0, y: 0 }
+  const { u, x, y: up } = box ?? { u: 1, x: 0, y: 0 }
+  const lift = liftOf(name, print)
+  const y = Math.max(up, -lift * u)
   return {
     '--tpr-u': `${u}px`,
     // The same scale as a number, for the lifted layers' zoom (TodayPrint).
     '--tpr-zoom': u,
     '--tpr-x': `${x}px`,
     '--tpr-y': `${y}px`,
+    // How far the frame lifted the print, before the look's own bound:
+    // what Dream lake's picture goes up by (index.css, --lake-top).
+    '--tpr-up': `${up}px`,
     '--tpr-w': frame.w,
     '--tpr-h': frame.h,
     // The room the phone's lines take over its foot: down to the lowest
     // (a cleared day's week of stamps, 28px tall), with the sky's lift
     // taken off.
-    '--tpr-room': frame.cy + frame.fare + BELOW.week + 14 - LIFT[print],
+    '--tpr-room': frame.cy + frame.fare + BELOW.week + 14 - lift,
     '--tpr-sky-h': (frame.horizon + 12) / frame.h,
     '--tpr-top': look.band,
     // Its ground, for what stands under the print's foot (plan 250).
