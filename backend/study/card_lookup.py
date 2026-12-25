@@ -1123,6 +1123,14 @@ def _glued_pair(a, b) -> bool:
     return getattr(a, "end", None) == getattr(b, "start", None)
 
 
+def _keeps_on(morphemes, i: int) -> bool:
+    """Whether morphemes[i] is the まくる of しゃべりまくる, glossed."""
+    if morphemes[i].lemma not in ("捲る", "まくる"):
+        return False
+    from study import particle_glosses
+    return particle_glosses._plan_362(morphemes, i) == "まくる"
+
+
 def resolve_morpheme(morphemes, i: int):
     """(level, entry, raw_id) for the deck entry morphemes[i] is, by its
     lemma first and its reading second, or None -- the one way every
@@ -1135,6 +1143,8 @@ def resolve_morpheme(morphemes, i: int):
     if m0.surface == "だから" and i + 2 < len(morphemes) and morphemes[i + 1].surface == "と" \
             and morphemes[i + 2].lemma == "言う":
         return None                         # だからといって: 〜からといって's, no "so, therefore" (plan 306)
+    if _keeps_on(morphemes, i):
+        return None                         # しゃべりまくる: "like mad", no 捲る "to roll up" (plan 362)
     if m0.surface in ("まず", "先ず") and m0.pos == "adverb" and _all_but_denied(morphemes, i):
         # (道に迷うことはまずない, まず不可能だ: "hardly", the N3 先ず's
         # sense -- the N4 まず is "first of all", plan 306)
@@ -1229,7 +1239,44 @@ def resolve_morpheme(morphemes, i: int):
         # deck verb is spelled so (plan 272): 右にまがって is 曲がる, never
         # the 紛う UniDic named.
         return spelled[0]
-    return _kana_verb(morphemes[i], hit, spelled)
+    return _kana_verb(morphemes[i], hit, spelled) or _as_the_deck_writes_it(morphemes, i)
+
+
+# What UniDic files as an adjectival noun and a point is made of
+# (〜そうだ, 〜ようだ, 〜みたいだ): no word of its own.
+_POINTS_OWN_NOUNS = frozenset({"そう", "よう", "みたい", "ふう"})
+
+
+def _as_the_deck_writes_it(morphemes, i: int):
+    """The kana-only card a token spells exactly, where no lemma and no
+    reading reached it (plan 362): ハンサムだ, そっくりです and まあまあ, which
+    UniDic files as adjectival nouns, a part of speech the reading path
+    never asked for; ユニフォーム, whose lemma is ユニホーム; 湖のほとり,
+    whose lemma 辺 is another card. Only a word the page writes as the
+    deck does, of three kana (two in katakana) and one card alone: short
+    ones are letters of something else as often as a word."""
+    m = morphemes[i]
+    if m.pos not in ("noun", "other", "adverb") or m.proper or m.unknown or _has_kanji(m.surface) \
+            or m.surface in _POINTS_OWN_NOUNS or _named_by_a_demonstrative(morphemes, i):
+        return None
+    katakana = _katakana_written(m.surface)
+    if len(m.surface) < (2 if katakana else 3) or (katakana and _foreign_name(m)):
+        return None
+    beside = [n for k, n in ((i - 1, morphemes[i - 1] if i else None),
+                             (i + 1, morphemes[i + 1] if i + 1 < len(morphemes) else None)) if n is not None]
+    if katakana and any(_katakana_written(n.surface) and m.start in (n.end, n.start - len(m.surface)) for n in beside):
+        return None                         # (the スマート of スマートフォン is a piece of a word)
+    if m.surface in ("こんな", "そんな", "あんな", "どんな") and i + 1 < len(morphemes) and morphemes[i + 1].surface == "に":
+        return None                         # (そんなに, どんなに〜ても: the points that say so much)
+    cards = _VOCAB_BY_KANA.get(m.surface, ())
+    if len(cards) != 1:
+        return None
+    level, entry = cards[0]
+    if m.surface not in _reading_variants(entry.get("kana") or ""):
+        return None
+    if entry.get("kanji") and not (m.pos == "adverb" and len(m.surface) >= 4):
+        return None                         # (とりわけ, the 取り分 card: a long adverb has no homophone)
+    return level, entry, vocab_to_id(entry, level)
 
 
 def a_points_own_verb(morphemes, i: int) -> bool:
@@ -2555,7 +2602,7 @@ _PARTNERS = (
     ("澄ます", ("を",), frozenset({"耳", "みみ", "顔", "かお"})),      # 耳をすます
     ("済ます", ("を", "で"), frozenset({"用事", "ようじ", "食事", "しょくじ", "宿題", "しゅくだい", "手続き",
                                     "てつづき", "仕事", "しごと", "昼", "ひる"})),
-    ("降る", ("に",), frozenset({"雨", "あめ", "雪", "ゆき"})),         # 雨にふられる
+    ("降る", ("に", "の"), frozenset({"雨", "あめ", "雪", "ゆき"})),         # 雨にふられる
     ("済む", ("が",), None),                                       # 用事がすんだ
     ("経つ", ("が", "も", "ぐらい", "くらい", "ほど", "まで", ""), _TIMES),  # 二十分ぐらいたって
     ("付く", ("が",), frozenset({"名前", "なまえ", "名", "な", "地名", "傷", "きず", "しみ", "汚れ", "よごれ", "色",
@@ -2699,6 +2746,8 @@ _PARTNERS = (
     ("剥く", ("を",), frozenset({"皮", "かわ", "りんご", "リンゴ", "みかん", "ミカン", "果物", "くだもの", "バナナ",
                                 "玉ねぎ", "たまねぎ", "じゃがいも", "ジャガイモ", "にんじん", "人参", "殻", "から", "梨",
                                 "なし", "桃", "もも", "柿", "かき", "卵", "たまご", "えび", "エビ", "芋", "いも"})),
+    # (あっちむいてほい, こっちむいて: said with no particle, plan 362)
+    ("向く", ("", "を", "に", "へ"), frozenset({"あっち", "こっち", "そっち", "どっち", "あちら", "こちら", "そちら", "どちら"})),
     ("向く", ("を", "に", "へ"), frozenset({"上", "うえ", "前", "まえ", "下", "した", "横", "よこ", "後ろ", "うしろ",
                                          "左", "ひだり", "右", "みぎ", "外", "そと", "空", "そら", "こっち", "そっち",
                                          "あっち", "こちら", "そちら", "あちら", "南", "みなみ", "北", "きた", "東",
@@ -2879,6 +2928,29 @@ def _done_and_left(morphemes, i: int, spelled):
     return transitive[0] if len(transitive) == 1 and len(spelled) > 1 else None
 
 
+def _someone_is_there(morphemes, i: int) -> bool:
+    """Whether いる in kana at morphemes[i] is 居る by how it stands, with
+    no partner named (plan 362): 誰かいるのか; 友達といると and いい子でいる,
+    with someone or as something; いるみたいだ, a clause of its own that goes
+    on. いる？ alone asks as often whether one wants some (要る), and what
+    a noun before it names is the partners' to say (これ、いる？)."""
+    k = i - 1
+    while k >= 0 and morphemes[k].pos == "adverb":
+        k -= 1                              # (まだいるの, ずっといる)
+    if k >= 1 and morphemes[k].surface == "か" and morphemes[k - 1].surface in ("誰", "だれ"):
+        return True
+    if k >= 1 and morphemes[k].surface in ("と", "で") and morphemes[k].pos in ("particle", "auxiliary") \
+            and not morphemes[k].conjunctive:
+        return morphemes[k].surface == "と" and (_alive(morphemes[k - 1].surface) or morphemes[k - 1].pos == "pronoun") \
+            or morphemes[k].pos == "auxiliary"
+    if k >= 0 and morphemes[k].pos != "symbol":
+        return False
+    nxt = morphemes[i + 1] if i + 1 < len(morphemes) else None
+    after = morphemes[i + 2] if i + 2 < len(morphemes) else None
+    return nxt is not None and nxt.pos != "symbol" and not (
+        nxt.surface in ("の", "ん") and (after is None or after.surface in ("？", "?", "か")))
+
+
 def _by_use(morphemes, i: int, spelled):
     """The card of `spelled` the way the verb is used says, where no
     partner names one (plan 272):
@@ -2910,6 +2982,9 @@ def _by_use(morphemes, i: int, spelled):
             and not _clause_has(morphemes, i, ("を", "から")) and (subject is None or _alive(subject[1])):
         # (肩の荷がおりました: a thing comes down, 下りる.)
         return oru
+    if {"居る", "要る"} <= by_kanji.keys() and m.lemma == "居る" and m.surface.startswith("い") \
+            and _someone_is_there(morphemes, i):
+        return by_kanji["居る"]
     if {"泣く", "鳴く"} <= by_kanji.keys():
         words = {w for t in morphemes for w in (t.surface, t.lemma)}
         if not words & _ANIMALS:
@@ -3532,6 +3607,8 @@ def _apologises_for(morphemes, i: int) -> bool:
     prev = morphemes[i - 1]
     if prev.pos == "particle" and prev.conjunctive and prev.surface in ("て", "で"):
         return True
+    if prev.surface in ("ところ", "所") or (prev.surface == "を" and i >= 2 and morphemes[i - 2].surface in ("ところ", "所", "中")):
+        return True                    # お忙しいところ（を）すみません (plan 362)
     k = i - 1
     if prev.surface == "も" and i >= 2 and morphemes[i - 2].surface in ("いつ", "何度", "何回"):
         k = i - 2                      # いつもすみません, 何度もすみません
@@ -3979,6 +4056,24 @@ def _latter_in_kana(lemma: str, said: str) -> dict | None:
     return None
 
 
+def pool_word_in_kana(m) -> dict | None:
+    """The one pool word a token written in kana is read as, by its sound
+    alone (plan 362): カナリア (金糸雀 to JMdict), ジャガイモ (じゃがいも),
+    ありつく. Asked once a part has no card, no point and no line. Four
+    kana at least and a single word read so: a shorter one, or two words
+    (かける), is a guess."""
+    if m.pos not in ("noun", "verb", "adverb", "adjective", "other") or m.proper or _has_kanji(m.surface):
+        return None
+    said = morphology.kata_to_hira(m.surface)
+    forms = _dictionary_forms(said, m.cform) if m.pos in ("verb", "adjective") and m.cform else [said]
+    rows = {}
+    for form in {*forms, *([m.surface] if m.pos not in ("verb", "adjective") else [])}:
+        if len(form) >= 4 and all("ぁ" <= c <= "ヺ" or c == "ー" for c in form):
+            for row in jmdict_db.by_kana(form, limit=3):
+                rows[row["id"]] = row
+    return next(iter(rows.values())) if len(rows) == 1 else None
+
+
 def resolve_pool_morpheme(morphemes, i: int) -> dict | None:
     """The JMdict pool entry morphemes[i] is, by its dictionary form
     first and as written second, or None. Asked only for a token the
@@ -3989,6 +4084,12 @@ def resolve_pool_morpheme(morphemes, i: int) -> dict | None:
     if m.pos in _AFFIX_TAGS:
         return _pool_affix(m, morphemes[i - 1] if i > 0 else None,
                            morphemes[i + 1] if i + 1 < len(morphemes) else None)
+    if _keeps_on(morphemes, i) or (m.pos == "interjection" and m.surface in ("へー", "へぇ")):
+        return None                        # (へー is へえ, "oh?", no へい "yes sir": glossed)
+    if m.surface == "かいな":
+        from study import particle_glosses
+        if not particle_glosses._an_arm(morphemes, i):
+            return None                    # (ほんまかいな: a doubt, glossed, plan 362)
     if m.surface == "それがし" and m.pos == "pronoun":
         return None                        # (a samurai's "I", glossed, plan 272)
     row = _pool_noun_partner(morphemes, i)
@@ -5155,8 +5256,8 @@ def resolve_interjection(m):
     is no 嫌, "unpleasant")."""
     if m.pos not in ("interjection", "filler") or not m.surface or any(is_kanji(c) for c in m.surface):
         return None
-    if m.surface == "あれ":
-        return None                     # "huh?", glossed: no "that one over there" (plan 272)
+    if m.surface in ("あれ", "へー", "へぇ"):
+        return None                     # "huh?", "oh?" (no へい, plan 362), glossed: no "that one over there" (plan 272)
     spellings = _said_as(m.surface)
     for spelled in spellings:
         if spelled in _INTERJECTION_CARDS:
@@ -5792,6 +5893,100 @@ def resolve_pool_whole_word(morphemes, i: int):
                     t.surface for t in morphemes[i:i + n]) in (kana, written):
                 row = jmdict_db.get_by_key(written, kana)
                 return (row, n) if row is not None else None
+    return None
+
+
+# The expressions speech is made of, as the page spells them, each with
+# the card it is -- a deck card by its kana alone, or the JMdict entry it
+# has (plan 362). Their words explain none of them: きりがない is no 切り
+# "a cut", もしかすると no もし and a "makes a question", 何と言っても no
+# 〜といっても. Only what is read whole wherever its letters stand; one
+# that is a clause as often (この前, 何でもない) is not here. An entry
+# ending in ない or いい stands in its forms too: しょうがなかった.
+_EXPRESSIONS: dict[str, tuple[str, str]] = {
+    **{spelled: ("", spelled) for spelled in (
+        "もしかすると", "もしかしたら", "もしかして", "ひょっとすると", "ひょっとしたら", "ひょっとして", "しょうがない",
+        "どうしようもない", "それにしても", "よくも", "やれやれ", "すまん", "ろくでもない", "どうのこうの", "いらっしゃいませ",
+        "どうにかこうにか", "どうにもこうにも", "ともすれば", "おめでとう", "つまらない", "いつのまにか")},
+    "つまんない": ("", "つまらない"), "つまんねえ": ("", "つまらない"), "つまんねー": ("", "つまらない"),
+    "いつの間にか": ("", "いつのまにか"),
+    "しょうがねえ": ("", "しょうがない"), "しょうがねー": ("", "しょうがない"),
+    "しかたがない": ("仕方がない", "しかたがない"), "仕方がない": ("仕方がない", "しかたがない"),
+    "なんてこった": ("何てこった", "なんてこった"), "何てこった": ("何てこった", "なんてこった"),
+    "いずれにせよ": ("何れにせよ", "いずれにせよ"), "いずれにしろ": ("何れにせよ", "いずれにせよ"),
+    "どちらにせよ": ("", "どちらにせよ"), "どっちにしても": ("", "どっちにしても"),
+    "それはそうと": ("其れはそうと", "それはそうと"), "どこもかしこも": ("何処も彼処も", "どこもかしこも"),
+    "何やかや": ("何やかや", "なんやかや"), "なんやかや": ("何やかや", "なんやかや"),
+    "何やかんや": ("何やかんや", "なんやかんや"), "なんやかんや": ("何やかんや", "なんやかんや"),
+    "きりがない": ("切りがない", "きりがない"), "切りがない": ("切りがない", "きりがない"), "キリがない": ("切りがない", "きりがない"),
+    "何が何でも": ("何が何でも", "なにがなんでも"), "なにがなんでも": ("何が何でも", "なにがなんでも"),
+    "何から何まで": ("何から何まで", "なにからなにまで"), "なにからなにまで": ("何から何まで", "なにからなにまで"),
+    "何はともあれ": ("何はともあれ", "なにはともあれ"), "なにはともあれ": ("何はともあれ", "なにはともあれ"),
+    "言わずもがな": ("言わずもがな", "いわずもがな"), "いわずもがな": ("言わずもがな", "いわずもがな"),
+    "今のところ": ("今のところ", "いまのところ"), "いまのところ": ("今のところ", "いまのところ"),
+    "思いのほか": ("思いのほか", "おもいのほか"), "思いの外": ("思いのほか", "おもいのほか"), "おもいのほか": ("思いのほか", "おもいのほか"),
+    "さもないと": ("然も無いと", "さもないと"), "ざまあみろ": ("ざまあ見ろ", "ざまあみろ"), "ざまみろ": ("ざまあ見ろ", "ざまあみろ"),
+    "ざまあみやがれ": ("様あ見やがれ", "ざまあみやがれ"),
+    "何でもかんでも": ("何でもかんでも", "なんでもかんでも"), "なんでもかんでも": ("何でもかんでも", "なんでもかんでも"),
+    "誰も彼も": ("誰も彼も", "だれもかれも"), "だれもかれも": ("誰も彼も", "だれもかれも"), "誰もかれも": ("誰も彼も", "だれもかれも"),
+    "なにもかも": ("何もかも", "なにもかも"), "何もかも": ("何もかも", "なにもかも"),
+    "どうってことない": ("どうって事ない", "どうってことない"), "どうってことはない": ("どうって事ない", "どうってことない"),
+    "なんてことない": ("何てことない", "なんてことない"), "なんてことはない": ("何てことない", "なんてことない"),
+    "何としても": ("何としても", "なんとしても"), "なんとしても": ("何としても", "なんとしても"),
+    "どうでもいい": ("どうでも良い", "どうでもいい"), "どうでもよい": ("どうでも良い", "どうでもいい"),
+    "一か八か": ("一か八か", "いちかばちか"), "いちかばちか": ("一か八か", "いちかばちか"),
+    "いい加減にしろ": ("いい加減にしろ", "いいかげんにしろ"), "いいかげんにしろ": ("いい加減にしろ", "いいかげんにしろ"),
+    "知ったことか": ("知ったことか", "しったことか"), "目いっぱい": ("目一杯", "めいっぱい"), "めいっぱい": ("目一杯", "めいっぱい"),
+    "なんといっても": ("何と言っても", "なんといっても"), "何といっても": ("何と言っても", "なんといっても"),
+    "何と言っても": ("何と言っても", "なんといっても"), "なんと言っても": ("何と言っても", "なんといっても"),
+    "それもそのはず": ("其れも其のはず", "それもそのはず"), "そのくせ": ("その癖", "そのくせ"), "どうりで": ("道理で", "どうりで"),
+    "この際": ("この際", "このさい"), "おやすみなさい": ("お休みなさい", "おやすみなさい"), "お休みなさい": ("お休みなさい", "おやすみなさい"),
+    "お待たせしました": ("", "おまたせしました"), "おまたせしました": ("", "おまたせしました"),
+    "間違いない": ("間違いない", "まちがいない"), "まちがいない": ("間違いない", "まちがいない"),
+    "ばかやろう": ("馬鹿野郎", "ばかやろう"), "バカ野郎": ("馬鹿野郎", "ばかやろう"), "馬鹿野郎": ("馬鹿野郎", "ばかやろう"),
+    "バカヤロー": ("馬鹿野郎", "ばかやろう"), "このやろう": ("この野郎", "このやろう"), "この野郎": ("この野郎", "このやろう"),
+    "こんちくしょう": ("こん畜生", "こんちくしょう"),
+}
+# The ones that open what is said; inside a clause their letters are its
+# words: 健康にもよくもないが, その道理で, ズボンのそのくせ.
+_OPENS_ONLY = frozenset({"よくも", "すまん", "やれやれ", "そのくせ", "どうりで", "さもないと", "それもそのはず", "ともすれば"})
+_EXPRESSION_MAX = 7
+
+
+def resolve_expression(morphemes, i: int):
+    """((level, entry, raw_id) or None, row or None, n) for one of
+    _EXPRESSIONS spelled from morphemes[i], the longest that fits, or
+    None. しょうがない and しかたがない after a て are 〜てしかたがない's.
+    (しようがない is 〜ようがない's as often, and 申し訳ありません is
+    explained by its own words: neither is here.)"""
+    before = morphemes[i - 1] if i > 0 else None
+    for n in range(min(_EXPRESSION_MAX, len(morphemes) - i), 1, -1):
+        run = morphemes[i:i + n]
+        if any(m.pos == "symbol" for m in run):
+            continue
+        said = "".join(m.surface for m in run)
+        if said not in _EXPRESSIONS and run[-1].lemma in ("ない", "無い", "良い", "いい") and run[-1].pos in ("auxiliary", "adjective"):
+            ending = "ない" if run[-1].lemma in ("ない", "無い") else "いい"
+            said = "".join(m.surface for m in run[:-1]) + ending
+        if said not in _EXPRESSIONS:
+            continue
+        if said in _OPENS_ONLY and before is not None and before.pos != "symbol":
+            continue
+        kanji, kana = _EXPRESSIONS[said]
+        if kana in ("しょうがない", "しかたがない") and before is not None and (
+                before.surface in ("て", "で", "ちゃ", "くて") or before.pos == "verb"):
+            continue
+        if said == "よくも" and i + n < len(morphemes) and morphemes[i + n].surface in ("悪く", "わるく", "ない", "なく"):
+            continue                        # (よくも悪くも, "for better or worse")
+        if said == "間違いない" and before is not None and before.surface in ("の", "が"):
+            continue
+        cards = [(level, entry) for level, entry in _VOCAB_BY_KANA.get(kana, ()) if entry.get("kana") == kana and not entry.get("kanji")]
+        if cards:
+            level, entry = min(cards, key=lambda c: _level_rank(c[0]))
+            return (level, entry, vocab_to_id(entry, level)), None, n
+        row = jmdict_db.get_by_key(kanji, kana)
+        if row is not None:
+            return None, row, n
     return None
 
 

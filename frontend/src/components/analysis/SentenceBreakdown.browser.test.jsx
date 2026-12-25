@@ -534,7 +534,8 @@ describe('SentenceBreakdown', () => {
       grammar: [{ ...WA, start: 2, end: 3, segments: [[2, 3]] }],
       tokens: [tokenFixture(), particleFixture({ grammar: [WA] })],
     }
-    await render(withLang(<SentenceBreakdown analysis={analysis} t={T} layout="rows" onTokenClick={vi.fn()} onGrammarOpen={vi.fn()} />))
+    const onGrammarOpen = vi.fn()
+    await render(withLang(<SentenceBreakdown analysis={analysis} t={T} layout="rows" onTokenClick={vi.fn()} onGrammarOpen={onGrammarOpen} />))
     const line = document.querySelector('.bkd-line')
     expect(line.classList.contains('bkd-line--numbered')).toBe(true)
     const frames = [...line.querySelectorAll('.bkd-frame')]
@@ -542,8 +543,13 @@ describe('SentenceBreakdown', () => {
     // A hairline, and no number (plan 325).
     expect(frames[0].querySelector('.bkd-frame__n')).toBeNull()
     expect(frames[0].textContent).toBe('は')
-    // The word the point is not written on stands outside the frame.
-    expect(line.querySelector('.bkd-frame .bkd-tok--door')).toBeNull()
+    // The word the point is not written on stands outside the frame, and
+    // the rule's own word is a door to the rule (plan 362).
+    const door = line.querySelector('.bkd-frame .bkd-tok--door')
+    expect(door.textContent).toBe('は')
+    door.click()
+    expect(onGrammarOpen).toHaveBeenCalledTimes(1)
+    expect(onGrammarOpen.mock.calls[0][0].raw_id).toBe('grammar_N5_は')
   })
 
   it('a mark never starts a line: it stands with the word before it', async () => {

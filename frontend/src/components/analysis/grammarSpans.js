@@ -55,3 +55,38 @@ export function numberedPointsOf(analysis) {
 export function pointKey(point) {
   return point ? `${point.raw_id}_${point.start}` : null
 }
+
+// ── The line, cut into what stands together (plan 362) ─────────
+// What a line is drawn from, on the subtitle, the lyrics and the
+// breakdown alike: units that never part over two lines. A unit is a
+// word, or the run of words one point is written on -- framed -- or a
+// particle no point is written on, framed on its own (`loose`, tokens.js's
+// isLooseRule). A closing mark stands with what comes before it and an
+// opening bracket with what comes after (the 禁則 a page keeps): 鏡の中の
+// あんたが、 left its 、 alone on a line of its own. A blank goes with the
+// word before it. Every token is in exactly one unit, in the line's
+// order, by its index: [{lead, run, tail, framed}].
+const OPENS = /^[「『（(【〔［[〈《“‘｢]+$/u
+export function lineUnits(tokens, points, { isMark, loose }) {
+  const owner = tokens.map(w => points.findIndex(p => coversToken(p, w)))
+  const out = []
+  let lead = []
+  for (let i = 0; i < tokens.length;) {
+    if (owner[i] === -1 && isMark(tokens[i])) {
+      const last = out[out.length - 1]
+      if (last && !lead.length && !OPENS.test(tokens[i].surface ?? '')) last.tail.push(i)
+      else lead.push(i)
+      i += 1
+      continue
+    }
+    let j = i
+    while (owner[i] !== -1 && j + 1 < tokens.length && owner[j + 1] === owner[i]) j += 1
+    const run = []
+    for (let k = i; k <= j; k += 1) run.push(k)
+    out.push({ lead, run, tail: [], framed: owner[i] !== -1 || Boolean(loose?.(tokens[i])) })
+    lead = []
+    i = j + 1
+  }
+  if (lead.length) out.push({ lead: [], run: lead, tail: [], framed: false })
+  return out
+}

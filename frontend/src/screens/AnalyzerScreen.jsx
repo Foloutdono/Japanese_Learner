@@ -24,13 +24,13 @@ import { createPlayhead } from '../components/analysis/playhead'
 import { passageTiming } from '../components/analysis/wordTimes'
 import { ExplainPanel, ExplainSheet } from '../components/analysis/ExplainPanel'
 import { GrammarPoints } from '../components/analysis/GrammarPoints'
-import { coversToken, numberedPointsOf } from '../components/analysis/grammarSpans'
+import { numberedPointsOf } from '../components/analysis/grammarSpans'
 import { useLight } from '../components/analysis/useLight'
 import { useLineFit } from '../components/analysis/useLineFit'
 import { useStageClaim } from '../stores/stage'
 import { Dots } from '../components/ui/Loading'
 import { DictionaryLookupSheet, DictionaryLookupBody } from '../components/dictionary/DictionaryDetail'
-import { grammarLookup, lookupKey, tokenLookup } from '../components/analysis/lookup'
+import { grammarLookup, lineLookup, lookupKey, tokenLookup } from '../components/analysis/lookup'
 import { prefetchLookup } from '../lib/dictionaryLookup'
 import { useMining } from '../components/analysis/useMining'
 import { useFavorites } from '../hooks/useFavorites'
@@ -587,7 +587,8 @@ export default function AnalyzerScreen({ session }) {
     for (const sentence of [sentences[focusIndex], sentences[focusIndex + 1]]) {
       for (const tok of sentence?.tokens ?? sentence?.words ?? []) {
         const target = tokenLookup(tok)
-        if (target) prefetchLookup(session, { ...target, lang })
+        // (a part the breakdown explains itself is in hand already)
+        if (target && target.category !== 'part') prefetchLookup(session, { ...target, lang })
       }
     }
   }, [wide, sentences, focusIndex, session, lang])
@@ -1378,7 +1379,7 @@ export default function AnalyzerScreen({ session }) {
   // On the video desk a grammar point's lesson opens in the grammar
   // face, its ✕ giving the list back; the card face keeps the word.
   const pointEntry = media && lookup?.category === 'grammar' ? lookup : null
-  const deskEntry = (pointEntry ? null : lookup) ?? tokenLookup(stageToken)
+  const deskEntry = (pointEntry ? null : lookup) ?? lineLookup(stageToken, focused)
   const explainShown = side === 'explain'
   const hasExplanation = Boolean(focused?.explanation)
   // What a question about the sentence carries (plan 220): the sentence,
@@ -1848,9 +1849,10 @@ export default function AnalyzerScreen({ session }) {
   function openTokenAt(i) {
     const tok = stageTokens[i]
     if (!tok) return
-    // A word opens its entry; a particle, the marker it is.
-    const target = tokenLookup(tok)
-      ?? grammarLookup(points.find(g => g.kind === 'marker' && coversToken(g, tok)))
+    // Every part of the line opens something (plan 362): a word its
+    // entry, a rule's word its rule, and what neither explains -- a name,
+    // え, the の that closes the line -- the card of what it says there.
+    const target = lineLookup(tok, focused)
     if (!target) return
     playerRef.current?.pause()
     setLookup(target)

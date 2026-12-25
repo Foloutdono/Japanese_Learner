@@ -30354,6 +30354,12 @@ button.brd-stn { cursor: pointer; }
   display: inline-flex;
   align-items: flex-start;
 }
+/* A mark with the words it stands beside (plan 362, grammarSpans.js's
+   lineUnits): a line never opens on 、, nor ends on 「. */
+.anl-subs__keep {
+  display: inline-flex;
+  align-items: flex-end;
+}
 .anl-subs__words > .tok:not(:first-child) {
   padding-left: 0;
   border-top-left-radius: 0;

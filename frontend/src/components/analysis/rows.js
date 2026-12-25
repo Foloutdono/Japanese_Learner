@@ -127,8 +127,11 @@ export function wordTileRows(analysis) {
   return wordRowsOf(analysis).filter(row => JAPANESE.test(row.surface))
 }
 
-/** Whether a word is new to the learner: no card studied yet. */
+/** Whether a word is new to the learner: no card studied yet. A part the
+ *  breakdown explains itself -- え, a name, a number (plan 362) -- has no
+ *  card to study, and is not a word to learn. */
 export function isFreshWord(row) {
+  if (!row.head.vocab_match && row.head.gloss) return false
   const state = tokState(row.head)
   return state === 'unknown' || state === 'offdeck'
 }

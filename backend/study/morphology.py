@@ -1814,6 +1814,78 @@ def _sleep(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list]:
     return [out[k] for k in keep], [out_t[k] for k in keep]
 
 
+def _miscut_speech(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list]:
+    """Six cuts UniDic makes of plain speech (plan 362), each told by
+    the words it leaves behind:
+
+    - 見てらんない is 見て + いられない said short, no 蘭 or ラン: a らん
+      between a て and a ない is られ, "can";
+    - 皮ごと is 皮 + ごと, "skin and all", no 皮籠 "a hide box" and と;
+    - 降ってはやみ、 is 止む: what a 〜ては goes on to is a verb, no 闇
+      "darkness";
+    - いてっ and いてて are 痛い cried out, no 居る and a て;
+    - あのやろう with no pause is あの + 野郎, no "um, let's do it";
+    - 分かったって！ closes its sentence on た + って, "I said I get it" or
+      "they did, I hear": たって, "even if", leaves its sentence open."""
+    from dataclasses import replace
+
+    out, out_t = [], []
+    k = 0
+    while k < len(morphemes):
+        m, tag = morphemes[k], tags[k]
+        prev = out[-1] if out else None
+        nxt = morphemes[k + 1] if k + 1 < len(morphemes) else None
+        if m.surface == "らん" and prev is not None and prev.conjunctive and prev.surface in ("て", "で") \
+                and nxt is not None and nxt.lemma in ("無い", "ない") and _glued(prev, m) and _glued(m, nxt):
+            m = replace(m, pos="auxiliary", lemma="られる", reading="らん", lemma_reading="られる", ctype="助動詞-レル",
+                        cform="未然形-撥音便", auxiliary_use=True, unknown=False)
+            tag = ("助動詞", "*", "")
+        elif m.pos == "noun" and len(m.surface) > 1 and m.surface.endswith("ご") and m.lemma.endswith("籠") \
+                and nxt is not None and nxt.surface == "と" and nxt.pos == "particle" and _glued(m, nxt):
+            cut = m.end - 1
+            head = m.surface[:-1]
+            said = m.reading[:-1]
+            out.append(replace(m, surface=head, end=cut, lemma=head, reading=said, lemma_reading=said, kana=m.kana[:-1]))
+            out_t.append(tag)
+            out.append(replace(nxt, surface="ごと", start=cut, end=nxt.end, pos="suffix", lemma="ごと", reading="ごと",
+                               lemma_reading="ごと", kana="ゴト"))
+            out_t.append(("接尾辞", "名詞的", "一般"))
+            k += 2
+            continue
+        elif m.surface in ("たって", "だって") and m.pos == "particle" and prev is not None \
+                and prev.cform.startswith("連用形") and prev.pos in ("verb", "adjective", "auxiliary") \
+                and (nxt is None or (nxt.pos == "symbol" and nxt.surface not in ("、", "，")) or nxt.surface in ("よ", "さ", "ね")):
+            cut = m.start + 1
+            out.append(replace(m, surface=m.surface[0], end=cut, pos="auxiliary", lemma="た", reading=m.surface[0],
+                               lemma_reading="た", kana=kata_of(m.surface[0]), ctype="助動詞-タ", cform="終止形-一般"))
+            out_t.append(("助動詞", "*", ""))
+            out.append(replace(m, surface="って", start=cut, lemma="って", reading="って", lemma_reading="って", kana="ッテ"))
+            out_t.append(tag)
+            k += 1
+            continue
+        elif m.surface == "あの" and m.pos == "interjection" and nxt is not None and nxt.surface in ("やろう", "やろー") and _glued(m, nxt):
+            m = replace(m, pos="adnominal", lemma="あの")
+            tag = ("連体詞", "*", "")
+        elif m.surface == "やみ" and m.lemma == "闇" and len(out) >= 2 and prev.surface == "は" and out[-2].conjunctive \
+                and (nxt is None or nxt.pos == "symbol"):
+            m = replace(m, pos="verb", lemma="止む", lemma_reading="やむ", ctype="五段-マ行", cform="連用形-一般", goshu="和")
+            tag = ("動詞", "一般", "")
+        elif m.surface == "い" and m.lemma == "居る" and (prev is None or prev.pos == "symbol") and nxt is not None \
+                and nxt.surface in ("てっ", "てて", "てー", "てぇ", "てえ") and _glued(m, nxt) \
+                and (k + 2 >= len(morphemes) or morphemes[k + 2].pos == "symbol"):
+            surface = m.surface + nxt.surface
+            out.append(replace(m, surface=surface, end=nxt.end, pos="adjective", lemma="痛い", reading=surface.replace("ー", "え"),
+                               lemma_reading="いたい", kana=kata_of(surface), ctype="形容詞", cform="終止形-一般",
+                               auxiliary_use=False, goshu="和"))
+            out_t.append(("形容詞", "一般", ""))
+            k += 2
+            continue
+        out.append(m)
+        out_t.append(tag)
+        k += 1
+    return out, out_t
+
+
 def _went(morphemes: list[Morpheme]) -> list[Morpheme]:
     """行っ read as 行う, "to carry out", where nothing is carried out
     (plan 272). 行った and 行って are 行く's forms and 行う's alike, and
@@ -7274,6 +7346,7 @@ def tokenize(text: str, plain: bool = False, before: str = "", after: str = "") 
         morphemes, tags = _named_animals(morphemes, tags)
         morphemes, tags = _pet_names(morphemes, tags)
         morphemes, tags = _names_kept(morphemes, tags)
+        morphemes, tags = _miscut_speech(morphemes, tags)
         return _in_context(morphemes, tags)
     except Exception:  # pragma: no cover - defensive only
         logger.warning("morphology.tokenize failed on input; caller should fall back", exc_info=True)

@@ -28,24 +28,51 @@ export function isPoolWord(tok) {
 // The token's state on the line (canvas AnalyzerResult): a word the
 // SRS says the learner has mastered, one being learned (or due back),
 // one never started, one the course has no card for (a proper noun,
-// JMdict-only vocabulary), and a particle or a mark — which carries
-// no rule at all. The state is a 2px rule under the word in the
-// state's own ink, never an ink change on the word itself.
+// JMdict-only vocabulary, since plan 362 a pronoun or an interjection
+// too), and a particle or a mark — which carries no rule at all. The
+// state is a 2px rule under the word in the state's own ink, never an
+// ink change on the word itself.
 //
 // A JMdict pool word (plan 148) keeps the off-deck rule until the
 // learner takes it up, whatever its part of speech: 真っさら (a
 // な-adjective's stem, which the tokenizer leaves unnamed) and さらば (an
 // interjection) are words with a meaning and a card, not scaffolding.
-const PARTICLE_POS = new Set(['particle', 'symbol', 'auxiliary', 'punctuation', 'conjunction', 'suffix', 'prefix', 'copula'])
+const RULE_POS = new Set(['particle', 'auxiliary', 'copula', 'expression'])
+const MARK_POS = new Set(['symbol', 'punctuation'])
 const HAS_KANJI = /[一-龯々]/
+const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー]/u
 export function tokState(tok) {
   const status = tok.vocab_match?.stats?.status
   if (status === 'mastered') return 'mastered'
   if (status === 'learning' || status === 'due') return 'learning'
   if (isPoolWord(tok) && (!status || status === 'not_started')) return 'offdeck'
   if (status) return 'unknown'
-  if (!tok.pos || PARTICLE_POS.has(tok.pos) || !CONTENT_POS.has(tok.pos)) return 'particle'
-  return 'offdeck'
+  if (CONTENT_POS.has(tok.pos)) return 'offdeck'
+  // (any word, since plan 362: あんた, a pronoun, and え, an interjection,
+  // were drawn as scaffolding, with no rule and nothing to press)
+  return tok.pos && !RULE_POS.has(tok.pos) && isWritten(tok) ? 'offdeck' : 'particle'
+}
+
+// Whether a token is a part of what the line says -- a word, a particle,
+// an ending -- and not a mark, a blank, or a word of a song in Latin
+// letters the breakdown has nothing for (plan 362).
+export function isWritten(tok) {
+  if (!tok || MARK_POS.has(tok.pos)) return false
+  return JAPANESE.test(tok.surface ?? '') || Boolean(tok.gloss)
+}
+
+// Whether a token is a mark -- 、 。 ！ 」 -- which stands with the word
+// before it and never opens a line (the 禁則 a page keeps).
+export function isMark(tok) {
+  return MARK_POS.has(tok?.pos)
+}
+
+// Whether a token is a particle or an ending no point of the sentence is
+// written on (plan 362): the で that opens で、行くの？, the き of 良き友.
+// It is framed as a rule's words are -- it is one, with a card of its
+// own rather than a lesson -- where a word takes a rule under it.
+export function isLooseRule(tok) {
+  return !tok?.vocab_match && RULE_POS.has(tok?.pos) && isWritten(tok)
 }
 
 // The reading printed over a token on the line: only over a word

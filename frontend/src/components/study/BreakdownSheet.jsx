@@ -4,7 +4,7 @@ import { useLang } from '../../LangContext'
 import { Sheet } from '../chrome/Sheet'
 import { TextLinesIcon } from '../ui/Icons'
 import { SentenceBreakdown } from '../analysis/SentenceBreakdown'
-import { vocabLookup, grammarLookup, lookupKey } from '../analysis/lookup'
+import { wordLookup, grammarLookup, lookupKey } from '../analysis/lookup'
 import { DictionaryLookupSheet } from '../dictionary/DictionaryDetail'
 
 // A grammar card's sentence taken apart, in a sheet over the run: the
@@ -40,7 +40,7 @@ export function BreakdownSheet({ sentence, translation, session, onClose }) {
         ? (
           <SentenceBreakdown
             analysis={analysis} layout="rows" translation={translation} sentenceText={sentence} t={t}
-            onTokenClick={w => setLookup(vocabLookup(w))}
+            onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
             onGrammarOpen={g => setLookup(grammarLookup(g))}
           />
         )

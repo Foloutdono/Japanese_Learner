@@ -1882,8 +1882,9 @@ class ChatAndStreamWordTests(unittest.TestCase):
         # じゃあ opening a clause is "well then", after それ too.
         self.assertIsNotNone(token_of("じゃあ、行こうか。", "じゃあ")["vocab_match"])
         self.assertIsNotNone(token_of("それじゃあこのメモを渡してください。", "じゃあ")["vocab_match"])
-        # だろうが before a full stop is "though", no insisting.
-        self.assertNotIn("gloss", token_of("おおっぴらには普通言わないだろうが。", "が"))
+        # だろうが before a full stop is "though", no insisting: what is left
+        # unsaid (plan 362).
+        self.assertTrue(gloss_of("おおっぴらには普通言わないだろうが。", "が").startswith("(sentence end) though"))
 
     def test_an_imperative_read_as_a_causative(self) -> None:
         token = token_of("Yeah　鳴らせ　鳴らせ　そのギターを", "鳴らせ")
@@ -2140,9 +2141,10 @@ class ThirdReviewWordTests(unittest.TestCase):
                                          ("おぬし、なかなかやるのう。", "のう", "(old-fashioned)")):
             with self.subTest(sentence=sentence):
                 self.assertTrue(gloss_of(sentence, surface).startswith(start))
-        # A え UniDic cut from a page of kana (いまえきついたよ, 駅) says
-        # nothing, and 呼んじゃ's じゃ is では said short, no old copula.
-        self.assertEqual(gloss_of("いまえきついたよー", "え"), "")
+        # A え UniDic cut from a page of kana (いまえきついたよ, 駅) is a piece
+        # of the word beside it and no "eh?" (plan 362), and 呼んじゃ's じゃ is
+        # では said short, no old copula.
+        self.assertTrue(gloss_of("いまえきついたよー", "え").startswith("a piece of the word beside it"))
         self.assertFalse(gloss_of("下の名前で呼んじゃ。", "じゃ").startswith("(old"))
 
     def test_a_time_of_day(self) -> None:
@@ -2325,7 +2327,8 @@ class FourthReviewWordTests(unittest.TestCase):
         self.assertTrue(gloss_of("美味しいやん。", "やん").startswith("(Kansai) isn't it"))
         self.assertTrue(gloss_of("なんでやねん。", "や").startswith("(Kansai) is"))
         self.assertTrue(gloss_of("なんでやねん。", "ねん").startswith("(Kansai) explains"))
-        self.assertEqual(gloss_of("祖父はいつも何やかやぶつぶつ不平を言っていた。", "や"), "")
+        # (何やかや is one expression, "this and that", plan 362)
+        self.assertEqual(token_of("祖父はいつも何やかやぶつぶつ不平を言っていた。", "何やかや")["reading"], "なんやかや")
         self.assertEqual(token_of("聞いてへん。", "へん")["pos"], "auxiliary")
         # A door that will not open takes が; the rain that stopped is 止む.
         self.assertEqual(card_of("ドアがあかん。", "あか"), "vocab_N5_開く_あく")
@@ -3373,7 +3376,10 @@ class SegmentationRoundWordTests(unittest.TestCase):
         self.assertTrue(meaning("小説を何度も読み込んだ。", "読み込ん").startswith("to read thoroughly"))
         self.assertTrue(meaning("契約に定めのある場合を除く。", "定め").startswith("provision"))
         self.assertFalse(meaning("それも運命の定めだ。", "定め").startswith("provision"))
-        self.assertTrue(meaning("この服はあなたにぴったりだ。", "ぴったり").startswith("perfectly (suited)"))
+        self.assertTrue(meaning("このパンはカチカチだ。", "カチカチ").startswith("dry and hard"))
+        self.assertTrue(meaning("時計がカチカチ鳴る。", "カチカチ").startswith("ticktock"))
+        # (ぴったり is the deck's own card, its three senses on it, plan 362)
+        self.assertEqual(token_of("この服はあなたにぴったりだ。", "ぴったり")["vocab_match"]["raw_id"], "vocab_N3__ぴったり")
         self.assertEqual(token_of("家族が社会の基礎をなす。", "なす")["vocab_match"]["entry"]["kanji"], "成す")
         self.assertEqual(token_of("悪事をなす者。", "なす")["vocab_match"]["entry"]["kanji"], "為す")
 
@@ -3427,7 +3433,8 @@ class SegmentationRoundWordTests(unittest.TestCase):
         self.assertTrue(meaning("地獄の火の車に乗せられた罪人。").startswith("fiery chariot"))
 
     def test_a_demonstrative_opens_a_noun(self) -> None:
-        self.assertEqual(token_of("このやろう、覚えてろ！", "やろう")["vocab_match"]["entry"]["kanji"], "野郎")
+        self.assertEqual(token_of("このやろう、覚えてろ！", "このやろう")["vocab_match"]["entry"]["kanji"], "この野郎")
+        self.assertEqual(token_of("あのやろう、覚えてろ！", "やろう")["vocab_match"]["entry"]["kanji"], "野郎")
         self.assertEqual(token_of("みんなでやろう。", "やろう")["vocab_match"]["raw_id"], "vocab_N5__やる")
         self.assertEqual(token_of("よりによって試験の日に熱が出た。", "よりによって")["vocab_match"]["entry"]["kanji"],
                          "選りによって")
@@ -3824,7 +3831,7 @@ class WhatTheSentenceSaysTests(unittest.TestCase):
         for sentence, surface, kanji in (("七時ごろ学校へ行きます。", "ごろ", "頃"), ("魚を三びき買った。", "びき", "匹"),
                                          ("最近は疲れ気味で食欲もない。", "気味", "気味"),
                                          ("大会は予定どおり行われました。", "どおり", "通り"),
-                                         ("ほんと？うれしい！", "ほんと", ""), ("そうなんだ。バイトならしょうがないね。", "しょう", "仕様")):
+                                         ("ほんと？うれしい！", "ほんと", ""), ("そうなんだ。バイトならしょうがないね。", "しょうがない", "")):
             with self.subTest(sentence=sentence):
                 self.assertEqual(self.card(sentence, surface), kanji)
         self.assertEqual(self.card("ジョーンは姉さんと同じように魅力がある。", "姉"), "姉")
@@ -5196,7 +5203,7 @@ class WhatTheSecondPassGlossedTests(unittest.TestCase):
 
     def test_glossed(self) -> None:
         for sentence, surface, opening in (
-                ("申請の手続きは郵送でもできるとのことだった。", "と", "(とのこと)"),
+                ("申請の手続きは郵送でもできるとのことで、安心した。", "と", "(とのこと)"),
                 ("会員の情報を漏らしたとなれば、処分だけではすまないだろう。", "と", "(となると"),
                 ("職場の会話を録音するとなると、同意の問題も出てきますね。", "と", "(となると"),
                 ("売店の営業は正午までとさせていただきます。", "と", "(before する"),

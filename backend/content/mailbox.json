@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "every-part",
+      "kind": "update",
+      "date": "2026-12-25",
+      "title": {
+        "en": "The analyzer explains every part of a line",
+        "fr": "L’analyseur explique chaque morceau d’une ligne",
+        "es": "El analizador explica cada parte de una línea",
+        "id": "Penganalisis menjelaskan setiap bagian baris"
+      },
+      "lead": {
+        "en": "Particles, endings, interjections, dialect: every part of a sentence now lights up, and a tap opens a card that says what it does.",
+        "fr": "Particules, terminaisons, interjections, dialecte : chaque morceau d’une phrase s’allume maintenant, et une touche ouvre une carte qui dit à quoi il sert.",
+        "es": "Partículas, terminaciones, interjecciones, dialecto: cada parte de una oración ahora se ilumina, y un toque abre una tarjeta que dice para qué sirve.",
+        "id": "Partikel, akhiran, kata seru, dialek: setiap bagian kalimat kini menyala, dan satu ketukan membuka kartu yang menjelaskan fungsinya."
+      },
+      "body": {
+        "en": "Set phrases such as きりがない or もしかすると are read whole, and a verb in kana that could be several words shows each of them. When a part has more than one use and the line does not say which, its card names them all.",
+        "fr": "Les expressions toutes faites comme きりがない ou もしかすると sont lues d’un bloc, et un verbe en kana qui peut être plusieurs mots les montre tous. Quand un morceau a plusieurs emplois et que la ligne ne dit pas lequel, sa carte les nomme tous.",
+        "es": "Las expresiones hechas como きりがない o もしかすると se leen enteras, y un verbo en kana que puede ser varias palabras las muestra todas. Cuando una parte tiene más de un uso y la línea no dice cuál, su tarjeta los nombra todos.",
+        "id": "Ungkapan tetap seperti きりがない atau もしかすると dibaca utuh, dan kata kerja dalam kana yang bisa berarti beberapa kata menampilkan semuanya. Jika suatu bagian punya lebih dari satu fungsi dan barisnya tidak menunjukkan yang mana, kartunya menyebut semuanya."
+      },
+      "action": {
+        "to": "/dictionary/analyzer",
+        "label": {
+          "en": "Open the analyzer",
+          "fr": "Ouvrir l’analyseur",
+          "es": "Abrir el analizador",
+          "id": "Buka penganalisis"
+        }
+      }
+    },
+    {
       "id": "two-bars",
       "kind": "update",
       "date": "2026-12-24",

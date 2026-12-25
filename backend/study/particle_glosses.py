@@ -73,6 +73,130 @@ def _opens(morphemes, i: int) -> bool:
     return i == 0 or (morphemes[i - 1].pos == "symbol" and morphemes[i - 1].surface in _MARKS)
 
 
+# What closes or carries on a sentence after the copula じゃ (plan 362):
+# そうじゃな, 雨じゃから, 昔じゃが, いい天気じゃのう.
+_AFTER_JA = frozenset({"の", "のう", "のお", "のぉ", "のぅ", "な", "なあ", "なぁ", "ね", "ねえ", "よ", "ぞ", "ぜ", "わ", "わい",
+                       "が", "から", "けど", "けれど", "けん", "けえ", "し", "と", "って", "か", "ろう", "ろ"})
+
+
+# What a な-adjective's な stands before, a noun or の apart.
+_AFTER_NA = frozenset({"だけ", "ほど", "くらい", "ぐらい", "ばかり"})
+
+
+def _plan_362(morphemes, i: int) -> str | None:
+    """The key of a part whose neighbours make a construction of it that
+    no lesson teaches (plan 362): each is told by the words around it,
+    never by its letter."""
+    m = morphemes[i]
+    at = lambda k: morphemes[k] if 0 <= k < len(morphemes) else None
+    said = lambda k: at(k).surface if at(k) is not None else ""
+    prev, nxt = at(i - 1), at(i + 1)
+    ends = lambda k: at(k) is None or at(k).pos == "symbol" or (at(k).pos == "particle" and at(k).surface in ("よ", "さ", "ね"))
+    if prev is None:
+        if m.surface in ("て", "って") and said(1) in ("いう", "言う", "いっ", "言っ") and m.pos == "particle":
+            return "て_go_on"               # ていうか、誰？
+        return None
+    predicate = prev.pos in ("verb", "adjective", "auxiliary")
+    if m.surface == "と" and said(i + 1) == "も" and predicate and prev.cform.startswith("終止形") and ends(i + 2):
+        return "とも_end"                   # もちろんいいとも。
+    if m.surface == "も" and prev.surface == "と" and i >= 2 and morphemes[i - 2].pos in ("verb", "adjective", "auxiliary") \
+            and morphemes[i - 2].cform.startswith("終止形") and ends(i + 1):
+        return "とも_end"
+    if m.surface == "わ" and m.pos == "particle" and predicate:
+        listed = [k for k in range(1, len(morphemes)) if morphemes[k].surface == "わ" and morphemes[k].pos == "particle"
+                  and morphemes[k - 1].pos in ("verb", "adjective", "auxiliary") and not any(
+                      t.pos == "symbol" and t.surface in "。！？!?" for t in morphemes[min(i, k):max(i, k)])]
+        if len(listed) > 1:
+            return "わ_list"                # 雨は降るわ風は吹くわで
+    if m.surface == "で" and prev.surface == "わ" and prev.pos == "particle" and _plan_362(morphemes, i - 1) == "わ_list":
+        return "わ_with"
+    if (m.surface, said(i + 1)) == ("だ", "の") or (prev.surface, m.surface) == ("だ", "の"):
+        pairs = [k for k in range(len(morphemes) - 1) if morphemes[k].surface == "だ" and morphemes[k + 1].surface == "の"]
+        if len(pairs) > 1 and (i in pairs or i - 1 in pairs):
+            return "だの"                   # 肉だの魚だの
+    if m.surface == "で" and prev.surface == "た" and i >= 2 and any(
+            morphemes[k].surface in ("たら", "だら") and k >= 1 and morphemes[k - 1].lemma == morphemes[i - 2].lemma for k in range(i - 1)):
+        return "たで"                       # 行ったら行ったで
+    if m.conjunctive and m.surface in ("て", "で") and nxt is not None:
+        if nxt.lemma in ("遣る", "やる") and nxt.pos == "verb":
+            return "て_yaru"                # 教えてやるよ
+        if nxt.surface in ("ちょうだい", "頂戴"):
+            return "て_choudai"
+        if nxt.surface == "らん" and nxt.lemma == "られる":
+            return "て_rannai"              # 見てらんない
+    if m.surface == "らん" and m.lemma == "られる":
+        return "らん_cannot"
+    if m.surface == "から" and m.pos == "particle" and nxt is not None and nxt.lemma in ("成る", "なる") \
+            and prev.pos in ("noun", "pronoun", "suffix") and at(i + 2) is not None and at(i + 2).pos in ("noun", "prefix"):
+        return "からなる"                   # 学生からなるチーム
+    if m.surface == "と" and m.pos == "particle" and [said(i + k) for k in (1, 2, 3, 4)] == ["し", "た", "こと", "が"]:
+        return "とした_koto"
+    if (m.surface, said(i + 1), said(i + 2)) == ("と", "も", "あろう") or (prev.surface, m.surface, said(i + 1)) == ("と", "も", "あろう") \
+            or (i >= 2 and (said(i - 2), prev.surface, m.surface) == ("と", "も", "あろう")):
+        return "ともあろう"                 # 警察ともあろう者が
+    if m.surface == "な" and m.pos == "auxiliary" and nxt is not None and nxt.surface in _AFTER_NA:
+        return "な_before_dake"             # 好きなだけ
+    if m.lemma in ("捲る", "まくる") and m.pos in ("verb", "auxiliary") and prev.pos in ("verb", "noun") \
+            and not any(_is_kanji(c) for c in m.surface) and prev.surface not in _ROLLED_UP and prev.end == m.start:
+        return "まくる"                     # しゃべりまくる, never 腕まくる
+    if m.surface == "こと" and predicate and prev.cform.startswith(("連体形", "終止形")) and prev.surface != "た" and (
+            nxt is None or (nxt.pos == "symbol" and nxt.surface in "。！!」』")) and not _asks_before(morphemes, i):
+        return "こと_rule"                  # 廊下を走らないこと。
+    if m.surface == "が" and m.pos == "particle" and predicate \
+            and (prev.cform.startswith("終止形") or prev.surface in ("だろう", "でしょう")) \
+            and (nxt is None or (nxt.pos == "symbol" and nxt.surface in "。…」』")):
+        return "が_unsaid"                  # 普通言わないだろうが。
+    return None
+
+
+def _is_kanji(c: str) -> bool:
+    return "一" <= c <= "鿿" or c == "々"
+
+
+# The constructions of _plan_362 whose letters are points of their own
+# elsewhere: the も of いいとも is no "too", the だ of 肉だの no copula.
+_OWNS_ITS_LETTERS = frozenset({"とも_end", "だの", "ともあろう", "からなる", "とした_koto", "こと_rule"})
+
+
+def owns_its_letters(morphemes, start: int, end: int) -> bool:
+    """Whether every part between two offsets is said by one of those
+    constructions, so no point written on it stands."""
+    inside = [k for k, m in enumerate(morphemes) if start <= m.start and m.end <= end]
+    return bool(inside) and all(_plan_362(morphemes, k) in _OWNS_ITS_LETTERS for k in inside)
+
+
+# What one rolls up with one's hands, and まくる is no "like mad" after.
+_ROLLED_UP = frozenset({"腕", "袖", "そで", "うで", "裾", "すそ"})
+
+
+def _asks_before(morphemes, i: int) -> bool:
+    """Whether the clause こと closes at morphemes[i] names the thing said
+    of a topic (趣味は走ること。, わたしの夢は): a noun of it, no rule."""
+    for m in reversed(morphemes[:i]):
+        if m.pos == "symbol" and m.surface in "。！？!?」』":
+            return False
+        if m.surface in ("は", "が") and m.pos == "particle":
+            return True
+    return False
+
+
+def _because_said_short(morphemes, i: int) -> bool:
+    """Whether the ん at morphemes[i] is the first half of んで, ので said
+    short after a plain predicate (plan 362): 来てたんで, 寒いんで. んです
+    and んだ close or go on otherwise, and んでは is another's."""
+    m, nxt = morphemes[i], morphemes[i + 1] if i + 1 < len(morphemes) else None
+    after = morphemes[i + 2] if i + 2 < len(morphemes) else None
+    return (m.surface == "ん" and m.pos == "particle" and _after_a_predicate(morphemes, i)
+            and nxt is not None and nxt.surface == "で" and nxt.pos in ("auxiliary", "particle")
+            and (after is None or after.surface not in ("は", "も", "す", "しょ")))
+
+
+def _an_arm(morphemes, i: int) -> bool:
+    """Whether かいな is 腕, the old word for an arm (かいなを枕に): a noun
+    its particle follows, never what closes ほんまかいな (plan 362)."""
+    return i + 1 < len(morphemes) and morphemes[i + 1].surface in ("を", "が", "に", "の", "は", "で", "も")
+
+
 def _after_a_predicate(morphemes, i: int) -> bool:
     return i > 0 and morphemes[i - 1].pos in ("verb", "adjective", "auxiliary")
 
@@ -427,6 +551,40 @@ _GLOSSES = {
     "て_toshite": {"en": "(と + して, after a clause) on the grounds that…, saying that…: the reason given (盗んだとして逮捕, arrested on suspicion of theft)",
                    "fr": "(と + して, après une proposition) au motif que…, en disant que… : la raison avancée (盗んだとして逮捕, arrêté pour vol présumé)",
                    "es": "(と + して, tras una oración) alegando que…, diciendo que…: el motivo aducido (盗んだとして逮捕, detenido por presunto robo)"},
+    # ── Plan 362: what a clause is really closed, listed or begged with ──
+    "とも_end": {"en": "(sentence end) of course, certainly: いいとも, sure!", "fr": "(fin de phrase) bien sûr, évidemment : いいとも, mais oui !",
+               "es": "(fin de frase) claro que sí, por supuesto: いいとも, ¡claro!"},
+    "わ_list": {"en": "〜わ〜わ: piles up one thing on another, often with a sigh: 降るわ吹くわ, rain and wind and all",
+               "fr": "〜わ〜わ : accumule, souvent en soupirant : 降るわ吹くわ, et la pluie, et le vent",
+               "es": "〜わ〜わ: acumula una cosa tras otra, a menudo con queja: 降るわ吹くわ, que si lluvia, que si viento"},
+    "わ_with": {"en": "(after 〜わ〜わ) with all that", "fr": "(après 〜わ〜わ) avec tout ça", "es": "(tras 〜わ〜わ) con todo eso"},
+    "だの": {"en": "〜だの〜だの: … and … and what not, often said with annoyance", "fr": "〜だの〜だの : et … et … et j'en passe, souvent avec agacement",
+           "es": "〜だの〜だの: que si … que si …, a menudo con fastidio"},
+    "たで": {"en": "〜たら〜たで: once it is so, it is still … in its own way", "fr": "〜たら〜たで : même dans ce cas, ça reste … à sa façon",
+           "es": "〜たら〜たで: aun siendo así, resulta … a su manera"},
+    "て_yaru": {"en": "て + やる: to do it for someone below or close; said angrily, I'll do it, you'll see (殴ってやる)",
+              "fr": "て + やる : le faire pour un proche ou un cadet ; dit avec colère, je vais le faire, tu vas voir (殴ってやる)",
+              "es": "て + やる: hacerlo por alguien cercano o menor; con enojo, lo haré, ya verás (殴ってやる)"},
+    "て_choudai": {"en": "て + ちょうだい: please do, said to someone close (= てください)", "fr": "て + ちょうだい : s'il te plaît, dit à un proche (= てください)",
+                 "es": "て + ちょうだい: por favor, dicho a alguien cercano (= てください)"},
+    "からなる": {"en": "(before なる) made up of: 学生からなる, made up of students", "fr": "(devant なる) composé de : 学生からなる, composé d'étudiants",
+             "es": "(ante なる) formado por: 学生からなる, formado por estudiantes"},
+    "とした_koto": {"en": "〜としたことが: of all people, … should not have (私としたことが, how could I)", "fr": "〜としたことが : dire que … a pu faire ça (私としたことが, comment ai-je pu)",
+                 "es": "〜としたことが: justo …, quién lo diría (私としたことが, cómo pude)"},
+    "ともあろう": {"en": "〜ともあろう: of all people, someone who is …", "fr": "〜ともあろう : quelqu'un d'aussi … que, de sa part", "es": "〜ともあろう: precisamente alguien que es …"},
+    "な_before_dake": {"en": "the な a な-adjective takes before だけ, ほど, くらい, ばかり", "fr": "le な que prend un adjectif en な devant だけ, ほど, くらい, ばかり",
+                     "es": "la な que lleva un adjetivo en な ante だけ, ほど, くらい, ばかり"},
+    "まくる": {"en": "(after a verb's stem) to do it like mad, to keep on and on: しゃべりまくる", "fr": "(après le radical d'un verbe) le faire à tout-va, sans arrêt : しゃべりまくる",
+            "es": "(tras la raíz de un verbo) hacerlo sin parar, a lo loco: しゃべりまくる"},
+    "らん_cannot": {"en": "られ said short in てらんない (= ていられない): can't go on …ing, can't bear to", "fr": "られ abrégé dans てらんない (= ていられない) : ne pas pouvoir rester à, ne pas supporter de",
+                  "es": "られ abreviado en てらんない (= ていられない): no poder seguir, no soportar"},
+    "て_rannai": {"en": "て of てらんない (= ていられない): can't go on …ing, can't bear to", "fr": "て de てらんない (= ていられない) : ne pas pouvoir rester à, ne pas supporter de",
+                "es": "て de てらんない (= ていられない): no poder seguir, no soportar"},
+    "こと_rule": {"en": "(closing a rule or a notice) must, is to: 走らないこと, no running", "fr": "(en fin de consigne) il faut, prière de : 走らないこと, ne pas courir",
+                "es": "(al final de una norma) hay que, se debe: 走らないこと, no correr"},
+    "が_unsaid": {"en": "(sentence end) though, but…: leaves the rest unsaid, which softens it", "fr": "(fin de phrase) mais bon, mais… : laisse la suite en suspens, ce qui adoucit",
+                "es": "(fin de frase) aunque, pero…: deja el resto sin decir y suaviza"},
+    "て_go_on": {"en": "(opening ていうか) or rather, I mean: it takes up what was just said", "fr": "(en tête de ていうか) ou plutôt, enfin : reprend ce qui vient d'être dit", "es": "(al inicio de ていうか) o más bien, o sea: retoma lo que se acaba de decir"},
     "て_miseru": {"en": "て + みせる: to show one can, I'll prove it (果たしてみせる, I'll keep it, you'll see)",
                   "fr": "て + みせる : montrer qu'on en est capable (果たしてみせる, je le tiendrai, tu verras)",
                   "es": "て + みせる: mostrar que uno es capaz, lo demostraré (果たしてみせる, lo cumpliré, ya verás)"},
@@ -441,6 +599,10 @@ _GLOSSES = {
             "es": "(una risa) jeje"},
     "じゃけえ": {"en": "(Hiroshima) so, that's why (= だから)", "fr": "(Hiroshima) donc, c'est pour ça (= だから)",
              "es": "(Hiroshima) así que, por eso (= だから)"},
+    "せや": {"en": "(Kansai) that's right, so (= そうだ)", "fr": "(Kansai) c'est ça, oui (= そうだ)", "es": "(Kansai) así es, eso (= そうだ)"},
+    "かいな": {"en": "(Kansai) is it, really?: a doubt said aloud (ほんまかいな, are you sure?)",
+             "fr": "(Kansai) ah bon, vraiment ? : un doute dit tout haut (ほんまかいな, tu es sûr ?)",
+             "es": "(Kansai) ¿ah, sí?, ¿de veras?: una duda dicha en voz alta (ほんまかいな, ¿seguro?)"},
     "どえりゃあ": {"en": "(Nagoya) terribly, awfully (= どえらく)", "fr": "(Nagoya) terriblement (= どえらく)",
               "es": "(Nagoya) terriblemente, tremendamente (= どえらく)"},
     "いぎなり": {"en": "(Sendai) very, really (= とても)", "fr": "(Sendai) très, vraiment (= とても)",
@@ -756,7 +918,8 @@ def no_card_here(morphemes, i: int) -> bool:
     """Whether morphemes[i] is a word a set phrase or the talk around it
     says, which its card would mislead on (plan 272): お忙しいところ,
     正直なところ, ああ answering."""
-    return busy_tokoro(morphemes, i) or truth_tokoro(morphemes, i) or answering_yes(morphemes, i)
+    return busy_tokoro(morphemes, i) or truth_tokoro(morphemes, i) or answering_yes(morphemes, i) \
+        or (morphemes[i].surface == "こと" and _plan_362(morphemes, i) == "こと_rule")   # 走らないこと。 (plan 362)
 
 
 def busy_tokoro(morphemes, i: int) -> bool:
@@ -985,6 +1148,21 @@ def _almost_at(morphemes, i: int) -> bool:
 def gloss(morphemes, i: int) -> dict | None:
     """The gloss of morphemes[i], a word of speech with no card and no
     point, or None."""
+    said = _line_or_key(morphemes, i)
+    return dict(_GLOSSES[said]) if isinstance(said, str) else said
+
+
+def key_at(morphemes, i: int) -> str | None:
+    """Which use of itself morphemes[i] is, by its gloss's name, or None:
+    what grammar_detect asks for the endings of speech that have a lesson
+    (〜の（文末）, 〜って, 〜もん, plan 362), so the two never disagree."""
+    said = _line_or_key(morphemes, i)
+    return said if isinstance(said, str) else None
+
+
+def _line_or_key(morphemes, i: int) -> str | dict | None:
+    """The name of morphemes[i]'s gloss, or the line itself where it is
+    made for the word (にこにこに), or None."""
     m = morphemes[i]
     base = _base(m.surface)
     key = None
@@ -1032,6 +1210,9 @@ def gloss(morphemes, i: int) -> dict | None:
                 "だめ", "ダメ", "駄目", "いけ", "いかん", "あかん", "なら", "困る", "やだ", "いや", "嫌")
                 or (morphemes[i + 1].surface == "や" and morphemes[i + 1].lemma == "嫌")):
         key = "ちゃ_tewa"                    # さわっちゃだめ (plan 272)
+    elif m.surface in ("ちゃ", "じゃ") and i > 0 and morphemes[i - 1].pos in ("verb", "auxiliary") \
+            and morphemes[i - 1].cform.startswith("連用形") and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"):
+        key = "ちゃ_tewa"                    # 下の名前で呼んじゃ。: the だめ is left unsaid (plan 362)
     elif m.surface in ("れ", "れる") and m.pos == "auxiliary" and i >= 3 and morphemes[i - 1].surface == "さ" \
             and morphemes[i - 2].pos == "noun" and morphemes[i - 3].surface in ("ご", "お", "御") \
             and not _done_by_someone(morphemes, i):
@@ -1126,8 +1307,16 @@ def gloss(morphemes, i: int) -> dict | None:
     elif m.surface == "笑" and laughter_typed(morphemes, i):
         key = "笑"
     elif m.surface in ("けえ", "けん", "がね", "っちゃ", "っぺ", "てちょう", "てけらいん", "らん", "てん", "どこう", "んで",
-                       "のん") and m.pos in ("particle", "auxiliary", "suffix"):
+                       "のん") and m.pos in ("particle", "auxiliary", "suffix") and m.lemma != "られる":
         key = m.surface                     # (dialect and speech, plan 272)
+    elif (said := _plan_362(morphemes, i)) is not None:
+        key = said
+    elif _because_said_short(morphemes, i) or (m.surface == "で" and i > 0 and _because_said_short(morphemes, i - 1)):
+        key = "んで"                        # 来てたんで助かった (plan 362)
+    elif m.surface in ("せや", "そや") and _opens(morphemes, i):
+        key = "せや"                        # せやな, せやけど (plan 362)
+    elif m.surface == "かいな" and not _an_arm(morphemes, i):
+        key = "かいな"
     elif m.surface in ("なーんだ", "へへっ", "じゃけえ", "どえりゃあ", "いぎなり",
                        "おばんです", "ずんだ", "わしゃ") and m.pos in ("noun", "interjection", "adverb", "conjunction",
                                                                     "pronoun"):
@@ -1323,9 +1512,12 @@ def gloss(morphemes, i: int) -> dict | None:
             and i + 1 < len(morphemes) and morphemes[i + 1].pos == "symbol":
         key = "え_huh"                      # え、もう帰る？
     elif m.pos == "auxiliary" and m.surface == "じゃ" and m.lemma in ("じゃ", "だ") and i > 0 \
-            and (morphemes[i - 1].pos in ("noun", "pronoun", "suffix") or morphemes[i - 1].surface in ("の", "ん")) \
-            and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"):
-        key = "じゃ_da"                     # 曲者じゃ！
+            and morphemes[i - 1].pos != "symbol" \
+            and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol" or morphemes[i + 1].surface in _AFTER_JA):
+        key = "じゃ_da"                     # 曲者じゃ！, 良さそうじゃの (plan 362)
+    elif m.pos == "particle" and m.surface in ("の", "のお", "のぉ") and i > 0 and morphemes[i - 1].surface == "じゃ" \
+            and morphemes[i - 1].pos == "auxiliary" and closes_sentence(morphemes, i):
+        key = "のう"                        # そうじゃの: the のう of old, cut short -- no の that explains (plan 362)
     elif m.pos == "particle" and m.surface in ("のう", "のぅ") and i > 0 \
             and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"):
         key = "のう"                        # なかなかやるのう
@@ -1452,8 +1644,8 @@ def gloss(morphemes, i: int) -> dict | None:
             key = "さ_end" if _closes(morphemes, i) else "さ_mid"
         elif base == "な" and i > 0:
             prev = morphemes[i - 1]
-            if prev.pos == "verb" and prev.cform.startswith("連用形"):
-                key = "な_order"
+            if prev.cform.startswith("連用形") and (prev.pos == "verb" or prev.lemma in ("とく", "どく", "てく", "でく")):
+                key = "な_order"              # (やめときな, plan 362)
             elif prev.pos == "verb" and prev.cform.startswith(("終止形", "連体形")) and m.surface in ("な", "ナ"):
                 # 行くな is "don't go" as often as it is a sigh: the
                 # prohibition is the detector's to find (〜な（禁止）).
@@ -1546,7 +1738,7 @@ def gloss(morphemes, i: int) -> dict | None:
                 and (morphemes[i - 1].pos in ("verb", "auxiliary", "adjective")
                      or (morphemes[i - 1].pos == "suffix" and morphemes[i - 1].surface.endswith("く"))):
             key = "て_form"                   # 借りてまでして, 水っぽくて
-    return dict(_GLOSSES[key]) if key else None
+    return key
 
 
 def _trails(morphemes, i: int) -> bool:
@@ -1679,7 +1871,9 @@ def _quoting(morphemes, i: int) -> str:
         return "って_quote"
     # (its own sentence, whatever follows it: 寝坊したんだって。ほんと…,
     # plan 272)
-    if closes_sentence(morphemes, i) and i > 0 and morphemes[i - 1].cform.startswith("命令形"):
+    if closes_sentence(morphemes, i) and i > 0 and (morphemes[i - 1].cform.startswith("命令形") or (
+            i > 1 and morphemes[i - 1].surface == "な" and morphemes[i - 1].pos == "particle"
+            and morphemes[i - 2].cform.startswith("連用形"))):   # (食べなって, plan 362)
         return "って_insist"              # 早く願い事しろって！ (plan 272)
     if closes_sentence(morphemes, i):
         return "って_end"

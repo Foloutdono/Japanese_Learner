@@ -32,7 +32,7 @@ from study.card_lookup import (
     resolve_lemma,
     resolve_pool_morpheme, resolve_pool_compound, resolve_saying, pool_gloss,
     resolve_function_word, resolve_opening, resolve_pool_phrase, resolve_idiom,
-    resolve_split_word, resolve_adverb_tail, resolve_adverb_whole, resolve_whole_word, resolve_name_fragments, resolve_polite_noun,
+    resolve_split_word, resolve_expression, resolve_adverb_tail, resolve_adverb_whole, resolve_whole_word, resolve_name_fragments, resolve_polite_noun,
     resolve_te_noun, resolve_interjection, resolve_home, resolve_humble_errand, numeral_value, kana_card, resolve_pool_whole_word,
     resolve_pool_idiom, resolve_pool_saying, resolve_pool_opening, a_points_own_verb, split_unknown_compound, split_unknown_verb,
     compound_tail_readings,
@@ -48,6 +48,7 @@ from content.grammar_points_data import TEXT_LANGS
 from study import difficulty
 from study import figures
 from study import grammar_detect
+from study import part_senses
 from study import particle_glosses
 from study import plain_polite
 from study import card_lookup
@@ -195,6 +196,10 @@ def _outside_set_phrases(tokens: list[dict], grammar: list[dict]) -> list[dict]:
     the phrase's own make (いらっしゃいませ is いらっしゃる told, すみません's
     ません the polite negative) and stays, as does a point that IS the
     word (しかし)."""
+    # (An expression read whole keeps no point written inside it: 何と
+    # 言っても is no 〜といっても, plan 362.)
+    whole = [(t["start"], t["end"]) for t in tokens if t.get("whole")]
+    grammar = [g for g in grammar if not any(all(s <= a and b <= e for a, b in g["segments"]) for s, e in whole)]
     words = [(t["start"], t["end"]) for t in tokens if t.get("pos") in _ONE_WORD_POS]
     if not words:
         return grammar
@@ -220,6 +225,74 @@ def _outside_set_phrases(tokens: list[dict], grammar: list[dict]) -> list[dict]:
             s <= a and b <= e and (a, b) != (s, e) for a, b in g["segments"] for s, e in words)
 
     return [g for g in grammar if not borrowed(g)]
+
+
+def _says_nothing(token: dict) -> bool:
+    """Whether a breakdown says nothing of `token`: no card, no point, no
+    line of its own -- and it is a part of the line, no mark."""
+    return not (token.get("vocab_match") or token.get("grammar") or token.get("gloss")) \
+        and token.get("pos") not in ("symbol", "punctuation") and bool(_JAPANESE_LETTERS.search(token["surface"]))
+
+
+def _by_the_lines_around(text: str, before: str, after: str, tokens: list[dict], grammar: list[dict]) -> list[dict]:
+    """What the lines either side say of the parts this one leaves dark
+    (plan 362). A subtitle cuts a sentence where the voice breathes, not
+    where the grammar does: 来てたんで | 助かった is 〜ので, 誰か | いるのか a
+    question said whole. The line's own reading comes first and is never
+    changed; only a part it says nothing of is read again in before +
+    text + after, by the points written on it there -- cut to the line --
+    and by its gloss. Returns the line's points, with those."""
+    dark = [t for t in tokens if _says_nothing(t)]
+    if not dark:
+        return grammar
+    whole = before + text + after
+    morphemes = morphology.tokenize(whole)
+    if morphemes is None:
+        return grammar
+    lo, hi = len(before), len(before) + len(text)
+    around = []
+    for point in _grammar_entries(whole, morphemes):
+        inside = [[max(s, lo) - lo, min(e, hi) - lo] for s, e in point["segments"] if s < hi and lo < e]
+        if inside and any(s < t["end"] and t["start"] < e for t in dark for s, e in inside):
+            around.append({**point, "start": inside[0][0], "end": inside[-1][1], "segments": inside})
+    if around:
+        grammar = sorted([*grammar, *around], key=lambda g: (g["start"], g["end"]))
+        _attach_grammar(tokens, grammar)
+    by_place = {(m.start - lo, m.end - lo): i for i, m in enumerate(morphemes)}
+    for token in dark:
+        i = by_place.get((token["start"], token["end"]))
+        said = None if token["grammar"] or i is None else particle_glosses.gloss(morphemes, i)
+        if said:
+            token["gloss"] = said
+    return grammar
+
+
+def _in_general(tokens: list[dict], morphemes: list) -> None:
+    """The last word on a part nothing else explains, in place (plan 362):
+    what it is whatever the line means (study/part_senses), and for a verb
+    in kana the cards it may be, each a door (`maybe`). `broad` says so."""
+    by_place = {(m.start, m.end): i for i, m in enumerate(morphemes)}
+    for token in tokens:
+        if not _says_nothing(token):
+            continue
+        i = by_place.get((token["start"], token["end"]))
+        if i is None:
+            continue
+        spelled = card_lookup.pool_word_in_kana(morphemes[i])
+        if spelled is not None:
+            token["vocab_match"] = _pool_match(spelled)     # カナリア, ジャガイモ, ありつく
+            continue
+        hits = part_senses.candidates(morphemes, i) if morphemes[i].pos == "verb" else []
+        if hits:
+            token["maybe"] = [_deck_match(*hit) for hit in hits]
+            token["gloss"] = part_senses.one_of(hits, lambda entry, lang: (
+                fr_gloss(entry, VOCAB_GLOSSES[lang]) if lang in VOCAB_GLOSSES else "") or entry.get("meaning") or "")
+        else:
+            token["gloss"] = part_senses.say(morphemes, i)
+        if token["gloss"]:
+            token["broad"] = True
+        else:
+            del token["gloss"]
 
 
 def _pool_match(entry: dict) -> dict:
@@ -1859,6 +1932,28 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             tokens.append(token)
             i += n
             continue
+        said_whole = resolve_expression(morphemes, i)
+        if said_whole:
+            # きりがない, もしかすると, 何と言っても (plan 362): the expression's
+            # own card over its words, which every count still reads.
+            card, row, n = said_whole
+            run = morphemes[i:i + n]
+            token = _compound_dict(run, *card) if card else _pool_compound_dict(run, row)
+            inflects = run[-1].pos in ("adjective", "auxiliary") and run[-1].lemma in ("ない", "無い", "良い", "いい")
+            # (一か八か is いちかばちか: the expression's own reading, where the
+            # page writes a kanji of it.)
+            said_as = (card[1] if card else row).get("kana") or ""
+            token["reading"] = said_as if not inflects and any(card_lookup.is_kanji(c) for c in token["surface"]) else _written_reading(run)
+            token["furigana"] = align_deck(token["surface"], token["reading"])
+            token["pos"] = "adjective" if inflects else "interjection"
+            # (いらっしゃいませ keeps いらっしゃる's point: it IS its make.)
+            token["whole"] = token["surface"] != "いらっしゃいませ"
+            token["parts"] = [{"surface": morphemes[k].surface, "lemma": morphemes[k].lemma, "pos": morphemes[k].pos,
+                               "vocab_match": _deck_match(*deck_hits[k]) if deck_hits[k] else None}
+                              for k in range(i, i + n) if morphemes[k].pos not in ("particle", "auxiliary")]
+            tokens.append(token)
+            i += n
+            continue
         phrase = resolve_phrase(morphemes, i)
         if phrase:
             level, entry, raw_id, n = phrase
@@ -2625,7 +2720,17 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # 60: plan 355 -- the audit's respelled cards (包丁, 引き返す, おむつ, さほど,
 # ありのまま) and ten new ones (ふるさと, 水着, 実家, 見つめる, 思い切って,
 # 見上げる, 水面, ありふれる, ふらふら, 洗面所) badge the words they name.
-LOCAL_REV = 60
+# 61: plan 362 -- no part of a line says nothing: a last reader
+# (study/part_senses) says what each is, the cards a verb in kana may be
+# ride as `maybe`, and the lines either side are read for a part this one
+# leaves dark; kana-only cards UniDic files elsewhere (ハンサム, そっくり,
+# どんな), pool words read by their sound (カナリア), 誰かいる; the
+# lessons' own forms before a noun (における, に伴う, に応じた), おかげだ,
+# せいだ, に比べると, 行きゃ; 違うな is no "don't". Expressions whose words
+# do not say them are read whole (きりがない, もしかすると), the lessons'
+# spoken twins are found (とすると, とのことだ, 知らんのじゃ), and speech
+# the tokenizer miscut is cut again (てらんない, 皮ごと, 分かったって！).
+LOCAL_REV = 61
 
 
 def analyze_local(text: str, level: str | None = None, before: str = "", after: str = "") -> dict:
@@ -2658,6 +2763,9 @@ def analyze_local(text: str, level: str | None = None, before: str = "", after: 
     _senses_by_sentence(tokens)
     grammar = _outside_set_phrases(tokens, grammar)
     _attach_grammar(tokens, grammar)
+    if before or after:
+        grammar = _by_the_lines_around(text, before, after, tokens, grammar)
+    _in_general(tokens, morphemes)
     # Segmented once for both: left to them, estimate_level and report
     # each segment the sentence again for every level they try.
     segments = find_segments_in_text(text)

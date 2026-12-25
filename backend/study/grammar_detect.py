@@ -438,6 +438,25 @@ _SHORT_FORMS: dict[str, tuple[tuple[str, tuple[str, ...]], ...]] = {
     "〜ようです": (("ようです", ("ようなの", "ようなん")),),
     # (願うほどに: the ほど said with its adverbial に, plan 335)
     "〜ほど": (("ほど", ("ほどに",)),),
+    # (plan 362, the forms the lessons name and the texts write: 君のおかげだ,
+    # 雨のせいだ, 人のせいにする; 彼に比べると, 去年に比べれば; さよならと共に;
+    # 降りそうもない; 東京をはじめとする都市, 彼を中心とした)
+    "〜おかげで": (("おかげで", ("おかげだ", "おかげです", "おかげでし", "おかげか")),),
+    "〜せいで": (("せいで", ("せいだ", "せいです", "せいでし", "せいに")),),
+    "〜に比べて": (("に比べて", ("に比べると", "に比べれば", "に比べたら")), ("にくらべて", ("にくらべると", "にくらべれば", "にくらべたら"))),
+    "〜とともに": (("とともに", ("と共に",)),),
+    "〜そうにない": (("そうにな", ("そうもな",)),),
+    "〜をはじめ": (("をはじめ", ("をはじめとする", "をはじめとして", "を始めとする", "を始めとして")),),
+    "〜を中心に": (("を中心に", ("を中心として", "を中心とした", "を中心とする", "を中心にした")),),
+    # (...and the twins the lessons name: 来ないとすると, 私にしてみれば,
+    # 知ってるくせして, 笑わないではいられない, 亡くなったとのことだ,
+    # 疲れてしょうがない)
+    "〜とすれば": (("とすれば", ("とすると",)),),
+    "〜にしたら": (("にしたら", ("にしてみれば", "にしてみたら")),),
+    "〜くせに": (("くせに", ("くせして",)),),
+    "〜ずにはいられない": (("ずにはいられな", ("ないではいられな",)),),
+    "〜ということだ": (("ということだ", ("とのことだ", "とのことです", "とのことでし")), ("ということです", ("とのことです",))),
+    "〜てしかたがない": (("てしかたがな", ("てしょうがな", "てしようがな", "て仕方がな", "てしょうがありま")),),
     # (drawn out: 待ってるよー, 行くね〜)
     "よ": (("よ", ("よー", "よ〜", "よぉ", "よっ")),),
     "ね": (("ね", ("ねー", "ね〜", "ねぇ", "ねっ")),),
@@ -4051,6 +4070,122 @@ def _niyoruto_forms_spans(tokens):
 
 def _niyotte_forms_spans(tokens):
     return _compound_form_spans(tokens, "因る", "means")
+
+
+# Verbs that say how a thing is, so that な after one is a feeling and
+# never "don't": 違うな, 金があるな, 音が聞こえるな (plan 362).
+_NEVER_ORDERED = frozenset({"違う", "有る", "在る", "ある", "出来る", "分かる", "見える", "聞こえる", "要る", "足りる", "似合う", "すぎる",
+                            "過ぎる", "異なる"})
+
+
+# The shape a compound particle takes before a noun, which its own lesson
+# names ("Before a noun: における") and the て form's letters do not hold
+# (plan 362): 教育における問題, 事実に基づく話, 能力に応じた給料, 領土をめぐる争い.
+# Each: its particle, the verb's lemmas, and whether the noun takes the
+# dictionary form, the た form or either.
+_BEFORE_A_NOUN = {
+    "〜において": ("に", ("於く",), "る"),
+    "〜に伴って": ("に", ("伴う",), "る"),
+    "〜に基づいて": ("に", ("基づく",), "るた"),
+    "〜に応じて": ("に", ("応じる", "応ずる"), "た"),
+    "〜に反して": ("に", ("反する",), "るた"),
+    "〜に先立って": ("に", ("先立つ",), "る"),
+    "〜に沿って": ("に", ("沿う",), "た"),
+    "〜にわたって": ("に", ("渡る", "亘る"), "る"),
+    "〜をめぐって": ("を", ("巡る",), "る"),
+}
+
+# What goes round a place rather than a question: 世界をめぐる旅.
+_TOURS = frozenset({"旅", "旅行", "ツアー", "船", "コース", "バス", "観光", "散歩", "ドライブ", "ルート", "クルーズ"})
+
+
+def _before_a_noun_spans(pattern: str, tokens):
+    """`pattern`'s form before the noun it describes (_BEFORE_A_NOUN)."""
+    particle, lemmas, forms = _BEFORE_A_NOUN[pattern]
+    out = []
+    for i in range(1, len(tokens) - 2):
+        p, v = tokens[i], tokens[i + 1]
+        if p.surface != particle or p.pos != "particle" or v.pos != "verb" or v.lemma not in lemmas:
+            continue
+        k = i + 2
+        if v.lemma == "於く":
+            if tokens[k].surface != "る":        # (におけ + る, the old り)
+                continue
+            k += 1
+        elif tokens[k].lemma == "た" and tokens[k].pos == "auxiliary":
+            if "た" not in forms:
+                continue
+            k += 1
+        elif "る" not in forms or not v.cform.startswith("連体形"):
+            continue
+        noun = tokens[k] if k < len(tokens) else None
+        if noun is None or noun.pos not in ("noun", "prefix", "pronoun"):
+            continue
+        if pattern == "〜にわたって" and _spans_nothing(tokens, p.start, v.end):
+            continue                             # (向こうの島にわたる船)
+        if pattern == "〜をめぐって" and (any(_is_kanji(c) for c in v.surface) or noun.surface in _TOURS):
+            continue                             # (世界を巡る旅)
+        out.append((p.start, tokens[k - 1].end))
+    return out
+
+
+def _unbearably_na_spans(tokens):
+    """〜てしかたがない after a な-adjective's word (plan 362): 心配でしょうが
+    ない, 好きで仕方がなかった. After any other noun the で is a cause or a
+    place (雨で仕方がない, "it's the rain, so be it"), and is left alone."""
+    out = []
+    for i in range(1, len(tokens) - 3):
+        prev, de, shikata, ga, nai = tokens[i - 1], tokens[i], tokens[i + 1], tokens[i + 2], tokens[i + 3]
+        if de.surface == "で" and shikata.surface in ("しょう", "しよう", "仕方", "しかた") and ga.surface == "が" and nai.lemma in ("無い", "ない") \
+                and (prev.pos == "other" or (prev.pos == "noun" and (prev.adjectival or prev.surface == "心配"))):
+            out.append((de.start, nai.end))
+    return out
+
+
+# The endings and words of speech that have a lesson of their own (plan
+# 362), by the use particle_glosses reads each as: its rules tell the の
+# that asks from the の of a noun, the わ that sighs from は, and a lesson
+# is lit exactly where the gloss it replaces stood.
+_SPOKEN_POINTS: dict = {}
+
+
+def _spoken_point_rule(pattern):
+    first, keys = _SPOKEN_POINTS[pattern]
+
+    def rule(tokens):
+        from study import particle_glosses
+        return [(t.start, t.end) for i, t in enumerate(tokens)
+                if t.surface.startswith(first) and particle_glosses.key_at(tokens, i) in keys]
+    rule.__doc__ = f"{pattern}, where particle_glosses reads one of its uses (plan 362)."
+    return rule
+
+
+def _explaining_ja_spans(tokens):
+    """んだ said in an old man's or a western voice (plan 362): わしは
+    知らんのじゃ, もう行くんじゃよ. The の or ん and the copula じゃ after a
+    predicate, where the clause ends on it: 行くんじゃない is んだ's own
+    negative and 飲んじゃう has no の in it."""
+    out = []
+    for i in range(1, len(tokens) - 1):
+        no, ja = tokens[i], tokens[i + 1]
+        if no.surface not in ("の", "ん") or no.pos != "particle" or ja.surface != "じゃ" or ja.pos not in ("auxiliary", "particle", "conjunction"):
+            continue
+        after = tokens[i + 2] if i + 2 < len(tokens) else None
+        if tokens[i - 1].pos in ("verb", "adjective", "auxiliary") and (after is None or after.pos == "symbol" or (
+                after.pos == "particle" and after.surface in ("よ", "な", "ね", "の", "が", "から", "けど", "ぞ", "わい", "のう", "なあ", "って"))):
+            out.append((no.start, ja.end))
+    return out
+
+
+def _fused_ba_spans(tokens):
+    """〜ば said as one sound with the verb or the adjective (plan 362):
+    行きゃいい 行けば, 見りゃ分かる 見れば, 早けりゃ 早ければ. なけりゃ is
+    〜なきゃ's, and こりゃ, そりゃ are これは, それは."""
+    return [(t.start, t.end) for t in tokens
+            if t.pos in ("verb", "adjective") and t.cform.startswith("仮定形-融合") and t.lemma not in ("無い", "ない")]
+
+
+_BEFORE_A_NOUN_RULES = tuple((p, partial(_before_a_noun_spans, p)) for p in _BEFORE_A_NOUN)
 
 
 # What a clause and its と are said, thought or reported with, besides
@@ -8180,6 +8315,8 @@ def _pattern_refusals():
         # (and never after a noun: また明日な, "see you tomorrow", plan 272)
         "〜な（禁止）": lambda t, s, e, g: (p := _prev_word(t, s)) is not None and (
             p.lemma in ("居る", "いる", "た", "御座る", "ござる", "けろ") or p.surface in ("てる", "でる", "ござる")
+            # (違うな, よく見えるな: nobody is told not to be so, plan 362)
+            or p.lemma in _NEVER_ORDERED
             or p.pos in ("noun", "pronoun", "suffix")
             # (見ででけろな: after a command, な softens it, plan 272)
             or p.cform.startswith("命令形"))
@@ -8723,9 +8860,22 @@ def _sama_for_you(tokens, pattern: str, segments) -> bool:
     return pattern in _YOU_POINTS and any(_misread(tokens, a, b, "様", ("よう",)) for a, b in segments)
 
 
+# The points one part of a construction no lesson teaches is spelled
+# like (particle_glosses.owns_its_letters).
+_LETTERS_OF_ANOTHER = frozenset({"と", "も", "です／だ", "の", "〜の", "から〜まで", "〜から", "意向形 〜(よ)う", "〜こと"})
+
+
 def _refused(tokens, pattern: str, start: int, end: int, segments) -> bool:
     if _sama_for_you(tokens, pattern, segments):
         return True
+    if pattern in _LETTERS_OF_ANOTHER:
+        from study import particle_glosses
+        if any(particle_glosses.owns_its_letters(tokens, s, e) for s, e in segments):
+            return True                          # (いいとも, 肉だの魚だの, 学生からなる, plan 362)
+    if pattern == "〜きり" and any(t.start == end and t.surface == "が" for t in tokens):
+        return True                              # (きりがない, no end to it)
+    if pattern == "〜とすれば" and any(t.end == start and t.cform.startswith("意志推量形") for t in tokens):
+        return True                              # (出ようとすると is 〜ようとする)
     rule = _REFUSALS.get(pattern)
     return rule is not None and rule(tokens, start, end, segments)
 
@@ -9886,7 +10036,12 @@ def _seems_after_a_state_spans(tokens):
         state = prev.pos == "other" or (prev.pos == "noun" and prev.adjectival)
         standing = prev.pos == "noun" and prev.surface in _STANDING_NOUNS and i >= 2 \
             and tokens[i - 2].pos in ("verb", "auxiliary")
-        if state or standing:
+        # (どうやら雨らしい, どうも本当らしい: the adverb says it is a guess,
+        # plan 362)
+        guessed = any(u.lemma == "どうやら" or (u.surface == "やら" and k and tokens[k - 1].surface == "どう")
+                      or (u.surface == "も" and k and tokens[k - 1].surface == "どう") or u.lemma == "どうも"
+                      for k, u in enumerate(tokens[:i]))
+        if state or standing or guessed:
             out.append((t.start, t.end))
     return out
 
@@ -9948,6 +10103,8 @@ _RULE_ONLY = frozenset({"た形 〜た", "ない形 〜ない", "〜て／〜な
                         # (the の that stands for が is told by the clause around it,
                         # never by its letter, plan 335)
                         "〜の（主語）",
+                        # (nor are the words of speech: _SPOKEN_POINTS, plan 362)
+                        *_SPOKEN_POINTS,
                         # (a て gives a reason only where what follows says so, plan 272)
                         "〜て（理由）",
                         # (a で gives a cause by the noun before it, never by its
@@ -10390,6 +10547,12 @@ _EXTRA_RULES = (
     ("〜に対して", _taishite_forms_spans),
     ("〜によると", _niyoruto_forms_spans),
     ("〜によって", _niyotte_forms_spans),
+    # plan 362
+    *_BEFORE_A_NOUN_RULES,
+    ("〜ば", _fused_ba_spans),
+    ("〜んです／〜のです", _explaining_ja_spans),
+    ("〜てしかたがない", _unbearably_na_spans),
+    *((pattern, _spoken_point_rule(pattern)) for pattern in _SPOKEN_POINTS),
 )
 
 
@@ -10420,6 +10583,9 @@ _SELF_EVIDENT = frozenset({_humble_itasu_spans, _ppoi_spans, _temae_spans, _with
                            _but_spans, _only_after_verb_spans, _humble_go_come_spans, _one_no_spans,
                            _adverb_wa_spans, _kanshite_forms_spans, _taishite_forms_spans,
                            _niyoruto_forms_spans, _niyotte_forms_spans, _quote_to_spans,
+                           # (plan 362: the form before a noun, which the lessons
+                           # name and no example writes)
+                           *(rule for _p, rule in _BEFORE_A_NOUN_RULES), _fused_ba_spans, _explaining_ja_spans, _unbearably_na_spans,
                            # (plan 266: は's lessons put it after nouns, and
                            # the compound particle before it is its evidence)
                            _topic_after_compound_spans,

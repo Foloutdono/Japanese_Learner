@@ -13,7 +13,8 @@ import {
 import { FuriganaParts, ReadingText, splitReadingTokens } from '../study/Readings'
 import { ExampleSentence, SenseNumeral } from './ExampleSentence'
 import { SentenceFrame } from './SentenceFrame'
-import { tokenLookup } from '../analysis/lookup'
+import { PartFrame } from './PartFrame'
+import { tokenLookup, wordLookup } from '../analysis/lookup'
 import { GrammarLesson } from '../study/GrammarLesson'
 import { StrokeOrderAnimation } from '../study/StrokeOrderAnimation'
 import { StrokeZoom } from '../study/StrokeStudy'
@@ -1784,16 +1785,17 @@ function useDictionaryLookup(session, term, category, lang, active, kana, id, ex
 // entry at its head. Shared by the sheet (a portal over a quiz or the
 // catalogue) and the body the desk docks beside the catalogue (plan
 // 114), so the two walk their doors the same way.
-function useLookupStack(session, { term, kana, category, id, tr }, exact = false, cached = false) {
+function useLookupStack(session, { term, kana, category, id, tr, part }, exact = false, cached = false) {
   const { lang } = useLang()
   // Reset by the caller remounting on a new term (the key it is opened
   // with is the term itself).
-  const [stack, setStack] = useState([{ term, kana, category, id, tr }])
+  const [stack, setStack] = useState([{ term, kana, category, id, tr, part }])
   const here = stack[stack.length - 1]
   // Only the first lookup is the unasked one: a door opened from it is
   // the learner's own tap and keeps the nearest match. A sentence (plan
-  // 214) is no entry and asks the dictionary nothing.
-  const { entry, loading, error } = useDictionaryLookup(session, here.term, here.category, lang, here.category !== SENTENCE, here.kana, here.id, exact && stack.length === 1, cached)
+  // 214) or a part of one (plan 362) is no entry and asks the dictionary
+  // nothing.
+  const { entry, loading, error } = useDictionaryLookup(session, here.term, here.category, lang, here.category !== SENTENCE && here.category !== PART, here.kana, here.id, exact && stack.length === 1, cached)
 
   const open = (nextTerm, nextCategory, nextKana) => {
     if (!nextTerm) return
@@ -1811,22 +1813,27 @@ function useLookupStack(session, { term, kana, category, id, tr }, exact = false
     if (!ex?.jp) return
     setStack(s => [...s, { category: SENTENCE, term: ex.jp, tr: ex.tr ?? ex.en }])
   }
+  // A lookup already made (analysis/lookup.js): a word of that sentence.
+  const push = next => { if (next) setStack(s => [...s, next]) }
   const back = stack.length > 1 ? () => setStack(s => s.slice(0, -1)) : undefined
   // Straight back to the entry the stack was opened on, however many
   // doors deep (plan 123): the run's docked entry's Esc.
   const root = stack.length > 1 ? () => setStack(s => s.slice(0, 1)) : undefined
-  return { here, entry, loading, error, open, openId, openSentence, back, root, session }
+  return { here, entry, loading, error, open, openId, openSentence, push, back, root, session }
 }
 
 // The stack's frame for an example sentence (plan 214): a lookup
 // opened as {category: 'sentence', term: jp, tr} is its breakdown.
 const SENTENCE = 'sentence'
+// ... and for a part of a line no card explains (plan 362): {category:
+// 'part', term, part} is the card the breakdown's own line makes.
+const PART = 'part'
 
 // What a lookup shows: the loading line, the "not available" answer, or
 // the entry with its doors opening into the same stack.
 function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favorites, band = false }) {
   const { t } = useLang()
-  const { here, entry, loading, error, open, openId, openSentence, back, session } = look
+  const { here, entry, loading, error, open, openId, openSentence, push, back, session } = look
   if (here.category === SENTENCE) {
     return (
       <SentenceFrame
@@ -1836,13 +1843,13 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
         session={session}
         onBack={back}
         onClose={onClose}
-        onToken={token => {
-          const next = tokenLookup(token)
-          if (next) open(next.term, next.category, next.kana)
-        }}
+        onToken={(token, analysis) => push(wordLookup(token, analysis) ?? tokenLookup(token))}
         onGrammar={point => openId(point?.raw_id)}
       />
     )
+  }
+  if (here.category === PART) {
+    return <PartFrame part={here.part} band={band} onBack={back} onClose={onClose} onKanji={char => open(char, 'kanji')} onLookup={push} />
   }
   return (
     <>
@@ -1888,9 +1895,9 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
 
 // `onSheet`: opened from inside a bottom sheet (Sheet, z 230 as a whole),
 // so it stands on the sheets' layer, not under it at the `over` 220.
-export function DictionaryLookupSheet({ term, kana, category, id, tr, session, mining, favorites, onClose, over = false, onSheet = false, onRadicalClick, onReview }) {
+export function DictionaryLookupSheet({ term, kana, category, id, tr, part, session, mining, favorites, onClose, over = false, onSheet = false, onRadicalClick, onReview }) {
   const { t } = useLang()
-  const look = useLookupStack(session, { term, kana, category, id, tr })
+  const look = useLookupStack(session, { term, kana, category, id, tr, part })
   const { here, entry } = look
   const dialogRef = useDialog(onClose, { capture: over || onSheet })
 
@@ -1923,8 +1930,8 @@ export function DictionaryLookupSheet({ term, kana, category, id, tr, session, m
 // way. No portal, no scrim, no dialog: it is a column's content.
 // `band` (plan 126): the entry in the desk run's band layout -- the plate
 // and the learner's record in a top panel, the dictionary under it.
-export function DictionaryLookupBody({ term, kana, category, id, tr, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, cached = false }) {
-  const look = useLookupStack(session, { term, kana, category, id, tr }, exact, cached)
+export function DictionaryLookupBody({ term, kana, category, id, tr, part, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, cached = false }) {
+  const look = useLookupStack(session, { term, kana, category, id, tr, part }, exact, cached)
   // `escBack` (plan 123): a host with no way out of its own -- the run's
   // session panel, docked beside the card -- lets Escape step back out
   // of the doors opened in it, to the entry it was opened on. The key

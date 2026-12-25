@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { lineState, tokFurigana, tokRomaji } from './tokens'
-import { coversToken, numberedPointsOf } from './grammarSpans'
+import { isLooseRule, isMark, lineState, tokFurigana, tokRomaji } from './tokens'
+import { coversToken, lineUnits, numberedPointsOf } from './grammarSpans'
 import { tokenTimes, sungAt } from './wordTimes'
 
 // ── 字幕 — the sentence under the picture (plan 134) ─────────────
@@ -18,7 +18,10 @@ import { tokenTimes, sungAt } from './wordTimes'
 // from either by the light: the card in hand lights its words, and
 // their frame takes the ring's weight. The words inside a frame stand
 // together, as the one word they make. A word two points cover is
-// framed once, by the first.
+// framed once, by the first. A particle no point is written on is framed
+// too (plan 362): every part of the line is lit, and pressed, opens the
+// card that explains it. A mark is no button and stands with its word:
+// a line never opens on 、.
 //
 // 字幕の流れ (2026-09-27): while the video is inside the line, its words
 // are read out as they are said -- the words to come faded, the word
@@ -37,53 +40,50 @@ import { tokenTimes, sungAt } from './wordTimes'
 // stays the thing being read.
 export function SubtitleLine({ analysis, index, setIndex, lit = null, t, playhead = null, playing = false, timing = null, romaji = false }) {
   const tokens = analysis?.tokens ?? analysis?.words ?? []
-  const points = numberedPointsOf(analysis)
-  const owner = tokens.map(w => points.findIndex(p => coversToken(p, w)))
+  const units = lineUnits(tokens, numberedPointsOf(analysis), { isMark, loose: isLooseRule })
   const lineRef = useRef(null)
   useSung(analysis, playhead, playing, lineRef, timing)
 
   const word = i => {
     const w = tokens[i]
+    const cls = `tok tok--${lineState(w, analysis?.grammar)}${i === index ? ' tok--on' : ''}${lit && coversToken(lit, w) ? ' tok--lit' : ''}`
+    const said = (
+      <>
+        <span className="tok__furi" lang="ja">{tokFurigana(w)}</span>
+        <span className="tok__word">{w.surface}</span>
+        {romaji && <span className="tok__ro" lang="ja-Latn">{tokRomaji(w)}</span>}
+      </>
+    )
+    if (isMark(w)) return <span key={i} className={cls} lang="ja">{said}</span>
     return (
       <button
         key={i}
         type="button"
         onClick={() => setIndex(i)}
-        className={`tok tok--${lineState(w, analysis?.grammar)}${i === index ? ' tok--on' : ''}${lit && coversToken(lit, w) ? ' tok--lit' : ''}`}
+        className={cls}
         aria-label={t.jumpToTokenNamed(w.surface)}
         aria-pressed={i === index}
         lang="ja"
       >
-        <span className="tok__furi" lang="ja">{tokFurigana(w)}</span>
-        <span className="tok__word">{w.surface}</span>
-        {romaji && <span className="tok__ro" lang="ja-Latn">{tokRomaji(w)}</span>}
+        {said}
       </button>
     )
   }
 
-  const out = []
-  let i = 0
-  while (i < tokens.length) {
-    const p = owner[i]
-    if (p === -1) {
-      out.push(word(i))
-      i += 1
-      continue
-    }
-    let j = i
-    while (j + 1 < tokens.length && owner[j + 1] === p) j += 1
-    const run = []
-    for (let k = i; k <= j; k += 1) run.push(word(k))
+  const out = units.map(({ lead, run, tail, framed }) => {
     // The point's words read as the one word they make (plan 272): て +
     // くれる is てくれる, の + で is ので, each still a word of its own to
     // press, but no gap between them.
-    out.push(
-      <span key={`pt-${i}`} className="anl-subs__pt">
-        <span className="anl-subs__words">{run}</span>
-      </span>,
-    )
-    i = j + 1
-  }
+    const body = framed
+      ? (
+        <span key={`pt-${run[0]}`} className="anl-subs__pt">
+          <span className="anl-subs__words">{run.map(word)}</span>
+        </span>
+      )
+      : run.map(word)
+    if (!lead.length && !tail.length) return body
+    return <span key={`mk-${run[0]}`} className="anl-subs__keep">{lead.map(word)}{body}{tail.map(word)}</span>
+  })
 
   return (
     <div

@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **362** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb). `git ls-tree HEAD plans/` under-reports
+  The next free number is **363** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 every part of a line lights and opens its card). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -261,6 +261,21 @@ runtime purpose.
   nothing, and a marker read inside a folded word is dropped. A missing
   meaning still beats a guessed one: the copula's に after a noun and
   〜らしい after one stay unlit (`test_grammar_precision.py` pins both).
+- **No part of a line is dark, and none is guessed (plan 362).** What
+  the cards, the points and `particle_glosses` leave without a word is
+  read by `study/part_senses.py`, the last reader: a particle, an ending,
+  an affix or a cry said in general, the token's `broad`, whose line names
+  every use its letters have and never picks one; a verb in kana that may
+  be several cards carries them (`maybe`), each a door. Broad is a floor,
+  not an answer: `scripts/breakdown_gaps` lists each such part as
+  `broad_<pos>`, and one met often is owed a rule of its own (a gloss in
+  `particle_glosses`, a point in the catalogue). An expression whose words
+  do not say it (きりがない, 何と言っても, もしかすると) is a line of
+  `card_lookup._EXPRESSIONS`, a deck kana card or a JMdict entry with its
+  French and its Spanish: it keeps its `parts` for the counts and drops
+  the points written inside it. One that is a clause as often (何でもない,
+  この前) stays in its words. Every lit part opens: a word its card, a
+  point its lesson, anything else its own page (`PartFrame`).
 - **A breakdown rule is held to text it was not written for (plan
   272).** A rule found on one sentence is decided by what any sentence
   says (its clause, the verb that governs it, the word it modifies),
