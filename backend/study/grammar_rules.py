@@ -150,7 +150,7 @@ def _to_do_it_takes(tokens):
         verb = tokens[i - 1]
         if not (_is(tokens, i, "に", pos="particle") and _is(tokens, i + 1, "は", pos="particle")):
             continue
-        if verb.pos not in ("verb", "auxiliary") or not verb.cform.startswith(("終止形", "連体形")) or verb.surface in ("た", "だ", "ない", "です", "ます"):
+        if verb.pos != "verb" and verb.lemma not in ("れる", "られる", "せる", "させる") or not verb.cform.startswith(("終止形", "連体形")):
             continue
         if i + 2 < len(tokens) and tokens[i + 2].lemma == verb.lemma:
             continue
@@ -298,7 +298,7 @@ def _in_that_spirit(tokens):
     """〜つもりで, as if or meaning to: not the で of つもりではない."""
     return [(t.start, tokens[i + 1].end) for i, t in enumerate(tokens)
             if t.surface in ("つもり", "積もり") and _is(tokens, i + 1, "で")
-            and not _is(tokens, i + 2, "は", "も", "す", "しょう", "ある", "あり")]
+            and not _is(tokens, i + 2, "は", "も", "す", "しょう", "ある", "あり", "ござい")]
 
 
 def _with_that_taken_out(tokens):
@@ -332,6 +332,8 @@ def _such_as(tokens):
         if after.pos not in ("noun", "adjective", "prefix", "pronoun", "suffix", "other") and after.surface not in (
                 "ような", "よう") or after.surface in ("ところ", "の", "わけ", "はず"):
             continue
+        if before.surface == "これ" and any(t.lemma in ("ない", "無い") for t in tokens[i + 3:]):
+            continue                             # (これといった趣味はない: "nothing in particular")
         if before.pos in ("noun", "pronoun", "suffix", "other") or before.surface in ("」", "など", "』"):
             out.append((tokens[i].start, tokens[i + 2].end))
     return out
@@ -399,11 +401,10 @@ def _how_it_must(tokens):
 
 # ── N1 ──────────────────────────────────────────────────────────
 
-def _written(surface, lemma):
-    """A point that is one word in one form (べし, of べき and べく)."""
-    def rule(tokens):
-        return [(t.start, t.end) for t in tokens if t.surface == surface and t.lemma == lemma]
-    return rule
+def _it_behoves(tokens):
+    """〜べし on a verb (勉強すべし), one form of べき and べく."""
+    return [(t.start, t.end) for p, t in zip(tokens, tokens[1:])
+            if t.surface == "べし" and t.lemma == "べし" and p.pos in ("verb", "auxiliary") and p.lemma != "べし"]
 
 
 def _no_question_of(tokens):
@@ -698,7 +699,7 @@ RULES = {
     "かえって": _backfires,
     "〜ては〜ては": _over_and_over,
     "さぞ〜だろう／さぞ〜でしょう": _how_it_must,
-    "〜べし": _written("べし", "べし"),
+    "〜べし": _it_behoves,
     "〜もなにも": _no_question_of,
     "〜かぎりだ": _the_height_of,
     "〜ともあろう": _of_all_people,

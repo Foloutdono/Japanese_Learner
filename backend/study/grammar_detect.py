@@ -6042,6 +6042,11 @@ def _wa_ga_refused(tokens, start: int, end: int, segments) -> bool:
         return False
     if tokens[last].conjunctive:
         return True
+    if last + 1 < len(tokens) and tokens[last + 1].lemma in ("故", "ゆえ"):
+        return True                    # (人は孤独を知るがゆえに、: 〜ゆえに's が, plan 364)
+    if any(tokens[j].surface in ("ため", "為") and tokens[j + 1].surface in _COMMAS
+           and tokens[j - 1].pos in ("verb", "adjective", "auxiliary") for j in range(first + 2, last - 1)):
+        return True                    # (長くとっておけないため、毎日だれかが…: the reason's clause is closed, plan 364)
     from study.card_lookup import whole_word_spans
     if any(tail <= tokens[first].start and tokens[first].end <= e for _s, tail, e in whole_word_spans(tokens)):
         return True                    # 実は's は is no topic (plan 272)
@@ -8861,6 +8866,10 @@ _REFUSALS = {
     "〜も〜ば〜も": _mo_ba_mo_refused,
     **{p: _negative_part_refused for p in _NEGATIVE_PAIRS},
     "〜は〜が": _wa_ga_refused,
+    # (そこで、: "and so", between two sentences, plan 364)
+    "ここ／そこ／あそこ／どこ": lambda tokens, s, e, _g: (i := _index_at(tokens, s)) is not None and tokens[i].surface == "そこ"
+    and (i == 0 or tokens[i - 1].surface in _SENTENCE_ENDS) and i + 2 < len(tokens)
+    and tokens[i + 1].surface == "で" and tokens[i + 2].surface in _COMMAS,
     "〜て、〜て": lambda tokens, s, e, segments: len(segments) > 1 and _te_te_refused(tokens, s, e, segments),
     "〜を通じて": _threaded,
     "それで": _sorede_refused,

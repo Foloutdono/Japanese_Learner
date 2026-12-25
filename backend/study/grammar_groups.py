@@ -227,11 +227,22 @@ def _let(tokens):
     return out
 
 
+def _said_of_it(tokens, k: int) -> bool:
+    """Whether what follows 〜のは is said of the thing itself, so that a
+    からだ further on explains something else: 大きな声で話すのはふつう
+    だったからだ, 母がいないのはさびしかったし -- a thing that goes on,
+    judged in the past, with no comma between."""
+    j = k + 2
+    if j + 1 >= len(tokens) or tokens[k - 1].surface in ("た", "だ") or tokens[j].pos not in ("adjective", "other", "noun"):
+        return False
+    return tokens[j + 1].surface in ("た", "だっ") or tokens[j].surface.endswith("かっ")
+
+
 def _it_is_because(tokens):
     """〜のは〜からだ, in its two pieces."""
     out = []
     for i, k in _explanations(tokens):
-        if tokens[k].surface != "の" or not _is(tokens, k + 1, "は", pos="particle"):
+        if tokens[k].surface != "の" or not _is(tokens, k + 1, "は", pos="particle") or _said_of_it(tokens, k):
             continue
         for j in range(k + 2, len(tokens) - 1):
             if tokens[j].surface in ("。", "！", "？"):
@@ -401,7 +412,7 @@ def _it_is_said(tokens):
     """〜と言われている／〜とされている, 〜と考えられている."""
     out = []
     for i in range(1, len(tokens) - 3):
-        if _is(tokens, i, "と", "って", pos="particle") and _is(tokens, i + 1, "言わ", "いわ", "さ", "考え", "見", "信じ", "呼ば") \
+        if _is(tokens, i, "と", "って", pos="particle") and _is(tokens, i + 1, "言わ", "いわ", "さ", "考え", "見", "信じ") \
                 and _is(tokens, i + 2, "れ", "られ", pos="auxiliary"):
             end = _teiru(tokens, i + 3)
             if end is not None:

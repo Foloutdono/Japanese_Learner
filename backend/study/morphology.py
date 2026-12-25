@@ -5432,6 +5432,16 @@ def _cut_words(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list
                               kana=kata(said), written="要る", written_reading="いる")]
             out_t += [("助詞", "係助詞", "*"), tags[i]]
             continue
+        if (m.surface == "かえって" and m.pos == "adverb" and prev is not None
+                and (prev.surface in ("へ", "早く", "はやく", "すぐ", "先に") or (prev.surface == "に" and i > 1 and morphemes[i - 2].surface in (
+                    "家", "うち", "国", "くに", "部屋", "へや", "ここ", "実家", "ふるさと", "日本")))):
+            # 家へかえって寝る, 早くかえって: 帰って, home and no "on the contrary"
+            out_m += [replace(m, surface="かえっ", end=m.start + 3, lemma="帰る", reading="かえっ", lemma_reading="かえる", kana="カエッ",
+                              pos="verb", ctype="五段-ラ行", cform="連用形-促音便", written="帰る", written_reading="かえる"),
+                      replace(m, surface="て", start=m.start + 3, lemma="て", reading="て", lemma_reading="て", kana="テ", pos="particle",
+                              ctype="", cform="", conjunctive=True, written="て", written_reading="て")]
+            out_t += [("動詞", "一般", "*"), ("助詞", "接続助詞", "*")]
+            continue
         if (m.surface == "つり" and m.pos == "verb" and prev is not None and prev.surface == "お" and prev.pos == "prefix"):
             # おつりです: お釣り, "change", no 吊る
             out_m.append(replace(m, lemma="釣り", lemma_reading="つり", pos="noun", ctype="", cform="", written="釣り",
