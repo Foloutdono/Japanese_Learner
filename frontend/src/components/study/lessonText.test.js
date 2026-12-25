@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
-import { inline, readUse, prepare } from './lessonText'
+import { formulaLines, inline, readUse, prepare } from './lessonText'
 
 // ── 文法 — a lesson's text, read for its shape (plan 146) ───────────
 // What a reader meets: the Japanese in the prose marked (and a formula
@@ -107,5 +107,29 @@ describe('the catalogue', () => {
     }
     expect(lost).toEqual([])
     expect(shaped / lines.length).toBeGreaterThan(0.9)
+  })
+})
+
+// ── A formula of several constructions (plan 363) ──
+describe('formulaLines', () => {
+  const lines = text => formulaLines([{ text }]).map(l => l.map(p => p.text).join(''))
+
+  it('gives each construction its line', () => {
+    expect(lines('plain form + おかげで ／ noun + の + おかげで')).toEqual(['plain form + おかげで', 'noun + の + おかげで'])
+    expect(lines('noun + や ／ verb + へん ／ plain form + ねん')).toEqual(['noun + や', 'verb + へん', 'plain form + ねん'])
+  })
+
+  it('keeps on one line two words for a slot, and what closes a formula', () => {
+    expect(lines('noun ／ sentence + じゃ, のじゃ')).toEqual(['noun ／ sentence + じゃ, のじゃ'])
+    expect(lines('noun／quantity + ばかり')).toEqual(['noun／quantity + ばかり'])
+    expect(lines('noun + に ／ へ')).toEqual(['noun + に ／ へ'])
+    expect(lines('です・だ')).toEqual(['です・だ'])
+    // a plus in brackets is a note, no formula
+    expect(lines('noun (+ の) ／ verb + 通りに')).toEqual(['noun (+ の) ／ verb + 通りに'])
+  })
+
+  it('keeps each piece its reading', () => {
+    expect(formulaLines([{ text: 'verb + ' }, { text: '次第', reading: 'しだい' }, { text: ' ／ noun + ' }, { text: '次第', reading: 'しだい' }, { text: 'だ' }]))
+      .toEqual([[{ text: 'verb + ' }, { text: '次第', reading: 'しだい' }], [{ text: 'noun + ' }, { text: '次第', reading: 'しだい' }, { text: 'だ' }]])
   })
 })

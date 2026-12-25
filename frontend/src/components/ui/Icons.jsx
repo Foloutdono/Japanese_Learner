@@ -720,6 +720,21 @@ export function SlotsIcon({ size = 18, className }) {
   )
 }
 
+// A point and the points it is made of (plan 364): one plate over two,
+// joined; turned over, the points it goes into.
+export function BranchIcon({ size = 18, className, up = false }) {
+  return (
+    <svg {...base} width={size} height={size} className={className}>
+      <g transform={up ? 'rotate(180 12 12)' : undefined}>
+        <rect x="7.5" y="3.5" width="9" height="5.5" rx="1.5" />
+        <rect x="2.5" y="15" width="7.5" height="5.5" rx="1.5" />
+        <rect x="14" y="15" width="7.5" height="5.5" rx="1.5" />
+        <path d="M12 9v3M6.25 15v-3h11.5v3" />
+      </g>
+    </svg>
+  )
+}
+
 // A table of forms (plan 235): a header column beside three rows.
 export function TableIcon({ size = 18, className }) {
   return (

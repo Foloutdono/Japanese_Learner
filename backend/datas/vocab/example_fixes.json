@@ -7912,11 +7912,11 @@
    "why": "non-word 背中向かい"
   },
   "そもそも事故の大半は熱帯雨林ではなく、身近な場所でおこるのである。": {
-   "jp": "事故の多くは、家の中など身近な場所で起こる。",
-   "en": "Many accidents happen in familiar places, such as inside the home.",
-   "fr": "Beaucoup d'accidents se produisent dans des lieux familiers, comme à la maison.",
-   "es": "Muchos accidentes ocurren en lugares familiares, como el interior de la casa.",
-   "why": "needs missing context (熱帯雨林)"
+   "jp": "そもそも、事故の大半は身近な場所で起こるのだ。",
+   "en": "To begin with, most accidents happen in familiar places.",
+   "fr": "D'abord, la plupart des accidents arrivent dans des lieux familiers.",
+   "es": "Para empezar, la mayoría de los accidentes ocurren en lugares conocidos.",
+   "why": "the rainforest needs the text around it to make sense"
   },
   "それから、彼は、ケンブリッジで研究を始め、宇宙の本質について前よりいっそう多くの考えを発展させ始めた。": {
    "jp": "問題の本質を見失ってはいけない。",
@@ -9793,6 +9793,13 @@
    "fr": "Faites attention, de la neige peut tomber du toit.",
    "es": "Tenga cuidado, porque puede caer nieve del tejado.",
    "why": "kana あし, injury story"
+  },
+  "アッシュさんはついタバコを吸わずにいられないみたいですね。": {
+   "jp": "やめたはずなのに、ついタバコを吸ってしまった。",
+   "en": "I was supposed to have quit, but I gave in and smoked a cigarette.",
+   "fr": "En principe, j'avais arrêté, mais j'ai fumé une cigarette malgré moi.",
+   "es": "Se supone que lo había dejado, pero acabé fumando un cigarrillo sin querer.",
+   "why": "つい with 〜ずにいられない says it twice; a foreign name no lesson uses"
   },
   "アップルの新型ノートは予定通りに発表されるだろうか。": {
    "jp": "このノートに名前を書いてください。",
@@ -14805,6 +14812,13 @@
    "fr": "C'est ma grand-mère qui m'a élevé.",
    "es": "Mi abuela me crio.",
    "why": "translationese (made me what I am)"
+  },
+  "叔父は新しい冒険的事業を始める矢先だ、と言っている。": {
+   "jp": "出かけようとした矢先に、電話が鳴った。",
+   "en": "Just as I was about to go out, the phone rang.",
+   "fr": "Au moment où j'allais sortir, le téléphone a sonné.",
+   "es": "Justo cuando iba a salir, sonó el teléfono.",
+   "why": "矢先 of a plan in the future is not how it is said; 〜(よ)うとした矢先に is"
   },
   "取り繕うように、笑ってみせる。": {
    "jp": "母を安心させるために、笑ってみせた。",
@@ -21476,6 +21490,13 @@
    "fr": "Je suis tombé et je me suis cassé le bras.",
    "es": "Me caí y me rompí el brazo.",
    "why": "English proverb, unnatural"
+  },
+  "最後の詰めを怠ったばかりに、画竜点睛を欠くはめになってしまったね。": {
+   "jp": "財布を忘れて、家まで歩いて帰る羽目になった。",
+   "en": "I forgot my wallet and ended up having to walk home.",
+   "fr": "J'ai oublié mon portefeuille et j'ai dû rentrer à pied.",
+   "es": "Se me olvidó la billetera y acabé teniendo que volver a casa a pie.",
+   "why": "the word in its course spelling, without the four-character idiom"
   },
   "最後の２節を省略して歌いましょうか。": {
    "jp": "最後の２節を省略して歌いましょうか。",

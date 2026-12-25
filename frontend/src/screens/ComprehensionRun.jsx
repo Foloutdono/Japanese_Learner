@@ -11,7 +11,7 @@ import { QuestionTypeBadge } from '../components/study/QuizComponents'
 import { PassageBreakdown } from '../components/analysis/PassageBreakdown'
 import { GrammarChips } from '../components/analysis/GrammarChips'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
-import { vocabLookup, grammarLookup, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, lookupKey } from '../components/analysis/lookup'
 import { SideLookup } from '../components/analysis/SideLookup'
 import { SentenceLine } from '../components/analysis/SentenceBreakdown'
 import { DeskPane } from '../components/analysis/BreakdownSide'
@@ -417,7 +417,7 @@ export default function ComprehensionRun({ session }) {
         t={t}
         openIndex={openIndex}
         setOpenIndex={setOpenIndex}
-        onTokenClick={w => setLookup(vocabLookup(w))}
+        onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
         onGrammarOpen={openGrammar}
       />
     </>
@@ -439,7 +439,7 @@ export default function ComprehensionRun({ session }) {
           onExit={closeLookup}
           session={session}
           head={openSentence ? (
-            <SentenceLine analysis={openSentence.analysis} text={openSentence.jp} t={t} onTokenClick={w => setLookup(vocabLookup(w))} />
+            <SentenceLine analysis={openSentence.analysis} text={openSentence.jp} t={t} onTokenClick={(w, a) => setLookup(wordLookup(w, a))} />
           ) : null}
         >
           {breakdownBody}
@@ -765,7 +765,7 @@ export default function ComprehensionRun({ session }) {
                       {why && <span className="prose__ai comp-why">{why}</span>}
                       {source.map((part, k) => (
                         <div key={k} className="qrow__source">
-                          <SentenceLine analysis={part.analysis} text={part.jp} t={t} onTokenClick={w => setLookup(vocabLookup(w))} />
+                          <SentenceLine analysis={part.analysis} text={part.jp} t={t} onTokenClick={(w, a) => setLookup(wordLookup(w, a))} />
                           {part.translation && <span className="bkd__en">{part.translation}</span>}
                         </div>
                       ))}

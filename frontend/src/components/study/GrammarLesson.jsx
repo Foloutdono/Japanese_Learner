@@ -6,13 +6,13 @@ import { cachedJson, MINE_TTL_MS } from '../../lib/cachedJson'
 import { playUi } from '../../lib/audio'
 import { useDialog } from '../../hooks/useDialog'
 import {
-  ChevronIcon, MessageIcon, OpenBookIcon, SlotsIcon, SwapIcon, TableIcon, TextLinesIcon, WarningIcon,
+  BranchIcon, ChevronIcon, MessageIcon, OpenBookIcon, SlotsIcon, SwapIcon, TableIcon, TextLinesIcon, WarningIcon,
 } from '../ui/Icons'
 import { ExampleSentence } from '../dictionary/ExampleSentence'
 import { StageMark } from './StageMark'
 import { FuriganaParts } from './Readings'
 import { joinRuns } from '../../domain/rubyRuns'
-import { inline, readUse, SHORT_RUN } from './lessonText'
+import { formulaLines, inline, readUse, SHORT_RUN } from './lessonText'
 import { GrammarTour } from './GrammarTour'
 import { intlLocale } from '../../lib/locale'
 
@@ -42,6 +42,11 @@ import { intlLocale } from '../../lib/locale'
 //   Exemples      the sentences, numbered, the translation switch on
 //                 the head
 //   À ne pas confondre  the rivals, each a door
+//
+// and, since plan 364, the points it is made of (Composé de, under the
+// rule) and the points it goes into (Se combine en, last), doors too: a
+// learner who meets んだけど reads the whole and is one tap from ん and
+// けど, and the other way round.
 //
 // The gold is the pattern's alone: its forms in the formula, the
 // forms the rule sets in bold, the rivals' patterns. The rest of the
@@ -196,10 +201,9 @@ function readSegment(seg) {
   return { slot: plain }
 }
 
-function formulaSegments(text, parts) {
-  const source = parts?.length ? parts : [{ text: text ?? '' }]
+function formulaSegments(line) {
   const segs = [[]]
-  for (const part of source) {
+  for (const part of line) {
     if (part.reading) {
       segs[segs.length - 1].push(part)
       continue
@@ -220,8 +224,21 @@ function formulaSegments(text, parts) {
     .filter(seg => seg.length)
 }
 
+// One line a construction: "plain form + おかげで ／ noun + の + おかげで" is
+// two of them (lessonText's formulaLines).
 function Formula({ text, parts }) {
-  const segs = formulaSegments(text, joinRuns(parts))
+  const joined = joinRuns(parts)
+  const lines = formulaLines(joined?.length ? joined : [{ text: text ?? '' }])
+  if (lines.length === 1) return <FormulaLine line={lines[0]} />
+  return (
+    <div className="gl-formulas">
+      {lines.map((line, i) => <FormulaLine key={i} line={line} />)}
+    </div>
+  )
+}
+
+function FormulaLine({ line }) {
+  const segs = formulaSegments(line)
   return (
     <p className="gl-formula">
       {segs.map((seg, i) => {
@@ -256,6 +273,12 @@ const HEAD_ICON = {
   careful: WarningIcon,
   examples: MessageIcon,
   compare: SwapIcon,
+  parts: BranchIcon,
+  groups: GroupsIcon,
+}
+
+function GroupsIcon(props) {
+  return <BranchIcon {...props} up />
 }
 
 function SectionHead({ kind, label, children }) {
@@ -279,6 +302,39 @@ function registerTag(point, ex, t) {
   return t.glRegister?.[ex.register] ?? ex.register
 }
 
+// A neighbour's row: its pattern, its level and its gloss, the line that
+// sets it apart where there is one, and a door to its lesson. A written
+// card's rival names no catalogue point (structures.grammar_lesson): no
+// id, so no door.
+function PointDoor({ point, note = null, onOpen }) {
+  const door = Boolean(onOpen && point.raw_id)
+  const body = (
+    <>
+      <span className="gl-door__body">
+        <span className="gl-door__head">
+          <span className="gl-door__pattern" lang="ja"><Read text={point.pattern} parts={point.furigana} /></span>
+          {point.level && <span className="gl-door__level">{point.level}</span>}
+          {point.meaning && <span className="gl-door__gloss"><LessonInline text={point.meaning} /></span>}
+        </span>
+        {note && <span className="gl-door__note"><LessonInline text={note} /></span>}
+      </span>
+      {door && <ChevronIcon direction="right" size={16} className="gl-door__chev" />}
+    </>
+  )
+  return door
+    ? (
+      <button type="button" className="gl-door"
+              onClick={() => { playUi('click-screen-selection'); onOpen(point.raw_id) }}>
+        {body}
+      </button>
+    )
+    : <div className="gl-door gl-door--inert">{body}</div>
+}
+
+// How many of the points a common piece goes into are shown at once: ない
+// goes into twenty, and the lesson is not their index.
+const GROUPS_SHOWN = 4
+
 export function GrammarLesson({ point, variant = 'sheet', onCompare, onBoard, onClose, onBack, onExample }) {
   const { t, lang } = useLang()
   const [showTr, setShowTr] = useState(true)
@@ -290,6 +346,11 @@ export function GrammarLesson({ point, variant = 'sheet', onCompare, onBoard, on
   const steps = point.steps ?? []
   const compare = point.compare ?? []
   const examples = point.examples ?? []
+  const parts = point.parts ?? []
+  const groups = point.groups ?? []
+  // Held by the point: a door walks to another lesson in the same frame.
+  const [groupsOf, setGroupsOf] = useState(null)
+  const allGroups = groupsOf === point.pattern
   const stage = point.stage ?? (point.status?.status && point.status.status !== 'not_started' ? point.status.status : 'new')
   const register = point.register ? (t.glRegister?.[point.register] ?? point.register) : null
 
@@ -388,6 +449,14 @@ export function GrammarLesson({ point, variant = 'sheet', onCompare, onBoard, on
                 </div>
               </section>
             )}
+            {parts.length > 0 && (
+              <section className="gl-sec gl-sec--parts" aria-label={t.glMadeOf}>
+                <SectionHead kind="parts" label={t.glMadeOf} />
+                <div className="gl-compare">
+                  {parts.map(part => <PointDoor key={part.raw_id} point={part} onOpen={onCompare} />)}
+                </div>
+              </section>
+            )}
             {formRows.length > 0 && (
               <section className="gl-sec gl-sec--forms" aria-label={t.glForms}>
                 <SectionHead kind="forms" label={t.glForms} />
@@ -438,31 +507,27 @@ export function GrammarLesson({ point, variant = 'sheet', onCompare, onBoard, on
               <section className="gl-sec gl-sec--compare" aria-label={t.glCompare}>
                 <SectionHead kind="compare" label={t.glConfuse} />
                 <div className="gl-compare">
-                  {compare.map(rival => {
-                    const body = (
-                      <>
-                        <span className="gl-door__body">
-                          <span className="gl-door__head">
-                            <span className="gl-door__pattern" lang="ja"><Read text={rival.pattern} parts={rival.furigana} /></span>
-                            {rival.level && <span className="gl-door__level">{rival.level}</span>}
-                            {rival.meaning && <span className="gl-door__gloss"><LessonInline text={rival.meaning} /></span>}
-                          </span>
-                          <span className="gl-door__note"><LessonInline text={rival.text} /></span>
-                        </span>
-                        {onCompare && rival.raw_id && <ChevronIcon direction="right" size={16} className="gl-door__chev" />}
-                      </>
-                    )
-                    // A written card's rival names no catalogue point
-                    // (structures.grammar_lesson): no id, so no door.
-                    return onCompare && rival.raw_id
-                      ? (
-                        <button key={rival.raw_id ?? rival.pattern} type="button" className="gl-door"
-                                onClick={() => { playUi('click-screen-selection'); onCompare(rival.raw_id) }}>
-                          {body}
-                        </button>
-                      )
-                      : <div key={rival.raw_id ?? rival.pattern} className="gl-door gl-door--inert">{body}</div>
-                  })}
+                  {compare.map(rival => (
+                    <PointDoor key={rival.raw_id ?? rival.pattern} point={rival} note={rival.text} onOpen={onCompare} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {groups.length > 0 && (
+              <section className="gl-sec gl-sec--groups" aria-label={t.glCombines}>
+                <SectionHead kind="groups" label={t.glCombines}>
+                  {groups.length > GROUPS_SHOWN && (
+                    <button type="button" onClick={() => setGroupsOf(allGroups ? null : point.pattern)} className="gl-tr-toggle" aria-expanded={allGroups}>
+                      <ChevronIcon direction={allGroups ? 'up' : 'down'} size={14} />
+                      {allGroups ? t.glFewer : t.glAll(groups.length)}
+                    </button>
+                  )}
+                </SectionHead>
+                <div className="gl-compare">
+                  {(allGroups ? groups : groups.slice(0, GROUPS_SHOWN)).map(whole => (
+                    <PointDoor key={whole.raw_id} point={whole} onOpen={onCompare} />
+                  ))}
                 </div>
               </section>
             )}

@@ -25,7 +25,7 @@ import { AskEntry } from '../components/study/AskPage'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
-import { vocabLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 
@@ -388,7 +388,7 @@ function Session({ session, level }) {
   // own breakdown once they have rated, with the doors opening in the
   // column (BreakdownSide → SideLookup).
   const doors = {
-    onTokenClick: w => setLookup(vocabLookup(w)),
+    onTokenClick: (w, a) => setLookup(wordLookup(w, a)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
     lookup,
     onExitLookup: closeLookup,
@@ -578,7 +578,7 @@ function Session({ session, level }) {
                     translation={tutor?.review?.meaning}
                     sentenceText={written ?? sentence}
                     t={t}
-                    onTokenClick={w => setLookup(vocabLookup(w))}
+                    onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
                     onGrammarOpen={g => setLookup(grammarLookup(g))}
                     onExplain={explainLine}
                     explaining={explaining}

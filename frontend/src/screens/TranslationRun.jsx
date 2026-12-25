@@ -36,7 +36,7 @@ import { AskEntry } from '../components/study/AskPage'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
-import { vocabLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { tierLabelFor } from '../domain/tiers'
 
 const TRANSLATION_COLOR = 'var(--line-honyaku)'
@@ -512,7 +512,7 @@ function SessionView({
   }
   // A door in the reference's breakdown opens in the column (plan 115).
   const doors = {
-    onTokenClick: w => setLookup(vocabLookup(w)),
+    onTokenClick: (w, a) => setLookup(wordLookup(w, a)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
     lookup,
     onExitLookup: closeLookup,
@@ -731,7 +731,7 @@ function SessionView({
                     translation={data.translation}
                     sentenceText={data.phrase}
                     t={t}
-                    onTokenClick={w => setLookup(vocabLookup(w))}
+                    onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
                     onGrammarOpen={g => setLookup(grammarLookup(g))}
                     onExplain={onExplain}
                     explaining={explaining}

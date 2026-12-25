@@ -45,13 +45,87 @@ export function isEnding(point) {
 // list for GrammarPoints, the line's frames (SentenceLine,
 // SubtitleLine) and the card in focus. The name is from when each wore
 // a number, on its card and on its words; plan 325 took the numbers off.
+//
+// A point written inside another is one of its parts (plan 364): 行った
+// んだけど is one thing said, and four cards for four of its letters read
+// as four. The whole keeps its place in the list and carries them in
+// `parts`, each still a point with its lesson -- on its card, under it --
+// and the line frames the whole.
 export function numberedPointsOf(analysis) {
-  return [...(analysis?.grammar ?? [])]
-    .sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+  return nestPoints([...(analysis?.grammar ?? [])]
+    .sort((a, b) => (a.start ?? 0) - (b.start ?? 0)))
+}
+
+const widthOf = point => spansOf(point).reduce((n, [s, e]) => n + e - s, 0)
+
+// Whether every piece of `part` lies in one piece of `whole`, which is
+// written on more than it. Two points on the very same letters are two
+// readings of them, neither a part of the other.
+function holds(whole, part) {
+  const pieces = spansOf(part)
+  return pieces.length > 0 && widthOf(whole) > widthOf(part)
+    && pieces.every(([s, e]) => spansOf(whole).some(([a, b]) => a <= s && e <= b))
+}
+
+// The points no other holds, in the order given, each whole with its
+// `parts`: the points written in it, its own direct ones -- what is in a
+// part of it is that part's.
+export function nestPoints(points) {
+  const parentOf = part => points
+    .filter(p => p !== part && holds(p, part))
+    .sort((a, b) => widthOf(a) - widthOf(b))[0] ?? null
+  const parents = points.map(parentOf)
+  const grown = (point) => {
+    const parts = points.filter((_, i) => parents[i] === point).map(grown)
+    return parts.length ? { ...point, parts } : point
+  }
+  return points.filter((_, i) => parents[i] === null).map(grown)
+}
+
+// The point of `id` among these, or the whole that holds it: which card
+// of the list a lesson opened from the line belongs to.
+export function pointIndexOf(points, id) {
+  const has = p => p.raw_id === id || (p.parts ?? []).some(has)
+  return points.findIndex(has)
 }
 
 // One point twice in a sentence (〜し、〜し) is two chips and two
 // lights, so the key is the occurrence, not the card.
 export function pointKey(point) {
   return point ? `${point.raw_id}_${point.start}` : null
+}
+
+// ── The line, cut into what stands together (plan 363) ─────────
+// What a line is drawn from, on the subtitle, the lyrics and the
+// breakdown alike: units that never part over two lines. A unit is a
+// word, or the run of words one point is written on -- framed -- or a
+// particle no point is written on, framed on its own (`loose`, tokens.js's
+// isLooseRule). A closing mark stands with what comes before it and an
+// opening bracket with what comes after (the 禁則 a page keeps): 鏡の中の
+// あんたが、 left its 、 alone on a line of its own. A blank goes with the
+// word before it. Every token is in exactly one unit, in the line's
+// order, by its index: [{lead, run, tail, framed}].
+const OPENS = /^[「『（(【〔［[〈《“‘｢]+$/u
+export function lineUnits(tokens, points, { isMark, loose }) {
+  const owner = tokens.map(w => points.findIndex(p => coversToken(p, w)))
+  const out = []
+  let lead = []
+  for (let i = 0; i < tokens.length;) {
+    if (owner[i] === -1 && isMark(tokens[i])) {
+      const last = out[out.length - 1]
+      if (last && !lead.length && !OPENS.test(tokens[i].surface ?? '')) last.tail.push(i)
+      else lead.push(i)
+      i += 1
+      continue
+    }
+    let j = i
+    while (owner[i] !== -1 && j + 1 < tokens.length && owner[j + 1] === owner[i]) j += 1
+    const run = []
+    for (let k = i; k <= j; k += 1) run.push(k)
+    out.push({ lead, run, tail: [], framed: owner[i] !== -1 || Boolean(loose?.(tokens[i])) })
+    lead = []
+    i = j + 1
+  }
+  if (lead.length) out.push({ lead: [], run: lead, tail: [], framed: false })
+  return out
 }

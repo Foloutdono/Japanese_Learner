@@ -15,7 +15,7 @@ import { ReadingTimer, ReadingPrompt, AnswerForm, ReadingRegisters } from '../co
 import { RunLines } from '../components/study/RunLines'
 import { useSentenceKeys } from '../components/study/sentenceLines'
 import { BreakdownSide } from '../components/analysis/BreakdownSide'
-import { vocabLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
 import { startTally, countReview } from '../stores/runTally'
 import { EnterKey } from '../components/chrome/DeskKeys'
@@ -317,7 +317,7 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
           loading={analysisLoading}
           translation={sentence.translation}
           sentenceText={sentence.phrase}
-          onTokenClick={w => setLookup(vocabLookup(w))}
+          onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
           onGrammarOpen={g => setLookup(grammarLookup(g))}
           lookup={lookup}
           onExitLookup={closeLookup}

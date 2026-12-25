@@ -602,7 +602,8 @@ grammar station on the desk) and is one component in all of them:
   dash, an empty place to fill), a plus, and the pattern at the title
   rung in the lesson's ink with its furigana — « verbe forme en て + から
   ». A pattern that closes on a gloss in brackets (« 回 (combien de fois)
-  ») keeps it as a note after it. The plate is the pattern over its gloss.
+  ») keeps it as a note after it. Two constructions (« A + X ／ B + Y »)
+  are two formulas, a line each. The plate is the pattern over its gloss.
 - **The rule is the lead**, a rung up, because it is the sentence every
   other section explains. **The trap is a box**: a hairline ring, its
   leading edge and its head in the due ink — an edge, never a fill — so

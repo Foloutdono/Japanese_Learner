@@ -16276,6 +16276,48 @@
     "fr": "C'est une histoire des plus banales, mais pour la personne concernée, c'est un problème grave.",
     "es": "Es una historia de lo más corriente, pero para quien la vive es un problema grave."
    }
+  ],
+  "::かといって": [
+   {
+    "jp": "この部屋は暗い。かといって、引っ越すお金もない。",
+    "en": "This room is dark. But then, I don't have the money to move either.",
+    "fr": "Cette chambre est sombre. Pour autant, je n'ai pas non plus l'argent pour déménager.",
+    "es": "Este cuarto es oscuro. Pero tampoco tengo dinero para mudarme."
+   },
+   {
+    "jp": "行きたくはない。かといって、断るのも悪い気がする。",
+    "en": "I don't want to go. That said, I'd feel bad saying no.",
+    "fr": "Je n'ai pas envie d'y aller. Cela dit, je m'en voudrais de refuser.",
+    "es": "No quiero ir. Pero, aun así, me sentiría mal negándome."
+   }
+  ],
+  "::ちなみに": [
+   {
+    "jp": "今日の定食は魚です。ちなみに、値段は八百円です。",
+    "en": "Today's set meal is fish. It costs eight hundred yen, by the way.",
+    "fr": "Le menu du jour, c'est du poisson. Au passage, il coûte huit cents yens.",
+    "es": "El menú de hoy es pescado. Por cierto, cuesta ochocientos yenes."
+   },
+   {
+    "jp": "私は毎朝六時に起きます。ちなみに、休みの日も同じです。",
+    "en": "I get up at six every morning. Same on days off, by the way.",
+    "fr": "Je me lève à six heures tous les matins. Et les jours de repos aussi, au passage.",
+    "es": "Me levanto a las seis todas las mañanas. Los días libres también, por cierto."
+   }
+  ],
+  "拍子::ひょうし": [
+   {
+    "jp": "みんなで手をたたいて、拍子を取った。",
+    "en": "Everyone clapped their hands to keep the beat.",
+    "fr": "Tout le monde a marqué la mesure en tapant dans ses mains.",
+    "es": "Todos llevaron el compás con las palmas."
+   },
+   {
+    "jp": "立ち上がった拍子に、コップを倒してしまった。",
+    "en": "I knocked over a glass just as I stood up.",
+    "fr": "En me levant, j'ai renversé un verre.",
+    "es": "Al levantarme, tiré un vaso."
+   }
   ]
  }
 }

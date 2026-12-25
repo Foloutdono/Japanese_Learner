@@ -642,8 +642,14 @@ class KanaStemTests(unittest.TestCase):
                 nxt = morphemes[i + 1] if i + 1 < len(morphemes) else None
                 beside = card_lookup._by_neighbours(morphemes, i, before)
                 noun = card_lookup._kana_noun(morphemes, i, beside)
-                named = (card_lookup._by_partner(morphemes, i, card_lookup._deck_verbs_spelled(m, nxt)),
-                         beside, noun, card_lookup._kana_adjective(morphemes, i, noun))
+                spelled = card_lookup._deck_verbs_spelled(m, nxt)
+                named = (card_lookup._by_partner(morphemes, i, spelled),
+                         beside, noun, card_lookup._kana_adjective(morphemes, i, noun),
+                         # (the one deck verb spelled so: 右にまがって, no 紛う)
+                         spelled[0] if len(spelled) == 1 else None,
+                         # (what the sentence is about, plan 272: この電気は、
+                         # …つく is 点く)
+                         card_lookup._by_sentence(morphemes, i, spelled) if len(spelled) > 1 else None)
                 with self.subTest(sentence=sentence, word=m.surface):
                     self.assertIn(after, (before, None, *named))
 
@@ -1045,7 +1051,8 @@ class ConjunctionTests(unittest.TestCase):
                 token = next(t for t in self._tokens(sentence) if t["surface"] == word)
                 self.assertEqual(token["pos"], "conjunction")
                 self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
-                self.assertFalse(token.get("grammar"))
+                # no point but the word's own (それでも is one, plan 364)
+                self.assertLessEqual({g["pattern"] for g in token.get("grammar") or []}, {word})
 
     def test_before_an_evaluation_it_is_that_and_its_particle(self) -> None:
         for sentence in ("それでいいよ。", "それではだめだ。", "それでもいいよ。", "これではだめだ。"):
@@ -1882,8 +1889,9 @@ class ChatAndStreamWordTests(unittest.TestCase):
         # じゃあ opening a clause is "well then", after それ too.
         self.assertIsNotNone(token_of("じゃあ、行こうか。", "じゃあ")["vocab_match"])
         self.assertIsNotNone(token_of("それじゃあこのメモを渡してください。", "じゃあ")["vocab_match"])
-        # だろうが before a full stop is "though", no insisting.
-        self.assertNotIn("gloss", token_of("おおっぴらには普通言わないだろうが。", "が"))
+        # だろうが before a full stop is "though", no insisting: what is left
+        # unsaid (plan 363).
+        self.assertTrue(gloss_of("おおっぴらには普通言わないだろうが。", "が").startswith("(sentence end) though"))
 
     def test_an_imperative_read_as_a_causative(self) -> None:
         token = token_of("Yeah　鳴らせ　鳴らせ　そのギターを", "鳴らせ")
@@ -2140,9 +2148,10 @@ class ThirdReviewWordTests(unittest.TestCase):
                                          ("おぬし、なかなかやるのう。", "のう", "(old-fashioned)")):
             with self.subTest(sentence=sentence):
                 self.assertTrue(gloss_of(sentence, surface).startswith(start))
-        # A え UniDic cut from a page of kana (いまえきついたよ, 駅) says
-        # nothing, and 呼んじゃ's じゃ is では said short, no old copula.
-        self.assertEqual(gloss_of("いまえきついたよー", "え"), "")
+        # A え UniDic cut from a page of kana (いまえきついたよ, 駅) is a piece
+        # of the word beside it and no "eh?" (plan 363), and 呼んじゃ's じゃ is
+        # では said short, no old copula.
+        self.assertTrue(gloss_of("いまえきついたよー", "え").startswith("a piece of the word beside it"))
         self.assertFalse(gloss_of("下の名前で呼んじゃ。", "じゃ").startswith("(old"))
 
     def test_a_time_of_day(self) -> None:
@@ -2325,7 +2334,8 @@ class FourthReviewWordTests(unittest.TestCase):
         self.assertTrue(gloss_of("美味しいやん。", "やん").startswith("(Kansai) isn't it"))
         self.assertTrue(gloss_of("なんでやねん。", "や").startswith("(Kansai) is"))
         self.assertTrue(gloss_of("なんでやねん。", "ねん").startswith("(Kansai) explains"))
-        self.assertEqual(gloss_of("祖父はいつも何やかやぶつぶつ不平を言っていた。", "や"), "")
+        # (何やかや is one expression, "this and that", plan 363)
+        self.assertEqual(token_of("祖父はいつも何やかやぶつぶつ不平を言っていた。", "何やかや")["reading"], "なんやかや")
         self.assertEqual(token_of("聞いてへん。", "へん")["pos"], "auxiliary")
         # A door that will not open takes が; the rain that stopped is 止む.
         self.assertEqual(card_of("ドアがあかん。", "あか"), "vocab_N5_開く_あく")
@@ -2369,7 +2379,9 @@ class FourthReviewWordTests(unittest.TestCase):
     def test_spoken_endings(self) -> None:
         self.assertTrue(gloss_of("なんぼするん？", "ん").startswith("(spoken) の said short"))
         self.assertTrue(gloss_of("行かん。", "ん").startswith("not"))
-        self.assertTrue(gloss_of("何と言われようが、私は行く。", "が").startswith("(after the volitional)"))
+        # (the が of a volitional is 〜ようと／〜ようが's since plan 364, and says its lesson)
+        self.assertEqual([g["pattern"] for g in token_of("何と言われようが、私は行く。", "が")["grammar"]],
+                         ["〜ようと／〜ようが"])
         self.assertFalse(gloss_of("見りゃ分かるだろうが！", "が").startswith("(after the volitional)"))
 
 
@@ -2599,7 +2611,6 @@ class SixthReviewWordTests(unittest.TestCase):
         for sentence, surface, gloss in (("お前一人で進むしかないと。", "と", "(at the end) the rest left unsaid"),
                                          ("とどまるものではあるまい。", "で", "(with は, も or すら, then ある or ない) is"),
                                          ("とどまるものではあるまい。", "は", "(between で and ある or ない)"),
-                                         ("信頼を取り戻すには、行動で示すほかない。", "に", "(after a verb, before は) for, to"),
                                          ("言葉を尽くすよりも行動で示す。", "も", "(after より) stresses"),
                                          ("もうちょっとおってや。", "や", "(Kansai, at the end) = よ"),
                                          ("この MV、何回見ても泣く。", "MV", "a music video"),
@@ -2788,8 +2799,10 @@ class EighthReviewWordTests(unittest.TestCase):
         # point is written on is never glossed: the point carries it)
         self.assertEqual([g["pattern"] for g in token_of("花粉の飛ぶ量は、非常に多いでしょう。", "の")["grammar"]],
                          ["〜の（主語）"])
-        for sentence, surface, gloss in (("ついには親の預金にまで手をつけるしまつだ。", "まで", "even, as far as"),
-                                         ("人の都合に合わせて育ってはくれない。", "は",
+        # (and まで "even", since plan 364)
+        self.assertEqual([g["pattern"] for g in token_of("ついには親の預金にまで手をつけるしまつだ。", "まで")["grammar"]],
+                         ["〜まで（強調）"])
+        for sentence, surface, gloss in (("人の都合に合わせて育ってはくれない。", "は",
                                           "(between a て form and a negative)"),
                                          ("一円たりともむだにはできない。", "は", "(after a particle)")):
             with self.subTest(sentence=sentence):
@@ -2871,11 +2884,9 @@ class EighthReviewWordTests(unittest.TestCase):
                                          ("値段を考えれば十分アリだと思う。", "アリ", "(slang) acceptable"),
                                          ("生姜1かけ", "かけ", "(counter) a piece"),
                                          ("切り離しとなります。", "と", "(with なる) becomes"),
-                                         ("何をお探しだい？", "い", "(after だ, with a question word)"),
                                          ("何度も確かめては ため息ついた", "は", "(after 〜て, then another doing)"),
                                          ("そんな運転をしていては、大けがをする。", "は", "(after a て form) if"),
                                          ("てめえ、今なんつった？", "つっ", "(rough) って言った"),
-                                         ("老舗の鮮魚店までもが店を閉めた。", "まで", "even, as far as"),
                                          ("なんぼやと思う？", "や", "(Kansai) is"),
                                          ("千円やで、千円！", "で", "(Kansai, at the end)"),
                                          ("言うたかて、しゃあないやんか。", "かて", "(Kansai) even if"),
@@ -3216,12 +3227,19 @@ class HeldOutWordTests(unittest.TestCase):
             ("この店は安くもない。", "も", "(between an adjective's く and ない)"),
             ("借金をしてでも行きたい。", "で", "(after a て form) even if it means"),
             ("電車に間に合おうと走った。", "と", "(after a volitional) trying to"),
-            ("泳ぐには水着が要る。", "に", "(after a verb, before は) for, to"),
             ("ずいぶん寒いなぁ。", "なぁ", "(sentence end) feeling"),
             ("早く来いよぉ。", "よぉ", ""),
         ):
             with self.subTest(sentence=sentence, surface=surface):
                 self.assertTrue(gloss_of(sentence, surface).startswith(gloss), gloss_of(sentence, surface))
+        # three of these are points of their own since plan 364, and the
+        # lesson says what the line did
+        for sentence, surface, point in (("泳ぐには水着が要る。", "に", "〜には（目的）"),
+                                         ("信頼を取り戻すには、行動で示すほかない。", "に", "〜には（目的）"),
+                                         ("何をお探しだい？", "い", "〜かい／〜だい"),
+                                         ("職場の会話を録音するとなると、同意の問題も出てきますね。", "と", "〜とすると／〜となると")):
+            with self.subTest(sentence=sentence, point=point):
+                self.assertIn(point, [g["pattern"] for g in token_of(sentence, surface).get("grammar") or []])
         # ...never where the letters are a plain particle
         self.assertFalse(gloss_of("私も行く。", "も").startswith("(after an adverb)"))
         self.assertFalse(gloss_of("行くには行くが、遅れる。", "に").startswith("(after a verb, before は)"))
@@ -3373,7 +3391,10 @@ class SegmentationRoundWordTests(unittest.TestCase):
         self.assertTrue(meaning("小説を何度も読み込んだ。", "読み込ん").startswith("to read thoroughly"))
         self.assertTrue(meaning("契約に定めのある場合を除く。", "定め").startswith("provision"))
         self.assertFalse(meaning("それも運命の定めだ。", "定め").startswith("provision"))
-        self.assertTrue(meaning("この服はあなたにぴったりだ。", "ぴったり").startswith("perfectly (suited)"))
+        self.assertTrue(meaning("このパンはカチカチだ。", "カチカチ").startswith("dry and hard"))
+        self.assertTrue(meaning("時計がカチカチ鳴る。", "カチカチ").startswith("ticktock"))
+        # (ぴったり is the deck's own card, its three senses on it, plan 363)
+        self.assertEqual(token_of("この服はあなたにぴったりだ。", "ぴったり")["vocab_match"]["raw_id"], "vocab_N3__ぴったり")
         self.assertEqual(token_of("家族が社会の基礎をなす。", "なす")["vocab_match"]["entry"]["kanji"], "成す")
         self.assertEqual(token_of("悪事をなす者。", "なす")["vocab_match"]["entry"]["kanji"], "為す")
 
@@ -3427,7 +3448,8 @@ class SegmentationRoundWordTests(unittest.TestCase):
         self.assertTrue(meaning("地獄の火の車に乗せられた罪人。").startswith("fiery chariot"))
 
     def test_a_demonstrative_opens_a_noun(self) -> None:
-        self.assertEqual(token_of("このやろう、覚えてろ！", "やろう")["vocab_match"]["entry"]["kanji"], "野郎")
+        self.assertEqual(token_of("このやろう、覚えてろ！", "このやろう")["vocab_match"]["entry"]["kanji"], "この野郎")
+        self.assertEqual(token_of("あのやろう、覚えてろ！", "やろう")["vocab_match"]["entry"]["kanji"], "野郎")
         self.assertEqual(token_of("みんなでやろう。", "やろう")["vocab_match"]["raw_id"], "vocab_N5__やる")
         self.assertEqual(token_of("よりによって試験の日に熱が出た。", "よりによって")["vocab_match"]["entry"]["kanji"],
                          "選りによって")
@@ -3470,7 +3492,8 @@ class SegmentationRoundWordTests(unittest.TestCase):
                 self.assertEqual(token_of(sentence, surface)["reading"], reading)
 
     def test_glosses_of_this_round(self) -> None:
-        self.assertTrue(gloss_of("何を言われようとも、気にしない。", "とも").startswith("(after the volitional)"))
+        self.assertEqual([g["pattern"] for g in token_of("何を言われようとも、気にしない。", "とも")["grammar"]],
+                         ["〜ようと／〜ようが"])
         self.assertTrue(gloss_of("礼儀ってもんがある。", "って").startswith("(before a noun) = という"))
 
     def test_the_nominaliser_says_what_it_does(self) -> None:
@@ -3824,7 +3847,7 @@ class WhatTheSentenceSaysTests(unittest.TestCase):
         for sentence, surface, kanji in (("七時ごろ学校へ行きます。", "ごろ", "頃"), ("魚を三びき買った。", "びき", "匹"),
                                          ("最近は疲れ気味で食欲もない。", "気味", "気味"),
                                          ("大会は予定どおり行われました。", "どおり", "通り"),
-                                         ("ほんと？うれしい！", "ほんと", ""), ("そうなんだ。バイトならしょうがないね。", "しょう", "仕様")):
+                                         ("ほんと？うれしい！", "ほんと", ""), ("そうなんだ。バイトならしょうがないね。", "しょうがない", "")):
             with self.subTest(sentence=sentence):
                 self.assertEqual(self.card(sentence, surface), kanji)
         self.assertEqual(self.card("ジョーンは姉さんと同じように魅力がある。", "姉"), "姉")
@@ -4476,7 +4499,9 @@ class MadeGlossTests(unittest.TestCase):
     object's place, no "until" before the copula of 〜までのことだ."""
 
     def test_its_gloss(self) -> None:
-        self.assertTrue(gloss_of("畑で農薬を使い過ぎると、近くの井戸の水まで汚しかねない。", "まで").startswith("even"))
+        # (まで "even" is a point of its own since plan 364)
+        for sentence in ("畑で農薬を使い過ぎると、近くの井戸の水まで汚しかねない。", "老舗の鮮魚店までもが店を閉めた。"):
+            self.assertIn("〜まで（強調）", [g["pattern"] for g in token_of(sentence, "まで")["grammar"]])
         self.assertNotEqual(gloss_of("駅員として、するべきことをしたまでです。", "まで"), "until (it happens)")
         self.assertEqual(gloss_of("子どもが大人になるまで見守る。", "まで"), "until (it happens)")
 
@@ -5134,8 +5159,9 @@ class WordsTheDictionarySpellsOtherwiseTests(unittest.TestCase):
     """Plan 314: a word the pool holds in another cut or spelling than the
     tokenizer's -- 有名 + 人 is 有名人, read ゆうめいじん (有名な人 keeps
     its two cards); 声がけ, UniDic's 声掛け, the row 声かけ; 仕組みづくり, 仕組み
-    and a voiced 作り; みだり, the adverb its に makes; 多少なりとも and 何なり
-    と, expressions whole; ただの言いのがれ, a verb's stem after a noun's
+    and a voiced 作り; みだり, the adverb its に makes; 何なりと, an
+    expression whole (多少なりとも is 〜なりとも's own example since plan 364,
+    and stays in its pieces); ただの言いのがれ, a verb's stem after a noun's
     の, the noun "evasion"; 五、六, two numbers and their comma."""
 
     def test_its_words(self) -> None:
@@ -5147,7 +5173,7 @@ class WordsTheDictionarySpellsOtherwiseTests(unittest.TestCase):
         self.assertEqual(card_of(sentence, "仕組み"), "vocab_N1_仕組み_しくみ")
         self.assertIn("making", token_of(sentence, "づくり")["vocab_match"]["entry"]["meaning"])
         self.assertIn("without", token_of("業務上知り得た事柄を、みだりに漏らすべからず。", "みだり")["vocab_match"]["entry"]["meaning"])
-        self.assertIn("a little", token_of("相手が多少なりとも譲歩するなら", "多少なりとも")["vocab_match"]["entry"]["meaning"])
+        self.assertIn("〜なりとも", [g["pattern"] for g in analysis.analyze_local("相手が多少なりとも譲歩するなら")["grammar"]])
         self.assertIn("anything", token_of("ご質問があれば、何なりとお聞きください。", "何なりと")["vocab_match"]["entry"]["meaning"])
         self.assertIn("evasion", token_of("それはただの言いのがれにすぎない。", "言いのがれ")["vocab_match"]["entry"]["meaning"])
         for surface, said in (("五", "ご"), ("六", "ろく")):
@@ -5196,9 +5222,8 @@ class WhatTheSecondPassGlossedTests(unittest.TestCase):
 
     def test_glossed(self) -> None:
         for sentence, surface, opening in (
-                ("申請の手続きは郵送でもできるとのことだった。", "と", "(とのこと)"),
+                ("申請の手続きは郵送でもできるとのことで、安心した。", "と", "(とのこと)"),
                 ("会員の情報を漏らしたとなれば、処分だけではすまないだろう。", "と", "(となると"),
-                ("職場の会話を録音するとなると、同意の問題も出てきますね。", "と", "(となると"),
                 ("売店の営業は正午までとさせていただきます。", "と", "(before する"),
                 ("あれほど機械を嫌っていた人がね、と母は笑う。", "ね", "(mid-sentence)"),
                 ("きんぎょのごはんは、一日に少しでいいです。", "で", "(before いい"),
@@ -5216,7 +5241,7 @@ class WhatTheSecondPassGlossedTests(unittest.TestCase):
         self.assertIn("〜はしない／〜もしない", [g["pattern"] for g in token_of("止められはしない。", "は").get("grammar") or []])
         # (十時ごろまで ends a stretch: "until", no "even")
         self.assertIn("から〜まで", [g["pattern"] for g in token_of("十時ごろまで待ちます。", "まで").get("grammar") or []])
-        self.assertTrue(gloss_of("親の預金にまで手をつける。", "まで").startswith("even"))
+        self.assertIn("〜まで（強調）", [g["pattern"] for g in token_of("親の預金にまで手をつける。", "まで").get("grammar") or []])
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
@@ -5368,7 +5393,7 @@ class ThePlansFoldsReadInEveryLanguageTests(unittest.TestCase):
 
     def test_every_language(self) -> None:
         for sentence, surface in (("有名人ともなると、外を自由に歩けない。", "有名人"), ("特別展を見た。", "特別展"),
-                                  ("その計画は実現の可能性を無視した。", "可能性"), ("相手が多少なりとも譲歩するなら", "多少なりとも"),
+                                  ("その計画は実現の可能性を無視した。", "可能性"),
                                   ("ご質問があれば、何なりとお聞きください。", "何なりと"), ("生まれて初めて海を見た。", "生まれて初めて"),
                                   ("一期一会を大切にしたい。", "一期一会"), ("彼は口が悪くて嫌われている。", "口が悪く"),
                                   ("祖父は耳が遠くなり、人の話が聞こえにくかった。", "耳が遠く"), ("さようでございます。", "さよう"),
@@ -5464,3 +5489,156 @@ class ThePlacementAuditsCardsTests(unittest.TestCase):
         for sentence in ("思い切ってください。", "思い切っている。", "彼は悪い習慣を思い切った。"):
             with self.subTest(sentence=sentence):
                 self.assertEqual(token_of(sentence, "思い切っ")["vocab_match"]["entry"]["kanji"], "思い切る")
+
+
+@unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
+class WordsBesideTheLessonsOfSpeechTests(unittest.TestCase):
+    """Plan 363: what the lessons of speech would have been written on, had
+    the words around them not been read first -- かさ, "umbrella", is no か
+    + さ; となりの本やで a bookshop and no Osaka's やで; とどきました 届く and
+    no と + 退く; お湯がわいて no old man's わい; いやがる 嫌がる unless
+    somebody is somewhere; 何かしら one word unless it closes what is asked;
+    and the west's せんで, a sage's せいじゃ."""
+
+    CARDS = (
+        ("さっきかさが一本とどきました。", "かさ", "傘"), ("名前があるかさと、名前がないかさです。", "かさ", "傘"), ("とうめいなかさ", "かさ", "傘"),
+        ("さっきかさが一本とどきました。", "とどき", "届く"), ("荷物、もうとどいた？", "とどい", "届く"),
+        ("となりの本やで、本を見ていました。", "本や", "本屋"), ("お湯がわいてから入れる。", "わい", "沸く"),
+        ("写真もいやがる人です。", "いやがる", "嫌がる"), ("薬をいやがる。", "いやがる", "嫌がる"),
+        ("毎日何かしら新しい発見がある。", "何かしら", "何かしら"),
+    )
+
+    def test_their_cards(self) -> None:
+        for sentence, surface, kanji in self.CARDS:
+            with self.subTest(sentence=sentence, surface=surface):
+                self.assertEqual(token_of(sentence, surface)["vocab_match"]["entry"]["kanji"], kanji)
+
+    def test_their_lookalikes(self) -> None:
+        for sentence, parts in (("いつかさ、旅行しようよ。", ["か", "さ"]), ("これは何かしら。", ["何", "かしら"]),
+                                ("ここにいやがったか。", ["い", "やがっ"]), ("友だちと、どく。", ["と", "どく"])):
+            with self.subTest(sentence=sentence):
+                said = [m.surface for m in morphology.tokenize(sentence)]
+                for part in parts:
+                    self.assertIn(part, said)
+        # (a comma after the shop, and what is done there; closing, it is だよ)
+        self.assertTrue(gloss_of("となりの本やで、本を見ていました。", "で").startswith("at,"))
+        self.assertTrue(gloss_of("これは本やで。", "や").startswith("(Kansai) is"))
+        self.assertTrue(gloss_of("千円やで、千円！", "や").startswith("(Kansai) is"))
+
+    def test_the_wests_verb_and_the_sages_noun(self) -> None:
+        said = [(m.surface, m.lemma) for m in morphology.tokenize("気にせんでもええ。")]
+        self.assertEqual(said[2:], [("せ", "為る"), ("ん", "ず"), ("で", "て"), ("も", "も"), ("ええ", "良い"), ("。", "。")])
+        self.assertIn("せい", [m.surface for m in morphology.tokenize("お前のせいじゃ！")])
+        self.assertIn("聖者", [m.surface for m in morphology.tokenize("あの人は聖者だ。")])
+        self.assertEqual([m.pos for m in morphology.tokenize("ええ、行きます。")][0], "interjection")
+
+    def test_a_set_phrase_keeps_its_card_beside_a_lesson(self) -> None:
+        token = token_of("どうしたの？", "どうしたの")
+        self.assertIsNotNone(token.get("vocab_match"))
+
+    def test_a_negatives_adverb_cut_in_two_is_one_word(self) -> None:
+        """必ずしも and めったに carry a point of their own (plan 364) and are
+        still the deck's word, no 必ず and しも; 必ず alone is itself."""
+        for sentence, adverb, raw_id in (("必ずしも正しくはない。", "必ずしも", "vocab_N3_必ずしも_かならずしも"),
+                                         ("めったに会わない。", "めったに", "vocab_N3_滅多に_めったに"),
+                                         ("少しも寒くない。", "少しも", "vocab_N3_少しも_すこしも"),
+                                         ("二度と行かない。", "二度と", "vocab_jmdict_96698"),
+                                         ("これといって予定はない。", "これといって", "vocab_jmdict_102908")):
+            with self.subTest(sentence=sentence):
+                token = token_of(sentence, adverb)
+                self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
+                self.assertTrue(token.get("grammar"))
+        self.assertEqual(token_of("必ず行きます。", "必ず")["vocab_match"]["level"], "N4")
+        self.assertEqual(token_of("二度とも負けた。", "度")["vocab_match"]["raw_id"], "vocab_N4_度_ど")
+
+    def test_a_word_that_opens_a_sentence_is_one_word_with_its_point(self) -> None:
+        """The conjunctions the tokenizer cuts (それ + なら, そこ + で, できる +
+        だけ) are one part of the line, with the point and the deck's card
+        where it has one -- and stay in their pieces where they are none
+        (そこで待つ, 待つことができるだけだ), plan 364."""
+        for sentence, word, raw_id in (("それなら、私も行く。", "それなら", None),
+                                       ("だからって、怒らなくてもいい。", "だからって", None),
+                                       ("雨だ。そのため、休む。", "そのため", "vocab_N2__そのため"),
+                                       ("客が来ない。そこで、安くした。", "そこで", "vocab_N3__そこで"),
+                                       ("どうやら雨らしい。", "どうやら", "vocab_N1__どうやら"),
+                                       ("安い。その上、おいしい。", "その上", "vocab_N1_その上_そのうえ"),
+                                       ("要するに、反対だ。", "要するに", "vocab_N3_要するに_ようするに"),
+                                       ("どうしても行きたい。", "どうしても", "vocab_N3__どうしても"),
+                                       ("それにしても遅い。", "それにしても", "vocab_jmdict_87379"),
+                                       ("待った。そしたら、来た。", "そしたら", None),
+                                       ("旅行は六月だ。ちなみに、六月は雨が多い。", "ちなみに", "vocab_N2__ちなみに"),
+                                       ("狭い。かといって、引っ越せない。", "かといって", "vocab_N2__かといって"),
+                                       ("できるだけ早く来て。", "できるだけ", "vocab_N4__できるだけ"),
+                                       ("出来るだけ早く来て。", "出来るだけ", "vocab_N4__できるだけ")):
+            with self.subTest(sentence=sentence):
+                token = token_of(sentence, word)
+                self.assertTrue(token.get("grammar"))
+                if raw_id:
+                    self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
+        self.assertEqual(token_of("そこで待つ。", "そこ")["vocab_match"]["raw_id"], "vocab_N5__そこ")
+        self.assertIsNotNone(token_of("待つことができるだけだ。", "だけ"))
+
+    def test_a_compound_verb_is_its_word_beside_its_point(self) -> None:
+        """書き上げた is one verb with its card and 〜上げる's lesson; a verb
+        of its own, 召し上がる or 階段を上がる, says no point (plan 364)."""
+        for sentence, word, raw_id in (("本を書き上げた。", "書き上げ", "vocab_jmdict_56369"),
+                                       ("力を使い尽くした。", "使い尽くし", "vocab_jmdict_26155")):
+            with self.subTest(sentence=sentence):
+                token = token_of(sentence, word)
+                self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
+                self.assertTrue(token.get("grammar"))
+        for sentence, pattern in (("どうぞ召し上がってください。", "〜上げる／〜上がる"), ("階段を上がる。", "〜上げる／〜上がる"),
+                                  ("袖をまくる。", "〜まくる"), ("会社のために尽くす。", "〜尽くす"),
+                                  ("その場に立ち尽くした。", "〜尽くす")):
+            with self.subTest(sentence=sentence):
+                self.assertNotIn(pattern, [g["pattern"] for g in analysis.analyze_local(sentence)["grammar"]])
+        self.assertIn("〜まくる", [g["pattern"] for g in analysis.analyze_local("朝まで歌いまくった。")["grammar"]])
+
+    def test_with_you_if_it_is_is_no_becoming(self) -> None:
+        """君となら行ける is "if it's with you" (plan 364); 大人にならない
+        and 仲間とならない keep なる."""
+        for sentence in ("君となら行ける。", "母となら行きたい。"):
+            with self.subTest(sentence=sentence):
+                self.assertIn("〜なら", [g["pattern"] for g in token_of(sentence, "なら")["grammar"]])
+        for sentence in ("大人にならない。", "問題とならなかった。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual(token_of(sentence, "なら")["vocab_match"]["raw_id"], "vocab_N5__なる")
+
+    def test_as_things_stand_is_a_condition(self) -> None:
+        """このままだと間に合わない: と is 〜と's "if" (plan 364); これだと
+        言った, これだと分かった quote."""
+        for sentence in ("このままだと間に合わない。", "それだと困る。"):
+            with self.subTest(sentence=sentence):
+                self.assertEqual([g["pattern"] for g in token_of(sentence, "と")["grammar"]], ["〜と"])
+        for sentence in ("これだと言った。", "答えはこれだと分かった。", "問題はそこだと指摘した。"):
+            with self.subTest(sentence=sentence):
+                self.assertNotIn("〜と", [g["pattern"] for g in token_of(sentence, "と")["grammar"]])
+
+    def test_between_a_verb_and_itself_dake_is_no_only(self) -> None:
+        for sentence in ("寝るだけ寝た。", "やるだけやってみるよ。"):
+            with self.subTest(sentence=sentence):
+                self.assertIn("as much as", token_of(sentence, "だけ")["gloss"]["en"])
+        self.assertEqual([g["pattern"] for g in token_of("水だけ飲んだ。", "だけ")["grammar"]], ["〜だけ"])
+
+    def test_a_guess_that_is_quoted_is_no_attempt(self) -> None:
+        """何だろうと首をかしげた quotes what one wonders; 乗ろうと走った is
+        the attempt, and 誰だろうと負けない is "whoever" (plan 364)."""
+        self.assertIn("quotes", token_of("何だろうと首をかしげた。", "と")["gloss"]["en"])
+        self.assertIn("trying to", token_of("バスに乗ろうと走った。", "と")["gloss"]["en"])
+        self.assertEqual([g["pattern"] for g in token_of("相手が誰だろうと負けない。", "と")["grammar"]], ["〜ようと／〜ようが"])
+
+    def test_a_suffix_that_is_a_verb_is_told_not_to(self) -> None:
+        for sentence in ("怖がるなよ。", "もったいぶるな。"):
+            with self.subTest(sentence=sentence):
+                self.assertIn("〜な（禁止）", [g["pattern"] for g in analysis.analyze_local(sentence)["grammar"]])
+
+    def test_a_judgement_keeps_its_word(self) -> None:
+        token = token_of("怒って当然だ。", "当然")
+        self.assertIsNotNone(token.get("vocab_match"))
+        self.assertTrue(token.get("grammar"))
+
+    def test_nothing_to_do_is_no_monument(self) -> None:
+        said = [(m.surface, m.lemma) for m in morphology.tokenize("毎日ひまで困る。")]
+        self.assertEqual(said[1:3], [("ひま", "暇"), ("で", "で")])
+        self.assertEqual(token_of("毎日ひまで困る。", "ひま")["vocab_match"]["raw_id"], "vocab_N5_暇_ひま")
+        self.assertIn(("ひ", "日"), [(m.surface, m.lemma) for m in morphology.tokenize("このひまで待つ。")])

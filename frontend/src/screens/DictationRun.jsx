@@ -23,7 +23,7 @@ import { AskEntry } from '../components/study/AskPage'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
-import { vocabLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
 
@@ -366,7 +366,7 @@ function Session({ session, level }) {
   const target = askTarget({ key: clip?.id, base: askBase(), analysis, open: stage === 'feedback' && rated })
   // A door in the line's breakdown opens in the column (plan 115).
   const doors = {
-    onTokenClick: w => setLookup(vocabLookup(w)),
+    onTokenClick: (w, a) => setLookup(wordLookup(w, a)),
     onGrammarOpen: g => setLookup(grammarLookup(g)),
     lookup,
     onExitLookup: closeLookup,
@@ -557,7 +557,7 @@ function Session({ session, level }) {
                     translation={result.translation}
                     sentenceText={result.jp}
                     t={t}
-                    onTokenClick={w => setLookup(vocabLookup(w))}
+                    onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
                     onGrammarOpen={g => setLookup(grammarLookup(g))}
                     onExplain={explainLine}
                     explaining={explaining}

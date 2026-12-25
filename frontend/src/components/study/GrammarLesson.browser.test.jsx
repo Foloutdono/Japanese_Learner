@@ -143,6 +143,13 @@ describe('the grammar lesson', () => {
     expect(mixed.container.querySelector('.gl-formula__pat').textContent).toBe('です・だ')
   })
 
+  it('sets two constructions on two lines, no pattern of one in the slot of the other', async () => {
+    const screen = await mount(<GrammarLesson point={{ ...RICH, structure: 'plain form + おかげで ／ noun + の + おかげで' }} variant="sheet" />)
+    const lines = [...screen.container.querySelectorAll('.gl-sec--structure .gl-formula')]
+    expect(lines.map(l => [...l.querySelectorAll('.gl-formula__slot')].map(s => s.textContent))).toEqual([['plain form'], ['noun']])
+    expect(lines[1].getBoundingClientRect().top).toBeGreaterThanOrEqual(lines[0].getBoundingClientRect().bottom)
+  })
+
   it('makes a compare row a door where a shell can open one, and a fact where it cannot', async () => {
     const onCompare = vi.fn()
     const screen = await mount(<GrammarLesson point={RICH} variant="sheet" onCompare={onCompare} />)
@@ -156,6 +163,39 @@ describe('the grammar lesson', () => {
     const inert = await mount(<GrammarLesson point={RICH} variant="sheet" />)
     expect(inert.container.querySelector('.gl-door').tagName).toBe('DIV')
     expect(inert.container.querySelector('.gl-door__chev')).toBeNull()
+  })
+
+  // Plan 364: the points it is made of under its rule, the points it goes
+  // into last, both doors on the same walk a rival is.
+  it('opens the points it is made of, and the points it goes into', async () => {
+    const door = (pattern, level = 'N5') => ({ pattern, raw_id: `grammar_${level}_${pattern}`, level, meaning: 'a meaning' })
+    const onCompare = vi.fn()
+    const point = {
+      ...RICH, parts: [door('〜て'), door('ください')],
+      groups: ['a', 'b', 'c', 'd', 'e', 'f'].map(k => door(`〜${k}`, 'N4')),
+    }
+    const screen = await mount(<GrammarLesson point={point} variant="sheet" onCompare={onCompare} />)
+    const parts = screen.container.querySelector('.gl-sec--parts')
+    expect([...parts.querySelectorAll('.gl-door__pattern')].map(p => p.textContent)).toEqual(['〜て', 'ください'])
+    // No line sets a part apart from the whole: its gloss is enough.
+    expect(parts.querySelector('.gl-door__note')).toBeNull()
+    parts.querySelectorAll('.gl-door')[1].click()
+    expect(onCompare).toHaveBeenLastCalledWith('grammar_N5_ください')
+
+    // A common piece goes into many: a few of them, the rest on asking.
+    const groups = screen.container.querySelector('.gl-sec--groups')
+    expect(groups.querySelectorAll('.gl-door')).toHaveLength(4)
+    const all = groups.querySelector('.gl-tr-toggle')
+    expect(all.getAttribute('aria-expanded')).toBe('false')
+    all.click()
+    await settle()
+    expect(groups.querySelectorAll('.gl-door')).toHaveLength(6)
+    expect(groups.querySelector('.gl-tr-toggle').getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('says nothing of parts where a point has none', async () => {
+    const screen = await mount(<GrammarLesson point={RICH} variant="sheet" />)
+    expect(screen.container.querySelector('.gl-sec--parts, .gl-sec--groups')).toBeNull()
   })
 
   it('picks the pattern out of its sentence and holds the translation behind one switch', async () => {

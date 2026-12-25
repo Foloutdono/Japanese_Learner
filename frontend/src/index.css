@@ -14746,6 +14746,73 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
+/* A whole and the points it is made of (plan 364), in one box: the
+   whole's card gives the box its edge and keeps its own look inside it,
+   and its parts are quiet rows under a hairline -- the pattern, then its
+   line -- a step smaller than the card, since they are read second. */
+.bkd-set {
+  background: var(--bg-main);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+.bkd-set > .bkd-point {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.bkd-set:has(> .bkd-point--lit) { border-color: var(--line-grammar); }
+.bkd-made {
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--sp-5);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--surface-line);
+}
+.bkd-made__cap { color: var(--text-secondary); }
+.bkd-made__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-4);
+  width: 100%;
+  min-height: 44px; /* a hit target, not a spacing rung */
+  padding: var(--sp-2) 0;
+  background: none;
+  border: 0;
+  border-radius: var(--r-plate);
+  font-weight: 400;
+  color: inherit;
+  text-align: left;
+}
+.bkd-made__row--door { cursor: pointer; }
+.bkd-made__row--door:hover { filter: none; }
+.bkd-made__row--door:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: -2px;
+}
+.bkd-made__pattern {
+  flex: none;
+  max-width: 100%;
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.bkd-made__row--lit .bkd-made__pattern,
+.bkd-made__row--door:hover .bkd-made__pattern { color: var(--line-grammar); }
+/* beside the pattern where half the row is free, under it where not (the
+   desk's column) */
+.bkd-made__gloss {
+  flex: 1 1 50%;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
 /* The explanation as an option (plan 095): the button under the rows
    where the note will print once bought, its failure said above it.
 
@@ -29698,6 +29765,11 @@ button.brd-stn { cursor: pointer; }
   gap: var(--sp-3);
   margin: 0;
 }
+/* Two constructions, a line each (plan 363). */
+.gl-formulas {
+  display: grid;
+  gap: var(--sp-4);
+}
 .gl-formula__slot {
   display: inline-block;
   padding: var(--sp-2) var(--sp-4);
@@ -30475,6 +30547,12 @@ button.brd-stn { cursor: pointer; }
 .anl-subs__words {
   display: inline-flex;
   align-items: flex-start;
+}
+/* A mark with the words it stands beside (plan 363, grammarSpans.js's
+   lineUnits): a line never opens on 、, nor ends on 「. */
+.anl-subs__keep {
+  display: inline-flex;
+  align-items: flex-end;
 }
 .anl-subs__words > .tok:not(:first-child) {
   padding-left: 0;
@@ -49234,7 +49312,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-rec > * { background: transparent; }
   :root[data-skin="dream"] .desk-split :is(.radical-tile[aria-current="page"], .rad-door[aria-expanded="true"]) { border-color: var(--sel-line); background: var(--dream-lit), var(--dream-glass); box-shadow: 0 0 14px rgba(170, 240, 60, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
   /* What is let into a pane is a well, not a second pane. */
-  :root[data-skin="dream"] :is(.anl-desk__words .anl-words__item, .bkd-point, .anl-slip__field) { border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent); background: color-mix(in srgb, var(--dream-track) 55%, transparent); box-shadow: var(--dream-well); }
+  :root[data-skin="dream"] :is(.anl-desk__words .anl-words__item, .bkd-point, .bkd-set, .anl-slip__field) { border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent); background: color-mix(in srgb, var(--dream-track) 55%, transparent); box-shadow: var(--dream-well); }
+  :root[data-skin="dream"] .bkd-set > .bkd-point { background: none; box-shadow: none; }
   :root[data-skin="dream"] .desk-grade__bar { height: 5px; background: var(--dream-track); box-shadow: var(--dream-well); }
   :root[data-skin="dream"] :is(.dict-plate, .desk-band .desk-source__row, .desk-band .desk-source__cells > *) { background: transparent; }
   /* The band's own search is let into its head: no second frame round it. */

@@ -169,7 +169,7 @@ def _register(text: str) -> str | None:
     ("本当ですか？", POLITE), ("本当？", None),
     ("行きますか", POLITE), ("行くの？", PLAIN),
     # A clause left open keeps the register of its predicate.
-    ("行きますが", POLITE), ("行くけどね", PLAIN),
+    ("行きますが", POLITE), ("行くけどね", PLAIN), ("行きますとも。", POLITE), ("いいとも。", PLAIN),
     # The main verb is the sentence's, not what a quote holds, and a
     # quote said alone is read as it is said.
     ("「行きます」と言った。", PLAIN), ("「行く」と言いました。", POLITE),
@@ -190,6 +190,7 @@ def test_a_line_is_polite_or_plain_by_how_it_closes(text, register):
     ("駅から", "から after a noun opens nothing"),
     ("行って", "a て-form is no finished predicate, polite or plain"),
     ("行くのが", "a clause cut short on a noun-ish が"),
+    ("何があろうとも。", "a clause cut short on 〜ようとも"),
     ("学生です。行く。", "two sentences, two registers"),
     ("", "nothing to read"),
 ])

@@ -1926,6 +1926,13 @@
     "why": "a kimono worn at the coming-of-age ceremony, not clothes in general"
    }
   },
+  "矢先::やさき": {
+   "出かけようとした矢先に、電話が鳴った。": {
+    "sense": 3,
+    "gloss": "the very moment (when); the point (of doing)",
+    "why": "the very moment of going out, no arrowhead"
+   }
+  },
   "知る::しる": {
    "テレビで地震のことを知った。": {
     "sense": 1,
@@ -2128,6 +2135,13 @@
     "sense": 2,
     "gloss": "relationship (e.g. between two people); bond; link; connection",
     "why": "the proverb is about a relationship ending, not fate"
+   }
+  },
+  "羽目::はめ": {
+   "財布を忘れて、家まで歩いて帰る羽目になった。": {
+    "sense": 2,
+    "gloss": "plight; fix; bind; awkward situation; difficult situation; mess",
+    "why": "ending up in a fix, no wall panel"
    }
   },
   "考える::かんがえる": {

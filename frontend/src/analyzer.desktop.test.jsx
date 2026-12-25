@@ -34,15 +34,23 @@ const ONE = [{
 const TWO = [ONE[0], { ...ONE[0], text: '電車に乗る', tokens: [tok('電車', '電車', 'でんしゃ', 'train'), tok('に'), tok('乗る', '乗る', 'のる', 'to ride')] }]
 // A line as wide as plan 235 lets one be (22 characters), with the
 // translation it carries: what the text desk's stage must hold whole.
+const placed = tokens => tokens.reduce((out, w) => {
+  const start = out.at(-1)?.end ?? 0
+  return [...out, { ...w, start, end: start + w.surface.length }]
+}, [])
+const written = (pattern, start, end) => ({ kind: 'marker', raw_id: `grammar_N5_${pattern}`, pattern, level: 'N5', meaning: pattern, start, end, segments: [[start, end]] })
 const WIDE_LINE = {
   ...ONE[0], text: '昨日は雨が降っていたので、私は一日中家で',
   translation: 'Hier, comme il pleuvait, je suis resté toute la journée chez moi à',
-  tokens: [
+  // The points a line of it carries, as the server sends them: a rule's
+  // words stand together in one frame.
+  grammar: [written('は', 2, 3), written('が', 4, 5), written('〜ています', 7, 10), written('〜ので', 10, 12), written('は', 14, 15), written('で', 19, 20)],
+  tokens: placed([
     tok('昨日', '昨日', 'きのう', 'yesterday'), tok('は'), tok('雨', '雨', 'あめ', 'rain'), tok('が'),
     tok('降っ', '降る', 'ふる', 'to fall'), tok('て'), tok('い'), tok('た'), tok('の'), tok('で'), tok('、'),
     tok('私', '私', 'わたし', 'I'), tok('は'), tok('一日中', '一日中', 'いちにちじゅう', 'all day'),
     tok('家', '家', 'いえ', 'home'), tok('で'),
-  ],
+  ]),
 }
 // A sentence built with a particle's marker (を) and a construction:
 // 〜ている written on て and いる -- listed after を, in the sentence's order.
@@ -211,9 +219,10 @@ describe('the analyser on the desk (plan 134)', () => {
 
     press('ArrowRight')
     await settle()
-    // A particle has no entry, and the column says so rather than holding 駅.
-    expect(shown()).toBeUndefined()
-    expect($('.anl-desk__none')).not.toBeNull()
+    // A particle has a card of its own (plan 363), rather than the column
+    // saying there is none or holding 駅.
+    expect(shown()).toBe('で')
+    expect($('.anl-desk__none')).toBeNull()
     press('ArrowRight')
     await settle()
     expect(shown()).toBe('待つ')

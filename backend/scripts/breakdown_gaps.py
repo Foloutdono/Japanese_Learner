@@ -6,7 +6,8 @@ A breakdown is the learner's map of a sentence: every word row carries
 its card's meaning, every particle and ending the grammar point written
 on it, a number its figure and a name the word "name". A part with none
 of these is a gap -- a row with no meaning, or a particle with no card
-to open -- and this lists them, over every sentence the app teaches: the
+to open -- and this lists them (with the parts the last reader alone
+answered, `broad_*`, since plan 363: study/part_senses.py), over every sentence the app teaches: the
 reading bank, the grammar lessons, dictation, the conversation bank and
 the comprehension seeds. The rows are grouped as the screen groups them
 (frontend rows.js): a verb or an adjective takes its endings along, a
@@ -87,10 +88,15 @@ def rows(tokens: list[dict]) -> list[list[dict]]:
 
 
 def gaps(result: dict) -> list[tuple[str, dict]]:
-    """(kind, token) for every part of one breakdown that says nothing."""
+    """(kind, token) for every part of one breakdown that says nothing,
+    and for every one only the last reader answered (`broad`, plan 363:
+    all a part may be, since nothing said what it is here)."""
     out = []
     for row in rows(result["tokens"]):
         head = row[0]
+        if any(t.get("broad") for t in row):
+            out.extend((f"broad_{t['pos']}", t) for t in row if t.get("broad"))
+            continue
         explained = head.get("vocab_match") or head.get("gloss") or head.get("grammar")
         if explained:
             out.extend(("ending_unexplained", t) for t in row[1:] if not t.get("grammar"))

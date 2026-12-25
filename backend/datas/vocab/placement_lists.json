@@ -1048,98 +1048,98 @@
    "level": "N1",
    "lists_say": "N3",
    "meaning": "regulation",
-   "rank": 5413
+   "rank": 5414
   },
   {
    "key": "脂肪::しぼう",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "fat, grease, blubber",
-   "rank": 5445
+   "rank": 5446
   },
   {
    "key": "酸化::さんか",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "oxidation",
-   "rank": 5539
+   "rank": 5540
   },
   {
    "key": "::スケジュール",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "schedule",
-   "rank": 5582
+   "rank": 5583
   },
   {
    "key": "容器::ようき",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "container, vessel",
-   "rank": 5582
+   "rank": 5583
   },
   {
    "key": "::マッサージ",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "massage",
-   "rank": 5620
+   "rank": 5621
   },
   {
    "key": "切り::きり",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "end, finish, place to stop; limit, bounds",
-   "rank": 5663
+   "rank": 5664
   },
   {
    "key": "感想::かんそう",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "impressions, thoughts",
-   "rank": 5704
+   "rank": 5705
   },
   {
    "key": "依然::いぜん",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "still, as yet",
-   "rank": 5704
+   "rank": 5705
   },
   {
    "key": "混ぜる::まぜる",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "to mix, to stir",
-   "rank": 5751
+   "rank": 5752
   },
   {
    "key": "過程::かてい",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "process",
-   "rank": 5799
+   "rank": 5800
   },
   {
    "key": "退学::たいがく",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "dropping out of school; expulsion from school",
-   "rank": 5799
+   "rank": 5800
   },
   {
    "key": "裂ける::さける",
    "level": "N1",
    "lists_say": "N3",
    "meaning": "to split, to tear, to burst",
-   "rank": 5848
+   "rank": 5849
   },
   {
    "key": "児童::じどう",
    "level": "N2",
    "lists_say": "N3",
    "meaning": "children, juvenile",
-   "rank": 5901
+   "rank": 5902
   },
   {
    "key": "反省::はんせい",
@@ -3545,13 +3545,13 @@
    "expression": "圧倒",
    "reading": "あっとう",
    "level": "N1",
-   "rank": 5704
+   "rank": 5705
   },
   {
    "expression": "意",
    "reading": "い",
    "level": "N3",
-   "rank": 5751
+   "rank": 5752
   },
   {
    "expression": "傷付ける",
@@ -5944,12 +5944,6 @@
    "meaning": "honour"
   },
   {
-   "lemma": "羽目",
-   "reading": "はめ",
-   "rank": 1491,
-   "meaning": "panel"
-  },
-  {
    "lemma": "色んな",
    "reading": "いろんな",
    "rank": 1493,
@@ -7070,12 +7064,6 @@
    "reading": "じゅもん",
    "rank": 2853,
    "meaning": "spell"
-  },
-  {
-   "lemma": "つい",
-   "reading": "つい",
-   "rank": 2868,
-   "meaning": "just (now)"
   },
   {
    "lemma": "仲良く",
@@ -8234,12 +8222,6 @@
    "reading": "むこうがわ",
    "rank": 3960,
    "meaning": "other side"
-  },
-  {
-   "lemma": "抑",
-   "reading": "そもそも",
-   "rank": 3962,
-   "meaning": "in the first place"
   },
   {
    "lemma": "滅ぶ",
@@ -9966,733 +9948,727 @@
   {
    "lemma": "爆薬",
    "reading": "ばくやく",
-   "rank": 5415,
+   "rank": 5416,
    "meaning": "explosive"
   },
   {
    "lemma": "別名",
    "reading": "べつめい",
-   "rank": 5424,
+   "rank": 5425,
    "meaning": "another name"
   },
   {
    "lemma": "躊躇",
    "reading": "ちゅうちょ",
-   "rank": 5426,
+   "rank": 5427,
    "meaning": "hesitation"
   },
   {
    "lemma": "裏庭",
    "reading": "うらにわ",
-   "rank": 5429,
+   "rank": 5430,
    "meaning": "rear garden"
   },
   {
    "lemma": "物件",
    "reading": "ぶっけん",
-   "rank": 5430,
+   "rank": 5431,
    "meaning": "article"
   },
   {
    "lemma": "屈辱",
    "reading": "くつじょく",
-   "rank": 5431,
+   "rank": 5432,
    "meaning": "disgrace"
   },
   {
    "lemma": "寝かす",
    "reading": "ねかす",
-   "rank": 5440,
+   "rank": 5441,
    "meaning": "to put to bed"
   },
   {
    "lemma": "親密",
    "reading": "しんみつ",
-   "rank": 5447,
+   "rank": 5448,
    "meaning": "intimacy"
   },
   {
    "lemma": "野人",
    "reading": "やじん",
-   "rank": 5450,
+   "rank": 5451,
    "meaning": "rustic"
   },
   {
    "lemma": "顔色",
    "reading": "かおいろ",
-   "rank": 5454,
+   "rank": 5455,
    "meaning": "complexion"
   },
   {
    "lemma": "体内",
    "reading": "たいない",
-   "rank": 5456,
+   "rank": 5457,
    "meaning": "interior of the body"
   },
   {
    "lemma": "潜伏",
    "reading": "せんぷく",
-   "rank": 5458,
+   "rank": 5459,
    "meaning": "concealment"
   },
   {
    "lemma": "報い",
    "reading": "むくい",
-   "rank": 5459,
+   "rank": 5460,
    "meaning": "reward"
   },
   {
    "lemma": "度胸",
    "reading": "どきょう",
-   "rank": 5479,
+   "rank": 5480,
    "meaning": "courage"
   },
   {
    "lemma": "雇い主",
    "reading": "やといぬし",
-   "rank": 5495,
+   "rank": 5496,
    "meaning": "employer"
   },
   {
    "lemma": "大砲",
    "reading": "たいほう",
-   "rank": 5497,
+   "rank": 5498,
    "meaning": "(large) gun"
   },
   {
    "lemma": "複製",
    "reading": "ふくせい",
-   "rank": 5499,
+   "rank": 5500,
    "meaning": "reproduction"
   },
   {
    "lemma": "名義",
    "reading": "めいぎ",
-   "rank": 5504,
+   "rank": 5505,
    "meaning": "name (esp. on a deed, contract, work, etc.)"
   },
   {
    "lemma": "識別",
    "reading": "しきべつ",
-   "rank": 5505,
+   "rank": 5506,
    "meaning": "distinction"
   },
   {
    "lemma": "路上",
    "reading": "ろじょう",
-   "rank": 5515,
+   "rank": 5516,
    "meaning": "on the road"
   },
   {
    "lemma": "解体",
    "reading": "かいたい",
-   "rank": 5521,
+   "rank": 5522,
    "meaning": "demolition"
   },
   {
    "lemma": "悪霊",
    "reading": "あくりょう",
-   "rank": 5530,
+   "rank": 5531,
    "meaning": "evil spirit"
   },
   {
    "lemma": "祖国",
    "reading": "そこく",
-   "rank": 5532,
+   "rank": 5533,
    "meaning": "homeland"
   },
   {
    "lemma": "子猫",
    "reading": "こねこ",
-   "rank": 5536,
+   "rank": 5537,
    "meaning": "kitten"
   },
   {
    "lemma": "蔦",
    "reading": "つた",
-   "rank": 5537,
+   "rank": 5538,
    "meaning": "ivy (esp. Boston ivy, Parthenocissus tricuspidata)"
   },
   {
    "lemma": "盗品",
    "reading": "とうひん",
-   "rank": 5550,
+   "rank": 5551,
    "meaning": "stolen goods"
   },
   {
    "lemma": "ヤン",
    "reading": "やん",
-   "rank": 5552,
+   "rank": 5553,
    "meaning": "suffix for familiar person"
   },
   {
    "lemma": "部族",
    "reading": "ぶぞく",
-   "rank": 5553,
+   "rank": 5554,
    "meaning": "tribe"
   },
   {
    "lemma": "壊滅",
    "reading": "かいめつ",
-   "rank": 5556,
+   "rank": 5557,
    "meaning": "(complete) destruction"
   },
   {
    "lemma": "却下",
    "reading": "きゃっか",
-   "rank": 5557,
+   "rank": 5558,
    "meaning": "rejection"
   },
   {
    "lemma": "頭部",
    "reading": "とうぶ",
-   "rank": 5561,
+   "rank": 5562,
    "meaning": "head"
   },
   {
    "lemma": "倫理",
    "reading": "りんり",
-   "rank": 5562,
+   "rank": 5563,
    "meaning": "ethics"
   },
   {
    "lemma": "冷え",
    "reading": "ひえ",
-   "rank": 5564,
+   "rank": 5565,
    "meaning": "chilliness"
   },
   {
    "lemma": "投獄",
    "reading": "とうごく",
-   "rank": 5565,
+   "rank": 5566,
    "meaning": "imprisonment"
   },
   {
    "lemma": "全面",
    "reading": "ぜんめん",
-   "rank": 5575,
+   "rank": 5576,
    "meaning": "whole surface"
   },
   {
    "lemma": "格納",
    "reading": "かくのう",
-   "rank": 5584,
+   "rank": 5585,
    "meaning": "storage"
   },
   {
    "lemma": "勲章",
    "reading": "くんしょう",
-   "rank": 5585,
+   "rank": 5586,
    "meaning": "decoration"
   },
   {
    "lemma": "迷路",
    "reading": "めいろ",
-   "rank": 5586,
+   "rank": 5587,
    "meaning": "maze"
   },
   {
    "lemma": "安置",
    "reading": "あんち",
-   "rank": 5592,
+   "rank": 5593,
    "meaning": "enshrinement"
   },
   {
    "lemma": "ぺてん",
    "reading": "ぺてん",
-   "rank": 5593,
+   "rank": 5594,
    "meaning": "fraud"
   },
   {
    "lemma": "幻想",
    "reading": "げんそう",
-   "rank": 5600,
+   "rank": 5601,
    "meaning": "fantasy"
   },
   {
    "lemma": "突撃",
    "reading": "とつげき",
-   "rank": 5603,
+   "rank": 5604,
    "meaning": "charge"
   },
   {
    "lemma": "仕打ち",
    "reading": "しうち",
-   "rank": 5604,
+   "rank": 5605,
    "meaning": "treatment"
   },
   {
    "lemma": "作り上げる",
    "reading": "つくりあげる",
-   "rank": 5617,
+   "rank": 5618,
    "meaning": "to build up"
   },
   {
    "lemma": "稼働",
    "reading": "かどう",
-   "rank": 5619,
+   "rank": 5620,
    "meaning": "operation (of a machine)"
   },
   {
    "lemma": "ギル",
    "reading": "ぎる",
-   "rank": 5623,
+   "rank": 5624,
    "meaning": "to swipe"
   },
   {
    "lemma": "義父",
    "reading": "ぎふ",
-   "rank": 5626,
+   "rank": 5627,
    "meaning": "father-in-law"
   },
   {
    "lemma": "確証",
    "reading": "かくしょう",
-   "rank": 5628,
+   "rank": 5629,
    "meaning": "conclusive evidence"
   },
   {
    "lemma": "空爆",
    "reading": "くうばく",
-   "rank": 5632,
+   "rank": 5633,
    "meaning": "aerial bombing"
   },
   {
    "lemma": "会長",
    "reading": "かいちょう",
-   "rank": 5634,
+   "rank": 5635,
    "meaning": "president (of a society)"
   },
   {
    "lemma": "そそ",
    "reading": "そそ",
-   "rank": 5635,
+   "rank": 5636,
    "meaning": "female genitalia"
   },
   {
    "lemma": "魔力",
    "reading": "まりょく",
-   "rank": 5638,
+   "rank": 5639,
    "meaning": "magical powers"
   },
   {
    "lemma": "名声",
    "reading": "めいせい",
-   "rank": 5641,
+   "rank": 5642,
    "meaning": "fame"
   },
   {
    "lemma": "敵対",
    "reading": "てきたい",
-   "rank": 5646,
+   "rank": 5647,
    "meaning": "hostility"
   },
   {
    "lemma": "洗脳",
    "reading": "せんのう",
-   "rank": 5648,
+   "rank": 5649,
    "meaning": "brainwashing"
   },
   {
    "lemma": "蜥蜴",
    "reading": "とかげ",
-   "rank": 5654,
+   "rank": 5655,
    "meaning": "lizard"
   },
   {
    "lemma": "走り",
    "reading": "はしり",
-   "rank": 5656,
+   "rank": 5657,
    "meaning": "running"
   },
   {
    "lemma": "馴染み",
    "reading": "なじみ",
-   "rank": 5657,
+   "rank": 5658,
    "meaning": "familiarity"
   },
   {
    "lemma": "こそこそ",
    "reading": "こそこそ",
-   "rank": 5661,
+   "rank": 5662,
    "meaning": "sneakily"
   },
   {
    "lemma": "阿婆擦れ",
    "reading": "あばずれ",
-   "rank": 5662,
+   "rank": 5663,
    "meaning": "bitch"
   },
   {
    "lemma": "喘ぎ",
    "reading": "あえぎ",
-   "rank": 5670,
+   "rank": 5671,
    "meaning": "gasping"
   },
   {
    "lemma": "気晴らし",
    "reading": "きばらし",
-   "rank": 5671,
+   "rank": 5672,
    "meaning": "recreation"
   },
   {
    "lemma": "奨学",
    "reading": "しょうがく",
-   "rank": 5674,
+   "rank": 5675,
    "meaning": "encouragement to study"
   },
   {
    "lemma": "外見",
    "reading": "がいけん",
-   "rank": 5680,
+   "rank": 5681,
    "meaning": "outward appearance"
   },
   {
    "lemma": "里親",
    "reading": "さとおや",
-   "rank": 5683,
+   "rank": 5684,
    "meaning": "foster parent"
   },
   {
    "lemma": "給油",
    "reading": "きゅうゆ",
-   "rank": 5685,
+   "rank": 5686,
    "meaning": "refueling (a car, plane, etc.)"
   },
   {
    "lemma": "放題",
    "reading": "ほうだい",
-   "rank": 5687,
+   "rank": 5688,
    "meaning": "(doing) as one pleases"
   },
   {
    "lemma": "連れ出す",
    "reading": "つれだす",
-   "rank": 5695,
+   "rank": 5696,
    "meaning": "to take (someone) out (for a walk, to lunch, etc.)"
   },
   {
    "lemma": "出し",
    "reading": "だし",
-   "rank": 5696,
+   "rank": 5697,
    "meaning": "dashi"
   },
   {
    "lemma": "ぎりぎり",
    "reading": "ぎりぎり",
-   "rank": 5701,
+   "rank": 5702,
    "meaning": "grinding (sound)"
   },
   {
    "lemma": "終身",
    "reading": "しゅうしん",
-   "rank": 5705,
+   "rank": 5706,
    "meaning": "lifelong"
   },
   {
    "lemma": "一撃",
    "reading": "いちげき",
-   "rank": 5708,
+   "rank": 5709,
    "meaning": "one blow"
   },
   {
    "lemma": "財務",
    "reading": "ざいむ",
-   "rank": 5713,
+   "rank": 5714,
    "meaning": "financial affairs"
   },
   {
    "lemma": "偽り",
    "reading": "いつわり",
-   "rank": 5718,
+   "rank": 5719,
    "meaning": "lie"
   },
   {
    "lemma": "下院",
    "reading": "かいん",
-   "rank": 5719,
+   "rank": 5720,
    "meaning": "lower house"
   },
   {
    "lemma": "圧倒",
    "reading": "あっとう",
-   "rank": 5725,
+   "rank": 5726,
    "meaning": "to overwhelm (e.g. an opponent)"
   },
   {
    "lemma": "融合",
    "reading": "ゆうごう",
-   "rank": 5732,
+   "rank": 5733,
    "meaning": "agglutination"
   },
   {
    "lemma": "探索",
    "reading": "たんさく",
-   "rank": 5733,
+   "rank": 5734,
    "meaning": "search"
   },
   {
    "lemma": "ブラン",
    "reading": "ぶらん",
-   "rank": 5734,
+   "rank": 5735,
    "meaning": "hanging loosely"
   },
   {
    "lemma": "様態",
    "reading": "ようたい",
-   "rank": 5742,
+   "rank": 5743,
    "meaning": "form"
   },
   {
    "lemma": "引き付ける",
    "reading": "ひきつける",
-   "rank": 5750,
+   "rank": 5751,
    "meaning": "to attract"
   },
   {
    "lemma": "狩猟",
    "reading": "しゅりょう",
-   "rank": 5753,
+   "rank": 5754,
    "meaning": "hunting"
   },
   {
    "lemma": "輝き",
    "reading": "かがやき",
-   "rank": 5755,
+   "rank": 5756,
    "meaning": "brightness"
   },
   {
    "lemma": "一夕",
    "reading": "いっせき",
-   "rank": 5764,
+   "rank": 5765,
    "meaning": "one evening"
   },
   {
    "lemma": "悪意",
    "reading": "あくい",
-   "rank": 5769,
+   "rank": 5770,
    "meaning": "ill will"
   },
   {
    "lemma": "塗れる",
    "reading": "まみれる",
-   "rank": 5773,
+   "rank": 5774,
    "meaning": "to be smeared"
   },
   {
    "lemma": "目当て",
    "reading": "めあて",
-   "rank": 5774,
+   "rank": 5775,
    "meaning": "mark"
   },
   {
    "lemma": "検問",
    "reading": "けんもん",
-   "rank": 5775,
+   "rank": 5776,
    "meaning": "inspection"
   },
   {
    "lemma": "同胞",
    "reading": "どうほう",
-   "rank": 5777,
+   "rank": 5778,
    "meaning": "brethren"
   },
   {
    "lemma": "心拍",
    "reading": "しんぱく",
-   "rank": 5779,
+   "rank": 5780,
    "meaning": "heartbeat"
   },
   {
    "lemma": "悔やみ",
    "reading": "くやみ",
-   "rank": 5786,
+   "rank": 5787,
    "meaning": "condolence"
   },
   {
    "lemma": "茅",
    "reading": "かや",
-   "rank": 5793,
+   "rank": 5794,
    "meaning": "grass used for thatching"
   },
   {
    "lemma": "里",
    "reading": "さと",
-   "rank": 5797,
+   "rank": 5798,
    "meaning": "village"
   },
   {
    "lemma": "少尉",
    "reading": "しょうい",
-   "rank": 5800,
+   "rank": 5801,
    "meaning": "second lieutenant"
   },
   {
    "lemma": "除去",
    "reading": "じょきょ",
-   "rank": 5809,
+   "rank": 5810,
    "meaning": "removal"
   },
   {
    "lemma": "男女",
    "reading": "だんじょ",
-   "rank": 5811,
+   "rank": 5812,
    "meaning": "men and women"
   },
   {
    "lemma": "人違い",
    "reading": "ひとちがい",
-   "rank": 5830,
+   "rank": 5831,
    "meaning": "mistaking one person for another"
   },
   {
    "lemma": "薦",
    "reading": "こも",
-   "rank": 5832,
-   "meaning": "woven straw mat (orig. made of wild rice leaves)"
-  },
-  {
-   "lemma": "ツイ",
-   "reading": "つい",
    "rank": 5833,
-   "meaning": "just (now)"
+   "meaning": "woven straw mat (orig. made of wild rice leaves)"
   },
   {
    "lemma": "至る所",
    "reading": "いたるところ",
-   "rank": 5842,
+   "rank": 5843,
    "meaning": "everywhere"
   },
   {
    "lemma": "近道",
    "reading": "ちかみち",
-   "rank": 5849,
+   "rank": 5850,
    "meaning": "shorter way"
   },
   {
    "lemma": "金塊",
    "reading": "きんかい",
-   "rank": 5850,
+   "rank": 5851,
    "meaning": "gold nugget"
   },
   {
    "lemma": "防弾",
    "reading": "ぼうだん",
-   "rank": 5855,
+   "rank": 5856,
    "meaning": "bulletproof"
   },
   {
    "lemma": "居心地",
    "reading": "いごこち",
-   "rank": 5860,
+   "rank": 5861,
    "meaning": "feeling of a house or a room"
   },
   {
    "lemma": "長生き",
    "reading": "ながいき",
-   "rank": 5862,
+   "rank": 5863,
    "meaning": "longevity"
   },
   {
    "lemma": "楽勝",
    "reading": "らくしょう",
-   "rank": 5864,
+   "rank": 5865,
    "meaning": "easy victory"
   },
   {
    "lemma": "出向",
    "reading": "しゅっこう",
-   "rank": 5869,
+   "rank": 5870,
    "meaning": "temporary transfer (of an employee)"
   },
   {
    "lemma": "一線",
    "reading": "いっせん",
-   "rank": 5871,
+   "rank": 5872,
    "meaning": "one line"
   },
   {
    "lemma": "王座",
    "reading": "おうざ",
-   "rank": 5876,
+   "rank": 5877,
    "meaning": "throne"
   },
   {
    "lemma": "破綻",
    "reading": "はたん",
-   "rank": 5878,
+   "rank": 5879,
    "meaning": "failure"
   },
   {
    "lemma": "見分け",
    "reading": "みわけ",
-   "rank": 5888,
+   "rank": 5889,
    "meaning": "distinction"
   },
   {
    "lemma": "思い知る",
    "reading": "おもいしる",
-   "rank": 5890,
+   "rank": 5891,
    "meaning": "to come to know"
   },
   {
    "lemma": "よっしゃ",
    "reading": "よっしゃ",
-   "rank": 5897,
+   "rank": 5898,
    "meaning": "gotcha"
   },
   {
    "lemma": "病人",
    "reading": "びょうにん",
-   "rank": 5902,
+   "rank": 5903,
    "meaning": "sick person"
   },
   {
    "lemma": "解毒",
    "reading": "げどく",
-   "rank": 5905,
+   "rank": 5906,
    "meaning": "detoxification"
   },
   {
    "lemma": "残骸",
    "reading": "ざんがい",
-   "rank": 5907,
+   "rank": 5908,
    "meaning": "ruins"
   },
   {
    "lemma": "左手",
    "reading": "ひだりて",
-   "rank": 5909,
+   "rank": 5910,
    "meaning": "left hand"
   },
   {
    "lemma": "注入",
    "reading": "ちゅうにゅう",
-   "rank": 5911,
+   "rank": 5912,
    "meaning": "pouring"
   },
   {
    "lemma": "装填",
    "reading": "そうてん",
-   "rank": 5921,
+   "rank": 5922,
    "meaning": "loading"
   },
   {
    "lemma": "打ち上げる",
    "reading": "うちあげる",
-   "rank": 5923,
+   "rank": 5924,
    "meaning": "to launch"
   },
   {
    "lemma": "乗船",
    "reading": "じょうせん",
-   "rank": 5924,
+   "rank": 5925,
    "meaning": "embarking (a ship)"
   },
   {
    "lemma": "安らぎ",
    "reading": "やすらぎ",
-   "rank": 5929,
+   "rank": 5930,
    "meaning": "peace (of mind)"
   },
   {

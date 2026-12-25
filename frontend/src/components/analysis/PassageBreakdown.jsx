@@ -66,7 +66,7 @@ export function PassageBreakdown({ sentences, t, openIndex, setOpenIndex, onToke
             >
               <div className="bkd-passage__text">
                 {open
-                  ? <SentenceLine analysis={sentence.analysis} text={sentence.jp} t={t} onTokenClick={onTokenClick} lit={lit} numbered />
+                  ? <SentenceLine analysis={sentence.analysis} text={sentence.jp} t={t} onTokenClick={onTokenClick} onPointClick={openGrammar} lit={lit} numbered />
                   : <span className="prose__jp" lang="ja">{sentence.jp}</span>}
                 {sentence.translation && <span className="bkd__en">{sentence.translation}</span>}
               </div>

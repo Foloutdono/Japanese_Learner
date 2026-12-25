@@ -48,7 +48,7 @@ from functools import lru_cache
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL
 from content.kanji_data import get_kanji_string
 from content.vocab_data import VOCAB_BY_LEVEL
-from study import grammar_detect
+from study import grammar_detect, grammar_groups, grammar_rules
 from study.grammar_match import stems, verifiable
 
 # Easiest first. Everything here is an index into this list, so "at or
@@ -357,7 +357,23 @@ EXTRA_MARKERS: dict[str, tuple[str, ...]] = {
 # reduces to 別に which 特別に contains. Defined once, in
 # study/grammar_detect, and imported here under the name the gate has
 # always used -- two copies of a list like this drift.
-GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS
+# Beside them, the points of speech (plan 363), which the detector finds by
+# what stands around them and a substring finds everywhere: ったら is in
+# 雨がふったら, たって in うたって, やがる in いやがる, もん in 問題 written
+# in kana, へん in たいへん, に限 in the verb 限る. And the points that group
+# others (plan 364): んじゃない is a guess, an order or a denial by what
+# stands around it, and the gate reads the parts. And the singles whose
+# letters are other words' as often (study/grammar_rules).
+GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | frozenset(grammar_groups.GROUPS) | grammar_rules.RULE_ONLY | {
+    "〜って", "〜なあ", "〜もん", "〜たって", "〜ってば／〜ったら", "〜やがる", "〜に限る",
+    # (空港に向かっている is on the way there, no aim: the detector's to
+    # tell, plan 364)
+    "〜に向けて／〜に向かって",
+    # (階段を上がる, 腕をまくる, 力を尽くす: verbs of their own, a compound's
+    # second half only where the detector reads one)
+    "〜上げる／〜上がる", "〜まくる", "〜尽くす",
+    "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
+}
 
 
 @lru_cache(maxsize=1)
@@ -431,7 +447,8 @@ def grammar_over_level(sentence: str, level: str) -> list[tuple[str, str]]:
     if limit < 0:
         return []
 
-    allowed_spans: list[tuple[int, int]] = []
+    # A blind point still explains its own letters: 試合に向けて is no 〜向け.
+    allowed_spans: list[tuple[int, int]] = _spans(sentence, ("に向けて",)) if limit >= rank("N3") else []
     above: list[tuple[str, str, list[tuple[int, int]]]] = []
 
     for point_level, pattern, needles in _checkable_points() + _extra_points():

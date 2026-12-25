@@ -18,16 +18,25 @@
 //                                         reading (routes/dictionary's
 //                                         `kana` parameter)
 //   {category: 'kanji',   term}        -- one character
-//   {category: 'grammar', id}          -- a rule, by its card id
+//   {category: 'grammar', id, use}     -- a rule, by its card id, and the
+//                                         use it has on the line where it
+//                                         has several (plan 363)
 //   {category: 'sentence', term, tr}   -- an entry's example sentence,
 //                                         broken down (plan 214,
 //                                         dictionary/SentenceFrame)
+//   {category: 'part',    term, part}  -- a part of the line no card and
+//                                         no rule explains, by the line
+//                                         the breakdown wrote for it
+//                                         (plan 363, dictionary/PartFrame)
 // `lookupKey` is the React key the sheet is mounted under: a new entry
 // starts a new ‹ stack rather than pushing onto the last one's.
 //
 // A module of its own rather than an export of a component file:
 // react-refresh wants components-only there, and five screens read
 // this.
+
+import { coversToken, spansOf } from './grammarSpans'
+import { isWritten } from './tokens'
 
 // The deck entry is matched on the LEMMA (study/card_lookup's
 // resolve_lemma), so its own kanji/kana are what the dictionary is
@@ -55,7 +64,11 @@ export function kanjiLookup(match) {
 // parameter).
 export function grammarLookup(point) {
   if (!point?.raw_id) return null
-  return { category: 'grammar', id: point.raw_id }
+  // A lesson of several uses, opened from a line, says the one it has
+  // there (`use`, plan 363): って that quotes, or that hands on a rumour.
+  return point.use
+    ? { category: 'grammar', id: point.raw_id, use: point.use }
+    : { category: 'grammar', id: point.raw_id }
 }
 
 // The point a practice card's tag names (plan 213): by the card id the
@@ -79,7 +92,61 @@ export function docksInColumn(desk, graded, analysis) {
 
 export function lookupKey(lookup) {
   if (!lookup) return null
-  return [lookup.category, lookup.id ?? '', lookup.term ?? '', lookup.kana ?? ''].join(':')
+  const parts = [lookup.category, lookup.id ?? '', lookup.term ?? '', lookup.kana ?? '']
+  // The same letters in two places of a line, or on two lines, are two
+  // cards: の "'s" and の that explains.
+  if (lookup.part) parts.push(lookup.part.start ?? '', lookup.part.line ?? '')
+  if (lookup.use) parts.push(lookup.use.en ?? '')
+  return parts.join(':')
+}
+
+// ── A part of a line with no card of its own (plan 363) ────────
+// あんた, え, the の that closes 良さそうじゃの, a name, a number: the
+// breakdown says what each is (`gloss`, study/particle_glosses.py) and
+// that line was read nowhere but a row of the words list. It opens a
+// card of its own now, made of the token itself: nothing is fetched.
+// `line` is the sentence it stands in, for the card to show it there. A
+// mark, or a word in Latin letters the breakdown says nothing of, is no
+// part of the Japanese and opens nothing.
+export function partLookup(token, analysis) {
+  if (!isWritten(token)) return null
+  const { surface, reading, pos, gloss, meaning, furigana, maybe, kanji_matches: kanji, start, end } = token
+  return {
+    category: 'part',
+    term: surface,
+    kana: reading && reading !== surface ? reading : undefined,
+    part: { surface, reading, pos, gloss, meaning, furigana, maybe: maybe ?? [], kanji: kanji ?? [], start, end, line: analysis?.text ?? '' },
+  }
+}
+
+// What a word of a breakdown opens: its entry, else -- where the
+// breakdown wrote a line for it -- its own card. What the practice
+// runs' rows and lines open; a rule's words are their numbered card's.
+export function wordLookup(token, analysis) {
+  return vocabLookup(token) ?? (token?.gloss ? partLookup(token, analysis) : null)
+}
+
+// The rule a part of the line belongs to: the particle's own marker
+// before a construction, then the tightest one written on it -- the そう
+// of 良さそう is 〜そうだ, whatever else reaches over it.
+export function pointOn(token, points) {
+  const over = (points ?? []).filter(p => p?.raw_id && coversToken(p, token))
+  const width = p => spansOf(p).reduce((n, [s, e]) => n + e - s, 0)
+  return over.sort((a, b) => (b.kind === 'marker') - (a.kind === 'marker') || width(a) - width(b))[0] ?? null
+}
+
+// What ANY part of a line opens when it is pressed (plan 363, the
+// owner's rule: every part of a sentence lights, and has a card that
+// explains it): its entry, the rule it is written in, the line the
+// breakdown wrote for it, its one kanji -- and, where the app has
+// nothing to say of it yet, its own card saying so.
+export function lineLookup(token, analysis) {
+  if (!token) return null
+  return vocabLookup(token)
+    ?? grammarLookup(pointOn(token, analysis?.grammar))
+    ?? wordLookup(token, analysis)
+    ?? tokenLookup(token)
+    ?? partLookup(token, analysis)
 }
 
 // ── 机 — the entry the analyser's dock follows (plan 115) ──
@@ -87,11 +154,11 @@ export function lookupKey(lookup) {
 // the token the stage is showing: ←/→ walk the sentence and the entry
 // walks with it. A word opens as it would from a tap; a token that is
 // no deck word but is one kanji opens that kanji; anything else — a
-// particle the deck does not carry, punctuation — has no entry, and the
-// dock says so rather than holding the last one.
+// particle a rule is written on, punctuation — has no entry of its own
+// here (lineLookup knows the line's rules).
 export function tokenLookup(token) {
   if (!token) return null
-  const word = vocabLookup(token)
+  const word = wordLookup(token)
   if (word) return word
   const kanji = token.kanji_matches ?? []
   return kanji.length === 1 ? kanjiLookup(kanji[0]) : null

@@ -97,13 +97,13 @@ Tsuji is organised into five tabs.
 ### Learn
 - **Kana:** hiragana and katakana, sound by sound. You learn to recognise
   them first, then write them by hand.
-- **Vocabulary:** 8,090 words graded from N5 to N1. Study by level, by
+- **Vocabulary:** 8,000 words graded from N5 to N1. Study by level, by
   frequency, by theme, or beyond the syllabus, from written form to meaning
   and back.
 - **Kanji:** 2,212 characters by level, with stroke-order diagrams. Read
   them, then write them from memory. You can also study by radical, one
   family of characters at a time.
-- **Grammar:** 541 points from N5 to N1, each with a written lesson (what it
+- **Grammar:** 752 points from N5 to N1, each with a written lesson (what it
   attaches to, what it does, how it differs from its neighbours) and example
   sentences.
 - **Decks:** your own cards, typed in or imported from a spreadsheet, and
@@ -149,12 +149,12 @@ All content is organised by JLPT level:
 
 | Level | Vocabulary | Kanji | Grammar points |
 |---|---:|---:|---:|
-| N5 | 675 | 103 | 91 |
-| N4 | 642 | 144 | 108 |
-| N3 | 1,771 | 366 | 110 |
-| N2 | 1,767 | 367 | 115 |
-| N1 | 3,235 | 1,232 | 117 |
-| **Total** | **8,090** | **2,212** | **541** |
+| N5 | 730 | 103 | 103 |
+| N4 | 663 | 144 | 145 |
+| N3 | 1,787 | 366 | 167 |
+| N2 | 1,756 | 367 | 167 |
+| N1 | 3,064 | 1,232 | 170 |
+| **Total** | **8,000** | **2,212** | **752** |
 
 - Every grammar lesson was drafted with AI, then reviewed continually by AI
   agents whose job is to find its errors. Each example sentence is checked

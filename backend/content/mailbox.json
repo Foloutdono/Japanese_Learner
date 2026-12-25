@@ -2,6 +2,70 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "grouped-grammar",
+      "kind": "update",
+      "date": "2026-12-25",
+      "title": {
+        "en": "Grammar points that belong together",
+        "fr": "Des points de grammaire réunis",
+        "es": "Puntos de gramática que van juntos",
+        "id": "Poin tata bahasa yang menyatu"
+      },
+      "lead": {
+        "en": "んですけど, ていただけませんか, ばいいのに: endings that run together now have a lesson of their own, beside the lessons of their parts.",
+        "fr": "んですけど, ていただけませんか, ばいいのに : les fins de phrase qui s’enchaînent ont maintenant leur propre leçon, à côté de celles de leurs morceaux.",
+        "es": "んですけど, ていただけませんか, ばいいのに: los finales que se encadenan ahora tienen su propia lección, junto a las de sus partes.",
+        "id": "んですけど, ていただけませんか, ばいいのに: akhiran yang bersambung kini punya pelajarannya sendiri, di samping pelajaran bagian-bagiannya."
+      },
+      "body": {
+        "en": "The analyzer shows the whole first, with its parts under it, and the lesson says whether the meaning changes once they are put together: てくれない？ asks a favor, it refuses nothing. The course also gains a hundred and forty-nine single points, from すると and でも to てたまるか and べくして, which brings it to 752 lessons from N5 to N1.",
+        "fr": "L’analyseur montre d’abord l’ensemble, avec ses morceaux dessous, et la leçon dit si le sens change une fois réunis : てくれない？ demande un service, il ne refuse rien. Le cours gagne aussi cent quarante-neuf points simples, de すると et でも à てたまるか et べくして, ce qui le porte à 752 leçons du N5 au N1.",
+        "es": "El analizador muestra primero el conjunto, con sus partes debajo, y la lección dice si el significado cambia al unirlas: てくれない？ pide un favor, no rechaza nada. El curso suma además ciento cuarenta y nueve puntos sueltos, de すると y でも a てたまるか y べくして, con lo que llega a 752 lecciones del N5 al N1.",
+        "id": "Penganalisis menampilkan keseluruhannya dulu, dengan bagian-bagiannya di bawah, dan pelajarannya menjelaskan apakah maknanya berubah setelah digabung: てくれない？ meminta tolong, bukan menolak. Kursusnya juga bertambah seratus empat puluh sembilan poin tunggal, dari すると dan でも sampai てたまるか dan べくして, sehingga menjadi 752 pelajaran dari N5 sampai N1."
+      },
+      "action": {
+        "to": "/learn/grammar",
+        "label": {
+          "en": "Open grammar",
+          "fr": "Ouvrir la grammaire",
+          "es": "Abrir la gramática",
+          "id": "Buka tata bahasa"
+        }
+      }
+    },
+    {
+      "id": "every-part",
+      "kind": "update",
+      "date": "2026-12-25",
+      "title": {
+        "en": "The analyzer explains every part of a line",
+        "fr": "L’analyseur explique chaque morceau d’une ligne",
+        "es": "El analizador explica cada parte de una línea",
+        "id": "Penganalisis menjelaskan setiap bagian baris"
+      },
+      "lead": {
+        "en": "Particles, endings, interjections, dialect: every part of a sentence now lights up, and a tap opens a card that says what it does.",
+        "fr": "Particules, terminaisons, interjections, dialecte : chaque morceau d’une phrase s’allume maintenant, et une touche ouvre une carte qui dit à quoi il sert.",
+        "es": "Partículas, terminaciones, interjecciones, dialecto: cada parte de una oración ahora se ilumina, y un toque abre una tarjeta que dice para qué sirve.",
+        "id": "Partikel, akhiran, kata seru, dialek: setiap bagian kalimat kini menyala, dan satu ketukan membuka kartu yang menjelaskan fungsinya."
+      },
+      "body": {
+        "en": "Set phrases such as きりがない or もしかすると are read whole, and a verb in kana that could be several words shows each of them. When a part has more than one use and the line does not say which, its card names them all. Fifteen new grammar lessons cover speech itself: って, わ, ぞ, もん, かしら, the old sage’s じゃ, Osaka’s へん and more.",
+        "fr": "Les expressions toutes faites comme きりがない ou もしかすると sont lues d’un bloc, et un verbe en kana qui peut être plusieurs mots les montre tous. Quand un morceau a plusieurs emplois et que la ligne ne dit pas lequel, sa carte les nomme tous. Quinze nouvelles leçons de grammaire couvrent la langue parlée : って, わ, ぞ, もん, かしら, le じゃ du vieux sage, le へん d’Osaka et d’autres.",
+        "es": "Las expresiones hechas como きりがない o もしかすると se leen enteras, y un verbo en kana que puede ser varias palabras las muestra todas. Cuando una parte tiene más de un uso y la línea no dice cuál, su tarjeta los nombra todos. Quince nuevas lecciones de gramática cubren el habla: って, わ, ぞ, もん, かしら, el じゃ del viejo sabio, el へん de Osaka y más.",
+        "id": "Ungkapan tetap seperti きりがない atau もしかすると dibaca utuh, dan kata kerja dalam kana yang bisa berarti beberapa kata menampilkan semuanya. Jika suatu bagian punya lebih dari satu fungsi dan barisnya tidak menunjukkan yang mana, kartunya menyebut semuanya. Lima belas pelajaran tata bahasa baru membahas bahasa lisan: って, わ, ぞ, もん, かしら, じゃ sang orang bijak, へん khas Osaka, dan lainnya."
+      },
+      "action": {
+        "to": "/dictionary/analyzer",
+        "label": {
+          "en": "Open the analyzer",
+          "fr": "Ouvrir l’analyseur",
+          "es": "Abrir el analizador",
+          "id": "Buka penganalisis"
+        }
+      }
+    },
+    {
       "id": "new-cards-choice",
       "kind": "update",
       "date": "2026-12-24",

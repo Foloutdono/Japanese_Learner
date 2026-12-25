@@ -10,8 +10,9 @@ import { SpeakButton } from './SpeakButton'
 import { Frame } from './Frame'
 import { wordRowsOf } from './rows'
 import { grammarGloss } from './grammarGloss'
-import { coversToken, numberedPointsOf } from './grammarSpans'
-import { isUnknownToken, lineState, tokFurigana, tokRomaji, tokState, wordGloss } from './tokens'
+import { coversToken, lineUnits, numberedPointsOf } from './grammarSpans'
+import { pointOn } from './lookup'
+import { isLooseRule, isMark, isUnknownToken, lineState, tokFurigana, tokRomaji, tokState, wordGloss } from './tokens'
 import { useStudyPrefs } from '../../stores/studyPrefs'
 import { kanaToRomaji } from '../../lib/romaji'
 import { useLight } from './useLight'
@@ -40,8 +41,10 @@ export function Legend({ t }) {
 
 // The sentence as its tokens, the reading over each kanji, the SRS
 // speaking through the 2px rule under a word (lineState's classes, the
-// analyzer's own convention). A deck word is a door to its entry; a
-// particle is text. Without an analysis the sentence prints plain,
+// analyzer's own convention). A deck word is a door to its entry, a part
+// the breakdown explains itself (a name, え) to that line, and a rule's
+// word to the rule where `onPointClick` opens one (plan 363); a mark is
+// text. Without an analysis the sentence prints plain,
 // exactly as the card would have printed it -- never a blank.
 //
 // `lit` is the grammar point whose words are lit (useLight): a token
@@ -52,7 +55,7 @@ export function Legend({ t }) {
 // (SubtitleLine). A word two points cover is framed once, by the first.
 // The name is older than the look: since plan 325 a frame is a hairline
 // with no number, and a card finds its words by lighting them (`lit`).
-export function SentenceLine({ analysis, text, t, onTokenClick, lit = null, numbered = false }) {
+export function SentenceLine({ analysis, text, t, onTokenClick, onPointClick, lit = null, numbered = false }) {
   const tokens = analysis?.tokens ?? analysis?.words ?? []
   if (analysis?.available === false || !tokens.length) {
     return <span className="prose__jp" lang="ja">{text ?? analysis?.text ?? ''}</span>
@@ -61,12 +64,15 @@ export function SentenceLine({ analysis, text, t, onTokenClick, lit = null, numb
   const word = (w, i) => {
     const cls = `bkd-tok bkd-tok--${lineState(w, grammar)}${lit && coversToken(lit, w) ? ' bkd-tok--lit' : ''}`
     const parts = w.furigana ?? [{ text: w.surface }]
-    return w.vocab_match && onTokenClick ? (
+    const point = w.vocab_match || !onPointClick ? null : pointOn(w, grammar)
+    const open = point ? () => onPointClick(point)
+      : (w.vocab_match || w.gloss) && onTokenClick ? () => onTokenClick(w, analysis) : null
+    return open ? (
       <button
         key={i}
         type="button"
         className={`${cls} bkd-tok--door`}
-        onClick={() => onTokenClick(w)}
+        onClick={open}
         aria-label={t.detailsForToken(w.surface)}
       >
         <FuriganaParts parts={parts} />
@@ -75,39 +81,24 @@ export function SentenceLine({ analysis, text, t, onTokenClick, lit = null, numb
       <span key={i} className={cls}><FuriganaParts parts={parts} /></span>
     )
   }
-  const points = numbered ? numberedPointsOf(analysis) : []
-  const owner = tokens.map(w => points.findIndex(p => coversToken(p, w)))
-  const out = []
-  let i = 0
-  while (i < tokens.length) {
-    const p = owner[i]
-    // A mark never starts a line (the 禁則 a page keeps): 。 and 、
-    // stand with what comes before them, so the line cannot wrap
-    // between the two -- it had left a 。 alone on a line of its own.
-    if (p === -1 && out.length && isMark(tokens[i])) {
-      const prev = out.pop()
-      out.push(<span key={`mk-${i}`} className="bkd-keep">{prev}{word(tokens[i], i)}</span>)
-      i += 1
-      continue
-    }
-    if (p === -1) {
-      out.push(word(tokens[i], i))
-      i += 1
-      continue
-    }
-    let j = i
-    while (j + 1 < tokens.length && owner[j + 1] === p) j += 1
-    const run = []
-    for (let k = i; k <= j; k += 1) run.push(word(tokens[k], k))
-    // The point's words with no gap between them, the one word they make
-    // (plan 272): てくれる, ので.
-    out.push(
-      <span key={`pt-${i}`} className="bkd-frame">
-        <span className="bkd-frame__words">{run}</span>
-      </span>,
-    )
-    i = j + 1
-  }
+  // The units of the line (grammarSpans.js's lineUnits): a point's words
+  // framed with no gap between them, the one word they make (plan 272:
+  // てくれる, ので), and a mark standing with the word before it, so the
+  // line cannot wrap between the two -- it had left a 。 alone on a line
+  // of its own.
+  const units = lineUnits(tokens, numbered ? numberedPointsOf(analysis) : [], { isMark, loose: numbered ? isLooseRule : null })
+  const out = units.map(({ lead, run, tail, framed }) => {
+    const words = ks => ks.map(k => word(tokens[k], k))
+    const body = framed
+      ? (
+        <span key={`pt-${run[0]}`} className="bkd-frame">
+          <span className="bkd-frame__words">{words(run)}</span>
+        </span>
+      )
+      : words(run)
+    if (!lead.length && !tail.length) return body
+    return <span key={`mk-${run[0]}`} className="bkd-keep">{words(lead)}{body}{words(tail)}</span>
+  })
   return (
     <div
       className={`bkd-line${numbered ? ' bkd-line--numbered' : ''}`}
@@ -130,9 +121,6 @@ export function RegisterBadge({ register, t }) {
   if (!label) return null
   return <span className="type-badge type-badge--default bkd__register" data-register={register}>{label}</span>
 }
-
-const MARK_POS = new Set(['symbol', 'punctuation'])
-const isMark = tok => MARK_POS.has(tok.pos)
 
 // One row per word (rows.js's wordRowsOf): the particles, the copula
 // and the words a construction is written on are its numbered card's,
@@ -182,7 +170,7 @@ export function WordRows({ analysis, t, onTokenClick }) {
           text: row.tokens.filter(tok => coversToken(p, tok)).map(tok => tok.surface).join(''),
           gloss: grammarGloss(p, lang),
         }))
-        const opens = head.vocab_match && onTokenClick ? () => onTokenClick(head) : null
+        const opens = (head.vocab_match || head.gloss) && onTokenClick ? () => onTokenClick(head, analysis) : null
         const body = (
           <>
             <span
@@ -273,7 +261,7 @@ export function SentenceBreakdown({
     const noteText = note ?? analysis?.explanation ?? ''
     return (
       <div className="bkd">
-        <SentenceLine analysis={analysis} text={sentenceText} t={t} onTokenClick={onTokenClick} lit={light.lit} numbered />
+        <SentenceLine analysis={analysis} text={sentenceText} t={t} onTokenClick={onTokenClick} onPointClick={onGrammarOpen ? openGrammar : undefined} lit={light.lit} numbered />
         {translation && <span className="bkd__en">{translation}</span>}
         {available && <RegisterBadge register={analysis?.register} t={t} />}
         {available && <WordRows analysis={analysis} t={t} onTokenClick={onTokenClick} />}

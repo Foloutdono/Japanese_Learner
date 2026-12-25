@@ -1160,7 +1160,7 @@
 {"t":"頬っぺた","r":"ほっぺた","ro":"hoppeta","en":["cheek"],"fr":["joue"],"fu":[["頬","ほ"],["っぺた",""]],"hy":["歩っぺた","反っぺた","怖っぺた"]},
 {"t":"諮る","r":"はかる","ro":"hakaru","en":["to consult with, to confer"],"fr":["consulter, délibérer"],"fu":[["諮","はか"],["る",""]]},
 {"t":"実態","r":"じったい","ro":"jittai","en":["actual state, reality, true condition"],"fr":["état réel, réalité, situation véritable"],"fu":[["実","じっ"],["態","たい"]],"hy":["十態","実大","実来"]},
-{"t":"経る","r":"へる","ro":"heru","en":["to pass, to elapse","to go through, to experience"],"fr":["passer, s'écouler","passer par, traverser (une épreuve)"],"fu":[["経","へ"],["る",""]],"ex":["N1.170","N1.195"]},
+{"t":"経る","r":"へる","ro":"heru","en":["to pass, to elapse","to go through, to experience"],"fr":["passer, s'écouler","passer par, traverser (une épreuve)"],"fu":[["経","へ"],["る",""]],"ex":["N1.170"]},
 {"t":"銅","r":"あかがね","ro":"akagane","en":["copper (literary)"],"fr":["cuivre (littéraire)"],"fu":[["銅","あかがね"]]},
 {"t":"逸らす","r":"そらす","ro":"sorasu","en":["to turn away, to avert"],"fr":["détourner, éviter"],"fu":[["逸","そ"],["らす",""]],"hy":["想らす","祖らす","組らす"]},
 {"t":"吝嗇","r":"けち","ro":"kechi","en":["stinginess, miserliness","miser, tightwad"],"fr":["avarice, radinerie","avare, radin"],"fu":[["吝嗇","けち"]]},
@@ -3061,4 +3061,7 @@
 {"t":"傷つける","r":"きずつける","ro":"kizutsukeru","en":["to hurt, to wound, to injure","to hurt (someone's feelings)","to damage"],"fr":["blesser, faire du mal à","heurter (les sentiments)","abîmer"],"fu":[["傷","きず"],["つける",""]]},
 {"t":"ありふれる","r":"ありふれる","ro":"arifureru","en":["to be common, to be commonplace (usually ありふれた)"],"fr":["être courant, être banal (surtout ありふれた)"]},
 {"t":"ふらふら","r":"ふらふら","ro":"furafura","en":["unsteadily, dizzily","aimlessly"],"fr":["en titubant, pris de vertige","sans but"]},
-{"t":"洗面所","r":"せんめんじょ","ro":"senmenjo","en":["washroom, bathroom (the room with the sink)"],"fr":["cabinet de toilette, salle de bains (la pièce du lavabo)"],"fu":[["洗","せん"],["面","めん"],["所","じょ"]],"hy":["先面所","洗綿所","洗面女"]}]}
+{"t":"洗面所","r":"せんめんじょ","ro":"senmenjo","en":["washroom, bathroom (the room with the sink)"],"fr":["cabinet de toilette, salle de bains (la pièce du lavabo)"],"fu":[["洗","せん"],["面","めん"],["所","じょ"]],"hy":["先面所","洗綿所","洗面女"]},
+{"t":"拍子","r":"ひょうし","ro":"hyoushi","en":["beat, rhythm","(after 〜た) the moment one does something"],"fr":["mesure, rythme","(après 〜た) au moment même où l'on fait quelque chose"],"fu":[["拍","ひょう"],["子","し"]],"hy":["平子","拍四","表子"]},
+{"t":"矢先","r":"やさき","ro":"yasaki","en":["the very moment one is about to do something"],"fr":["le moment même où l'on s'apprête à faire quelque chose"],"fu":[["矢","や"],["先","さき"]],"hy":["夜先","野先","也先"]},
+{"t":"羽目","r":"はめ","ro":"hame","en":["a fix, an awkward situation (羽目になる: to end up having to)"],"fr":["mauvais pas, situation embarrassante (羽目になる : se retrouver à devoir)"],"fu":[["羽","は"],["目","め"]],"hy":["波目","巴目","把目"]}]}

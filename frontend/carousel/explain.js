@@ -571,9 +571,11 @@ export function stacksIn(rows, lang, glossOfRow) {
     if (!text) continue
     // A pair the catalogue teaches as one point (のは, でも ...) is that point's.
     // 何も／誰も〜ない is the question word's frame around the pair, not the
-    // pair: 誰にも keeps its slide, which says "nobody" (plan 272).
-    const own = new Set([a.t, b.t])
-    const shared = (a.g || []).filter(p => (b.g || []).includes(p) && !own.has(p) && p !== '何も／誰も〜ない')
+    // pair: 誰にも keeps its slide, which says "nobody" (plan 272). And
+    // 〜には／〜では is the pair itself, grouped (plan 364): the slide says
+    // what it marks in this sentence, which the lesson says in general.
+    const own = new Set([a.t, b.t, '何も／誰も〜ない', '〜には／〜では'])
+    const shared = (a.g || []).filter(p => (b.g || []).includes(p) && !own.has(p))
     if (shared.length) continue
     const host = prevWord(rows, i)
     if (host < 0 || !isNoun(rows[host])) continue

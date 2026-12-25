@@ -220,13 +220,14 @@ def grammar_above(text: str, level: str) -> list[tuple[str, str]]:
 # a comprehension exercise is checked once per language over one Japanese text
 @lru_cache(maxsize=1024)
 def _grammar_above(text: str, level: str) -> tuple[tuple[str, str], ...]:
-    from study import difficulty, grammar_detect, morphology
+    from study import difficulty, grammar_detect, grammar_groups, morphology
 
     limit = difficulty.rank(level)
     tokens = None
     out = []
     for pattern, point_level, start, _end in difficulty.points_in(text):
-        if (difficulty.rank(point_level) <= limit or not grammar_detect.can_find(pattern)
+        # a group is a lesson, not a level: its parts are read here (plan 364)
+        if (pattern in grammar_groups.GROUPS or difficulty.rank(point_level) <= limit or not grammar_detect.can_find(pattern)
                 or (pattern, point_level) in out):
             continue
         if tokens is None:

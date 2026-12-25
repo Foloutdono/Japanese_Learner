@@ -99,7 +99,7 @@ function Blocks({ analysis, onWord, onPoint }) {
     }
     const gloss = point ? grammarGloss(point, lang) : wordGloss(tokens[i], lang)
     const word = i
-    const open = point ? onPoint && (() => onPoint(point)) : onWord && tokens[i].vocab_match && (() => onWord(word))
+    const open = point ? onPoint && (() => onPoint(point)) : onWord && (tokens[i].vocab_match || tokens[i].gloss) && (() => onWord(word))
     const body = (
       <>
         <span className="anl-blocks__jp" lang="ja">{surface}</span>

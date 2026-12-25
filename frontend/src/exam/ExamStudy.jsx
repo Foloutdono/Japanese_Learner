@@ -5,7 +5,7 @@ import { useLang } from '../LangContext'
 import { playUi } from '../lib/audio'
 import { SentenceBreakdown } from '../components/analysis/SentenceBreakdown'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
-import { vocabLookup, grammarLookup, lookupKey } from '../components/analysis/lookup'
+import { wordLookup, grammarLookup, lookupKey } from '../components/analysis/lookup'
 import { Loading } from '../components/ui/Loading'
 import { ChevronIcon } from '../components/ui/Icons'
 import { useDesk } from '../hooks/useDesk'
@@ -151,7 +151,7 @@ export default function ExamStudy({ session, examId, revision, question }) {
                   translation={study.translation}
                   sentenceText={study.sentence}
                   t={t}
-                  onTokenClick={w => setLookup(vocabLookup(w))}
+                  onTokenClick={(w, a) => setLookup(wordLookup(w, a))}
                   onGrammarOpen={g => setLookup(grammarLookup(g))}
                   onExplain={explain}
                   explaining={explaining}

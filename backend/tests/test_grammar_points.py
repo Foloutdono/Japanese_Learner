@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -101,12 +102,17 @@ class GrammarPointsShapeTests(unittest.TestCase):
             "〜の（主語）",
             # A form defined by where it stands: the end of the sentence.
             "〜て／〜ないで（依頼）",
+            # A use named in brackets, which the structure does not repeat (plan 363).
+            "〜てくれない／〜てもらえない（依頼）",
+            "〜の（文末）", "〜さ（話し言葉）", "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
         }
         for level, entry in _all_entries():
             pattern, structure = entry["pattern"], entry["structure"]
             if pattern in SCHEMA_SHAPED:
                 continue
-            tail = pattern.split("〜")[-1].split("／")[0].strip()
+            # (a use named in brackets is the catalogue's word, not the form's:
+            # 〜には（目的）, なお（接続）, plan 364)
+            tail = re.sub(r"（[^）]*）", "", pattern.split("〜")[-1].split("／")[0]).strip()
             last_term = structure.rsplit("+", 1)[-1].strip()
             named = tail in structure or any(
                 tail.endswith(alt.strip())

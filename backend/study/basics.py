@@ -137,7 +137,11 @@ def strays(sentence: str, words: set[str], points: set[str]) -> list[str]:
     from study import analysis          # the tokenizer; not on the import path of the ration
 
     result = analysis.analyze_local(sentence)
-    out = [f"point {g['pattern']}" for g in result["grammar"] if g["pattern"] not in points]
+    # A point that is a list of words (ここ／そこ／あそこ／どこ, plan 364) asks
+    # nothing more of whoever has met the word's own card.
+    met = {g["pattern"] for token in result["tokens"] for g in token.get("grammar") or []
+           if (token.get("vocab_match") or {}).get("raw_id") in words and token["surface"] in g["pattern"].split("／")}
+    out = [f"point {g['pattern']}" for g in result["grammar"] if g["pattern"] not in points | met]
     for token in result["tokens"]:
         hits = token.get("grammar") or []
         if hits and all(g["pattern"] in points for g in hits):
