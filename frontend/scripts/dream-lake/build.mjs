@@ -89,11 +89,11 @@ try {
     // in metres: scene.py.
     const frames = {
       'lake-*': [1080, 2337, spp(96), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
-        ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'fuji=1100']],
+        ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'mills=-.155', 'fuji=1100']],
       'lake-*-wide': [1920, 1200, spp(96), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
-        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'head=3.5', 'fuji=900']],
+        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'mills=-.57', 'head=3.5', 'fuji=900']],
       'front-*': [1920, 1080, spp(96), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36'],
-        ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'fuji=1150', 'bench=3.6', 'benchy=8.2']],
+        ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'mills=-.12', 'fuji=1150', 'bench=3.6', 'benchy=8.2']],
     }
     // Its sky: the clear one, and the photographed clouds on it, in the frame
     // (`view`) and all round (`env`, what lights the place and what it
@@ -134,7 +134,7 @@ try {
             art('part', `${part}.bin`, 'air.bin', file(part), ...behind, `tall=${height}`, ...light, ...keys)
             boxes[part] = JSON.parse(readFileSync(join(work, `${id}-${part}.json`), 'utf8'))
           }
-          const out = band(1, .097)
+          const out = band(1, .27)
           cut('far', out)
           cut('near', band(.6, 1))
           if (day === '0') {

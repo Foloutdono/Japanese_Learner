@@ -8,10 +8,13 @@ two stills of the station's own print for the picture that shows the two
 styles side by side. `DESIGN.md`, "Dream lake", says how they are used.
 
 ```bash
-cd frontend && node scripts/dream-lake/build.mjs                 # all but the stills
+cd frontend && python3 scripts/dream-lake/sources.py FOLDER      # once: the skies, the people, the ground
+export DREAM_SOURCES=FOLDER
+cd frontend && node scripts/dream-lake/build.mjs                 # all but the station's stills
 cd frontend && node scripts/dream-lake/build.mjs --only=disc,mark
-cd frontend && node scripts/dream-lake/build.mjs --only=living,cars  # the lake the app moves
+cd frontend && node scripts/dream-lake/build.mjs --only=living,clouds,cars  # the lake the app moves
 DREAM_FRAME=lake-day-wide node scripts/dream-lake/build.mjs --only=living  # one frame of it
+DREAM_HOUR=night DREAM_CAR=nose node scripts/dream-lake/build.mjs --only=cars  # one picture of the train
 cd frontend && node scripts/dream-lake/build.mjs --only=station  # needs npm run dev, and DREAM_APP if not on 5173
 ```
 
@@ -21,23 +24,38 @@ and Playwright's Chromium, which sets the type and draws the masks. The
 lakes are lit by Blender's own renderer, and need its Python module
 too: `pip install bpy numpy scipy pillow` in a virtual environment of
 the Python it is built for (bpy 5.3 takes 3.13). On four cores they take
-about two hours, most of it the parts; the rest, seconds. `DREAM_WORK`
-names a folder to keep the renders in: one build at a time in it.
-`DREAM_FRAME` keeps to one lake (`lake-night-wide`), and `DREAM_SPP` lowers
-the samples for a rough look, whose pictures are never committed.
+some four hours, most of it the parts and the nose; the rest, seconds.
+`DREAM_WORK` names a folder to keep the renders in: one build at a time in
+it. `DREAM_FRAME` keeps to one lake (`lake-night-wide`), `DREAM_HOUR` to one
+hour, and `DREAM_SPP` lowers the samples for a rough look, whose pictures are
+never committed.
 
 ## The modules
 
-- `sky.cpp` marches the sky: its colour, the stars, the towers of cloud,
-  by night and by day. It draws the camera's own frame, sharp, and the
-  whole dome, which lights the place and stands in the water.
-- `scene.py` is the place, built in metres and rendered in Blender: the
-  tiled platform with its sign, its bench and its lamp, the viaduct on
-  its piers, the wire, the train, the far shore and Fuji. Its keys say
-  where things stand in a frame; `build.mjs` holds the three frames'.
-  `turned` brings the train in from the left.
-- `livery.html` is the train's paint, a car's side, the lead car's and
-  its face, each in its colours, lit from within, and its glass.
+- `sources.py` fetches what the place is made of that nobody here made, all
+  of it in the public domain or CC0 (`THIRD_PARTY_NOTICES.md`): photographed
+  skies and concrete, MakeHuman's people, the ground's own survey. About
+  900 MB, never committed.
+- `sky.cpp` is the air's colour, by night and by day, and the stars: the
+  camera's own frame, sharp, and the whole dome, which lights the place and
+  stands in the water.
+- `clouds.py` takes clouds off photographed skies and puts them on ours: what
+  is cloud there is told by its colour, its light and its shade are read, and
+  it is lit again by the lake's own moon or sun. A cloud drawn by noise never
+  looked like one.
+- `land.py` is Fuji and the hills of the other shore, from the ground's own
+  survey, seen from the lake's north side, with their snow, their woods and
+  the air between.
+- `maglev.py` is the train and its beam as shapes: the body lofted along its
+  sections, the skirt that holds the beam, the doors and the panels cut in it,
+  the beam that deepens to its piers.
+- `folk.py` is the people: MakeHuman's base mesh grown, dressed and seated,
+  each their own age, build, clothes, hair and way of sitting, in two moments.
+- `scene.py` is the place, built in metres and rendered in Blender: the tiled
+  platform with its sign, its bench and its lamp, the beam over the water, the
+  train and who rides in it, the mills, the far shore. Its keys say where
+  things stand in a frame; `build.mjs` holds the three frames'. `turned`
+  brings the train in from the left.
 - `sign.html` is the sign's face, set in the style's own type.
 - `art.py` does the rest: it finishes a render (exposure, bloom, the
   grain), whole or a part of it, draws the ribbons (`ground-*`), the ramp
@@ -61,42 +79,47 @@ into `src/components/station/print/lake.json`:
 |---|---|---|
 | `air` | the sky, no star, no cloud | still |
 | `star0`-`2` | the stars, in three hands | two breathe, by turns |
-| `far` | Fuji, the shore, the lake out there, the masts and the wire | still |
+| `far` | Fuji, the shore, the lake out there, the mills' towers, the beam on its piers | still; the app turns the mills' rotors |
 | `town0`-`2` | the far shore's windows, at night | shimmer by turns |
-| `near` | the viaduct's face, the lake under it, the platform | still |
+| `near` | the platform and what stands on it | still |
 | `wave1`-`5` | the lake alone, a moment apart | melt one into the next |
 | `ripple` | a mask: the faces of the ripples that look at us | the train's light in the water is seen through it |
 | `cast` | a mask: how much of the train's light each place takes, at night | what its windows throw is seen through it |
 
 `--only=cars` makes what crosses it:
 
-- `clouds0`-`5-*`, a strip that joins its own end, seen square on so that one
-  does for every frame, in six moments of the same vapour (`sky.cpp`'s
-  `turn`): each grows in over the one before and thins out under the next, so
-  the clouds billow and fray as they drift, and never only slide;
+- `clouds0`-`5-*`, a strip that joins its own end, in six moments of the same
+  vapour (`clouds.py`'s `moment`): each grows in over the one before and thins
+  out under the next, so the clouds billow and fray, and never only slide;
 - `mist-*`, the breath along the far shore;
-- the train, a car photographed square on in the light of the place
-  (`car-side`, `car-head`, its `car-face`, the `car-arm` on two roofs), its
-  `car-wheel`, which turns by what it rolls, and `car-wet`, a car's light as
-  the water draws it out; the desk's tiles, polished, give back the train's
-  own pictures;
-- what goes with it: `car-cast`, its windows' light, `car-beam` and
-  `car-glare`, its lamps', and `car-shade`, what it keeps the light off.
+- the train, as it is seen through a window stood on its side (`scene.py`'s
+  `studio`): its shell (`car-side`, the lead's `car-body`), whose panes are
+  clear; what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
+  people a moment, `-near1`, the next, and `-far`), which the app slides on
+  the glass as the eye goes by; `car-sky`, the sky its paint gives back, which
+  stands still while the train goes by under it; and `car-nose0` and `1`, its
+  nose at thirty places down the line, melted one into the next, since no
+  plane will do for what is round;
+- what goes with it: `car-wet`, its light as the water draws it out,
+  `car-flat`, the whole of it on one plane, for the desk's tiles to give back,
+  `car-cast`, its windows' light on all it goes by, and `car-glare`, its
+  lamps'.
 
  `print/dreamTrain.js` stands those pictures up in
 metres, along the curve and before the camera `scene.py` has: **the two say
-the same line**, so a change to the curve, the eye, the rails or the car's
-size in `scene.py` is made there too, and the focal length, the horizon and
+the same line**, so a change to the curve, the eye, the beam, the car's size,
+its windows on the frame or the mills in `scene.py` is made there too, and the focal length, the horizon and
 the lamp of a frame in `LAKE` (`print/dreamLake.js`).
-`DreamLake.browser.test.jsx` holds the train to its rails.
+`DreamLake.browser.test.jsx` holds the train to its beam, and
+`print/dreamTrain.test.js` what is behind its glass to where the eye sees it.
 
 The parts are finished over the sky they stand before, then taken off it
 again (`art.py`, `part`), so laid back they are the picture, its bloom with
-them. What is behind the train and what is before it are cut along the
-parapet, which is low enough to show its wheels.
+them. The train runs over the beam and the water and behind the platform: its
+skirt hides the beam it holds, so what it lights is drawn under it.
 
 **One light.** By night the moon is up on our right and a little behind us, by
-day the sun: `KEY` in `scene.py`, `light` in `sky.cpp`, the same direction, for
+day the sun: `KEY` in `scene.py`, `clouds.py`'s own, the same direction, for
 Fuji, the clouds, the stone and the train alike. The lamp and the train add
 their own, warm. A thing lit from another side, or by nothing, is what makes a
 place look dead: after a change to either file, look at Fuji beside the clouds.
@@ -111,7 +134,7 @@ place look dead: after a change to either file, look at Fuji beside the clouds.
   on one nothing draws.
 - Never edit a picture by hand. Change the module and rebuild.
 - **The place holds together.** A thing stands on something: the sign on
-  the platform, the masts on the viaduct, the viaduct on its piers. The
+  the platform, the train round its beam, the beam on its piers. The
   water mirrors what is over it because it is rendered so, never painted;
   the train alone is given back by the app, on the water's own ripples.
 - **Look at it under the screen.** Today's dial, missions and Depart, and
@@ -120,7 +143,7 @@ place look dead: after a change to either file, look at Fuji beside the clouds.
   Board over the train's roof by where they are in the wide picture
   (`index.css`, `.desk-front.brd-lake`).
 - Keep them light: a phone fetches one lake in its parts, one ramp and the
-  disc, under 440 KB, and the waves and the clouds' other moments once it is
+  disc, under 640 KB, and the waves and the clouds' other moments once it is
   up (the same test).
 - The place is ours. No console's logo, button glyph or menu is copied,
   here or in the style.

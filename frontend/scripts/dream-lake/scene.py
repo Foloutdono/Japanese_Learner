@@ -17,8 +17,8 @@ finishes. x right, y forward, z up, in metres; the water is z = 0.
 The lake moves in the app, so the same place is also drawn in parts, each
 over nothing, that the app lays one on the other (part=, with its alpha):
 
-    far      what the train runs before: Fuji, the shore, the lake, the beam
-             on its piers
+    far      what the train runs before: Fuji, the shore, the lake and its
+             mills (their rotors are the app's to turn), the beam on its piers
     town0-2  the far shore's windows, in three hands, to shine by turns
     near     what it runs behind: the platform and all that stands on it
     water    the lake alone, cut out round what stands in it, at the wave's
@@ -51,7 +51,7 @@ DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
 K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.85,
-         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
+         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, mills=-.13, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
 K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
@@ -243,14 +243,15 @@ def box(name, lo, hi, mat, bevel=0., at=None):
 
 
 def rod(name, path, r, mat, at=None, sides=12):
-    """A tube along points."""
+    """A tube along points, of one radius or of one at each."""
     path = [Vector(p) for p in path]
+    r = r if isinstance(r, tuple) else (r,) * len(path)
     v, f = [], []
     for i, p in enumerate(path):
         d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
         a = d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized()
         b = d.cross(a)
-        v += [p + (a * math.cos(t) + b * math.sin(t)) * r for t in np.linspace(0, 2 * math.pi, sides, endpoint=False)]
+        v += [p + (a * math.cos(t) + b * math.sin(t)) * r[i] for t in np.linspace(0, 2 * math.pi, sides, endpoint=False)]
     for i in range(len(path) - 1):
         f += [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for k in range(sides)]
     f += [tuple(range(sides)), tuple(range((len(path) - 1) * sides, len(path) * sides))]
@@ -411,7 +412,12 @@ def paint(lead):
     wall = m.node('ShaderNodeBsdfDiffuse', {'Color': lin(0xe9e4da)}).outputs[0]
     clear = tex('clear')
     out = m.node('ShaderNodeMixShader', {0: clear, 1: skin, 2: pane}).outputs[0]
-    within = m.node('ShaderNodeMixShader', {0: m.math('GREATER_THAN', clear, .2), 1: wall, 2: m.node('ShaderNodeBsdfTransparent', {'Color': (.85, .9, .92)}).outputs[0]}).outputs[0]
+    # From within, by night, a pane gives the lit car back more than it shows
+    # the lake: its people stand against the glow.
+    far_ = m.node('ShaderNodeBsdfTransparent', {'Color': (.85, .9, .92)}).outputs[0]
+    if not DAY and not CAST:
+        far_ = m.node('ShaderNodeMixShader', {0: .62, 1: far_, 2: m.node('ShaderNodeEmission', {'Color': lin(0xdcaa6c)}).outputs[0]}).outputs[0]
+    within = m.node('ShaderNodeMixShader', {0: m.math('GREATER_THAN', clear, .2), 1: wall, 2: far_}).outputs[0]
     back = m.node('ShaderNodeNewGeometry').outputs['Backfacing']
     return m.close(m.node('ShaderNodeMixShader', {0: back, 1: out, 2: within}).outputs[0])
 
@@ -537,7 +543,7 @@ class Cars:
         box('ceiling', (-1.02, .10, 2.52), (1.02, end, 2.56), cream)
         for e in (-1, 1):
             m = Mat('strip', 1e-6)
-            m = m.close(m.node('ShaderNodeEmission', {'Color': pick((1, .92, .80), (1, .77, .50)), 'Strength': 0. if CAST else pick(16., 26.)}).outputs[0])
+            m = m.close(m.node('ShaderNodeEmission', {'Color': pick((1, .92, .80), (1, .77, .50)), 'Strength': 0. if CAST else pick(16., 34.)}).outputs[0])
             box('strip', (e * .58 - .09, .25, 2.495), (e * .58 + .09, end - .15, 2.515), m)
             rod('rail', [(e * .62, .3, 2.02), (e * .62, end - .3, 2.02)], .014, trim)
             box('rack', (e * 1.40 - .22, .45, 2.14), (e * 1.40 + .10, end - .4, 2.16), trim, .008)
@@ -770,6 +776,34 @@ def far():
         mesh(f'town {k}', v_, f_, m)
 
 
+# Three mills out on the water, off to the side of Fuji: how far round from
+# the first each is, how far off, and how it is turned at rest. Theirs is the
+# one part that turns, so the app draws it (print/dreamLake.js, MILLS).
+MILLS = ((0., 1500., 10.), (.080, 1850., 47.), (.152, 1660., 81.))
+HUB, BLADE, FACING = 112., 62., .44
+
+
+def mills():
+    white = Mat('mill', 1 / 7000).plain(lin(0xf8fbfd), .5)
+    for i, (round_, r, rest) in enumerate(MILLS):
+        t = P.mills + round_
+        d = np.array([t, 1.]) / math.hypot(t, 1.)
+        x, y = d * r
+        rod(f'mill {i}', [(x, y, -1), (x, y, HUB * .5), (x, y, HUB)], (3.2, 2.5, 1.8), white)
+        # It looks at us, near enough, and into the wind.
+        look = -math.atan2(d[0], d[1]) + FACING
+        a, n = np.array([math.cos(look), math.sin(look), 0.]), np.array([math.sin(look), -math.cos(look), 0.])
+        hub = np.array([x, y, HUB]) + n * 4
+        ball(f'mill hub {i}', tuple(hub - n * 2), 3.2, white, 16)
+        up = np.array([0., 0., 1.])
+        for k in range(3):
+            q = math.radians(rest + 120 * k)
+            along, across = a * math.sin(q) + up * math.cos(q), a * math.cos(q) - up * math.sin(q)
+            shape = ((0., -1.3, 1.3), (.12, -1.5, 3.6), (.3, -1.2, 2.9), (.7, -.8, 1.5), (1., -.2, .4))
+            v = [tuple(hub + along * BLADE * s + across * e) for s, lo, hi in shape for e in (lo, hi)]
+            mesh(f'rotor {i}{k}', v, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(len(shape) - 1)], white)
+
+
 # ── the lake ──
 
 def lake():
@@ -939,6 +973,7 @@ def lights():
 def settings(samples):
     scene.render.engine = 'CYCLES'
     scene.render.film_transparent = True
+    scene.render.use_persistent_data = True     # the nose alone is thirty of them
     scene.render.resolution_percentage = 100
     c = scene.cycles
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = samples, True, .02
@@ -1046,7 +1081,9 @@ def parts():
     the camera alone: it is still in the light, the water and the tiles.
     The train is in none of them: it runs, in the app, before the beam it
     holds and behind the platform."""
-    shore, water, line_, stand = made(far), made(lake), made(guideway), made(platform)
+    shore, water, line_, stand = made(far) + made(mills), made(lake), made(guideway), made(platform)
+    for ob in shore:
+        ob.hide_render = ob.name.startswith('rotor')
     town = [ob for ob in shore if ob.name.startswith('town')]
     seen = {'far': [ob for ob in shore if ob not in town or DAY] + water + line_, 'near': stand, 'cast': water + line_ + stand, 'water': water}.get(P.part)
     if seen is None:
@@ -1167,6 +1204,7 @@ elif P.part:
     shoot(alpha=True)
 else:
     far()
+    mills()
     lake()
     guideway()
     train()

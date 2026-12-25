@@ -3403,7 +3403,7 @@ const onboarding = {
   settingsYourPace: 'Tempomu',
   settingsYourPaceSub: n => `${n} / hari · 14 hari terakhir`,
   settingsInsteadOf: d => `sebelumnya ${d}`,
-  creditsWhat: { dictionary: 'Kamus', kanji: 'Kanji', strokes: 'Urutan goresan', sentences: 'Contoh kalimat', voice: 'Suara stasiun', speech: 'Ucapan bahasa Jepang', kana: 'Suara kana', type: 'Jenis huruf' },
+  creditsWhat: { dictionary: 'Kamus', kanji: 'Kanji', strokes: 'Urutan goresan', sentences: 'Contoh kalimat', voice: 'Suara stasiun', speech: 'Ucapan bahasa Jepang', kana: 'Suara kana', type: 'Jenis huruf', pictures: 'Pemandangan danau' },
   // The licence of a source with terms of its own (domain/attributions.js).
   creditsTerms: name => `Ketentuan ${name}`,
   themeDark: 'Gelap',

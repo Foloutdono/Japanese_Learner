@@ -164,6 +164,9 @@ def noses(f, even, odd, count, exposure=1., q=82):
     x = x.reshape(count, x.shape[0] // count, x.shape[1], 4)
     w = x.shape[2]
     x = x * smooth(w - 1, w * (1 - .45 / 6), np.arange(w))[None, None, :, None]
+    # Its glow stops short of the next one's cell, or a line of it is seen there.
+    x[:, :3] = x[:, -3:] = 0
+    x[:, :, :3] = 0
     for first, out in ((0, even), (1, odd)):
         cells = [own(c, float(exposure), .10) for c in x[first::2]]
         cells += [(cells[0][0] * 0, cells[0][1] * 0)] * (-len(cells) % 5)

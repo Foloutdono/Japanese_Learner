@@ -3394,7 +3394,7 @@ const onboarding = {
   settingsYourPace: 'Your pace',
   settingsYourPaceSub: n => `${n} / day · last 14 days`,
   settingsInsteadOf: d => `instead of ${d}`,
-  creditsWhat: { dictionary: 'Dictionary', kanji: 'Kanji', strokes: 'Stroke order', sentences: 'Example sentences', voice: 'Station voice', speech: 'Japanese speech', kana: 'Kana voice', type: 'Typefaces' },
+  creditsWhat: { dictionary: 'Dictionary', kanji: 'Kanji', strokes: 'Stroke order', sentences: 'Example sentences', voice: 'Station voice', speech: 'Japanese speech', kana: 'Kana voice', type: 'Typefaces', pictures: 'Lake scenery' },
   // The licence of a source with terms of its own (domain/attributions.js).
   creditsTerms: name => `${name} terms`,
   themeDark: 'Dark',

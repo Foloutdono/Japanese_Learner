@@ -18,8 +18,9 @@ describe('Dream lake\'s train', () => {
       const y = 6, z = 1.4, t = (-HALF - eye[0]) / (x - eye[0])
       const seen = [WINDOWS.side.y - (eye[1] + (y - eye[1]) * t), WINDOWS.side.z - (UP + (z - UP) * t)]
       const [dx, dy, f] = numbers(insideAt(s, depth, 'side', 1))
-      expect(dx + (16.4 - y) * f, `${s} along`).toBeCloseTo(seen[0], 2)
-      expect(dy + (2.13 - z) * f, `${s} up`).toBeCloseTo(seen[1], 2)
+      const laid = depth === 'near' ? 0.85 : 0.6
+      expect(dx + (16.4 - y) * laid * f, `${s} along`).toBeCloseTo(seen[0], 2)
+      expect(dy + (2.13 - z) * laid * f, `${s} up`).toBeCloseTo(seen[1], 2)
     }
   })
 
@@ -33,7 +34,7 @@ describe('Dream lake\'s train', () => {
         const away = [to[0] + 2 * into * c, to[1] + 2 * into * i]
         const round = (Math.atan2(away[0], away[1]) * 180 / Math.PI + 360) % 360
         // The strip runs from 5 to 130 degrees; exact at a car's ends.
-        const shown = 5 + (16.4 - y - x) / (wide * 20) * 125
+        const shown = 5 + (16.4 - y - x) / (wide * 10) * 125
         expect(Math.abs(shown - round), `${s}, ${y}`).toBeLessThan(y === 8.2 ? 6 : 1)
       }
     }

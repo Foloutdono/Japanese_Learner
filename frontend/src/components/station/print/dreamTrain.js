@@ -90,24 +90,37 @@ export function carAt(s, w, k, depth, mirrored = null) {
 }
 
 // The planes behind the glass (scene.py's DEPTHS and BAND): how far across
-// the car, and the pictures that stand on them.
-const INSIDE = { near: -1, far: 1 }
+// the car, and the pictures that stand on them, laid out smaller than they
+// are seen (`laid`) by as much as they are less looked at: a texture is as
+// big as its layout, and there are three to a car.
+const INSIDE = { near: { x: -1, laid: 0.85 }, far: { x: 1, laid: 0.6 } }
 const BAND = { top: 2.13, w: LEN + 3.6, h: 1.71 }
-export const within = k => ({ width: units(BAND.w * k), height: units(BAND.h * k) })
+export const within = (depth, k) => ({ width: units(BAND.w * k * INSIDE[depth].laid), height: units(BAND.h * k * INSIDE[depth].laid) })
 
 /** What is on one of them, slid and shrunk on the glass as the eye goes by:
  *  in the window's own axes. */
 export function insideAt(s, depth, w, k) {
-  const { out, along } = eye(pose(s)), f = out / (out + INSIDE[depth] + HALF), up = EYE - BEAM
+  const { out, along } = eye(pose(s)), f = out / (out + INSIDE[depth].x + HALF), up = EYE - BEAM
   const x = (LEN - along) * (1 - f) - (LEN - WINDOWS[w].y), y = TOP - up - (BAND.top - up) * f
-  return `translate(${units(x * k)}, ${units(y * k)}) scale(${f.toFixed(4)})`
+  return `translate(${units(x * k)}, ${units(y * k)}) scale(${(f / INSIDE[depth].laid).toFixed(4)})`
 }
 
 // The sky its paint gives back, on a strip from MIRRORS[0] to MIRRORS[1]
 // degrees round from straight ahead (art.py's `gloss`), laid out `STRIP`
-// metres long, soft as it is, and drawn up.
-const MIRRORS = [5, 130], STRIP = 20, HIGH = 1.03
+// metres long, small and soft as it is, and drawn up.
+const MIRRORS = [5, 130], STRIP = 10, HIGH = 0.5
 export const sky = k => ({ width: units(STRIP * k), height: units(HIGH * k) })
+
+/** What of a car's window its paint fills, which is all the sky is seen on:
+ *  under its head and over its foot, round at its tail, and at the lead's
+ *  other end down toward the nose. */
+export const outline = (w, k) => {
+  const m = v => units(v * k), lead = w === 'body'
+  return {
+    top: m(0.27), height: m(TALL - 0.36), left: 0, width: m(WINDOWS[w].w - (w === 'last' ? 0 : GAP)),
+    borderRadius: `${lead ? m(5) : 0} ${m(1.6)} ${m(0.9)} ${lead ? m(0.6) : 0} / ${lead ? m(0.75) : 0} ${m(1.35)} ${m(1.1)} ${lead ? m(0.5) : 0}`,
+  }
+}
 
 /** Where that strip is on a car: which way each of its ends looks, by the
  *  mirror it is. */

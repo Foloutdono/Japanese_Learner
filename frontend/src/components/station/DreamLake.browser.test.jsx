@@ -156,7 +156,9 @@ describe('Dream lake behind the gate', () => {
     await expect.poll(() => root.querySelectorAll('.tpr-lake__cloud').length, { timeout: 5000 }).toBe(CLOUDS)
     const { w, h } = LAKE[device]
     let sum = 0
-    for (const el of root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling, .tpr-lake__car img, .tpr-lake__glare img')) sum += el.offsetWidth * el.offsetHeight
+    // Of the nose's sheets, its window: the browser keeps what is seen.
+    for (const el of root.querySelectorAll('.tpr-lake__nose')) sum += el.parentElement.offsetWidth * el.parentElement.offsetHeight
+    for (const el of root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling, .tpr-lake__car img:not(.tpr-lake__nose), .tpr-lake__glare img')) sum += el.offsetWidth * el.offsetHeight
     expect(sum / (w * h)).toBeLessThan(most)
   })
 

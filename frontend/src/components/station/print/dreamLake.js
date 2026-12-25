@@ -49,7 +49,7 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 //
 // The rest is the picture's camera, so what moves in it moves in the same
 // place (DreamLake.jsx): `hz` the horizon down the frame, `lamp` the
-// lamp's light, and the `line`'s: `depth` its focal length, `k` the size
+// lamp's light, `mills` the first mill's (as a tangent), and the `line`'s: `depth` its focal length, `k` the size
 // the train's pictures are laid out at (the nearest it is seen, or they
 // would be blown up), where the train comes in and has gone by (`from`,
 // `to`: metres up the line, print/dreamTrain.js), its `cars`, the seconds
@@ -58,16 +58,30 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 // seen the clouds' strip is laid out: a texture is as big as its layout.
 export const LAKE = {
   phone: {
-    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 1.5,
-    hz: 0.712, lamp: [0.0703, 0.604],
-    line: { depth: 420.3, k: 24, from: 84, to: -15, cars: 7, rest: 11, drawn: 6, opens: 27 },
+    name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 1.6,
+    hz: 0.712, lamp: [0.0703, 0.604], mills: -0.155,
+    line: { depth: 420.3, k: 24, from: 84, to: -15, cars: 6, rest: 11, drawn: 6, opens: 27 },
   },
   desk: {
     name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 1.5,
-    hz: 0.742, lamp: [0.933, 0.6405],
+    hz: 0.742, lamp: [0.933, 0.6405], mills: -0.57,
     line: { depth: 810, k: 44, from: 154, to: -22, cars: 7, rest: 11, drawn: 3.5, opens: 34 },
   },
 }
+
+// The mills on the far water (scene.py's MILLS, which has their towers): how
+// far round from the first each stands, as a tangent, how far off, and how it
+// is turned at rest. A hub's height and a blade's length, in metres.
+const MILLS = [[0, 1500, 10], [0.08, 1850, 47], [0.152, 1660, 81]]
+const HUB = 112, BLADE = 62, EYE = 4
+
+/** Where a frame's mills turn: each hub, from the frame's middle and its
+ *  horizon, and its blades' reach, in the frame's units. */
+export const mills = device => MILLS.map(([round, far, rest]) => {
+  const { mills: first, line: { depth } } = LAKE[device]
+  const x = (first + round) * depth, m = Math.hypot(first + round, 1) * depth / far
+  return { x, up: (HUB - EYE) * m, reach: BLADE * m, rest }
+})
 
 /** How many moments of the clouds there are (scripts/dream-lake/build.mjs). */
 export const CLOUDS = 6

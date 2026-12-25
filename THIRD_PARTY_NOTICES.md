@@ -175,6 +175,28 @@ Python package, which bundles it.
 License: GNU Lesser General Public License, version 3 or later (LGPL-3.0-or-later).
 https://github.com/chrisstaite/lameenc
 
+## Dream lake's pictures
+
+The lake behind the Dream lake style (`frontend/public/skin/dream/`) is
+modelled and rendered by `frontend/scripts/dream-lake/`, out of four things
+nobody here made. `sources.py` there fetches them; none is in the repository,
+only the pictures rendered with them.
+
+- **Its clouds and its concrete** are photographs from ambientCG
+  (`DaySkyHDRI029A`, `030A`, `040A`, `Concrete034`), by Lennart Demes, under
+  CC0 1.0. https://ambientcg.com/
+- **Its passengers** are built from MakeHuman's base mesh, targets, rig,
+  skins, clothes, hair and poses (the community's CC0 asset packs, and the
+  data of the MPFB add-on), under CC0 1.0.
+  https://static.makehumancommunity.org/
+- **Its Mount Fuji** is the ground's own survey, the Shuttle Radar Topography
+  Mission's (NASA, distributed by the USGS), in the public domain, read from
+  the Terrain Tiles on AWS.
+  https://registry.opendata.aws/terrain-tiles/
+
+It is rendered with Blender, whose licence (GPL) does not reach what it
+renders.
+
 ## Typefaces
 
 Noto Sans JP and Noto Serif JP (Google), Space Grotesk (Florian
