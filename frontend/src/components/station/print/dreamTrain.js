@@ -125,8 +125,9 @@ export const sky = k => ({ width: units(STRIP * k), height: units(HIGH * k) })
 // Where the last car's cab begins, from its front: nothing is seen through its
 // tail, which is round (art.py's TAIL).
 const TAIL = 11.2
-/** What of a car's window its people are seen in. */
-export const cabin = (w, k) => ({ left: 0, top: 0, height: '100%', width: w === 'last' ? units((FRONT + TAIL) * k) : '100%' })
+/** What of a car's window its people are seen in: as far as its last pillar,
+ *  or its end wall shows past its tail, over the car behind it. */
+export const cabin = (w, k) => ({ left: 0, top: 0, height: '100%', width: units((w === 'last' ? FRONT + TAIL : WINDOWS[w].w - GAP - 0.2) * k) })
 
 /** What of a car's window its paint fills, which is all the sky is seen on:
  *  under its head and over its foot, round at its tail, and at the lead's
