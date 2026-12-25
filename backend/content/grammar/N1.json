@@ -13551,11 +13551,11 @@
         "id": "Itu kejahatan yang melibatkan seluruh perusahaan."
       },
       {
-        "jp": "地域ぐるみで、子どもたちを見守っている。",
-        "en": "The whole neighbourhood keeps an eye on the children.",
-        "fr": "Tout le quartier veille sur les enfants.",
-        "es": "Todo el barrio cuida de los niños.",
-        "id": "Seluruh warga menjaga anak-anak."
+        "jp": "地域ぐるみで、子どもの安全を守っている。",
+        "en": "The whole neighbourhood keeps the children safe.",
+        "fr": "Tout le quartier veille à la sécurité des enfants.",
+        "es": "Todo el barrio vela por la seguridad de los niños.",
+        "id": "Seluruh warga menjaga keselamatan anak-anak."
       }
     ],
     "tour": {
@@ -15836,11 +15836,11 @@
     ],
     "examples": [
       {
-        "jp": "「困っている人は助けるべし。」が、父の口ぐせだ。",
-        "en": "\"Help those in trouble\" is my father's motto.",
-        "fr": "« Il faut aider ceux qui sont dans la peine » : c'est la devise de mon père.",
-        "es": "«Hay que ayudar a quien está en apuros» es el lema de mi padre.",
-        "id": "\"Orang yang kesulitan wajib ditolong\" adalah semboyan ayahku.",
+        "jp": "父はいつも「困っている人は助けるべし。」と言う。",
+        "en": "\"Help those in trouble,\" my father always says.",
+        "fr": "« Il faut aider ceux qui sont dans la peine », dit toujours mon père.",
+        "es": "«Hay que ayudar a quien está en apuros», dice siempre mi padre.",
+        "id": "\"Orang yang kesulitan wajib ditolong,\" begitu selalu kata ayahku.",
         "contrast": true
       },
       {
@@ -17612,11 +17612,11 @@
         "id": "Uang yang sudah dibayarkan tidak akan dikembalikan."
       },
       {
-        "jp": "借り主は、部屋の鍵を他人に貸さないものとする。",
-        "en": "The tenant shall not lend the key of the flat to anyone else.",
-        "fr": "Le locataire s'engage à ne pas prêter la clé du logement à un tiers.",
-        "es": "El inquilino no prestará la llave de la vivienda a terceros.",
-        "id": "Penyewa tidak boleh meminjamkan kunci kamar kepada orang lain."
+        "jp": "部屋を借りた人は、鍵を他人に貸さないものとする。",
+        "en": "Whoever rents the flat shall not lend the key to anyone else.",
+        "fr": "Qui loue le logement s'engage à ne pas prêter la clé à un tiers.",
+        "es": "Quien alquile la vivienda no prestará la llave a terceros.",
+        "id": "Penyewa tidak boleh meminjamkan kunci kepada orang lain."
       }
     ],
     "tour": {
@@ -17871,7 +17871,7 @@
         }
       },
       {
-        "jp": "借り主は、部屋を出る際に、鍵を返す＿＿＿。",
+        "jp": "部屋を借りた人は、出る際に、鍵を返す＿＿＿。",
         "tr": {
           "en": "The tenant shall return the key on leaving the flat.",
           "fr": "Le locataire rendra la clé en quittant le logement.",
@@ -26417,11 +26417,11 @@
     ],
     "examples": [
       {
-        "jp": "うちのたこ焼きは最高や。いつも一つも残らへん。",
-        "en": "Our takoyaki are the best. There's never a single one left.",
-        "fr": "Nos takoyaki sont les meilleurs. Il n'en reste jamais un seul.",
-        "es": "Nuestro takoyaki es el mejor. Nunca queda ni uno.",
-        "id": "Takoyaki kami paling enak. Selalu habis tak bersisa.",
+        "jp": "うちのケーキは最高や。いつも一つも残らへん。",
+        "en": "Our cakes are the best. There's never a single one left.",
+        "fr": "Nos gâteaux sont les meilleurs. Il n'en reste jamais un seul.",
+        "es": "Nuestros pasteles son los mejores. Nunca queda ni uno.",
+        "id": "Kue kami paling enak. Selalu habis tak bersisa.",
         "register": "casual"
       },
       {
@@ -31284,11 +31284,11 @@
         "id": "Seorang guru, kok bisa lupa janji!"
       },
       {
-        "jp": "市長ともあろう者が、ごみを道に捨てるとは。",
-        "en": "The mayor, of all people, throwing rubbish in the street.",
-        "fr": "Un maire, jeter ses ordures dans la rue !",
-        "es": "¡Nada menos que el alcalde tirando basura a la calle!",
-        "id": "Wali kota, kok membuang sampah di jalan!"
+        "jp": "校長ともあろう者が、ごみを道に捨てるとは。",
+        "en": "The headteacher, of all people, throwing rubbish in the street.",
+        "fr": "Une personne à la tête d'une école, jeter ses ordures dans la rue !",
+        "es": "¡Nada menos que el director de la escuela tirando basura a la calle!",
+        "id": "Kepala sekolah, kok membuang sampah di jalan!"
       },
       {
         "jp": "君ともあろう者が、どうしてそんな失敗をしたのか。",
@@ -40237,8 +40237,8 @@
         "id": "Harga barang hanya naik, tak pernah turun."
       },
       {
-        "jp": "失敗した子どもは、はげましこそすれ、笑ってはいけない。",
-        "en": "When a child fails, you should encourage them, and never laugh.",
+        "jp": "失敗した子どもは、応援こそすれ、笑ってはいけない。",
+        "en": "When a child fails, you should cheer them on, and never laugh.",
         "fr": "Un enfant qui échoue, on l'encourage, on ne s'en moque jamais.",
         "es": "A un niño que fracasa hay que animarlo, nunca reírse de él.",
         "id": "Anak yang gagal harus disemangati, jangan pernah ditertawakan."
@@ -41945,7 +41945,7 @@
         "id": "Sibuk pun ada senangnya."
       },
       {
-        "jp": "仕事は、やめればやめるで、毎日ひまで困る。",
+        "jp": "仕事は、やめればやめるで、毎日することがなくて困る。",
         "en": "When you quit your job, well, then you're stuck with idle days.",
         "fr": "Quand on quitte son travail, eh bien, on s'ennuie tous les jours.",
         "es": "Si dejas el trabajo, pues te aburres todos los días.",
@@ -46068,11 +46068,11 @@
     ],
     "examples": [
       {
-        "jp": "その会社は、他社に先駆けて新しい車を売り出した。",
-        "en": "The company put a new car on sale ahead of its rivals.",
-        "fr": "L'entreprise a lancé une nouvelle voiture avant ses concurrents.",
-        "es": "La empresa sacó un auto nuevo antes que sus rivales.",
-        "id": "Perusahaan itu meluncurkan mobil baru mendahului pesaingnya.",
+        "jp": "その会社は、外国の会社に先駆けて新しい車を売り出した。",
+        "en": "The company put a new car on sale ahead of the foreign ones.",
+        "fr": "L'entreprise a lancé une nouvelle voiture avant les entreprises étrangères.",
+        "es": "La empresa sacó un auto nuevo antes que las extranjeras.",
+        "id": "Perusahaan itu meluncurkan mobil baru mendahului perusahaan asing.",
         "contrast": true
       },
       {

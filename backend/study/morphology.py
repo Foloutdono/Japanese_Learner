@@ -2009,7 +2009,7 @@ def _west_and_again(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list,
 
 
 def _miscut_speech(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list]:
-    """Seven cuts UniDic makes of plain speech (plan 363), each told by
+    """Eight cuts UniDic makes of plain speech (plan 363), each told by
     the words it leaves behind:
 
     - 見てらんない is 見て + いられない said short, no 蘭 or ラン: a らん
@@ -2019,6 +2019,8 @@ def _miscut_speech(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, 
       "darkness";
     - いてっ and いてて are 痛い cried out, no 居る and a て;
     - あのやろう with no pause is あの + 野郎, no "um, let's do it";
+    - 毎日ひまで困る is 暇 + で, "with nothing to do", no 碑, "as far as
+      the monument" (plan 364), which a page writes in its kanji;
     - 大丈夫さ。 closes on the さ of speech, no "fineness";
     - 分かったって！ closes its sentence on た + って, "I said I get it" or
       "they did, I hear": たって, "even if", leaves its sentence open."""
@@ -2045,6 +2047,14 @@ def _miscut_speech(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, 
             out.append(replace(nxt, surface="ごと", start=cut, end=nxt.end, pos="suffix", lemma="ごと", reading="ごと",
                                lemma_reading="ごと", kana="ゴト"))
             out_t.append(("接尾辞", "名詞的", "一般"))
+            k += 2
+            continue
+        elif m.surface == "ひ" and m.lemma == "碑" and nxt is not None and nxt.surface == "まで" and _glued(m, nxt):
+            cut = m.end + 1
+            out.append(replace(m, surface="ひま", end=cut, lemma="暇", reading="ひま", lemma_reading="ひま", kana="ヒマ"))
+            out_t.append(tag)
+            out.append(replace(nxt, surface="で", start=cut, lemma="で", reading="で", lemma_reading="で", kana="デ"))
+            out_t.append(("助詞", "格助詞", ""))
             k += 2
             continue
         elif m.surface == "さ" and m.pos == "suffix" and prev is not None and m.lemma != "様" \

@@ -2490,18 +2490,18 @@
     ],
     "examples": [
       {
-        "jp": "台風が近づいている。したがって、今日の便は全部欠航になる。",
-        "en": "A typhoon is approaching. Therefore all flights today will be cancelled.",
-        "fr": "Un typhon approche. Par conséquent, tous les vols du jour seront annulés.",
-        "es": "Se acerca un tifón. Por lo tanto, se cancelarán todos los vuelos de hoy.",
-        "id": "Topan mendekat. Oleh karena itu, semua penerbangan hari ini dibatalkan."
+        "jp": "台風が近づいている。したがって、今日の試合は中止になる。",
+        "en": "A typhoon is approaching. Therefore today's match will be called off.",
+        "fr": "Un typhon approche. Par conséquent, le match du jour sera annulé.",
+        "es": "Se acerca un tifón. Por lo tanto, se suspenderá el partido de hoy.",
+        "id": "Topan mendekat. Oleh karena itu, pertandingan hari ini dibatalkan."
       },
       {
-        "jp": "この商品は手作りです。したがって、一つ一つ形がちがいます。",
-        "en": "This product is handmade. Each one therefore has a different shape.",
-        "fr": "Ce produit est fait main. Chaque pièce a donc une forme différente.",
-        "es": "Este producto está hecho a mano. Por lo tanto, cada uno tiene una forma distinta.",
-        "id": "Barang ini buatan tangan. Oleh karena itu, bentuknya berbeda-beda."
+        "jp": "この商品は一つずつ手で作っています。したがって、形が少しちがいます。",
+        "en": "We make this product by hand, one by one. The shapes therefore differ a little.",
+        "fr": "Nous fabriquons ce produit à la main, pièce par pièce. Les formes diffèrent donc un peu.",
+        "es": "Este producto se hace a mano, uno por uno. Por lo tanto, las formas varían un poco.",
+        "id": "Barang ini kami buat dengan tangan satu per satu. Oleh karena itu, bentuknya sedikit berbeda."
       },
       {
         "jp": "彼はその時、海外にいた。したがって、犯人ではない。",
@@ -2511,11 +2511,11 @@
         "id": "Saat itu ia di luar negeri. Dengan demikian, ia bukan pelakunya."
       },
       {
-        "jp": "会員の数が減っている。したがって、会費を上げざるを得ない。",
-        "en": "Our membership is falling. We therefore have no choice but to raise the fee.",
-        "fr": "Le nombre de membres baisse. Il faut donc augmenter la cotisation.",
-        "es": "El número de socios baja. Por lo tanto, no queda más remedio que subir la cuota.",
-        "id": "Jumlah anggota berkurang. Oleh karena itu, iuran terpaksa dinaikkan."
+        "jp": "会員の数が減っている。したがって、料金を上げざるを得ない。",
+        "en": "Our membership is falling. We therefore have no choice but to raise the price.",
+        "fr": "Le nombre de membres baisse. Il faut donc augmenter le tarif.",
+        "es": "El número de socios baja. Por lo tanto, no queda más remedio que subir la tarifa.",
+        "id": "Jumlah anggota berkurang. Oleh karena itu, tarif terpaksa dinaikkan."
       }
     ],
     "tour": {
@@ -2865,11 +2865,11 @@
     ],
     "examples": [
       {
-        "jp": "母の妹、すなわち私のおばは、大阪に住んでいる。",
-        "en": "My mother's younger sister, that is, my aunt, lives in Osaka.",
-        "fr": "La petite sœur de ma mère, c'est-à-dire ma tante, habite à Osaka.",
-        "es": "La hermana menor de mi madre, es decir, mi tía, vive en Osaka.",
-        "id": "Adik perempuan ibuku, yaitu bibiku, tinggal di Osaka.",
+        "jp": "父の父、すなわち私の祖父は、大阪に住んでいる。",
+        "en": "My father's father, that is, my grandfather, lives in Osaka.",
+        "fr": "Le père de mon père, c'est-à-dire mon grand-père, habite à Osaka.",
+        "es": "El padre de mi padre, es decir, mi abuelo, vive en Osaka.",
+        "id": "Ayah dari ayahku, yaitu kakekku, tinggal di Osaka.",
         "contrast": true
       },
       {
@@ -3585,11 +3585,11 @@
         "id": "Entah lelah atau sakit, ia tampak lesu."
       },
       {
-        "jp": "この道は、あるいは近道かもしれない。",
-        "en": "This road may perhaps be a short cut.",
-        "fr": "Ce chemin est peut-être un raccourci.",
-        "es": "Este camino quizá sea un atajo.",
-        "id": "Jalan ini barangkali jalan pintas."
+        "jp": "この話は、あるいは本当かもしれない。",
+        "en": "This story may perhaps be true.",
+        "fr": "Cette histoire est peut-être vraie.",
+        "es": "Esta historia quizá sea verdad.",
+        "id": "Cerita ini barangkali benar."
       },
       {
         "jp": "春あるいは秋に、もう一度来たいと思う。",
@@ -18821,11 +18821,11 @@
         "id": "Di kota besar seperti Tokyo dan Osaka, sewa rumah mahal."
       },
       {
-        "jp": "この学校には、中国やベトナムといった国から来た学生が多い。",
-        "en": "Many students at this school come from countries such as China and Vietnam.",
-        "fr": "Beaucoup d'élèves de cette école viennent de pays comme la Chine et le Vietnam.",
-        "es": "Muchos alumnos de esta escuela vienen de países como China y Vietnam.",
-        "id": "Banyak siswa sekolah ini berasal dari negara seperti Cina dan Vietnam."
+        "jp": "この学校には、中国やアメリカといった国から来た学生が多い。",
+        "en": "Many students at this school come from countries such as China and the United States.",
+        "fr": "Beaucoup d'élèves de cette école viennent de pays comme la Chine et les États-Unis.",
+        "es": "Muchos alumnos de esta escuela vienen de países como China y Estados Unidos.",
+        "id": "Banyak siswa sekolah ini berasal dari negara seperti Cina dan Amerika Serikat."
       },
       {
         "jp": "掃除や洗濯といった家事は、二人で分けている。",
@@ -36759,7 +36759,7 @@
     ],
     "examples": [
       {
-        "jp": "弟はよほど疲れていたとみえて、すぐにねてしまった。",
+        "jp": "弟はかなり疲れていたとみえて、すぐにねてしまった。",
         "en": "My brother must have been very tired: he fell asleep at once.",
         "fr": "Mon frère était visiblement épuisé : il s'est endormi aussitôt.",
         "es": "Se ve que mi hermano estaba agotado: se durmió enseguida.",
@@ -36773,7 +36773,7 @@
         "id": "Rupanya restoran itu tidak populer. Selalu sepi."
       },
       {
-        "jp": "昨夜は風が強かったとみえて、庭に葉がたくさん落ちている。",
+        "jp": "ゆうべは風が強かったとみえて、庭に葉がたくさん落ちている。",
         "en": "It must have been windy last night: the garden is full of leaves.",
         "fr": "Le vent a dû souffler cette nuit : le jardin est plein de feuilles.",
         "es": "Se ve que anoche hizo viento: el jardín está lleno de hojas.",
@@ -40078,11 +40078,11 @@
     ],
     "examples": [
       {
-        "jp": "値段からいうと、こちらのほうが得です。",
-        "en": "As far as price goes, this one is the better deal.",
-        "fr": "Côté prix, celui-ci est plus avantageux.",
-        "es": "En cuanto al precio, este conviene más.",
-        "id": "Dari segi harga, yang ini lebih menguntungkan."
+        "jp": "値段からいうと、こちらのほうがいいです。",
+        "en": "As far as price goes, this one is better.",
+        "fr": "Côté prix, celui-ci est mieux.",
+        "es": "En cuanto al precio, este es mejor.",
+        "id": "Dari segi harga, yang ini lebih baik."
       },
       {
         "jp": "今の成績からいえば、合格はまちがいないだろう。",
@@ -44242,11 +44242,11 @@
         "id": "Di hari libur aku makan lalu tidur, makan lalu tidur, tidak melakukan apa-apa."
       },
       {
-        "jp": "子どもが積み木を積んではくずし、積んではくずして遊んでいる。",
-        "en": "The child is playing at stacking blocks and knocking them down, over and over.",
-        "fr": "L'enfant s'amuse à empiler des cubes et à les renverser, encore et encore.",
-        "es": "El niño juega a apilar cubos y derribarlos una y otra vez.",
-        "id": "Anak itu bermain menyusun balok lalu merobohkannya, berulang-ulang."
+        "jp": "子どもが箱を積んではくずし、積んではくずして遊んでいる。",
+        "en": "The child is playing at stacking boxes and knocking them down, over and over.",
+        "fr": "L'enfant s'amuse à empiler des boîtes et à les renverser, encore et encore.",
+        "es": "El niño juega a apilar cajas y derribarlas una y otra vez.",
+        "id": "Anak itu bermain menyusun kotak lalu merobohkannya, berulang-ulang."
       },
       {
         "jp": "雪が降ってはやみ、降ってはやみしている。",
@@ -44980,11 +44980,11 @@
     ],
     "examples": [
       {
-        "jp": "三か月の見習い期間を経て、正式な社員になった。",
-        "en": "After a three-month trial period, I became a regular employee.",
-        "fr": "Au terme de trois mois d'essai, j'ai été embauché pour de bon.",
-        "es": "Tras tres meses de prueba pasé a ser empleado fijo.",
-        "id": "Setelah melalui masa percobaan tiga bulan, aku menjadi karyawan tetap."
+        "jp": "三か月の訓練を経て、正式な社員になった。",
+        "en": "After three months' training, I became a regular employee.",
+        "fr": "Au terme de trois mois de formation, j'ai signé mon contrat définitif.",
+        "es": "Tras tres meses de capacitación, me contrataron de forma fija.",
+        "id": "Setelah melalui pelatihan tiga bulan, aku menjadi karyawan tetap."
       },
       {
         "jp": "多くの話し合いを経て、新しい駅の場所が決まった。",
@@ -55772,11 +55772,11 @@
         "id": "Ibu Anda pasti senang sekali."
       },
       {
-        "jp": "山の上から見る朝日は、さぞ美しいだろう。",
-        "en": "How beautiful the sunrise must be from the mountain top.",
-        "fr": "Comme le lever du soleil doit être beau du sommet.",
-        "es": "Qué hermoso debe de ser el amanecer desde la cima.",
-        "id": "Betapa indahnya matahari terbit dari puncak gunung."
+        "jp": "山の上から見る景色は、さぞ美しいだろう。",
+        "en": "How beautiful the view must be from the mountain top.",
+        "fr": "Comme la vue doit être belle du sommet.",
+        "es": "Qué hermosa debe de ser la vista desde la cima.",
+        "id": "Betapa indahnya pemandangan dari puncak gunung."
       },
       {
         "jp": "一人での海外生活は、さぞかし大変だったでしょう。",

@@ -366,9 +366,9 @@ EXTRA_MARKERS: dict[str, tuple[str, ...]] = {
 # letters are other words' as often (study/grammar_rules).
 GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | frozenset(grammar_groups.GROUPS) | grammar_rules.RULE_ONLY | {
     "〜って", "〜なあ", "〜もん", "〜たって", "〜ってば／〜ったら", "〜やがる", "〜に限る",
-    # (空港に向かっている is on the way there, no aim, and 試合に向けて no
-    # "made for": the detector's to tell, plan 364)
-    "〜に向けて／〜に向かって", "〜向け",
+    # (空港に向かっている is on the way there, no aim: the detector's to
+    # tell, plan 364)
+    "〜に向けて／〜に向かって",
     "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
 }
 
@@ -444,7 +444,8 @@ def grammar_over_level(sentence: str, level: str) -> list[tuple[str, str]]:
     if limit < 0:
         return []
 
-    allowed_spans: list[tuple[int, int]] = []
+    # A blind point still explains its own letters: 試合に向けて is no 〜向け.
+    allowed_spans: list[tuple[int, int]] = _spans(sentence, ("に向けて",)) if limit >= rank("N3") else []
     above: list[tuple[str, str, list[tuple[int, int]]]] = []
 
     for point_level, pattern, needles in _checkable_points() + _extra_points():

@@ -214,6 +214,15 @@ class CorpusMeasurementTests(unittest.TestCase):
         # mutually") and 次ぐ (the N2 "to rank next to"), two cards of other
         # senses; read as the one word it is, it is the gap it always was
         # (absent +1, unmatched +1).
+        #
+        # Raised by plan 364, whose 126 points brought 500 example
+        # sentences: every word of theirs that a card could say was put in
+        # a card's words, and the twelve left are the points' own, which
+        # their examples must show (放題 and 伸び of 〜放題, 筋合い, 先駆ける,
+        # 忍ぶ, 機 of 〜を機に, さぞかし, 洗いたて and ぬりたて, 南向き) or the
+        # company they always keep (一目なりとも, 狂気じみた); with them a
+        # city and three numbers, 三百, 六十五, 五千 (absent +12,
+        # unmatched +16).
         c = self.corpus
-        self.assertLessEqual(c["kinds"]["absent"]["lemmas"], 159)
-        self.assertLessEqual(c["unmatched_lemmas"], 173)
+        self.assertLessEqual(c["kinds"]["absent"]["lemmas"], 169)
+        self.assertLessEqual(c["unmatched_lemmas"], 186)

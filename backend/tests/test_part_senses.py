@@ -174,14 +174,25 @@ class ConstructionGlossTests(unittest.TestCase):
     def test_each_is_said(self) -> None:
         for line, surface, key in (
                 ("もちろんいいとも。", "と", "とも_end"), ("雨は降るわ風は吹くわで大変だった。", "わ", "わ_list"),
-                ("雨は降るわ風は吹くわで大変だった。", "で", "わ_with"), ("肉だの魚だの買った。", "だ", "だの"),
-                ("行ったら行ったで楽しい。", "で", "たで"), ("教えてやるよ。", "て", "て_yaru"), ("来てちょうだい。", "て", "て_choudai"),
-                ("学生からなるチームだ。", "から", "からなる"), ("私としたことが忘れた。", "と", "とした_koto"),
-                ("警察ともあろう者が。", "と", "ともあろう"), ("好きなだけ食べて。", "な", "な_before_dake"),
+                ("雨は降るわ風は吹くわで大変だった。", "で", "わ_with"),
+                ("教えてやるよ。", "て", "て_yaru"),
+                ("学生からなるチームだ。", "から", "からなる"),
+                ("好きなだけ食べて。", "な", "な_before_dake"),
                 ("一晩中しゃべりまくる。", "まくる", "まくる"), ("もう見てらんない。", "らん", "らん_cannot"),
                 ("廊下を走らないこと。", "こと", "こと_rule"), ("普通言わないだろうが。", "が", "が_unsaid"),
                 ("下の名前で呼んじゃ。", "じゃ", "ちゃ_tewa"), ("やめときなよ。", "な", "な_order"), ("もう食べなって。", "って", "って_insist")):
             self._says(line, surface, key)
+
+    def test_what_gained_a_lesson_opens_it(self) -> None:
+        """Glossed by plan 363, taught since plan 364: the point is on the
+        part, and its lesson says what the line did."""
+        for line, surface, pattern in (
+                ("行ったら行ったで楽しい。", "で", "〜ば〜で"), ("来てちょうだい。", "て", "〜てくれ／〜てちょうだい"),
+                ("私としたことが忘れた。", "と", "〜としたことが"), ("警察ともあろう者が。", "と", "〜ともあろう"),
+                ("肉だの魚だの買った。", "だ", "〜だの〜だの")):
+            points = [g["pattern"] for t in analysis.analyze_local(line)["tokens"] if t["surface"].startswith(surface)
+                      for g in t.get("grammar") or []]
+            self.assertIn(pattern, points, line)
 
     def test_and_never_of_its_lookalike(self) -> None:
         for line, surface, key in (

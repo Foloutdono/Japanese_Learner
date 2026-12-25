@@ -26370,11 +26370,11 @@
         "register": "casual"
       },
       {
-        "jp": "つい食べ過ぎちゃった。おいしいんだもん。",
-        "en": "I ended up eating too much. Well, it's so good!",
-        "fr": "J'ai trop mangé, c'était plus fort que moi. C'est tellement bon !",
-        "es": "Comí de más sin querer. ¡Es que está tan rico!",
-        "id": "Aku jadi kebanyakan makan. Habisnya enak sekali!",
+        "jp": "また食べ過ぎちゃった。おいしいんだもん。",
+        "en": "I ate too much again. Well, it's so good!",
+        "fr": "J'ai encore trop mangé. C'est tellement bon !",
+        "es": "Otra vez comí de más. ¡Es que está tan rico!",
+        "id": "Aku kebanyakan makan lagi. Habisnya enak sekali!",
         "register": "casual"
       }
     ],
@@ -65006,11 +65006,11 @@
         "id": "Obat mahal belum tentu obat yang bagus."
       },
       {
-        "jp": "多数の意見が必ずしも正しいわけではない。",
-        "en": "The majority opinion is not always right.",
-        "fr": "L'opinion de la majorité n'est pas toujours juste.",
-        "es": "La opinión de la mayoría no siempre es correcta.",
-        "id": "Pendapat mayoritas tidak selalu benar."
+        "jp": "みんなの意見が必ずしも正しいわけではない。",
+        "en": "What everybody thinks is not always right.",
+        "fr": "L'avis de tout le monde n'est pas toujours juste.",
+        "es": "La opinión de todos no siempre es correcta.",
+        "id": "Pendapat semua orang tidak selalu benar."
       },
       {
         "jp": "留学しても、必ずしも話せるようになるとは言えない。",
@@ -65836,11 +65836,11 @@
     ],
     "examples": [
       {
-        "jp": "近道をしたら、かえって時間がかかった。",
-        "en": "I took a short cut, and it took longer instead.",
-        "fr": "J'ai pris un raccourci, et cela a pris plus de temps.",
-        "es": "Tomé un atajo y tardé más.",
-        "id": "Aku lewat jalan pintas, malah lebih lama."
+        "jp": "車で行ったら、かえって時間がかかった。",
+        "en": "I went by car, and it took longer instead.",
+        "fr": "En y allant en voiture, j'ai mis encore plus de temps.",
+        "es": "Fui en auto y tardé más.",
+        "id": "Aku pergi naik mobil, malah lebih lama."
       },
       {
         "jp": "説明を聞いて、かえって分からなくなった。",

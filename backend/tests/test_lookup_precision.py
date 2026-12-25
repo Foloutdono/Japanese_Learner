@@ -5537,3 +5537,9 @@ class WordsBesideTheLessonsOfSpeechTests(unittest.TestCase):
                 self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
                 self.assertTrue(token.get("grammar"))
         self.assertEqual(token_of("必ず行きます。", "必ず")["vocab_match"]["level"], "N4")
+
+    def test_nothing_to_do_is_no_monument(self) -> None:
+        said = [(m.surface, m.lemma) for m in morphology.tokenize("毎日ひまで困る。")]
+        self.assertEqual(said[1:3], [("ひま", "暇"), ("で", "で")])
+        self.assertEqual(token_of("毎日ひまで困る。", "ひま")["vocab_match"]["raw_id"], "vocab_N5_暇_ひま")
+        self.assertIn(("ひ", "日"), [(m.surface, m.lemma) for m in morphology.tokenize("このひまで待つ。")])
