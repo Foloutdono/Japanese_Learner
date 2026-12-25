@@ -111,7 +111,7 @@ try {
     // `bank`), and so is the train.
     const keep = join(FRONT, 'src/components/station/print/lake.json')
     const only1 = process.env.DREAM_FRAME      // one frame alone: 'lake-night-wide'
-    const part1 = process.env.DREAM_PART       // and of it one part: 'far' or 'near'
+    const part1 = process.env.DREAM_PART       // and of it one part: 'far', 'near' or 'waves'
     if (wants('living')) {
       for (const [name, day, exposure, bloom] of hours) {
         for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames).filter(([n]) => n.startsWith('lake'))) {
@@ -138,13 +138,13 @@ try {
           const out = band(1, .27)
           const note = () => {
             const all = existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}
-            all[id] = part1 ? { ...all[id], [part1]: boxes[part1] } : boxes
+            all[id] = part1 ? { ...all[id], ...boxes } : boxes
             const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": [${box.join(', ')}]`).join(',\n')}\n  }`)
             writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
           }
           for (const [part, keys] of [['far', out], ['near', band(.6, 1)]]) if (!part1 || part1 === part) cut(part, keys)
-          if (part1) { note(); continue }
-          if (day === '0') {
+          if (part1 && part1 !== 'waves') { note(); continue }
+          if (day === '0' && !part1) {
             const down = .6
             for (const hand of [0, 1, 2]) {
               run('./sky', ['star', 'star.bin', size[0], String(Math.round(height * down)), ...air, `down=${down}`, `hand=${hand}`])
@@ -153,7 +153,7 @@ try {
               cut(`town${hand}`, band(.105, .097), spp(24), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
             }
           }
-          if (day === '0') {
+          if (day === '0' && !part1) {
             const [top, foot] = band(.06, .27).map(k => Number(k.split('=')[1]))
             scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(32))
             art('cast', 'cast.bin', file('cast'), '1.6')
@@ -192,7 +192,7 @@ try {
         for (const [who, lead, kind] of [['lead', 1, 0], ['a', 0, 0], ['b', 0, 1]]) {
           if (kind === 0 && has('side')) {
             seen('side', 16.82, 4.12, 88, 48, [`lead=${lead}`])
-            art('lone', 'side.bin', file(lead ? 'body' : 'side'), ...light, ...lean)
+            art('coach', 'side.bin', file(lead ? 'body' : 'side'), `lead=${lead}`, `dark=${day === '0' ? .016 : .035}`, ...light, ...lean)
           }
           if (kind === 0 && has('flat')) {
             const flat = lead ? 'flat-lead' : 'flat'
@@ -206,7 +206,7 @@ try {
             art('lone', 'inside.bin.near', file(`${who}-near${pose}`), light[0], ...lean)
           }
         }
-        if (has('sky')) art('gloss', 'env.bin', file('sky'), exposure, '1.5')
+        if (has('sky')) art('gloss', 'env.bin', file('sky'), exposure, '1.5', day === '0' ? '.3' : '.7')
         if (has('nose')) {
           writeFileSync(join(work, 'nose.txt'), NOSE.join(' '))
           seen('nose', 6, 4.12, 84, 24)

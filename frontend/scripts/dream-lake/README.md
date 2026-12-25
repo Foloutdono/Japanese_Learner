@@ -94,7 +94,9 @@ into `src/components/station/print/lake.json`:
 - `mist-*`, the breath along the far shore;
 - the train, as it is seen through a window stood on its side (`scene.py`'s
   `studio`): its shell (`car-side`, the lead's `car-body`), whose panes are
-  clear; what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
+  clear, with what joins it to the next drawn on it (`art.py`'s `coach`: a
+  pleated bellows along its tail, and its own front carried on under the tail
+  of the one before it); what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
   people a moment, `-near1`, the next, and `-far`), which the app slides on
   the glass as the eye goes by; `car-sky`, the sky its paint gives back, which
   stands still while the train goes by under it; and `car-nose0` and `1`, its
@@ -105,7 +107,7 @@ into `src/components/station/print/lake.json`:
   `car-cast`, its windows' light on all it goes by, and `car-glare`, its
   lamps'.
 
- `print/dreamTrain.js` stands those pictures up in
+`print/dreamTrain.js` stands those pictures up in
 metres, along the curve and before the camera `scene.py` has: **the two say
 the same line**, so a change to the curve, the eye, the beam, the car's size,
 its windows on the frame or the mills in `scene.py` is made there too, and the focal length, the horizon and
@@ -143,7 +145,8 @@ place look dead: after a change to either file, look at Fuji beside the clouds.
   Board over the train's roof by where they are in the wide picture
   (`index.css`, `.desk-front.brd-lake`).
 - Keep them light: a phone fetches one lake in its parts, one ramp and the
-  disc, under 640 KB, and the waves and the clouds' other moments once it is
+  disc, under 880 KB (a third of it the nose, in its two halves), and the
+  waves and the clouds' other moments, half as much again, once it is
   up (the same test).
 - The place is ours. No console's logo, button glyph or menu is copied,
   here or in the style.

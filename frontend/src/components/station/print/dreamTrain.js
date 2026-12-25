@@ -63,12 +63,16 @@ export const units = v => `calc(var(--lake-u) * ${n(v)})`
 // from there, in degrees round from the car's own right.
 const cut = 4.9                      // how far back from its tip the nose is its own picture
 const CORNER = Math.atan2(-5, -2.58) // the chamfer's, from (1, LEN + .1) to (-HALF, LEN - cut)
+// How far before its own front a car is drawn, seen past the round tail of the
+// one before it, which is laid over it (art.py's `coach`).
+const FRONT = 1.75
 export const WINDOWS = {
   side: { x: -HALF, y: LEN, turn: -90, w: APART, z: TOP },
   // The lead's side, from where the nose leaves it.
   body: { x: -HALF, y: LEN - cut, turn: -90, w: APART - cut, z: TOP },
-  // And the last car has nobody behind it to walk through to.
-  last: { x: -HALF, y: LEN, turn: -90, w: LEN, z: TOP },
+  // A car behind it; and the last, which has nobody to walk through to.
+  coach: { x: -HALF, y: LEN + FRONT, turn: -90, w: APART + FRONT, z: TOP },
+  last: { x: -HALF, y: LEN + FRONT, turn: -90, w: LEN + FRONT, z: TOP },
   // The lead whole, on the one plane: its nose is seen further on.
   flat: { x: -HALF, y: LEN + 2.4, turn: -90, w: APART + 2.4, z: TOP },
   nose: { x: -HALF - Math.cos(CORNER) * 5.45, y: LEN - cut - Math.sin(CORNER) * 5.45, turn: CORNER / RAD, w: 6, z: TOP },
@@ -96,6 +100,13 @@ export function carAt(s, w, k, depth, mirrored = null) {
 const INSIDE = { near: { x: -1, laid: 0.85 }, far: { x: 1, laid: 0.6 } }
 const BAND = { top: 2.13, w: LEN + 3.6, h: 1.71 }
 export const within = (depth, k) => ({ width: units(BAND.w * k * INSIDE[depth].laid), height: units(BAND.h * k * INSIDE[depth].laid) })
+
+/** The ceiling, which is all there is to see over those as it goes by: a plain
+ *  strip behind the windows' heads. */
+export const ceiling = (w, k) => {
+  const before = WINDOWS[w].y - LEN + (w === 'body' ? cut + 0.45 : 0.3)
+  return { left: units(before * k), width: units((WINDOWS[w].y - before - 0.3) * k), top: units((TOP - BAND.top) * k), height: units(0.6 * k) }
+}
 
 /** What is on one of them, slid and shrunk on the glass as the eye goes by:
  *  in the window's own axes. */

@@ -63,8 +63,8 @@ describe('Dream lake\'s pictures', () => {
     const size = name => statSync(join(OUT, `${name}.webp`)).size
     for (const theme of ['night', 'day']) {
       const all = [...lakePictures(`dream-${theme}`, 'phone'), `ramp-${theme}`, 'disc']
-      expect(all.reduce((sum, name) => sum + size(name), 0), theme).toBeLessThan(440_000)
-      expect(lakePictures(`dream-${theme}`, 'phone', true).reduce((sum, name) => sum + size(name), 0), `${theme}, later`).toBeLessThan(430_000)
+      expect(all.reduce((sum, name) => sum + size(name), 0), theme).toBeLessThan(880_000)
+      expect(lakePictures(`dream-${theme}`, 'phone', true).reduce((sum, name) => sum + size(name), 0), `${theme}, later`).toBeLessThan(540_000)
     }
   })
 })

@@ -416,7 +416,7 @@ def paint(lead):
     # the lake: its people stand against the glow. The cab is kept dark.
     far_ = m.node('ShaderNodeBsdfTransparent', {'Color': (.85, .9, .92)}).outputs[0]
     if not DAY and not CAST:
-        far_ = m.node('ShaderNodeMixShader', {0: m.math('MULTIPLY', m.math('GREATER_THAN', clear, .6), .62), 1: far_, 2: m.node('ShaderNodeEmission', {'Color': lin(0xdcaa6c)}).outputs[0]}).outputs[0]
+        far_ = m.node('ShaderNodeMixShader', {0: m.math('MULTIPLY', m.math('GREATER_THAN', clear, .6), .84), 1: far_, 2: m.node('ShaderNodeEmission', {'Color': lin(0xe6ac66)}).outputs[0]}).outputs[0]
     within = m.node('ShaderNodeMixShader', {0: m.math('GREATER_THAN', clear, .2), 1: wall, 2: far_}).outputs[0]
     back = m.node('ShaderNodeNewGeometry').outputs['Backfacing']
     return m.close(m.node('ShaderNodeMixShader', {0: back, 1: out, 2: within}).outputs[0])
@@ -1182,7 +1182,7 @@ def studio():
         # What it mirrors is left out: the app has it stand still as the car
         # goes by (art.py's `gloss`).
         scene.world.cycles_visibility.glossy = False
-        show('shell', 'under')
+        show('shell')                       # what joins it to the next is drawn on it (art.py's `coach`)
         keep_floats(OUT, seen_on(cam, at, SIDE, W, H))
         return
     if P.part == 'flat':

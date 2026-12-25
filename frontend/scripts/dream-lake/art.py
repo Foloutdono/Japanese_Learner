@@ -22,6 +22,8 @@ from scipy.ndimage import gaussian_filter as blur, map_coordinates, median_filte
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
 
+import maglev
+
 
 def lin(h):
     return np.array([((v / 255 + .055) / 1.055) ** 2.4 if v > 10 else v / 255 / 12.92
@@ -179,17 +181,57 @@ def noses(f, even, odd, count, exposure=1., q=74):
         lay(y, a, out, q, 0., 1., whole=True, thin=60)
 
 
+# How far before its own front a car is drawn: under the tail of the one
+# before it, whose round end shows it (dreamTrain.js has the same).
+FRONT = 1.75
+
+
+def coach(f, out, lead=0., exposure=1., bloom=0., dark=.012, q=70, thin=60):
+    """A car's side (scene.py's `side`), with what joins it to the next: past
+    its tail a pleated bellows, as far as the gap, along the tail's own curve;
+    and, but for the lead, its front, which the one before it curves over."""
+    x = load(f)
+    h, w = x.shape[:2]
+    points = w / (maglev.LEN + maglev.GAP)
+    gap = maglev.GAP * points
+    xx = np.arange(w)[None, :]
+    on = x[..., 3] > .5
+    rows = np.flatnonzero(on[:, :w // 2].any(1) & on[:, w // 2:].any(1))
+    tail = np.zeros(h)
+    tail[rows] = [np.flatnonzero(on[r])[-1] + 1 for r in rows]
+    tail[rows] = blur(median_filter(tail[rows], 5), 1.2)
+    far = xx - tail[:, None]                                    # past the tail, in points
+    t = np.clip(far / gap, 0, 1)
+    pleat = .55 + .45 * np.cos(far * 2 * np.pi / (points * .085))
+    high = 1 - np.arange(h)[:, None] / h
+    tone = dark * (.35 + 1.5 * high ** 2) * pleat * (.45 + .55 * t)
+    a = np.clip(far + 1.5, 0, 1) * np.clip(gap - far, 0, 1)
+    head, foot = rows[0] + .10 * points, rows[-1] - .07 * points  # a hand smaller than the car
+    a = a * smooth(head - 1, head + 1, np.arange(h))[:, None] * smooth(foot + 1, foot - 1, np.arange(h))[:, None]
+    joint = np.dstack([tone * a * k for k in (.85, 1., 1.25)] + [a])
+    x = x + joint * (1 - np.clip(x[..., 3:], 0, 1))
+    if not lead:
+        ahead = round(FRONT * points)
+        front = np.repeat(x[:, 2:6].mean(1, keepdims=True), ahead, 1)
+        under = np.arange(ahead)[None] + w - ahead - tail[:, None]
+        front = front * np.clip(under - gap * .4, 0, 1)[..., None]
+        x = np.concatenate([front, x], 1)
+        x[:, ahead:ahead + 2] = x[:, ahead + 2:ahead + 3]       # no seam between the two
+    y, a = own(x, exposure, bloom)
+    lay(y, a, out, q, 0., 1., whole=True, thin=thin)
+
+
 # From where to where round us, in degrees right of ahead, the train's side
 # can be a mirror of (dreamTrain.js has the same).
 MIRRORS = (5., 130.)
 
 
-def gloss(env, out, exposure=1., gain=1.):
+def gloss(env, out, exposure=1., gain=1., glass=1.):
     """What the train's side gives back of the sky as it goes by: a strip as
     high as it is and as long as all it can mirror, which stands still while
     the train slides under it. Its crown has the sky, its middle the shore,
-    its skirt the lake."""
-    import maglev
+    its skirt the lake. `glass` is how much of it its windows give: by night
+    what is lit within is brighter."""
     e = load(env)
     h, w = e.shape[:2]
     e = blur(e, (h / 260, w / 520, 0), mode=('nearest', 'wrap', 'nearest'))
@@ -214,6 +256,8 @@ def gloss(env, out, exposure=1., gain=1.):
     c = c * (1 - .72 * hill)
     fres = .045 + .955 * (1 - np.clip(into / np.sqrt(1 + up ** 2), 0, 1)) ** 5
     c = c * (fres * gain * smooth(maglev.TOP + .02, maglev.TOP - .22, zs)[:, None] * smooth(maglev.LOW - .02, maglev.LOW + .12, zs)[:, None])[..., None]
+    pane = smooth(maglev.SILL - .14, maglev.SILL + .02, zs) * smooth(maglev.HEAD + .14, maglev.HEAD - .02, zs)
+    c = c * (1 - (1 - glass) * pane)[:, None, None]
     y = srgb(shoulder(c * exposure))
     lay(y, y[..., 0] * 0, out, 84, 0., 1., whole=True)
 
@@ -234,7 +278,6 @@ def shine(to):
     """The train's light, on the move: what a car's windows throw down on what
     it goes by, sharp under the sill and spread as it falls; and the glare of
     its lamps."""
-    import maglev
     # A metre is 24 of it; three spare at each end.
     m, W, H = 24, round((maglev.LEN + 6) * 24), 192
     x = np.zeros(W)
@@ -495,10 +538,10 @@ if __name__ == '__main__':
     what, *args = sys.argv[1:]
     if what == 'finish':
         finish(args[0], args[1], float(args[2]), float(args[3]))
-    elif what in ('part', 'lone'):
+    elif what in ('part', 'lone', 'coach'):
         # The files first, then key=value.
         keys = dict(a.split('=') for a in args if '=' in a)
-        {'part': part, 'lone': lone}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
+        {'part': part, 'lone': lone, 'coach': coach}[what](*(a for a in args if '=' not in a), **{k: float(v) for k, v in keys.items()})
     elif what == 'wet':
         wet(args[0], args[1], float(args[2]))
     elif what == 'cast':
