@@ -104,10 +104,11 @@ place look dead: after a change to either file, look at Fuji beside the clouds.
 ## Changing it
 
 - **Bump `REV` in `build.mjs` whenever a picture changes**, with
-  `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`, and
-  delete the old folder in the same commit: the service worker keeps
-  `/skin/` for a year. `src/skin/art.test.js` fails where the three
-  differ, on a picture missing and on one nothing draws.
+  `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`,
+  `landing/dream.css` and `public/landing/legal.css`, and delete the old
+  folder in the same commit: the service worker keeps `/skin/` for a year.
+  `src/skin/art.test.js` fails where they differ, on a picture missing and
+  on one nothing draws.
 - Never edit a picture by hand. Change the module and rebuild.
 - **The place holds together.** A thing stands on something: the sign on
   the platform, the masts on the viaduct, the viaduct on its piers. The

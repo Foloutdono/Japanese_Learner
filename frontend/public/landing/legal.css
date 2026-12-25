@@ -17,7 +17,7 @@
   --line: rgba(170, 226, 255, 0.42);
   --card: rgba(0, 8, 44, 0.42);
   --sheet: linear-gradient(180deg, rgba(40, 86, 180, 0.86), rgba(12, 34, 104, 0.92) 420px);
-  --ground: url(/skin/dream/2/ground-night.webp);
+  --ground: url(/skin/dream/3/ground-night.webp);
 }
 :root[data-skin="dream"][data-theme="light"] {
   color-scheme: light;
@@ -28,11 +28,11 @@
   --line: rgba(20, 100, 170, 0.32);
   --card: rgba(190, 226, 248, 0.5);
   --sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(236, 248, 255, 0.95) 420px);
-  --ground: url(/skin/dream/2/ground-day.webp);
+  --ground: url(/skin/dream/3/ground-day.webp);
 }
 @media (min-width: 1100px) {
-  :root[data-skin="dream"] { --ground: url(/skin/dream/2/ground-night-wide.webp); }
-  :root[data-skin="dream"][data-theme="light"] { --ground: url(/skin/dream/2/ground-day-wide.webp); }
+  :root[data-skin="dream"] { --ground: url(/skin/dream/3/ground-night-wide.webp); }
+  :root[data-skin="dream"][data-theme="light"] { --ground: url(/skin/dream/3/ground-day-wide.webp); }
 }
 
 :root[data-skin="dream"] { background: var(--bg); }
@@ -43,6 +43,6 @@
 @media (max-width: 820px) { [data-skin="dream"] main { margin: 12px; padding: 24px 18px 36px; } }
 [data-skin="dream"] h1 { font-family: inherit; font-weight: 800; }
 [data-skin="dream"] h2 { font-weight: 800; }
-[data-skin="dream"] .glyph { width: 52px; height: 52px; background: url(/skin/dream/2/mark.webp) center / contain no-repeat; color: transparent; overflow: hidden; }
+[data-skin="dream"] .glyph { width: 52px; height: 52px; background: url(/skin/dream/3/mark.webp) center / contain no-repeat; color: transparent; overflow: hidden; }
 [data-skin="dream"] .cap { letter-spacing: 0.02em; text-transform: none; font-weight: 700; }
 [data-skin="dream"] .lang a[aria-current="true"] { background: linear-gradient(180deg, #eaffb0 0, #c3f54e 46%, #9be21a 52%, #b9f04a 100%); color: #0f2300; font-weight: 700; }
