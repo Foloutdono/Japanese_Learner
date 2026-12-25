@@ -24159,6 +24159,10 @@
       "es": "todavía no lo ha hecho",
       "id": "belum melakukannya"
     },
+    "parts": [
+      "〜ています",
+      "〜ます／〜ません"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -30928,6 +30932,10 @@
       "es": "no tener ganas de hacer",
       "id": "tidak ingin melakukan"
     },
+    "parts": [
+      "〜たいです",
+      "ない形 〜ない"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -41982,6 +41990,10 @@
       "es": "primero el tema, luego lo que es cierto de él (el elefante: su trompa es larga)",
       "id": "topik dahulu, lalu apa yang benar tentangnya (gajah: belalainya panjang)"
     },
+    "parts": [
+      "は",
+      "が"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -42990,6 +43002,10 @@
       "es": "así que, por lo tanto (al inicio de la frase)",
       "id": "jadi, oleh karena itu (di awal kalimat)"
     },
+    "parts": [
+      "です／だ",
+      "〜から"
+    ],
     "register": "neutral",
     "steps": [
       {

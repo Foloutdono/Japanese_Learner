@@ -4725,3 +4725,20 @@ class LessonsOfSpeechTests(unittest.TestCase):
         from study import difficulty
         for sentence in ("雨がふったら、家にいます。", "うたっていませんでした。", "たいへんです。", "じゃあ、またね。"):
             self.assertEqual([p for p, _ in difficulty.grammar_over_level(sentence, "N5") if p in difficulty.GATE_BLIND], [], sentence)
+
+
+class NounsHazuTests(unittest.TestCase):
+    """はず and つもり after a noun's の or a な-adjective's な, which their
+    own lessons teach (plan 364), and the likeness that is neither."""
+
+    def test_after_a_noun_or_a_na_adjective(self) -> None:
+        for sentence, pattern in (("今日は休みのはずです。", "〜はずです"), ("あの店は静かなはずだ。", "〜はずです"),
+                                  ("ほめたつもりです。", "〜つもりです"), ("お礼のつもりです。", "〜つもりです")):
+            with self.subTest(sentence=sentence):
+                self.assertIn(pattern, found_in(sentence))
+
+    def test_not_in_another_word(self) -> None:
+        for sentence, pattern in (("手がはずれた。", "〜はずです"), ("雪がつもりました。", "〜つもりです"),
+                                  ("はずかしいです。", "〜はずです")):
+            with self.subTest(sentence=sentence):
+                self.assertNotIn(pattern, found_in(sentence))

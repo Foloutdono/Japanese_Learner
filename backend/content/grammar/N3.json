@@ -1458,6 +1458,10 @@
       "es": "no significa necesariamente que",
       "id": "bukan berarti bahwa"
     },
+    "parts": [
+      "〜わけだ",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -1968,6 +1972,11 @@
       "es": "es imposible que, no hay manera de que",
       "id": "tidak mungkin, mustahil"
     },
+    "parts": [
+      "〜わけだ",
+      "が",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -9043,6 +9052,10 @@
       "es": "verse obligado a hacer algo que uno no quería",
       "id": "dipaksa melakukan sesuatu yang tidak ingin dilakukan"
     },
+    "parts": [
+      "使役形 〜させる",
+      "受身形 〜られる"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -27413,6 +27426,11 @@
       "es": "no puede ser así de ningún modo",
       "id": "tidak mungkin begitu"
     },
+    "parts": [
+      "〜はずです",
+      "が",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -33977,6 +33995,10 @@
       "es": "con tal de que, basta con que",
       "id": "asalkan saja"
     },
+    "parts": [
+      "〜さえ",
+      "〜ば"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -42741,6 +42763,11 @@
       "es": "lo que … quiere decir es; eso que llaman…",
       "id": "yang dimaksud dengan … adalah; hal yang disebut …"
     },
+    "parts": [
+      "〜という",
+      "〜の",
+      "は"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -43999,6 +44026,11 @@
       "es": "hablando de, cuando se trata de; con …, ¿te refieres a…?",
       "id": "omong-omong soal, kalau bicara soal; maksudnya … itu"
     },
+    "parts": [
+      "〜と言います",
+      "〜と",
+      "〜ば"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -44951,6 +44983,10 @@
       "es": "me permito… (un «permítame» humilde)",
       "id": "perkenankan saya… (‘izinkan saya’ yang merendah)"
     },
+    "parts": [
+      "使役形 〜させる",
+      "〜てくださる／〜ていただく"
+    ],
     "register": "formal",
     "steps": [
       {
@@ -46243,6 +46279,11 @@
       "es": "no es que no… (un sí con reservas)",
       "id": "bukannya tidak … (jawaban ya yang ragu-ragu)"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜こと",
+      "は"
+    ],
     "register": "casual",
     "steps": [
       {
@@ -48173,6 +48214,10 @@
       "es": "no importa si…, puedes",
       "id": "tidak masalah jika…, boleh"
     },
+    "parts": [
+      "〜ても",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -48658,6 +48703,10 @@
       "es": "la norma es que, está establecido que",
       "id": "sudah menjadi aturan bahwa, sudah diatur bahwa"
     },
+    "parts": [
+      "〜ことになる",
+      "〜ています"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -49543,6 +49592,10 @@
       "es": "tener por norma (un hábito que uno decidió)",
       "id": "membiasakan diri untuk (kebiasaan yang diputuskan sendiri)"
     },
+    "parts": [
+      "〜ことにする",
+      "〜ています"
+    ],
     "register": "polite",
     "steps": [
       {

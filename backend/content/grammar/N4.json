@@ -12337,6 +12337,10 @@
       "es": "pensar hacer, tener planeado",
       "id": "berpikir untuk melakukan, berencana"
     },
+    "parts": [
+      "意向形 〜(よ)う",
+      "〜と思います"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -26848,6 +26852,10 @@
       "es": "estar obligado a hacer",
       "id": "wajib melakukan"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜てはいけません"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -27765,6 +27773,10 @@
       "es": "hay que hacerlo, si no, no vale",
       "id": "tidak boleh tidak"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜と"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -32778,6 +32790,10 @@
       "es": "lamentar no haber hecho algo",
       "id": "penyesalan karena tidak melakukannya"
     },
+    "parts": [
+      "〜ば",
+      "た形 〜た"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -33241,6 +33257,10 @@
       "es": "sugerir qué hacer",
       "id": "menyarankan suatu tindakan"
     },
+    "parts": [
+      "〜たら",
+      "〜はどうですか"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -36214,6 +36234,10 @@
       "es": "pedir permiso para hacer algo",
       "id": "meminta izin untuk melakukan"
     },
+    "parts": [
+      "使役形 〜させる",
+      "〜てください"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -40600,6 +40624,11 @@
       "es": "una petición cortés de un favor",
       "id": "permintaan bantuan yang sopan"
     },
+    "parts": [
+      "〜てあげる／てくれる／てもらう",
+      "可能形 〜(ら)れる",
+      "〜ませんか"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -43850,6 +43879,11 @@
       "es": "¿ves?; ya te lo dije (hacer notar algo o empujar a quien escucha a admitirlo)",
       "id": "lihat sendiri; sudah kukatakan (menunjukkan sesuatu, atau mendesak pendengar mengakuinya)"
     },
+    "parts": [
+      "です／だ",
+      "ない形 〜ない",
+      "か"
+    ],
     "register": "casual",
     "steps": [
       {
@@ -48739,6 +48773,11 @@
       "es": "¿podría usted…? (la petición más cortés)",
       "id": "sudikah Anda… (permintaan yang paling sopan)"
     },
+    "parts": [
+      "〜てくださる／〜ていただく",
+      "可能形 〜(ら)れる",
+      "〜ませんか"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -49216,6 +49255,10 @@
       "es": "me alegro de que…, menos mal que…",
       "id": "saya senang…, syukurlah…"
     },
+    "parts": [
+      "〜て（理由）",
+      "た形 〜た"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -51851,6 +51894,10 @@
       "es": "más vale no",
       "id": "sebaiknya jangan"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜ほうがいいです"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -53638,6 +53685,10 @@
       "es": "no… y por eso (una causa negativa), o «no A sino B»",
       "id": "tidak … sehingga (sebab yang negatif), atau 'bukan A, melainkan B'"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜て（理由）"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -54178,6 +54229,10 @@
       "es": "ojalá… (un deseo o una plegaria)",
       "id": "semoga… (harapan atau doa)"
     },
+    "parts": [
+      "〜ます／〜ません",
+      "〜ように"
+    ],
     "register": "polite",
     "steps": [
       {
@@ -55764,6 +55819,10 @@
       "es": "¿será que…? (una pregunta suave y cortés)",
       "id": "apakah kiranya…? (pertanyaan yang lembut dan sopan)"
     },
+    "parts": [
+      "〜でしょう",
+      "か"
+    ],
     "register": "polite",
     "steps": [
       {

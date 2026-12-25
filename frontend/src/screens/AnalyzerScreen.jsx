@@ -24,7 +24,7 @@ import { createPlayhead } from '../components/analysis/playhead'
 import { passageTiming } from '../components/analysis/wordTimes'
 import { ExplainPanel, ExplainSheet } from '../components/analysis/ExplainPanel'
 import { GrammarPoints } from '../components/analysis/GrammarPoints'
-import { numberedPointsOf } from '../components/analysis/grammarSpans'
+import { numberedPointsOf, pointIndexOf } from '../components/analysis/grammarSpans'
 import { useLight } from '../components/analysis/useLight'
 import { useLineFit } from '../components/analysis/useLineFit'
 import { useStageClaim } from '../stores/stage'
@@ -1393,7 +1393,7 @@ export default function AnalyzerScreen({ session }) {
   const points = readable ? numberedPointsOf(focused) : []
   const openPoint = light.open(openGrammar)
   // A grammar point pressed is the card in focus until a word is.
-  const pointAt = lookup?.category === 'grammar' ? points.findIndex(g => g.raw_id === lookup.id) : -1
+  const pointAt = lookup?.category === 'grammar' ? pointIndexOf(points, lookup.id) : -1
   function pressExplain() {
     if (explainShown) { setSide('card'); return }
     setSide('explain')

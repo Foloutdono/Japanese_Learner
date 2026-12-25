@@ -28,11 +28,44 @@ logger = logging.getLogger(__name__)
 CONTRAST_CHOICES = 4
 
 
+@lru_cache(maxsize=1)
+def _wholes() -> dict[str, tuple[str, ...]]:
+    """The points each point is a part of, in the catalogue's own order
+    (plan 364): `parts`, read the other way."""
+    out: dict[str, list[str]] = {}
+    for entries in GRAMMAR_POINTS_BY_LEVEL.values():
+        for e in entries:
+            for part in e.get("parts", []):
+                out.setdefault(part, []).append(e["pattern"])
+    return {part: tuple(wholes) for part, wholes in out.items()}
+
+
+def _door(pattern: str, lang: str) -> dict | None:
+    """A point as another lesson names it: what it is, and its card id."""
+    found = find(pattern)
+    if found is None:
+        return None
+    level, entry = found
+    return {
+        "pattern": entry["pattern"],
+        "furigana": pattern_furigana(entry["pattern"], entry.get("reading")),
+        "raw_id": grammar_to_id(entry, level),
+        "level": level,
+        "meaning": gloss(entry, lang),
+    }
+
+
 def lesson_payload(level: str, entry: dict, lang: str) -> dict:
     """
     {pattern_furigana, structure_furigana, register, steps: [{kind, text}],
+    parts: [door], groups: [door],
     compare: [{pattern, furigana, raw_id, level, meaning, text}],
     examples: [example_payload...]}
+
+    `parts` are the points this one is made of and `groups` the points it
+    is a part of (plan 364), each {pattern, furigana, raw_id, level,
+    meaning}: the singles keep their lessons and the whole has its own, a
+    tap apart either way.
 
     `pattern_furigana` and `structure_furigana` are the plate's headword
     and formation as ruby, and a rival's `furigana` its pattern's (the
@@ -47,19 +80,11 @@ def lesson_payload(level: str, entry: dict, lang: str) -> dict:
     pattern = entry["pattern"]
     compare = []
     for rival in entry.get("compare", []):
-        found = find(rival["pattern"])
-        if found is None:
+        door = _door(rival["pattern"], lang)
+        if door is None:
             logger.warning("%s %s compares %r, which is not in the catalogue", level, pattern, rival["pattern"])
             continue
-        r_level, r_entry = found
-        compare.append({
-            "pattern": r_entry["pattern"],
-            "furigana": pattern_furigana(r_entry["pattern"], r_entry.get("reading")),
-            "raw_id": grammar_to_id(r_entry, r_level),
-            "level": r_level,
-            "meaning": gloss(r_entry, lang),
-            "text": localise(texts(rival), lang),
-        })
+        compare.append({**door, "text": localise(texts(rival), lang)})
     return {
         "pattern_furigana": pattern_furigana(pattern, entry.get("reading")),
         "structure_furigana": structure_furigana(entry, lang),
@@ -68,6 +93,8 @@ def lesson_payload(level: str, entry: dict, lang: str) -> dict:
             {"kind": step["kind"], "text": localise(texts(step), lang)}
             for step in entry.get("steps", [])
         ],
+        "parts": [door for part in entry.get("parts", []) if (door := _door(part, lang))],
+        "groups": [door for whole in _wholes().get(pattern, ()) if (door := _door(whole, lang))],
         "compare": compare,
         "examples": [example_payload(ex, pattern, lang) for ex in entry.get("examples", [])],
     }

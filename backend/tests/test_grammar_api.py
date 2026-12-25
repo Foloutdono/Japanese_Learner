@@ -60,7 +60,7 @@ def test_cards_speak_the_learners_language_and_carry_their_lesson_when_new(clien
         assert ("lesson" in card) == (card["stage"] == "new")
         if "lesson" in card:
             assert set(card["lesson"]) == {
-                "pattern_furigana", "structure_furigana", "register", "steps", "compare", "examples", "tour",
+                "pattern_furigana", "structure_furigana", "register", "steps", "compare", "parts", "groups", "examples", "tour",
             }
             # The tour rides with the lesson (plan 187); it is the point's own.
             assert card["lesson"]["tour"] == tour_payload("N5", entry, "fr")

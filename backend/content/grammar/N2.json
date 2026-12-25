@@ -2905,6 +2905,10 @@
       "es": "solo porque… (no significa que)",
       "id": "hanya karena ... (bukan berarti)"
     },
+    "parts": [
+      "〜から",
+      "〜と言います"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -5734,6 +5738,11 @@
       "es": "no antes de, a menos que… primero",
       "id": "tidak bisa sebelum, kecuali ... terlebih dahulu"
     },
+    "parts": [
+      "〜てから",
+      "ない形 〜ない",
+      "〜と"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -18601,6 +18610,11 @@
       "es": "a menos que primero, sin hacer",
       "id": "kalau tidak terlebih dahulu, tanpa melakukan"
     },
+    "parts": [
+      "ない形 〜ない",
+      "〜こと",
+      "〜には／〜では"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -19080,6 +19094,10 @@
       "es": "equivale a; también: he oído que",
       "id": "itu berarti; juga: kabarnya"
     },
+    "parts": [
+      "〜という",
+      "〜こと"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -19513,6 +19531,10 @@
       "es": "más que decir…, más… que",
       "id": "daripada mengatakan, lebih ... daripada"
     },
+    "parts": [
+      "〜という",
+      "〜より"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -19991,6 +20013,10 @@
       "es": "no poder permitirse, no es una opción",
       "id": "tidak bisa begitu saja, bukan pilihan"
     },
+    "parts": [
+      "〜わけだ",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -41354,6 +41380,10 @@
       "es": "aunque digo…, dicho esto",
       "id": "walaupun dikatakan..., meski begitu"
     },
+    "parts": [
+      "〜と言います",
+      "〜ても"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -41794,6 +41824,10 @@
       "es": "aunque, a pesar de",
       "id": "meskipun, sambil tetap"
     },
+    "parts": [
+      "〜ながら",
+      "も"
+    ],
     "register": "written",
     "steps": [
       {
@@ -50366,6 +50400,10 @@
       "es": "de ahí no se deduce que, no necesariamente",
       "id": "tidak berarti bahwa, belum tentu"
     },
+    "parts": [
+      "〜というものだ",
+      "ない形 〜ない"
+    ],
     "register": "neutral",
     "steps": [
       {
@@ -56490,6 +56528,10 @@
       "es": "casi, por poco (pero no)",
       "id": "hampir, nyaris (tetapi tidak jadi)"
     },
+    "parts": [
+      "〜ところだ",
+      "た形 〜た"
+    ],
     "register": "neutral",
     "steps": [
       {

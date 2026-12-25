@@ -499,6 +499,39 @@ describe('SentenceBreakdown', () => {
     meaning: { en: 'marks the sentence topic', fr: 'marque le thème de la phrase' } }
   const MASU = { pattern: '〜ます／〜ません', level: 'N5', raw_id: 'grammar_N5_〜ます／〜ません', kind: 'pattern' }
 
+  // Plan 364: んだけど is one thing said. The whole is the card, its points
+  // are rows under it in the same box, and the line frames the whole.
+  it('a whole holds the points it is written with, each its own door', async () => {
+    const onGrammarOpen = vi.fn()
+    const N = { pattern: '〜んです／〜のです', level: 'N4', raw_id: 'grammar_N4_n', kind: 'pattern', gloss: { en: 'explains' }, start: 2, end: 4, segments: [[2, 4]] }
+    const KEDO = { pattern: '〜けど', level: 'N5', raw_id: 'grammar_N5_kedo', kind: 'pattern', gloss: { en: 'but' }, start: 4, end: 6, segments: [[4, 6]] }
+    const WHOLE = { pattern: '〜んですが／〜んだけど', level: 'N4', raw_id: 'grammar_N4_ndakedo', kind: 'pattern', gloss: { en: 'you see, …' }, start: 2, end: 6, segments: [[2, 6]] }
+    const analysis = {
+      available: true,
+      grammar: [N, WHOLE, KEDO],
+      tokens: [
+        tokenFixture(),
+        particleFixture({ surface: 'んだ', furigana: [{ text: 'んだ' }], start: 2, end: 4 }),
+        particleFixture({ surface: 'けど', furigana: [{ text: 'けど' }], start: 4, end: 6 }),
+      ],
+    }
+    await render(withLang(
+      <SentenceBreakdown analysis={analysis} t={{ ...T, glMadeOf: 'Made of' }} layout="rows" onGrammarOpen={onGrammarOpen} />
+    ))
+    expect(document.querySelectorAll('.bkd-point')).toHaveLength(1)
+    const set = document.querySelector('.bkd-set')
+    expect(set.querySelector('.bkd-point__pattern').textContent).toBe('〜んですが／〜んだけど')
+    const rows = [...set.querySelectorAll('.bkd-made__row')]
+    expect(rows.map(r => r.querySelector('.bkd-made__pattern').textContent)).toEqual(['〜んです／〜のです', '〜けど'])
+    expect(set.querySelector('.bkd-made').getAttribute('aria-label')).toBe('Made of')
+    // One frame on the line, the whole's.
+    expect([...document.querySelectorAll('.bkd-frame')].map(f => f.textContent)).toEqual(['んだけど'])
+    rows[1].click()
+    expect(onGrammarOpen.mock.calls.at(-1)[0].raw_id).toBe('grammar_N5_kedo')
+    set.querySelector('.bkd-point').click()
+    expect(onGrammarOpen.mock.calls.at(-1)[0].raw_id).toBe('grammar_N4_ndakedo')
+  })
+
   it('a particle is no row: its marker is a numbered card that opens its point', async () => {
     const onGrammarOpen = vi.fn()
     const onTokenClick = vi.fn()

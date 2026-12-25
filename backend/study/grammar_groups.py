@@ -453,7 +453,9 @@ def _on_trying(tokens):
         form = tokens[i + 1].surface
         if (form == "みる" and _is(tokens, i + 2, "と", pos="particle")) or (form == "み" and _is(tokens, i + 2, "たら")) \
                 or (form == "みれ" and _is(tokens, i + 2, "ば")):
-            # (見てみるといい, 聞いてみたらどう advise)
+            # (見てみるといい, 聞いてみたらどう advise; やってみると言った quotes)
+            if form == "みる" and _is(tokens, i + 3, lemma=("言う", "思う", "答える", "決める", "伝える", "約束")):
+                continue
             if not _is(tokens, i + 3, lemma=("良い", "いい", "よい")) and not _is(tokens, i + 3, "どう", "いかが"):
                 out.append((tokens[i].start, tokens[i + 2].end))
     return out

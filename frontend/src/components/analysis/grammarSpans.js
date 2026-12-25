@@ -45,9 +45,48 @@ export function isEnding(point) {
 // list for GrammarPoints, the line's frames (SentenceLine,
 // SubtitleLine) and the card in focus. The name is from when each wore
 // a number, on its card and on its words; plan 325 took the numbers off.
+//
+// A point written inside another is one of its parts (plan 364): 行った
+// んだけど is one thing said, and four cards for four of its letters read
+// as four. The whole keeps its place in the list and carries them in
+// `parts`, each still a point with its lesson -- on its card, under it --
+// and the line frames the whole.
 export function numberedPointsOf(analysis) {
-  return [...(analysis?.grammar ?? [])]
-    .sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+  return nestPoints([...(analysis?.grammar ?? [])]
+    .sort((a, b) => (a.start ?? 0) - (b.start ?? 0)))
+}
+
+const widthOf = point => spansOf(point).reduce((n, [s, e]) => n + e - s, 0)
+
+// Whether every piece of `part` lies in one piece of `whole`, which is
+// written on more than it. Two points on the very same letters are two
+// readings of them, neither a part of the other.
+function holds(whole, part) {
+  const pieces = spansOf(part)
+  return pieces.length > 0 && widthOf(whole) > widthOf(part)
+    && pieces.every(([s, e]) => spansOf(whole).some(([a, b]) => a <= s && e <= b))
+}
+
+// The points no other holds, in the order given, each whole with its
+// `parts`: the points written in it, its own direct ones -- what is in a
+// part of it is that part's.
+export function nestPoints(points) {
+  const parentOf = part => points
+    .filter(p => p !== part && holds(p, part))
+    .sort((a, b) => widthOf(a) - widthOf(b))[0] ?? null
+  const parents = points.map(parentOf)
+  const grown = (point) => {
+    const parts = points.filter((_, i) => parents[i] === point).map(grown)
+    return parts.length ? { ...point, parts } : point
+  }
+  return points.filter((_, i) => parents[i] === null).map(grown)
+}
+
+// The point of `id` among these, or the whole that holds it: which card
+// of the list a lesson opened from the line belongs to.
+export function pointIndexOf(points, id) {
+  const has = p => p.raw_id === id || (p.parts ?? []).some(has)
+  return points.findIndex(has)
 }
 
 // One point twice in a sentence (〜し、〜し) is two chips and two

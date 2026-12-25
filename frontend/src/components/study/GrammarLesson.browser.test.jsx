@@ -165,6 +165,39 @@ describe('the grammar lesson', () => {
     expect(inert.container.querySelector('.gl-door__chev')).toBeNull()
   })
 
+  // Plan 364: the points it is made of under its rule, the points it goes
+  // into last, both doors on the same walk a rival is.
+  it('opens the points it is made of, and the points it goes into', async () => {
+    const door = (pattern, level = 'N5') => ({ pattern, raw_id: `grammar_${level}_${pattern}`, level, meaning: 'a meaning' })
+    const onCompare = vi.fn()
+    const point = {
+      ...RICH, parts: [door('〜て'), door('ください')],
+      groups: ['a', 'b', 'c', 'd', 'e', 'f'].map(k => door(`〜${k}`, 'N4')),
+    }
+    const screen = await mount(<GrammarLesson point={point} variant="sheet" onCompare={onCompare} />)
+    const parts = screen.container.querySelector('.gl-sec--parts')
+    expect([...parts.querySelectorAll('.gl-door__pattern')].map(p => p.textContent)).toEqual(['〜て', 'ください'])
+    // No line sets a part apart from the whole: its gloss is enough.
+    expect(parts.querySelector('.gl-door__note')).toBeNull()
+    parts.querySelectorAll('.gl-door')[1].click()
+    expect(onCompare).toHaveBeenLastCalledWith('grammar_N5_ください')
+
+    // A common piece goes into many: a few of them, the rest on asking.
+    const groups = screen.container.querySelector('.gl-sec--groups')
+    expect(groups.querySelectorAll('.gl-door')).toHaveLength(4)
+    const all = groups.querySelector('.gl-tr-toggle')
+    expect(all.getAttribute('aria-expanded')).toBe('false')
+    all.click()
+    await settle()
+    expect(groups.querySelectorAll('.gl-door')).toHaveLength(6)
+    expect(groups.querySelector('.gl-tr-toggle').getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('says nothing of parts where a point has none', async () => {
+    const screen = await mount(<GrammarLesson point={RICH} variant="sheet" />)
+    expect(screen.container.querySelector('.gl-sec--parts, .gl-sec--groups')).toBeNull()
+  })
+
   it('picks the pattern out of its sentence and holds the translation behind one switch', async () => {
     const screen = await mount(<GrammarLesson point={RICH} variant="sheet" />)
     const ex = screen.container.querySelector('.dict-ex')

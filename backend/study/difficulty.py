@@ -48,7 +48,7 @@ from functools import lru_cache
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL
 from content.kanji_data import get_kanji_string
 from content.vocab_data import VOCAB_BY_LEVEL
-from study import grammar_detect
+from study import grammar_detect, grammar_groups
 from study.grammar_match import stems, verifiable
 
 # Easiest first. Everything here is an index into this list, so "at or
@@ -360,8 +360,10 @@ EXTRA_MARKERS: dict[str, tuple[str, ...]] = {
 # Beside them, the points of speech (plan 363), which the detector finds by
 # what stands around them and a substring finds everywhere: ったら is in
 # 雨がふったら, たって in うたって, やがる in いやがる, もん in 問題 written
-# in kana, へん in たいへん, に限 in the verb 限る.
-GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | {
+# in kana, へん in たいへん, に限 in the verb 限る. And the points that group
+# others (plan 364): んじゃない is a guess, an order or a denial by what
+# stands around it, and the gate reads the parts.
+GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | frozenset(grammar_groups.GROUPS) | {
     "〜って", "〜なあ", "〜もん", "〜たって", "〜ってば／〜ったら", "〜やがる", "〜に限る",
     "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
 }

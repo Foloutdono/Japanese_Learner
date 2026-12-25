@@ -20,6 +20,11 @@ import { partsOf } from './rows'
 // the words the point is written on through `lit`/`onLight`, exactly
 // as a token row does. The whole card is that door (plan 096): the
 // <button> is the card. Nothing prints for a sentence with no point.
+//
+// A point that holds others (plan 364: んだけど holds the ん that
+// explains, its だ and its けど) keeps them in its own box, under what it
+// says itself: a row each, the pattern and its line, each its own door.
+// The learner reads the whole once, and the pieces only if they want to.
 export function GrammarPoints({ analysis, t, lit = null, onLight, onOpen }) {
   const lang = useLang()?.lang
   const points = numberedPointsOf(analysis)
@@ -62,7 +67,13 @@ export function GrammarPoints({ analysis, t, lit = null, onLight, onOpen }) {
           </>
         )
         const cls = `bkd-point${lit && lit === key ? ' bkd-point--lit' : ''}`
-        if (!onOpen) return <div key={key} className={cls} {...light}>{body}</div>
+        const boxed = card => (g.parts?.length ? (
+          <div key={key} className="bkd-set">
+            {card}
+            <Made parts={g.parts} label={t.glMadeOf} {...{ t, lang, lit, onLight, onOpen }} />
+          </div>
+        ) : card)
+        if (!onOpen) return boxed(<div key={key} className={cls} {...light}>{body}</div>)
         // Everything on the card, in the label: the button's contents
         // are replaced by it, and the gloss, the parts and the bought
         // line were all read as plain text before the card became the
@@ -71,7 +82,7 @@ export function GrammarPoints({ analysis, t, lit = null, onLight, onOpen }) {
           `${t.openDictionary}: ${g.pattern}`,
           gloss, parts.length > 1 ? parts.map(part => part.surface).join(' + ') : '', note, g.level,
         ].filter(Boolean).join(' — ')
-        return (
+        return boxed(
           <button
             key={key}
             type="button"
@@ -81,6 +92,39 @@ export function GrammarPoints({ analysis, t, lit = null, onLight, onOpen }) {
             title={t.openDictionary}
             {...light}
           >
+            {body}
+          </button>,
+        )
+      })}
+    </div>
+  )
+}
+
+// The points a whole is written with, under it: one row each.
+function Made({ parts, label, t, lang, lit, onLight, onOpen }) {
+  return (
+    <div className="bkd-made" role="group" aria-label={label}>
+      <span className="cap bkd-made__cap">{label}</span>
+      {parts.map(p => {
+        const key = pointKey(p)
+        const gloss = grammarGloss(p, lang)
+        const light = onLight ? {
+          onMouseEnter: () => onLight(p),
+          onMouseLeave: () => onLight(null),
+          onFocus: () => onLight(p),
+          onBlur: () => onLight(null),
+        } : {}
+        const cls = `bkd-made__row${lit && lit === key ? ' bkd-made__row--lit' : ''}`
+        const body = (
+          <>
+            <span className="bkd-made__pattern" lang="ja">{p.pattern}</span>
+            {gloss && <span className="bkd-made__gloss">{gloss}</span>}
+          </>
+        )
+        if (!onOpen) return <div key={key} className={cls} {...light}>{body}</div>
+        return (
+          <button key={key} type="button" className={`${cls} bkd-made__row--door`} onClick={() => onOpen(p)}
+            aria-label={[`${t.openDictionary}: ${p.pattern}`, gloss].filter(Boolean).join(' — ')} title={t.openDictionary} {...light}>
             {body}
           </button>
         )
