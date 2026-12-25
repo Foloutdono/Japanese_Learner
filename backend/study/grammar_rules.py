@@ -422,6 +422,160 @@ def _no_question_of(tokens):
     return out
 
 
+_FELT = frozenset({"残念", "幸せ", "幸福", "心細い", "幸い", "光栄", "痛快", "滑稽", "迷惑", "不思議", "愉快", "気の毒", "贅沢", "有り難い",
+                   "ありがたい", "楽しみ"})
+
+
+def _the_height_of(tokens):
+    """〜かぎりだ: a feeling at its height (うれしいかぎりです, 残念なかぎり
+    だ), closing what is said; never the 限り of "as long as, as far as"
+    (できる限りだ, 生きている限り)."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface not in ("かぎり", "限り") or not i:
+            continue
+        p = tokens[i - 1]
+        if p.surface in ("な", "の") and i > 1:
+            felt = tokens[i - 2].surface in _FELT or p.surface == "な"
+        else:
+            felt = p.pos == "adjective" and p.lemma not in ("無い", "ない") and p.surface.endswith("い")
+        if not felt:
+            continue
+        end = i + 1
+        if end < len(tokens) and tokens[end].surface in ("だ", "です", "で", "だっ", "でし", "である"):
+            out.append((t.start, tokens[end].end if tokens[end].surface in ("だ", "です") else t.end))
+        elif _closes(tokens, end) and p.pos == "adjective":
+            out.append((t.start, t.end))
+    return out
+
+
+def _of_all_people(tokens):
+    """〜ともあろう + noun (先生ともあろう者が)."""
+    return [(tokens[i].start, tokens[i + 2].end) for i in range(1, len(tokens) - 3)
+            if _is(tokens, i, "と") and _is(tokens, i + 1, "も") and tokens[i + 2].surface == "あろう"
+            and tokens[i + 3].pos in ("noun", "pronoun")]
+
+
+def _makes_it_what_it_is(tokens):
+    """〜たらしめる (人を人たらしめる), which the tagger reads たら + 占める."""
+    out = []
+    for i in range(1, len(tokens) - 1):
+        if tokens[i].surface == "たら" and tokens[i + 1].surface.startswith("しめ") and tokens[i - 1].pos in ("noun", "pronoun", "suffix"):
+            out.append((tokens[i].start, tokens[i + 1].end))
+        elif tokens[i].surface == "たらしめる":
+            out.append((tokens[i].start, tokens[i].end))
+    return out
+
+
+def _on_the_occasion(tokens):
+    """〜を機に (結婚を機に), a turn taken; never a machine."""
+    return [(tokens[i].start, tokens[i + 2].end) for i in range(1, len(tokens) - 2)
+            if _is(tokens, i, "を") and tokens[i + 1].surface == "機" and _is(tokens, i + 2, "に", "として")
+            and (i + 3 >= len(tokens) or tokens[i + 3].lemma not in ("載せる", "乗せる", "積む"))]
+
+
+def _no_way_i_will(tokens):
+    """〜てたまるか, 〜てたまるものか: a refusal shouted, whose たまる is no
+    溜まる."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        if not (_is(tokens, i, "て", "で", pos="particle") and tokens[i + 1].surface == "たまる"):
+            continue
+        k = i + 2
+        if tokens[k].surface in ("もの", "もん"):
+            k += 1
+        if k < len(tokens) and tokens[k].surface in ("か", "かよ"):
+            out.append((tokens[i].start, tokens[k].end))
+    return out
+
+
+def _down_to(tokens):
+    """〜に至るまで, and 〜に至っては which singles out the worst; never the
+    plain 至る that arrives (今に至る)."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        if not (_is(tokens, i, "に") and tokens[i + 1].lemma in ("至る", "いたる")):
+            continue
+        verb = tokens[i + 1].surface
+        if verb in ("至る", "いたる") and _is(tokens, i + 2, "まで") and not _is(tokens, i + 3, "に"):
+            out.append((tokens[i].start, tokens[i + 2].end))
+        elif verb in ("至っ", "いたっ") and _is(tokens, i + 2, "て") and _is(tokens, i + 3, "は"):
+            out.append((tokens[i].start, tokens[i + 3].end))
+    return out
+
+
+def _this_and_that(tokens):
+    """〜だの〜だの: two complaints or more, each closed by だの (高いだの
+    まずいだの), which the tagger reads だの or だ + の."""
+    marks = []
+    for i, t in enumerate(tokens):
+        if not i:
+            continue
+        if t.surface == "だの":
+            marks.append((t.start, t.end))
+        elif t.surface == "だ" and _is(tokens, i + 1, "の") and tokens[i - 1].cform[:3] in ("終止形", "連体形", "", "命令形"):
+            marks.append((t.start, tokens[i + 1].end))
+    return [tuple(marks)] if len(marks) > 1 else []
+
+
+def _if_only(tokens):
+    """〜なりとも: at the very least (多少なりとも, 一目なりとも), which is
+    なり + とも."""
+    out = []
+    for i in range(1, len(tokens)):
+        if tokens[i].surface == "なりとも":
+            out.append((tokens[i].start, tokens[i].end))
+        elif tokens[i].surface == "なり" and _is(tokens, i + 1, "とも") and tokens[i - 1].pos != "verb":
+            out.append((tokens[i].start, tokens[i + 1].end))
+        elif tokens[i].surface == "なり" and _is(tokens, i + 1, "と") and _is(tokens, i + 2, "も") and tokens[i - 1].pos != "verb":
+            out.append((tokens[i].start, tokens[i + 2].end))
+    return out
+
+
+def _depending_how(tokens):
+    """〜ようによっては (考えようによっては): the ます-stem's よう, a way of
+    doing."""
+    out = []
+    for i, t in enumerate(tokens[:-2]):
+        if t.cform.startswith("意志推量形") and t.surface.endswith("よう") and _is(tokens, i + 1, "に") \
+                and tokens[i + 2].surface == "よっ" and _is(tokens, i + 3, "て"):
+            # (食べようによっては: a one-row verb's stem and よう, read as "let's eat")
+            out.append((t.end - 2, tokens[i + 4].end if _is(tokens, i + 4, "は") else tokens[i + 3].end))
+    for i in range(1, len(tokens) - 2):
+        if tokens[i].surface not in ("よう", "様") or not _is(tokens, i + 1, "に") or tokens[i + 2].surface not in ("よっ", "より"):
+            continue
+        p = tokens[i - 1]
+        if not (p.pos == "verb" and p.cform.startswith("連用形")
+                or p.pos == "noun" and p.surface[-1] in "いきぎしちにびみりえけげせてねべめれ"):
+            continue                             # (戦いよう, 頼みよう: the stem read as its noun)
+        k = i + 2
+        if tokens[k].surface == "よっ":
+            if not _is(tokens, k + 1, "て"):
+                continue
+            k += 1
+        if _is(tokens, k + 1, "は"):
+            k += 1
+        out.append((tokens[i].start, tokens[k].end))
+    return out
+
+
+def _me_of_all_people(tokens):
+    """〜としたことが (私としたことが), a slip owned to; never what was done
+    (しようとしたことが)."""
+    return [(tokens[i].start, tokens[i + 4].end) for i in range(1, len(tokens) - 4)
+            if _is(tokens, i, "と") and tokens[i + 1].surface == "し" and tokens[i + 2].surface == "た"
+            and tokens[i + 3].surface == "こと" and _is(tokens, i + 4, "が")
+            and tokens[i - 1].pos in ("noun", "pronoun", "suffix")]
+
+
+def _beyond_a_joke(tokens):
+    """〜にもほどがある／〜にも程がある (冗談にもほどがある), にも read as one
+    particle or as だ's に."""
+    return [(tokens[i].start, tokens[i + 4].end) for i in range(1, len(tokens) - 4)
+            if tokens[i].surface == "に" and _is(tokens, i + 1, "も") and tokens[i + 2].surface in ("ほど", "程")
+            and _is(tokens, i + 3, "が") and tokens[i + 4].lemma in ("有る", "ある")]
+
+
 RULES = {
     "あげる／もらう／くれる": _give_and_get,
     "でも／だけど": _but_opening,
@@ -445,6 +599,17 @@ RULES = {
     "さぞ〜だろう／さぞ〜でしょう": _how_it_must,
     "〜べし": _written("べし", "べし"),
     "〜もなにも": _no_question_of,
+    "〜かぎりだ": _the_height_of,
+    "〜ともあろう": _of_all_people,
+    "〜たらしめる": _makes_it_what_it_is,
+    "〜を機に": _on_the_occasion,
+    "〜てたまるか": _no_way_i_will,
+    "〜に至るまで／〜に至っては": _down_to,
+    "〜にもほどがある": _beyond_a_joke,
+    "〜だの〜だの": _this_and_that,
+    "〜なりとも": _if_only,
+    "〜ようによっては": _depending_how,
+    "〜としたことが": _me_of_all_people,
     "〜とみえる": _it_seems,
     "〜つもりで": _in_that_spirit,
     "〜だけのことはある": _worth_it,
@@ -459,4 +624,6 @@ RULE_ONLY = frozenset({
     "〜とみえる", "〜つもりで", "〜を除いて／〜を除けば",
     "〜といった", "〜てみせる", "したがって", "かえって", "〜ては〜ては",
     "さぞ〜だろう／さぞ〜でしょう", "〜べし", "〜もなにも",
+    "〜かぎりだ", "〜ともあろう", "〜たらしめる", "〜を機に", "〜てたまるか", "〜に至るまで／〜に至っては",
+    "〜にもほどがある", "〜だの〜だの", "〜なりとも", "〜ようによっては", "〜としたことが",
 })

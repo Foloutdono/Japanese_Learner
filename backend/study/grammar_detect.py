@@ -8979,6 +8979,9 @@ def _refused(tokens, pattern: str, start: int, end: int, segments) -> bool:
             return True                          # (いいとも, 肉だの魚だの, 学生からなる, plan 363)
     if pattern == "〜きり" and any(t.start == end and t.surface == "が" for t in tokens):
         return True                              # (きりがない, no end to it)
+    if pattern == "意向形 〜(よ)う" and (n := _next_word(tokens, end)) is not None and n.surface == "に" \
+            and (m := _next_word(tokens, n.end)) is not None and m.surface in ("よっ", "より"):
+        return True                              # (食べようによっては: a way of eating, 〜ようによっては's)
     if pattern == "〜とすれば" and any(t.end == start and t.cform.startswith("意志推量形") for t in tokens):
         return True                              # (出ようとすると is 〜ようとする)
     if pattern in ("何か／誰か／どこか", "か") and any(s <= end - 1 < e for s, e in _wondering_kana_spans(tokens)):
