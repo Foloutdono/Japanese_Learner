@@ -96,7 +96,8 @@ into `src/components/station/print/lake.json`:
   `studio`): its shell (`car-side`, the lead's `car-body`), whose panes are
   clear, with what joins it to the next drawn on it (`art.py`'s `coach`: a
   pleated bellows along its tail, and its own front carried on under the tail
-  of the one before it); what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
+  of the one before it), and the last car's (`car-tail`), which ends in a nose
+  that looks the other way, red lamps and all, nothing seen through it; what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
   people a moment, `-near1`, the next, and `-far`), which the app slides on
   the glass as the eye goes by; `car-sky`, the sky its paint gives back, which
   stands still while the train goes by under it; and `car-nose0` and `1`, its

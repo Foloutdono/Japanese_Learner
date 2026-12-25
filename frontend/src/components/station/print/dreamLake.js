@@ -89,10 +89,10 @@ export const mills = device => MILLS.map(([round, far, rest]) => {
 /** How many moments of the clouds there are (scripts/dream-lake/build.mjs). */
 export const CLOUDS = 6
 
-// The train's: its sides and their sky, its nose, its people, near and far,
+// The train's: its sides, its tail and their sky, its nose, its people, near and far,
 // a moment and the next, and what the water and the tiles give back of it.
 const CAR = [
-  'body', 'side', 'sky', 'nose0', 'nose1', 'wet', 'wet-lead', 'flat', 'flat-lead',
+  'body', 'side', 'tail', 'sky', 'nose0', 'nose1', 'wet', 'wet-lead', 'flat', 'flat-lead',
   ...['lead', 'a', 'b'].flatMap(who => ['far', 'near0', 'near1'].map(depth => `${who}-${depth}`)),
 ].map(part => `car-${part}`)
 

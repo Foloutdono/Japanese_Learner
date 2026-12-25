@@ -186,10 +186,16 @@ def noses(f, even, odd, count, exposure=1., q=74):
 FRONT = 1.75
 
 
-def coach(f, out, lead=0., exposure=1., bloom=0., dark=.012, q=70, thin=60):
+# Where the last car's tail begins, from its front: the cab's back wall.
+TAIL = 11.2
+
+
+def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, q=70, thin=60):
     """A car's side (scene.py's `side`), with what joins it to the next: past
     its tail a pleated bellows, as far as the gap, along the tail's own curve;
-    and, but for the lead, its front, which the one before it curves over."""
+    and, but for the lead, its front, which the one before it curves over. The
+    last (`rear`) has nobody behind it: past its cab's back wall it is a nose
+    that looks the other way, with its own sky on it, and nothing seen through."""
     x = load(f)
     h, w = x.shape[:2]
     points = w / (maglev.LEN + maglev.GAP)
@@ -209,7 +215,14 @@ def coach(f, out, lead=0., exposure=1., bloom=0., dark=.012, q=70, thin=60):
     head, foot = rows[0] + .10 * points, rows[-1] - .07 * points  # a hand smaller than the car
     a = a * smooth(head - 1, head + 1, np.arange(h))[:, None] * smooth(foot + 1, foot - 1, np.arange(h))[:, None]
     joint = np.dstack([tone * a * k for k in (.85, 1., 1.25)] + [a])
-    x = x + joint * (1 - np.clip(x[..., 3:], 0, 1))
+    if rear:
+        t = smooth(TAIL - .2, TAIL + 2.6, xx / points)[..., None]
+        x = x * (1 - t) + load(f + '.round') * t
+        a = np.clip(x[..., 3:], 0, 1)
+        shut = np.where(xx[..., None] > TAIL * points, np.clip(a / .6, 0, 1), a)
+        x = np.concatenate([x[..., :3] + (shut - a) * dark, shut], -1)
+    else:
+        x = x + joint * (1 - np.clip(x[..., 3:], 0, 1))
     if not lead:
         ahead = round(FRONT * points)
         front = np.repeat(x[:, 2:6].mean(1, keepdims=True), ahead, 1)

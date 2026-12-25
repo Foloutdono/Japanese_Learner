@@ -70,7 +70,7 @@ export const WINDOWS = {
   side: { x: -HALF, y: LEN, turn: -90, w: APART, z: TOP },
   // The lead's side, from where the nose leaves it.
   body: { x: -HALF, y: LEN - cut, turn: -90, w: APART - cut, z: TOP },
-  // A car behind it; and the last, which has nobody to walk through to.
+  // A car behind it; and the last, which ends in a nose that looks back.
   coach: { x: -HALF, y: LEN + FRONT, turn: -90, w: APART + FRONT, z: TOP },
   last: { x: -HALF, y: LEN + FRONT, turn: -90, w: LEN + FRONT, z: TOP },
   // The lead whole, on the one plane: its nose is seen further on.
@@ -121,6 +121,12 @@ export function insideAt(s, depth, w, k) {
 // metres long, small and soft as it is, and drawn up.
 const MIRRORS = [5, 130], STRIP = 10, HIGH = 0.5
 export const sky = k => ({ width: units(STRIP * k), height: units(HIGH * k) })
+
+// Where the last car's cab begins, from its front: nothing is seen through its
+// tail, which is round (art.py's TAIL).
+const TAIL = 11.2
+/** What of a car's window its people are seen in. */
+export const cabin = (w, k) => ({ left: 0, top: 0, height: '100%', width: w === 'last' ? units((FRONT + TAIL) * k) : '100%' })
 
 /** What of a car's window its paint fills, which is all the sky is seen on:
  *  under its head and over its foot, round at its tail, and at the lead's

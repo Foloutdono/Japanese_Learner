@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { dreamArt } from '../../skin/art'
 import { CLOUDS, LAKE, mills } from './print/dreamLake'
-import { APART, FLOOR, GLARE, SHEET, WINDOWS, carAt, ceiling, insideAt, lampAt, noseRun, noseStill, outline, run, size, sky, skyAt, units, within } from './print/dreamTrain'
+import { APART, FLOOR, GLARE, SHEET, WINDOWS, cabin, carAt, ceiling, insideAt, lampAt, noseRun, noseStill, outline, run, size, sky, skyAt, units, within } from './print/dreamTrain'
 import { loadLake } from './print/loadLake'
 import BOXES from './print/lake.json'
 
@@ -186,14 +186,16 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
             <span key={i} className="tpr-lake__car" {...here} style={{ ...size(w, k), transform: carAt(s, w, k, depth, mirrored) }}>
               {whole ? (
                 <>
-                  <i className="tpr-lake__ceiling" style={ceiling(w, k)} />
-                  {picture(mine(`${who}-far`), in_('far'), { className: 'tpr-lake__in', 'data-depth': 'far', ...here })}
-                  {(moving ? [0, 1] : [0]).map(pose => (
-                    <span key={pose} className="tpr-lake__looks" data-car={i} data-pose={pose} style={{ opacity: 1 - pose }}>
-                      {picture(mine(`${who}-near${pose}`), in_('near'), { className: 'tpr-lake__in', 'data-depth': 'near', ...here })}
-                    </span>
-                  ))}
-                  {picture(mine(i ? 'side' : 'body'), i ? size('coach', k) : { ...size('side', k), left: units((WINDOWS.body.y - WINDOWS.side.y) * k) })}
+                  <span className="tpr-lake__cabin" style={cabin(w, k)}>
+                    <i className="tpr-lake__ceiling" style={ceiling(w, k)} />
+                    {picture(mine(`${who}-far`), in_('far'), { className: 'tpr-lake__in', 'data-depth': 'far', ...here })}
+                    {(moving ? [0, 1] : [0]).map(pose => (
+                      <span key={pose} className="tpr-lake__looks" data-car={i} data-pose={pose} style={{ opacity: 1 - pose }}>
+                        {picture(mine(`${who}-near${pose}`), in_('near'), { className: 'tpr-lake__in', 'data-depth': 'near', ...here })}
+                      </span>
+                    ))}
+                  </span>
+                  {picture(mine(w === 'last' ? 'tail' : i ? 'side' : 'body'), i ? size('coach', k) : { ...size('side', k), left: units((WINDOWS.body.y - WINDOWS.side.y) * k) })}
                   <span className="tpr-lake__gloss" style={outline(w, k)}>
                     {picture(mine('sky'), { ...sky(k), transform: skyAt(s, w, k) }, { className: 'tpr-lake__sky', ...here })}
                   </span>

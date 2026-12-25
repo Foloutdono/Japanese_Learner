@@ -137,6 +137,23 @@ describe('Dream lake behind the gate', () => {
     expect([...props]).toEqual([])
   })
 
+  // Its cars are joined: each but the lead is drawn from before its own front,
+  // under the tail of the one before it; and the last ends in a nose.
+  it.each(['phone', 'desk'])('joins its cars, and ends in a tail: %s', async device => {
+    calm = true
+    const root = await lake(device)
+    const { cars } = LAKE[device].line
+    const drawn = [...root.querySelectorAll('.tpr-lake__train .tpr-lake__car[data-window]')].filter(el => el.dataset.window !== 'nose')
+    const shell = el => el.querySelector(':scope > img').getAttribute('src').match(/car-(\w+)-/)[1]
+    const by = Object.fromEntries(drawn.map(el => [el.dataset.car, el]))
+    expect(Array.from({ length: cars }, (_, i) => shell(by[i]))).toEqual(['body', ...Array(cars - 2).fill('side'), 'tail'])
+    // Laid over one another where they meet, the near one on top.
+    for (let i = 0; i + 1 < cars; i++) {
+      expect(by[i].getBoundingClientRect().right, `car ${i}`).toBeGreaterThan(by[i + 1].getBoundingClientRect().left + 1)
+      expect(by[i + 1].compareDocumentPosition(by[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `car ${i}`).toBeTruthy()
+    }
+  })
+
   // The clouds melt one moment into the next, and go no faster than a cloud:
   // a pixel a second at most (they once crossed the lake like cut paper).
   it('keeps a whole cloud under the one that comes, and carries them slowly', async () => {

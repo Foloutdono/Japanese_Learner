@@ -183,7 +183,7 @@ try {
     if (wants('cars')) {
       const [, , , frame, place] = frames['lake-*']
       const lean = ['q=70', 'thin=60']               // they are many, and seen small
-      const car = process.env.DREAM_CAR ?? ''       // one picture alone: 'side', 'inside', 'flat', 'nose', 'sky'
+      const car = process.env.DREAM_CAR ?? ''       // one picture alone: 'side', 'tail', 'inside', 'flat', 'nose', 'sky'
       const has = what => !car || car === what
       for (const [name, day, exposure, bloom] of hours) {
         const light = [`exposure=${exposure}`, `bloom=${bloom}`], file = part => join(OUT, `car-${part}-${name}.webp`)
@@ -192,7 +192,7 @@ try {
         for (const [who, lead, kind] of [['lead', 1, 0], ['a', 0, 0], ['b', 0, 1]]) {
           if (kind === 0 && has('side')) {
             seen('side', 16.82, 4.12, 88, 48, [`lead=${lead}`])
-            art('coach', 'side.bin', file(lead ? 'body' : 'side'), `lead=${lead}`, `dark=${day === '0' ? .016 : .035}`, ...light, ...lean)
+            art('coach', 'side.bin', file(lead ? 'body' : 'side'), `lead=${lead}`, `dark=${day === '0' ? .034 : .06}`, ...light, ...lean)
           }
           if (kind === 0 && has('flat')) {
             const flat = lead ? 'flat-lead' : 'flat'
@@ -205,6 +205,10 @@ try {
             if (!pose) art('lone', 'inside.bin.far', file(`${who}-far`), light[0], ...lean)
             art('lone', 'inside.bin.near', file(`${who}-near${pose}`), light[0], ...lean)
           }
+        }
+        if (has('tail')) {
+          seen('side', 16.82, 4.12, 88, 48, ['rear=1'])
+          art('coach', 'side.bin', file('tail'), 'rear=1', `dark=${day === '0' ? .010 : .030}`, ...light, ...lean)
         }
         if (has('sky')) art('gloss', 'env.bin', file('sky'), exposure, '1.5', day === '0' ? '.3' : '.7')
         if (has('nose')) {

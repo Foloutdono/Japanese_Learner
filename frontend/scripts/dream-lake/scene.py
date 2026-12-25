@@ -51,7 +51,7 @@ DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
 K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.85,
-         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, mills=-.13, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
+         head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, mills=-.13, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, rear=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
 K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
 FLOOR = 1.5      # the platform's
@@ -442,7 +442,7 @@ def crowd():
     lap, hang, phone = both(F.LAP), both(F.HANG), both(F.PHONE)
     sit, cross, rest = 'callharvey3d_sittingdefault', 'callharvey3d_sittinglegscrossed', 'callharvey3d_sittingnatural'
     seated = [
-        dict(shape=f, wear=['toigo_female_suit', 'bob01'], skin_name='young_asian_female', pose=sit, arms=phone, head=(0, 26), phone='L', then=(44, 2)),
+        dict(shape=f, wear=['toigo_female_suit', 'bob01'], skin_name='young_asian_female', pose=sit, arms=phone, head=(10, 12), phone='L', then=(44, 2)),
         dict(shape=m, wear=['toigo_male_suit_3', 'short02'], skin_name='young_asian_male', pose=rest, head=(38, 0), then=(-26, 6)),
         dict(shape=f, wear=['toigo_fisherman_sweater', 'toigo_wool_pants', 'toigo_blunt_bob_with_bangs'], skin_name='young_asian_female', pose=cross, head=(46, -4), then=(8, 10)),
         dict(shape=dict(sex='male', old=.4), wear=['male_casualsuit05', 'short04'], skin_name='middleage_asian_male', pose='anrico_sitting04'),
@@ -568,13 +568,15 @@ class Cars:
             x, z = x[z > F] * .965, F + (z[z > F] - F) * .955
             mesh('bulkhead', np.stack([np.stack([e * x, np.full_like(x, end), z], -1) for e in (-1, 1)], 1).reshape(-1, 3), lattice(len(x), 2), grey('bulkhead', 0x2a323c, .7), soft=False)
             box('desk', (-.95, LEN - 3.0, F), (.95, LEN - 2.35, 1.22), grey('desk', 0x1d2733, .5), .12)
-        # Each end: a wall, and the glass door to the next car.
+        # Each end: a wall, and the door to the next car, its glass dull: a clear
+        # one mirrors the ceiling's strips, a white V in the last window.
         for y in (.08,) if lead else (.08, LEN - .08):
             wall = 'end wall' if y < 1 else 'front wall'
             box(wall, (-1.42, y - .02, F), (-.45, y + .02, 2.1), cream)
             box(wall, (.45, y - .02, F), (1.42, y + .02, 2.1), cream)
             box(wall, (-1.16, y - .02, 2.1), (1.16, y + .02, 2.5), cream)
-            box(wall, (-.45, y - .01, F), (.45, y + .01, 2.1), grey('smoked', 0x4d5a66, .15))
+            box(wall, (-.45, y - .01, F), (.45, y + .01, 2.1), grey('end door', 0xb4aca0, .6))
+            box(wall, (-.24, y - .016, F + .55), (.24, y + .016, 1.98), grey('smoked', 0x3c4854, .7), .01)
         bellows = grey('bellows', 0x151c26, .9)
         # Round as the car is, and a hand smaller; pleated.
         x, z = maglev.section(33).T
@@ -659,8 +661,10 @@ def depth(x):
     return 'near' if x < -.3 else 'far'
 
 
-def car(k, at, lead, inside=True):
-    """A car, stood at `at`: its objects, by what the app moves apart."""
+def car(k, at, lead, inside=True, rear=False):
+    """A car, stood at `at`, or the last of them turned about there (`rear`):
+    its objects, by what the app moves apart."""
+    at = at @ ABOUT if rear else at
     out = {}
 
     def put(kind, me, where=None):
@@ -689,18 +693,20 @@ def car(k, at, lead, inside=True):
             p, n = maglev.surface(P, LEN - q, z)
             for e in (-1, 1):
                 pe, ne = p * [-e, 1, 1], n * [-e, 1, 1]
-                put('lamp', lamp(pe, ne))
+                put('lamp', lamp(pe, ne, rear))
     return out
 
 
-def lamp(p, n):
-    """A round lamp let into the nose: a chrome ring, a bright lens."""
+def lamp(p, n, rear=False):
+    """A round lamp let into the nose: a chrome ring, a bright lens, red behind."""
     p, n = Vector(p.tolist()), Vector(n.tolist())
-    glass = bpy.data.materials.get('lens')
+    lens = 'tail lens' if rear else 'lens'
+    glass = bpy.data.materials.get(lens)
     if glass is None:
-        glass = Mat('lens', 1e-5)
-        glass = glass.close(glass.node('ShaderNodeEmission', {'Color': (.86, .95, 1.), 'Strength': 0. if CAST else pick(5., 26.)}).outputs[0])
-        glass.name = 'lens'
+        glass = Mat(lens, 1e-5)
+        hue, power = ((1., .05, .03), pick(3., 9.)) if rear else ((.86, .95, 1.), pick(5., 26.))
+        glass = glass.close(glass.node('ShaderNodeEmission', {'Color': hue, 'Strength': 0. if CAST else power}).outputs[0])
+        glass.name = lens
     r = maglev.LAMP
     a = rod('ring', [p - n * .05, p + n * .014], r, bpy.data.materials.get('ring') or named(grey('ring', 0xd8e2ec, .15, 1.), 'ring'), sides=36)
     b = rod('lens', [p - n * .02, p + n * .017], r * .80, glass, sides=36)
@@ -716,6 +722,10 @@ def lamp(p, n):
 def named(m, name):
     m.name = name
     return m
+
+
+# The last car is a lead that looks the other way: turned about where it stands.
+ABOUT = Matrix.Translation((0, LEN, 0)) @ Matrix.Rotation(math.pi, 4, 'Z')
 
 
 def place(s0):
@@ -745,7 +755,8 @@ def lamplight(at):
 def train():
     for k in range(int(P.cars)):
         at = place(P.head + k * APART)
-        car(k, at, k == 0)
+        rear = k == P.cars - 1
+        car(k, at, k == 0 or rear, rear=rear)
         if k == 0:
             lamplight(at)
 
@@ -1169,9 +1180,9 @@ def studio():
     # A car where it is seen the best, and the ones before and behind it.
     lead, s0 = P.lead > 0, SEEN
     at = place(s0)
-    here = car(int(P.kind), at, lead, inside=P.part != 'side')
+    here = car(int(P.kind), at, lead or P.rear > 0, inside=P.part != 'side', rear=P.rear > 0)
     for k in (-1, 1):
-        if not (lead and k < 0):
+        if not (lead and k < 0 or P.rear and k > 0):
             for g in car(1, place(s0 + k * APART), False, inside=False).values():
                 for ob in g:
                     ob.visible_camera = False
@@ -1181,8 +1192,11 @@ def studio():
     if P.part == 'side':
         # What it mirrors is left out: the app has it stand still as the car
         # goes by (art.py's `gloss`).
+        # But for the last one's tail, which is round, and keeps its own.
+        show(*(('off', 'lamp') if P.rear else ('shell',)))  # what joins it to the next is drawn on it (art.py's `coach`)
+        if P.rear:
+            keep_floats(f'{OUT}.round', seen_on(cam, at, SIDE, W, H))
         scene.world.cycles_visibility.glossy = False
-        show('shell')                       # what joins it to the next is drawn on it (art.py's `coach`)
         keep_floats(OUT, seen_on(cam, at, SIDE, W, H))
         return
     if P.part == 'flat':
