@@ -576,6 +576,107 @@ def _beyond_a_joke(tokens):
             and _is(tokens, i + 3, "が") and tokens[i + 4].lemma in ("有る", "ある")]
 
 
+def _bound_to(tokens):
+    """〜べくして (勝つべくして勝った)."""
+    return [(tokens[i].start, tokens[i + 2].end) for i in range(1, len(tokens) - 2)
+            if tokens[i].surface == "べく" and tokens[i - 1].pos in ("verb", "auxiliary")
+            and tokens[i + 1].surface == "し" and _is(tokens, i + 2, "て")]
+
+
+def _it_is_laid_down(tokens):
+    """〜ものとする: a clause of a contract or a rule, after the plain
+    present (支払うものとする, 認めないものとします); not a thing supposed
+    (済んだものとする)."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        p = tokens[i - 1]
+        if not (tokens[i].surface in ("もの", "物") and _is(tokens, i + 1, "と") and tokens[i + 2].surface in ("する", "し")
+                and p.pos in ("verb", "auxiliary") and p.lemma not in ("た", "だ") and p.cform.startswith(("連体形", "終止形"))):
+            continue
+        k = i + 2
+        if tokens[k].surface == "する" and _closes(tokens, k + 1):
+            out.append((tokens[i].start, tokens[k].end))
+        elif tokens[k].surface == "し" and k + 1 < len(tokens) and tokens[k + 1].surface in ("ます", "、"):
+            out.append((tokens[i].start, tokens[k + 1].end if tokens[k + 1].surface == "ます" else tokens[k].end))
+    return out
+
+
+def _none_of(nouns, before):
+    """A noun that is denied after a clause (起きたためしがない, 頼んだ覚えは
+    ない, 言われる筋合いはない)."""
+    def rule(tokens):
+        out = []
+        for i in range(1, len(tokens) - 2):
+            if tokens[i].surface not in nouns or not before(tokens[i - 1]):
+                continue
+            k = i + 1
+            if tokens[k].surface in ("で", "じゃ"):
+                k += tokens[k].surface == "で"
+            if k >= len(tokens) - 1 or tokens[k].surface not in ("が", "は", "も", "など", "じゃ"):
+                continue
+            if tokens[k].surface == "など":
+                k += 1
+            if tokens[k + 1].lemma in ("無い", "ない"):
+                out.append((tokens[i].start, tokens[k + 1].end))
+            elif tokens[k + 1].surface == "あり" and k + 3 < len(tokens) and tokens[k + 2].surface == "ませ":
+                out.append((tokens[i].start, tokens[k + 3].end))
+        return out
+    return rule
+
+
+def _cannot_bear_to(tokens):
+    """〜に忍びない, after a verb (見るに忍びない)."""
+    return [(tokens[i].start, tokens[i + 2].end) for i in range(1, len(tokens) - 2)
+            if _is(tokens, i, "に") and tokens[i - 1].pos in ("verb", "noun") and tokens[i + 1].surface in ("忍び", "しのび")
+            and tokens[i + 2].lemma in ("ない", "ず", "ぬ")]
+
+
+def _with_such_a(tokens):
+    """〜をもってすれば, をもってしても: such a power brought to bear."""
+    out = []
+    for i in range(1, len(tokens) - 4):
+        if not (_is(tokens, i, "を") and tokens[i + 1].surface in ("もっ", "以っ", "以") and _is(tokens, i + 2, "て")):
+            continue
+        if tokens[i + 3].surface == "すれ" and tokens[i + 4].surface == "ば":
+            out.append((tokens[i].start, tokens[i + 4].end))
+        elif tokens[i + 3].surface == "し" and _is(tokens, i + 4, "て") and _is(tokens, i + 5, "も"):
+            out.append((tokens[i].start, tokens[i + 5].end))
+    return out
+
+
+def _if_anything(tokens):
+    """〜こそすれ (感謝こそすれ), whose すれ is a concession of old."""
+    return [(tokens[i].start, tokens[i + 1].end) for i in range(1, len(tokens) - 2)
+            if _is(tokens, i, "こそ") and tokens[i + 1].surface == "すれ" and tokens[i + 2].surface not in ("ば", "ど")]
+
+
+def _once_it_is(tokens):
+    """〜ば〜で, 〜たら〜たで, 〜なら〜で: one word said twice, and で
+    (なければないで, 行ったら行ったで)."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        t = tokens[i]
+        if t.surface == "ば":
+            word, k = tokens[i - 1], i + 1
+            if word.surface == "なけれ" and i > 1 and k + 1 < len(tokens) and tokens[k].surface == tokens[i - 2].surface:
+                k += 1                           # (いなければいないで, 行かなければ行かないで)
+            again = tokens[k]
+            if again.surface == word.surface or again.lemma != word.lemma and again.surface[:-1] != word.surface[:-1]:
+                continue                         # (取れれば取れるで: two lemmas to the tagger)
+            k += 1
+        elif t.surface in ("たら", "だら") and i + 3 < len(tokens):
+            if tokens[i + 1].surface != tokens[i - 1].surface or tokens[i + 2].surface not in ("た", "だ"):
+                continue
+            k = i + 3
+        elif t.surface == "なら" and tokens[i + 1].surface == tokens[i - 1].surface:
+            k = i + 2
+        else:
+            continue
+        if k < len(tokens) and tokens[k].surface == "で":
+            out.append(((t.start, t.end), (tokens[k].start, tokens[k].end)))
+    return out
+
+
 RULES = {
     "あげる／もらう／くれる": _give_and_get,
     "でも／だけど": _but_opening,
@@ -605,6 +706,15 @@ RULES = {
     "〜を機に": _on_the_occasion,
     "〜てたまるか": _no_way_i_will,
     "〜に至るまで／〜に至っては": _down_to,
+    "〜べくして": _bound_to,
+    "〜ものとする": _it_is_laid_down,
+    "〜ためしがない": _none_of(("ためし", "例し", "試し"), lambda p: p.surface in ("た", "だ")),
+    "〜覚えはない": _none_of(("覚え", "おぼえ"), lambda p: p.pos in ("verb", "auxiliary") and p.surface not in ("て", "で")),
+    "〜筋合いはない": _none_of(("筋合い", "すじ合い", "すじあい"), lambda p: p.pos in ("verb", "auxiliary")),
+    "〜に忍びない": _cannot_bear_to,
+    "〜をもってすれば": _with_such_a,
+    "〜こそすれ": _if_anything,
+    "〜ば〜で": _once_it_is,
     "〜にもほどがある": _beyond_a_joke,
     "〜だの〜だの": _this_and_that,
     "〜なりとも": _if_only,
@@ -625,5 +735,7 @@ RULE_ONLY = frozenset({
     "〜といった", "〜てみせる", "したがって", "かえって", "〜ては〜ては",
     "さぞ〜だろう／さぞ〜でしょう", "〜べし", "〜もなにも",
     "〜かぎりだ", "〜ともあろう", "〜たらしめる", "〜を機に", "〜てたまるか", "〜に至るまで／〜に至っては",
+    "〜べくして", "〜ものとする", "〜ためしがない", "〜覚えはない", "〜筋合いはない", "〜に忍びない",
+    "〜をもってすれば", "〜こそすれ", "〜ば〜で",
     "〜にもほどがある", "〜だの〜だの", "〜なりとも", "〜ようによっては", "〜としたことが",
 })
