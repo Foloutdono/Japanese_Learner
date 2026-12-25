@@ -55,7 +55,7 @@ from study.grammar_match import contains_pattern, verifiable
 from study.morphology import tokenize
 
 # Bumped when the payload's shape or its seeding changes.
-TOUR_REV = 37  # 37: audits #674 #684 -- しかし's scene reads a composition aloud, けど is のに's twin and never its wrong choice, ば refuses a request only after an action, みたいだ concludes too; 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
+TOUR_REV = 38  # 38: plan 364 -- a hundred new points join the levels (the fillers move), the vague glosses are said plainly, and a guess names no point by its own letters; 37: audits #674 #684 -- しかし's scene reads a composition aloud, けど is のに's twin and never its wrong choice, ば refuses a request only after an action, みたいだ concludes too; 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
 # 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
 # 31: plan 346 -- the audit's tour fixes (a scene whose learner lectures, a twist's why)
 # 30: plan 334 -- what the corrected source still said
@@ -177,10 +177,21 @@ def _chain(entry: dict, look: list[dict]) -> list[str] | None:
     return [head, written]
 
 
+_JAPANESE_RUN = re.compile(r"[ぁ-ゖァ-ヶ一-鿿々ー]+")
+
+
+def _unnamed(text: str, pattern: str) -> str:
+    """A gloss with the point's own letters taken out: 「あります for
+    things, います for the living」 beside a lit あります was answered by the
+    eye (plan 364). What a gloss says of another point (unlike と) stays."""
+    named = pattern.replace("〜", "")
+    return _JAPANESE_RUN.sub(lambda m: "…" if m.group() in named else m.group(), text)
+
+
 def _guesses(level: str, entry: dict, look: list[dict], lang: str) -> list[dict]:
     pattern = entry["pattern"]
     meaning = gloss(entry, lang)
-    options = [{"text": meaning, "correct": True}]
+    options = [{"text": _unnamed(meaning, pattern), "correct": True}]
     seen = {_norm(meaning)}
     named = {pattern}
     for rival in entry.get("compare", []):
@@ -194,7 +205,7 @@ def _guesses(level: str, entry: dict, look: list[dict], lang: str) -> list[dict]
             continue
         seen.add(_norm(text))
         options.append({
-            "text": text,
+            "text": _unnamed(text, r_entry["pattern"]),
             "correct": False,
             "pattern": r_entry["pattern"],
             "furigana": pattern_furigana(r_entry["pattern"], r_entry.get("reading")),
@@ -227,7 +238,7 @@ def _guesses(level: str, entry: dict, look: list[dict], lang: str) -> list[dict]
             continue
         seen.add(_norm(text))
         options.append({
-            "text": text,
+            "text": _unnamed(text, g["pattern"]),
             "correct": False,
             "pattern": g["pattern"],
             "furigana": pattern_furigana(g["pattern"], g.get("reading")),

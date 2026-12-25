@@ -15,7 +15,7 @@ from core.db import db_conn
 from study.grammar_detect import hits
 from study.grammar_examples import BLANK
 from study.grammar_tour import (
-    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, lit_spans, tour_payload,
+    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, _unnamed, lit_spans, tour_payload,
 )
 
 # The points no example of which the detector or the stems can light,
@@ -91,7 +91,7 @@ def test_the_guesses_hold_the_meaning_once_and_answer_every_rival():
         if tour is None:
             continue
         right = [g for g in tour["guesses"] if g["correct"]]
-        assert len(right) == 1 and right[0]["text"] == gloss(entry, "fr")
+        assert len(right) == 1 and right[0]["text"] == _unnamed(gloss(entry, "fr"), entry["pattern"])
         texts = [g["text"].strip().lower() for g in tour["guesses"]]
         assert len(texts) == len(set(texts)), entry["pattern"]
         lines = {r["pattern"]: localise(r, "fr") for r in entry.get("compare", [])}
@@ -109,6 +109,14 @@ def test_the_guesses_hold_the_meaning_once_and_answer_every_rival():
                 assert guess["pattern"] in {e["pattern"] for e in GRAMMAR_POINTS_BY_LEVEL[level]}
                 for item in tour["look"]:
                     assert guess["pattern"] not in {h["pattern"] for h in hits(item["jp"])}
+
+
+def test_no_guess_is_answered_by_its_own_letters():
+    """The point is lit in the sentence, so a gloss that writes it is the
+    answer at a glance (plan 364)."""
+    assert _unnamed("there is/are — あります for things, います for the living", "〜があります／います") \
+        == "there is/are — … for things, … for the living"
+    assert _unnamed("and — an open-ended list, unlike と", "や") == "and — an open-ended list, unlike と"
 
 
 def test_a_point_with_rivals_offers_at_least_one_of_them():

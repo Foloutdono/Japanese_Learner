@@ -578,10 +578,10 @@
     "structure_es": "もし + … + verbo en た + ら ・ もし + … + sustantivo ・ adjetivo な + だったら",
     "structure_id": "もし + … + kata kerja bentuk た + ら ・ もし + … + kata benda ・ kata sifat な + だったら",
     "meaning": {
-      "en": "if (just supposing) …: もし warns that it is only an « if »",
-      "fr": "si jamais… : もし annonce que ce n'est qu'une supposition",
-      "es": "si acaso…: もし avisa que es solo una suposición",
-      "id": "kalau misalnya…: もし memberi tahu bahwa ini hanya pengandaian"
+      "en": "if, just supposing …: a warning that it is only an « if »",
+      "fr": "si jamais … : on annonce que ce n'est qu'une supposition",
+      "es": "si acaso …: avisa que es solo una suposición",
+      "id": "kalau misalnya …: tanda bahwa ini hanya pengandaian"
     },
     "steps": [
       {
@@ -849,10 +849,10 @@
             "たとえよくても、ここにすわりません。"
           ],
           "why": {
-            "en": "もしよかったら, « if it suits you », leaves the choice open. The second asks for tidying up, the third refuses to sit.",
-            "fr": "もしよかったら, « si ça te va », laisse le choix. La deuxième demande de ranger, la troisième refuse.",
-            "es": "もしよかったら, «si te parece bien», deja elegir. La segunda pide ordenar, la tercera se niega.",
-            "id": "もしよかったら, \"kalau berkenan\", memberi pilihan. Yang kedua mengajak beres-beres, yang ketiga menolak."
+            "en": "もしよかったら, « if it suits you », leaves the choice open. かたづけませんか asks for tidying up, and たとえよくても … すわりません refuses to sit.",
+            "fr": "もしよかったら, « si ça te va », laisse le choix. かたづけませんか demande de ranger, et たとえよくても … すわりません refuse de s'asseoir.",
+            "es": "もしよかったら, «si te parece bien», deja elegir. かたづけませんか pide ordenar, y たとえよくても … すわりません se niega a sentarse.",
+            "id": "もしよかったら, \"kalau berkenan\", memberi pilihan. かたづけませんか mengajak beres-beres, dan たとえよくても … すわりません menolak duduk."
           }
         },
         {
@@ -18059,10 +18059,10 @@
       },
       {
         "kind": "careful",
-        "en": "〜た closes an event, 〜ていた films it from inside: 三時に来た (they came at three), 三時に来ていた (at three they were already there).",
-        "fr": "〜た ferme un événement, 〜ていた le filme de l'intérieur : 三時に来た (il est arrivé à trois heures), 三時に来ていた (à trois heures, il était déjà là).",
-        "es": "〜た cierra un suceso, 〜ていた lo filma por dentro: 三時に来た (llegó a las tres), 三時に来ていた (a las tres ya estaba ahí).",
-        "id": "〜た menutup suatu kejadian, 〜ていた merekamnya dari dalam: 三時に来た (datang jam tiga), 三時に来ていた (jam tiga sudah ada di sana)."
+        "en": "〜た closes an event, 〜ていた films it from inside: 三時に来た (they came at three), 三時にはもう来ていた (at three they were already there).",
+        "fr": "〜た ferme un événement, 〜ていた le filme de l'intérieur : 三時に来た (il est arrivé à trois heures), 三時にはもう来ていた (à trois heures, il était déjà là).",
+        "es": "〜た cierra un suceso, 〜ていた lo filma por dentro: 三時に来た (llegó a las tres), 三時にはもう来ていた (a las tres ya estaba ahí).",
+        "id": "〜た menutup suatu kejadian, 〜ていた merekamnya dari dalam: 三時に来た (datang jam tiga), 三時にはもう来ていた (jam tiga sudah ada di sana)."
       }
     ],
     "compare": [
@@ -18104,11 +18104,11 @@
         "id": "Waktu kecil, saya tinggal di dekat laut."
       },
       {
-        "jp": "ごめん、音楽を聞いていて、聞こえなかった。何してた？",
-        "en": "Sorry, I was listening to music and didn't hear. What were you doing?",
-        "fr": "Pardon, j'écoutais de la musique, je n'ai pas entendu. Tu faisais quoi ?",
-        "es": "Perdón, estaba oyendo música y no escuché. ¿Qué hacías?",
-        "id": "Maaf, aku sedang dengar musik, jadi tidak dengar. Tadi kamu sedang apa?",
+        "jp": "ごめん、音楽を聞いていて、聞こえなかった。何て言ってた？",
+        "en": "Sorry, I was listening to music and didn't hear. What were you saying?",
+        "fr": "Pardon, j'écoutais de la musique, je n'ai pas entendu. Tu disais quoi ?",
+        "es": "Perdón, estaba oyendo música y no escuché. ¿Qué decías?",
+        "id": "Maaf, aku sedang dengar musik, jadi tidak dengar. Tadi kamu bilang apa?",
         "register": "casual"
       }
     ],
@@ -18439,12 +18439,12 @@
         }
       },
       {
-        "jp": "へやに入ると、花がたくさん＿＿＿。だれが持ってきたのだろう。",
+        "jp": "へやに入ると、知らない人がたくさん＿＿＿。だれがよんだのだろう。",
         "tr": {
-          "en": "When I went into the room, there were lots of flowers set out. Who had brought them?",
-          "fr": "En entrant dans la pièce, j'ai trouvé plein de fleurs arrivées là. Qui les avait apportées ?",
-          "es": "Al entrar en el cuarto, había llegado un montón de flores. ¿Quién las habría traído?",
-          "id": "Waktu aku masuk kamar, banyak bunga sudah ada di sana. Siapa yang membawanya, ya?"
+          "en": "When I went into the room, a lot of people I didn't know were there. Who had invited them?",
+          "fr": "En entrant dans la pièce, j'ai trouvé plein de gens que je ne connaissais pas. Qui les avait invités ?",
+          "es": "Al entrar en el cuarto, había muchas personas que no conocía. ¿Quién las habría invitado?",
+          "id": "Waktu aku masuk kamar, sudah ada banyak orang yang tidak kukenal. Siapa yang mengundang mereka, ya?"
         },
         "choices": [
           "来ていた",
@@ -18452,10 +18452,10 @@
           "来ている"
         ],
         "why": {
-          "en": "You found them there: the state, in the past, is ていた. 来ている would still be going on now, and 来よう is « let's come ».",
-          "fr": "Tu les as trouvées là : l'état, au passé, est ていた. 来ている vaudrait encore maintenant, et 来よう est « venons ».",
-          "es": "Las encontraste ahí: el estado, en pasado, es ていた. 来ている valdría aún ahora, y 来よう es «vengamos».",
-          "id": "Kamu menemukannya sudah di sana: keadaan di masa lampau adalah ていた. 来ている masih berlaku sekarang, dan 来よう berarti \"ayo datang\"."
+          "en": "They were already there: the state, in the past, is ていた. 来ている would still be going on now, and 来よう is « let's come ».",
+          "fr": "Ils étaient déjà là : l'état, au passé, est ていた. 来ている vaudrait encore maintenant, et 来よう est « venons ».",
+          "es": "Ya estaban ahí: el estado, en pasado, es ていた. 来ている valdría aún ahora, y 来よう es «vengamos».",
+          "id": "Mereka sudah ada di sana: keadaan di masa lampau adalah ていた. 来ている masih berlaku sekarang, dan 来よう berarti \"ayo datang\"."
         },
         "slips": [
           "来ている"
@@ -23776,10 +23776,10 @@
     "structure_es": "forma simple + んだよ ／ forma simple + んだね",
     "structure_id": "bentuk biasa + んだよ ／ bentuk biasa + んだね",
     "meaning": {
-      "en": "んだよ: \"the thing is, …\"; んだね: \"so … , I see\"",
-      "fr": "んだよ : « c'est que… » ; んだね : « alors… , je vois »",
-      "es": "んだよ: «es que…»; んだね: «así que… , ya veo»",
-      "id": "んだよ: \"soalnya…\"; んだね: \"jadi… , ya\""
+      "en": "« the thing is, … » to explain; « so … , I see » to take it in",
+      "fr": "« c'est que … » pour expliquer ; « alors … , je vois » pour en prendre acte",
+      "es": "«es que …» para explicar; «así que …, ya veo» para tomar nota",
+      "id": "\"soalnya …\" untuk menjelaskan; \"jadi …, ya\" untuk menanggapi"
     },
     "parts": [
       "〜んです／〜のです",
@@ -24834,10 +24834,10 @@
     "structure_es": "forma simple + かい ・ sustantivo ・ adjetivo な + かい ・ palabra interrogativa … + だい",
     "structure_id": "bentuk biasa + かい ・ kata benda ・ kata sifat な + かい ・ kata tanya … + だい",
     "meaning": {
-      "en": "a question in a warm, older or manly voice: かい for yes or no, だい with a question word",
-      "fr": "une question d'un ton chaleureux, d'aîné ou masculin : かい pour oui ou non, だい avec un mot interrogatif",
-      "es": "pregunta con voz cálida, mayor o masculina: かい para sí o no, だい con palabra interrogativa",
-      "id": "pertanyaan bernada hangat, tua, atau maskulin: かい untuk ya/tidak, だい dengan kata tanya"
+      "en": "a question in a warm, older or manly voice",
+      "fr": "une question d'un ton chaleureux, d'aîné ou masculin",
+      "es": "una pregunta con voz cálida, mayor o masculina",
+      "id": "pertanyaan bernada hangat, tua, atau maskulin"
     },
     "register": "casual",
     "steps": [
@@ -25017,10 +25017,10 @@
             "自分でやってみてもいいよ。"
           ],
           "why": {
-            "en": "Yes or no after a verb: かい. だい needs a question word, and the last one gives leave without asking.",
-            "fr": "Oui ou non après un verbe : かい. だい demande un mot interrogatif, et la dernière permet sans demander.",
-            "es": "Sí o no tras un verbo: かい. だい pide una palabra interrogativa, y la última da permiso sin preguntar.",
-            "id": "Ya atau tidak setelah kata kerja: かい. だい butuh kata tanya, dan yang terakhir memberi izin tanpa bertanya."
+            "en": "Yes or no after a verb: かい. だい needs a question word, and やってみてもいいよ gives leave without asking.",
+            "fr": "Oui ou non après un verbe : かい. だい demande un mot interrogatif, et やってみてもいいよ permet sans demander.",
+            "es": "Sí o no tras un verbo: かい. だい pide una palabra interrogativa, y やってみてもいいよ da permiso sin preguntar.",
+            "id": "Ya atau tidak setelah kata kerja: かい. だい butuh kata tanya, dan やってみてもいいよ memberi izin tanpa bertanya."
           }
         }
       },
@@ -25185,7 +25185,7 @@
         }
       },
       {
-        "jp": "くん、このあたりの人＿＿＿。駅はどっちだい。",
+        "jp": "きみ、このあたりの人＿＿＿。駅はどっちだい。",
         "tr": {
           "en": "Say, are you from around here? Which way is the station?",
           "fr": "Dis, tu es d'ici ? La gare, c'est de quel côté ?",
@@ -26615,10 +26615,10 @@
           "まいりたい"
         ],
         "why": {
-          "en": "You receive the favour from the professor: いただきたい. さしあげたい would be your favour to them, and まいりたい is not said after て.",
-          "fr": "Tu reçois le service du professeur : いただきたい. さしあげたい serait ton service à toi, et まいりたい ne suit pas て.",
-          "es": "Recibes el favor del profesor: いただきたい. さしあげたい sería tu favor hacia él, y まいりたい no sigue a て aquí.",
-          "id": "Kamu menerima bantuan dari sang profesor: いただきたい. さしあげたい bantuanmu untuknya, dan まいりたい tidak dipakai di sini."
+          "en": "You receive the favour from the professor: いただきたい. さしあげたい would be your favour to them, and まいりたい is humble: it speaks of you, not of the professor's coming.",
+          "fr": "Tu reçois le service du professeur : いただきたい. さしあげたい serait ton service à toi, et まいりたい, humble, parle de toi, pas de la venue du professeur.",
+          "es": "Recibes el favor del profesor: いただきたい. さしあげたい sería tu favor hacia él, y まいりたい, humilde, habla de ti, no de su venida.",
+          "id": "Kamu menerima bantuan dari sang profesor: いただきたい. さしあげたい bantuanmu untuknya, dan まいりたい, bentuk merendah, bicara tentang dirimu, bukan kedatangannya."
         }
       },
       {
@@ -30926,13 +30926,13 @@
         "choices": [
           "よね",
           "よ",
-          "な"
+          "のに"
         ],
         "why": {
-          "en": "You check what you remember: よね. よ would inform the other, and no question follows it; な wishes or forbids.",
-          "fr": "Tu vérifies ton souvenir : よね. よ informerait l'autre, sans question possible ; な souhaite ou interdit.",
-          "es": "Compruebas lo que recuerdas: よね. よ informaría al otro, sin pregunta posible; な desea o prohíbe.",
-          "id": "Kamu memastikan ingatanmu: よね. よ memberi tahu orang lain, bukan bertanya; な mengharapkan atau melarang."
+          "en": "You check what you remember: よね. よ would inform the other, and no question follows it; のに would complain.",
+          "fr": "Tu vérifies ton souvenir : よね. よ informerait l'autre, sans question possible ; のに serait un reproche.",
+          "es": "Compruebas lo que recuerdas: よね. よ informaría al otro, sin pregunta posible; のに sería una queja.",
+          "id": "Kamu memastikan ingatanmu: よね. よ memberi tahu orang lain, bukan bertanya; のに akan menjadi keluhan."
         }
       },
       {
@@ -31967,10 +31967,10 @@
       },
       {
         "kind": "careful",
-        "en": "Only から closes it: 〜のでだ is not said. And do not stop at から: 来なかったのは、いそがしかったから。 is speech, the だ dropped.",
-        "fr": "Seul から la ferme : 〜のでだ ne se dit pas. S'arrêter sur から, 来なかったのは、いそがしかったから。, c'est de l'oral, le だ tombé.",
-        "es": "Solo から la cierra: 〜のでだ no se dice. Acabar en から, 来なかったのは、いそがしかったから。, es lengua hablada, sin だ.",
-        "id": "Hanya から yang menutupnya: 〜のでだ tidak dipakai. Berhenti di から, 来なかったのは、いそがしかったから。, adalah ragam lisan, だ-nya hilang."
+        "en": "Not ので: 〜のでだ is not said. And do not stop at から: 来なかったのは、いそがしかったから。 is speech, the だ dropped.",
+        "fr": "Pas ので : 〜のでだ ne se dit pas. S'arrêter sur から, 来なかったのは、いそがしかったから。, c'est de l'oral, le だ tombé.",
+        "es": "No ので: 〜のでだ no se dice. Acabar en から, 来なかったのは、いそがしかったから。, es lengua hablada, sin だ.",
+        "id": "Bukan ので: 〜のでだ tidak dipakai. Berhenti di から, 来なかったのは、いそがしかったから。, adalah ragam lisan, だ-nya hilang."
       }
     ],
     "compare": [
@@ -32134,10 +32134,10 @@
         {
           "kind": "meaning",
           "ask": {
-            "en": "Why did the speaker study all night?",
-            "fr": "Pourquoi la personne a-t-elle étudié toute la nuit ?",
-            "es": "¿Por qué estudió toda la noche?",
-            "id": "Mengapa ia belajar semalaman?"
+            "en": "Why did the speaker not sleep?",
+            "fr": "Pourquoi la personne n'a-t-elle pas dormi ?",
+            "es": "¿Por qué no durmió?",
+            "id": "Mengapa ia tidak tidur?"
           },
           "jp": "ねなかったのは、テストがこわかったからだ。",
           "tr": {
@@ -32299,10 +32299,10 @@
           "のに"
         ],
         "why": {
-          "en": "Before だ only から can close the reason. ので and のに must be followed by a clause.",
-          "fr": "Devant だ, seul から peut fermer la raison. ので et のに doivent être suivis d'une proposition.",
-          "es": "Ante だ solo から puede cerrar la razón. ので y のに deben ir seguidos de una oración.",
-          "id": "Sebelum だ hanya から yang bisa menutup alasan. ので dan のに harus diikuti klausa."
+          "en": "Of the three, only から can stand before だ. ので and のに must be followed by a clause.",
+          "fr": "Des trois, seul から peut se placer devant だ. ので et のに doivent être suivis d'une proposition.",
+          "es": "De los tres, solo から puede ir ante だ. ので y のに deben ir seguidos de una oración.",
+          "id": "Dari ketiganya, hanya から yang bisa berdiri sebelum だ. ので dan のに harus diikuti klausa."
         }
       },
       {
@@ -37689,21 +37689,21 @@
             "id": "Saya beli ponsel baru. Bagus, kan?"
           },
           "task": {
-            "en": "Ask her to let you have a look.",
-            "fr": "Demande-lui de te laisser le regarder.",
-            "es": "Pídele que te deje verlo.",
-            "id": "Minta agar kamu boleh melihatnya."
+            "en": "Ask her to let you try it.",
+            "fr": "Demande-lui de te laisser l'essayer.",
+            "es": "Pídele que te deje probarlo.",
+            "id": "Minta agar kamu boleh mencobanya."
           },
           "choices": [
-            "ちょっと見させてくれませんか。",
-            "ちょっと見てくれませんか。",
-            "ちょっと見てあげませんか。"
+            "ちょっと使わせてくれませんか。",
+            "ちょっと使ってくれませんか。",
+            "ちょっと使ってあげませんか。"
           ],
           "why": {
-            "en": "You do the looking: 見させて. With 見てくれませんか she would be the one to look.",
-            "fr": "C'est toi qui regardes : 見させて. Avec 見てくれませんか, c'est elle qui regarderait.",
-            "es": "Quien mira eres tú: 見させて. Con 見てくれませんか miraría ella.",
-            "id": "Kamu yang melihat: 見させて. Dengan 見てくれませんか, dialah yang melihat."
+            "en": "You do the using: 使わせて. With 使ってくれませんか she would be the one to use it.",
+            "fr": "C'est toi qui t'en sers : 使わせて. Avec 使ってくれませんか, c'est elle qui s'en servirait.",
+            "es": "Quien lo usa eres tú: 使わせて. Con 使ってくれませんか lo usaría ella.",
+            "id": "Kamu yang memakainya: 使わせて. Dengan 使ってくれませんか, dialah yang memakainya."
           }
         }
       },
@@ -39015,15 +39015,15 @@
   },
   {
     "pattern": "〜てくれ／〜てちょうだい",
-    "structure": "verb て-form + くれ ・ verb て-form + ちょうだい ・ verb ない-form + でくれ ・ でちょうだい",
-    "structure_fr": "verbe en て + くれ ・ verbe en て + ちょうだい ・ verbe en ない + でくれ ・ でちょうだい",
-    "structure_es": "verbo en て + くれ ・ verbo en て + ちょうだい ・ verbo en ない + でくれ ・ でちょうだい",
-    "structure_id": "kata kerja bentuk て + くれ ・ kata kerja bentuk て + ちょうだい ・ kata kerja bentuk ない + でくれ ・ でちょうだい",
+    "structure": "verb て-form + くれ ・ ちょうだい ／ verb ない-form + で + くれ ・ ちょうだい",
+    "structure_fr": "verbe forme en て + くれ ・ ちょうだい ／ verbe forme en ない + で + くれ ・ ちょうだい",
+    "structure_es": "verbo en forma て + くれ ・ ちょうだい ／ verbo en forma ない + で + くれ ・ ちょうだい",
+    "structure_id": "kata kerja bentuk て + くれ ・ ちょうだい ／ kata kerja bentuk ない + で + くれ ・ ちょうだい",
     "meaning": {
-      "en": "a blunt request: くれ is rough and manly, ちょうだい familiar and affectionate",
-      "fr": "demande directe : くれ est rude et masculin, ちょうだい familier et affectueux",
-      "es": "petición directa: くれ es ruda y masculina, ちょうだい familiar y cariñosa",
-      "id": "permintaan langsung: くれ kasar dan maskulin, ちょうだい akrab dan sayang"
+      "en": "a blunt request: rough and manly, or familiar and affectionate",
+      "fr": "une demande directe : rude et masculine, ou familière et affectueuse",
+      "es": "una petición directa: ruda y masculina, o familiar y cariñosa",
+      "id": "permintaan langsung: kasar dan maskulin, atau akrab dan sayang"
     },
     "register": "casual",
     "parts": [
@@ -39188,7 +39188,7 @@
         "ask": {
           "cue": {
             "who": "them",
-            "jp": "あしたの駅つた、ぼくも走ってもいいかな。",
+            "jp": "あしたのリレー、ぼくも走ってもいいかな。",
             "en": "Could I run in tomorrow's relay too?",
             "fr": "Je peux courir le relais demain, moi aussi ?",
             "es": "¿Puedo correr yo también el relevo mañana?",
@@ -51150,10 +51150,10 @@
             "雨の中、待たせてごめんなさいね。"
           ],
           "why": {
-            "en": "They waited, for you: 待ってくれて. 待たせてくれて thanks them for letting you make them wait, and the last line apologises.",
-            "fr": "Il a attendu, pour toi : 待ってくれて. 待たせてくれて le remercierait de t'avoir laissé le faire attendre, et la dernière phrase s'excuse.",
-            "es": "Esperó, por ti: 待ってくれて. 待たせてくれて le agradecería que te dejara hacerlo esperar, y la última frase se disculpa.",
-            "id": "Ia menunggu, untukmu: 待ってくれて. 待たせてくれて berterima kasih karena boleh membuatnya menunggu, dan kalimat terakhir minta maaf."
+            "en": "They waited, for you: 待ってくれて. 待たせてくれて thanks them for letting you make them wait, and ごめんなさいね apologises.",
+            "fr": "On t'a attendu, pour toi : 待ってくれて. 待たせてくれて remercierait de t'avoir laissé faire attendre, et ごめんなさいね s'excuse.",
+            "es": "Esperó, por ti: 待ってくれて. 待たせてくれて le agradecería que te dejara hacerlo esperar, y ごめんなさいね se disculpa.",
+            "id": "Ia menunggu, untukmu: 待ってくれて. 待たせてくれて berterima kasih karena boleh membuatnya menunggu, dan ごめんなさいね meminta maaf."
           }
         },
         {
@@ -54811,321 +54811,6 @@
     }
   },
   {
-    "pattern": "〜目",
-    "reading": "〜め",
-    "structure": "number + counter + 目",
-    "structure_reading": "number + counter + め",
-    "structure_fr": "nombre + compteur + 目",
-    "structure_es": "número + contador + 目",
-    "structure_id": "angka + kata bantu bilangan + 目",
-    "meaning": {
-      "en": "the …th, in order: 二つ目 the second",
-      "fr": "le énième, dans l'ordre : 二つ目 le deuxième",
-      "es": "el enésimo, en orden: 二つ目 el segundo",
-      "id": "yang ke-…, dalam urutan: 二つ目 yang kedua"
-    },
-    "steps": [
-      {
-        "kind": "rule",
-        "en": "A counter counts; add **目** and it ranks. 二つ is two of them, 二つ目 the second one. 三人目 the third person, 五年目 the fifth year, 一度目 the first time.",
-        "fr": "Un compteur compte ; ajoute **目** et il classe. 二つ, c'est deux ; 二つ目, le deuxième. 三人目 la troisième personne, 五年目 la cinquième année, 一度目 la première fois.",
-        "es": "Un contador cuenta; añade **目** y ordena. 二つ son dos; 二つ目, el segundo. 三人目 la tercera persona, 五年目 el quinto año, 一度目 la primera vez.",
-        "id": "Kata bantu bilangan menghitung; tambah **目** dan jadilah urutan. 二つ berarti dua, 二つ目 yang kedua. 三人目 orang ketiga, 五年目 tahun kelima, 一度目 pertama kali."
-      },
-      {
-        "kind": "use",
-        "en": "- Directions: 二つ目の駅でおります.\n- How many times: きょうとは三度目です.\n- How long it's been: 日本に来て二年目です.",
-        "fr": "- Un itinéraire : 二つ目の駅でおります.\n- Combien de fois : きょうとは三度目です.\n- Depuis quand : 日本に来て二年目です.",
-        "es": "- Indicaciones: 二つ目の駅でおります.\n- Cuántas veces: きょうとは三度目です.\n- Cuánto hace: 日本に来て二年目です.",
-        "id": "- Petunjuk jalan: 二つ目の駅でおります.\n- Ke berapa kali: きょうとは三度目です.\n- Sudah berapa lama: 日本に来て二年目です."
-      },
-      {
-        "kind": "careful",
-        "en": "二年目 is the second year, still running; 二年 is two whole years. Someone in their 二年目 has not done two years yet.",
-        "fr": "二年目 est la deuxième année, en cours ; 二年, deux ans entiers. Qui est en 二年目 n'a pas encore fait deux ans.",
-        "es": "二年目 es el segundo año, en curso; 二年 son dos años enteros. Quien está en 二年目 aún no cumple dos años.",
-        "id": "二年目 adalah tahun kedua yang sedang berjalan; 二年 dua tahun penuh. Orang di 二年目 belum genap dua tahun."
-      }
-    ],
-    "compare": [
-      {
-        "pattern": "助数詞 〜つ／〜人／〜枚",
-        "en": "The bare counter says how many; 目 says which one in the row.",
-        "fr": "Le compteur seul dit combien ; 目 dit lequel dans l'ordre.",
-        "es": "El contador solo dice cuántos; 目 dice cuál en el orden.",
-        "id": "Kata bantu saja mengatakan berapa; 目 mengatakan yang ke berapa."
-      },
-      {
-        "pattern": "〜おきに",
-        "en": "おきに skips (every third day); 目 points at one place in the row.",
-        "fr": "おきに saute (un jour sur trois) ; 目 montre une place dans la série.",
-        "es": "おきに salta (cada tercer día); 目 señala un lugar en la serie.",
-        "id": "おきに melompati (tiap tiga hari); 目 menunjuk satu tempat dalam urutan."
-      }
-    ],
-    "examples": [
-      {
-        "jp": "二つ目のかどを右にまがってください。",
-        "en": "Turn right at the second corner.",
-        "fr": "Tournez à droite au deuxième coin.",
-        "es": "Doble a la derecha en la segunda esquina.",
-        "id": "Belok kanan di tikungan kedua."
-      },
-      {
-        "jp": "日本に来るのは三度目です。",
-        "en": "This is my third time in Japan.",
-        "fr": "C'est la troisième fois que je viens au Japon.",
-        "es": "Es la tercera vez que vengo a Japón.",
-        "id": "Ini ketiga kalinya aku ke Jepang."
-      },
-      {
-        "jp": "前から五人目の人が私の兄です。",
-        "en": "The fifth person from the front is my brother.",
-        "fr": "La cinquième personne en partant de devant est mon frère.",
-        "es": "La quinta persona desde adelante es mi hermano.",
-        "id": "Orang kelima dari depan adalah kakakku.",
-        "contrast": true
-      },
-      {
-        "jp": "この会社に入って、今年で四年目だ。",
-        "en": "This is my fourth year with this company.",
-        "fr": "C'est ma quatrième année dans cette entreprise.",
-        "es": "Este es mi cuarto año en esta empresa.",
-        "id": "Ini tahun keempatku di perusahaan ini."
-      }
-    ],
-    "tour": {
-      "twists": [
-        {
-          "notion": {
-            "en": "三年目 is not three years",
-            "fr": "三年目 n'est pas trois ans",
-            "es": "三年目 no son tres años",
-            "id": "三年目 bukan tiga tahun"
-          },
-          "jp": "この町に住んで、三年目です。",
-          "tr": {
-            "en": "This is my third year living in this town.",
-            "fr": "C'est ma troisième année dans cette ville.",
-            "es": "Es mi tercer año en esta ciudad.",
-            "id": "Ini tahun ketigaku tinggal di kota ini."
-          },
-          "ask": {
-            "en": "How long has the speaker lived there?",
-            "fr": "Depuis combien de temps y vit-elle ?",
-            "es": "¿Cuánto hace que vive ahí?",
-            "id": "Sudah berapa lama ia tinggal di sana?"
-          },
-          "choices": [
-            {
-              "en": "More than two years, under three.",
-              "fr": "Plus de deux ans, moins de trois.",
-              "es": "Más de dos años, menos de tres.",
-              "id": "Lebih dari dua tahun, kurang dari tiga."
-            },
-            {
-              "en": "Three full years, not a day less.",
-              "fr": "Trois ans entiers, pas un jour de moins.",
-              "es": "Tres años completos, ni un día menos.",
-              "id": "Tiga tahun penuh, tidak kurang sehari pun."
-            },
-            {
-              "en": "One year, with two more to come.",
-              "fr": "Un an, et encore deux à venir.",
-              "es": "Un año, y faltan otros dos.",
-              "id": "Satu tahun, masih dua tahun lagi."
-            }
-          ],
-          "why": {
-            "en": "三年目 is the third year, still going. Three whole years would be 三年になりました.",
-            "fr": "三年目 est la troisième année, en cours. Trois ans entiers seraient 三年になりました.",
-            "es": "三年目 es el tercer año, en curso. Tres años enteros serían 三年になりました.",
-            "id": "三年目 adalah tahun ketiga yang masih berjalan. Tiga tahun penuh: 三年になりました."
-          },
-          "kind": "trap"
-        }
-      ],
-      "scene": {
-        "place": "車内",
-        "lines": [
-          {
-            "who": "me",
-            "jp": "すみません、東山はつぎの駅ですか。",
-            "en": "Excuse me, is Higashiyama the next station?",
-            "fr": "Excusez-moi, Higashiyama, c'est la prochaine gare ?",
-            "es": "Disculpe, ¿Higashiyama es la próxima estación?",
-            "id": "Permisi, Higashiyama itu stasiun berikutnya?"
-          },
-          {
-            "who": "them",
-            "jp": "いいえ、ここから三つ目ですよ。",
-            "en": "No, it's the third one from here.",
-            "fr": "Non, c'est la troisième à partir d'ici.",
-            "es": "No, es la tercera desde aquí.",
-            "id": "Bukan, stasiun ketiga dari sini."
-          }
-        ],
-        "them": {
-          "en": "The woman in the next seat",
-          "fr": "La voisine de siège",
-          "es": "La señora de al lado",
-          "id": "Ibu di kursi sebelah"
-        },
-        "note": {
-          "en": "三つ目 counts the stops and lands on one: the third.",
-          "fr": "三つ目 compte les arrêts et en désigne un : le troisième.",
-          "es": "三つ目 cuenta las paradas y señala una: la tercera.",
-          "id": "三つ目 menghitung pemberhentian dan menunjuk satu: yang ketiga."
-        },
-        "ask": {
-          "cue": {
-            "who": "them",
-            "jp": "お兄さん、すしははじめて？よく食べるねえ。",
-            "en": "First time having sushi? You eat well!",
-            "fr": "C'est ta première fois, les sushis ? Tu as bon appétit !",
-            "es": "¿Primera vez que comes sushi? ¡Qué apetito!",
-            "id": "Baru pertama makan sushi? Lahap, ya!"
-          },
-          "task": {
-            "en": "Tell the cook the plate you're on is your fifth.",
-            "fr": "Dis au cuisinier que tu en es à ta cinquième assiette.",
-            "es": "Dile al cocinero que vas por el quinto plato.",
-            "id": "Beri tahu juru masaknya bahwa ini piring kelimamu."
-          },
-          "choices": [
-            "ええ、これで五さら目です。",
-            "ええ、五さらごとにです。",
-            "ええ、五さらずつですよ。"
-          ],
-          "why": {
-            "en": "The fifth in order: 五さら目. ごとに is « every five plates », ずつ « five plates each ».",
-            "fr": "La cinquième dans l'ordre : 五さら目. ごとに est « toutes les cinq assiettes », ずつ « cinq chacun ».",
-            "es": "El quinto en orden: 五さら目. ごとに es «cada cinco platos», ずつ «cinco cada uno».",
-            "id": "Yang kelima: 五さら目. ごとに berarti \"tiap lima piring\", ずつ \"masing-masing lima\"."
-          }
-        }
-      },
-      "quiz": [
-        {
-          "kind": "form",
-          "ask": {
-            "en": "Which form completes the sentence?",
-            "fr": "Quelle forme complète la phrase ?",
-            "es": "¿Qué forma completa la frase?",
-            "id": "Bentuk mana yang melengkapi kalimat?"
-          },
-          "jp": "田中さんの家は、かどから＿＿＿の家です。",
-          "tr": {
-            "en": "Tanaka's house is the second one from the corner.",
-            "fr": "La maison de Tanaka est la deuxième à partir du coin.",
-            "es": "La casa de Tanaka es la segunda desde la esquina.",
-            "id": "Rumah Tanaka adalah rumah kedua dari sudut."
-          },
-          "choices": [
-            "二つ目",
-            "二つ",
-            "二つずつ"
-          ],
-          "why": {
-            "en": "One house, by its place: 二つ目. 二つの家 would be two houses, and ずつ shares things out.",
-            "fr": "Une maison, par son rang : 二つ目. 二つの家 serait deux maisons, et ずつ répartit.",
-            "es": "Una casa, por su lugar: 二つ目. 二つの家 serían dos casas, y ずつ reparte.",
-            "id": "Satu rumah, menurut urutannya: 二つ目. 二つの家 berarti dua rumah, dan ずつ membagi."
-          }
-        },
-        {
-          "kind": "meaning",
-          "ask": {
-            "en": "How many children does the speaker have now?",
-            "fr": "Combien d'enfants a-t-elle maintenant ?",
-            "es": "¿Cuántos hijos tiene ahora?",
-            "id": "Berapa anaknya sekarang?"
-          },
-          "jp": "先月、三人目の子どもが生まれました。",
-          "tr": {
-            "en": "Our third child was born last month.",
-            "fr": "Notre troisième enfant est né le mois dernier.",
-            "es": "El mes pasado nació nuestro tercer hijo.",
-            "id": "Bulan lalu anak ketiga kami lahir."
-          },
-          "choices": [
-            {
-              "en": "Three in all.",
-              "fr": "Trois en tout.",
-              "es": "Tres en total.",
-              "id": "Tiga semuanya."
-            },
-            {
-              "en": "Three more than before.",
-              "fr": "Trois de plus qu'avant.",
-              "es": "Tres más que antes.",
-              "id": "Tiga lebih banyak dari sebelumnya."
-            },
-            {
-              "en": "Only one, of three years.",
-              "fr": "Un seul, de trois ans.",
-              "es": "Solo uno, de tres años.",
-              "id": "Satu saja, berumur tiga tahun."
-            }
-          ],
-          "why": {
-            "en": "三人目 is the third in order, so two came before. 三人の子ども born last month would be triplets.",
-            "fr": "三人目 est le troisième dans l'ordre : deux l'ont précédé. 三人の子ども le mois dernier seraient des triplés.",
-            "es": "三人目 es el tercero en orden: hay dos antes. 三人の子ども el mes pasado serían trillizos.",
-            "id": "三人目 adalah yang ketiga, jadi sudah ada dua. 三人の子ども bulan lalu berarti kembar tiga."
-          }
-        },
-        {
-          "kind": "use",
-          "ask": {
-            "en": "Tell a friend you're reading this book for the second time.",
-            "fr": "Dis à un ami que tu lis ce livre pour la deuxième fois.",
-            "es": "Dile a un amigo que lees este libro por segunda vez.",
-            "id": "Beri tahu temanmu bahwa kamu membaca buku ini untuk kedua kalinya."
-          },
-          "choices": [
-            "この本を読むのは二度目だよ。",
-            "この本を二度読むつもりだよ。",
-            "二さつ目の本を読んでいるよ。"
-          ],
-          "why": {
-            "en": "The second time is 二度目. 二度 plans to read it twice, and 二さつ目 is the second book.",
-            "fr": "La deuxième fois, c'est 二度目. 二度 prévoit deux lectures, et 二さつ目 est le deuxième livre.",
-            "es": "La segunda vez es 二度目. 二度 planea dos lecturas, y 二さつ目 es el segundo libro.",
-            "id": "Kedua kalinya adalah 二度目. 二度 berencana membaca dua kali, dan 二さつ目 buku kedua."
-          }
-        },
-        {
-          "kind": "form",
-          "ask": {
-            "en": "Which word completes the sentence?",
-            "fr": "Quel mot complète la phrase ?",
-            "es": "¿Qué palabra completa la frase?",
-            "id": "Kata mana yang melengkapi kalimat?"
-          },
-          "jp": "くすりを飲みはじめて、今日で三＿＿＿です。",
-          "tr": {
-            "en": "Today is the third day since I began the medicine.",
-            "fr": "C'est aujourd'hui le troisième jour du traitement.",
-            "es": "Hoy es el tercer día desde que empecé la medicina.",
-            "id": "Hari ini hari ketiga sejak aku mulai minum obat."
-          },
-          "choices": [
-            "日目",
-            "日間",
-            "日前"
-          ],
-          "why": {
-            "en": "The third day in the row: 三日目. 三日間 is a span of three days, 三日前 three days ago.",
-            "fr": "Le troisième jour de la série : 三日目. 三日間 est une durée, 三日前 « il y a trois jours ».",
-            "es": "El tercer día de la serie: 三日目. 三日間 es una duración, 三日前 «hace tres días».",
-            "id": "Hari ketiga dalam urutan: 三日目. 三日間 rentang tiga hari, 三日前 tiga hari yang lalu."
-          }
-        }
-      ]
-    }
-  },
-  {
     "pattern": "〜なくて",
     "structure": "verb ない-form (drop い) + くて ／ い-adj (drop い) + くなくて ／ noun・な-adj + じゃなくて",
     "structure_fr": "verbe forme en ない (sans い) + くて ／ adj. en い (sans い) + くなくて ／ nom・adj. en な + じゃなくて",
@@ -58351,6 +58036,319 @@
             "fr": "も et しか ne changent pas le nombre, ils montrent comment la personne qui parle le voit : trois, c'est beaucoup pour la sœur (三つも) et peu pour le frère (三つしか…ない). Tous deux en ont mangé trois.",
             "es": "も y しか no cambian el número, muestran cómo lo ve quien habla: tres es mucho para la hermana (三つも) y poco para el hermano (三つしか…ない). Los dos comieron tres.",
             "id": "も dan しか tidak mengubah jumlahnya, tetapi menunjukkan cara pembicara memandangnya: tiga itu banyak bagi kakak (三つも) dan sedikit bagi adik (三つしか…ない). Keduanya makan tiga."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "pattern": "けっして〜ない",
+    "structure": "けっして + … + verb ・ adjective ・ noun in the negative + ない",
+    "structure_fr": "けっして + … + verbe ・ adjectif ・ nom au négatif + ない",
+    "structure_es": "けっして + … + verbo ・ adjetivo ・ sustantivo en negativo + ない",
+    "structure_id": "けっして + … + kata kerja ・ kata sifat ・ kata benda negatif + ない",
+    "meaning": {
+      "en": "never, by no means: a firm refusal or denial",
+      "fr": "jamais, en aucun cas : un refus ou une négation ferme",
+      "es": "jamás, de ningún modo: una negación firme",
+      "id": "sama sekali tidak, jangan pernah: penolakan yang tegas"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**けっして** (決して) is a promise that the ない at the end will hold, whatever happens: けっして忘れない. It is about will and judgement, not about how often.",
+        "fr": "**けっして** (決して) promet que le ない de la fin tiendra, quoi qu'il arrive : けっして忘れない. Il parle de volonté et de jugement, pas de fréquence.",
+        "es": "**けっして** (決して) promete que el ない del final se cumplirá, pase lo que pase: けっして忘れない. Habla de voluntad y juicio, no de frecuencia.",
+        "id": "**けっして** (決して) menjanjikan bahwa ない di akhir akan berlaku, apa pun yang terjadi: けっして忘れない. Ini soal tekad dan penilaian, bukan soal seberapa sering."
+      },
+      {
+        "kind": "use",
+        "en": "- A vow: けっしてあきらめない.\n- A ban: けっして入ってはいけません.\n- Correcting an idea: けっして高くない.",
+        "fr": "- Un serment : けっしてあきらめない.\n- Une interdiction : けっして入ってはいけません.\n- Corriger une idée : けっして高くない.",
+        "es": "- Un juramento: けっしてあきらめない.\n- Una prohibición: けっして入ってはいけません.\n- Corregir una idea: けっして高くない.",
+        "id": "- Janji: けっしてあきらめない.\n- Larangan: けっして入ってはいけません.\n- Meluruskan: けっして高くない."
+      },
+      {
+        "kind": "careful",
+        "en": "Not for « I have never been »: that is a matter of experience, 一度も行ったことがない.",
+        "fr": "Pas pour « je n'y suis jamais allé » : c'est une expérience, 一度も行ったことがない.",
+        "es": "No para «nunca he ido»: eso es experiencia, 一度も行ったことがない.",
+        "id": "Bukan untuk \"belum pernah pergi\": itu pengalaman, 一度も行ったことがない."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "ぜんぜん〜ない",
+        "en": "ぜんぜん measures: not in the least. けっして decides: never, I assure you.",
+        "fr": "ぜんぜん mesure : pas du tout. けっして décide : jamais, je te l'assure.",
+        "es": "ぜんぜん mide: nada de nada. けっして decide: jamás, te lo aseguro.",
+        "id": "ぜんぜん mengukur: sama sekali tidak. けっして memutuskan: tidak akan pernah, sungguh."
+      },
+      {
+        "pattern": "〜とは限らない",
+        "en": "とは限らない says « not always »; けっして〜ない says « never ».",
+        "fr": "とは限らない dit « pas toujours » ; けっして〜ない dit « jamais ».",
+        "es": "とは限らない dice «no siempre»; けっして〜ない dice «nunca».",
+        "id": "とは限らない berarti \"tidak selalu\"; けっして〜ない berarti \"tidak pernah\"."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "今日のことは、けっしてわすれない。",
+        "en": "I will never forget today.",
+        "fr": "Je n'oublierai jamais ce jour.",
+        "es": "Jamás olvidaré este día.",
+        "id": "Aku tidak akan pernah melupakan hari ini."
+      },
+      {
+        "jp": "このへやには、けっして入らないでください。",
+        "en": "Never enter this room.",
+        "fr": "N'entrez en aucun cas dans cette pièce.",
+        "es": "No entre jamás en este cuarto.",
+        "id": "Jangan sekali-kali masuk ke ruangan ini.",
+        "contrast": true
+      },
+      {
+        "jp": "あの人はけっして悪い人ではない。",
+        "en": "He is by no means a bad person.",
+        "fr": "Ce n'est en aucun cas quelqu'un de mauvais.",
+        "es": "De ningún modo es mala persona.",
+        "id": "Ia sama sekali bukan orang jahat."
+      },
+      {
+        "jp": "私はけっしてうそを言わない。",
+        "en": "I never tell lies.",
+        "fr": "Je ne mens jamais.",
+        "es": "Yo jamás digo mentiras.",
+        "id": "Aku tidak pernah berbohong."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "A vow, not a count",
+            "fr": "Un serment, pas un compte",
+            "es": "Un juramento, no una cuenta",
+            "id": "Janji, bukan hitungan"
+          },
+          "jp": "やくそくします。だれにもけっして話しません。",
+          "tr": {
+            "en": "I promise. I will never tell anyone.",
+            "fr": "Je le promets. Je n'en parlerai jamais à personne.",
+            "es": "Lo prometo. Jamás se lo contaré a nadie.",
+            "id": "Aku janji. Aku tidak akan pernah menceritakannya kepada siapa pun."
+          },
+          "ask": {
+            "en": "What is being said?",
+            "fr": "Que dit-on là ?",
+            "es": "¿Qué se está diciendo?",
+            "id": "Apa yang sedang dikatakan?"
+          },
+          "choices": [
+            {
+              "en": "A firm promise for the future.",
+              "fr": "Une promesse ferme pour la suite.",
+              "es": "Una promesa firme para el futuro.",
+              "id": "Janji tegas untuk masa depan."
+            },
+            {
+              "en": "How often it was told before.",
+              "fr": "Combien de fois on l'a dit.",
+              "es": "Cuántas veces se contó antes.",
+              "id": "Seberapa sering dulu diceritakan."
+            },
+            {
+              "en": "That it was perhaps told once.",
+              "fr": "Qu'on l'a peut-être dit une fois.",
+              "es": "Que quizá se contó una vez.",
+              "id": "Bahwa mungkin pernah diceritakan."
+            }
+          ],
+          "why": {
+            "en": "けっして binds the speaker from now on. « Never have » would be 一度も話したことがない.",
+            "fr": "けっして engage la personne pour la suite. « N'avoir jamais dit » serait 一度も話したことがない.",
+            "es": "けっして compromete desde ahora. «Nunca haberlo dicho» sería 一度も話したことがない.",
+            "id": "けっして mengikat mulai sekarang. \"Belum pernah\" adalah 一度も話したことがない."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "かばんがホームからおちてしまったんですが。",
+            "en": "My bag has fallen off the platform.",
+            "fr": "Mon sac est tombé du quai.",
+            "es": "Se me cayó el bolso del andén.",
+            "id": "Tas saya jatuh dari peron."
+          },
+          {
+            "who": "them",
+            "jp": "私がとります。けっして下りないでください。",
+            "en": "I'll get it. Do not go down there, whatever you do.",
+            "fr": "Je m'en occupe. Ne descendez en aucun cas.",
+            "es": "Yo lo recojo. No baje por ningún motivo.",
+            "id": "Biar saya yang ambil. Jangan sekali-kali turun."
+          }
+        ],
+        "them": {
+          "en": "The station attendant",
+          "fr": "L'agent de la gare",
+          "es": "El empleado de la estación",
+          "id": "Petugas stasiun"
+        },
+        "note": {
+          "en": "けっして before ないでください turns a request into a warning.",
+          "fr": "けっして devant ないでください fait d'une demande un avertissement.",
+          "es": "けっして ante ないでください vuelve la petición una advertencia.",
+          "id": "けっして sebelum ないでください mengubah permintaan menjadi peringatan."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "この仕事、きみには少しむずかしいかもしれないね。",
+            "en": "This job may be a bit hard for you.",
+            "fr": "Ce travail sera peut-être un peu dur pour toi.",
+            "es": "Este trabajo quizá sea algo difícil para ti.",
+            "id": "Pekerjaan ini mungkin agak sulit untukmu."
+          },
+          "task": {
+            "en": "Vow that you will not give up.",
+            "fr": "Jure que tu n'abandonneras pas.",
+            "es": "Jura que no te rendirás.",
+            "id": "Berjanjilah bahwa kamu tidak akan menyerah."
+          },
+          "choices": [
+            "けっしてあきらめません。やらせてください。",
+            "あきらめるとはかぎりません。やらせてください。",
+            "ほとんどあきらめました。やめさせてください。"
+          ],
+          "why": {
+            "en": "The vow is けっして〜ません. とは限りません leaves it open, and ほとんどあきらめました has nearly given up.",
+            "fr": "Le serment est けっして〜ません. とは限りません laisse un doute, et ほとんどあきらめました a presque renoncé.",
+            "es": "El juramento es けっして〜ません. とは限りません deja dudas, y ほとんどあきらめました casi se ha rendido.",
+            "id": "Janjinya けっして〜ません. とは限りません masih ragu, dan ほとんどあきらめました sudah hampir menyerah."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending does けっして call for?",
+            "fr": "Quelle terminaison けっして appelle-t-il ?",
+            "es": "¿Qué terminación pide けっして?",
+            "id": "Akhiran mana yang diminta けっして?"
+          },
+          "jp": "このくすりは、子どもにけっして＿＿＿。",
+          "tr": {
+            "en": "Never give this medicine to children.",
+            "fr": "Ne donnez jamais ce médicament à un enfant.",
+            "es": "No dé jamás esta medicina a un niño.",
+            "id": "Jangan pernah memberikan obat ini kepada anak-anak."
+          },
+          "choices": [
+            "飲ませないでください",
+            "飲ませてください",
+            "飲ませましょう"
+          ],
+          "why": {
+            "en": "けっして must meet a negative: 飲ませないで.",
+            "fr": "けっして doit rencontrer une négation : 飲ませないで.",
+            "es": "けっして debe encontrar una negación: 飲ませないで.",
+            "id": "けっして harus bertemu bentuk negatif: 飲ませないで."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker think of the price?",
+            "fr": "Que pense-t-elle du prix ?",
+            "es": "¿Qué piensa del precio?",
+            "id": "Apa pendapatnya tentang harganya?"
+          },
+          "jp": "一万円は、この時計ならけっして高くない。",
+          "tr": {
+            "en": "Ten thousand yen is by no means expensive for this watch.",
+            "fr": "Dix mille yens, pour cette montre, ce n'est vraiment pas cher.",
+            "es": "Diez mil yenes no son nada caros por este reloj.",
+            "id": "Sepuluh ribu yen sama sekali tidak mahal untuk jam ini."
+          },
+          "choices": [
+            {
+              "en": "It is well worth it.",
+              "fr": "Elle les vaut largement.",
+              "es": "Bien los vale.",
+              "id": "Memang sepadan."
+            },
+            {
+              "en": "It is a little high.",
+              "fr": "C'est un peu élevé.",
+              "es": "Es algo elevado.",
+              "id": "Agak tinggi."
+            },
+            {
+              "en": "It changes from day to day.",
+              "fr": "Il change chaque jour.",
+              "es": "Cambia cada día.",
+              "id": "Berubah tiap hari."
+            }
+          ],
+          "why": {
+            "en": "けっして高くない denies « expensive » outright, as if someone had said so.",
+            "fr": "けっして高くない nie « cher » tout net, comme si quelqu'un l'avait dit.",
+            "es": "けっして高くない niega «caro» de plano, como si alguien lo hubiera dicho.",
+            "id": "けっして高くない menyangkal \"mahal\" sepenuhnya, seolah ada yang mengatakannya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Assure a friend that you won't be late tomorrow.",
+            "fr": "Assure à un ami que tu ne seras pas en retard demain.",
+            "es": "Asegúrale a un amigo que mañana no llegarás tarde.",
+            "id": "Yakinkan temanmu bahwa besok kamu tidak akan terlambat."
+          },
+          "choices": [
+            "明日はけっしておくれないよ。",
+            "きのうはけっして早くなかったね。",
+            "明日はたぶんおくれないと思うよ。"
+          ],
+          "why": {
+            "en": "The assurance is けっしておくれない. 早くなかった judges yesterday, and たぶん only hopes.",
+            "fr": "L'assurance est けっしておくれない. 早くなかった juge hier, et たぶん ne fait qu'espérer.",
+            "es": "La seguridad es けっしておくれない. 早くなかった juzga ayer, y たぶん solo espera.",
+            "id": "Kepastiannya けっしておくれない. 早くなかった menilai kemarin, dan たぶん hanya berharap."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word fits the vow?",
+            "fr": "Quel mot convient au serment ?",
+            "es": "¿Qué palabra va con el juramento?",
+            "id": "Kata mana yang cocok dengan janji itu?"
+          },
+          "jp": "あなたを＿＿＿一人にはしない。",
+          "tr": {
+            "en": "I will never leave you alone.",
+            "fr": "Je ne te laisserai jamais seul.",
+            "es": "Jamás te dejaré solo.",
+            "id": "Aku tidak akan pernah meninggalkanmu sendirian."
+          },
+          "choices": [
+            "けっして",
+            "めったに",
+            "あまり"
+          ],
+          "why": {
+            "en": "A vow allows no exception: けっして. めったに (rarely) and あまり (not much) would leave some.",
+            "fr": "Un serment n'admet pas d'exception : けっして. めったに (rarement) et あまり (pas trop) en laissent.",
+            "es": "Un juramento no admite excepciones: けっして. めったに (rara vez) y あまり (no mucho) dejan alguna.",
+            "id": "Janji tidak mengenal pengecualian: けっして. めったに (jarang) dan あまり (tidak terlalu) menyisakannya."
           }
         }
       ]

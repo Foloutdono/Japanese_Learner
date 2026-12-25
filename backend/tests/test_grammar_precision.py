@@ -1099,7 +1099,7 @@ GOLD = {
                                ("〜ました／〜ませんでした", "ました"), ("か", "か")},
     "朝ごはんを食べてから、学校へ行きます。": {("を", "を"), ("〜てから", "てから"), ("へ", "へ"),
                                                ("〜ます／〜ません", "ます")},
-    "ここで写真を撮ってはいけません。": {("で", "で"), ("を", "を"), ("〜てはいけません", "てはいけません")},
+    "ここで写真を撮ってはいけません。": {("ここ／そこ／あそこ／どこ", "ここ"), ("で", "で"), ("を", "を"), ("〜てはいけません", "てはいけません")},
     "窓を開けてもいいですか。": {("を", "を"), ("〜てもいいです", "てもいいです"), ("です／だ", "です"), ("か", "か")},
     "もっとゆっくり話してください。": {("〜てください", "てください")},
     "日本語が少し話せます。": {("が", "が"), ("可能形 〜(ら)れる", "話せ"), ("〜ます／〜ません", "ます")},
@@ -1117,8 +1117,8 @@ GOLD = {
     "いつでも来てください。": {(ANY, "いつでも"), ("〜てください", "てください")},
     "お茶でも飲みませんか。": {("〜でも", "でも"), ("〜ませんか", "ませんか"), ("か", "か")},
     "子どもでも分かる。": {("〜でも", "でも")},
-    "学校でもらった本です。": {("で", "で"), ("た形 〜た", "た"), ("です／だ", "です")},
-    "ここでも同じだ。": {("で", "で"), ("も", "も"), ("です／だ", "だ")},
+    "学校でもらった本です。": {("あげる／もらう／くれる", "もらっ"), ("で", "で"), ("た形 〜た", "た"), ("です／だ", "です")},
+    "ここでも同じだ。": {("ここ／そこ／あそこ／どこ", "ここ"), ("で", "で"), ("も", "も"), ("です／だ", "だ")},
     "彼とは十年来の知り合いだ。": {("と", "と"), ("は", "は"), ("の", "の"), ("です／だ", "だ")},
     # (a definition's ことだ is no advice, plan 319: こと and だ)
     "友情とは、困った時に助け合うことだ。": {("〜とは", "とは"), ("た形 〜た", "た"), ("〜とき", "時"), ("に", "に"),
@@ -1136,12 +1136,12 @@ GOLD = {
     # (かもしれない's か and も are its letters, no question and no "also": plan 272.)
     "電車にまにあわないかもしれない。": {("に", "に"), ("ない形 〜ない", "ない"),
                                          ("〜かもしれません", "かもしれない")},
-    "ここで撮ってはいけない。": {("で", "で"), ("〜てはいけません", "てはいけない")},
+    "ここで撮ってはいけない。": {("ここ／そこ／あそこ／どこ", "ここ"), ("で", "で"), ("〜てはいけません", "てはいけない")},
     "行かなければならない。": {("〜なければなりません", "なければならない")},
     "もう食べました。もう寝ました。": {("もう〜ました", "もう食べました"), ("〜ました／〜ませんでした", "ました"),
                                        ("もう〜ました", "もう寝ました")},
     "何度も言った。": {("〜も（強調）", "何度も"), ("た形 〜た", "た")},
-    "でも帰りは楽だよね。": {("は", "は"), ("です／だ", "だ"), ("よ", "よ"), ("ね", "ね")},
+    "でも帰りは楽だよね。": {("でも／だけど", "でも"), ("〜よね", "よね"), ("は", "は"), ("です／だ", "だ"), ("よ", "よ"), ("ね", "ね")},
     "勝ちたいとは思わない。": {("〜たいです", "たい"), ("と", "と"), ("は", "は"), ("ない形 〜ない", "ない")},
     "彼が来るとは思わなかった。": {("が", "が"), ("〜とは", "とは"), ("ない形 〜ない", "なかっ"), ("た形 〜た", "た")},
     "何でもない。": {("です／だ", "でもない")},
@@ -1306,7 +1306,9 @@ class InvariantTests(unittest.TestCase):
         """A piece starts and stops where a word does, or inside a word
         that conjugates (〜てしまう ends inside しまい, 〜くて opens inside
         っぽく, a suffix that conjugates as an adjective): never inside a
-        noun, a particle or a mark."""
+        noun, a particle or a mark -- but the suffix a point teaches, on
+        a noun the tokenizer keeps whole (洗いたて, 南向き, plan 364)."""
+        on_a_noun = {"〜たて", "〜向き"}
         for sentence, tokens, hits in self.read:
             starts = {t.start for t in tokens}
             ends = {t.end for t in tokens}
@@ -1315,7 +1317,8 @@ class InvariantTests(unittest.TestCase):
             for h in hits:
                 for a, b in h["segments"]:
                     with self.subTest(sentence=sentence, pattern=h["pattern"], piece=sentence[a:b]):
-                        self.assertTrue(a in starts or inside.get(a) in ("verb", "adjective", "auxiliary"))
+                        self.assertTrue(a in starts or inside.get(a) in ("verb", "adjective", "auxiliary")
+                                        or (h["pattern"] in on_a_noun and inside.get(a) == "noun" and b in ends))
                         self.assertTrue(b in ends or inside.get(b) in ("verb", "adjective", "auxiliary"))
 
     def test_every_key_is_a_catalogue_point(self) -> None:
@@ -2985,7 +2988,8 @@ class ThePassiveOrThePotentialTests(unittest.TestCase):
                 ("二年目の冬に葉が落ち始めたのは、なぜだと考えられるか。", "考えられる"),
                 ("自転車店の主人に、部品を取り替えればまだ長く乗れると勧められたから", "勧められ")):
             with self.subTest(sentence=sentence):
-                self.assertEqual(_on(sentence, piece), {_PASSIVE})
+                # (考えられる after と is "it can be thought" too, plan 364)
+                self.assertEqual(_on(sentence, piece) - {"〜と思われる／〜と考えられる"}, {_PASSIVE})
 
     def test_the_potential(self) -> None:
         for sentence, piece in (

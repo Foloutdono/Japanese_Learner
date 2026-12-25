@@ -6028,6 +6028,20 @@ _SOURCES = frozenset({"話", "はなし", "説明", "考え", "意見", "調査"
                       "発表", "見方", "情報", "統計", "結果"})
 
 
+def _and_so(tokens, i: int | None) -> bool:
+    """Whether the そこ at `i` opens そこで, "and so", and is no place
+    (plan 364): at the head of a sentence or of what is quoted, before a
+    comma, a new subject or topic, or ある, "a certain" -- the reading
+    card_lookup._a_conjunction_opening folds (そこで母が…と言うと). Else it
+    is the place: そこで待って."""
+    if i is None or tokens[i].surface != "そこ" or i + 2 >= len(tokens) or tokens[i + 1].surface != "で" \
+            or not (i == 0 or tokens[i - 1].surface in _SENTENCE_ENDS or tokens[i - 1].surface in "「『"):
+        return False
+    nxt, after = tokens[i + 2], tokens[i + 3] if i + 3 < len(tokens) else None
+    return nxt.surface in _COMMAS or (nxt.pos in ("noun", "pronoun") and after is not None and after.surface in ("が", "は")) \
+        or (nxt.surface == "ある" and after is not None and after.pos == "noun")
+
+
 def _wa_ga_refused(tokens, start: int, end: int, segments) -> bool:
     """〜は〜が is a topic, then the subject of what is said about it
     (象は鼻が長い). Its が is the subject's, never the "but" が of
@@ -8857,6 +8871,10 @@ _REFUSALS = {
     # there, never by ある or おく, plan 314)
     "〜において": lambda t, s, e, g: (n := _next_word(t, e)) is not None and n.pos == "verb"
         and n.lemma in ("有る", "ある", "置く", "おく", "居る", "いる", "仕舞う", "しまう"),
+    # (空港に向かっている, 駅に向かって行く: the way there is what is done, and
+    # no aim of something else done, plan 364)
+    "〜に向けて／〜に向かって": lambda t, s, e, g: (n := _next_word(t, e)) is not None and n.pos == "verb"
+        and n.lemma in ("居る", "いる", "行く", "いく", "来る", "くる", "おる"),
     "〜とは": _towa_refused,
     "〜とか": _toka_refused,
     "〜か〜か": lambda tokens, s, e, g: _ka_ka_refused(tokens, s, e, g) or _ka_nanika(tokens, s, e, g)
@@ -8867,9 +8885,7 @@ _REFUSALS = {
     **{p: _negative_part_refused for p in _NEGATIVE_PAIRS},
     "〜は〜が": _wa_ga_refused,
     # (そこで、: "and so", between two sentences, plan 364)
-    "ここ／そこ／あそこ／どこ": lambda tokens, s, e, _g: (i := _index_at(tokens, s)) is not None and tokens[i].surface == "そこ"
-    and (i == 0 or tokens[i - 1].surface in _SENTENCE_ENDS) and i + 2 < len(tokens)
-    and tokens[i + 1].surface == "で" and tokens[i + 2].surface in _COMMAS,
+    "ここ／そこ／あそこ／どこ": lambda tokens, s, e, _g: _and_so(tokens, _index_at(tokens, s)),
     "〜て、〜て": lambda tokens, s, e, segments: len(segments) > 1 and _te_te_refused(tokens, s, e, segments),
     "〜を通じて": _threaded,
     "それで": _sorede_refused,

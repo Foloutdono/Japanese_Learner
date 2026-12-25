@@ -119,9 +119,13 @@ def _supposing(tokens):
 
 
 def _just_then(tokens):
-    """すると opening what is said: 押すと and そうするといい are the verb."""
+    """すると opening what is said: 押すと and そうするといい are the verb, and
+    so is what somebody says they will do (すると言いました)."""
     return [(t.start, tokens[i + 1].end if t.surface == "する" else t.end) for i, t in enumerate(tokens)
-            if _opens(tokens, i) and (t.surface == "すると" or (t.surface == "する" and _is(tokens, i + 1, "と", pos="particle")))]
+            if _opens(tokens, i) and (t.surface == "すると" or (
+                t.surface == "する" and _is(tokens, i + 1, "と", pos="particle")
+                and not (i + 2 < len(tokens) and tokens[i + 2].pos == "verb"
+                         and tokens[i + 2].lemma in ("言う", "思う", "答える", "決める", "約束", "聞く"))))]
 
 
 def _even_so(tokens):
@@ -295,9 +299,11 @@ def _it_seems(tokens):
 
 
 def _in_that_spirit(tokens):
-    """〜つもりで, as if or meaning to: not the で of つもりではない."""
+    """〜つもりで, as if or meaning to: not the で of つもりではない, nor an
+    intention left hanging at the end (練習に行くつもりで。)."""
     return [(t.start, tokens[i + 1].end) for i, t in enumerate(tokens)
             if t.surface in ("つもり", "積もり") and _is(tokens, i + 1, "で")
+            and i + 2 < len(tokens) and tokens[i + 2].surface not in ("。", "！", "？")
             and not _is(tokens, i + 2, "は", "も", "す", "しょう", "ある", "あり", "ござい")]
 
 
@@ -365,6 +371,75 @@ def _therefore(tokens):
 def _backfires(tokens):
     """The adverb かえって／却って, never 帰って."""
     return [(t.start, t.end) for t in tokens if t.surface in ("かえって", "却って") and t.pos == "adverb"]
+
+
+def _done_to(tokens, i) -> bool:
+    """Whether tokens[i] is a verb the tokenizer read as an adverb: it has
+    its object before it, and what follows takes a verb."""
+    return (i > 0 and _is(tokens, i - 1, "を", pos="particle") and tokens[i - 1].end == tokens[i].start
+            and (i + 1 >= len(tokens) or tokens[i + 1].pos in ("verb", "auxiliary", "particle", "symbol")))
+
+
+def _the_adverb(*words):
+    """An adverb by itself: むしろ; どうせ, never どうせよ; せめて, never the
+    攻めて and 責めて of a を with its verb done (城をせめて勝った)."""
+    def rule(tokens):
+        return [(t.start, t.end) for i, t in enumerate(tokens) if t.surface in words and t.pos == "adverb"
+                and not (t.surface == "せめて" and _done_to(tokens, i))]
+    return rule
+
+
+def _as_expected(tokens):
+    """さすが, 流石, and the に of さすがに with it (さすがにつかれた); never
+    刺す and its が (刀をさすが、)."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface in ("さすがに", "流石に"):
+            out.append((t.start, t.end))
+        elif t.surface in ("さすが", "流石") and not _done_to(tokens, i):
+            out.append((t.start, tokens[i + 1].end if _is(tokens, i + 1, "に") else t.end))
+    return out
+
+
+def _heads_with(*words):
+    """A conjunction standing at the head of its sentence, its comma after
+    it: なお、入場は無料です, never 今もなお nor なお悪い; もっとも、…, never
+    もっとも高い (最も) nor もっともだ."""
+    def rule(tokens):
+        return [(t.start, t.end) for i, t in enumerate(tokens)
+                if t.surface in words and _opens(tokens, i) and _is(tokens, i + 1, "、", "，", ",")]
+    return rule
+
+
+def _no_use_doing(tokens):
+    """〜ても仕方がない, of something done (心配しても, 怒られても, 考えたって):
+    never a noun's でも (子どもでも仕方がない) nor から仕方がない."""
+    out = []
+    for i, t in enumerate(tokens):
+        if i < 1 or tokens[i - 1].pos not in ("verb", "auxiliary", "adjective") or tokens[i - 1].lemma in ("だ", "です"):
+            continue
+        if t.surface in ("たって", "だって") and t.pos == "particle":
+            at = i + 1
+        elif t.surface in ("て", "で") and t.pos == "particle" and _is(tokens, i + 1, "も", pos="particle"):
+            at = i + 2
+        else:
+            continue
+        if at >= len(tokens):
+            continue
+        w = tokens[at]
+        if w.lemma in ("仕方無い", "仕方ない", "しょうがない", "しょうがねえ"):
+            out.append((t.start, w.end))
+        elif w.surface in ("仕方", "しかた", "しょう", "しよう", "仕様") and w.pos == "noun":
+            n = at + 1
+            if _is(tokens, n, "が", "の", "も", pos="particle"):
+                n += 1
+            if n < len(tokens) and (tokens[n].lemma in ("無い", "ない") or (
+                    tokens[n].surface in ("あり", "ござい") and _is(tokens, n + 1, "ませ"))):
+                end = tokens[n].end
+                if tokens[n].surface in ("あり", "ござい"):
+                    end = tokens[n + 2].end if _is(tokens, n + 2, "ん") else tokens[n + 1].end
+                out.append((t.start, end))
+    return out
 
 
 def _over_and_over(tokens):
@@ -725,6 +800,13 @@ RULES = {
     "〜つもりで": _in_that_spirit,
     "〜だけのことはある": _worth_it,
     "けっして〜ない": _with_a_negative("けっして", "決して"),
+    "むしろ": _the_adverb("むしろ", "寧ろ"),
+    "せめて": _the_adverb("せめて"),
+    "どうせ": _the_adverb("どうせ"),
+    "さすが／さすがに": _as_expected,
+    "なお（接続）": _heads_with("なお", "尚"),
+    "もっとも（接続）": _heads_with("もっとも", "尤も"),
+    "〜ても仕方がない／〜てもしょうがない": _no_use_doing,
     "めったに〜ない": _with_a_negative("めったに", "滅多に"),
 }
 
@@ -739,4 +821,5 @@ RULE_ONLY = frozenset({
     "〜べくして", "〜ものとする", "〜ためしがない", "〜覚えはない", "〜筋合いはない", "〜に忍びない",
     "〜をもってすれば", "〜こそすれ", "〜ば〜で",
     "〜にもほどがある", "〜だの〜だの", "〜なりとも", "〜ようによっては", "〜としたことが",
+    "むしろ", "せめて", "どうせ", "さすが／さすがに", "なお（接続）", "もっとも（接続）", "〜ても仕方がない／〜てもしょうがない",
 })

@@ -54,7 +54,29 @@ python -m pytest tests/test_grammar_points.py tests/test_grammar_sentences.py
 | `compare` | every `pattern` is a real point (any level), never the entry itself. A rival the lesson calls the same in meaning -- a register's twin (だろう beside でしょう, ずに beside ないで) or a synonym no sentence of the point tells apart (ので and から) -- carries `"same": true`: its line stays in the lesson, and Choisir never offers it as a wrong answer, named or drawn as a filler (plan 319). |
 | `examples` | each passes `study/grammar_sentence_gen.check_sentence`: 8–60 characters, ends in 。！？, kanji within the level (the pattern's own kanji excepted), and visibly contains the pattern. Distinct sentences. |
 | `contrast` | marks a sentence in which the rivals in `compare` are **wrong** (the `same` ones apart); the contrast drill blanks the pattern in it and offers the rivals as choices. So the sentence must not also contain a rival, and the point must compare something. A bare particle may mark one too (plan 190): see "What the matcher can and cannot see". A sentence where one rival is right too (まえに in 日本に行くとき、かばんを買いました) is not marked: write the wrong filling out before marking it. |
+| `parts` | optional (plan 364): on a point that groups others, the points it is made of, two or more, each an exact pattern of the catalogue at the same level or an easier one (〜んですが／〜んだけど: 〜んです／〜のです, 〜が（逆接）). The single points stay, and the whole is a card of its own beside them; see "Points that group others". |
 | `choose` | optional, at least three questions: a point's own Choisir questions, for a point the contrast drill cannot be drawn on (plan 201) -- and for one whose rivals attach to another stem, which a blanked ending cannot show: 雨がふっ＿＿ offered ば asked which option makes a word, so 〜たら and 〜なら are asked from their own questions, the forms whole (ふったら, ふれば), and mark no contrast sentence (plan 319). See "Choisir's own questions". |
+
+## Points that group others (plan 364)
+
+Speech runs its endings together (んですけど, ていただけませんか, ばいいのに), and
+a line taken apart point by point reads as crumbs. A point with `parts` is the
+whole: a lesson of its own, beside the lessons of its pieces and never in place
+of them. Write one when the pieces read one by one do not give the sentence:
+
+- the meaning changes in the assembly (〜んですが asks a favour, with no « but »;
+  〜てくれない？ is a request, no refusal; 〜はずだった says that it did not
+  happen), and then the lesson says what changed;
+- or the whole is met so often that it should be read at once (〜ていた,
+  〜られている), and then the lesson says that it is the sum.
+
+Its rule is a function over the tokens in `study/grammar_groups.py`, never its
+letters, and it is pinned in `tests/test_grammar_groups.py` with the sentence it
+is in and the lookalike it leaves alone. On a line the whole is shown first,
+with its parts under it (`parts` and `groups` in the lesson's payload), and it
+is blind to the level gate: a line is graded on the pieces. A single point whose
+letters ordinary words also hold (かえって, 〜目, すると) has its rule in
+`study/grammar_rules.py`, pinned in `tests/test_grammar_rules.py`.
 
 ## The tour block (plan 187)
 

@@ -366,6 +366,9 @@ EXTRA_MARKERS: dict[str, tuple[str, ...]] = {
 # letters are other words' as often (study/grammar_rules).
 GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | frozenset(grammar_groups.GROUPS) | grammar_rules.RULE_ONLY | {
     "〜って", "〜なあ", "〜もん", "〜たって", "〜ってば／〜ったら", "〜やがる", "〜に限る",
+    # (空港に向かっている is on the way there, no aim, and 試合に向けて no
+    # "made for": the detector's to tell, plan 364)
+    "〜に向けて／〜に向かって", "〜向け",
     "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
 }
 

@@ -48,6 +48,7 @@ from content.grammar_points_data import TEXT_LANGS
 from study import difficulty
 from study import figures
 from study import grammar_detect
+from study import grammar_groups
 from study import part_senses
 from study import particle_glosses
 from study import plain_polite
@@ -1625,7 +1626,30 @@ def _date_dict(run: list, month: int, day: int) -> dict:
 
 # The catalogue's conjunctions, each a point written as the word itself.
 _CONJUNCTION_POINTS = frozenset({"そして", "それから", "しかし", "だから", "それで", "それに", "ところで",
-                                 "または", "ところが", "つまり"})
+                                 "または", "ところが", "つまり", "でも／だけど", "それでも", "すると",
+                                 "したがって", "ただし", "すなわち", "あるいは"})
+
+
+# The adverbs of a point a negative closes that the tokenizer cuts in two
+# (plan 364): the point is written on them and on the negative, and each is
+# still one word with its card, no 必ず "without fail" and a しも.
+_ADVERB_POINTS = {"必ずしも〜ない": ("必ずしも", "かならずしも"), "めったに〜ない": ("滅多に", "めったに")}
+
+
+def _adverb_runs(morphemes: list, grammar: list[dict]) -> dict[int, tuple]:
+    """{start: (n, card)} for each adverb of _ADVERB_POINTS cut into `n`
+    morphemes."""
+    runs = {}
+    for g in grammar:
+        spelled = _ADVERB_POINTS.get(g.get("pattern"))
+        card = _card(*spelled) if spelled else None
+        if not card:
+            continue
+        s, e = g["segments"][0]
+        inside = [j for j, m in enumerate(morphemes) if s <= m.start and m.end <= e]
+        if len(inside) >= 2 and "".join(morphemes[j].surface for j in inside) in spelled:
+            runs[inside[0]] = (len(inside), card)
+    return runs
 
 
 def _conjunction_runs(morphemes: list, grammar: list[dict]) -> dict[int, int]:
@@ -1640,7 +1664,7 @@ def _conjunction_runs(morphemes: list, grammar: list[dict]) -> dict[int, int]:
         s, e = g["segments"][0]
         inside = [j for j, m in enumerate(morphemes) if s <= m.start and m.end <= e]
         if len(inside) >= 2 and morphemes[inside[0]].start == s and morphemes[inside[-1]].end == e \
-                and "".join(morphemes[j].surface for j in inside) == g["pattern"]:
+                and "".join(morphemes[j].surface for j in inside) in g["pattern"].split("／"):
             runs[inside[0]] = len(inside)
     return runs
 
@@ -1863,9 +1887,12 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
     # (A lesson of speech on what closes a phrase explains the ending, not
     # the phrase: どうしたの is one thing said. Nor does it stand for the
     # part's own line, which says the use it has here, plan 363.)
-    taught = _in_grammar(morphemes, [g for g in grammar or [] if g.get("pattern") not in grammar_detect.SPEECH])
+    # Nor does a point that groups others: its parts explain (plan 364).
+    taught = _in_grammar(morphemes, [g for g in grammar or [] if g.get("pattern") not in grammar_detect.SPEECH
+                                     and g.get("pattern") not in grammar_groups.GROUPS])
     explained = [bool(hit) or j in taught for j, hit in enumerate(deck_hits)]
     conjunctions = _conjunction_runs(morphemes, grammar or [])
+    adverbs = _adverb_runs(morphemes, grammar or [])
     # A word whose only points are its own forms -- エモくない, the
     # adjective's -- is still the pool's word (plan 272); one inside a
     # construction (かもしれない's しれ) is the construction's.
@@ -1880,6 +1907,13 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             card = kana_card("".join(m.surface for m in run))
             token = _compound_dict(run, *card) if card else _joined_dict(run, "conjunction")
             token["pos"] = "conjunction"
+            tokens.append(token)
+            i += n
+            continue
+        if i in adverbs:
+            n, card = adverbs[i]
+            token = _compound_dict(morphemes[i:i + n], *card)
+            token["pos"] = "adverb"
             tokens.append(token)
             i += n
             continue
@@ -2744,6 +2778,10 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # the tokenizer miscut is cut again (てらんない, 皮ごと, 分かったって！).
 # Fifteen lessons of speech are read (〜って, 〜わ, 〜もん, 〜たって, the sage's
 # じゃ, the west's へん), a point saying the use it has on the line (`use`).
+# With plan 364, which ships in the same release: points that belong together
+# are read as one with its parts under it (んですけど, ていただけませんか), 76
+# single points more are found (すると, 〜てくれ, むしろ, 〜べくして), and a
+# conjunction with a lesson carries its point beside its card.
 LOCAL_REV = 61
 
 

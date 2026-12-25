@@ -542,7 +542,9 @@ class EveryKeyTests(unittest.TestCase):
         self.assertEqual(found_in("買っとく。")["〜ておく"], "とく")
 
     def test_a_dictionary_form_tail_told_or_proposed(self) -> None:
-        self.assertIn("〜てあげる／てくれる／てもらう", found_in("もう、やめてくれ。"))
+        self.assertIn("〜てあげる／てくれる／てもらう", found_in("駅まで送ってくれた。"))
+        # said as an order, it is the point of its own (plan 364)
+        self.assertIn("〜てくれ／〜てちょうだい", found_in("もう、やめてくれ。"))
         self.assertIn("〜てみる", found_in("ちょっと見てみよう。"))
 
     def test_a_final_particle_after_a_plain_form(self) -> None:

@@ -285,6 +285,27 @@ runtime purpose.
   the lesson's own gloss by `grammarGloss`, on the line's cards and on the
   lesson a tap opens from it). A structure of two constructions
   ("A + X ／ B + Y") is a formula a line (`lessonText.formulaLines`).
+- **Points that belong together have a point of their own (plan 364).**
+  A chain a learner meets whole (んですけど, ていただけませんか, ばいいのに)
+  is a catalogue point with `parts`, the exact patterns it is made of, and
+  its `rule` says whether the meaning is the sum of them or changes once
+  they are joined (てくれない？ asks a favor, it denies nothing). The single
+  points stay, with their lessons and their cards. Grouping is a reading of
+  what the detector found, never a detection: `study/grammar_groups.py`
+  (`GROUPS`) reads the parts already on the line, so a group moves no
+  level, folds no word and explains no part, and the analyser prints the
+  whole with its parts under it, never both side by side. A chain is
+  grouped because learners meet it (the tally over real subtitle lines),
+  not because it can be written. A point that letters cannot find (a
+  conjunction at a sentence's head, an adverb and the negative that closes
+  it) has its rule in `study/grammar_rules.py`, `RULE_ONLY` where the
+  letters mislead, pinned in `tests/test_grammar_rules.py` with its
+  lookalike; one whose letters ordinary words hold is blind to the
+  substring gate too (`difficulty.GATE_BLIND`). An adverb or a conjunction
+  that gains a point is still one word with its card
+  (`analysis._CONJUNCTION_POINTS`, `_ADVERB_POINTS`): a point written on
+  its pieces stops the fold, and the word's card went dark. A `why` names a
+  choice by what it says, since every choice is shuffled.
 - **A breakdown rule is held to text it was not written for (plan
   272).** A rule found on one sentence is decided by what any sentence
   says (its clause, the verb that governs it, the word it modifies),

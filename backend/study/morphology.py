@@ -714,8 +714,13 @@ def _apart_inside_a_clause(morphemes: list[Morpheme], tags: list[tuple]) -> tupl
                               written="に", written_reading="に")]
             out_t += [("名詞", "普通名詞", "一般"), ("助詞", "格助詞", "*")]
             continue
-        if m.surface == "かえって" and m.pos == "adverb" and prev is not None and prev.surface == "が" \
-                and prev.pos == "particle" and nxt is not None and nxt.surface in ("、", "，"):
+        # (もうかえってもいい, 家に着いてかえってから, 学校からかえって、: the
+        # adverb takes no particle, and no noun's から leads to it, plan 364)
+        if m.surface == "かえって" and m.pos == "adverb" and prev is not None and nxt is not None and (
+                (prev.surface == "が" and prev.pos == "particle" and nxt.surface in ("、", "，"))
+                or (nxt.surface in ("も", "から") and nxt.pos == "particle")
+                or (prev.surface == "から" and i > 1 and morphemes[i - 2].pos in ("noun", "pronoun", "suffix")
+                    and nxt.surface in ("、", "，", "き", "くる", "来", "来る"))):
             out_m += [replace(m, surface="かえっ", end=m.start + 3, lemma="帰る", reading="かえっ",
                               lemma_reading="かえる", kana="カエッ", pos="verb", ctype="五段-ラ行",
                               cform="連用形-促音便", written="帰る", written_reading="かえる"),

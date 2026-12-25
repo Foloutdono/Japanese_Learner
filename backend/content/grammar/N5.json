@@ -24030,12 +24030,12 @@
     },
     "choose": [
       {
-        "jp": "花はどこで買いましたか。――いいえ、母が＿＿＿。",
+        "jp": "きれいな花ですね。買いましたか。――いいえ、母が＿＿＿。",
         "tr": {
-          "en": "Where did you buy the flowers? — I didn't, my mother gave them to me.",
-          "fr": "Où as-tu acheté les fleurs ? — Non, c'est ma mère qui me les a données.",
-          "es": "¿Dónde compraste las flores? — No, me las dio mi madre.",
-          "id": "Bunganya beli di mana? — Bukan, ibuku yang memberikannya."
+          "en": "What lovely flowers. Did you buy them? — No, my mother gave them to me.",
+          "fr": "Elles sont jolies, ces fleurs. Tu les as achetées ? — Non, c'est ma mère qui me les a données.",
+          "es": "Qué flores tan bonitas. ¿Las compraste? — No, me las dio mi madre.",
+          "id": "Bunganya cantik. Kamu membelinya? — Tidak, ibuku yang memberikannya."
         },
         "choices": [
           "くれました",
@@ -38244,6 +38244,321 @@
     }
   },
   {
+    "pattern": "〜目",
+    "reading": "〜め",
+    "structure": "number + counter + 目",
+    "structure_reading": "number + counter + め",
+    "structure_fr": "nombre + compteur + 目",
+    "structure_es": "número + contador + 目",
+    "structure_id": "angka + kata bantu bilangan + 目",
+    "meaning": {
+      "en": "the …th, in order: the second, the third",
+      "fr": "le énième, dans l'ordre : le deuxième, le troisième",
+      "es": "el enésimo, en orden: el segundo, el tercero",
+      "id": "yang ke-…, dalam urutan: yang kedua, yang ketiga"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "A counter counts; add **目** and it ranks. 二つ is two of them, 二つ目 the second one. 三人目 the third person, 五年目 the fifth year, 一回目 the first time.",
+        "fr": "Un compteur compte ; ajoute **目** et il classe. 二つ, c'est deux ; 二つ目, le deuxième. 三人目 la troisième personne, 五年目 la cinquième année, 一回目 la première fois.",
+        "es": "Un contador cuenta; añade **目** y ordena. 二つ son dos; 二つ目, el segundo. 三人目 la tercera persona, 五年目 el quinto año, 一回目 la primera vez.",
+        "id": "Kata bantu bilangan menghitung; tambah **目** dan jadilah urutan. 二つ berarti dua, 二つ目 yang kedua. 三人目 orang ketiga, 五年目 tahun kelima, 一回目 pertama kali."
+      },
+      {
+        "kind": "use",
+        "en": "- Directions: 二つ目の駅でおります.\n- How many times: きょうとは三回目です.\n- How long it's been: 日本に来て二年目です.",
+        "fr": "- Un itinéraire : 二つ目の駅でおります.\n- Combien de fois : きょうとは三回目です.\n- Depuis quand : 日本に来て二年目です.",
+        "es": "- Indicaciones: 二つ目の駅でおります.\n- Cuántas veces: きょうとは三回目です.\n- Cuánto hace: 日本に来て二年目です.",
+        "id": "- Petunjuk jalan: 二つ目の駅でおります.\n- Ke berapa kali: きょうとは三回目です.\n- Sudah berapa lama: 日本に来て二年目です."
+      },
+      {
+        "kind": "careful",
+        "en": "二年目 is the second year, still running; 二年 is two whole years. Someone in their 二年目 has not done two years yet.",
+        "fr": "二年目 est la deuxième année, en cours ; 二年, deux ans entiers. Qui est en 二年目 n'a pas encore fait deux ans.",
+        "es": "二年目 es el segundo año, en curso; 二年 son dos años enteros. Quien está en 二年目 aún no cumple dos años.",
+        "id": "二年目 adalah tahun kedua yang sedang berjalan; 二年 dua tahun penuh. Orang di 二年目 belum genap dua tahun."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "助数詞 〜つ／〜人／〜枚",
+        "en": "The bare counter says how many; 目 says which one in the row.",
+        "fr": "Le compteur seul dit combien ; 目 dit lequel dans l'ordre.",
+        "es": "El contador solo dice cuántos; 目 dice cuál en el orden.",
+        "id": "Kata bantu saja mengatakan berapa; 目 mengatakan yang ke berapa."
+      },
+      {
+        "pattern": "〜おきに",
+        "en": "おきに skips (every third day); 目 points at one place in the row.",
+        "fr": "おきに saute (un jour sur trois) ; 目 montre une place dans la série.",
+        "es": "おきに salta (cada tercer día); 目 señala un lugar en la serie.",
+        "id": "おきに melompati (tiap tiga hari); 目 menunjuk satu tempat dalam urutan."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "二つ目のかどを右にまがってください。",
+        "en": "Turn right at the second corner.",
+        "fr": "Tournez à droite au deuxième coin.",
+        "es": "Doble a la derecha en la segunda esquina.",
+        "id": "Belok kanan di tikungan kedua."
+      },
+      {
+        "jp": "日本に来るのは三かい目です。",
+        "en": "This is my third time in Japan.",
+        "fr": "C'est la troisième fois que je viens au Japon.",
+        "es": "Es la tercera vez que vengo a Japón.",
+        "id": "Ini ketiga kalinya aku ke Jepang."
+      },
+      {
+        "jp": "前から五人目の人がわたしのあにです。",
+        "en": "The fifth person from the front is my brother.",
+        "fr": "La cinquième personne en partant de devant est mon frère.",
+        "es": "La quinta persona desde adelante es mi hermano.",
+        "id": "Orang kelima dari depan adalah kakakku.",
+        "contrast": true
+      },
+      {
+        "jp": "この会社に入って、今年で四年目だ。",
+        "en": "This is my fourth year with this company.",
+        "fr": "C'est ma quatrième année dans cette entreprise.",
+        "es": "Este es mi cuarto año en esta empresa.",
+        "id": "Ini tahun keempatku di perusahaan ini."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "三年目 is not three years",
+            "fr": "三年目 n'est pas trois ans",
+            "es": "三年目 no son tres años",
+            "id": "三年目 bukan tiga tahun"
+          },
+          "jp": "このまちに来て、三年目です。",
+          "tr": {
+            "en": "This is my third year living in this town.",
+            "fr": "C'est ma troisième année dans cette ville.",
+            "es": "Es mi tercer año en esta ciudad.",
+            "id": "Ini tahun ketigaku tinggal di kota ini."
+          },
+          "ask": {
+            "en": "How long has the speaker lived there?",
+            "fr": "Depuis combien de temps y vit-elle ?",
+            "es": "¿Cuánto hace que vive ahí?",
+            "id": "Sudah berapa lama ia tinggal di sana?"
+          },
+          "choices": [
+            {
+              "en": "More than two years, under three.",
+              "fr": "Plus de deux ans, moins de trois.",
+              "es": "Más de dos años, menos de tres.",
+              "id": "Lebih dari dua tahun, kurang dari tiga."
+            },
+            {
+              "en": "Three full years, not a day less.",
+              "fr": "Trois ans entiers, pas un jour de moins.",
+              "es": "Tres años completos, ni un día menos.",
+              "id": "Tiga tahun penuh, tidak kurang sehari pun."
+            },
+            {
+              "en": "One year, with two more to come.",
+              "fr": "Un an, et encore deux à venir.",
+              "es": "Un año, y faltan otros dos.",
+              "id": "Satu tahun, masih dua tahun lagi."
+            }
+          ],
+          "why": {
+            "en": "三年目 is the third year, still going. Three whole years would be 三年になりました.",
+            "fr": "三年目 est la troisième année, en cours. Trois ans entiers seraient 三年になりました.",
+            "es": "三年目 es el tercer año, en curso. Tres años enteros serían 三年になりました.",
+            "id": "三年目 adalah tahun ketiga yang masih berjalan. Tiga tahun penuh: 三年になりました."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "すみません、東山はつぎの駅ですか。",
+            "en": "Excuse me, is Higashiyama the next station?",
+            "fr": "Excusez-moi, Higashiyama, c'est la prochaine gare ?",
+            "es": "Disculpe, ¿Higashiyama es la próxima estación?",
+            "id": "Permisi, Higashiyama itu stasiun berikutnya?"
+          },
+          {
+            "who": "them",
+            "jp": "いいえ、ここから三つ目ですよ。",
+            "en": "No, it's the third one from here.",
+            "fr": "Non, c'est la troisième à partir d'ici.",
+            "es": "No, es la tercera desde aquí.",
+            "id": "Bukan, stasiun ketiga dari sini."
+          }
+        ],
+        "them": {
+          "en": "The woman in the next seat",
+          "fr": "La voisine de siège",
+          "es": "La señora de al lado",
+          "id": "Ibu di kursi sebelah"
+        },
+        "note": {
+          "en": "三つ目 counts the stops and lands on one: the third.",
+          "fr": "三つ目 compte les arrêts et en désigne un : le troisième.",
+          "es": "三つ目 cuenta las paradas y señala una: la tercera.",
+          "id": "三つ目 menghitung pemberhentian dan menunjuk satu: yang ketiga."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "おにいさん、すしははじめて？よく食べるねえ。",
+            "en": "First time having sushi? You eat well!",
+            "fr": "C'est ta première fois, les sushis ? Tu as bon appétit !",
+            "es": "¿Primera vez que comes sushi? ¡Qué apetito!",
+            "id": "Baru pertama makan sushi? Lahap, ya!"
+          },
+          "task": {
+            "en": "Tell the cook the plate you're on is your fifth.",
+            "fr": "Dis au cuisinier que tu en es à ta cinquième assiette.",
+            "es": "Dile al cocinero que vas por el quinto plato.",
+            "id": "Beri tahu juru masaknya bahwa ini piring kelimamu."
+          },
+          "choices": [
+            "ええ、これで五さら目です。",
+            "ええ、五さらごとにです。",
+            "ええ、五さらずつですよ。"
+          ],
+          "why": {
+            "en": "The fifth in order: 五さら目. ごとに is « every five plates », ずつ « five plates each ».",
+            "fr": "La cinquième dans l'ordre : 五さら目. ごとに est « toutes les cinq assiettes », ずつ « cinq chacun ».",
+            "es": "El quinto en orden: 五さら目. ごとに es «cada cinco platos», ずつ «cinco cada uno».",
+            "id": "Yang kelima: 五さら目. ごとに berarti \"tiap lima piring\", ずつ \"masing-masing lima\"."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "山中さんのいえは、かどから＿＿＿のいえです。",
+          "tr": {
+            "en": "Tanaka's house is the second one from the corner.",
+            "fr": "La maison de Tanaka est la deuxième à partir du coin.",
+            "es": "La casa de Tanaka es la segunda desde la esquina.",
+            "id": "Rumah Tanaka adalah rumah kedua dari sudut."
+          },
+          "choices": [
+            "二つ目",
+            "二つ",
+            "二つずつ"
+          ],
+          "why": {
+            "en": "One house, by its place: 二つ目. 二つの家 would be two houses, and ずつ shares things out.",
+            "fr": "Une maison, par son rang : 二つ目. 二つの家 serait deux maisons, et ずつ répartit.",
+            "es": "Una casa, por su lugar: 二つ目. 二つの家 serían dos casas, y ずつ reparte.",
+            "id": "Satu rumah, menurut urutannya: 二つ目. 二つの家 berarti dua rumah, dan ずつ membagi."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "How many children does the speaker have now?",
+            "fr": "Combien d'enfants a-t-elle maintenant ?",
+            "es": "¿Cuántos hijos tiene ahora?",
+            "id": "Berapa anaknya sekarang?"
+          },
+          "jp": "先月、三人目の子どもが生まれました。",
+          "tr": {
+            "en": "Our third child was born last month.",
+            "fr": "Notre troisième enfant est né le mois dernier.",
+            "es": "El mes pasado nació nuestro tercer hijo.",
+            "id": "Bulan lalu anak ketiga kami lahir."
+          },
+          "choices": [
+            {
+              "en": "Three in all.",
+              "fr": "Trois en tout.",
+              "es": "Tres en total.",
+              "id": "Tiga semuanya."
+            },
+            {
+              "en": "Three more than before.",
+              "fr": "Trois de plus qu'avant.",
+              "es": "Tres más que antes.",
+              "id": "Tiga lebih banyak dari sebelumnya."
+            },
+            {
+              "en": "Only one, of three years.",
+              "fr": "Un seul, de trois ans.",
+              "es": "Solo uno, de tres años.",
+              "id": "Satu saja, berumur tiga tahun."
+            }
+          ],
+          "why": {
+            "en": "三人目 is the third in order, so two came before. 三人の子ども born last month would be triplets.",
+            "fr": "三人目 est le troisième dans l'ordre : deux l'ont précédé. 三人の子ども le mois dernier seraient des triplés.",
+            "es": "三人目 es el tercero en orden: hay dos antes. 三人の子ども el mes pasado serían trillizos.",
+            "id": "三人目 adalah yang ketiga, jadi sudah ada dua. 三人の子ども bulan lalu berarti kembar tiga."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Tell a friend you're reading this book for the second time.",
+            "fr": "Dis à un ami que tu lis ce livre pour la deuxième fois.",
+            "es": "Dile a un amigo que lees este libro por segunda vez.",
+            "id": "Beri tahu temanmu bahwa kamu membaca buku ini untuk kedua kalinya."
+          },
+          "choices": [
+            "この本を読むのは二かい目だよ。",
+            "この本を二かい読むつもりだよ。",
+            "二さつ目の本を読んでいるよ。"
+          ],
+          "why": {
+            "en": "The second time is 二かい目. 二かい plans to read it twice, and 二さつ目 is the second book.",
+            "fr": "La deuxième fois, c'est 二かい目. 二かい prévoit deux lectures, et 二さつ目 est le deuxième livre.",
+            "es": "La segunda vez es 二かい目. 二かい planea dos lecturas, y 二さつ目 es el segundo libro.",
+            "id": "Kedua kalinya adalah 二かい目. 二かい berencana membaca dua kali, dan 二さつ目 buku kedua."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word completes the sentence?",
+            "fr": "Quel mot complète la phrase ?",
+            "es": "¿Qué palabra completa la frase?",
+            "id": "Kata mana yang melengkapi kalimat?"
+          },
+          "jp": "くすりを飲んで、今日で三＿＿＿です。",
+          "tr": {
+            "en": "Today is the third day since I began the medicine.",
+            "fr": "C'est aujourd'hui le troisième jour du traitement.",
+            "es": "Hoy es el tercer día desde que empecé la medicina.",
+            "id": "Hari ini hari ketiga sejak aku mulai minum obat."
+          },
+          "choices": [
+            "日目",
+            "日間",
+            "日前"
+          ],
+          "why": {
+            "en": "The third day in the row: 三日目. 三日間 is a span of three days, 三日前 three days ago.",
+            "fr": "Le troisième jour de la série : 三日目. 三日間 est une durée, 三日前 « il y a trois jours ».",
+            "es": "El tercer día de la serie: 三日目. 三日間 es una duración, 三日前 «hace tres días».",
+            "id": "Hari ketiga dalam urutan: 三日目. 三日間 rentang tiga hari, 三日前 tiga hari yang lalu."
+          }
+        }
+      ]
+    }
+  },
+  {
     "pattern": "〜く／〜に（副詞形）",
     "reading": "〜く／〜に（ふくしけい）",
     "structure": "い-adj (drop い) + く ／ な-adj + に（副詞形） + verb",
@@ -40844,11 +41159,11 @@
           },
           {
             "who": "them",
-            "jp": "あそこです。水の前ですよ。",
-            "en": "Over there, in front of the water.",
-            "fr": "Là-bas, devant l'eau.",
-            "es": "Allá, delante del agua.",
-            "id": "Di sana, di depan air minum."
+            "jp": "あそこです。エレベーターの前ですよ。",
+            "en": "Over there, in front of the elevator.",
+            "fr": "Là-bas, devant l'ascenseur.",
+            "es": "Allá, delante del ascensor.",
+            "id": "Di sana, di depan lift."
           }
         ],
         "them": {
@@ -43520,17 +43835,17 @@
     "steps": [
       {
         "kind": "rule",
-        "en": "**に** and **で** keep their job and **は** is added after them: つくえの上に本があります becomes つくえの上には、本があります. The place comes first, and what follows is about it. は never pushes に or で out, as it does が and を.",
-        "fr": "**に** et **で** gardent leur rôle et **は** s'ajoute derrière : つくえの上に本があります devient つくえの上には、本があります. Le lieu passe en tête, et la suite parle de lui. は ne chasse jamais に ni で, alors qu'il chasse が et を.",
-        "es": "**に** y **で** conservan su función y **は** se añade detrás: つくえの上に本があります pasa a つくえの上には、本があります. El lugar va delante y lo que sigue habla de él. は nunca quita に ni で, como sí quita が y を.",
-        "id": "**に** dan **で** tetap pada fungsinya dan **は** ditambahkan di belakangnya: つくえの上に本があります menjadi つくえの上には、本があります. Tempat maju ke depan, dan sisanya membicarakan tempat itu. は tidak pernah menggeser に atau で, padahal が dan を digesernya."
+        "en": "**に** and **で** keep their job and **は** is added after them: つくえの上に本があります becomes つくえの上には、本があります. The place comes first, and what follows is about it. は takes the place of が and を, but it stands beside で and, most often, beside に (日よう日は often goes without it).",
+        "fr": "**に** et **で** gardent leur rôle et **は** s'ajoute derrière : つくえの上に本があります devient つくえの上には、本があります. Le lieu passe en tête, et la suite parle de lui. は prend la place de が et de を, mais il s'ajoute à で et, le plus souvent, à に (日よう日は s'en passe volontiers).",
+        "es": "**に** y **で** conservan su función y **は** se añade detrás: つくえの上に本があります pasa a つくえの上には、本があります. El lugar va delante y lo que sigue habla de él. は ocupa el sitio de が y de を, pero se suma a で y, casi siempre, a に (日よう日は suele ir sin él).",
+        "id": "**に** dan **で** tetap pada fungsinya dan **は** ditambahkan di belakangnya: つくえの上に本があります menjadi つくえの上には、本があります. Tempat maju ke depan, dan sisanya membicarakan tempat itu. は menggantikan が dan を, tetapi berdampingan dengan で dan, biasanya, dengan に (日よう日は sering tanpa に)."
       },
       {
         "kind": "use",
-        "en": "- What there is in a place: このまちには、大きい川があります.\n- What is done there, unlike elsewhere: 日本では、右に車がありません.\n- A contrast: 学校では話しますが、うちでは話しません.",
-        "fr": "- Ce qu'il y a quelque part : このまちには、大きい川があります.\n- Ce qui s'y fait, et pas ailleurs : 日本では、右に車がありません.\n- Un contraste : 学校では話しますが、うちでは話しません.",
-        "es": "- Lo que hay en un lugar: このまちには、大きい川があります.\n- Lo que se hace ahí y no en otra parte: 日本では、右に車がありません.\n- Un contraste: 学校では話しますが、うちでは話しません.",
-        "id": "- Yang ada di suatu tempat: このまちには、大きい川があります.\n- Yang dilakukan di sana, tidak di tempat lain: 日本では、右に車がありません.\n- Kontras: 学校では話しますが、うちでは話しません."
+        "en": "- What there is in a place: このまちには、大きい川があります.\n- What is done there, unlike elsewhere: 日本では、はしで食べます.\n- A contrast: 学校では話しますが、うちでは話しません.",
+        "fr": "- Ce qu'il y a quelque part : このまちには、大きい川があります.\n- Ce qui s'y fait, et pas ailleurs : 日本では、はしで食べます.\n- Un contraste : 学校では話しますが、うちでは話しません.",
+        "es": "- Lo que hay en un lugar: このまちには、大きい川があります.\n- Lo que se hace ahí y no en otra parte: 日本では、はしで食べます.\n- Un contraste: 学校では話しますが、うちでは話しません.",
+        "id": "- Yang ada di suatu tempat: このまちには、大きい川があります.\n- Yang dilakukan di sana, tidak di tempat lain: 日本では、はしで食べます.\n- Kontras: 学校では話しますが、うちでは話しません."
       },
       {
         "kind": "careful",
@@ -43799,13 +44114,13 @@
           "choices": [
             "いいえ、ここでは買いません。",
             "いいえ、ここも買いません。",
-            "いいえ、ここから買いません。"
+            "いいえ、ここには買いません。"
           ],
           "why": {
-            "en": "では speaks of this place alone and leaves the others open. も would add one more place, and から is « from here ».",
-            "fr": "では ne parle que de ce lieu et laisse les autres ouverts. も ajouterait un lieu de plus, et から veut dire « à partir d'ici ».",
-            "es": "では habla solo de este lugar y deja abiertos los demás. も añadiría un lugar más, y から es «desde aquí».",
-            "id": "では hanya membicarakan tempat ini dan membiarkan yang lain terbuka. も menambah satu tempat lagi, dan から berarti \"dari sini\"."
+            "en": "では speaks of this place alone and leaves the others open. も would add one more place, and に does not go with 買う: buying is something you do in a place, so で.",
+            "fr": "では ne parle que de ce lieu et laisse les autres ouverts. も ajouterait un lieu de plus, et に ne va pas avec 買う : acheter est une action faite quelque part, donc で.",
+            "es": "では habla solo de este lugar y deja abiertos los demás. も añadiría un lugar más, y に no va con 買う: comprar es una acción hecha en un lugar, así que で.",
+            "id": "では hanya membicarakan tempat ini dan membiarkan yang lain terbuka. も menambah satu tempat lagi, dan に tidak cocok dengan 買う: membeli adalah kegiatan di suatu tempat, jadi で."
           }
         }
       },
@@ -43818,12 +44133,12 @@
             "es": "¿Qué forma completa la frase?",
             "id": "Bentuk mana yang melengkapi kalimat?"
           },
-          "jp": "北の山＿＿＿、天気が分かる古い木があります。",
+          "jp": "北の山＿＿＿、とても古い木があります。",
           "tr": {
-            "en": "On the mountain to the north there is an old tree that tells the weather.",
-            "fr": "Sur la montagne du nord, il y a un vieil arbre qui annonce le temps.",
-            "es": "En la montaña del norte hay un árbol viejo que anuncia el tiempo.",
-            "id": "Di gunung utara ada pohon tua yang bisa memberi tahu cuaca."
+            "en": "On the mountain to the north there is a very old tree.",
+            "fr": "Sur la montagne du nord, il y a un très vieil arbre.",
+            "es": "En la montaña del norte hay un árbol muy viejo.",
+            "id": "Di gunung utara ada pohon yang sangat tua."
           },
           "choices": [
             "には",
@@ -45621,11 +45936,11 @@
         "ask": {
           "cue": {
             "who": "them",
-            "jp": "わたしの子どもは、この駅の先生です。",
-            "en": "My child is a teacher near this station.",
-            "fr": "Mon enfant enseigne près de cette gare.",
-            "es": "Mi hijo es profesor cerca de esta estación.",
-            "id": "Anak saya guru di dekat stasiun ini."
+            "jp": "わたしの子どもは、大学の先生です。",
+            "en": "My child teaches at a university.",
+            "fr": "Mon enfant enseigne à l'université.",
+            "es": "Mi hijo enseña en la universidad.",
+            "id": "Anak saya mengajar di universitas."
           },
           "task": {
             "en": "You did not know that. Show that you have taken it in.",
