@@ -31962,13 +31962,13 @@
         "choices": [
           "さすが",
           "せめて",
-          "まるで"
+          "けっして"
         ],
         "why": {
-          "en": "What he knows fits what he is: さすが. せめて hopes for a minimum, and まるで would want のよう.",
-          "fr": "Ce qu'il sait va avec ce qu'il est : さすが. せめて espère un minimum, et まるで voudrait のよう.",
-          "es": "Lo que sabe va con lo que es: さすが. せめて espera un mínimo, y まるで pediría のよう.",
-          "id": "Pengetahuannya sesuai dirinya: さすが. せめて mengharapkan batas terkecil, dan まるで menuntut のよう."
+          "en": "What he knows fits what he is: さすが. せめて hopes for a minimum, and けっして wants a negative.",
+          "fr": "Ce qu'il sait va avec ce qu'il est : さすが. せめて espère un minimum, et けっして veut une négation.",
+          "es": "Lo que sabe va con lo que es: さすが. せめて espera un mínimo, y けっして pide una negación.",
+          "id": "Pengetahuannya sesuai dirinya: さすが. せめて mengharapkan batas terkecil, dan けっして menuntut bentuk negatif."
         }
       },
       {
@@ -37779,13 +37779,13 @@
         "choices": [
           "どうせ",
           "せめて",
-          "まるで"
+          "さぞ"
         ],
         "why": {
-          "en": "The refusal is taken for granted: どうせ. せめて hopes for a little, and まるで is « just like ».",
-          "fr": "Le refus est tenu pour acquis : どうせ. せめて espère un peu, et まるで est « tout comme ».",
-          "es": "El rechazo se da por hecho: どうせ. せめて espera un poco, y まるで es «igual que».",
-          "id": "Penolakannya dianggap pasti: どうせ. せめて berharap sedikit, dan まるで berarti \"persis seperti\"."
+          "en": "The refusal is taken for granted: どうせ. せめて hopes for a little, and さぞ imagines a strong feeling.",
+          "fr": "Le refus est tenu pour acquis : どうせ. せめて espère un peu, et さぞ imagine un sentiment fort.",
+          "es": "El rechazo se da por hecho: どうせ. せめて espera un poco, y さぞ imagina un sentimiento fuerte.",
+          "id": "Penolakannya dianggap pasti: どうせ. せめて berharap sedikit, dan さぞ membayangkan perasaan yang kuat."
         }
       },
       {
