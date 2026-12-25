@@ -60259,6 +60259,382 @@
     ]
   },
   {
+    "pattern": "二度と〜ない",
+    "reading": "にどと〜ない",
+    "structure": "二度と + verb (ない-form) ・ 二度と + 〜まい ・ 二度と + 〜な",
+    "structure_reading": "にどと + verb (ない-form) ・ にどと + 〜まい ・ にどと + 〜な",
+    "structure_fr": "二度と + verbe (forme en ない) ・ 二度と + 〜まい ・ 二度と + 〜な",
+    "structure_es": "二度と + verbo (forma en ない) ・ 二度と + 〜まい ・ 二度と + 〜な",
+    "structure_id": "二度と + kata kerja (bentuk ない) ・ 二度と + 〜まい ・ 二度と + 〜な",
+    "meaning": {
+      "en": "never again: once was enough, there will be no second time",
+      "fr": "plus jamais : une fois a suffi, il n'y en aura pas d'autre",
+      "es": "nunca más: con una vez bastó",
+      "id": "takkan pernah lagi: sekali saja sudah cukup"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "It happened once. **二度と** with a negative shuts the door on a second time: あの店には**二度と**行か**ない**.",
+        "fr": "C'est arrivé une fois. **二度と** avec une négation ferme la porte à une seconde : あの店には**二度と**行か**ない**.",
+        "es": "Pasó una vez. **二度と** con una negación cierra la puerta a otra: あの店には**二度と**行か**ない**.",
+        "id": "Pernah terjadi sekali. **二度と** dengan bentuk negatif menutup pintu bagi yang kedua: あの店には**二度と**行か**ない**."
+      },
+      {
+        "kind": "use",
+        "en": "- A vow: 二度とうそはつきません.\n- A ban: 二度と来るな.\n- A loss: 子どもの時は二度ともどらない.",
+        "fr": "- Un serment : 二度とうそはつきません.\n- Une interdiction : 二度と来るな.\n- Une perte : 子どもの時は二度ともどらない.",
+        "es": "- Una promesa: 二度とうそはつきません.\n- Una prohibición: 二度と来るな.\n- Una pérdida: 子どもの時は二度ともどらない.",
+        "id": "- Janji: 二度とうそはつきません.\n- Larangan: 二度と来るな.\n- Kehilangan: 子どもの時は二度ともどらない."
+      },
+      {
+        "kind": "careful",
+        "en": "It speaks of the time to come. For what never happened, say 一度も: 一度も行ったことがない.",
+        "fr": "Il parle de l'avenir. Pour ce qui n'est jamais arrivé, dis 一度も : 一度も行ったことがない.",
+        "es": "Habla del futuro. Para lo que nunca pasó, di 一度も: 一度も行ったことがない.",
+        "id": "Ini tentang masa depan. Untuk yang belum pernah terjadi, pakai 一度も: 一度も行ったことがない."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "一度も〜ない",
+        "en": "一度も looks back: not once so far. 二度と looks ahead: not a second time.",
+        "fr": "一度も regarde en arrière : pas une fois. 二度と regarde devant : pas une seconde fois.",
+        "es": "一度も mira atrás: ni una vez. 二度と mira adelante: ni una vez más.",
+        "id": "一度も melihat ke belakang: belum sekali pun. 二度と melihat ke depan: takkan kedua kali."
+      },
+      {
+        "pattern": "けっして〜ない",
+        "en": "けっしてわすれない is « never » in general; 二度と needs a first time.",
+        "fr": "けっしてわすれない est « jamais » en général ; 二度と suppose une première fois.",
+        "es": "けっしてわすれない es «nunca» en general; 二度と supone una primera vez.",
+        "id": "けっしてわすれない berarti \"takkan pernah\" secara umum; 二度と mengandaikan yang pertama."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "あんな店には、二度と行かない。",
+        "en": "I'll never go to a shop like that again.",
+        "fr": "Je ne remettrai plus jamais les pieds dans un magasin pareil.",
+        "es": "No vuelvo nunca más a una tienda así.",
+        "id": "Aku takkan pernah ke toko seperti itu lagi."
+      },
+      {
+        "jp": "同じしっぱいは、二度としません。",
+        "en": "I will never make the same mistake again.",
+        "fr": "Je ne referai plus jamais la même erreur.",
+        "es": "No cometeré nunca más el mismo error.",
+        "id": "Saya takkan mengulangi kesalahan yang sama."
+      },
+      {
+        "jp": "こんないいきかいは、二度とないだろう。",
+        "en": "There will surely never be such a good chance again.",
+        "fr": "Une aussi bonne occasion ne se représentera sans doute plus jamais.",
+        "es": "Seguramente no habrá nunca más una oportunidad así.",
+        "id": "Kesempatan sebaik ini mungkin takkan datang lagi."
+      },
+      {
+        "jp": "かれは国に帰って、二度ともどらなかった。",
+        "en": "He went back to his country and never returned.",
+        "fr": "Il est rentré dans son pays et n'est plus jamais revenu.",
+        "es": "Volvió a su país y no regresó nunca más.",
+        "id": "Dia pulang ke negaranya dan tak pernah kembali lagi."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "二度 alone: just « twice »",
+            "fr": "二度 seul : juste « deux fois »",
+            "es": "二度 solo: solo «dos veces»",
+            "id": "二度 saja: hanya \"dua kali\""
+          },
+          "jp": "この本は、もう二度読みました。",
+          "tr": {
+            "en": "I've already read this book twice.",
+            "fr": "J'ai déjà lu ce livre deux fois.",
+            "es": "Ya leí este libro dos veces.",
+            "id": "Buku ini sudah saya baca dua kali."
+          },
+          "ask": {
+            "en": "Will the speaker refuse to read it again?",
+            "fr": "La personne refuse-t-elle de le relire ?",
+            "es": "¿Se niega a leerlo otra vez?",
+            "id": "Apakah pembicara menolak membacanya lagi?"
+          },
+          "choices": [
+            {
+              "en": "No, it only counts the readings.",
+              "fr": "Non, elle compte ses lectures.",
+              "es": "No, solo cuenta las lecturas.",
+              "id": "Tidak, hanya menghitung."
+            },
+            {
+              "en": "Yes, twice was already too much.",
+              "fr": "Oui, deux fois, c'était trop.",
+              "es": "Sí, dos veces fue demasiado.",
+              "id": "Ya, dua kali sudah terlalu banyak."
+            },
+            {
+              "en": "Yes, it was borrowed from a friend.",
+              "fr": "Oui, le livre était prêté.",
+              "es": "Sí, el libro era prestado.",
+              "id": "Ya, bukunya pinjaman."
+            }
+          ],
+          "why": {
+            "en": "Without と and a negative, 二度 only counts.",
+            "fr": "Sans と ni négation, 二度 compte, c'est tout.",
+            "es": "Sin と ni negación, 二度 solo cuenta.",
+            "id": "Tanpa と dan bentuk negatif, 二度 hanya menghitung."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "きのうのバス、ほんとうにこわかったね。",
+            "en": "Yesterday's bus was really scary.",
+            "fr": "Le bus d'hier, c'était vraiment effrayant.",
+            "es": "El autobús de ayer dio miedo de verdad.",
+            "id": "Bus kemarin benar-benar mengerikan, ya."
+          },
+          {
+            "who": "me",
+            "jp": "うん。あのバスには、二度とのらないよ。",
+            "en": "Yes. I'll never take that bus again.",
+            "fr": "Oui. Je ne monterai plus jamais dans ce bus.",
+            "es": "Sí. No me subo nunca más a ese autobús.",
+            "id": "Ya. Aku takkan pernah naik bus itu lagi."
+          }
+        ],
+        "them": {
+          "en": "Friend",
+          "fr": "Une connaissance",
+          "es": "Amistad",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "Once was enough, and the door is shut.",
+          "fr": "Une fois a suffi, et la porte est fermée.",
+          "es": "Con una vez bastó, y la puerta está cerrada.",
+          "id": "Sekali saja cukup, pintunya sudah tertutup."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "またやくそくをわすれたんですか。",
+            "en": "You forgot our appointment again?",
+            "fr": "Vous avez encore oublié notre rendez-vous ?",
+            "es": "¿Otra vez olvidó la cita?",
+            "id": "Anda lupa janji kita lagi?"
+          },
+          "task": {
+            "en": "Apologize, and swear it won't happen again.",
+            "fr": "Excuse-toi et jure que cela n'arrivera plus.",
+            "es": "Discúlpate y jura que no volverá a pasar.",
+            "id": "Minta maaf dan berjanji takkan terulang."
+          },
+          "choices": [
+            "すみません。二度とわすれません。",
+            "すみません。一度もわすれません。",
+            "すみません。二度わすれました。"
+          ],
+          "why": {
+            "en": "A vow about the next time: 二度とわすれません. 一度も goes with the past, and 二度わすれました admits to two times.",
+            "fr": "Un serment sur la prochaine fois : 二度とわすれません. 一度も va avec le passé, et 二度わすれました avoue deux oublis.",
+            "es": "Un juramento sobre la próxima vez: 二度とわすれません. 一度も va con el pasado, y 二度わすれました admite dos olvidos.",
+            "id": "Janji untuk lain kali: 二度とわすれません. 一度も untuk masa lalu, dan 二度わすれました mengaku lupa dua kali."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word shuts out a next time?",
+            "fr": "Quel mot exclut une prochaine fois ?",
+            "es": "¿Qué palabra excluye otra vez?",
+            "id": "Kata mana yang menutup kemungkinan berikutnya?"
+          },
+          "jp": "あの人とは、＿＿＿話したくない。",
+          "tr": {
+            "en": "I never want to speak with that person again.",
+            "fr": "Je ne veux plus jamais parler à cette personne.",
+            "es": "No quiero hablar nunca más con esa persona.",
+            "id": "Aku takkan mau bicara dengannya lagi."
+          },
+          "choices": [
+            "二度と",
+            "二度目に",
+            "もう一度"
+          ],
+          "why": {
+            "en": "No more talk: 二度と … ない. 二度目に is « the second time », and もう一度 asks for one more.",
+            "fr": "Plus de paroles : 二度と … ない. 二度目に est « la deuxième fois », et もう一度 en demande une de plus.",
+            "es": "No más palabras: 二度と … ない. 二度目に es «la segunda vez», y もう一度 pide una más.",
+            "id": "Tak ada lagi: 二度と … ない. 二度目に berarti \"kali kedua\", dan もう一度 meminta sekali lagi."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Has the speaker drunk it before?",
+            "fr": "La personne en a-t-elle déjà bu ?",
+            "es": "¿Ya lo había tomado antes?",
+            "id": "Pernahkah pembicara meminumnya?"
+          },
+          "jp": "このくすりはにがい。二度と飲みたくない。",
+          "tr": {
+            "en": "This medicine is bitter. I never want to take it again.",
+            "fr": "Ce médicament est amer. Je ne veux plus jamais en prendre.",
+            "es": "Esta medicina es amarga. No quiero tomarla nunca más.",
+            "id": "Obat ini pahit. Aku tak mau meminumnya lagi."
+          },
+          "choices": [
+            {
+              "en": "Yes, and it left a bad memory.",
+              "fr": "Oui, et quel mauvais souvenir.",
+              "es": "Sí, y guarda un mal recuerdo.",
+              "id": "Ya, dan kenangannya buruk."
+            },
+            {
+              "en": "No, and they are afraid of it.",
+              "fr": "Non, et elle en a peur.",
+              "es": "No, y le da miedo.",
+              "id": "Tidak, dan takut mencobanya."
+            },
+            {
+              "en": "Yes, and they've got used to it.",
+              "fr": "Oui, et elle s'y est faite.",
+              "es": "Sí, y ya se acostumbró.",
+              "id": "Ya, dan sudah terbiasa."
+            }
+          ],
+          "why": {
+            "en": "二度と refuses a second time: so there was a first.",
+            "fr": "二度と refuse une seconde fois : il y en a donc eu une première.",
+            "es": "二度と rechaza una segunda vez: hubo, pues, una primera.",
+            "id": "二度と menolak yang kedua: jadi ada yang pertama."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You nearly drowned swimming at night. Vow not to do it again.",
+            "fr": "Tu as failli te noyer la nuit. Jure de ne plus le faire.",
+            "es": "Casi te ahogas nadando de noche. Jura no repetirlo.",
+            "id": "Kamu hampir tenggelam berenang malam. Berjanjilah takkan mengulangi."
+          },
+          "choices": [
+            "夜の海では、二度とおよがない。",
+            "夜の海は、二度と見られない。",
+            "夜の海では、まだおよいでいない。"
+          ],
+          "why": {
+            "en": "The act itself is ruled out: 二度とおよがない. 二度と見られない would miss a lovely view, and まだ says it hasn't been done yet.",
+            "fr": "C'est l'acte qu'on exclut : 二度とおよがない. 二度と見られない regretterait une vue, et まだ dit « pas encore ».",
+            "es": "Se excluye el acto: 二度とおよがない. 二度と見られない lamentaría una vista, y まだ dice «todavía no».",
+            "id": "Yang ditutup tindakannya: 二度とおよがない. 二度と見られない menyesali pemandangan, dan まだ berarti \"belum\"."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending goes with 二度と?",
+            "fr": "Quelle fin va avec 二度と ?",
+            "es": "¿Qué final va con 二度と?",
+            "id": "Akhiran mana yang cocok dengan 二度と?"
+          },
+          "jp": "ここへは、二度と＿＿＿。",
+          "tr": {
+            "en": "Never come here again.",
+            "fr": "Ne reviens plus jamais ici.",
+            "es": "No vuelvas nunca más aquí.",
+            "id": "Jangan pernah datang ke sini lagi."
+          },
+          "choices": [
+            "来るな",
+            "来てね",
+            "来たよ"
+          ],
+          "why": {
+            "en": "二度と calls for a negative or a ban: 来るな. The other two invite, or tell of a visit.",
+            "fr": "二度と appelle une négation ou une interdiction : 来るな. Les deux autres invitent ou racontent une visite.",
+            "es": "二度と pide una negación o una prohibición: 来るな. Las otras dos invitan o cuentan una visita.",
+            "id": "二度と menuntut negatif atau larangan: 来るな. Dua lainnya mengundang atau menceritakan kunjungan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "こんなくるしい思いは、＿＿＿したくない。",
+        "tr": {
+          "en": "I never want to go through such pain again.",
+          "fr": "Je ne veux plus jamais vivre une telle souffrance.",
+          "es": "No quiero pasar nunca más por un dolor así.",
+          "id": "Aku tak mau mengalami penderitaan begini lagi."
+        },
+        "choices": [
+          "二度と",
+          "もう一度",
+          "二度目に"
+        ],
+        "why": {
+          "en": "Once was enough: 二度と … ない. もう一度 is « once more », and 二度目に « the second time ».",
+          "fr": "Une fois a suffi : 二度と … ない. もう一度 est « encore une fois », et 二度目に « la deuxième fois ».",
+          "es": "Con una vez bastó: 二度と … ない. もう一度 es «una vez más», y 二度目に «la segunda vez».",
+          "id": "Sekali cukup: 二度と … ない. もう一度 berarti \"sekali lagi\", dan 二度目に \"kali kedua\"."
+        }
+      },
+      {
+        "jp": "一度なくした時間は、＿＿＿もどってこない。",
+        "tr": {
+          "en": "Time once lost never comes back.",
+          "fr": "Le temps perdu ne revient plus jamais.",
+          "es": "El tiempo perdido no vuelve nunca más.",
+          "id": "Waktu yang hilang takkan pernah kembali."
+        },
+        "choices": [
+          "二度と",
+          "二度も",
+          "一度に"
+        ],
+        "why": {
+          "en": "Gone for good: 二度ともどってこない. 二度も marvels at « as many as twice », and 一度に is « all at once ».",
+          "fr": "Parti pour de bon : 二度ともどってこない. 二度も s'étonne de « deux fois », et 一度に est « d'un coup ».",
+          "es": "Se fue para siempre: 二度ともどってこない. 二度も se asombra de «hasta dos veces», y 一度に es «de una vez».",
+          "id": "Hilang selamanya: 二度ともどってこない. 二度も heran \"sampai dua kali\", dan 一度に berarti \"sekaligus\"."
+        }
+      },
+      {
+        "jp": "もう＿＿＿うそをつかないと、母にやくそくした。",
+        "tr": {
+          "en": "I promised my mother I would never lie again.",
+          "fr": "J'ai promis à ma mère de ne plus jamais mentir.",
+          "es": "Le prometí a mi madre no mentir nunca más.",
+          "id": "Aku berjanji kepada ibu takkan berbohong lagi."
+        },
+        "choices": [
+          "二度と",
+          "二度も",
+          "一度に"
+        ],
+        "why": {
+          "en": "A vow for the time to come: 二度と. 二度も counts with surprise, and 一度に is « all at once ».",
+          "fr": "Un serment pour l'avenir : 二度と. 二度も compte avec étonnement, et 一度に est « d'un coup ».",
+          "es": "Un juramento para el futuro: 二度と. 二度も cuenta con asombro, y 一度に es «de una vez».",
+          "id": "Janji untuk masa depan: 二度と. 二度も menghitung dengan heran, dan 一度に berarti \"sekaligus\"."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "それで",
     "structure": "sentence。それで + sentence",
     "structure_fr": "phrase。それで + phrase",
@@ -61801,6 +62177,381 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "そうしたら／そうすれば",
+    "structure": "sentence + そうしたら + what happened ・ sentence + そうすれば + good result",
+    "structure_fr": "phrase + そうしたら + ce qui est arrivé ・ phrase + そうすれば + bon résultat",
+    "structure_es": "oración + そうしたら + lo que pasó ・ oración + そうすれば + buen resultado",
+    "structure_id": "kalimat + そうしたら + yang terjadi ・ kalimat + そうすれば + hasil baik",
+    "meaning": {
+      "en": "and then (I found that…); do that, and…",
+      "fr": "et là… ; fais cela, et…",
+      "es": "y entonces…; haz eso, y…",
+      "id": "lalu ternyata…; kalau begitu…"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Both pick up the sentence before: « that being done ». **そうしたら** tells what one then found; **そうすれば** promises a good result.",
+        "fr": "Les deux reprennent la phrase d'avant : « cela fait ». **そうしたら** raconte ce qu'on a découvert ; **そうすれば** promet un bon résultat.",
+        "es": "Los dos retoman la oración anterior: «hecho eso». **そうしたら** cuenta lo que se encontró; **そうすれば** promete un buen resultado.",
+        "id": "Keduanya merujuk kalimat sebelumnya: \"setelah itu dilakukan\". **そうしたら** menceritakan yang kemudian ditemukan; **そうすれば** menjanjikan hasil baik."
+      },
+      {
+        "kind": "use",
+        "en": "- A story: ドアを開けた。そうしたら、だれもいなかった.\n- Advice: 早くねてください。そうすれば、よくなります.\n- In talk, そしたら.",
+        "fr": "- Un récit : ドアを開けた。そうしたら、だれもいなかった.\n- Un conseil : 早くねてください。そうすれば、よくなります.\n- À l'oral, そしたら.",
+        "es": "- Un relato: ドアを開けた。そうしたら、だれもいなかった.\n- Un consejo: 早くねてください。そうすれば、よくなります.\n- En el habla, そしたら.",
+        "id": "- Cerita: ドアを開けた。そうしたら、だれもいなかった.\n- Saran: 早くねてください。そうすれば、よくなります.\n- Dalam percakapan, そしたら."
+      },
+      {
+        "kind": "careful",
+        "en": "そうすれば never tells a finished story. For the past, take そうしたら.",
+        "fr": "そうすれば ne raconte jamais une histoire finie. Au passé, prends そうしたら.",
+        "es": "そうすれば nunca cuenta algo terminado. Para el pasado, usa そうしたら.",
+        "id": "そうすれば tidak pernah menceritakan yang sudah selesai. Untuk masa lalu, pakai そうしたら."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "すると",
+        "en": "すると only tells what came next, as in a tale; it gives no advice.",
+        "fr": "すると raconte seulement la suite, comme dans un conte ; il ne conseille pas.",
+        "es": "すると solo cuenta lo que siguió, como en un cuento; no aconseja.",
+        "id": "すると hanya menceritakan kelanjutannya, seperti dongeng; tidak memberi saran."
+      },
+      {
+        "pattern": "〜たら",
+        "en": "〜たら joins two clauses in one sentence; そうしたら opens a new sentence.",
+        "fr": "〜たら relie deux idées en une phrase ; そうしたら ouvre une nouvelle phrase.",
+        "es": "〜たら une dos ideas en una oración; そうしたら abre una nueva.",
+        "id": "〜たら menyatukan dua bagian dalam satu kalimat; そうしたら membuka kalimat baru."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "駅まで走った。そうしたら、電車はもう出ていた。",
+        "en": "I ran to the station. And the train had already left.",
+        "fr": "J'ai couru jusqu'à la gare. Et là, le train était déjà parti.",
+        "es": "Corrí hasta la estación. Y resultó que el tren ya había salido.",
+        "id": "Aku lari ke stasiun. Ternyata keretanya sudah berangkat."
+      },
+      {
+        "jp": "まどを開けた。そうしたら、鳥が入ってきた。",
+        "en": "I opened the window. And a bird flew in.",
+        "fr": "J'ai ouvert la fenêtre. Et là, un oiseau est entré.",
+        "es": "Abrí la ventana. Y entonces entró un pájaro.",
+        "id": "Aku membuka jendela. Lalu masuklah seekor burung."
+      },
+      {
+        "jp": "毎日少し歩いてください。そうすれば、元気になりますよ。",
+        "en": "Walk a little every day. That way you'll get well.",
+        "fr": "Marchez un peu chaque jour. Vous irez mieux ainsi.",
+        "es": "Camine un poco cada día. Así se pondrá bien.",
+        "id": "Berjalanlah sedikit setiap hari. Nanti Anda jadi sehat."
+      },
+      {
+        "jp": "先生に聞いてみて。そうすれば、すぐに分かるよ。",
+        "en": "Try asking the teacher. You'll know at once.",
+        "fr": "Demande au professeur. Tu sauras tout de suite.",
+        "es": "Pregúntale al profesor. Así lo sabrás enseguida.",
+        "id": "Coba tanya guru. Kamu akan langsung tahu.",
+        "register": "casual"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "そしたら: the same, in talk",
+            "fr": "そしたら : la même chose, à l'oral",
+            "es": "そしたら: lo mismo, en el habla",
+            "id": "そしたら: sama, dalam percakapan"
+          },
+          "jp": "町を歩いていたんだ。そしたら、急にゆきがふってきたよ。",
+          "tr": {
+            "en": "I was walking in town. And all of a sudden it started snowing.",
+            "fr": "Je marchais en ville. Et là, d'un coup, il s'est mis à neiger.",
+            "es": "Iba caminando por la ciudad. Y de repente empezó a nevar.",
+            "id": "Aku sedang jalan di kota. Tiba-tiba turun salju."
+          },
+          "ask": {
+            "en": "What does そしたら bring in?",
+            "fr": "Qu'amène そしたら ?",
+            "es": "¿Qué introduce そしたら?",
+            "id": "Apa yang dibuka そしたら?"
+          },
+          "choices": [
+            {
+              "en": "What happened then.",
+              "fr": "Ce qui est arrivé alors.",
+              "es": "Lo que pasó entonces.",
+              "id": "Yang terjadi kemudian."
+            },
+            {
+              "en": "Why one was walking.",
+              "fr": "Pourquoi on marchait.",
+              "es": "Por qué se caminaba.",
+              "id": "Alasan berjalan-jalan."
+            },
+            {
+              "en": "What one should do next.",
+              "fr": "Ce qu'il faut faire ensuite.",
+              "es": "Lo que hay que hacer luego.",
+              "id": "Yang harus dilakukan nanti."
+            }
+          ],
+          "why": {
+            "en": "そしたら is そうしたら said quickly: the walk, then the surprise.",
+            "fr": "そしたら est そうしたら dit vite : la marche, puis la surprise.",
+            "es": "そしたら es そうしたら dicho deprisa: el paseo, y luego la sorpresa.",
+            "id": "そしたら adalah そうしたら yang diucapkan cepat: jalan-jalan, lalu kejutannya."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "電車で、いつもねてしまうんだ。",
+            "en": "I always fall asleep on the train.",
+            "fr": "Je m'endors toujours dans le train.",
+            "es": "Siempre me quedo dormido en el tren.",
+            "id": "Aku selalu ketiduran di kereta."
+          },
+          {
+            "who": "me",
+            "jp": "立っていて。そうすれば、ねないよ。",
+            "en": "Stay standing. That way you won't.",
+            "fr": "Reste debout. Comme ça, tu ne dormiras pas.",
+            "es": "Quédate de pie. Así no te duermes.",
+            "id": "Berdiri saja. Nanti tidak ketiduran."
+          }
+        ],
+        "them": {
+          "en": "Friend",
+          "fr": "Une connaissance",
+          "es": "Amistad",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "First the advice, then what it will bring.",
+          "fr": "D'abord le conseil, puis ce qu'il apportera.",
+          "es": "Primero el consejo, luego lo que traerá.",
+          "id": "Sarannya dulu, baru hasilnya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "日本語が上手になりたいんです。",
+            "en": "I want to get good at Japanese.",
+            "fr": "Je voudrais bien parler japonais.",
+            "es": "Quiero hablar bien japonés.",
+            "id": "Saya ingin mahir berbahasa Jepang."
+          },
+          "task": {
+            "en": "Say: speak every day, and you will.",
+            "fr": "Dis : parlez chaque jour, et vous y arriverez.",
+            "es": "Di: hable cada día, y lo logrará.",
+            "id": "Katakan: bicaralah setiap hari, nanti bisa."
+          },
+          "choices": [
+            "毎日話してください。そうすれば、なれますよ。",
+            "毎日話しています。それでも、だめなんですよ。",
+            "毎日話しました。それで、上手になりましたよ。"
+          ],
+          "why": {
+            "en": "Advice, then its fruit: そうすれば. The other two tell what the speaker already does or did.",
+            "fr": "Le conseil, puis son fruit : そうすれば. Les deux autres racontent ce que la personne fait déjà ou a fait.",
+            "es": "El consejo, y luego su fruto: そうすれば. Las otras dos cuentan lo que quien habla ya hace o hizo.",
+            "id": "Saran, lalu hasilnya: そうすれば. Dua lainnya menceritakan yang sudah dilakukan pembicara."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word promises a good result?",
+            "fr": "Quel mot promet un bon résultat ?",
+            "es": "¿Qué palabra promete un buen resultado?",
+            "id": "Kata mana yang menjanjikan hasil baik?"
+          },
+          "jp": "今日は早くねてください。＿＿＿、明日早く起きられますよ。",
+          "tr": {
+            "en": "Go to bed early tonight. Then you'll be able to get up early tomorrow.",
+            "fr": "Couchez-vous tôt ce soir. Vous pourrez vous lever tôt demain.",
+            "es": "Acuéstese temprano hoy. Así podrá madrugar mañana.",
+            "id": "Tidurlah lebih awal malam ini. Nanti besok bisa bangun pagi."
+          },
+          "choices": [
+            "そうすれば",
+            "けれども",
+            "それとも"
+          ],
+          "why": {
+            "en": "Do it, and the rest follows: そうすれば. けれども goes against, and それとも offers a choice.",
+            "fr": "Fais-le, et la suite vient : そうすれば. けれども s'oppose, et それとも propose un choix.",
+            "es": "Hazlo, y lo demás viene solo: そうすれば. けれども se opone, y それとも ofrece una elección.",
+            "id": "Lakukan, hasilnya menyusul: そうすれば. けれども menentang, dan それとも menawarkan pilihan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "How did the speaker feel about the stranger?",
+            "fr": "Comment cette rencontre s'est-elle faite ?",
+            "es": "¿Cómo fue ese encuentro?",
+            "id": "Bagaimana pertemuan itu terjadi?"
+          },
+          "jp": "ドアを開けた。そうしたら、知らない人が立っていた。",
+          "tr": {
+            "en": "I opened the door. And there stood someone I didn't know.",
+            "fr": "J'ai ouvert la porte. Et là, il y avait quelqu'un que je ne connaissais pas.",
+            "es": "Abrí la puerta. Y ahí había alguien que no conocía.",
+            "id": "Aku membuka pintu. Ternyata ada orang tak dikenal berdiri di sana."
+          },
+          "choices": [
+            {
+              "en": "Unexpectedly, on opening.",
+              "fr": "Par surprise, en ouvrant.",
+              "es": "Por sorpresa, al abrir.",
+              "id": "Tak terduga, saat membuka."
+            },
+            {
+              "en": "As planned, at that hour.",
+              "fr": "Comme prévu, à cette heure.",
+              "es": "Como estaba previsto.",
+              "id": "Sesuai rencana, jam itu."
+            },
+            {
+              "en": "Not at all, nobody was there.",
+              "fr": "Pas du tout, il n'y avait personne.",
+              "es": "De ninguna manera: no había nadie.",
+              "id": "Tidak terjadi, tak ada orang."
+            }
+          ],
+          "why": {
+            "en": "そうしたら shows what one finds once the act is done, often a surprise.",
+            "fr": "そうしたら montre ce qu'on découvre une fois l'acte fait, souvent une surprise.",
+            "es": "そうしたら muestra lo que se encuentra tras el acto, a menudo una sorpresa.",
+            "id": "そうしたら menunjukkan yang ditemukan setelahnya, sering kali kejutan."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Tell a friend to take this bus: they'll arrive by nine.",
+            "fr": "Dis de prendre ce bus : on arrive à neuf heures.",
+            "es": "Di que tome este autobús: llegará a las nueve.",
+            "id": "Suruh temanmu naik bus ini: jam sembilan sampai."
+          },
+          "choices": [
+            "このバスにのって。そうすれば、九時に着くよ。",
+            "このバスにのった。そうしたら、九時に着いたよ。",
+            "このバスにのって。でも、九時には着かないよ。"
+          ],
+          "why": {
+            "en": "Advice and its result: そうすれば. そうしたら … 着いた tells a trip already made, and でも warns it will be late.",
+            "fr": "Le conseil et son résultat : そうすれば. そうしたら … 着いた raconte un trajet déjà fait, et でも annonce un retard.",
+            "es": "El consejo y su resultado: そうすれば. そうしたら … 着いた cuenta un viaje ya hecho, y でも avisa que llegará tarde.",
+            "id": "Saran dan hasilnya: そうすれば. そうしたら … 着いた menceritakan perjalanan yang sudah selesai, dan でも memperingatkan akan terlambat."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending follows そうすれば?",
+            "fr": "Quelle fin suit そうすれば ?",
+            "es": "¿Qué final sigue a そうすれば?",
+            "id": "Akhiran mana yang mengikuti そうすれば?"
+          },
+          "jp": "このくすりを飲んでください。そうすれば、すぐに＿＿＿。",
+          "tr": {
+            "en": "Take this medicine. You'll soon be better.",
+            "fr": "Prenez ce médicament. Vous irez vite mieux.",
+            "es": "Tome esta medicina. Pronto estará mejor.",
+            "id": "Minumlah obat ini. Nanti cepat sembuh."
+          },
+          "choices": [
+            "よくなります",
+            "よくなりました",
+            "よくなかったです"
+          ],
+          "why": {
+            "en": "The result is still to come: よくなります. The other two speak of the past.",
+            "fr": "Le résultat est à venir : よくなります. Les deux autres parlent du passé.",
+            "es": "El resultado está por venir: よくなります. Las otras dos hablan del pasado.",
+            "id": "Hasilnya masih akan datang: よくなります. Dua lainnya bicara masa lalu."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "右にまがってください。＿＿＿、駅が見えます。",
+        "tr": {
+          "en": "Turn right. You'll then see the station.",
+          "fr": "Tournez à droite. Vous verrez alors la gare.",
+          "es": "Doble a la derecha. Entonces verá la estación.",
+          "id": "Belok kanan. Nanti stasiunnya kelihatan."
+        },
+        "choices": [
+          "そうすれば",
+          "けれども",
+          "たとえば"
+        ],
+        "why": {
+          "en": "Do it, and there it is: そうすれば. けれども goes against, and たとえば gives an example.",
+          "fr": "Fais-le, et la voilà : そうすれば. けれども s'oppose, et たとえば donne un exemple.",
+          "es": "Hazlo, y ahí está: そうすれば. けれども se opone, y たとえば da un ejemplo.",
+          "id": "Lakukan, dan tampaklah: そうすれば. けれども menentang, dan たとえば memberi contoh."
+        }
+      },
+      {
+        "jp": "友だちに電話した。＿＿＿、知らない人が出た。",
+        "tr": {
+          "en": "I called a friend. And someone I didn't know answered.",
+          "fr": "J'ai appelé une connaissance. Et là, une voix inconnue a répondu.",
+          "es": "Llamé a una amistad. Y contestó alguien que no conozco.",
+          "id": "Aku menelepon teman. Ternyata yang mengangkat orang tak dikenal."
+        },
+        "choices": [
+          "そうしたら",
+          "または",
+          "たとえば"
+        ],
+        "why": {
+          "en": "The call, then the surprise: そうしたら. または offers « or », and たとえば gives an example.",
+          "fr": "L'appel, puis la surprise : そうしたら. または propose « ou », et たとえば donne un exemple.",
+          "es": "La llamada, y luego la sorpresa: そうしたら. または ofrece «o», y たとえば da un ejemplo.",
+          "id": "Menelepon, lalu kejutan: そうしたら. または menawarkan \"atau\", dan たとえば memberi contoh."
+        }
+      },
+      {
+        "jp": "ゆっくり話してください。＿＿＿、わたしにも分かります。",
+        "tr": {
+          "en": "Please speak slowly. Then I'll understand too.",
+          "fr": "Parlez lentement. Je comprendrai, moi aussi.",
+          "es": "Hable despacio. Así yo también lo entenderé.",
+          "id": "Bicaralah pelan-pelan. Nanti saya juga mengerti."
+        },
+        "choices": [
+          "そうすれば",
+          "ところで",
+          "けれども"
+        ],
+        "why": {
+          "en": "Slow speech, then understanding: そうすれば. ところで changes the subject, and けれども goes against.",
+          "fr": "Parler lentement, puis comprendre : そうすれば. ところで change de sujet, et けれども s'oppose.",
+          "es": "Hablar despacio, y luego entender: そうすれば. ところで cambia de tema, y けれども se opone.",
+          "id": "Bicara pelan, lalu mengerti: そうすれば. ところで mengganti topik, dan けれども menentang."
+        }
+      }
+    ]
   },
   {
     "pattern": "それでも",
@@ -67281,5 +68032,379 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "どうしても",
+    "structure": "どうしても + verb stem + たい ・ どうしても + potential verb (ない-form) ・ どうしても + 〜てしまう",
+    "structure_fr": "どうしても + radical verbal + たい ・ どうしても + verbe potentiel (forme en ない) ・ どうしても + 〜てしまう",
+    "structure_es": "どうしても + raíz verbal + たい ・ どうしても + verbo potencial (forma en ない) ・ どうしても + 〜てしまう",
+    "structure_id": "どうしても + batang kata kerja + たい ・ どうしても + kata kerja potensial (bentuk ない) ・ どうしても + 〜てしまう",
+    "meaning": {
+      "en": "at all costs; just can't, try as one may; can't help it",
+      "fr": "à tout prix ; rien à faire, impossible ; malgré soi",
+      "es": "a toda costa; por más que se intente, no; sin poder evitarlo",
+      "id": "bagaimanapun juga harus; tetap tak bisa; mau tak mau"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "« Whatever one does ». With たい it is a will that won't bend: **どうしても**行きたい. With a negated « can », a wall that won't: **どうしても**分からない.",
+        "fr": "« Quoi qu'on fasse ». Avec たい, une volonté qui ne plie pas : **どうしても**行きたい. Avec un « pouvoir » nié, un mur : **どうしても**分からない.",
+        "es": "«Se haga lo que se haga». Con たい, una voluntad que no cede: **どうしても**行きたい. Con un «poder» negado, un muro: **どうしても**分からない.",
+        "id": "\"Apa pun yang dilakukan\". Dengan たい, tekad yang tak goyah: **どうしても**行きたい. Dengan \"bisa\" negatif, tembok: **どうしても**分からない."
+      },
+      {
+        "kind": "use",
+        "en": "- A strong wish: どうしても会いたい.\n- A block: 名前がどうしても思い出せない.\n- A tendency: 夜はどうしても食べすぎてしまう.",
+        "fr": "- Un désir fort : どうしても会いたい.\n- Un blocage : 名前がどうしても思い出せない.\n- Une tendance : 夜はどうしても食べすぎてしまう.",
+        "es": "- Un deseo fuerte: どうしても会いたい.\n- Un bloqueo: 名前がどうしても思い出せない.\n- Una tendencia: 夜はどうしても食べすぎてしまう.",
+        "id": "- Keinginan kuat: どうしても会いたい.\n- Kebuntuan: 名前がどうしても思い出せない.\n- Kecenderungan: 夜はどうしても食べすぎてしまう."
+      },
+      {
+        "kind": "careful",
+        "en": "To invite someone, say ぜひ: ぜひ来てください. どうしても来てください presses them.",
+        "fr": "Pour inviter, dis ぜひ : ぜひ来てください. どうしても来てください insiste lourdement.",
+        "es": "Para invitar, di ぜひ: ぜひ来てください. どうしても来てください presiona.",
+        "id": "Untuk mengundang, pakai ぜひ: ぜひ来てください. どうしても来てください terasa memaksa."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "とても〜ない",
+        "en": "とても judges at a glance that it can't be done; どうしても has tried.",
+        "fr": "とても juge d'un coup d'œil que c'est impossible ; どうしても a essayé.",
+        "es": "とても juzga de un vistazo que es imposible; どうしても ya lo intentó.",
+        "id": "とても menilai sekilas bahwa mustahil; どうしても sudah mencoba."
+      },
+      {
+        "pattern": "〜てしかたがない",
+        "en": "〜てしかたがない names a feeling one can't hold back; どうしても, an act one insists on or fails at.",
+        "fr": "〜てしかたがない nomme un sentiment irrépressible ; どうしても, un acte voulu ou manqué.",
+        "es": "〜てしかたがない nombra un sentimiento incontenible; どうしても, un acto que se exige o no sale.",
+        "id": "〜てしかたがない menyebut perasaan tak tertahan; どうしても, tindakan yang dituntut atau gagal."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "この映画は、どうしても見たい。",
+        "en": "I want to see this film at all costs.",
+        "fr": "Je veux voir ce film à tout prix.",
+        "es": "Quiero ver esta película a toda costa.",
+        "id": "Film ini harus kutonton bagaimanapun juga."
+      },
+      {
+        "jp": "あの人の名前が、どうしても思い出せない。",
+        "en": "Try as I may, I can't remember that person's name.",
+        "fr": "J'ai beau chercher, je ne retrouve pas le nom de cette personne.",
+        "es": "Por más que lo intento, no recuerdo su nombre.",
+        "id": "Bagaimanapun kucoba, namanya tetap tak teringat."
+      },
+      {
+        "jp": "明日までに、どうしてもこの仕事を終わらせなければならない。",
+        "en": "I must finish this job by tomorrow at all costs.",
+        "fr": "Il faut à tout prix que je finisse ce travail pour demain.",
+        "es": "Tengo que terminar este trabajo para mañana a toda costa.",
+        "id": "Bagaimanapun juga, pekerjaan ini harus selesai besok."
+      },
+      {
+        "jp": "つかれていると、どうしてもまちがいが多くなる。",
+        "en": "When one is tired, one can't help making more mistakes.",
+        "fr": "Quand on est fatigué, on fait forcément plus d'erreurs.",
+        "es": "Cuando uno está cansado, inevitablemente se equivoca más.",
+        "id": "Kalau lelah, mau tak mau kesalahan bertambah."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "どうして + も: « no matter how » vs « why »",
+            "fr": "どうして sans も : « pourquoi »",
+            "es": "どうして sin も: «por qué»",
+            "id": "どうして tanpa も: \"mengapa\""
+          },
+          "jp": "どうしてきのうは来なかったの。",
+          "tr": {
+            "en": "Why didn't you come yesterday?",
+            "fr": "Pourquoi n'es-tu pas venu hier ?",
+            "es": "¿Por qué no viniste ayer?",
+            "id": "Kenapa kemarin tidak datang?"
+          },
+          "ask": {
+            "en": "What does どうして do here?",
+            "fr": "Que fait どうして ici ?",
+            "es": "¿Qué hace どうして aquí?",
+            "id": "Apa fungsi どうして di sini?"
+          },
+          "choices": [
+            {
+              "en": "It asks for a reason.",
+              "fr": "Il demande une raison.",
+              "es": "Pide una razón.",
+              "id": "Menanyakan alasan."
+            },
+            {
+              "en": "It insists on coming.",
+              "fr": "Il insiste pour venir.",
+              "es": "Insiste en venir.",
+              "id": "Memaksa untuk datang."
+            },
+            {
+              "en": "It says one couldn't.",
+              "fr": "Il dit l'impossibilité.",
+              "es": "Dice que no se pudo.",
+              "id": "Menyatakan tak bisa."
+            }
+          ],
+          "why": {
+            "en": "どうして alone is « why ». With も it becomes « whatever one does ».",
+            "fr": "どうして seul est « pourquoi ». Avec も, il devient « quoi qu'on fasse ».",
+            "es": "どうして solo es «por qué». Con も pasa a «se haga lo que se haga».",
+            "id": "どうして saja berarti \"mengapa\". Dengan も menjadi \"apa pun yang dilakukan\"."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "今日のきっぷは、もう売り切れです。",
+            "en": "Today's tickets are sold out.",
+            "fr": "Les billets d'aujourd'hui sont épuisés.",
+            "es": "Los boletos de hoy están agotados.",
+            "id": "Tiket hari ini sudah habis."
+          },
+          {
+            "who": "me",
+            "jp": "どうしても今日行きたいんです。何とかなりませんか。",
+            "en": "I must go today at all costs. Isn't there something you can do?",
+            "fr": "Je veux partir aujourd'hui à tout prix. N'y a-t-il pas moyen ?",
+            "es": "Quiero ir hoy a toda costa. ¿No se puede hacer algo?",
+            "id": "Saya harus pergi hari ini. Tidak bisa diusahakan?"
+          }
+        ],
+        "them": {
+          "en": "Clerk",
+          "fr": "Guichetier",
+          "es": "Taquillero",
+          "id": "Petugas loket"
+        },
+        "note": {
+          "en": "Another day won't do: the wish does not bend.",
+          "fr": "Un autre jour ne convient pas : la volonté ne plie pas.",
+          "es": "Otro día no sirve: la voluntad no cede.",
+          "id": "Hari lain tak bisa: keinginannya tak goyah."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "パソコン、なおりましたか。",
+            "en": "Is the computer fixed?",
+            "fr": "L'ordinateur est réparé ?",
+            "es": "¿Ya se arregló la computadora?",
+            "id": "Komputernya sudah beres?"
+          },
+          "task": {
+            "en": "You tried everything and it won't start.",
+            "fr": "Tu as tout essayé, il ne démarre pas.",
+            "es": "Lo probaste todo y no enciende.",
+            "id": "Semua sudah dicoba, tetap tak menyala."
+          },
+          "choices": [
+            "いいえ、どうしても動かないんです。",
+            "いいえ、どうして動かないんですか。",
+            "いいえ、もう少しで動くところです。"
+          ],
+          "why": {
+            "en": "Every try failed: どうしても動かない. どうして asks why, and もう少しで says it nearly works.",
+            "fr": "Tout a échoué : どうしても動かない. どうして demande pourquoi, et もう少しで dit qu'il marche presque.",
+            "es": "Todo falló: どうしても動かない. どうして pregunta por qué, y もう少しで dice que casi funciona.",
+            "id": "Semua gagal: どうしても動かない. どうして bertanya mengapa, dan もう少しで berarti hampir jalan."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word insists?",
+            "fr": "Quel mot insiste ?",
+            "es": "¿Qué palabra insiste?",
+            "id": "Kata mana yang menuntut?"
+          },
+          "jp": "国へ帰る前に、＿＿＿ふじさんにのぼりたい。",
+          "tr": {
+            "en": "Before I go home, I want to climb Mt. Fuji at all costs.",
+            "fr": "Avant de rentrer au pays, je veux à tout prix gravir le mont Fuji.",
+            "es": "Antes de volver a mi país quiero subir al monte Fuji a toda costa.",
+            "id": "Sebelum pulang, aku harus mendaki Gunung Fuji."
+          },
+          "choices": [
+            "どうしても",
+            "どうして",
+            "いつまでも"
+          ],
+          "why": {
+            "en": "A wish that won't bend: どうしても … たい. どうして asks why, and いつまでも is « forever ».",
+            "fr": "Un désir qui ne plie pas : どうしても … たい. どうして demande pourquoi, et いつまでも est « pour toujours ».",
+            "es": "Un deseo que no cede: どうしても … たい. どうして pregunta por qué, y いつまでも es «para siempre».",
+            "id": "Keinginan tak goyah: どうしても … たい. どうして bertanya mengapa, dan いつまでも berarti \"selamanya\"."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What has the speaker done?",
+            "fr": "Qu'a-t-on fait avant de parler ?",
+            "es": "¿Qué hizo antes quien habla?",
+            "id": "Apa yang sudah dilakukan pembicara?"
+          },
+          "jp": "このふたが、どうしても開かない。",
+          "tr": {
+            "en": "Try as I may, this lid won't open.",
+            "fr": "Rien à faire, ce couvercle ne s'ouvre pas.",
+            "es": "Por más que lo intento, esta tapa no se abre.",
+            "id": "Bagaimanapun kucoba, tutup ini tak mau terbuka."
+          },
+          "choices": [
+            {
+              "en": "Tried in every way.",
+              "fr": "Essayé de toutes les façons.",
+              "es": "Probó de todas las formas.",
+              "id": "Mencoba segala cara."
+            },
+            {
+              "en": "Left the lid alone.",
+              "fr": "Laissé le couvercle.",
+              "es": "Dejó la tapa en paz.",
+              "id": "Membiarkan tutupnya."
+            },
+            {
+              "en": "Shut it on purpose.",
+              "fr": "Fermé exprès.",
+              "es": "La cerró a propósito.",
+              "id": "Sengaja menutupnya."
+            }
+          ],
+          "why": {
+            "en": "どうしても counts the tries, and all have failed.",
+            "fr": "どうしても compte les essais, et tous ont échoué.",
+            "es": "どうしても cuenta los intentos, y todos fallaron.",
+            "id": "どうしても menghitung percobaan, dan semuanya gagal."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "A friend can't come to your wedding on Sunday. Insist.",
+            "fr": "On ne peut pas venir à ton mariage dimanche. Insiste.",
+            "es": "Una amistad no puede ir a tu boda el domingo. Insiste.",
+            "id": "Temanmu tak bisa datang ke pernikahanmu hari Minggu. Desaklah."
+          },
+          "choices": [
+            "どうしても来てほしいんだ。",
+            "どうしても行けないんだよ。",
+            "来ても来なくてもいいんだよ。"
+          ],
+          "why": {
+            "en": "A plea that takes no refusal: どうしても. 行けない is one's own failure to go, and 来ても来なくてもいい leaves the choice.",
+            "fr": "Une prière qui refuse le non : どうしても … ほしい. 行けない dit qu'on ne peut pas y aller soi-même, et 来ても来なくてもいい laisse le choix.",
+            "es": "Un ruego que no acepta un no: どうしても … ほしい. 行けない dice que uno mismo no puede ir, y 来ても来なくてもいい deja elegir.",
+            "id": "Permohonan yang tak menerima penolakan: どうしても … ほしい. 行けない berarti diri sendiri tak bisa pergi, dan 来ても来なくてもいい membebaskan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending shows the wall?",
+            "fr": "Quelle fin montre le blocage ?",
+            "es": "¿Qué final muestra el muro?",
+            "id": "Akhiran mana yang menunjukkan kebuntuan?"
+          },
+          "jp": "この漢字だけは、どうしても＿＿＿。",
+          "tr": {
+            "en": "This kanji alone I just can't remember.",
+            "fr": "Ce kanji-là, rien à faire, je ne le retiens pas.",
+            "es": "Este kanji, por más que lo intento, no se me queda.",
+            "id": "Kanji yang satu ini tetap tak bisa kuingat."
+          },
+          "choices": [
+            "おぼえられない",
+            "おぼえてもいい",
+            "おぼえたばかり"
+          ],
+          "why": {
+            "en": "Tried and failed: おぼえられない. The other two allow it, or say it was just learned.",
+            "fr": "Essayé, manqué : おぼえられない. Les deux autres le permettent, ou disent qu'on vient de l'apprendre.",
+            "es": "Intentado y fallido: おぼえられない. Las otras dos lo permiten, o dicen que se acaba de aprender.",
+            "id": "Dicoba dan gagal: おぼえられない. Dua lainnya mengizinkan, atau baru saja menghafal."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "このかばんを＿＿＿買いたいから、お金をためている。",
+        "tr": {
+          "en": "I want to buy this bag at all costs, so I'm saving up.",
+          "fr": "Je veux acheter ce sac à tout prix, alors j'économise.",
+          "es": "Quiero comprar este bolso a toda costa, así que ahorro.",
+          "id": "Aku harus membeli tas ini, jadi aku menabung."
+        },
+        "choices": [
+          "どうしても",
+          "どうして",
+          "めったに"
+        ],
+        "why": {
+          "en": "A want that won't let go: どうしても. どうして asks why, and めったに needs a negative.",
+          "fr": "Une envie tenace : どうしても. どうして demande pourquoi, et めったに exige une négation.",
+          "es": "Un deseo que no suelta: どうしても. どうして pregunta por qué, y めったに exige una negación.",
+          "id": "Keinginan yang tak lepas: どうしても. どうして bertanya mengapa, dan めったに menuntut negatif."
+        }
+      },
+      {
+        "jp": "いろいろな人に聞いたが、＿＿＿りゆうが分からなかった。",
+        "tr": {
+          "en": "I asked all sorts of people, but I just couldn't find out why.",
+          "fr": "J'ai demandé à toutes sortes de gens, mais rien à faire, je n'ai pas su la raison.",
+          "es": "Pregunté a mucha gente, pero no hubo forma de saber la razón.",
+          "id": "Aku bertanya ke banyak orang, tetap saja alasannya tak ketahuan."
+        },
+        "choices": [
+          "どうしても",
+          "いくらでも",
+          "いつのまにか"
+        ],
+        "why": {
+          "en": "All that asking, and nothing: どうしても … 分からない. いくらでも is « as much as you like », and いつのまにか « before one knows it ».",
+          "fr": "Tant de questions, et rien : どうしても … 分からない. いくらでも est « autant qu'on veut », et いつのまにか « sans qu'on s'en rende compte ».",
+          "es": "Tanto preguntar, y nada: どうしても … 分からない. いくらでも es «cuanto quieras», y いつのまにか «sin darse cuenta».",
+          "id": "Sudah banyak bertanya, tetap nihil: どうしても … 分からない. いくらでも berarti \"sebanyak apa pun\", dan いつのまにか \"tanpa disadari\"."
+        }
+      },
+      {
+        "jp": "＿＿＿今日中に、この手紙を出したいんです。",
+        "tr": {
+          "en": "I want to post this letter today at all costs.",
+          "fr": "Je veux à tout prix poster cette lettre aujourd'hui.",
+          "es": "Quiero enviar esta carta hoy a toda costa.",
+          "id": "Surat ini harus saya kirim hari ini juga."
+        },
+        "choices": [
+          "どうしても",
+          "どうにも",
+          "ちっとも"
+        ],
+        "why": {
+          "en": "Tomorrow won't do: どうしても … たい. どうにも and ちっとも both need a negative.",
+          "fr": "Demain ne convient pas : どうしても … たい. どうにも et ちっとも demandent une négation.",
+          "es": "Mañana no sirve: どうしても … たい. どうにも y ちっとも piden una negación.",
+          "id": "Besok tak bisa: どうしても … たい. どうにも dan ちっとも menuntut negatif."
+        }
+      }
+    ]
   }
 ]

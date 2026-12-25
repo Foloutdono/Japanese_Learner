@@ -469,6 +469,9 @@ _GLOSSES = {
     "てでも": {"en": "(after a て form) even if it means doing it: 泥をかぶってでも, even if I take the blame",
              "fr": "(après une forme en て) quitte à le faire : 泥をかぶってでも, quitte à porter le chapeau",
              "es": "(tras una forma て) aunque eso signifique hacerlo: 泥をかぶってでも, aunque tenga que cargar con la culpa"},
+    "と_wondered": {"en": "(after a guess) quotes what crosses one's mind: 何だろうと首をかしげた, tilted one's head, wondering what it was",
+                   "fr": "(après une supposition) cite ce qu'on se dit : 何だろうと首をかしげた, a penché la tête en se demandant ce que c'était",
+                   "es": "(tras una suposición) cita lo que uno piensa: 何だろうと首をかしげた, ladeó la cabeza preguntándose qué era"},
     "と_attempt": {"en": "(after a volitional) trying to, meaning to: バスに乗ろうと走った, ran to catch the bus",
                   "fr": "(après un volitif) pour, en essayant de : バスに乗ろうと走った, il a couru pour attraper le bus",
                   "es": "(tras un volitivo) tratando de, con la intención de: バスに乗ろうと走った, corrió para alcanzar el autobús"},
@@ -656,6 +659,9 @@ _GLOSSES = {
     "ところ_truth": {"en": "(set phrase) the truth of it: 正直なところ, honestly speaking; 実のところ, in fact",
                     "fr": "(formule) ce qu'il en est : 正直なところ, à vrai dire ; 実のところ, en fait",
                     "es": "(frase hecha) la verdad del asunto: 正直なところ, sinceramente; 実のところ, en realidad"},
+    "だけ_all_one_can": {"en": "(between a verb and itself) as much as one will, or that much at least: 寝るだけ寝る, sleep one's fill; 見るだけ見る, just have a look",
+                         "fr": "(entre un verbe et lui-même) autant qu'on veut, ou au moins cela : 寝るだけ寝る, dormir tout son soûl ; 見るだけ見る, jeter au moins un œil",
+                         "es": "(entre un verbo y él mismo) todo lo que uno quiere, o al menos eso: 寝るだけ寝る, dormir hasta hartarse; 見るだけ見る, echar al menos un vistazo"},
     "だけ_as_many": {"en": "(after 数) as many as: 星の数だけ, as many times as there are stars",
                     "fr": "(après 数) autant que : 星の数だけ, autant de fois qu'il y a d'étoiles",
                     "es": "(tras 数) tantos como: 星の数だけ, tantas veces como estrellas hay"},
@@ -1101,6 +1107,15 @@ def _none_beside_ari(morphemes, i: int) -> bool:
     return any(t.surface == "アリ" and fair_option(morphemes, k) for k, t in enumerate(morphemes) if k != i)
 
 
+def all_one_can(tokens, k) -> bool:
+    """The だけ between a verb and itself: 寝るだけ寝る, "sleep one's fill",
+    やるだけやってみる -- never "only" (plan 364)."""
+    if not 0 < k < len(tokens) - 1 or tokens[k].surface != "だけ":
+        return False
+    before, after = tokens[k - 1], tokens[k + 1]
+    return before.pos == after.pos == "verb" and before.lemma == after.lemma
+
+
 def as_many_as(morphemes, i: int) -> bool:
     """Whether the だけ at i is "as many as": after a 数 something counts
     (星の数だけ, 失敗した数だけ), with what there is or becomes after it
@@ -1301,6 +1316,8 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
         key = "ところ_truth"
     elif answering_yes(morphemes, i):
         key = "ああ_yes"
+    elif m.pos == "particle" and m.surface == "だけ" and all_one_can(morphemes, i):
+        key = "だけ_all_one_can"             # 寝るだけ寝る, やるだけやってみる (plan 364)
     elif m.pos == "particle" and m.surface == "だけ" and as_many_as(morphemes, i):
         key = "だけ_as_many"
     elif m.pos == "particle" and m.surface == "より" and _from_not_than(morphemes, i):
@@ -1496,6 +1513,9 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
             m.surface == "も" and m.pos == "particle" and i >= 2 and morphemes[i - 1].surface == "で"
             and morphemes[i - 1].pos == "auxiliary" and morphemes[i - 2].conjunctive and morphemes[i - 2].surface in ("て", "で")):
         key = "てでも"                      # 泥をかぶってでも (plan 272)
+    elif m.surface == "と" and m.pos == "particle" and i >= 1 and morphemes[i - 1].pos == "auxiliary" \
+            and morphemes[i - 1].surface in ("だろう", "でしょう", "じゃろう", "やろう", "だろ", "やろ"):
+        key = "と_wondered"                 # 何だろうと首をかしげた: a guess quoted, no attempt (plan 364)
     elif m.surface == "と" and m.pos == "particle" and i >= 1 and (
             morphemes[i - 1].cform.startswith("意志推量形")
             or (morphemes[i - 1].pos == "auxiliary" and morphemes[i - 1].lemma in ("う", "よう", "まい"))):

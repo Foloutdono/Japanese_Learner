@@ -4164,7 +4164,7 @@ SPOKEN_POINTS = {
     "〜の（文末）": (("の", "ん"), {"の_explain"}),
     "〜って": (("って",), {"って_quote", "って_topic", "って_end", "って_insist", "って_iu", "って_repeated", "って"}),
     "〜なあ": (("な", "ナ"), {"な"}),
-    "〜わ": (("わ", "ワ"), {"わ", "わ_list", "わ_with"}),
+    "〜わ": (("わ", "ワ"), {"わ"}),
     "〜ぞ／〜ぜ": (("ぞ", "ぜ", "ゾ", "ゼ"), {"ぞ", "ぜ"}),
     "〜さ（話し言葉）": (("さ", "サ"), {"さ_end", "さ_mid"}),
     "〜もん": (("もん", "もの"), {"もん"}),
@@ -4376,6 +4376,10 @@ _NOT_AFTER_A_CONDITION = frozenset({"為る", "する", "成る", "なる", "言
                                      "同時", "共", "共に", "ともに"})
 
 
+# What だと takes up as the case in hand (plan 364).
+_AS_IT_STANDS = frozenset({"まま", "儘", "それ", "これ", "あれ", "そっち", "こっち", "そこ", "ここ", "今", "その場合", "この調子", "調子", "ペース"})
+
+
 def _conditional_to_spans(tokens):
     """〜と, "whenever A, B": a plain verb, adjective or ending and its と,
     then the clause that follows from it (plan 272) -- 一杯飲むと頭が冴える,
@@ -4395,8 +4399,11 @@ def _conditional_to_spans(tokens):
         # 正しいと, 使えないと) closes what is thought or said as often
         # (欲しいとだだをこねた, 正しいと言い張る), and is left to UniDic's
         # own reading of the と.
-        if not (prev.pos == "verb" and prev.cform.startswith("終止形")
-                and prev.lemma not in ("有る", "ある", "居る", "いる", "居られる", "おる", "居る")):
+        # (このままだと間に合わない, それだと困る: the way things stand, or
+        # what was just named, and what comes of it -- plan 364)
+        as_it_is = prev.surface == "だ" and prev.pos == "auxiliary" and i >= 2 and tokens[i - 2].surface in _AS_IT_STANDS
+        if not as_it_is and not (prev.pos == "verb" and prev.cform.startswith("終止形")
+                                 and prev.lemma not in ("有る", "ある", "居る", "いる", "居られる", "おる", "居る")):
             continue
         if i >= 2 and tokens[i - 2].conjunctive and tokens[i - 2].surface in ("て", "で"):
             continue                    # (見ていると, ついていると: a state)
@@ -7926,6 +7933,11 @@ _CALLED_TO = frozenset({"神", "神様", "友", "友人", "友よ", "少年", "�
 _MOMENTS = frozenset({"とき", "時", "前", "まえ", "後", "あと", "際", "たび", "度", "うち", "途中", "間", "あいだ"})
 
 
+def _all_one_can(tokens, k: int) -> bool:
+    from study import particle_glosses
+    return particle_glosses.all_one_can(tokens, k)
+
+
 def _as_many_as(tokens, k: int) -> bool:
     from study import particle_glosses
     return particle_glosses.as_many_as(tokens, k)
@@ -8323,8 +8335,10 @@ def _pattern_refusals():
         "〜もので": lambda t, s, e, g: _followed_by(t, e, "は", "も", "ない", "なかっ", "なく", "無い"),
         "〜くする／〜にする": lambda t, s, e, g: _acts_on_nothing(t, s, e, g) or _done_in_a_manner(t, s),
         # (雨であろうと雪であろうと: "whether", no guess, plan 306)
-        "〜だろう": lambda t, s, e, g: sentence_text(t, s, e).endswith("であろう")
-            and (n := _next_word(t, e)) is not None and n.surface in ("と", "とも", "が"),
+        # (誰だろうと負けない, 雨だろうと雪だろうと: "whoever", "whether", plan 364)
+        "〜だろう": lambda t, s, e, g: (sentence_text(t, s, e).endswith("であろう")
+            and (n := _next_word(t, e)) is not None and n.surface in ("と", "とも", "が"))
+            or any(a <= s < b for a, b in grammar_rules._whoever_it_is(t)),
         # (意見を持っていないだけじゃないの: "isn't it just that", plan 306)
         "〜だけでなく": lambda t, s, e, g: sentence_text(t, s, e).endswith(("ない", "なかっ"))
             and (n := _next_word(t, e)) is not None and n.surface in ("の", "ん", "か", "？", "?"),
@@ -8410,7 +8424,9 @@ def _pattern_refusals():
             or not _felt_before_koto(t, s),
         "〜だけに": lambda t, s, e, g: not ((n := _next_word(t, e)) is not None and n.surface in _COMMAS)
             and not ((p := _prev_word(t, s)) is not None and p.pos in ("verb", "adjective", "auxiliary")),
-        "〜だって": lambda t, s, e, g: (n := _next_word(t, e)) is None or (n.pos == "symbol" and n.surface in _UTTERANCE_ENDS)
+        # (だって at the head is one's defense, だって（接続）, plan 364)
+        "〜だって": lambda t, s, e, g: (p := _prev_word(t, s)) is None or p.pos == "symbol"
+            or (n := _next_word(t, e)) is None or (n.pos == "symbol" and n.surface in _UTTERANCE_ENDS)
             or n.lemma in _SAYING,
         "〜らしい（典型）": _rashii_typical_refused,
         "〜らしい": lambda t, s, e, g: (k := _tok_ending(t, e)) is not None and (
@@ -8522,7 +8538,9 @@ def _pattern_refusals():
             p.lemma in ("居る", "いる", "た", "御座る", "ござる", "けろ") or p.surface in ("てる", "でる", "ござる")
             # (違うな, よく見えるな: nobody is told not to be so, plan 363)
             or p.lemma in _NEVER_ORDERED
-            or p.pos in ("noun", "pronoun", "suffix")
+            # (怖がるな, 偉ぶるなよ: a suffix that is a verb is told not to,
+            # as any verb is, plan 364)
+            or (p.pos in ("noun", "pronoun", "suffix") and p.lemma not in ("がる", "振る", "ぶる"))
             # (見ででけろな: after a command, な softens it, plan 272)
             or p.cform.startswith("命令形"))
             # (飲むなあ, 行くなー: な drawn out is a feeling, never "don't")
@@ -8931,6 +8949,8 @@ _REFUSALS = {
     "〜ものがある": lambda t, s, e, g: not any(u.pos == "particle" and u.surface == "は" and u.end <= s for u in t),
     # (星の数だけ is "as many as the stars", no "only", plan 272)
     "〜だけ": lambda t, s, e, g: (k := _index_at(t, s)) is not None and (_as_many_as(t, k) or (
+        # (寝るだけ寝た, やるだけやってみる: one's fill, all one can, plan 364)
+        _all_one_can(t, k) or
         # (それだけのお金を払う意味: "that much", no "only", plan 306)
         k >= 1 and t[k - 1].surface in ("それ", "これ", "あれ", "どれ") and k + 1 < len(t) and t[k + 1].surface == "の")),
     # (簡単なことではない, 楽しいこと: こと is "a thing" after what describes
@@ -8970,7 +8990,8 @@ _REFUSALS = {
     "〜て、〜て": lambda tokens, s, e, segments: len(segments) > 1 and _te_te_refused(tokens, s, e, segments),
     "〜を通じて": _threaded,
     "それで": _sorede_refused,
-    "と": lambda t, s, e, g: _to_marker_refused(t, s, e, g) or _a_hakata_to(t, s),
+    # (このままだと: 〜と's "if", no "and", plan 364)
+    "と": lambda t, s, e, g: _to_marker_refused(t, s, e, g) or _a_hakata_to(t, s) or (s, e) in _conditional_to_spans(t),
     "か": lambda tokens, s, e, _g: _in_set_phrase(tokens, s) or (
         (i := _index_at(tokens, s)) is not None and (_embedded_question_at(tokens, i) or _nandaka(tokens, i)
                                                      or _in_kadouka(tokens, i) or _in_kamo(tokens, i))),
@@ -9295,6 +9316,11 @@ _COMPOUNDS: dict[str, tuple] = {
     "〜直す": ((("直す", "なおす"),), frozenset({"verb"}), "verb", "", frozenset()),
     "〜通す": ((("通す", "とおす"),), frozenset({"verb"}), "verb", "", frozenset()),
     "〜出す": ((("出す", "だす"),), frozenset({"verb"}), "verb", "", frozenset({"思い出す"})),
+    # (plan 364) up, or finished; the fixed verbs built on them set apart
+    "〜上げる／〜上がる": ((("上げる", "あげる"), ("上がる", "あがる")), frozenset({"verb"}), "verb", "",
+                   frozenset({"取り上げる", "差し上げる", "申し上げる", "召し上がる", "繰り上げる", "切り上げる", "買い上げる", "思い上がる"})),
+    "〜尽くす": ((("尽くす", "つくす"),), frozenset({"verb"}), "verb", "", frozenset({"立ち尽くす", "立ちつくす"})),
+    "〜まくる": ((("捲る", "まくる"),), frozenset({"verb"}), "verb", "", frozenset()),
     "〜かける": ((("掛ける", "かける"), ("掛け", "かけ")), frozenset({"verb", "noun"}), "verb", "",
                _KAKERU_WORDS | {w[:-1] for w in _KAKERU_WORDS}),
     "〜方": ((("方", "かた"),), frozenset({"noun"}), "verb", "", frozenset()),
@@ -10343,7 +10369,7 @@ _RULE_ONLY = frozenset({"た形 〜た", "ない形 〜ない", "〜て／〜な
                         "何でも／誰でも／いつでも／どこでも",
                         # a compound's second half is a full verb of its own as letters:
                         # 電車がこむ is 混む, 友だちにあう 会う, 時計を直す (plan 188)
-                        "〜こむ", "〜あう", "〜直す", "〜通す", "〜出す", "〜かける"})
+                        "〜こむ", "〜あう", "〜直す", "〜通す", "〜出す", "〜かける", "〜上げる／〜上がる", "〜まくる", "〜尽くす"})
 
 
 # ── What the lessons never wrote (plan 266) ──────────────────────
@@ -11415,6 +11441,9 @@ def _singles(sentence: str, tokens) -> list[tuple[str, str, int, int, str, tuple
             # (変わったんだろう: the guess is said of the explanation, and
             # both are named, plan 272)
             and not (pattern in ("〜だろう", "〜でしょう") and _p == "〜んです／〜のです")
+            # (遅れてすみません: the て gives the reason, and the whole is how one
+            # says sorry -- the single and the whole, both opened, plan 364)
+            and not (pattern == "〜て（理由）" and _p == "〜てすみません／〜てごめん")
             # (何と言うのじゃ: the sage's じゃ, inside the explanation, plan 363)
             and not (pattern == "〜じゃ／〜のう（役割語）" and _p == "〜んです／〜のです")
             for _p, _l, s, e, _k, whole, _segs in deduped

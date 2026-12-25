@@ -405,6 +405,21 @@ def _jiru_not_zuru(morphemes: list[Morpheme]) -> None:
             m.written, m.written_reading = m.lemma, m.lemma_reading
 
 
+def _if_it_is(morphemes: list[Morpheme]) -> None:
+    """君となら行ける, 母となら行きたい: the copula's なら, "if it's with",
+    which the tagger reads as なる before a verb. なる's なら has its
+    negative or its passive after it, never a word of its own (plan 364)."""
+    for i, m in enumerate(morphemes[:-1]):
+        n = morphemes[i + 1]
+        if m.surface == "なら" and m.lemma == "成る" and i >= 2 and morphemes[i - 1].surface == "と" \
+                and morphemes[i - 1].pos == "particle" and morphemes[i - 2].pos in ("noun", "pronoun", "suffix") \
+                and n.pos not in ("auxiliary", "particle", "suffix") and n.lemma not in ("無い", "ない"):
+            m.lemma, m.lemma_reading = "だ", "だ"
+            m.pos, m.auxiliary_use = "auxiliary", False
+            m.ctype, m.cform = "助動詞-ダ", "仮定形-一般"
+            m.written, m.written_reading = "だ", "だ"
+
+
 # How soon or how gradually one gets used to a thing, the one word
 # before 慣れる where なれる of becoming would need what it becomes (plan
 # 306): すぐになれる, もうなれた, だんだんなれて.
@@ -7550,6 +7565,7 @@ def tokenize(text: str, plain: bool = False, before: str = "", after: str = "") 
         _all_through(morphemes, tags)
         morphemes, tags = _times_or_floor(morphemes, tags)
         _jiru_not_zuru(morphemes)
+        _if_it_is(morphemes)
         _which_verb(morphemes)
         morphemes, tags = _the_transitive_can(morphemes, tags)
         _radical_hen(morphemes)

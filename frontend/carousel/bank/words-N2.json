@@ -1753,4 +1753,7 @@
 {"t":"ストレス","r":"ストレス","ro":"sutoresu","en":["stress"],"fr":["stress"]},
 {"t":"課題","r":"かだい","ro":"kadai","en":["subject, theme, task"],"fr":["sujet, thème, tâche"],"fu":[["課","か"],["題","だい"]],"hy":["下題","課大","何題"],"ex":["N1.139"]},
 {"t":"見上げる","r":"みあげる","ro":"miageru","en":["to look up at","to look up to, to admire"],"fr":["lever les yeux vers, regarder en haut, admirer, respecter"],"fu":[["見","み"],["上","あ"],["げる",""]],"hy":["味上げる","見亜げる","未上げる"]},
-{"t":"水面","r":"すいめん","ro":"suimen","en":["surface of the water"],"fr":["surface de l'eau"],"fu":[["水","すい"],["面","めん"]],"hy":["出面","水麺","吹面"]}]}
+{"t":"水面","r":"すいめん","ro":"suimen","en":["surface of the water"],"fr":["surface de l'eau"],"fu":[["水","すい"],["面","めん"]],"hy":["出面","水麺","吹面"]},
+{"t":"ちなみに","r":"ちなみに","ro":"chinamini","en":["by the way, incidentally (adding a detail)"],"fr":["au passage, pour information (en ajoutant un détail)"]},
+{"t":"かといって","r":"かといって","ro":"katoitte","en":["that said, but that doesn't mean (…)"],"fr":["pour autant, cela ne veut pas dire que (…)"]},
+{"t":"そもそも","r":"そもそも","ro":"somosomo","en":["in the first place, to begin with"],"fr":["au départ, à la base, pour commencer"]}]}

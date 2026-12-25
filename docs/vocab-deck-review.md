@@ -1131,6 +1131,22 @@ Issue 679 read forty words of the lists with no card (candidates 41 to
 The deck is 7,993. Deploy, then `migrate_vocab_ids --yes` and
 `migrate_pool_cards --yes`.
 
+### 364 — the words behind the new lessons (2026-12-25)
+
+The catalogue's new points are written on words the deck did not hold: a
+line lit the point and had no card for the word it hangs on.
+
+- **Seven cards added.** つい at N3 (〜つい〜てしまう); ちなみに, かといって and
+  そもそも at N2, kana cards all three, since the course writes them so;
+  拍子, 矢先 and 羽目 at N1, for 〜拍子に, 〜矢先に and 〜羽目になる. Each sits
+  at the level of the lesson that teaches it.
+- **Their sentences**: six written (ちなみに, かといって, 拍子), four Tatoeba
+  ones corrected, and 矢先 and 羽目 filed under the sense they use.
+- Five came out of the pool (`pool_moves.json`), so a learner who studied
+  one there keeps that history.
+
+The deck is 8,000. Deploy, then `migrate_pool_cards --yes`.
+
 ## Order and dependencies
 
 103 → 104 → 105 → (106, 107, 108 in any order) → 109 → 110. 103 and 104

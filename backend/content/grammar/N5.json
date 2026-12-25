@@ -33108,6 +33108,380 @@
     }
   },
   {
+    "pattern": "まず／つぎに／さいごに",
+    "structure": "まず + first step ・ つぎに + next step ・ さいごに + last step",
+    "structure_fr": "まず + première étape ・ つぎに + étape suivante ・ さいごに + dernière étape",
+    "structure_es": "まず + primer paso ・ つぎに + paso siguiente ・ さいごに + último paso",
+    "structure_id": "まず + langkah pertama ・ つぎに + langkah berikutnya ・ さいごに + langkah terakhir",
+    "meaning": {
+      "en": "first… next… last: puts steps or points in order",
+      "fr": "d'abord… ensuite… enfin : range des étapes ou des idées",
+      "es": "primero… luego… por último: ordena pasos o ideas",
+      "id": "pertama… lalu… terakhir: mengurutkan langkah atau hal"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Each word opens its step: **まず** the first, **つぎに** the next, **さいごに** the last. **まず**手をあらいます。**つぎに**、やさいをきります.",
+        "fr": "Chaque mot ouvre son étape : **まず** la première, **つぎに** la suivante, **さいごに** la dernière. **まず**手をあらいます。**つぎに**、やさいをきります.",
+        "es": "Cada palabra abre su paso: **まず** el primero, **つぎに** el siguiente, **さいごに** el último. **まず**手をあらいます。**つぎに**、やさいをきります.",
+        "id": "Tiap kata membuka langkahnya: **まず** yang pertama, **つぎに** berikutnya, **さいごに** terakhir. **まず**手をあらいます。**つぎに**、やさいをきります."
+      },
+      {
+        "kind": "use",
+        "en": "- Instructions: まず、名前を書いてください.\n- A recipe, a way: つぎに、右にまがります.\n- Closing a talk: さいごに、一つおねがいがあります.",
+        "fr": "- Des consignes : まず、名前を書いてください.\n- Une recette, un chemin : つぎに、右にまがります.\n- Conclure : さいごに、一つおねがいがあります.",
+        "es": "- Instrucciones: まず、名前を書いてください.\n- Una receta, un camino: つぎに、右にまがります.\n- Al terminar una charla: さいごに、一つおねがいがあります.",
+        "id": "- Petunjuk: まず、名前を書いてください.\n- Resep, arah jalan: つぎに、右にまがります.\n- Menutup pembicaraan: さいごに、一つおねがいがあります."
+      },
+      {
+        "kind": "careful",
+        "en": "With 会う and the like, つぎに is « next time »: つぎに会うのは来週です.",
+        "fr": "Avec 会う et autres, つぎに veut dire « la prochaine fois » : つぎに会うのは来週です.",
+        "es": "Con 会う y similares, つぎに es «la próxima vez»: つぎに会うのは来週です.",
+        "id": "Dengan 会う dan sejenisnya, つぎに berarti \"lain kali\": つぎに会うのは来週です."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "それから",
+        "en": "それから only adds « and then »; まず … つぎに … さいごに lays out the whole plan.",
+        "fr": "それから ajoute seulement « et puis » ; まず … つぎに … さいごに expose tout le plan.",
+        "es": "それから solo añade «y luego»; まず … つぎに … さいごに expone todo el plan.",
+        "id": "それから hanya menambah \"lalu\"; まず … つぎに … さいごに memaparkan seluruh urutannya."
+      },
+      {
+        "pattern": "〜てから",
+        "en": "〜てから makes one act wait for the other; つぎに only gives its place in the order.",
+        "fr": "〜てから fait attendre un acte après l'autre ; つぎに donne seulement sa place.",
+        "es": "〜てから hace que un acto espere a otro; つぎに solo da su lugar en el orden.",
+        "id": "〜てから membuat satu tindakan menunggu yang lain; つぎに hanya memberi urutannya."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "まず、手をあらってください。",
+        "en": "First, please wash your hands.",
+        "fr": "D'abord, lavez-vous les mains.",
+        "es": "Primero, lávese las manos.",
+        "id": "Pertama, cuci tangan dulu."
+      },
+      {
+        "jp": "まずやさいをきります。つぎに、水を入れます。",
+        "en": "First you cut the vegetables. Next, you add water.",
+        "fr": "D'abord on coupe les légumes. Ensuite, on ajoute de l'eau.",
+        "es": "Primero se cortan las verduras. Luego se echa agua.",
+        "id": "Pertama potong sayurnya. Lalu masukkan air."
+      },
+      {
+        "jp": "さいごに、しおを少し入れてください。",
+        "en": "Last, add a little salt.",
+        "fr": "Pour finir, ajoutez un peu de sel.",
+        "es": "Por último, añada un poco de sal.",
+        "id": "Terakhir, tambahkan sedikit garam."
+      },
+      {
+        "jp": "まず駅へ行って、つぎにぎんこうに行きます。",
+        "en": "First I'll go to the station, then to the bank.",
+        "fr": "J'irai d'abord à la gare, ensuite à la banque.",
+        "es": "Primero iré a la estación, luego al banco.",
+        "id": "Pertama aku ke stasiun, lalu ke bank."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "つぎに会う: the next time, no step",
+            "fr": "つぎに会う : la prochaine fois",
+            "es": "つぎに会う: la próxima vez",
+            "id": "つぎに会う: lain kali, bukan langkah"
+          },
+          "jp": "つぎに会うのは、来週の土よう日ですね。",
+          "tr": {
+            "en": "So we'll next meet on Saturday week.",
+            "fr": "Nous nous reverrons donc samedi prochain.",
+            "es": "Entonces nos vemos el próximo sábado.",
+            "id": "Jadi kita bertemu lagi Sabtu depan, ya."
+          },
+          "ask": {
+            "en": "What does つぎに give here?",
+            "fr": "Que donne つぎに ici ?",
+            "es": "¿Qué da つぎに aquí?",
+            "id": "Apa yang diberikan つぎに di sini?"
+          },
+          "choices": [
+            {
+              "en": "The date of another meeting.",
+              "fr": "La date d'une autre rencontre.",
+              "es": "La fecha de otro encuentro.",
+              "id": "Tanggal pertemuan lain."
+            },
+            {
+              "en": "The second step of a plan.",
+              "fr": "La deuxième étape d'un plan.",
+              "es": "El segundo paso de un plan.",
+              "id": "Langkah kedua suatu rencana."
+            },
+            {
+              "en": "The person who comes after.",
+              "fr": "La personne qui vient après.",
+              "es": "La persona que va después.",
+              "id": "Orang yang giliran berikut."
+            }
+          ],
+          "why": {
+            "en": "Right before 会う, つぎに is « next time ». To order steps it opens the sentence, with a comma.",
+            "fr": "Juste devant 会う, つぎに est « la prochaine fois ». Pour ranger des étapes, il ouvre la phrase, avec une virgule.",
+            "es": "Justo ante 会う, つぎに es «la próxima vez». Para ordenar pasos abre la oración, con una coma.",
+            "id": "Tepat sebelum 会う, つぎに berarti \"lain kali\". Untuk mengurutkan langkah, ia membuka kalimat, dengan koma."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "きっぷは、どうやって買うんですか。",
+            "en": "How do you buy a ticket?",
+            "fr": "Comment achète-t-on un billet ?",
+            "es": "¿Cómo se compra un boleto?",
+            "id": "Bagaimana cara membeli tiket?"
+          },
+          {
+            "who": "me",
+            "jp": "まず駅の名前をおして、つぎに、お金を入れてください。",
+            "en": "First press the station's name, then put in the money.",
+            "fr": "Appuyez d'abord sur le nom de la gare, puis mettez l'argent.",
+            "es": "Primero pulse el nombre de la estación, luego meta el dinero.",
+            "id": "Tekan dulu nama stasiunnya, lalu masukkan uangnya."
+          }
+        ],
+        "them": {
+          "en": "Traveler",
+          "fr": "Voyageur",
+          "es": "Viajero",
+          "id": "Penumpang"
+        },
+        "note": {
+          "en": "Two steps, each with its word: nobody can mix them up.",
+          "fr": "Deux étapes, chacune avec son mot : impossible de les confondre.",
+          "es": "Dos pasos, cada uno con su palabra: nadie los confunde.",
+          "id": "Dua langkah, masing-masing dengan katanya: tak akan tertukar."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "このりょうり、どうやってつくるの。",
+            "en": "How do you make this dish?",
+            "fr": "Comment fais-tu ce plat ?",
+            "es": "¿Cómo haces este plato?",
+            "id": "Masakan ini cara buatnya bagaimana?"
+          },
+          "task": {
+            "en": "Give the first step: boil water.",
+            "fr": "Donne la première étape : chauffer de l'eau.",
+            "es": "Da el primer paso: calentar agua.",
+            "id": "Beri langkah pertama: panaskan air."
+          },
+          "choices": [
+            "まず、おゆをわかして。",
+            "やっと、おゆがわいた。",
+            "もう、おゆはわいたよ。"
+          ],
+          "why": {
+            "en": "The first step: まず. やっと and もう both say the water has boiled.",
+            "fr": "La première étape : まず. やっと et もう disent que l'eau a déjà bouilli.",
+            "es": "El primer paso: まず. やっと y もう dicen que el agua ya hirvió.",
+            "id": "Langkah pertama: まず. やっと dan もう berarti airnya sudah mendidih."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word opens the first step?",
+            "fr": "Quel mot ouvre la première étape ?",
+            "es": "¿Qué palabra abre el primer paso?",
+            "id": "Kata mana yang membuka langkah pertama?"
+          },
+          "jp": "＿＿＿名前を書いて、つぎに、じゅうしょを書いてください。",
+          "tr": {
+            "en": "First write your name, then your address.",
+            "fr": "Écrivez d'abord votre nom, puis votre adresse.",
+            "es": "Primero escriba su nombre, luego su dirección.",
+            "id": "Tulis dulu nama Anda, lalu alamatnya."
+          },
+          "choices": [
+            "まず",
+            "また",
+            "まだ"
+          ],
+          "why": {
+            "en": "つぎに brings the second step, so the first is まず. また is « again », and まだ « still ».",
+            "fr": "つぎに amène la deuxième étape, donc la première est まず. また est « encore une fois », et まだ « toujours ».",
+            "es": "つぎに trae el segundo paso, así que el primero es まず. また es «otra vez», y まだ «todavía».",
+            "id": "つぎに membawa langkah kedua, jadi yang pertama まず. また berarti \"lagi\", dan まだ \"masih\"."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "When should the window be shut?",
+            "fr": "Quand fermer la fenêtre ?",
+            "es": "¿Cuándo hay que cerrar la ventana?",
+            "id": "Kapan jendelanya ditutup?"
+          },
+          "jp": "さいごに、まどをしめてください。",
+          "tr": {
+            "en": "Last of all, shut the window.",
+            "fr": "Pour finir, fermez la fenêtre.",
+            "es": "Por último, cierre la ventana.",
+            "id": "Terakhir, tutup jendelanya."
+          },
+          "choices": [
+            {
+              "en": "Once all the rest is done.",
+              "fr": "Une fois tout le reste fait.",
+              "es": "Cuando todo lo demás esté hecho.",
+              "id": "Setelah semua selesai."
+            },
+            {
+              "en": "Before doing anything else.",
+              "fr": "Avant de faire quoi que ce soit.",
+              "es": "Antes de hacer cualquier otra cosa.",
+              "id": "Sebelum melakukan yang lain."
+            },
+            {
+              "en": "Only if it gets too cold.",
+              "fr": "Seulement s'il fait trop froid.",
+              "es": "Solo si hace demasiado frío.",
+              "id": "Hanya kalau terlalu dingin."
+            }
+          ],
+          "why": {
+            "en": "さいごに closes the list: nothing comes after.",
+            "fr": "さいごに ferme la liste : rien ne vient après.",
+            "es": "さいごに cierra la lista: nada va después.",
+            "id": "さいごに menutup daftar: tak ada lagi sesudahnya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You explain how to make tea. The cup is ready; give the step that follows.",
+            "fr": "Tu expliques comment faire du thé. La tasse est prête ; donne l'étape suivante.",
+            "es": "Explicas cómo hacer té. La taza está lista; da el paso siguiente.",
+            "id": "Kamu menjelaskan cara membuat teh. Cangkirnya siap; beri langkah berikutnya."
+          },
+          "choices": [
+            "つぎに、おゆを入れます。",
+            "さいごに、のみましょう。",
+            "前に、おゆを入れます。"
+          ],
+          "why": {
+            "en": "One step after the other: つぎに. さいごに jumps to the end, and 前に looks back.",
+            "fr": "Une étape après l'autre : つぎに. さいごに saute à la fin, et 前に regarde en arrière.",
+            "es": "Un paso tras otro: つぎに. さいごに salta al final, y 前に mira hacia atrás.",
+            "id": "Satu langkah setelah yang lain: つぎに. さいごに melompat ke akhir, dan 前に menoleh ke belakang."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word carries on after まず?",
+            "fr": "Quel mot prend la suite de まず ?",
+            "es": "¿Qué palabra sigue a まず?",
+            "id": "Kata mana yang melanjutkan まず?"
+          },
+          "jp": "まずかおをあらいます。＿＿＿、あさごはんを食べます。",
+          "tr": {
+            "en": "First I wash my face. Next, I have breakfast.",
+            "fr": "D'abord je me lave le visage. Ensuite, je prends mon petit déjeuner.",
+            "es": "Primero me lavo la cara. Luego desayuno.",
+            "id": "Pertama aku cuci muka. Lalu sarapan."
+          },
+          "choices": [
+            "つぎに",
+            "先に",
+            "前に"
+          ],
+          "why": {
+            "en": "After the first step comes the next: つぎに. 先に and 前に both point to what comes earlier.",
+            "fr": "Après la première étape vient la suivante : つぎに. 先に et 前に désignent ce qui vient avant.",
+            "es": "Tras el primer paso viene el siguiente: つぎに. 先に y 前に señalan lo anterior.",
+            "id": "Setelah langkah pertama, berikutnya: つぎに. 先に dan 前に menunjuk yang lebih dulu."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "＿＿＿、このちずを見てください。つぎに、このしゃしんを見てください。",
+        "tr": {
+          "en": "First, look at this map. Next, look at this photo.",
+          "fr": "D'abord, regardez cette carte. Ensuite, regardez cette photo.",
+          "es": "Primero, mire este mapa. Luego, mire esta foto.",
+          "id": "Pertama, lihat peta ini. Lalu, lihat foto ini."
+        },
+        "choices": [
+          "まず",
+          "または",
+          "それで"
+        ],
+        "why": {
+          "en": "The first of two: まず. または offers a choice, and それで draws a result.",
+          "fr": "La première de deux : まず. または propose un choix, et それで tire une conséquence.",
+          "es": "La primera de dos: まず. または ofrece una elección, y それで saca una consecuencia.",
+          "id": "Yang pertama dari dua: まず. または menawarkan pilihan, dan それで menarik akibat."
+        }
+      },
+      {
+        "jp": "まずへやをそうじします。＿＿＿、かいものに行きます。",
+        "tr": {
+          "en": "First I clean the room. Next, I go shopping.",
+          "fr": "D'abord je range la chambre. Ensuite, je fais les courses.",
+          "es": "Primero limpio el cuarto. Luego voy de compras.",
+          "id": "Pertama aku membersihkan kamar. Lalu aku belanja."
+        },
+        "choices": [
+          "つぎに",
+          "前に",
+          "先に"
+        ],
+        "why": {
+          "en": "まず has opened the list; つぎに goes on. 前に and 先に would go back before it.",
+          "fr": "まず a ouvert la liste ; つぎに continue. 前に et 先に reviendraient avant.",
+          "es": "まず abrió la lista; つぎに sigue. 前に y 先に volverían atrás.",
+          "id": "まず sudah membuka daftar; つぎに melanjutkan. 前に dan 先に kembali ke sebelumnya."
+        }
+      },
+      {
+        "jp": "長い話になりました。＿＿＿、おねがいが一つあります。",
+        "tr": {
+          "en": "I have talked at length. To finish, I have one request.",
+          "fr": "J'ai parlé longtemps. Pour finir, j'ai une demande.",
+          "es": "He hablado mucho. Para terminar, tengo una petición.",
+          "id": "Saya sudah bicara panjang. Terakhir, ada satu permintaan."
+        },
+        "choices": [
+          "さいごに",
+          "こんどは",
+          "はじめは"
+        ],
+        "why": {
+          "en": "The talk is ending: さいごに. こんどは is « this time », and はじめは « at first ».",
+          "fr": "Le discours s'achève : さいごに. こんどは est « cette fois », et はじめは « au début ».",
+          "es": "La charla termina: さいごに. こんどは es «esta vez», y はじめは «al principio».",
+          "id": "Pembicaraan berakhir: さいごに. こんどは berarti \"kali ini\", dan はじめは \"awalnya\"."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "しかし",
     "structure": "sentence + 。 しかし + sentence",
     "structure_fr": "phrase + 。 しかし + phrase",
@@ -35524,6 +35898,381 @@
           "て",
           "った"
         ]
+      }
+    ]
+  },
+  {
+    "pattern": "〜てすみません／〜てごめん",
+    "structure": "verb て-form + すみません ・ 〜なくて + すみません ・ verb て-form + ごめん",
+    "structure_fr": "verbe en て + すみません ・ 〜なくて + すみません ・ verbe en て + ごめん",
+    "structure_es": "verbo en て + すみません ・ 〜なくて + すみません ・ verbo en て + ごめん",
+    "structure_id": "kata kerja bentuk て + すみません ・ 〜なくて + すみません ・ kata kerja bentuk て + ごめん",
+    "meaning": {
+      "en": "sorry for doing, sorry I did",
+      "fr": "désolé de, pardon d'avoir",
+      "es": "perdón por, siento haber",
+      "id": "maaf sudah, maaf karena"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "What one is sorry for comes first, in the て-form: おくれ**てすみません**. What one failed to do takes なくて: 行け**なくてごめん**.",
+        "fr": "Ce qu'on regrette vient d'abord, à la forme en て : おくれ**てすみません**. Ce qu'on n'a pas fait prend なくて : 行け**なくてごめん**.",
+        "es": "Lo que se lamenta va primero, en la forma en て: おくれ**てすみません**. Lo que no se hizo lleva なくて: 行け**なくてごめん**.",
+        "id": "Yang disesali disebut dulu, dalam bentuk て: おくれ**てすみません**. Yang tidak dilakukan memakai なくて: 行け**なくてごめん**."
+      },
+      {
+        "kind": "use",
+        "en": "- Polite: 〜てすみません, 〜てもうしわけありません.\n- To friends: 〜てごめん(ね).\n- For what is over: きのうは休んですみませんでした.",
+        "fr": "- Poli : 〜てすみません, 〜てもうしわけありません.\n- Entre proches : 〜てごめん(ね).\n- Pour ce qui est fini : きのうは休んですみませんでした.",
+        "es": "- Cortés: 〜てすみません, 〜てもうしわけありません.\n- Entre amigos: 〜てごめん(ね).\n- Para lo ya pasado: きのうは休んですみませんでした.",
+        "id": "- Sopan: 〜てすみません, 〜てもうしわけありません.\n- Ke teman: 〜てごめん(ね).\n- Untuk yang sudah lewat: きのうは休んですみませんでした."
+      },
+      {
+        "kind": "careful",
+        "en": "Don't say から: おくれたから、すみません sounds like an excuse.",
+        "fr": "N'emploie pas から : おくれたから、すみません sonne comme une excuse.",
+        "es": "No uses から: おくれたから、すみません suena a excusa.",
+        "id": "Jangan pakai から: おくれたから、すみません terdengar seperti dalih."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜てくれてありがとう",
+        "en": "ありがとう thanks for what the other did; すみません is sorry for what one did oneself.",
+        "fr": "ありがとう remercie de ce que l'autre a fait ; すみません regrette ce qu'on a fait soi-même.",
+        "es": "ありがとう agradece lo que hizo el otro; すみません lamenta lo que hizo uno mismo.",
+        "id": "ありがとう berterima kasih atas perbuatan orang lain; すみません menyesali perbuatan sendiri."
+      },
+      {
+        "pattern": "〜て（理由）",
+        "en": "Here too て gives the cause, and the feeling it leads to is an apology.",
+        "fr": "Ici aussi て donne la cause, et le sentiment qui suit est une excuse.",
+        "es": "Aquí también て da la causa, y lo que sigue es una disculpa.",
+        "id": "Di sini pun て memberi sebab, dan yang mengikuti adalah permintaan maaf."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "おそくなってすみません。",
+        "en": "I'm sorry I'm late.",
+        "fr": "Excusez-moi d'être en retard.",
+        "es": "Perdón por llegar tarde.",
+        "id": "Maaf, saya terlambat."
+      },
+      {
+        "jp": "きのうは電話できなくてごめんね。",
+        "en": "Sorry I couldn't call yesterday.",
+        "fr": "Désolé de n'avoir pas pu appeler hier.",
+        "es": "Perdona que no pudiera llamar ayer.",
+        "id": "Maaf ya, kemarin tidak bisa menelepon.",
+        "register": "casual"
+      },
+      {
+        "jp": "長い間またせてごめんなさい。",
+        "en": "I'm sorry I kept you waiting so long.",
+        "fr": "Pardon de t'avoir fait attendre si longtemps.",
+        "es": "Perdona por hacerte esperar tanto.",
+        "id": "Maaf sudah membuatmu menunggu lama."
+      },
+      {
+        "jp": "なんども聞いてすみません。",
+        "en": "Sorry to ask so many times.",
+        "fr": "Désolé de vous le demander encore.",
+        "es": "Perdone que pregunte tantas veces.",
+        "id": "Maaf bertanya berkali-kali."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "すみません first: only « excuse me »",
+            "fr": "すみません en tête : « s'il vous plaît »",
+            "es": "すみません al inicio: «disculpe»",
+            "id": "すみません di awal: \"permisi\""
+          },
+          "jp": "すみません、この電車はとうきょうに行きますか。",
+          "tr": {
+            "en": "Excuse me, does this train go to Tokyo?",
+            "fr": "Excusez-moi, ce train va-t-il à Tokyo ?",
+            "es": "Disculpe, ¿este tren va a Tokio?",
+            "id": "Permisi, apakah kereta ini ke Tokyo?"
+          },
+          "ask": {
+            "en": "What is すみません for here?",
+            "fr": "À quoi sert すみません ici ?",
+            "es": "¿Para qué sirve すみません aquí?",
+            "id": "Untuk apa すみません di sini?"
+          },
+          "choices": [
+            {
+              "en": "To catch someone's attention.",
+              "fr": "À attirer l'attention.",
+              "es": "Para llamar la atención.",
+              "id": "Untuk menarik perhatian."
+            },
+            {
+              "en": "To be sorry for a mistake.",
+              "fr": "À s'excuser d'une erreur.",
+              "es": "Para disculparse por un error.",
+              "id": "Untuk menyesali kesalahan."
+            },
+            {
+              "en": "To thank for a kindness.",
+              "fr": "À remercier d'un service.",
+              "es": "Para agradecer un favor.",
+              "id": "Untuk berterima kasih."
+            }
+          ],
+          "why": {
+            "en": "Nothing was done wrong: no て-form comes before it.",
+            "fr": "Aucune faute : pas de forme en て devant.",
+            "es": "No hay falta alguna: ninguna forma en て delante.",
+            "id": "Tak ada kesalahan: tidak ada bentuk て di depannya."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "おそかったね。ずっとまっていたよ。",
+            "en": "You're late. I've been waiting all this time.",
+            "fr": "Tu es en retard. J'attends depuis tout à l'heure.",
+            "es": "Llegas tarde. Llevo esperando un buen rato.",
+            "id": "Lama sekali. Dari tadi aku menunggu."
+          },
+          {
+            "who": "me",
+            "jp": "おくれてごめん。バスが来なかったんだ。",
+            "en": "Sorry I'm late. The bus didn't come.",
+            "fr": "Désolé du retard. Le bus n'est pas passé.",
+            "es": "Perdona el retraso. El autobús no pasó.",
+            "id": "Maaf terlambat. Busnya tidak datang."
+          }
+        ],
+        "them": {
+          "en": "Friend",
+          "fr": "Une connaissance",
+          "es": "Amistad",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "The apology comes first, the reason after.",
+          "fr": "Les excuses d'abord, la raison après.",
+          "es": "Primero la disculpa, luego la razón.",
+          "id": "Minta maaf dulu, baru alasannya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "かした本、もう一か月だよ。",
+            "en": "You've had my book for a month now.",
+            "fr": "Ça fait un mois que je t'ai prêté mon livre.",
+            "es": "Hace un mes que te presté mi libro.",
+            "id": "Bukuku sudah sebulan kamu pinjam."
+          },
+          "task": {
+            "en": "Say sorry for not giving it back.",
+            "fr": "Excuse-toi de ne pas l'avoir rendu.",
+            "es": "Discúlpate por no haberlo devuelto.",
+            "id": "Minta maaf karena belum mengembalikannya."
+          },
+          "choices": [
+            "まだかえさなくてごめんね。",
+            "もうかえしてくれてありがとう。",
+            "あしたかえしてもらってもいいかな。"
+          ],
+          "why": {
+            "en": "The fault is one's own: かえさなくてごめん. The other two speak as if the friend had borrowed it.",
+            "fr": "La faute est la sienne : かえさなくてごめん. Les deux autres parlent comme si l'autre avait emprunté le livre.",
+            "es": "La falta es propia: かえさなくてごめん. Las otras dos hablan como si el otro lo hubiera tomado prestado.",
+            "id": "Salahnya sendiri: かえさなくてごめん. Dua lainnya seolah temannya yang meminjam."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form leads to ごめん?",
+            "fr": "Quelle forme mène à ごめん ?",
+            "es": "¿Qué forma lleva a ごめん?",
+            "id": "Bentuk mana yang mengantar ke ごめん?"
+          },
+          "jp": "やくそくを＿＿＿ごめんね。",
+          "tr": {
+            "en": "Sorry I forgot our appointment.",
+            "fr": "Désolé d'avoir oublié notre rendez-vous.",
+            "es": "Perdona que olvidara la cita.",
+            "id": "Maaf ya, aku lupa janji kita."
+          },
+          "choices": [
+            "わすれて",
+            "わすれると",
+            "わすれよう"
+          ],
+          "why": {
+            "en": "The fault in the て-form, then ごめん: わすれて. と is « whenever », and わすれよう proposes to forget.",
+            "fr": "La faute à la forme en て, puis ごめん : わすれて. と est « chaque fois que », et わすれよう propose d'oublier.",
+            "es": "La falta en la forma en て, luego ごめん: わすれて. と es «siempre que», y わすれよう propone olvidar.",
+            "id": "Kesalahan dalam bentuk て, lalu ごめん: わすれて. と berarti \"setiap kali\", dan わすれよう mengajak melupakan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What is the caller sorry for?",
+            "fr": "De quoi s'excuse-t-on ?",
+            "es": "¿Por qué se disculpa?",
+            "id": "Maaf untuk apa?"
+          },
+          "jp": "あさはやく電話してすみません。",
+          "tr": {
+            "en": "I'm sorry to call so early in the morning.",
+            "fr": "Excusez-moi d'appeler si tôt le matin.",
+            "es": "Perdone que llame tan temprano.",
+            "id": "Maaf menelepon sepagi ini."
+          },
+          "choices": [
+            {
+              "en": "For the early call.",
+              "fr": "D'appeler si tôt.",
+              "es": "Por llamar tan temprano.",
+              "id": "Karena menelepon pagi-pagi."
+            },
+            {
+              "en": "For a missed call.",
+              "fr": "D'un appel manqué.",
+              "es": "Por una llamada perdida.",
+              "id": "Karena telepon tak terjawab."
+            },
+            {
+              "en": "For getting up late.",
+              "fr": "De s'être levé tard.",
+              "es": "Por levantarse tarde.",
+              "id": "Karena bangun kesiangan."
+            }
+          ],
+          "why": {
+            "en": "The act before て is the one regretted: 電話して.",
+            "fr": "L'acte devant て est celui qu'on regrette : 電話して.",
+            "es": "El acto ante て es el que se lamenta: 電話して.",
+            "id": "Tindakan sebelum て itulah yang disesali: 電話して."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You missed class yesterday. Apologize to the teacher.",
+            "fr": "Tu as manqué le cours d'hier. Excuse-toi.",
+            "es": "Ayer faltaste a clase. Discúlpate.",
+            "id": "Kemarin kamu tidak masuk kelas. Minta maaflah kepada guru."
+          },
+          "choices": [
+            "きのうは休んですみませんでした。",
+            "きのうは来てくれてすみませんでした。",
+            "きのうは休んではいけませんでした。"
+          ],
+          "why": {
+            "en": "One is sorry for one's own absence: 休んですみません. 来てくれて is what the teacher did, and てはいけません is a ban.",
+            "fr": "On s'excuse de sa propre absence : 休んですみません. 来てくれて est l'acte du professeur, et てはいけません une interdiction.",
+            "es": "Se disculpa la propia falta: 休んですみません. 来てくれて es lo que hizo el profesor, y てはいけません una prohibición.",
+            "id": "Yang disesali ketidakhadiran sendiri: 休んですみません. 来てくれて perbuatan gurunya, dan てはいけません larangan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending is the apology?",
+            "fr": "Quelle fin s'excuse ?",
+            "es": "¿Qué final se disculpa?",
+            "id": "Akhiran mana yang meminta maaf?"
+          },
+          "jp": "てつだえなくて＿＿＿。",
+          "tr": {
+            "en": "I'm sorry I can't help.",
+            "fr": "Désolé de ne pas pouvoir aider.",
+            "es": "Siento no poder ayudar.",
+            "id": "Maaf tidak bisa membantu."
+          },
+          "choices": [
+            "ごめんなさい",
+            "おねがいします",
+            "おめでとうございます"
+          ],
+          "why": {
+            "en": "Not being able to help calls for ごめんなさい. おねがいします asks, and おめでとう congratulates.",
+            "fr": "Ne pas pouvoir aider appelle ごめんなさい. おねがいします demande, et おめでとう félicite.",
+            "es": "No poder ayudar pide ごめんなさい. おねがいします pide algo, y おめでとう felicita.",
+            "id": "Tak bisa membantu menuntut ごめんなさい. おねがいします meminta, dan おめでとう memberi selamat."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "いそがしい時に電話して＿＿＿。",
+        "tr": {
+          "en": "I'm sorry to call when you're busy.",
+          "fr": "Excusez-moi d'appeler quand vous êtes occupé.",
+          "es": "Perdone que llame cuando está ocupado.",
+          "id": "Maaf menelepon saat Anda sibuk."
+        },
+        "choices": [
+          "すみません",
+          "いけません",
+          "かまいません"
+        ],
+        "why": {
+          "en": "One regrets the call: してすみません. A ban would need ては, and a leave ても.",
+          "fr": "On regrette l'appel : してすみません. Une interdiction voudrait ては, et une permission ても.",
+          "es": "Se lamenta la llamada: してすみません. Una prohibición pediría ては, y un permiso ても.",
+          "id": "Yang disesali teleponnya: してすみません. Larangan menuntut ては, dan izin menuntut ても."
+        }
+      },
+      {
+        "jp": "パーティーに行けなくて＿＿＿ね。",
+        "tr": {
+          "en": "Sorry I can't come to the party.",
+          "fr": "Désolé de ne pas pouvoir venir à la fête.",
+          "es": "Perdona que no pueda ir a la fiesta.",
+          "id": "Maaf ya, aku tidak bisa ke pestanya."
+        },
+        "choices": [
+          "ごめん",
+          "おねがい",
+          "どういたしまして"
+        ],
+        "why": {
+          "en": "Not going is what one is sorry for: ごめん. おねがい asks, and どういたしまして answers thanks.",
+          "fr": "C'est de ne pas venir qu'on s'excuse : ごめん. おねがい demande, et どういたしまして répond à un merci.",
+          "es": "Se disculpa por no ir: ごめん. おねがい pide, y どういたしまして responde a un gracias.",
+          "id": "Yang disesali tidak datangnya: ごめん. おねがい meminta, dan どういたしまして menjawab terima kasih."
+        }
+      },
+      {
+        "jp": "名前をまちがえ＿＿＿ごめんなさい。",
+        "tr": {
+          "en": "I'm sorry I got your name wrong.",
+          "fr": "Pardon de m'être trompé de nom.",
+          "es": "Perdón por equivocarme de nombre.",
+          "id": "Maaf, aku salah menyebut namamu."
+        },
+        "choices": [
+          "て",
+          "に",
+          "ながら"
+        ],
+        "why": {
+          "en": "The fault takes the て-form: まちがえて. に says what for, and ながら two acts at once.",
+          "fr": "La faute prend la forme en て : まちがえて. に dit le but, et ながら deux actes à la fois.",
+          "es": "La falta va en la forma en て: まちがえて. に dice para qué, y ながら dos actos a la vez.",
+          "id": "Kesalahan memakai bentuk て: まちがえて. に menyatakan tujuan, dan ながら dua tindakan sekaligus."
+        }
       }
     ]
   },
@@ -46164,6 +46913,381 @@
         "slips": [
           "そうですか"
         ]
+      }
+    ]
+  },
+  {
+    "pattern": "きっと",
+    "structure": "きっと + 〜だろう ・ きっと + 〜はずだ ・ きっと + 〜とおもう",
+    "structure_fr": "きっと + 〜だろう ・ きっと + 〜はずだ ・ きっと + 〜とおもう",
+    "structure_es": "きっと + 〜だろう ・ きっと + 〜はずだ ・ きっと + 〜とおもう",
+    "structure_id": "きっと + 〜だろう ・ きっと + 〜はずだ ・ きっと + 〜とおもう",
+    "meaning": {
+      "en": "surely, I'm sure: one feels certain, without having seen it",
+      "fr": "sûrement, à coup sûr : on en est convaincu, sans l'avoir vu",
+      "es": "seguro que: quien habla lo siente cierto, sin haberlo visto",
+      "id": "pasti: yakin, meski belum melihatnya"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "A guess made with confidence. **きっと** opens it, and だろう, はずだ or とおもう closes it: **きっと**来るだろう.",
+        "fr": "Une supposition faite avec confiance. **きっと** l'ouvre, et だろう, はずだ ou とおもう la ferme : **きっと**来るだろう.",
+        "es": "Una suposición hecha con confianza. **きっと** la abre, y だろう, はずだ o とおもう la cierra: **きっと**来るだろう.",
+        "id": "Dugaan yang penuh keyakinan. **きっと** membukanya, dan だろう, はずだ atau とおもう menutupnya: **きっと**来るだろう."
+      },
+      {
+        "kind": "use",
+        "en": "- A confident guess: きっとうちにいるよ.\n- To comfort: きっとうまくいくよ.",
+        "fr": "- Une supposition sûre : きっとうちにいるよ.\n- Pour rassurer : きっとうまくいくよ.",
+        "es": "- Una suposición segura: きっとうちにいるよ.\n- Para animar: きっとうまくいくよ.",
+        "id": "- Dugaan yang yakin: きっとうちにいるよ.\n- Untuk menenangkan: きっとうまくいくよ."
+      },
+      {
+        "kind": "careful",
+        "en": "For a rule or an order, say かならず: くすりはかならず飲んでください.",
+        "fr": "Pour une règle ou un ordre, dis かならず : くすりはかならず飲んでください.",
+        "es": "Para una regla o una orden, di かならず: くすりはかならず飲んでください.",
+        "id": "Untuk aturan atau perintah, pakai かならず: くすりはかならず飲んでください."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜かもしれません",
+        "en": "かもしれません leaves the door open; きっと all but shuts it.",
+        "fr": "かもしれません laisse la porte ouverte ; きっと la ferme presque.",
+        "es": "かもしれません deja la puerta abierta; きっと casi la cierra.",
+        "id": "かもしれません masih membuka kemungkinan; きっと hampir menutupnya."
+      },
+      {
+        "pattern": "〜はずです",
+        "en": "はずです reasons from what one knows; きっと is what one feels. The two go well together.",
+        "fr": "はずです raisonne à partir de ce qu'on sait ; きっと dit ce qu'on sent. Les deux vont bien ensemble.",
+        "es": "はずです razona a partir de lo que se sabe; きっと dice lo que se siente. Los dos van bien juntos.",
+        "id": "はずです bernalar dari yang diketahui; きっと dari perasaan. Keduanya cocok dipakai bersama."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "たなかさんは、きっと来るとおもいます。",
+        "en": "I'm sure Tanaka will come.",
+        "fr": "Je suis sûr que Tanaka viendra.",
+        "es": "Seguro que Tanaka viene.",
+        "id": "Tanaka pasti datang."
+      },
+      {
+        "jp": "この店のケーキは、きっとおいしいでしょう。",
+        "en": "The cakes in this shop are surely good.",
+        "fr": "Les gâteaux de ce magasin sont sûrement bons.",
+        "es": "Seguro que los pasteles de esta tienda son ricos.",
+        "id": "Kue di toko ini pasti enak."
+      },
+      {
+        "jp": "だいじょうぶ、きっとうまくいくよ。",
+        "en": "Don't worry, I'm sure it'll go well.",
+        "fr": "Ne t'en fais pas, ça ira, j'en suis sûr.",
+        "es": "Tranquilo, seguro que sale bien.",
+        "id": "Tenang, pasti lancar.",
+        "register": "casual"
+      },
+      {
+        "jp": "電気がついているから、きっとうちにいるはずです。",
+        "en": "The light is on, so they must surely be home.",
+        "fr": "La lumière est allumée : ils sont sûrement chez eux.",
+        "es": "La luz está encendida, así que seguro que están en casa.",
+        "id": "Lampunya menyala, jadi mereka pasti di rumah."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "かならず: a rule, no guess",
+            "fr": "かならず : une règle, pas une idée",
+            "es": "かならず: una regla, no una idea",
+            "id": "かならず: aturan, bukan dugaan"
+          },
+          "jp": "このくすりは、毎日かならず飲んでください。",
+          "tr": {
+            "en": "Be sure to take this medicine every day.",
+            "fr": "Prenez bien ce médicament tous les jours.",
+            "es": "Tome esta medicina todos los días sin falta.",
+            "id": "Obat ini harus diminum setiap hari."
+          },
+          "ask": {
+            "en": "What does かならず say here?",
+            "fr": "Que dit かならず ici ?",
+            "es": "¿Qué dice かならず aquí?",
+            "id": "Apa arti かならず di sini?"
+          },
+          "choices": [
+            {
+              "en": "Don't skip a day.",
+              "fr": "Ne pas sauter un jour.",
+              "es": "No saltarse ningún día.",
+              "id": "Jangan lewat sehari pun."
+            },
+            {
+              "en": "I'm sure you took it.",
+              "fr": "Vous l'avez sûrement pris.",
+              "es": "Seguro que ya la tomó.",
+              "id": "Anda pasti sudah minum."
+            },
+            {
+              "en": "You may take it or not.",
+              "fr": "Vous pouvez le prendre ou non.",
+              "es": "Puede tomarla o no.",
+              "id": "Boleh diminum, boleh tidak."
+            }
+          ],
+          "why": {
+            "en": "An order allows no exception: かならず. きっと is for what one believes, not for what one asks.",
+            "fr": "Un ordre n'admet pas d'exception : かならず. きっと est pour ce qu'on croit, pas pour ce qu'on demande.",
+            "es": "Una orden no admite excepción: かならず. きっと es para lo que se cree, no para lo que se pide.",
+            "id": "Perintah tanpa kecuali: かならず. きっと untuk yang diyakini, bukan yang diminta."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "改札",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "リーさん、まだ来ないね。",
+            "en": "Lee still isn't here.",
+            "fr": "Lee n'est toujours pas là.",
+            "es": "Lee todavía no llega.",
+            "id": "Lee belum datang juga, ya."
+          },
+          {
+            "who": "me",
+            "jp": "きっと、電車がおくれているんだよ。",
+            "en": "The train must be late, I'm sure.",
+            "fr": "Son train a sûrement du retard.",
+            "es": "Seguro que el tren viene con retraso.",
+            "id": "Keretanya pasti terlambat."
+          }
+        ],
+        "them": {
+          "en": "Friend",
+          "fr": "Une connaissance",
+          "es": "Amistad",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "Nobody has checked: it is a guess, said with confidence.",
+          "fr": "Personne n'a vérifié : c'est une supposition, dite avec assurance.",
+          "es": "Nadie lo ha comprobado: es una suposición, dicha con seguridad.",
+          "id": "Belum ada yang memeriksa: ini dugaan yang diucapkan dengan yakin."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "あしたのテスト、だいじょうぶかな。",
+            "en": "I wonder how tomorrow's exam will go.",
+            "fr": "Je me demande comment ira l'examen de demain.",
+            "es": "¿Me irá bien en el examen de mañana?",
+            "id": "Ujian besok bakal lancar tidak, ya."
+          },
+          "task": {
+            "en": "Say you're sure they'll do well.",
+            "fr": "Dis que ça ira, tu en es sûr.",
+            "es": "Di que seguro que le sale bien.",
+            "id": "Katakan kamu yakin hasilnya bagus."
+          },
+          "choices": [
+            "きっと、よくできるよ。",
+            "まだ、よく分からないよ。",
+            "もっと、はやくおきてね。"
+          ],
+          "why": {
+            "en": "Confidence with no proof: きっと. まだ分からない doubts, and もっとはやく gives advice.",
+            "fr": "De la confiance sans preuve : きっと. まだ分からない doute, et もっとはやく donne un conseil.",
+            "es": "Confianza sin pruebas: きっと. まだ分からない duda, y もっとはやく da un consejo.",
+            "id": "Yakin tanpa bukti: きっと. まだ分からない ragu, dan もっとはやく memberi saran."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word shows confidence?",
+            "fr": "Quel mot montre la confiance ?",
+            "es": "¿Qué palabra muestra confianza?",
+            "id": "Kata mana yang menunjukkan keyakinan?"
+          },
+          "jp": "やまださんはしんせつだから、＿＿＿てつだってくれるでしょう。",
+          "tr": {
+            "en": "Yamada is kind, so I'm sure they'll help.",
+            "fr": "Yamada est gentil, il aidera sûrement.",
+            "es": "Yamada es amable, seguro que ayuda.",
+            "id": "Yamada baik hati, pasti mau membantu."
+          },
+          "choices": [
+            "きっと",
+            "けっして",
+            "あまり"
+          ],
+          "why": {
+            "en": "One trusts it will happen: きっと … でしょう. けっして and あまり both need a negative.",
+            "fr": "On compte dessus : きっと … でしょう. けっして et あまり demandent une négation.",
+            "es": "Se confía en ello: きっと … でしょう. けっして y あまり piden una negación.",
+            "id": "Yakin akan terjadi: きっと … でしょう. けっして dan あまり menuntut bentuk negatif."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker know?",
+            "fr": "Que sait la personne qui parle ?",
+            "es": "¿Qué sabe quien habla?",
+            "id": "Apa yang diketahui pembicara?"
+          },
+          "jp": "おとうとは、きっとこうえんにいるよ。",
+          "tr": {
+            "en": "I'm sure my little brother is in the park.",
+            "fr": "Mon petit frère est sûrement au parc.",
+            "es": "Seguro que mi hermano está en el parque.",
+            "id": "Adikku pasti di taman."
+          },
+          "choices": [
+            {
+              "en": "Nothing certain, but they believe it.",
+              "fr": "Rien de certain, mais c'est leur conviction.",
+              "es": "Nada seguro, pero lo cree.",
+              "id": "Tidak pasti, tetapi yakin."
+            },
+            {
+              "en": "He is there: they have just seen him.",
+              "fr": "Il y est : on vient de le voir.",
+              "es": "Está allí: lo acaba de ver.",
+              "id": "Dia di sana: baru saja dilihat."
+            },
+            {
+              "en": "He said he would go there at noon.",
+              "fr": "Il a dit qu'il irait à midi.",
+              "es": "Dijo que iría a mediodía.",
+              "id": "Katanya dia ke sana siang ini."
+            }
+          ],
+          "why": {
+            "en": "きっと is a belief. Having seen him, one would simply say こうえんにいるよ.",
+            "fr": "きっと est une conviction. Après l'avoir vu, on dirait simplement こうえんにいるよ.",
+            "es": "きっと es una convicción. Tras verlo, se diría sin más こうえんにいるよ.",
+            "id": "きっと adalah keyakinan. Kalau sudah melihatnya, cukup こうえんにいるよ."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "A friend has lost a key. Tell them you're sure it'll turn up.",
+            "fr": "On a perdu une clé. Dis que tu es sûr qu'elle se retrouvera.",
+            "es": "A una amistad se le perdió una llave. Di que seguro que aparece.",
+            "id": "Temanmu kehilangan kunci. Katakan pasti ketemu."
+          },
+          "choices": [
+            "きっと見つかるよ。",
+            "きっとなくしたよ。",
+            "やっと見つけたよ。"
+          ],
+          "why": {
+            "en": "The good news is still to come: きっと見つかる. なくした is sure it's gone, and やっと says it has been found.",
+            "fr": "La bonne nouvelle est à venir : きっと見つかる. なくした est sûr qu'elle est perdue, et やっと dit qu'elle est retrouvée.",
+            "es": "La buena noticia está por llegar: きっと見つかる. なくした da por hecho que se perdió, y やっと dice que ya apareció.",
+            "id": "Kabar baiknya belum tiba: きっと見つかる. なくした yakin sudah hilang, dan やっと berarti sudah ketemu."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending goes with きっと?",
+            "fr": "Quelle fin va avec きっと ?",
+            "es": "¿Qué final va con きっと?",
+            "id": "Akhiran mana yang cocok dengan きっと?"
+          },
+          "jp": "空がくらいから、きっと＿＿＿。",
+          "tr": {
+            "en": "The sky is dark, so it will surely rain.",
+            "fr": "Le ciel est sombre, il va sûrement pleuvoir.",
+            "es": "El cielo está oscuro, seguro que llueve.",
+            "id": "Langitnya gelap, pasti hujan."
+          },
+          "choices": [
+            "雨がふるだろう",
+            "雨がふりますか",
+            "雨をふらせよう"
+          ],
+          "why": {
+            "en": "きっと wants a guess: だろう. か asks, and ふらせよう would make it rain oneself.",
+            "fr": "きっと veut une supposition : だろう. か interroge, et ふらせよう ferait pleuvoir soi-même.",
+            "es": "きっと quiere una suposición: だろう. か pregunta, y ふらせよう haría llover uno mismo.",
+            "id": "きっと menuntut dugaan: だろう. か bertanya, dan ふらせよう berarti membuat hujan sendiri."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "この本はおもしろいから、＿＿＿気に入るとおもうよ。",
+        "tr": {
+          "en": "This book is fun, so I'm sure you'll like it.",
+          "fr": "Ce livre est amusant, tu l'aimeras sûrement.",
+          "es": "Este libro es divertido, seguro que te gusta.",
+          "id": "Buku ini seru, pasti kamu suka."
+        },
+        "choices": [
+          "きっと",
+          "あまり",
+          "けっして"
+        ],
+        "why": {
+          "en": "A confident guess: きっと … とおもう. あまり and けっして both need a negative.",
+          "fr": "Une supposition sûre : きっと … とおもう. あまり et けっして demandent une négation.",
+          "es": "Una suposición segura: きっと … とおもう. あまり y けっして piden una negación.",
+          "id": "Dugaan yang yakin: きっと … とおもう. あまり dan けっして menuntut bentuk negatif."
+        }
+      },
+      {
+        "jp": "花をあげたら、＿＿＿よろこんでくれるでしょう。",
+        "tr": {
+          "en": "If you give her flowers, she will surely be pleased.",
+          "fr": "Si tu lui offres des fleurs, elle sera sûrement contente.",
+          "es": "Si le das flores, seguro que se alegra.",
+          "id": "Kalau diberi bunga, dia pasti senang."
+        },
+        "choices": [
+          "きっと",
+          "ぜんぜん",
+          "まだ"
+        ],
+        "why": {
+          "en": "One counts on her joy: きっと. ぜんぜん needs a negative, and まだ says that something goes on.",
+          "fr": "On compte sur sa joie : きっと. ぜんぜん demande une négation, et まだ dit que quelque chose dure.",
+          "es": "Se cuenta con su alegría: きっと. ぜんぜん pide una negación, y まだ dice que algo continúa.",
+          "id": "Yakin akan senangnya: きっと. ぜんぜん menuntut bentuk negatif, dan まだ berarti masih berlangsung."
+        }
+      },
+      {
+        "jp": "なんどもやったから、＿＿＿だいじょうぶだ。",
+        "tr": {
+          "en": "We did it many times, so I'm sure it'll be fine.",
+          "fr": "On s'est beaucoup exercés, ça ira sûrement.",
+          "es": "Lo hicimos muchas veces, seguro que sale bien.",
+          "id": "Sudah latihan berkali-kali, pasti baik-baik saja."
+        },
+        "choices": [
+          "きっと",
+          "もし",
+          "あまり"
+        ],
+        "why": {
+          "en": "Practice makes one sure: きっと. もし opens an « if », and あまり needs a negative.",
+          "fr": "L'entraînement rassure : きっと. もし ouvre un « si », et あまり demande une négation.",
+          "es": "La práctica da confianza: きっと. もし abre un «si», y あまり pide una negación.",
+          "id": "Latihan membuat yakin: きっと. もし membuka \"kalau\", dan あまり menuntut bentuk negatif."
+        }
       }
     ]
   }

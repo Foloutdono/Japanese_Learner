@@ -222,9 +222,11 @@ class CorpusMeasurementTests(unittest.TestCase):
         # 忍ぶ, 機 of 〜を機に, さぞかし, 洗いたて and ぬりたて, 南向き) or the
         # company they always keep (一目なりとも, 狂気じみた); with them a
         # city and three numbers, 三百, 六十五, 五千 (absent +12,
-        # unmatched +16). Its last thirty points are four words more, each
-        # the point itself: つい, ちなみに, かといって, そもそも (absent +4,
-        # unmatched +4).
+        # unmatched +16). Its later points gave つい, ちなみに, かといって,
+        # そもそも, 拍子, 矢先 and 羽目 cards of their own, and show two
+        # words more that are the points themselves: このかた of
+        # 〜てこのかた, 書き上げる of 〜上げる (absent +3, unmatched +3, with
+        # ちなみに, which the tokenizer cuts in two and the breakdown joins).
         c = self.corpus
-        self.assertLessEqual(c["kinds"]["absent"]["lemmas"], 173)
-        self.assertLessEqual(c["unmatched_lemmas"], 190)
+        self.assertLessEqual(c["kinds"]["absent"]["lemmas"], 172)
+        self.assertLessEqual(c["unmatched_lemmas"], 189)

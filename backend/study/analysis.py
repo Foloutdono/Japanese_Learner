@@ -1542,7 +1542,8 @@ _POINT_HOMOGRAPHS = {
     # (出たものの, 用があるもんで, 遊んだものだ: もの is the construction's,
     # no 物 "thing", plan 306)
     **{pattern: (frozenset({"物"}), None) for pattern in ("〜ものの", "〜もので", "〜ものだから", "〜ものだ", "〜ものを",
-                                                         "〜ものなら", "〜ものか")},
+                                                         "〜ものなら", "〜ものか",
+                                                         "〜ものではない／〜もんじゃない", "〜とはいうものの")},
 }
 
 # The points that are a word's own forms, not a construction around it.
@@ -1554,6 +1555,7 @@ _OWN_FORM_POINTS = frozenset({"い形容詞／な形容詞", "〜く／〜に（
                               # (a compound verb the pool holds whole is its word
                               # too: もつれ込む, 振り込む, 駆け出す, plan 272)
                               "〜こむ", "〜出す", "〜かける", "〜きる", "〜直す", "〜かねる",
+                              "〜上げる／〜上がる", "〜尽くす", "〜まくる",
                               "〜はじめる／〜おわる／〜つづける",
                               # (溶きほぐし、混ぜる: 溶きほぐす's stem, plan 364)
                               "連用形 〜、〜"})
@@ -1632,32 +1634,49 @@ _CONJUNCTION_POINTS = frozenset({"そして", "それから", "しかし", "だ�
                                  "したがって", "ただし", "すなわち", "あるいは",
                                  # (plan 364, and the adverbs cut the same way)
                                  "それなら", "それなのに", "そのため", "そこで", "しかも", "それとも", "なぜなら",
-                                 "だからといって", "かといって", "ちなみに", "どうやら", "できるだけ／なるべく"})
+                                 "だからといって", "かといって", "ちなみに", "どうやら", "できるだけ／なるべく",
+                                 "それにしても", "その上／さらに", "要するに", "そうしたら／そうすれば", "どうしても"})
 
 # (...and how talk says them)
 _CONJUNCTIONS_SAID = {"だからといって": ("だからって", "だからと言って"), "それなのに": ("なのに",), "それなら": ("そんなら", "それならば"),
-                      "なぜなら": ("なぜならば",), "できるだけ／なるべく": ("出来るだけ",)}
+                      "なぜなら": ("なぜならば",), "できるだけ／なるべく": ("出来るだけ",), "その上／さらに": ("そのうえ",),
+                      "要するに": ("ようするに",), "そうしたら／そうすれば": ("そしたら", "そうしたら", "そうすれば")}
+# (...and the cards of those the deck writes with a kanji)
+_CONJUNCTION_CARDS = {"その上": ("その上", "そのうえ"), "そのうえ": ("その上", "そのうえ"),
+                      "要するに": ("要するに", "ようするに"), "ようするに": ("要するに", "ようするに")}
 
 
 # The adverbs of a point a negative closes that the tokenizer cuts in two
 # (plan 364): the point is written on them and on the negative, and each is
 # still one word with its card, no 必ず "without fail" and a しも.
 _ADVERB_POINTS = {"必ずしも〜ない": ("必ずしも", "かならずしも"), "めったに〜ない": ("滅多に", "めったに"),
-                  "一概に〜ない": ("一概に", "いちがいに")}
+                  "一概に〜ない": ("一概に", "いちがいに"), "二度と〜ない": ("二度と", "にどと"),
+                  "まったく〜ない／少しも〜ない": ("少しも", "すこしも"),
+                  "これといって〜ない／これといった〜ない": ("これといって", "これと言って", "これといった", "これと言った")}
+# (...and the dictionary's row of one the deck does not hold)
+_ADVERB_ROWS = {"二度と": ("二度と", "にどと"), "これといって": ("これと言って", "これといって"),
+                "これと言って": ("これと言って", "これといって"), "これといった": ("これと言った", "これといった"),
+                "これと言った": ("これと言った", "これといった")}
 
 
 def _adverb_runs(morphemes: list, grammar: list[dict]) -> dict[int, tuple]:
     """{start: (n, card)} for each adverb of _ADVERB_POINTS cut into `n`
-    morphemes."""
+    morphemes, the card the deck's (a tuple) or the dictionary's row."""
     runs = {}
     for g in grammar:
         spelled = _ADVERB_POINTS.get(g.get("pattern"))
-        card = _card(*spelled) if spelled else None
-        if not card:
+        if not spelled:
             continue
         s, e = g["segments"][0]
         inside = [j for j, m in enumerate(morphemes) if s <= m.start and m.end <= e]
-        if len(inside) >= 2 and "".join(morphemes[j].surface for j in inside) in spelled:
+        said = "".join(morphemes[j].surface for j in inside)
+        if len(inside) < 2 or said not in spelled:
+            continue
+        kanji, kana = _ADVERB_ROWS.get(said, spelled[:2])
+        card = _card(kanji, kana)
+        if card is None and jmdict_fr.pool_line(kanji, kana):
+            card = next((r for r in jmdict_db.by_kana(kana, 8) if r["kanji"] == kanji), None)
+        if card:
             runs[inside[0]] = (len(inside), card)
     return runs
 
@@ -1909,6 +1928,9 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
     # construction (かもしれない's しれ) is the construction's.
     own_forms = {j for j in ruled if morphemes[j].pos in ("adjective", "verb")} - _in_grammar(
         morphemes, [g for g in grammar or [] if g.get("pattern") not in _OWN_FORM_POINTS])
+    # (怒って当然だ: 当然 is the word the point is made of, and says what it
+    # says anywhere, plan 364)
+    own_forms |= {j for j in ruled if morphemes[j].surface in ("当然", "当たり前")}
     tokens = []
     i = 0
     while i < len(morphemes):
@@ -1916,7 +1938,8 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             n = conjunctions[i]
             run = morphemes[i:i + n]
             said = "".join(m.surface for m in run)
-            card = kana_card("できるだけ" if said == "出来るだけ" else said)
+            card = _card(*_CONJUNCTION_CARDS[said]) if said in _CONJUNCTION_CARDS else kana_card(
+                "できるだけ" if said == "出来るだけ" else said)
             # (...or the dictionary's, whose spelling may hold a kanji: 因みに)
             rows = [] if card else jmdict_db.by_kana(said, 2)
             row = rows[0] if len(rows) == 1 and jmdict_fr.pool_line(rows[0]["kanji"], rows[0]["kana"]) else None
@@ -1928,7 +1951,8 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             continue
         if i in adverbs:
             n, card = adverbs[i]
-            token = _compound_dict(morphemes[i:i + n], *card)
+            run = morphemes[i:i + n]
+            token = _compound_dict(run, *card) if isinstance(card, tuple) else _pool_compound_dict(run, card)
             token["pos"] = "adverb"
             tokens.append(token)
             i += n

@@ -103,13 +103,13 @@ Tsuji est organisé en cinq onglets.
 ### Apprendre
 - **Kana** : hiragana et katakana, son par son. Vous apprenez d’abord à les
   reconnaître, puis à les écrire à la main.
-- **Vocabulaire** : 8 090 mots classés du N5 au N1. Vous étudiez par niveau,
+- **Vocabulaire** : 8 000 mots classés du N5 au N1. Vous étudiez par niveau,
   par fréquence, par thème ou au-delà du programme, de la forme écrite vers
   le sens, et inversement.
 - **Kanji** : 2 212 caractères par niveau, avec l’ordre des traits. Vous
   les lisez, puis vous les écrivez de mémoire. Vous pouvez aussi étudier par
   radical, une famille de caractères à la fois.
-- **Grammaire** : 717 points du N5 au N1. Chacun a une leçon rédigée (à
+- **Grammaire** : 752 points du N5 au N1. Chacun a une leçon rédigée (à
   quoi il s’attache, ce qu’il fait, en quoi il diffère de ses voisins) et
   des phrases d’exemple.
 - **Decks** : vos propres cartes, saisies à la main ou importées d’un
@@ -160,12 +160,12 @@ Tout le contenu est classé par niveau du JLPT :
 
 | Niveau | Vocabulaire | Kanji | Points de grammaire |
 |---|---:|---:|---:|
-| N5 | 675 | 103 | 100 |
-| N4 | 642 | 144 | 142 |
-| N3 | 1 771 | 366 | 158 |
-| N2 | 1 767 | 367 | 158 |
-| N1 | 3 235 | 1 232 | 159 |
-| **Total** | **8 090** | **2 212** | **717** |
+| N5 | 730 | 103 | 103 |
+| N4 | 663 | 144 | 145 |
+| N3 | 1 787 | 366 | 167 |
+| N2 | 1 756 | 367 | 167 |
+| N1 | 3 064 | 1 232 | 170 |
+| **Total** | **8 000** | **2 212** | **752** |
 
 - Chaque leçon de grammaire a été rédigée avec l’IA, puis est relue en
   continu par des agents IA chargés d’y trouver des erreurs. Chaque phrase

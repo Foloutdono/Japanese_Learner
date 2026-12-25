@@ -3061,4 +3061,7 @@
 {"t":"傷つける","r":"きずつける","ro":"kizutsukeru","en":["to hurt, to wound, to injure","to hurt (someone's feelings)","to damage"],"fr":["blesser, faire du mal à","heurter (les sentiments)","abîmer"],"fu":[["傷","きず"],["つける",""]]},
 {"t":"ありふれる","r":"ありふれる","ro":"arifureru","en":["to be common, to be commonplace (usually ありふれた)"],"fr":["être courant, être banal (surtout ありふれた)"]},
 {"t":"ふらふら","r":"ふらふら","ro":"furafura","en":["unsteadily, dizzily","aimlessly"],"fr":["en titubant, pris de vertige","sans but"]},
-{"t":"洗面所","r":"せんめんじょ","ro":"senmenjo","en":["washroom, bathroom (the room with the sink)"],"fr":["cabinet de toilette, salle de bains (la pièce du lavabo)"],"fu":[["洗","せん"],["面","めん"],["所","じょ"]],"hy":["先面所","洗綿所","洗面女"]}]}
+{"t":"洗面所","r":"せんめんじょ","ro":"senmenjo","en":["washroom, bathroom (the room with the sink)"],"fr":["cabinet de toilette, salle de bains (la pièce du lavabo)"],"fu":[["洗","せん"],["面","めん"],["所","じょ"]],"hy":["先面所","洗綿所","洗面女"]},
+{"t":"拍子","r":"ひょうし","ro":"hyoushi","en":["beat, rhythm","(after 〜た) the moment one does something"],"fr":["mesure, rythme","(après 〜た) au moment même où l'on fait quelque chose"],"fu":[["拍","ひょう"],["子","し"]],"hy":["平子","拍四","表子"]},
+{"t":"矢先","r":"やさき","ro":"yasaki","en":["the very moment one is about to do something"],"fr":["le moment même où l'on s'apprête à faire quelque chose"],"fu":[["矢","や"],["先","さき"]],"hy":["夜先","野先","也先"]},
+{"t":"羽目","r":"はめ","ro":"hame","en":["a fix, an awkward situation (羽目になる: to end up having to)"],"fr":["mauvais pas, situation embarrassante (羽目になる : se retrouver à devoir)"],"fu":[["羽","は"],["目","め"]],"hy":["波目","巴目","把目"]}]}

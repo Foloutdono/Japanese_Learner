@@ -369,6 +369,9 @@ GATE_BLIND: frozenset[str] = grammar_detect.AMBIGUOUS | frozenset(grammar_groups
     # (空港に向かっている is on the way there, no aim: the detector's to
     # tell, plan 364)
     "〜に向けて／〜に向かって",
+    # (階段を上がる, 腕をまくる, 力を尽くす: verbs of their own, a compound's
+    # second half only where the detector reads one)
+    "〜上げる／〜上がる", "〜まくる", "〜尽くす",
     "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
 }
 

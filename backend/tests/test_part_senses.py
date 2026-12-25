@@ -173,11 +173,9 @@ class ConstructionGlossTests(unittest.TestCase):
 
     def test_each_is_said(self) -> None:
         for line, surface, key in (
-                ("雨は降るわ風は吹くわで大変だった。", "わ", "わ_list"),
-                ("雨は降るわ風は吹くわで大変だった。", "で", "わ_with"),
                 ("学生からなるチームだ。", "から", "からなる"),
                 ("好きなだけ食べて。", "な", "な_before_dake"),
-                ("一晩中しゃべりまくる。", "まくる", "まくる"), ("もう見てらんない。", "らん", "らん_cannot"),
+                ("もう見てらんない。", "らん", "らん_cannot"),
                 ("廊下を走らないこと。", "こと", "こと_rule"), ("普通言わないだろうが。", "が", "が_unsaid"),
                 ("下の名前で呼んじゃ。", "じゃ", "ちゃ_tewa"), ("やめときなよ。", "な", "な_order"), ("もう食べなって。", "って", "って_insist")):
             self._says(line, surface, key)
@@ -186,6 +184,8 @@ class ConstructionGlossTests(unittest.TestCase):
         """Glossed by plan 363, taught since plan 364: the point is on the
         part, and its lesson says what the line did."""
         for line, surface, pattern in (
+                ("雨は降るわ風は吹くわで大変だった。", "わ", "〜わ〜わで"), ("雨は降るわ風は吹くわで大変だった。", "で", "〜わ〜わで"),
+                ("一晩中しゃべりまくる。", "まくる", "〜まくる"),
                 ("行ったら行ったで楽しい。", "で", "〜ば〜で"), ("来てちょうだい。", "て", "〜てくれ／〜てちょうだい"),
                 ("私としたことが忘れた。", "と", "〜としたことが"), ("警察ともあろう者が。", "と", "〜ともあろう"),
                 ("肉だの魚だの買った。", "だ", "〜だの〜だの"), ("もちろんいいとも。", "と", "〜とも（もちろん）"),
