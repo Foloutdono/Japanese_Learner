@@ -23,13 +23,16 @@ import BOXES from './print/lake.json'
 function useLake(look, device, later) {
   const held = later === false ? null : loadLake(look, device, later === 'later')
   const [, came] = useState(0)
+  // As it was drawn, not as it is by the time this listens: the last picture
+  // may land between the two, and nobody would be told.
+  const up = Boolean(held?.done)
   useEffect(() => {
-    if (!held || held.done) return undefined
+    if (!held || up) return undefined
     let live = true
     held.all.then(() => { if (live) came(c => c + 1) })
     return () => { live = false }
-  }, [held])
-  return Boolean(held?.done)
+  }, [held, up])
+  return up
 }
 
 // A part stands where it was cut out of the frame.

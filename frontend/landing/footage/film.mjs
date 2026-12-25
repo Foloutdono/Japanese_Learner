@@ -57,14 +57,16 @@ for (const id of scenes) {
     const desk = form === 'desk'
     const name = dream ? dreamClip(scene.id, { lang, theme, desk }) : `${scene.id}${desk ? '-desk' : ''}`
     await freshApi()
-    const { browser, page, v } = await open({ desk, userId: USER, skin, theme, lang })
+    const slow = dream && desk ? 3 : 1
+    const { browser, page, v } = await open({ desk, userId: USER, skin, theme, lang, slow })
     const h = hand(page, { desk, looking, shots: join(OUT, 'looks'), label: name, lang })
     try {
       if (scene.prepare) scene.prepare(page, h)
       await page.goto(WEB + scene.start, { waitUntil: 'domcontentloaded' })
       if (desk) await page.mouse.move(v.width * 0.62, v.height * 0.55, { steps: 4 })
+      if (scene.up) await page.locator(scene.up).waitFor({ state: 'attached' })
       await page.waitForTimeout(4000)
-      const stop = looking ? null : await roll(page, v)
+      const stop = looking ? null : await roll(page, v, slow)
       await scene.run(page, h)
       if (stop) {
         const size = { width: v.width * v.scale, height: v.height * v.scale }

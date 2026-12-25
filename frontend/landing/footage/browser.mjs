@@ -34,7 +34,7 @@ function session(userId) {
   return { access_token: token, refresh_token: 'footage', token_type: 'bearer', expires_in: exp - now, expires_at: exp, user }
 }
 
-export async function open({ desk = false, userId, clock = CLOCK, skin = 'station', theme = 'dark', lang = 'fr' }) {
+export async function open({ desk = false, userId, clock = CLOCK, skin = 'station', theme = 'dark', lang = 'fr', slow = 1 }) {
   const v = desk ? DESK : PHONE
   const browser = await chromium.launch(existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {})
   const context = await browser.newContext({
@@ -119,6 +119,27 @@ export async function open({ desk = false, userId, clock = CLOCK, skin = 'statio
     else mount()
   }, desk ? 'pointer' : 'touch')
   await context.route(/placeholder\.supabase\.co/, r => r.abort())
+  // In slow motion: the page's own clocks and every animation run at a
+  // fraction of the speed, and capture.mjs lays the film back at its own.
+  // The lake over a whole desk is more than this browser, which has no
+  // graphics card, draws at a rate worth looking at.
+  if (slow > 1) {
+    await context.addInitScript(slow => {
+      const now = performance.now.bind(performance), later = globalThis.setTimeout, every = globalThis.setInterval, frame = globalThis.requestAnimationFrame
+      performance.now = () => now() / slow
+      globalThis.setTimeout = (f, ms = 0, ...a) => later(f, ms * slow, ...a)
+      globalThis.setInterval = (f, ms = 0, ...a) => every(f, ms * slow, ...a)
+      globalThis.requestAnimationFrame = f => frame(t => f(t / slow))
+    }, slow)
+  }
   const page = await context.newPage()
+  if (slow > 1) {
+    const cdp = await context.newCDPSession(page), wait = page.waitForTimeout.bind(page)
+    await cdp.send('Animation.enable')
+    const set = () => cdp.send('Animation.setPlaybackRate', { playbackRate: 1 / slow })
+    await set()
+    page.on('domcontentloaded', () => set().catch(() => {}))
+    page.waitForTimeout = ms => wait(ms * slow)
+  }
   return { browser, page, v }
 }

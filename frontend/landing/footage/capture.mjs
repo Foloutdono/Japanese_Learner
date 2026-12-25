@@ -8,11 +8,13 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export async function roll(page, v) {
+// Filmed `slow` times slower than it plays (browser.mjs), its times are
+// brought back.
+export async function roll(page, v, slow = 1) {
   const cdp = await page.context().newCDPSession(page)
   const frames = []
   cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
-    frames.push({ t: metadata.timestamp, data })
+    frames.push({ t: metadata.timestamp / slow, data })
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
   })
   await cdp.send('Page.startScreencast', {
@@ -20,7 +22,7 @@ export async function roll(page, v) {
     maxWidth: v.width * v.scale, maxHeight: v.height * v.scale,
   })
   return async () => {
-    const end = Date.now() / 1000
+    const end = Date.now() / 1000 / slow
     await cdp.send('Page.stopScreencast').catch(() => {})
     return { frames, end }
   }

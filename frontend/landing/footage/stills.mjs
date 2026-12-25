@@ -42,6 +42,7 @@ async function take({ lang, theme, form }) {
     try {
       if (scene.prepare) scene.prepare(page, h)
       await page.goto(WEB + scene.start, { waitUntil: 'load' })
+      if (scene.up) await page.locator(scene.up).waitFor({ state: 'attached' })
       await page.waitForTimeout(2600)
       await scene.still(page, h)
       if (desk) await page.mouse.move(1, 899)

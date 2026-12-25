@@ -27,6 +27,7 @@ const loading = new Map()
 const sceneUrl = key => `/today/print/${PRINT.rev}/${key}.json`
 
 function loadScene(key) {
+  if (scenes.has(key)) return Promise.resolve(scenes.get(key))
   if (!loading.has(key)) {
     loading.set(key, fetch(sceneUrl(key))
       .then(r => (r.ok ? r.json() : null))
@@ -46,14 +47,17 @@ function loadScene(key) {
  *  has said which print it takes. */
 export function usePrintScene(name, device) {
   const key = device && !dreamLook(name) ? `${name}-${device}` : null
-  const [got, setGot] = useState(null)
+  const [, setGot] = useState(null)
+  // Read as it is drawn: a print that lands before the effect listens is
+  // one the effect must still say.
+  const doc = key ? scenes.get(key) ?? null : null
   useEffect(() => {
-    if (!key || scenes.has(key)) return undefined
+    if (!key || doc) return undefined
     let live = true
     loadScene(key).then(doc => { if (doc && live) setGot(key) })
     return () => { live = false }
-  }, [key])
-  return got === key || scenes.has(key) ? scenes.get(key) : null
+  }, [key, doc])
+  return doc
 }
 
 /** Fetch a print ahead of the moment it is shown: a month's finish

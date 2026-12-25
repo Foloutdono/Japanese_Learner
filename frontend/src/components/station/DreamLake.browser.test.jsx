@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { cleanup, render } from 'vitest-browser-react'
 import { LangProvider } from '../../LangContext'
@@ -7,6 +8,7 @@ import { previewSkin } from '../../stores/skin'
 import { printVars } from './print/usePrint'
 import { EYE, pose } from './print/dreamTrain'
 import { CLOUDS, LAKE } from './print/dreamLake'
+import { loadLake } from './print/loadLake'
 import PRINT from './print/print.json'
 import '../../index.css'
 
@@ -54,6 +56,17 @@ describe('Dream lake behind the gate', () => {
       expect(Math.abs(view.top + view.height * sun[1] - frame.top - box.y - cy * box.u), device).toBeLessThan(3)
       await cleanup()
     }
+  })
+
+  // Its last picture once landed after it was drawn and before it listened:
+  // the sky stood empty until something was tapped.
+  it('comes up when its pictures land between its drawing and its listening', async () => {
+    const held = loadLake('dream-day', 'phone')
+    await held.all
+    held.done = false
+    const Lands = () => { useLayoutEffect(() => { held.done = true }, []); return null }
+    await render(<LangProvider><TodayPrint look="dream-day" device="phone" /><Lands /></LangProvider>)
+    await expect.poll(() => document.querySelector('.tpr-lake--in'), { timeout: 3000 }).toBeTruthy()
   })
 
   // The picture's own camera, said again (scene.py): a point `x` right,
