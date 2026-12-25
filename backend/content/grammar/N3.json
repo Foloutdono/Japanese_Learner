@@ -10265,6 +10265,403 @@
     }
   },
   {
+    "pattern": "〜られている",
+    "structure": "verb passive form + ている (〜られている)",
+    "structure_fr": "verbe à la forme passive + ている (〜られている)",
+    "structure_es": "verbo en forma pasiva + ている (〜られている)",
+    "structure_id": "kata kerja bentuk pasif + ている (〜られている)",
+    "meaning": {
+      "en": "\"is …ed\", \"has been …ed\": a thing done to it, whose result or habit lasts",
+      "fr": "« est… », « a été… » : une chose faite sur lui, dont l'état ou l'usage dure",
+      "es": "«está …», «ha sido …»: algo que se le hizo y cuyo estado o uso dura",
+      "id": "\"di… (dan masih begitu)\": sesuatu yang dikenakan padanya, yang keadaan atau kebiasaannya berlangsung"
+    },
+    "parts": [
+      "受身形 〜られる",
+      "〜ています"
+    ],
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "The passive (**〜られる**) says who undergoes the act, and **ている** makes it last: the state after it, 名前が書かれている (a name is written on it), or a habit, 毎日使われている (it is used every day). In speech: 〜られてる. Things without a will are its natural subject.",
+        "fr": "Le passif (**〜られる**) dit qui subit l'acte, et **ている** le fait durer : l'état qui suit, 名前が書かれている (un nom y est écrit), ou l'habitude, 毎日使われている (on s'en sert tous les jours). À l'oral : 〜られてる. Les choses sans volonté en sont le sujet naturel.",
+        "es": "La pasiva (**〜られる**) dice quién recibe el acto, y **ている** lo hace durar: el estado que queda, 名前が書かれている (hay un nombre escrito), o la costumbre, 毎日使われている (se usa todos los días). Al hablar: 〜られてる. Su sujeto natural son las cosas sin voluntad.",
+        "id": "Pasif (**〜られる**) menyebut siapa yang dikenai tindakan, dan **ている** membuatnya berlangsung: keadaan sesudahnya, 名前が書かれている (tertulis sebuah nama), atau kebiasaan, 毎日使われている (dipakai setiap hari). Lisan: 〜られてる. Subjek alaminya adalah benda."
+      },
+      {
+        "kind": "use",
+        "en": "- Describing a thing: ドアに紙がはられている.\n- A general fact: 英語は世界中で話されている.\n- What someone is going through: 子どもが先生に注意されている.",
+        "fr": "- Décrire une chose : ドアに紙がはられている.\n- Un fait général : 英語は世界中で話されている.\n- Ce que quelqu'un subit : 子どもが先生に注意されている.",
+        "es": "- Describir una cosa: ドアに紙がはられている.\n- Un hecho general: 英語は世界中で話されている.\n- Lo que alguien recibe: 子どもが先生に注意されている.",
+        "id": "- Menggambarkan benda: ドアに紙がはられている.\n- Fakta umum: 英語は世界中で話されている.\n- Yang sedang dialami seseorang: 子どもが先生に注意されている."
+      },
+      {
+        "kind": "careful",
+        "en": "〜られている may also be « can » in a long verb: 十分も息を止められている is odd, 止めていられる is « can keep holding ». And an honorific: 先生は本を書かれている (the teacher is writing a book). The subject decides.",
+        "fr": "〜られている peut aussi être un honorifique : 先生は本を書かれている (le professeur écrit un livre). Pour « pouvoir continuer à », on dit 〜ていられる. C'est le sujet qui tranche.",
+        "es": "〜られている también puede ser honorífico: 先生は本を書かれている (el profesor está escribiendo un libro). Para «poder seguir», se dice 〜ていられる. Decide el sujeto.",
+        "id": "〜られている juga bisa menjadi bentuk hormat: 先生は本を書かれている (guru sedang menulis buku). Untuk \"bisa terus\", dipakai 〜ていられる. Subjeknya yang menentukan."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜てある",
+        "en": "書いてある: someone wrote it, on purpose, for us to read. 書かれている only describes, and suits writing.",
+        "fr": "書いてある : quelqu'un l'a écrit, exprès, pour qu'on le lise. 書かれている ne fait que décrire, et convient à l'écrit.",
+        "es": "書いてある: alguien lo escribió, a propósito, para que se lea. 書かれている solo describe, y va bien por escrito.",
+        "id": "書いてある: seseorang menulisnya dengan sengaja agar dibaca. 書かれている hanya menggambarkan, cocok untuk tulisan."
+      },
+      {
+        "pattern": "受身形 〜られる",
+        "en": "閉められた is the moment it was closed; 閉められている finds it closed.",
+        "fr": "閉められた est le moment où on l'a fermé ; 閉められている le trouve fermé.",
+        "es": "閉められた es el momento en que lo cerraron; 閉められている lo encuentra cerrado.",
+        "id": "閉められた adalah saat ditutup; 閉められている mendapatinya sudah tertutup."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "この歌は、世界中で知られている。",
+        "en": "This song is known all over the world.",
+        "fr": "Cette chanson est connue dans le monde entier.",
+        "es": "Esta canción se conoce en todo el mundo.",
+        "id": "Lagu ini dikenal di seluruh dunia."
+      },
+      {
+        "jp": "この入り口は、夜になると閉められている。",
+        "en": "At night this entrance is kept closed.",
+        "fr": "La nuit, cette entrée est fermée.",
+        "es": "De noche esta entrada está cerrada.",
+        "id": "Pada malam hari pintu masuk ini ditutup."
+      },
+      {
+        "jp": "ごみを出す日は、町で決められている。",
+        "en": "The day for putting out the rubbish is set by the town.",
+        "fr": "Le jour où l'on sort les ordures est fixé par la ville.",
+        "es": "El día de sacar la basura está fijado por el municipio.",
+        "id": "Hari membuang sampah ditentukan oleh kota."
+      },
+      {
+        "jp": "この魚は、世界中で食べられている。",
+        "en": "This fish is eaten all over the world.",
+        "fr": "Ce poisson est mangé dans le monde entier.",
+        "es": "Este pescado se come en todo el mundo.",
+        "id": "Ikan ini dimakan di seluruh dunia."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The act, or what it left",
+            "fr": "L'acte, ou ce qu'il a laissé",
+            "es": "El acto o lo que dejó",
+            "id": "Tindakannya, atau hasilnya"
+          },
+          "jp": "家に帰ると、まどが割られていた。",
+          "tr": {
+            "en": "When I got home, the window had been broken.",
+            "fr": "En rentrant, j'ai trouvé la fenêtre cassée.",
+            "es": "Al volver a casa, encontré la ventana rota.",
+            "id": "Waktu pulang, jendelanya sudah dipecahkan orang."
+          },
+          "ask": {
+            "en": "Did the speaker see the window being broken?",
+            "fr": "La personne a-t-elle vu casser la fenêtre ?",
+            "es": "¿Vio cómo rompían la ventana?",
+            "id": "Apakah ia melihat jendela itu dipecahkan?"
+          },
+          "choices": [
+            {
+              "en": "No, only the state it was left in.",
+              "fr": "Non, seulement l'état où on l'a laissée.",
+              "es": "No, solo el estado en que quedó.",
+              "id": "Tidak, hanya keadaan yang ditinggalkan."
+            },
+            {
+              "en": "Yes, it broke as they opened the door.",
+              "fr": "Oui, elle s'est brisée à son arrivée.",
+              "es": "Sí, se rompió al abrir la puerta.",
+              "id": "Ya, pecah tepat saat ia membuka pintu."
+            },
+            {
+              "en": "Yes, they broke it to get inside.",
+              "fr": "Oui, elle l'a cassée pour entrer.",
+              "es": "Sí, la rompió él para entrar.",
+              "id": "Ya, ia sendiri memecahkannya."
+            }
+          ],
+          "why": {
+            "en": "割られた is the blow; 割られていた is what they found: somebody's act, already over.",
+            "fr": "割られた est le coup ; 割られていた, ce qu'on a trouvé : l'acte de quelqu'un, déjà fini.",
+            "es": "割られた es el golpe; 割られていた, lo que encontró: el acto de alguien, ya terminado.",
+            "id": "割られた adalah saat dipecahkan; 割られていた yang ditemukan: tindakan seseorang, sudah selesai."
+          },
+          "pair": [
+            "割られた",
+            "割られていた"
+          ],
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "改札",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "すみません、この入り口は使えないんですか。",
+            "en": "Excuse me, can't this entrance be used?",
+            "fr": "Excusez-moi, on ne peut pas passer par cette entrée ?",
+            "es": "Disculpe, ¿no se puede usar esta entrada?",
+            "id": "Permisi, pintu masuk ini tidak bisa dipakai?"
+          },
+          {
+            "who": "them",
+            "jp": "はい、夜は閉められているんです。東口からどうぞ。",
+            "en": "No, it's kept closed at night. Please use the east gate.",
+            "fr": "Non, elle est fermée la nuit. Passez par la porte est.",
+            "es": "No, de noche está cerrada. Use la puerta este.",
+            "id": "Ya, malam hari ditutup. Silakan lewat pintu timur."
+          }
+        ],
+        "them": {
+          "en": "The station agent",
+          "fr": "L'agent de la gare",
+          "es": "El agente de la estación",
+          "id": "Petugas stasiun"
+        },
+        "note": {
+          "en": "Nobody is named: 閉められている gives the state, and that it is the station's doing.",
+          "fr": "Personne n'est nommé : 閉められている donne l'état, et dit que la gare en est l'auteur.",
+          "es": "No se nombra a nadie: 閉められている da el estado, y dice que es cosa de la estación.",
+          "id": "Tidak ada yang disebut: 閉められている memberi keadaannya, dan bahwa itu kebijakan stasiun."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "落とし物は、この黒いかばんですか。",
+            "en": "Is this black bag the one you lost?",
+            "fr": "L'objet perdu, c'est ce sac noir ?",
+            "es": "¿El objeto perdido es esta bolsa negra?",
+            "id": "Barang yang hilang itu tas hitam ini?"
+          },
+          "task": {
+            "en": "Yes: say that your name is written inside.",
+            "fr": "Oui : dis que ton nom est écrit à l'intérieur.",
+            "es": "Sí: di que dentro está escrito tu nombre.",
+            "id": "Ya: katakan bahwa namamu tertulis di dalamnya."
+          },
+          "choices": [
+            "はい。中に私の名前が書かれています。",
+            "はい。中に私の名前が書いています。",
+            "はい。中に私の名前が書かせています。"
+          ],
+          "why": {
+            "en": "The name does not write: it is written, 書かれています. 書いています makes the name the writer, and 書かせています makes it give orders.",
+            "fr": "Le nom n'écrit pas : il est écrit, 書かれています. 書いています ferait du nom l'auteur, et 書かせています lui ferait donner des ordres.",
+            "es": "El nombre no escribe: está escrito, 書かれています. 書いています haría del nombre el autor, y 書かせています le haría dar órdenes.",
+            "id": "Nama tidak menulis: ia tertulis, 書かれています. 書いています menjadikan nama penulisnya, dan 書かせています menyuruh orang menulis."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "スペイン語は、多くの国で＿＿＿いる。",
+          "tr": {
+            "en": "Spanish is spoken in many countries.",
+            "fr": "L'espagnol est parlé dans de nombreux pays.",
+            "es": "El español se habla en muchos países.",
+            "id": "Bahasa Spanyol dipakai di banyak negara."
+          },
+          "choices": [
+            "話されて",
+            "話して",
+            "話させて"
+          ],
+          "why": {
+            "en": "A language is spoken: the passive 話される. 話している needs a speaker, and 話させる one who makes others speak.",
+            "fr": "Une langue est parlée : le passif 話される. 話している demande quelqu'un qui parle, et 話させる quelqu'un qui fait parler.",
+            "es": "Una lengua es hablada: la pasiva 話される. 話している pide a quien habla, y 話させる, a quien hace hablar.",
+            "id": "Bahasa itu dipakai: pasif 話される. 話している memerlukan penutur, dan 話させる orang yang menyuruh bicara."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the sentence say about this road?",
+            "fr": "Que dit la phrase de cette route ?",
+            "es": "¿Qué dice la frase de esta calle?",
+            "id": "Apa kata kalimat ini tentang jalan itu?"
+          },
+          "jp": "この道は、毎年直されている。",
+          "tr": {
+            "en": "This road is repaired every year.",
+            "fr": "Cette route est refaite tous les ans.",
+            "es": "Esta calle se repara todos los años.",
+            "id": "Jalan ini diperbaiki setiap tahun."
+          },
+          "choices": [
+            {
+              "en": "Someone repairs it, again and again.",
+              "fr": "On la refait, encore et encore.",
+              "es": "La reparan, una y otra vez.",
+              "id": "Selalu diperbaiki, berulang kali."
+            },
+            {
+              "en": "Someone repaired it once, for good.",
+              "fr": "On l'a refaite une fois pour toutes.",
+              "es": "La repararon una vez y ya.",
+              "id": "Diperbaiki sekali untuk selamanya."
+            },
+            {
+              "en": "Someone ought to repair it one day.",
+              "fr": "Il faudrait la refaire un jour.",
+              "es": "Alguien debería repararla.",
+              "id": "Seharusnya diperbaiki suatu hari."
+            }
+          ],
+          "why": {
+            "en": "毎年 turns ている into a habit: every year it undergoes the repair.",
+            "fr": "毎年 fait de ている une habitude : tous les ans, elle est réparée.",
+            "es": "毎年 hace de ている una costumbre: cada año la reparan.",
+            "id": "毎年 menjadikan ている kebiasaan: tiap tahun ia diperbaiki."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Describe a notice you see on the shop's door.",
+            "fr": "Décris une affiche que tu vois sur la porte du magasin.",
+            "es": "Describe un aviso que ves en la puerta de la tienda.",
+            "id": "Gambarkan pengumuman yang kamu lihat di pintu toko."
+          },
+          "choices": [
+            "ドアに「本日休み」と書かれている。",
+            "ドアが「本日休み」と書いている。",
+            "ドアは「本日休み」に書かれている。"
+          ],
+          "why": {
+            "en": "The words are written there: 書かれている. In the second the door writes, and in the third the door is written on the notice.",
+            "fr": "Les mots y sont écrits : 書かれている. Dans la deuxième, c'est la porte qui écrit, et dans la troisième, la porte est écrite sur l'affiche.",
+            "es": "Las palabras están escritas ahí: 書かれている. En la segunda escribe la puerta, y en la tercera la puerta está escrita en el aviso.",
+            "id": "Kata-katanya tertulis di sana: 書かれている. Pada yang kedua pintunya yang menulis, dan pada yang ketiga pintunya tertulis di pengumuman."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Who is it about, and what is happening?",
+            "fr": "De qui s'agit-il, et que se passe-t-il ?",
+            "es": "¿De quién se trata y qué pasa?",
+            "id": "Tentang siapa, dan apa yang terjadi?"
+          },
+          "jp": "兄は今、社長に呼ばれている。",
+          "tr": {
+            "en": "My brother has been called in by the president.",
+            "fr": "Mon frère a été convoqué par le président.",
+            "es": "El presidente llamó a mi hermano, que está con él.",
+            "id": "Kakakku sedang dipanggil direktur."
+          },
+          "choices": [
+            {
+              "en": "The brother has been sent for.",
+              "fr": "On a fait venir le frère.",
+              "es": "Mandaron llamar al hermano.",
+              "id": "Kakaknya dipanggil menghadap."
+            },
+            {
+              "en": "The brother has sent for someone.",
+              "fr": "Le frère a fait venir quelqu'un.",
+              "es": "El hermano mandó llamar a alguien.",
+              "id": "Kakaknya memanggil seseorang."
+            },
+            {
+              "en": "The brother is now the president.",
+              "fr": "Le frère est maintenant président.",
+              "es": "El hermano ahora es presidente.",
+              "id": "Kakaknya kini menjadi direktur."
+            }
+          ],
+          "why": {
+            "en": "The subject undergoes it and に names who acts: 社長に. ている: it is so right now.",
+            "fr": "Le sujet le subit et に nomme qui agit : 社長に. ている : c'est le cas en ce moment.",
+            "es": "El sujeto lo recibe y に nombra a quien actúa: 社長に. ている: es así ahora mismo.",
+            "id": "Subjek mengalaminya dan に menyebut pelakunya: 社長に. ている: sedang berlaku saat ini."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "このおてらは、七百年前に建て＿＿＿、今も多くの人が来る。",
+        "tr": {
+          "en": "This temple was built 700 years ago, and many people still come.",
+          "fr": "Ce temple a été bâti il y a sept cents ans, et beaucoup de gens y viennent encore.",
+          "es": "Este templo se construyó hace setecientos años y aún viene mucha gente.",
+          "id": "Kuil ini dibangun 700 tahun lalu, dan masih banyak yang datang."
+        },
+        "choices": [
+          "られていて",
+          "ていて",
+          "させていて"
+        ],
+        "why": {
+          "en": "The temple did not build: it was built, られていて. ていて and させていて would make it the builder.",
+          "fr": "Le temple n'a pas bâti : il a été bâti, られていて. ていて et させていて en feraient le bâtisseur.",
+          "es": "El templo no construyó: fue construido, られていて. ていて y させていて lo harían constructor.",
+          "id": "Kuil tidak membangun: ia dibangun, られていて. ていて dan させていて menjadikannya pembangun."
+        }
+      },
+      {
+        "jp": "米は、アジアの多くの国で食べ＿＿＿。",
+        "tr": {
+          "en": "Rice is eaten in many Asian countries.",
+          "fr": "On mange du riz dans de nombreux pays d'Asie.",
+          "es": "El arroz se come en muchos países de Asia.",
+          "id": "Nasi dimakan di banyak negara Asia."
+        },
+        "choices": [
+          "られている",
+          "ている",
+          "たがっている"
+        ],
+        "why": {
+          "en": "Rice is eaten; it does not eat: 食べられている.",
+          "fr": "Le riz est mangé, il ne mange pas : 食べられている.",
+          "es": "El arroz es comido, no come: 食べられている.",
+          "id": "Beras dimakan, bukan memakan: 食べられている."
+        }
+      },
+      {
+        "jp": "気がつくと、私はみんなに見＿＿＿。はずかしかった。",
+        "tr": {
+          "en": "I realised that everyone was looking at me. I was embarrassed.",
+          "fr": "Je me suis aperçu que tout le monde me regardait. J'étais gêné.",
+          "es": "Me di cuenta de que todos me miraban. ¡Qué vergüenza!",
+          "id": "Aku sadar bahwa semua orang melihatku. Malunya."
+        },
+        "choices": [
+          "られていた",
+          "ていた",
+          "せていた"
+        ],
+        "why": {
+          "en": "みんなに names who looks, and 私は undergoes it: 見られていた. 見ていた would have me looking.",
+          "fr": "みんなに nomme ceux qui regardent, et 私は le subit : 見られていた. 見ていた, c'est moi qui regarderais.",
+          "es": "みんなに nombra a quienes miran, y 私は lo recibe: 見られていた. Con 見ていた miraría yo.",
+          "id": "みんなに menyebut yang melihat, dan 私は mengalaminya: 見られていた. 見ていた berarti aku yang melihat."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜において",
     "structure": "noun + において",
     "structure_fr": "nom + において",
@@ -39529,6 +39926,458 @@
     }
   },
   {
+    "pattern": "〜と言われている／〜とされている",
+    "reading": "〜といわれている／〜とされている",
+    "structure": "plain form + と言われている ／ plain form + とされている",
+    "structure_reading": "plain form + といわれている ／ plain form + とされている",
+    "structure_fr": "forme neutre + と言われている ／ forme neutre + とされている",
+    "structure_es": "forma simple + と言われている ／ forma simple + とされている",
+    "structure_id": "bentuk biasa + と言われている ／ bentuk biasa + とされている",
+    "meaning": {
+      "en": "\"it is said that …\", \"is considered …\": what people in general hold to be true",
+      "fr": "« on dit que… », « est considéré comme… » : ce que l'on tient en général pour vrai",
+      "es": "«se dice que …», «se considera …»: lo que en general se tiene por cierto",
+      "id": "\"konon …\", \"dianggap …\": yang umumnya dianggap benar"
+    },
+    "parts": [
+      "〜と言います",
+      "受身形 〜られる",
+      "〜ています"
+    ],
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "The passive of 言う (is said) in its lasting **ている**: no one in particular says it, and it goes on being said. この木は千年前のものだと言われている (this tree is said to be a thousand years old). **とされている** is firmer: held as a fact by experts, rules or custom.",
+        "fr": "Le passif de 言う (est dit) à sa forme durable **ている** : personne en particulier ne le dit, et on continue de le dire. この木は千年前のものだと言われている (on dit que cet arbre a mille ans). **とされている** est plus ferme : tenu pour un fait par les experts, les règles ou l'usage.",
+        "es": "La pasiva de 言う (se dice) en su forma duradera **ている**: no lo dice nadie en particular, y se sigue diciendo. この木は千年前のものだと言われている (se dice que este árbol tiene mil años). **とされている** es más firme: los expertos, las normas o la costumbre lo dan por hecho.",
+        "id": "Bentuk pasif 言う (dikatakan) dalam **ている** yang berlangsung: tidak ada orang tertentu yang mengatakannya, dan itu terus dikatakan. この木は千年前のものだと言われている (konon pohon ini berumur seribu tahun). **とされている** lebih tegas: dianggap fakta oleh ahli, aturan, atau kebiasaan."
+      },
+      {
+        "kind": "use",
+        "en": "- Tradition: ここは神が住む山だと言われている.\n- Accepted knowledge: 水は体にいいとされている.\n- A rule or custom: 夜に口ぶえを吹いてはいけないとされている.",
+        "fr": "- La tradition : ここは神が住む山だと言われている.\n- Un savoir admis : 水は体にいいとされている.\n- Une règle, un usage : 夜に口ぶえを吹いてはいけないとされている.",
+        "es": "- La tradición: ここは神が住む山だと言われている.\n- Un saber admitido: 水は体にいいとされている.\n- Una norma o costumbre: 夜に口ぶえを吹いてはいけないとされている.",
+        "id": "- Tradisi: ここは神が住む山だと言われている.\n- Pengetahuan umum: 水は体にいいとされている.\n- Aturan atau kebiasaan: 夜に口ぶえを吹いてはいけないとされている."
+      },
+      {
+        "kind": "careful",
+        "en": "With a person who hears it, the same words are a plain passive: 医者に酒をやめろと言われている (my doctor keeps telling me to stop drinking). に and « me » tell you which.",
+        "fr": "Avec quelqu'un qui l'entend, les mêmes mots sont un simple passif : 医者に酒をやめろと言われている (mon médecin me dit d'arrêter l'alcool). Le に et « moi » te renseignent.",
+        "es": "Con alguien que lo oye, las mismas palabras son una pasiva normal: 医者に酒をやめろと言われている (el médico me dice que deje de beber). El に y «yo» te orientan.",
+        "id": "Dengan orang yang mendengarnya, kata yang sama adalah pasif biasa: 医者に酒をやめろと言われている (dokter menyuruhku berhenti minum). に dan \"aku\" menunjukkannya."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜そうだ（伝聞）",
+        "en": "そうだ passes on one piece of news from somewhere; と言われている is what everyone says.",
+        "fr": "そうだ transmet une nouvelle précise ; と言われている, ce que tout le monde dit.",
+        "es": "そうだ transmite una noticia concreta; と言われている, lo que dice todo el mundo.",
+        "id": "そうだ menyampaikan satu kabar; と言われている yang dikatakan semua orang."
+      },
+      {
+        "pattern": "〜によると",
+        "en": "によると names its source; と言われている has none, or 昔から.",
+        "fr": "によると nomme sa source ; と言われている n'en a pas, ou bien 昔から.",
+        "es": "によると nombra su fuente; と言われている no tiene, o bien 昔から.",
+        "id": "によると menyebut sumbernya; と言われている tidak punya, atau 昔から."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "このおてらは、日本で一番古いと言われている。",
+        "en": "This temple is said to be the oldest in Japan.",
+        "fr": "On dit que ce temple est le plus ancien du Japon.",
+        "es": "Se dice que este templo es el más antiguo de Japón.",
+        "id": "Konon kuil ini yang tertua di Jepang."
+      },
+      {
+        "jp": "笑うことは、体にいいと言われています。",
+        "en": "Laughing is said to be good for you.",
+        "fr": "On dit que rire est bon pour la santé.",
+        "es": "Se dice que reír es bueno para la salud.",
+        "id": "Tertawa katanya baik untuk kesehatan."
+      },
+      {
+        "jp": "この絵は、五百年前にかかれたとされている。",
+        "en": "This picture is held to have been painted five hundred years ago.",
+        "fr": "On considère que ce tableau a été peint il y a cinq cents ans.",
+        "es": "Se considera que este cuadro se pintó hace quinientos años.",
+        "id": "Lukisan ini dianggap dibuat lima ratus tahun lalu."
+      },
+      {
+        "jp": "朝ごはんは、食べたほうがいいとされている。",
+        "en": "It is generally held that one should eat breakfast.",
+        "fr": "On estime en général qu'il vaut mieux prendre un petit déjeuner.",
+        "es": "En general se considera que conviene desayunar.",
+        "id": "Umumnya dianggap lebih baik sarapan."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "Who says it?",
+            "fr": "Qui le dit ?",
+            "es": "¿Quién lo dice?",
+            "id": "Siapa yang mengatakannya?"
+          },
+          "jp": "この水を飲むと、長生きすると言われている。",
+          "tr": {
+            "en": "They say that if you drink this water you live long.",
+            "fr": "On dit que boire cette eau fait vivre longtemps.",
+            "es": "Se dice que quien bebe esta agua vive mucho.",
+            "id": "Konon minum air ini membuat panjang umur."
+          },
+          "ask": {
+            "en": "Does the speaker vouch for it?",
+            "fr": "La personne s'en porte-t-elle garante ?",
+            "es": "¿Lo garantiza quien habla?",
+            "id": "Apakah pembicara menjaminnya?"
+          },
+          "choices": [
+            {
+              "en": "No, it is what people have long said.",
+              "fr": "Non, c'est ce qu'on dit depuis longtemps.",
+              "es": "No, es lo que se dice desde siempre.",
+              "id": "Tidak, itu yang sejak dulu dikatakan orang."
+            },
+            {
+              "en": "Yes, they have tried it on themselves.",
+              "fr": "Oui, elle en a fait elle-même l'essai.",
+              "es": "Sí, lo ha probado en sí mismo.",
+              "id": "Ya, ia sudah mencobanya sendiri."
+            },
+            {
+              "en": "No, a doctor has told them so today.",
+              "fr": "Non, un médecin le lui a dit aujourd'hui.",
+              "es": "No, se lo dijo hoy un médico.",
+              "id": "Tidak, dokter bilang padanya hari ini."
+            }
+          ],
+          "why": {
+            "en": "The passive hides who speaks, and ている makes it last: a common belief, left at that.",
+            "fr": "Le passif cache qui parle, et ている le fait durer : une croyance commune, sans plus.",
+            "es": "La pasiva oculta quién habla, y ている la hace durar: una creencia común, sin más.",
+            "id": "Pasif menyembunyikan siapa yang berkata, dan ている membuatnya berlangsung: kepercayaan umum saja."
+          },
+          "kind": "usage"
+        },
+        {
+          "notion": {
+            "en": "Said of it, or said to me?",
+            "fr": "Dit de lui, ou dit à moi ?",
+            "es": "¿Dicho de él o dicho a mí?",
+            "id": "Dikatakan tentangnya, atau kepadaku?"
+          },
+          "jp": "母に、早く帰れと言われている。",
+          "tr": {
+            "en": "My mother has told me to come home early.",
+            "fr": "Ma mère m'a dit de rentrer tôt.",
+            "es": "Mi mamá me dijo que volviera temprano.",
+            "id": "Ibu menyuruhku pulang cepat."
+          },
+          "ask": {
+            "en": "What does と言われている say here?",
+            "fr": "Que dit ici と言われている ?",
+            "es": "¿Qué dice aquí と言われている？",
+            "id": "Apa arti と言われている di sini?"
+          },
+          "choices": [
+            {
+              "en": "Someone gave the speaker an order.",
+              "fr": "On a donné un ordre à la personne.",
+              "es": "Le dieron una orden a quien habla.",
+              "id": "Seseorang memberi perintah pada pembicara."
+            },
+            {
+              "en": "People in general tell this story.",
+              "fr": "Les gens racontent cette histoire.",
+              "es": "La gente cuenta esta historia.",
+              "id": "Orang-orang menceritakan kisah ini."
+            },
+            {
+              "en": "The speaker gave an order at home.",
+              "fr": "La personne a donné un ordre.",
+              "es": "Quien habla dio una orden.",
+              "id": "Pembicara memberi perintah di rumah."
+            }
+          ],
+          "why": {
+            "en": "母に names who speaks, and 帰れ is addressed to me: a plain passive. The general saying has no に.",
+            "fr": "母に nomme qui parle, et 帰れ s'adresse à moi : un simple passif. L'on-dit général n'a pas de に.",
+            "es": "母に nombra a quien habla, y 帰れ se dirige a mí: una pasiva normal. El «se dice» general no lleva に.",
+            "id": "母に menyebut siapa yang berkata, dan 帰れ ditujukan kepadaku: pasif biasa. Yang umum tidak memakai に."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "外に見えるのが、有名な山ですよ。",
+            "en": "That's the famous mountain you can see outside.",
+            "fr": "La montagne qu'on voit dehors est très connue.",
+            "es": "Esa montaña que se ve afuera es famosa.",
+            "id": "Yang terlihat di luar itu gunung yang terkenal."
+          },
+          {
+            "who": "me",
+            "jp": "あの山には神がいると言われているんですよね。",
+            "en": "They say a god lives on that mountain, don't they?",
+            "fr": "On dit qu'un dieu habite cette montagne, n'est-ce pas ?",
+            "es": "Se dice que en esa montaña vive un dios, ¿verdad?",
+            "id": "Konon di gunung itu ada dewanya, ya?"
+          },
+          {
+            "who": "them",
+            "jp": "よく知っていますね。",
+            "en": "You know a lot!",
+            "fr": "Vous en savez, des choses !",
+            "es": "¡Cuánto sabe!",
+            "id": "Anda tahu banyak, ya."
+          }
+        ],
+        "them": {
+          "en": "A fellow passenger",
+          "fr": "Un voisin de siège",
+          "es": "Un compañero de asiento",
+          "id": "Penumpang di sebelah"
+        },
+        "note": {
+          "en": "You pass on a tradition: nobody in particular said it, and you don't claim it either.",
+          "fr": "Tu transmets une tradition : personne en particulier ne l'a dite, et tu ne l'affirmes pas non plus.",
+          "es": "Transmites una tradición: no la dijo nadie en particular, y tú tampoco la afirmas.",
+          "id": "Kamu menyampaikan tradisi: tidak ada orang tertentu yang mengatakannya, dan kamu pun tidak menegaskannya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "この駅は、とても古いですね。",
+            "en": "This station is very old, isn't it?",
+            "fr": "Cette gare est très ancienne, non ?",
+            "es": "Esta estación es muy antigua, ¿no?",
+            "id": "Stasiun ini tua sekali, ya."
+          },
+          "task": {
+            "en": "Say that it is said to be the oldest in this town.",
+            "fr": "Dis qu'on la dit la plus ancienne de la ville.",
+            "es": "Di que se dice que es la más antigua de la ciudad.",
+            "id": "Katakan bahwa konon ini yang tertua di kota ini."
+          },
+          "choices": [
+            "この町で一番古いと言われています。",
+            "この町で一番古いと言ってください。",
+            "この町で一番古いと言わせています。"
+          ],
+          "why": {
+            "en": "A common saying: と言われています. 言ってください asks someone to say it, and 言わせています makes them.",
+            "fr": "Un on-dit : と言われています. 言ってください demande de le dire, et 言わせています le fait dire.",
+            "es": "Un dicho común: と言われています. 言ってください pide que se diga, y 言わせています obliga a decirlo.",
+            "id": "Yang umum dikatakan: と言われています. 言ってください meminta mengatakannya, dan 言わせています menyuruhnya."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form completes the sentence?",
+            "fr": "Quelle forme complète la phrase ?",
+            "es": "¿Qué forma completa la frase?",
+            "id": "Bentuk mana yang melengkapi kalimat?"
+          },
+          "jp": "この花は、中国から来た＿＿＿言われている。",
+          "tr": {
+            "en": "This flower is said to have come from China.",
+            "fr": "On dit que cette fleur vient de Chine.",
+            "es": "Se dice que esta flor vino de China.",
+            "id": "Konon bunga ini berasal dari Tiongkok."
+          },
+          "choices": [
+            "と",
+            "を",
+            "に"
+          ],
+          "why": {
+            "en": "What is said takes と: 来たと言われる.",
+            "fr": "Ce qui est dit prend と : 来たと言われる.",
+            "es": "Lo que se dice lleva と: 来たと言われる.",
+            "id": "Yang dikatakan memakai と: 来たと言われる."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "How firm is this statement?",
+            "fr": "Cette affirmation est-elle ferme ?",
+            "es": "¿Qué tan firme es esta afirmación?",
+            "id": "Seberapa tegas pernyataan ini?"
+          },
+          "jp": "この薬は、子どもには使わないほうがいいとされている。",
+          "tr": {
+            "en": "It is held that this medicine is best not given to children.",
+            "fr": "On considère qu'il vaut mieux ne pas donner ce médicament aux enfants.",
+            "es": "Se considera que es mejor no dar esta medicina a los niños.",
+            "id": "Obat ini dianggap sebaiknya tidak diberikan pada anak-anak."
+          },
+          "choices": [
+            {
+              "en": "It is the accepted view of those who know.",
+              "fr": "C'est l'avis admis de ceux qui savent.",
+              "es": "Es la opinión admitida de los que saben.",
+              "id": "Itu pandangan yang diterima para ahli."
+            },
+            {
+              "en": "It is a rumour that nobody much believes.",
+              "fr": "C'est une rumeur que peu de gens croient.",
+              "es": "Es un rumor que pocos creen.",
+              "id": "Itu desas-desus yang jarang dipercaya."
+            },
+            {
+              "en": "It is the speaker's own guess, just now.",
+              "fr": "C'est une idée de la personne, à l'instant.",
+              "es": "Es una suposición propia, de ahora.",
+              "id": "Itu dugaan pembicara sendiri saat ini."
+            }
+          ],
+          "why": {
+            "en": "とされている is what experts, rules or custom have settled: firmer than と言われている.",
+            "fr": "とされている est ce que les experts, les règles ou l'usage ont établi : plus ferme que と言われている.",
+            "es": "とされている es lo que han fijado expertos, normas o costumbre: más firme que と言われている.",
+            "id": "とされている adalah yang ditetapkan ahli, aturan, atau kebiasaan: lebih tegas daripada と言われている."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You show an old bridge to a visitor. Give the legend without vouching for it.",
+            "fr": "Tu montres un vieux pont à un visiteur. Raconte la légende sans t'en porter garant.",
+            "es": "Enseñas un puente antiguo a un visitante. Cuenta la leyenda sin garantizarla.",
+            "id": "Kamu menunjukkan jembatan tua kepada tamu. Ceritakan legendanya tanpa menjaminnya."
+          },
+          "choices": [
+            "ここで会った二人は、けっこんすると言われています。",
+            "ここで会った二人は、けっこんしろと言われています。",
+            "ここで会った二人は、けっこんすると言っています。"
+          ],
+          "why": {
+            "en": "A legend: けっこんすると言われている. けっこんしろと言われている means someone orders them to, and 言っています that they say it themselves.",
+            "fr": "Une légende : けっこんすると言われている. けっこんしろと言われている, on le leur ordonne, et 言っています, ils le disent eux-mêmes.",
+            "es": "Una leyenda: けっこんすると言われている. けっこんしろと言われている, se lo ordenan, y 言っています, lo dicen ellos mismos.",
+            "id": "Legenda: けっこんすると言われている. けっこんしろと言われている berarti mereka disuruh, dan 言っています mereka sendiri yang bilang."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What do we know about the writer of the book?",
+            "fr": "Que sait-on de l'auteur du livre ?",
+            "es": "¿Qué se sabe del autor del libro?",
+            "id": "Apa yang diketahui tentang penulis buku itu?"
+          },
+          "jp": "この本は、ある医者が書いたと言われている。",
+          "tr": {
+            "en": "This book is said to have been written by a certain doctor.",
+            "fr": "On dit que ce livre a été écrit par un certain médecin.",
+            "es": "Se dice que este libro lo escribió cierto médico.",
+            "id": "Konon buku ini ditulis oleh seorang dokter."
+          },
+          "choices": [
+            {
+              "en": "A doctor, people say; no one is sure.",
+              "fr": "Un médecin, dit-on ; rien n'est sûr.",
+              "es": "Un médico, dicen; no es seguro.",
+              "id": "Katanya dokter; tidak ada yang pasti."
+            },
+            {
+              "en": "A doctor, and he has said so himself.",
+              "fr": "Un médecin, et il l'a dit lui-même.",
+              "es": "Un médico, y él mismo lo dijo.",
+              "id": "Seorang dokter, dan ia sendiri bilang."
+            },
+            {
+              "en": "Someone who had been told by a doctor.",
+              "fr": "Quelqu'un à qui un médecin l'a dit.",
+              "es": "Alguien a quien se lo dijo un médico.",
+              "id": "Orang yang diberi tahu dokter."
+            }
+          ],
+          "why": {
+            "en": "と言われている hands on the belief and leaves the door open.",
+            "fr": "と言われている transmet la croyance et laisse la porte ouverte.",
+            "es": "と言われている transmite la creencia y deja la puerta abierta.",
+            "id": "と言われている menyampaikan kepercayaan itu dan membiarkannya terbuka."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "このしまには、昔、王が住んでいた＿＿＿。だが、本当かどうかは分からない。",
+        "tr": {
+          "en": "A king is said to have lived on this island long ago. But no one knows if it's true.",
+          "fr": "On dit qu'un roi vivait autrefois sur cette île. Mais on ne sait pas si c'est vrai.",
+          "es": "Se dice que en esta isla vivió un rey hace mucho. Pero no se sabe si es verdad.",
+          "id": "Konon dulu di pulau ini tinggal seorang raja. Tetapi tidak ada yang tahu benar tidaknya."
+        },
+        "choices": [
+          "と言われている",
+          "と言ってみた",
+          "と言わせている"
+        ],
+        "why": {
+          "en": "No one in particular says it, and it isn't certain: と言われている. The others have someone saying it, or being made to.",
+          "fr": "Personne en particulier ne le dit, et ce n'est pas sûr : と言われている. Les autres ont quelqu'un qui le dit, ou qu'on fait dire.",
+          "es": "No lo dice nadie en particular, y no es seguro: と言われている. Las otras tienen a alguien que lo dice, o a quien se lo hacen decir.",
+          "id": "Tidak ada orang tertentu yang mengatakannya, dan belum pasti: と言われている. Yang lain punya orang yang berkata, atau disuruh berkata."
+        }
+      },
+      {
+        "jp": "一日に八時間寝るのがいい＿＿＿が、人によって違う。",
+        "tr": {
+          "en": "Eight hours' sleep a day is held to be best, but it varies from person to person.",
+          "fr": "On estime que huit heures de sommeil par jour sont l'idéal, mais cela dépend des gens.",
+          "es": "Se considera que lo mejor es dormir ocho horas, pero depende de cada persona.",
+          "id": "Tidur delapan jam sehari dianggap baik, tetapi tiap orang berbeda."
+        },
+        "choices": [
+          "とされている",
+          "としている",
+          "とさせている"
+        ],
+        "why": {
+          "en": "The accepted view, with nobody named: とされている. としている would need someone who holds it.",
+          "fr": "L'avis admis, sans nommer personne : とされている. としている demanderait quelqu'un qui le tient.",
+          "es": "La opinión admitida, sin nombrar a nadie: とされている. としている necesitaría a alguien que la sostenga.",
+          "id": "Pandangan umum tanpa menyebut siapa pun: とされている. としている memerlukan orang yang berpendapat."
+        }
+      },
+      {
+        "jp": "昔から、この木を切ると悪いことが起こる＿＿＿。",
+        "tr": {
+          "en": "It has long been said that if you cut this tree, bad things happen.",
+          "fr": "On dit depuis toujours que couper cet arbre porte malheur.",
+          "es": "Desde siempre se dice que si se corta este árbol pasan cosas malas.",
+          "id": "Sejak dulu konon kalau pohon ini ditebang, hal buruk akan terjadi."
+        },
+        "choices": [
+          "と言われている",
+          "と言いなさい",
+          "と言えばいい"
+        ],
+        "why": {
+          "en": "昔から, long and by everyone: と言われている. と言いなさい is an order, and と言えばいい advice on what to say.",
+          "fr": "昔から, depuis longtemps et par tous : と言われている. と言いなさい est un ordre, et と言えばいい un conseil sur quoi dire.",
+          "es": "昔から, desde siempre y por todos: と言われている. と言いなさい es una orden, y と言えばいい, un consejo sobre qué decir.",
+          "id": "昔から, sejak lama dan oleh semua orang: と言われている. と言いなさい perintah, dan と言えばいい saran tentang apa yang harus dikatakan."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜に比べて",
     "reading": "〜にくらべて",
     "structure": "noun + に比べて",
@@ -41899,6 +42748,802 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "〜というか",
+    "structure": "word or sentence + というか ／ AというかB",
+    "structure_fr": "mot ou phrase + というか ／ AというかB",
+    "structure_es": "palabra o frase + というか ／ AというかB",
+    "structure_id": "kata atau kalimat + というか ／ AというかB",
+    "meaning": {
+      "en": "\"or rather …\", \"how shall I put it\": you correct your own word as you speak",
+      "fr": "« ou plutôt… », « comment dire… » : on corrige son propre mot en parlant",
+      "es": "«o más bien …», «cómo decirlo …»: corriges tu propia palabra al hablar",
+      "id": "\"atau lebih tepatnya …\", \"gimana, ya …\": kamu membetulkan katamu sendiri sambil bicara"
+    },
+    "parts": [
+      "〜という",
+      "か"
+    ],
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "« Shall I call it A? » left as a question to oneself, while a better word is found: きれいというか、かっこいい (pretty, or rather cool). After any word or plain sentence. In talk: っていうか, つーか. With 何: 何というか (how shall I say).",
+        "fr": "« Faut-il appeler ça A ? », question posée à soi-même le temps de trouver mieux : きれいというか、かっこいい (joli, ou plutôt classe). Après n'importe quel mot ou phrase neutre. À l'oral : っていうか, つーか. Avec 何 : 何というか (comment dire).",
+        "es": "«¿Lo llamo A?», pregunta a uno mismo mientras se busca algo mejor: きれいというか、かっこいい (bonito, o más bien elegante). Tras cualquier palabra o frase simple. Al hablar: っていうか, つーか. Con 何: 何というか (cómo decirlo).",
+        "id": "\"Apa disebut A, ya?\", pertanyaan pada diri sendiri sambil mencari kata yang lebih tepat: きれいというか、かっこいい (cantik, atau lebih tepatnya keren). Setelah kata atau kalimat biasa apa pun. Lisan: っていうか, つーか. Dengan 何: 何というか (gimana, ya)."
+      },
+      {
+        "kind": "use",
+        "en": "- Finding the right word: 疲れたというか、眠い.\n- Trying two words: 悲しいというか、くやしいというか.\n- Changing the subject among young people: っていうか、今何時？",
+        "fr": "- Trouver le mot juste : 疲れたというか、眠い.\n- En essayer deux : 悲しいというか、くやしいというか.\n- Changer de sujet, chez les jeunes : っていうか、今何時 ?",
+        "es": "- Dar con la palabra: 疲れたというか、眠い.\n- Probar dos: 悲しいというか、くやしいというか.\n- Cambiar de tema, entre jóvenes: っていうか、今何時？",
+        "id": "- Mencari kata yang tepat: 疲れたというか、眠い.\n- Mencoba dua kata: 悲しいというか、くやしいというか.\n- Mengganti topik di kalangan muda: っていうか、今何時？"
+      },
+      {
+        "kind": "careful",
+        "en": "何というか can also be a real question inside a sentence: この花は何というか知っていますか (do you know what this flower is called?). Then it names; it does not hesitate.",
+        "fr": "何というか peut aussi être une vraie question dans une phrase : この花は何というか知っていますか (sais-tu comment s'appelle cette fleur ?). Là, il nomme ; il n'hésite pas.",
+        "es": "何というか también puede ser una pregunta de verdad: この花は何というか知っていますか (¿sabe cómo se llama esta flor?). Ahí nombra; no duda.",
+        "id": "何というか juga bisa pertanyaan sungguhan: この花は何というか知っていますか (tahukah kamu nama bunga ini?). Di situ ia menamai, bukan ragu."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜というより",
+        "en": "AというよりB judges: B, more than A. AというかB feels its way, and A isn't wrong.",
+        "fr": "AというよりB tranche : B, plus que A. AというかB tâtonne, et A n'est pas faux.",
+        "es": "AというよりB decide: B, más que A. AというかB tantea, y A no es falso.",
+        "id": "AというよりB memutuskan: lebih B daripada A. AというかB meraba-raba, dan A tidak salah."
+      },
+      {
+        "pattern": "つまり",
+        "en": "つまり sums up what was said; というか takes it back a little.",
+        "fr": "つまり résume ce qui a été dit ; というか le reprend un peu.",
+        "es": "つまり resume lo dicho; というか lo retira un poco.",
+        "id": "つまり merangkum yang sudah dikatakan; というか sedikit menariknya kembali."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "彼は静かというか、ほとんど話さない人だ。",
+        "en": "He's quiet, or rather, someone who hardly speaks at all.",
+        "fr": "Il est calme, ou plutôt, il ne parle presque jamais.",
+        "es": "Es callado, o más bien, casi nunca habla.",
+        "id": "Ia pendiam, atau lebih tepatnya, hampir tidak pernah bicara."
+      },
+      {
+        "jp": "うれしいというか、びっくりしました。",
+        "en": "I was happy, or rather, surprised.",
+        "fr": "J'étais content, enfin, surtout surpris.",
+        "es": "Me alegré, o más bien, me sorprendí.",
+        "id": "Saya senang, atau lebih tepatnya, kaget."
+      },
+      {
+        "jp": "この味は、何というか、なつかしい感じがする。",
+        "en": "This taste is, how shall I put it, somehow nostalgic.",
+        "fr": "Ce goût a, comment dire, quelque chose de nostalgique.",
+        "es": "Este sabor es, cómo decirlo, algo nostálgico.",
+        "id": "Rasanya, gimana, ya, membangkitkan kenangan."
+      },
+      {
+        "jp": "これは仕事というか、しゅみみたいなものです。",
+        "en": "This is work, or rather, more like a hobby.",
+        "fr": "C'est un travail, enfin, plutôt une sorte de passe-temps.",
+        "es": "Esto es trabajo, o más bien, una especie de afición.",
+        "id": "Ini pekerjaan, atau lebih tepatnya, semacam hobi."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "A isn't thrown away",
+            "fr": "A n'est pas rejeté",
+            "es": "A no se desecha",
+            "id": "A tidak dibuang"
+          },
+          "jp": "先生はこわいというか、きびしい人です。",
+          "tr": {
+            "en": "Our teacher is scary, or rather, strict.",
+            "fr": "Le professeur fait peur, ou plutôt, il est exigeant.",
+            "es": "El profesor da miedo, o más bien, es estricto.",
+            "id": "Guru kami menakutkan, atau lebih tepatnya, tegas."
+          },
+          "ask": {
+            "en": "How does the speaker treat the word こわい？",
+            "fr": "Que fait la personne du mot こわい ?",
+            "es": "¿Qué hace con la palabra こわい？",
+            "id": "Apa yang ia lakukan pada kata こわい？"
+          },
+          "choices": [
+            {
+              "en": "They find it a little off, and better it.",
+              "fr": "Elle le trouve imprécis, et l'améliore.",
+              "es": "Le parece imprecisa, y la mejora.",
+              "id": "Ia merasa kurang tepat, lalu memperbaikinya."
+            },
+            {
+              "en": "They hold it as false, and deny it.",
+              "fr": "Elle le juge faux, et le nie.",
+              "es": "La cree falsa, y la niega.",
+              "id": "Ia menganggapnya salah, lalu menyangkalnya."
+            },
+            {
+              "en": "They repeat what others say of him.",
+              "fr": "Elle répète ce qu'on dit de lui.",
+              "es": "Repite lo que otros dicen.",
+              "id": "Ia mengulang kata orang lain."
+            }
+          ],
+          "why": {
+            "en": "か leaves A as a first try, and B comes closer. To deny it: こわいのではなく.",
+            "fr": "か laisse A comme un premier essai, et B s'approche davantage. Pour nier : こわいのではなく.",
+            "es": "か deja A como primer intento, y B se acerca más. Para negar: こわいのではなく.",
+            "id": "か membiarkan A sebagai percobaan pertama, dan B lebih dekat. Untuk menyangkal: こわいのではなく."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "新しい仕事、どう？大変？",
+            "en": "How's the new job? Hard?",
+            "fr": "Alors, ce nouveau travail ? C'est dur ?",
+            "es": "¿Qué tal el trabajo nuevo? ¿Es duro?",
+            "id": "Kerja barunya gimana? Berat?"
+          },
+          {
+            "who": "me",
+            "jp": "大変というか、まだよく分からないんだ。",
+            "en": "Hard, or rather, I don't really get it yet.",
+            "fr": "Dur, ou plutôt, je n'y comprends pas encore grand-chose.",
+            "es": "Duro, o más bien, todavía no lo entiendo bien.",
+            "id": "Berat, atau lebih tepatnya, aku belum begitu paham."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Un ami",
+          "es": "Un amigo",
+          "id": "Seorang teman"
+        },
+        "note": {
+          "en": "You take up your friend's word, 大変, and replace it gently with your own.",
+          "fr": "Tu reprends le mot de ton ami, 大変, et tu le remplaces en douceur par le tien.",
+          "es": "Retomas la palabra de tu amigo, 大変, y la cambias con suavidad por la tuya.",
+          "id": "Kamu mengambil kata temanmu, 大変, lalu menggantinya dengan halus."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "昨日の映画、おもしろかった？",
+            "en": "Was yesterday's film any good?",
+            "fr": "Le film d'hier, c'était bien ?",
+            "es": "¿Estuvo buena la película de ayer?",
+            "id": "Film kemarin seru?"
+          },
+          "task": {
+            "en": "It was less « fun » than strange. Find the better word out loud.",
+            "fr": "Il était moins « amusant » qu'étrange. Cherche le mot juste à voix haute.",
+            "es": "Más que «divertida», era rara. Busca la palabra en voz alta.",
+            "id": "Lebih tepat \"aneh\" daripada \"seru\". Carilah katanya sambil bicara."
+          },
+          "choices": [
+            "おもしろいというか、ふしぎな映画だった。",
+            "おもしろいというと、ふしぎな映画だった。",
+            "おもしろいといって、ふしぎな映画だった。"
+          ],
+          "why": {
+            "en": "というか tries a word and betters it. というと asks what is meant by a word, and といって quotes.",
+            "fr": "というか essaie un mot et l'améliore. というと demande ce qu'un mot veut dire, et といって cite.",
+            "es": "というか prueba una palabra y la mejora. というと pregunta qué se quiere decir, y といって cita.",
+            "id": "というか mencoba satu kata lalu memperbaikinya. というと menanyakan maksud kata, dan といって mengutip."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker finally call the place?",
+            "fr": "Comment la personne qualifie-t-elle enfin l'endroit ?",
+            "es": "¿Cómo llama al final el lugar?",
+            "id": "Akhirnya ia menyebut tempat itu apa?"
+          },
+          "jp": "ここは店というか、だれかの家みたいだね。",
+          "tr": {
+            "en": "This is a shop, or rather, it's like someone's home.",
+            "fr": "C'est un magasin, enfin, on se croirait chez quelqu'un.",
+            "es": "Esto es una tienda, o más bien, parece la casa de alguien.",
+            "id": "Ini toko, atau lebih tepatnya, seperti rumah orang."
+          },
+          "choices": [
+            {
+              "en": "Something like a home.",
+              "fr": "Quelque chose comme une maison.",
+              "es": "Algo como una casa.",
+              "id": "Semacam rumah."
+            },
+            {
+              "en": "A shop like any other.",
+              "fr": "Un magasin comme un autre.",
+              "es": "Una tienda cualquiera.",
+              "id": "Toko biasa."
+            },
+            {
+              "en": "A shop that sells houses.",
+              "fr": "Un magasin de maisons.",
+              "es": "Una tienda de casas.",
+              "id": "Toko yang menjual rumah."
+            }
+          ],
+          "why": {
+            "en": "The word after というか is the one kept: 家みたい.",
+            "fr": "Le mot gardé est celui d'après というか : 家みたい.",
+            "es": "La palabra que queda es la de después de というか: 家みたい.",
+            "id": "Kata yang dipakai adalah yang setelah というか: 家みたい."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word completes the sentence?",
+            "fr": "Quel mot complète la phrase ?",
+            "es": "¿Qué palabra completa la frase?",
+            "id": "Kata mana yang melengkapi kalimat?"
+          },
+          "jp": "妹は元気＿＿＿、うるさいくらいだ。",
+          "tr": {
+            "en": "My sister is lively, or rather, almost noisy.",
+            "fr": "Ma sœur est vive, enfin, presque bruyante.",
+            "es": "Mi hermana es animada, o más bien, casi ruidosa.",
+            "id": "Adikku lincah, atau lebih tepatnya, hampir berisik."
+          },
+          "choices": [
+            "というか",
+            "なというか",
+            "のというか"
+          ],
+          "why": {
+            "en": "A な-adjective or a noun stands bare before という: 元気という.",
+            "fr": "Un adjectif en な ou un nom reste nu devant という : 元気という.",
+            "es": "Un adjetivo な o un sustantivo va solo ante という: 元気という.",
+            "id": "Kata sifat な atau kata benda berdiri sendiri sebelum という: 元気という."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Someone asks if you are angry. You are more sad than that.",
+            "fr": "On te demande si tu es fâché. Tu es plutôt triste.",
+            "es": "Te preguntan si estás enojado. Más bien estás triste.",
+            "id": "Ada yang bertanya apa kamu marah. Kamu lebih merasa sedih."
+          },
+          "choices": [
+            "おこっているというか、悲しいんだ。",
+            "悲しいというか、おこっているんだ。",
+            "何というか知らないけど、おこっているんだ。"
+          ],
+          "why": {
+            "en": "You take their word and correct it: というか. The second ends on anger, the word you wanted to leave, and the third does not know a name.",
+            "fr": "Tu reprends son mot et tu le corriges : というか. La deuxième finit sur la colère, le mot que tu voulais quitter, et la troisième ignore un nom.",
+            "es": "Retomas su palabra y la corriges: というか. La segunda acaba en el enojo, la palabra que querías dejar, y la tercera no sabe un nombre.",
+            "id": "Kamu mengambil katanya dan membetulkannya: というか. Yang kedua berakhir pada marah, kata yang ingin kamu tinggalkan, dan yang ketiga tidak tahu sebuah nama."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Why does the speaker say 何というか？",
+            "fr": "Pourquoi la personne dit-elle 何というか ?",
+            "es": "¿Por qué dice 何というか？",
+            "id": "Mengapa ia berkata 何というか？"
+          },
+          "jp": "彼の話は、何というか、少し変だった。",
+          "tr": {
+            "en": "His story was, how shall I say, a little odd.",
+            "fr": "Son histoire était, comment dire, un peu bizarre.",
+            "es": "Su historia era, cómo decirlo, un poco rara.",
+            "id": "Ceritanya, gimana, ya, agak aneh."
+          },
+          "choices": [
+            {
+              "en": "To gain time while finding a word.",
+              "fr": "Pour gagner du temps en cherchant.",
+              "es": "Para ganar tiempo buscando.",
+              "id": "Untuk mengulur waktu mencari kata."
+            },
+            {
+              "en": "To ask the other for the right word.",
+              "fr": "Pour demander le mot à l'autre.",
+              "es": "Para pedirle la palabra al otro.",
+              "id": "Untuk menanyakan katanya."
+            },
+            {
+              "en": "To say that he told nothing at all.",
+              "fr": "Pour dire qu'il n'a rien raconté.",
+              "es": "Para decir que no contó nada.",
+              "id": "Untuk berkata ia tidak bercerita."
+            }
+          ],
+          "why": {
+            "en": "The question goes to oneself; the sentence carries on with the word found, 変.",
+            "fr": "La question s'adresse à soi-même ; la phrase continue avec le mot trouvé, 変.",
+            "es": "La pregunta es para uno mismo; la frase sigue con la palabra hallada, 変.",
+            "id": "Pertanyaannya untuk diri sendiri; kalimatnya berlanjut dengan kata yang ditemukan, 変."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "眠い＿＿＿、もう目が開かない。",
+        "tr": {
+          "en": "I'm sleepy, or rather, I can't keep my eyes open any more.",
+          "fr": "J'ai sommeil, enfin, je n'arrive plus à garder les yeux ouverts.",
+          "es": "Tengo sueño, o más bien, ya no puedo abrir los ojos.",
+          "id": "Aku mengantuk, atau lebih tepatnya, mataku sudah tidak bisa terbuka."
+        },
+        "choices": [
+          "というか",
+          "というのに",
+          "ということに"
+        ],
+        "why": {
+          "en": "The word is bettered by what follows: というか. というのに sets two facts against each other.",
+          "fr": "Le mot est précisé par la suite : というか. というのに oppose deux faits.",
+          "es": "La palabra se precisa con lo que sigue: というか. というのに opone dos hechos.",
+          "id": "Kata itu diperjelas oleh yang berikutnya: というか. というのに mempertentangkan dua fakta."
+        }
+      },
+      {
+        "jp": "彼女は友だち＿＿＿、姉みたいな人です。",
+        "tr": {
+          "en": "She's a friend, or rather, like an older sister.",
+          "fr": "C'est une amie, ou plutôt, comme une grande sœur.",
+          "es": "Es una amiga, o más bien, como una hermana mayor.",
+          "id": "Ia teman, atau lebih tepatnya, seperti kakak."
+        },
+        "choices": [
+          "というか",
+          "といっても",
+          "というのは"
+        ],
+        "why": {
+          "en": "From one name to a better one: というか. といっても cuts down what was said, and というのは defines.",
+          "fr": "D'un nom à un meilleur : というか. といっても rabaisse ce qui est dit, et というのは définit.",
+          "es": "De un nombre a otro mejor: というか. といっても rebaja lo dicho, y というのは define.",
+          "id": "Dari satu sebutan ke yang lebih tepat: というか. といっても mengurangi yang dikatakan, dan というのは mendefinisikan."
+        }
+      },
+      {
+        "jp": "この料理は、何＿＿＿、母の味がする。",
+        "tr": {
+          "en": "This dish has, how shall I put it, the taste of my mother's cooking.",
+          "fr": "Ce plat a, comment dire, le goût de la cuisine de ma mère.",
+          "es": "Este plato tiene, cómo decirlo, el sabor de la cocina de mi mamá.",
+          "id": "Masakan ini, gimana, ya, rasanya seperti masakan ibu."
+        },
+        "choices": [
+          "というか",
+          "といえば",
+          "としても"
+        ],
+        "why": {
+          "en": "何というか fills the pause before the right word. 何といえば and 何としても do not hesitate over a word.",
+          "fr": "何というか remplit la pause avant le mot juste. 何といえば et 何としても n'hésitent pas sur un mot.",
+          "es": "何というか llena la pausa antes de la palabra justa. 何といえば y 何としても no dudan de una palabra.",
+          "id": "何というか mengisi jeda sebelum kata yang tepat. 何といえば dan 何としても tidak menunjukkan keraguan."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "〜ということは",
+    "structure": "fact, plain form + ということは、 + conclusion ／ fact。ということは、 + conclusion",
+    "structure_fr": "fait, forme neutre + ということは、 + conclusion ／ fait。ということは、 + conclusion",
+    "structure_es": "hecho, forma simple + ということは、 + conclusión ／ hecho。ということは、 + conclusión",
+    "structure_id": "fakta, bentuk biasa + ということは、 + kesimpulan ／ fakta。ということは、 + kesimpulan",
+    "meaning": {
+      "en": "\"which means …\", \"so that must mean …\": you draw what follows from a fact",
+      "fr": "« autrement dit… », « ça veut donc dire que… » : on tire ce qui découle d'un fait",
+      "es": "«lo que significa que …», «o sea que …»: sacas lo que se deduce de un hecho",
+      "id": "\"berarti …\", \"artinya …\": menarik kesimpulan dari sebuah fakta"
+    },
+    "parts": [
+      "〜という",
+      "〜こと",
+      "は"
+    ],
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**という** wraps up the fact, **こと** makes a thing of it, **は** makes it the topic: « the fact that…, well, it means ». 電気がついているということは、だれかいるんだ (the light is on, so there must be someone). It can open a sentence, taking up what was just said.",
+        "fr": "**という** emballe le fait, **こと** en fait une chose, **は** en fait le thème : « le fait que…, eh bien, cela veut dire ». 電気がついているということは、だれかいるんだ (c'est allumé, donc il y a quelqu'un). Il peut ouvrir une phrase et reprendre ce qu'on vient de dire.",
+        "es": "**という** envuelve el hecho, **こと** lo hace cosa, **は** lo hace tema: «el hecho de que…, pues significa». 電気がついているということは、だれかいるんだ (la luz está encendida, o sea que hay alguien). Puede abrir una frase y retomar lo dicho.",
+        "id": "**という** membungkus faktanya, **こと** menjadikannya hal, **は** menjadikannya topik: \"fakta bahwa…, berarti\". 電気がついているということは、だれかいるんだ (lampunya menyala, berarti ada orang). Bisa membuka kalimat, mengambil yang baru dikatakan."
+      },
+      {
+        "kind": "use",
+        "en": "- Deducing: 返事がないということは、忙しいのだろう.\n- Checking with the other: ということは、明日は休みですか.\n- Saying what a thing implies: 親になるということは、責任を持つことだ.",
+        "fr": "- Déduire : 返事がないということは、忙しいのだろう.\n- Vérifier auprès de l'autre : ということは、明日は休みですか.\n- Dire ce qu'une chose implique : 親になるということは、責任を持つことだ.",
+        "es": "- Deducir: 返事がないということは、忙しいのだろう.\n- Comprobar con el otro: ということは、明日は休みですか.\n- Decir lo que algo implica: 親になるということは、責任を持つことだ.",
+        "id": "- Menyimpulkan: 返事がないということは、忙しいのだろう.\n- Memastikan pada lawan bicara: ということは、明日は休みですか.\n- Mengatakan makna sesuatu: 親になるということは、責任を持つことだ."
+      },
+      {
+        "kind": "careful",
+        "en": "〜ということだ is something else: hearsay, or « that is to say » (N2). And 〜ということは〜だ alone may only name a fact: 彼が来たということはひみつだ.",
+        "fr": "〜ということだ est autre chose : un ouï-dire, ou « c'est-à-dire » (N2). Et 〜ということは peut aussi ne faire que nommer un fait : 彼が来たということはひみつだ.",
+        "es": "〜ということだ es otra cosa: lo que se oyó, o «es decir» (N2). Y 〜ということは puede solo nombrar un hecho: 彼が来たということはひみつだ.",
+        "id": "〜ということだ hal lain: kabar, atau \"yaitu\" (N2). Dan 〜ということは bisa sekadar menyebut fakta: 彼が来たということはひみつだ."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "つまり",
+        "en": "つまり says the same thing again in other words; ということは goes one step further, to what it entails.",
+        "fr": "つまり redit la même chose autrement ; ということは va un pas plus loin, à ce que cela entraîne.",
+        "es": "つまり dice lo mismo con otras palabras; ということは va un paso más allá, a lo que implica.",
+        "id": "つまり mengatakan hal yang sama dengan kata lain; ということは melangkah lebih jauh, ke akibatnya."
+      },
+      {
+        "pattern": "〜というのは",
+        "en": "というのは explains a word (what is X?); ということは draws a conclusion from a fact.",
+        "fr": "というのは explique un mot (qu'est-ce que X ?) ; ということは tire une conclusion d'un fait.",
+        "es": "というのは explica una palabra (¿qué es X?); ということは saca una conclusión de un hecho.",
+        "id": "というのは menjelaskan kata (apa itu X?); ということは menarik kesimpulan dari fakta."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "車がないということは、父は出かけているのだろう。",
+        "en": "The car's gone, so Dad must be out.",
+        "fr": "La voiture n'est pas là : papa doit être sorti.",
+        "es": "No está el auto, o sea que papá habrá salido.",
+        "id": "Mobilnya tidak ada, berarti ayah sedang keluar."
+      },
+      {
+        "jp": "今日は五日か。ということは、明日が発表の日だね。",
+        "en": "So it's the fifth today. That means the results come out tomorrow.",
+        "fr": "On est le cinq. Donc les résultats sont demain.",
+        "es": "Hoy es cinco. O sea que mañana salen los resultados.",
+        "id": "Hari ini tanggal lima. Berarti besok pengumumannya.",
+        "register": "casual"
+      },
+      {
+        "jp": "だれも質問しないということは、みんな分かったということですか。",
+        "en": "Nobody has a question, so does that mean everyone has understood?",
+        "fr": "Personne n'a de question : cela veut dire que tout le monde a compris ?",
+        "es": "Nadie pregunta: ¿significa que todos entendieron?",
+        "id": "Tidak ada yang bertanya, berarti semua sudah paham?"
+      },
+      {
+        "jp": "一人で暮らすということは、全部自分でするということだ。",
+        "en": "Living alone means doing everything yourself.",
+        "fr": "Vivre seul, c'est tout faire soi-même.",
+        "es": "Vivir solo significa hacerlo todo uno mismo.",
+        "id": "Hidup sendiri berarti melakukan semuanya sendiri."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "From the sign to what it means",
+            "fr": "De l'indice à ce qu'il veut dire",
+            "es": "De la señal a lo que significa",
+            "id": "Dari tanda ke maknanya"
+          },
+          "jp": "くつがあるということは、兄はもう帰っている。",
+          "tr": {
+            "en": "His shoes are here, so my brother is already home.",
+            "fr": "Ses chaussures sont là : mon frère est donc déjà rentré.",
+            "es": "Están sus zapatos, o sea que mi hermano ya volvió.",
+            "id": "Sepatunya ada, berarti kakakku sudah pulang."
+          },
+          "ask": {
+            "en": "Has the speaker seen the brother?",
+            "fr": "La personne a-t-elle vu son frère ?",
+            "es": "¿Ha visto al hermano?",
+            "id": "Apakah ia sudah melihat kakaknya?"
+          },
+          "choices": [
+            {
+              "en": "No, the shoes tell them he is in.",
+              "fr": "Non, ce sont les chaussures qui le disent.",
+              "es": "No, se lo dicen los zapatos.",
+              "id": "Belum, sepatunya yang memberi tahu."
+            },
+            {
+              "en": "Yes, he was taking his shoes off.",
+              "fr": "Oui, il ôtait ses chaussures.",
+              "es": "Sí, se quitaba los zapatos.",
+              "id": "Sudah, ia sedang melepas sepatu."
+            },
+            {
+              "en": "No, someone in the house told them.",
+              "fr": "Non, quelqu'un le lui a dit.",
+              "es": "No, alguien se lo dijo.",
+              "id": "Belum, orang rumah yang bilang."
+            }
+          ],
+          "why": {
+            "en": "The first half is what they see, the second what they conclude from it.",
+            "fr": "La première moitié est ce qu'on voit, la seconde ce qu'on en conclut.",
+            "es": "La primera mitad es lo que se ve; la segunda, lo que se concluye.",
+            "id": "Paruh pertama adalah yang dilihat, paruh kedua kesimpulannya."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "改札",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "最後の急行は、九時に出ました。",
+            "en": "The last express left at nine.",
+            "fr": "Le dernier express est parti à neuf heures.",
+            "es": "El último expreso salió a las nueve.",
+            "id": "Kereta ekspres terakhir berangkat jam sembilan."
+          },
+          {
+            "who": "me",
+            "jp": "ということは、もうふつう電車しかないんですね。",
+            "en": "Which means there are only local trains now.",
+            "fr": "Autrement dit, il ne reste que les omnibus.",
+            "es": "O sea que ya solo quedan trenes locales.",
+            "id": "Berarti tinggal kereta biasa saja, ya."
+          },
+          {
+            "who": "them",
+            "jp": "はい。次は九時二十分です。",
+            "en": "That's right. The next one's at nine twenty.",
+            "fr": "Oui. Le prochain est à neuf heures vingt.",
+            "es": "Sí. El próximo es a las nueve y veinte.",
+            "id": "Ya. Berikutnya jam sembilan dua puluh."
+          }
+        ],
+        "them": {
+          "en": "The station agent",
+          "fr": "L'agent de la gare",
+          "es": "El agente de la estación",
+          "id": "Petugas stasiun"
+        },
+        "note": {
+          "en": "ということは opens the sentence and takes up all the agent has just said.",
+          "fr": "ということは ouvre la phrase et reprend tout ce que l'agent vient de dire.",
+          "es": "ということは abre la frase y retoma todo lo que acaba de decir el agente.",
+          "id": "ということは membuka kalimat dan mengambil semua yang baru dikatakan petugas."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "日曜日は、バスが走っていません。",
+            "en": "The buses don't run on Sundays.",
+            "fr": "Le dimanche, les bus ne circulent pas.",
+            "es": "Los domingos no hay autobuses.",
+            "id": "Hari Minggu busnya tidak jalan."
+          },
+          "task": {
+            "en": "Conclude that you will have to walk to the hotel.",
+            "fr": "Conclus qu'il faudra aller à l'hôtel à pied.",
+            "es": "Concluye que habrá que ir al hotel a pie.",
+            "id": "Simpulkan bahwa kamu harus berjalan kaki ke hotel."
+          },
+          "choices": [
+            "ということは、ホテルまで歩くしかないですね。",
+            "というのは、ホテルまで歩くしかないですね。",
+            "というより、ホテルまで歩くしかないですね。"
+          ],
+          "why": {
+            "en": "From a fact to its consequence: ということは. というのは would explain the reason, and というより would correct a word.",
+            "fr": "D'un fait à sa conséquence : ということは. というのは expliquerait la raison, et というより corrigerait un mot.",
+            "es": "De un hecho a su consecuencia: ということは. というのは explicaría la razón, y というより corregiría una palabra.",
+            "id": "Dari fakta ke akibatnya: ということは. というのは menjelaskan alasan, dan というより membetulkan kata."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker know for sure?",
+            "fr": "Qu'est-ce que la personne sait avec certitude ?",
+            "es": "¿Qué sabe con certeza?",
+            "id": "Apa yang ia ketahui dengan pasti?"
+          },
+          "jp": "店の前に人がならんでいるということは、おいしいんだろうね。",
+          "tr": {
+            "en": "People are queuing outside, so it must be good.",
+            "fr": "Les gens font la queue devant : ça doit être bon.",
+            "es": "Hay gente haciendo fila, o sea que estará rico.",
+            "id": "Orang-orang antre di depan toko, berarti enak, ya."
+          },
+          "choices": [
+            {
+              "en": "That people are queuing.",
+              "fr": "Que des gens font la queue.",
+              "es": "Que la gente hace fila.",
+              "id": "Bahwa orang-orang antre."
+            },
+            {
+              "en": "That the food is good.",
+              "fr": "Que la cuisine est bonne.",
+              "es": "Que la comida es buena.",
+              "id": "Bahwa makanannya enak."
+            },
+            {
+              "en": "That there are seats free.",
+              "fr": "Qu'il y a de la place.",
+              "es": "Que hay lugar libre.",
+              "id": "Bahwa masih ada kursi."
+            }
+          ],
+          "why": {
+            "en": "What stands before ということは is the fact; the rest, with だろう, is drawn from it.",
+            "fr": "Ce qui précède ということは est le fait ; le reste, avec だろう, en est tiré.",
+            "es": "Lo que va antes de ということは es el hecho; lo demás, con だろう, se deduce.",
+            "id": "Yang ada sebelum ということは adalah fakta; sisanya, dengan だろう, disimpulkan darinya."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word completes the sentence?",
+            "fr": "Quel mot complète la phrase ?",
+            "es": "¿Qué palabra completa la frase?",
+            "id": "Kata mana yang melengkapi kalimat?"
+          },
+          "jp": "かぎが開いている＿＿＿、だれか中にいるね。",
+          "tr": {
+            "en": "It's unlocked, so there must be someone inside.",
+            "fr": "C'est ouvert, donc il y a quelqu'un à l'intérieur.",
+            "es": "Está sin llave, o sea que hay alguien dentro.",
+            "id": "Tidak terkunci, berarti ada orang di dalam."
+          },
+          "choices": [
+            "ということは",
+            "ということを",
+            "ということに"
+          ],
+          "why": {
+            "en": "The fact is made the topic: は. を and に would hand it to a verb.",
+            "fr": "Le fait devient le thème : は. を et に le donneraient à un verbe.",
+            "es": "El hecho se hace tema: は. を y に lo darían a un verbo.",
+            "id": "Fakta itu dijadikan topik: は. を dan に akan menyerahkannya pada kata kerja."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Your friend says: « I leave Saturday and stay a week. » Work out aloud when they return.",
+            "fr": "Ton ami dit : « Je pars samedi pour une semaine. » Déduis à voix haute son retour.",
+            "es": "Tu amigo dice: «Salgo el sábado y me quedo una semana». Deduce en voz alta cuándo vuelve.",
+            "id": "Temanmu berkata: \"Aku berangkat Sabtu dan tinggal seminggu.\" Simpulkan kapan ia pulang."
+          },
+          "choices": [
+            "ということは、次の土曜日に帰るんだね。",
+            "それなのに、次の土曜日に帰るんだね。",
+            "ということは、先週の土曜日に帰ったんだね。"
+          ],
+          "why": {
+            "en": "ということは takes the two facts to their result. それなのに would find it strange, and last Saturday does not follow.",
+            "fr": "ということは mène les deux faits à leur résultat. それなのに trouverait cela étrange, et samedi dernier ne s'ensuit pas.",
+            "es": "ということは lleva los dos hechos a su resultado. それなのに lo hallaría raro, y el sábado pasado no se deduce.",
+            "id": "ということは membawa kedua fakta ke hasilnya. それなのに menganggapnya aneh, dan Sabtu lalu tidak cocok."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the sentence say about raising an animal?",
+            "fr": "Que dit la phrase d'avoir un animal ?",
+            "es": "¿Qué dice la frase de tener un animal?",
+            "id": "Apa kata kalimat ini tentang memelihara hewan?"
+          },
+          "jp": "動物をかうということは、毎日世話をするということだ。",
+          "tr": {
+            "en": "Keeping an animal means looking after it every day.",
+            "fr": "Avoir un animal, c'est s'en occuper tous les jours.",
+            "es": "Tener un animal significa cuidarlo todos los días.",
+            "id": "Memelihara hewan berarti merawatnya setiap hari."
+          },
+          "choices": [
+            {
+              "en": "What it asks of you.",
+              "fr": "Ce que cela demande.",
+              "es": "Lo que exige.",
+              "id": "Apa tuntutannya."
+            },
+            {
+              "en": "What it is worth.",
+              "fr": "Ce que cela coûte.",
+              "es": "Lo que cuesta.",
+              "id": "Berapa harganya."
+            },
+            {
+              "en": "How it began.",
+              "fr": "Comment ça a commencé.",
+              "es": "Cómo empezó.",
+              "id": "Bagaimana awalnya."
+            }
+          ],
+          "why": {
+            "en": "AということはBということだ sets A equal to what it implies: to keep an animal is to care for it.",
+            "fr": "AということはBということだ met A à égalité avec ce qu'il implique : avoir un animal, c'est en prendre soin.",
+            "es": "AということはBということだ iguala A con lo que implica: tener un animal es cuidarlo.",
+            "id": "AということはBということだ menyamakan A dengan maknanya: memelihara hewan berarti merawatnya."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "電話に出ない＿＿＿、まだ会議中なんだろう。",
+        "tr": {
+          "en": "They're not answering, so they must still be in the meeting.",
+          "fr": "Pas de réponse au téléphone : la réunion doit durer encore.",
+          "es": "No contesta, o sea que seguirá en la reunión.",
+          "id": "Teleponnya tidak diangkat, berarti masih rapat."
+        },
+        "choices": [
+          "ということは",
+          "ということも",
+          "ということで"
+        ],
+        "why": {
+          "en": "From the sign to the conclusion (だろう): ということは. も would add another fact, and で would settle or give a cause.",
+          "fr": "De l'indice à la conclusion (だろう) : ということは. も ajouterait un autre fait, et で réglerait ou donnerait une cause.",
+          "es": "De la señal a la conclusión (だろう): ということは. も añadiría otro hecho, y で cerraría o daría una causa.",
+          "id": "Dari tanda ke kesimpulan (だろう): ということは. も menambah fakta lain, dan で menetapkan atau memberi sebab."
+        }
+      },
+      {
+        "jp": "山田さんは会社をやめたんですか。＿＿＿、この仕事は私が一人でやるんですね。",
+        "tr": {
+          "en": "Yamada has quit? So that means I'll be doing this job alone.",
+          "fr": "Yamada a démissionné ? Ça veut donc dire que je ferai ce travail tout seul.",
+          "es": "¿Yamada renunció? O sea que este trabajo lo haré yo solo.",
+          "id": "Yamada sudah berhenti? Berarti pekerjaan ini saya kerjakan sendirian."
+        },
+        "choices": [
+          "ということは",
+          "というのは",
+          "というより"
+        ],
+        "why": {
+          "en": "You draw the consequence of the news: ということは. というのは would explain it, and というより correct a word.",
+          "fr": "Tu tires la conséquence de la nouvelle : ということは. というのは l'expliquerait, et というより corrigerait un mot.",
+          "es": "Sacas la consecuencia de la noticia: ということは. というのは la explicaría, y というより corregiría una palabra.",
+          "id": "Kamu menarik akibat dari kabar itu: ということは. というのは menjelaskannya, dan というより membetulkan kata."
+        }
+      },
+      {
+        "jp": "雪が残っている＿＿＿、昨日はここも寒かったんですね。",
+        "tr": {
+          "en": "There's still snow, so it must have been cold here too yesterday.",
+          "fr": "Il reste de la neige : il a donc fait froid ici aussi hier.",
+          "es": "Queda nieve, o sea que ayer aquí también hizo frío.",
+          "id": "Masih ada salju, berarti kemarin di sini juga dingin."
+        },
+        "choices": [
+          "ということは",
+          "というのに",
+          "といっても"
+        ],
+        "why": {
+          "en": "The snow leads to the cold: ということは. というのに and といっても would set the two against each other.",
+          "fr": "La neige mène au froid : ということは. というのに et といっても opposeraient les deux.",
+          "es": "La nieve lleva al frío: ということは. というのに y といっても los opondrían.",
+          "id": "Salju menuju kesimpulan dingin: ということは. というのに dan といっても mempertentangkan keduanya."
+        }
+      }
+    ]
   },
   {
     "pattern": "〜というと／〜といえば",
