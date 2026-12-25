@@ -45,7 +45,10 @@ never committed.
   looked like one.
 - `land.py` is Fuji and the hills of the other shore, from the ground's own
   survey, seen from the lake's north side, with their snow, their woods and
-  the air between.
+  the air between. The survey counts roofs and trees as ground, which stood
+  the lake in a wall: the land comes down to the water over its last stretch
+  instead. What mottles it is laid on the ground, in metres, never on the
+  view, or it runs down a slope in streaks.
 - `maglev.py` is the train and its beam as shapes: the body lofted along its
   sections, the skirt that holds the beam, the doors and the panels cut in it,
   the beam that deepens to its piers.

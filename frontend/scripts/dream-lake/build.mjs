@@ -112,7 +112,7 @@ try {
     // `bank`), and so is the train.
     const keep = join(FRONT, 'src/components/station/print/lake.json')
     const only1 = process.env.DREAM_FRAME      // one frame alone: 'lake-night-wide'
-    const part1 = process.env.DREAM_PART       // and of it one part: 'far', 'near', 'cast' or 'waves'
+    const part1 = process.env.DREAM_PART       // and of it one part: 'far', 'near', 'town' (after its far), 'cast' or 'waves'
     if (wants('living')) {
       for (const [name, day, exposure, bloom] of hours) {
         for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames).filter(([n]) => n.startsWith('lake'))) {
@@ -144,8 +144,8 @@ try {
             writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
           }
           for (const [part, keys] of [['far', out], ['near', band(.6, 1)]]) if (!part1 || part1 === part) cut(part, keys)
-          if (part1 && part1 !== 'waves' && part1 !== 'cast') { note(); continue }
-          if (day === '0' && !part1) {
+          if (part1 && !['waves', 'cast', 'town'].includes(part1)) { note(); continue }
+          if (day === '0' && (!part1 || part1 === 'town')) {
             const down = .6
             for (const hand of [0, 1, 2]) {
               run('./sky', ['star', 'star.bin', size[0], String(Math.round(height * down)), ...air, `down=${down}`, `hand=${hand}`])
@@ -154,6 +154,7 @@ try {
               cut(`town${hand}`, band(.105, .097), spp(24), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
             }
           }
+          if (part1 === 'town') { note(); continue }
           if (day === '0' && (!part1 || part1 === 'cast')) {
             const [top, foot] = band(.06, .27).map(k => Number(k.split('=')[1]))
             scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(32))
