@@ -693,7 +693,7 @@ def car(k, at, lead, inside=True, rear=False):
             p, n = maglev.surface(P, LEN - q, z)
             for e in (-1, 1):
                 pe, ne = p * [-e, 1, 1], n * [-e, 1, 1]
-                put('lamp', lamp(pe, ne, rear))
+                put('lamp' if (e > 0) == rear else 'far lamp', lamp(pe, ne, rear))
     return out
 
 
