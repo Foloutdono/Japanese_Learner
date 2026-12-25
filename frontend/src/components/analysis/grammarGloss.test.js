@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { grammarGloss, grammarStructure } from './grammarGloss'
 
-// A lesson of several uses says which one this line has (plan 362).
+// A lesson of several uses says which one this line has (plan 363).
 describe('grammarGloss', () => {
   const meaning = { en: 'casual quoting', fr: 'citation familière', es: 'cita', id: 'kutipan santai' }
   const use = { en: 'as for', fr: 'quant à', es: 'en cuanto a' }

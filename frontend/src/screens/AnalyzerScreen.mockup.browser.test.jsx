@@ -232,7 +232,7 @@ describe('the result on a phone (plan 219, the owner\'s pick D)', () => {
     await settle(100)
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     // は has no card and no marker here: a tap on it opens the part's own
-    // card (plan 362), never nothing.
+    // card (plan 363), never nothing.
     tokens(screen)[1].click()
     await settle(100)
     expect(document.querySelector('[role="dialog"] .dict-plate__word').textContent).toBe('は')
@@ -250,7 +250,7 @@ describe('the result on a phone (plan 219, the owner\'s pick D)', () => {
     expect(card.querySelector('.anl-num')).toBeNull()
     expect(card.querySelector('.bkd-point__pattern').textContent).toBe('〜から')
     // A frame a rule, and one for は, which no point is written on here
-    // (plan 362).
+    // (plan 363).
     const frames = [...screen.container.querySelectorAll('.anl-m__subs .anl-subs__pt')]
     expect(frames.map(f => f.querySelector('.tok__word').textContent)).toEqual(['は', 'から'])
     expect(frames[1].querySelector('.anl-subs__n')).toBeNull()

@@ -1128,7 +1128,7 @@ def _keeps_on(morphemes, i: int) -> bool:
     if morphemes[i].lemma not in ("捲る", "まくる"):
         return False
     from study import particle_glosses
-    return particle_glosses._plan_362(morphemes, i) == "まくる"
+    return particle_glosses._plan_363(morphemes, i) == "まくる"
 
 
 def resolve_morpheme(morphemes, i: int):
@@ -1144,7 +1144,7 @@ def resolve_morpheme(morphemes, i: int):
             and morphemes[i + 2].lemma == "言う":
         return None                         # だからといって: 〜からといって's, no "so, therefore" (plan 306)
     if _keeps_on(morphemes, i):
-        return None                         # しゃべりまくる: "like mad", no 捲る "to roll up" (plan 362)
+        return None                         # しゃべりまくる: "like mad", no 捲る "to roll up" (plan 363)
     if m0.surface in ("まず", "先ず") and m0.pos == "adverb" and _all_but_denied(morphemes, i):
         # (道に迷うことはまずない, まず不可能だ: "hardly", the N3 先ず's
         # sense -- the N4 まず is "first of all", plan 306)
@@ -1249,7 +1249,7 @@ _POINTS_OWN_NOUNS = frozenset({"そう", "よう", "みたい", "ふう"})
 
 def _as_the_deck_writes_it(morphemes, i: int):
     """The kana-only card a token spells exactly, where no lemma and no
-    reading reached it (plan 362): ハンサムだ, そっくりです and まあまあ, which
+    reading reached it (plan 363): ハンサムだ, そっくりです and まあまあ, which
     UniDic files as adjectival nouns, a part of speech the reading path
     never asked for; ユニフォーム, whose lemma is ユニホーム; 湖のほとり,
     whose lemma 辺 is another card. Only a word the page writes as the
@@ -2746,7 +2746,7 @@ _PARTNERS = (
     ("剥く", ("を",), frozenset({"皮", "かわ", "りんご", "リンゴ", "みかん", "ミカン", "果物", "くだもの", "バナナ",
                                 "玉ねぎ", "たまねぎ", "じゃがいも", "ジャガイモ", "にんじん", "人参", "殻", "から", "梨",
                                 "なし", "桃", "もも", "柿", "かき", "卵", "たまご", "えび", "エビ", "芋", "いも"})),
-    # (あっちむいてほい, こっちむいて: said with no particle, plan 362)
+    # (あっちむいてほい, こっちむいて: said with no particle, plan 363)
     ("向く", ("", "を", "に", "へ"), frozenset({"あっち", "こっち", "そっち", "どっち", "あちら", "こちら", "そちら", "どちら"})),
     ("向く", ("を", "に", "へ"), frozenset({"上", "うえ", "前", "まえ", "下", "した", "横", "よこ", "後ろ", "うしろ",
                                          "左", "ひだり", "右", "みぎ", "外", "そと", "空", "そら", "こっち", "そっち",
@@ -2930,7 +2930,7 @@ def _done_and_left(morphemes, i: int, spelled):
 
 def _someone_is_there(morphemes, i: int) -> bool:
     """Whether いる in kana at morphemes[i] is 居る by how it stands, with
-    no partner named (plan 362): 誰かいるのか; 友達といると and いい子でいる,
+    no partner named (plan 363): 誰かいるのか; 友達といると and いい子でいる,
     with someone or as something; いるみたいだ, a clause of its own that goes
     on. いる？ alone asks as often whether one wants some (要る), and what
     a noun before it names is the partners' to say (これ、いる？)."""
@@ -3608,7 +3608,7 @@ def _apologises_for(morphemes, i: int) -> bool:
     if prev.pos == "particle" and prev.conjunctive and prev.surface in ("て", "で"):
         return True
     if prev.surface in ("ところ", "所") or (prev.surface == "を" and i >= 2 and morphemes[i - 2].surface in ("ところ", "所", "中")):
-        return True                    # お忙しいところ（を）すみません (plan 362)
+        return True                    # お忙しいところ（を）すみません (plan 363)
     k = i - 1
     if prev.surface == "も" and i >= 2 and morphemes[i - 2].surface in ("いつ", "何度", "何回"):
         k = i - 2                      # いつもすみません, 何度もすみません
@@ -4058,7 +4058,7 @@ def _latter_in_kana(lemma: str, said: str) -> dict | None:
 
 def pool_word_in_kana(m) -> dict | None:
     """The one pool word a token written in kana is read as, by its sound
-    alone (plan 362): カナリア (金糸雀 to JMdict), ジャガイモ (じゃがいも),
+    alone (plan 363): カナリア (金糸雀 to JMdict), ジャガイモ (じゃがいも),
     ありつく. Asked once a part has no card, no point and no line. Four
     kana at least and a single word read so: a shorter one, or two words
     (かける), is a guess."""
@@ -4089,7 +4089,7 @@ def resolve_pool_morpheme(morphemes, i: int) -> dict | None:
     if m.surface == "かいな":
         from study import particle_glosses
         if not particle_glosses._an_arm(morphemes, i):
-            return None                    # (ほんまかいな: a doubt, glossed, plan 362)
+            return None                    # (ほんまかいな: a doubt, glossed, plan 363)
     if m.surface == "それがし" and m.pos == "pronoun":
         return None                        # (a samurai's "I", glossed, plan 272)
     row = _pool_noun_partner(morphemes, i)
@@ -5257,7 +5257,7 @@ def resolve_interjection(m):
     if m.pos not in ("interjection", "filler") or not m.surface or any(is_kanji(c) for c in m.surface):
         return None
     if m.surface in ("あれ", "へー", "へぇ"):
-        return None                     # "huh?", "oh?" (no へい, plan 362), glossed: no "that one over there" (plan 272)
+        return None                     # "huh?", "oh?" (no へい, plan 363), glossed: no "that one over there" (plan 272)
     spellings = _said_as(m.surface)
     for spelled in spellings:
         if spelled in _INTERJECTION_CARDS:
@@ -5898,7 +5898,7 @@ def resolve_pool_whole_word(morphemes, i: int):
 
 # The expressions speech is made of, as the page spells them, each with
 # the card it is -- a deck card by its kana alone, or the JMdict entry it
-# has (plan 362). Their words explain none of them: きりがない is no 切り
+# has (plan 363). Their words explain none of them: きりがない is no 切り
 # "a cut", もしかすると no もし and a "makes a question", 何と言っても no
 # 〜といっても. Only what is read whole wherever its letters stand; one
 # that is a clause as often (この前, 何でもない) is not here. An entry

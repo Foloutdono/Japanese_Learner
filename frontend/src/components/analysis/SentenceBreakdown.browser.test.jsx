@@ -544,7 +544,7 @@ describe('SentenceBreakdown', () => {
     expect(frames[0].querySelector('.bkd-frame__n')).toBeNull()
     expect(frames[0].textContent).toBe('は')
     // The word the point is not written on stands outside the frame, and
-    // the rule's own word is a door to the rule (plan 362).
+    // the rule's own word is a door to the rule (plan 363).
     const door = line.querySelector('.bkd-frame .bkd-tok--door')
     expect(door.textContent).toBe('は')
     door.click()

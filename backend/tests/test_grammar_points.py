@@ -101,7 +101,7 @@ class GrammarPointsShapeTests(unittest.TestCase):
             "〜の（主語）",
             # A form defined by where it stands: the end of the sentence.
             "〜て／〜ないで（依頼）",
-            # A use named in brackets, which the structure does not repeat (plan 362).
+            # A use named in brackets, which the structure does not repeat (plan 363).
             "〜の（文末）", "〜さ（話し言葉）", "〜じゃ／〜のう（役割語）", "〜や／〜へん／〜ねん（関西弁）",
         }
         for level, entry in _all_entries():

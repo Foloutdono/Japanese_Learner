@@ -19,7 +19,7 @@ import { tokenTimes, sungAt } from './wordTimes'
 // their frame takes the ring's weight. The words inside a frame stand
 // together, as the one word they make. A word two points cover is
 // framed once, by the first. A particle no point is written on is framed
-// too (plan 362): every part of the line is lit, and pressed, opens the
+// too (plan 363): every part of the line is lit, and pressed, opens the
 // card that explains it. A mark is no button and stands with its word:
 // a line never opens on 、.
 //

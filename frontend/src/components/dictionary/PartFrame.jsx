@@ -8,7 +8,7 @@ import { wordGloss } from '../analysis/tokens'
 import { ExampleSentence } from './ExampleSentence'
 import { ChevronIcon, CloseIcon, SpeakerIcon } from '../ui/Icons'
 
-// ── A part of a line no card explains, on a plate (plan 362) ──────
+// ── A part of a line no card explains, on a plate (plan 363) ──────
 // Every part of a sentence has a card (the owner's rule). A word the
 // course or the dictionary holds opens its entry and a rule its lesson;
 // what is left is what a line is really spoken with -- あんた, え, the の

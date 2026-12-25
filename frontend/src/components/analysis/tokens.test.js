@@ -36,7 +36,7 @@ describe('a pool word on the line', () => {
   it('leaves the deck words and the scaffolding as they were', () => {
     expect(tokState(deck('noun', 'not_started'))).toBe('unknown')
     expect(tokState({ surface: 'は', pos: 'particle', vocab_match: null })).toBe('particle')
-    // A word no card is behind is a word still (plan 362).
+    // A word no card is behind is a word still (plan 363).
     expect(tokState({ surface: '真っさら', pos: 'other', vocab_match: null })).toBe('offdeck')
     expect(tokState({ surface: '桃源', pos: 'noun', vocab_match: null })).toBe('offdeck')
   })
@@ -114,7 +114,7 @@ describe('the gloss of a word with no card', () => {
   })
 })
 
-// ── Every part of a line is lit (plan 362) ───────────────────────
+// ── Every part of a line is lit (plan 363) ───────────────────────
 describe('a part of a line with no card', () => {
   const part = (surface, pos, gloss) => ({ surface, pos, vocab_match: null, ...(gloss ? { gloss: { en: gloss } } : {}) })
 

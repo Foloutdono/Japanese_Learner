@@ -137,7 +137,7 @@ def _grammar_entries(sentence: str, morphemes=None) -> list[dict]:
             # cached and handed around, and nothing downstream may be
             # able to edit the catalogue through it.
             "meaning": dict(meaning) if isinstance(meaning, dict) else (meaning or ""),
-            # One lesson, several uses (plan 362): 〜って quotes, names a
+            # One lesson, several uses (plan 363): 〜って quotes, names a
             # topic or closes on hearsay, and the line says which it is
             # here. None of a point whose lesson is one use.
             **({"use": dict(use)} if pattern in grammar_detect.SPEECH and hit["start"] in places
@@ -205,7 +205,7 @@ def _outside_set_phrases(tokens: list[dict], grammar: list[dict]) -> list[dict]:
     ません the polite negative) and stays, as does a point that IS the
     word (しかし)."""
     # (An expression read whole keeps no point written inside it: 何と
-    # 言っても is no 〜といっても, plan 362.)
+    # 言っても is no 〜といっても, plan 363.)
     whole = [(t["start"], t["end"]) for t in tokens if t.get("whole")]
     grammar = [g for g in grammar if not any(all(s <= a and b <= e for a, b in g["segments"]) for s, e in whole)]
     words = [(t["start"], t["end"]) for t in tokens if t.get("pos") in _ONE_WORD_POS]
@@ -244,7 +244,7 @@ def _says_nothing(token: dict) -> bool:
 
 def _by_the_lines_around(text: str, before: str, after: str, tokens: list[dict], grammar: list[dict]) -> list[dict]:
     """What the lines either side say of the parts this one leaves dark
-    (plan 362). A subtitle cuts a sentence where the voice breathes, not
+    (plan 363). A subtitle cuts a sentence where the voice breathes, not
     where the grammar does: 来てたんで | 助かった is 〜ので, 誰か | いるのか a
     question said whole. The line's own reading comes first and is never
     changed; only a part it says nothing of is read again in before +
@@ -276,7 +276,7 @@ def _by_the_lines_around(text: str, before: str, after: str, tokens: list[dict],
 
 
 def _in_general(tokens: list[dict], morphemes: list) -> None:
-    """The last word on a part nothing else explains, in place (plan 362):
+    """The last word on a part nothing else explains, in place (plan 363):
     what it is whatever the line means (study/part_senses), and for a verb
     in kana the cards it may be, each a door (`maybe`). `broad` says so."""
     by_place = {(m.start, m.end): i for i, m in enumerate(morphemes)}
@@ -1862,7 +1862,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
     # What explains each morpheme before any fold: its card or a point.
     # (A lesson of speech on what closes a phrase explains the ending, not
     # the phrase: どうしたの is one thing said. Nor does it stand for the
-    # part's own line, which says the use it has here, plan 362.)
+    # part's own line, which says the use it has here, plan 363.)
     taught = _in_grammar(morphemes, [g for g in grammar or [] if g.get("pattern") not in grammar_detect.SPEECH])
     explained = [bool(hit) or j in taught for j, hit in enumerate(deck_hits)]
     conjunctions = _conjunction_runs(morphemes, grammar or [])
@@ -1946,7 +1946,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
             continue
         said_whole = resolve_expression(morphemes, i)
         if said_whole:
-            # きりがない, もしかすると, 何と言っても (plan 362): the expression's
+            # きりがない, もしかすると, 何と言っても (plan 363): the expression's
             # own card over its words, which every count still reads.
             card, row, n = said_whole
             run = morphemes[i:i + n]
@@ -2732,7 +2732,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # 60: plan 355 -- the audit's respelled cards (包丁, 引き返す, おむつ, さほど,
 # ありのまま) and ten new ones (ふるさと, 水着, 実家, 見つめる, 思い切って,
 # 見上げる, 水面, ありふれる, ふらふら, 洗面所) badge the words they name.
-# 61: plan 362 -- no part of a line says nothing: a last reader
+# 61: plan 363 -- no part of a line says nothing: a last reader
 # (study/part_senses) says what each is, the cards a verb in kana may be
 # ride as `maybe`, and the lines either side are read for a part this one
 # leaves dark; kana-only cards UniDic files elsewhere (ハンサム, そっくり,

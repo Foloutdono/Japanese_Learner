@@ -78,7 +78,7 @@ def _opens(morphemes, i: int) -> bool:
     return i == 0 or (morphemes[i - 1].pos == "symbol" and morphemes[i - 1].surface in _MARKS)
 
 
-# What closes or carries on a sentence after the copula じゃ (plan 362):
+# What closes or carries on a sentence after the copula じゃ (plan 363):
 # そうじゃな, 雨じゃから, 昔じゃが, いい天気じゃのう.
 _AFTER_JA = frozenset({"の", "のう", "のお", "のぉ", "のぅ", "な", "なあ", "なぁ", "ね", "ねえ", "よ", "ぞ", "ぜ", "わ", "わい",
                        "が", "から", "けど", "けれど", "けん", "けえ", "し", "と", "って", "か", "ろう", "ろ"})
@@ -88,9 +88,9 @@ _AFTER_JA = frozenset({"の", "のう", "のお", "のぉ", "のぅ", "な", "�
 _AFTER_NA = frozenset({"だけ", "ほど", "くらい", "ぐらい", "ばかり"})
 
 
-def _plan_362(morphemes, i: int) -> str | None:
+def _plan_363(morphemes, i: int) -> str | None:
     """The key of a part whose neighbours make a construction of it that
-    no lesson teaches (plan 362): each is told by the words around it,
+    no lesson teaches (plan 363): each is told by the words around it,
     never by its letter."""
     m = morphemes[i]
     at = lambda k: morphemes[k] if 0 <= k < len(morphemes) else None
@@ -113,7 +113,7 @@ def _plan_362(morphemes, i: int) -> str | None:
                       t.pos == "symbol" and t.surface in "。！？!?" for t in morphemes[min(i, k):max(i, k)])]
         if len(listed) > 1:
             return "わ_list"                # 雨は降るわ風は吹くわで
-    if m.surface == "で" and prev.surface == "わ" and prev.pos == "particle" and _plan_362(morphemes, i - 1) == "わ_list":
+    if m.surface == "で" and prev.surface == "わ" and prev.pos == "particle" and _plan_363(morphemes, i - 1) == "わ_list":
         return "わ_with"
     if (m.surface, said(i + 1)) == ("だ", "の") or (prev.surface, m.surface) == ("だ", "の"):
         pairs = [k for k in range(len(morphemes) - 1) if morphemes[k].surface == "だ" and morphemes[k + 1].surface == "の"]
@@ -158,7 +158,7 @@ def _is_kanji(c: str) -> bool:
     return "一" <= c <= "鿿" or c == "々"
 
 
-# The constructions of _plan_362 whose letters are points of their own
+# The constructions of _plan_363 whose letters are points of their own
 # elsewhere: the も of いいとも is no "too", the だ of 肉だの no copula.
 _OWNS_ITS_LETTERS = frozenset({"とも_end", "だの", "ともあろう", "からなる", "とした_koto", "こと_rule"})
 
@@ -167,7 +167,7 @@ def owns_its_letters(morphemes, start: int, end: int) -> bool:
     """Whether every part between two offsets is said by one of those
     constructions, so no point written on it stands."""
     inside = [k for k, m in enumerate(morphemes) if start <= m.start and m.end <= end]
-    return bool(inside) and all(_plan_362(morphemes, k) in _OWNS_ITS_LETTERS for k in inside)
+    return bool(inside) and all(_plan_363(morphemes, k) in _OWNS_ITS_LETTERS for k in inside)
 
 
 # What one rolls up with one's hands, and まくる is no "like mad" after.
@@ -187,7 +187,7 @@ def _asks_before(morphemes, i: int) -> bool:
 
 def _because_said_short(morphemes, i: int) -> bool:
     """Whether the ん at morphemes[i] is the first half of んで, ので said
-    short after a plain predicate (plan 362): 来てたんで, 寒いんで. んです
+    short after a plain predicate (plan 363): 来てたんで, 寒いんで. んです
     and んだ close or go on otherwise, and んでは is another's."""
     m, nxt = morphemes[i], morphemes[i + 1] if i + 1 < len(morphemes) else None
     after = morphemes[i + 2] if i + 2 < len(morphemes) else None
@@ -198,7 +198,7 @@ def _because_said_short(morphemes, i: int) -> bool:
 
 def _an_arm(morphemes, i: int) -> bool:
     """Whether かいな is 腕, the old word for an arm (かいなを枕に): a noun
-    its particle follows, never what closes ほんまかいな (plan 362)."""
+    its particle follows, never what closes ほんまかいな (plan 363)."""
     return i + 1 < len(morphemes) and morphemes[i + 1].surface in ("を", "が", "に", "の", "は", "で", "も")
 
 
@@ -559,7 +559,7 @@ _GLOSSES = {
     "て_toshite": {"en": "(と + して, after a clause) on the grounds that…, saying that…: the reason given (盗んだとして逮捕, arrested on suspicion of theft)",
                    "fr": "(と + して, après une proposition) au motif que…, en disant que… : la raison avancée (盗んだとして逮捕, arrêté pour vol présumé)",
                    "es": "(と + して, tras una oración) alegando que…, diciendo que…: el motivo aducido (盗んだとして逮捕, detenido por presunto robo)"},
-    # ── Plan 362: what a clause is really closed, listed or begged with ──
+    # ── Plan 363: what a clause is really closed, listed or begged with ──
     "とも_end": {"en": "(sentence end) of course, certainly: いいとも, sure!", "fr": "(fin de phrase) bien sûr, évidemment : いいとも, mais oui !",
                "es": "(fin de frase) claro que sí, por supuesto: いいとも, ¡claro!"},
     "わ_list": {"en": "〜わ〜わ: piles up one thing on another, often with a sigh: 降るわ吹くわ, rain and wind and all",
@@ -927,7 +927,7 @@ def no_card_here(morphemes, i: int) -> bool:
     says, which its card would mislead on (plan 272): お忙しいところ,
     正直なところ, ああ answering."""
     return busy_tokoro(morphemes, i) or truth_tokoro(morphemes, i) or answering_yes(morphemes, i) \
-        or (morphemes[i].surface == "こと" and _plan_362(morphemes, i) == "こと_rule")   # 走らないこと。 (plan 362)
+        or (morphemes[i].surface == "こと" and _plan_363(morphemes, i) == "こと_rule")   # 走らないこと。 (plan 363)
 
 
 def busy_tokoro(morphemes, i: int) -> bool:
@@ -1163,7 +1163,7 @@ def gloss(morphemes, i: int) -> dict | None:
 def key_at(morphemes, i: int) -> str | None:
     """Which use of itself morphemes[i] is, by its gloss's name, or None:
     what grammar_detect asks for the endings of speech that have a lesson
-    (〜の（文末）, 〜って, 〜もん, plan 362), so the two never disagree."""
+    (〜の（文末）, 〜って, 〜もん, plan 363), so the two never disagree."""
     said = _line_or_key(morphemes, i)
     return said if isinstance(said, str) else None
 
@@ -1220,7 +1220,7 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
         key = "ちゃ_tewa"                    # さわっちゃだめ (plan 272)
     elif m.surface in ("ちゃ", "じゃ") and i > 0 and morphemes[i - 1].pos in ("verb", "auxiliary") \
             and morphemes[i - 1].cform.startswith("連用形") and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"):
-        key = "ちゃ_tewa"                    # 下の名前で呼んじゃ。: the だめ is left unsaid (plan 362)
+        key = "ちゃ_tewa"                    # 下の名前で呼んじゃ。: the だめ is left unsaid (plan 363)
     elif m.surface in ("れ", "れる") and m.pos == "auxiliary" and i >= 3 and morphemes[i - 1].surface == "さ" \
             and morphemes[i - 2].pos == "noun" and morphemes[i - 3].surface in ("ご", "お", "御") \
             and not _done_by_someone(morphemes, i):
@@ -1239,7 +1239,7 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
     elif m.surface in ("っから", "やっべ", "やっべえ", "いかん", "おみゃーさん", "なんくるない", "でーじ", "そったなごど", "じゃね"):
         key = {"やっべえ": "やっべ"}.get(m.surface, m.surface)   # (plan 272)
     elif m.lemma == "はる" and m.pos == "auxiliary" and i > 0 and (
-            morphemes[i - 1].pos == "verb" or morphemes[i - 1].conjunctive):   # (来てはる, plan 362)
+            morphemes[i - 1].pos == "verb" or morphemes[i - 1].conjunctive):   # (来てはる, plan 363)
         key = "はる"                         # 弾かはります, しはって (plan 272)
     elif m.surface == "とも" and m.pos == "particle" and i > 0 and morphemes[i - 1].cform.startswith("意志推量形"):
         key = "とも_even"                    # 抗おうとも: "even if" (plan 272)
@@ -1318,12 +1318,12 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
     elif m.surface in ("けえ", "けん", "がね", "っちゃ", "っぺ", "てちょう", "てけらいん", "らん", "てん", "どこう", "んで",
                        "のん") and m.pos in ("particle", "auxiliary", "suffix") and m.lemma != "られる":
         key = m.surface                     # (dialect and speech, plan 272)
-    elif (said := _plan_362(morphemes, i)) is not None:
+    elif (said := _plan_363(morphemes, i)) is not None:
         key = said
     elif _because_said_short(morphemes, i) or (m.surface == "で" and i > 0 and _because_said_short(morphemes, i - 1)):
-        key = "んで"                        # 来てたんで助かった (plan 362)
+        key = "んで"                        # 来てたんで助かった (plan 363)
     elif m.surface in ("せや", "そや") and _opens(morphemes, i):
-        key = "せや"                        # せやな, せやけど (plan 362)
+        key = "せや"                        # せやな, せやけど (plan 363)
     elif m.surface == "かいな" and not _an_arm(morphemes, i):
         key = "かいな"
     elif m.surface in ("なーんだ", "へへっ", "じゃけえ", "どえりゃあ", "いぎなり",
@@ -1433,7 +1433,7 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
     elif m.surface == "や" and (m.pos == "auxiliary" and m.lemma == "や" or (
             m.pos in ("particle", "suffix") and i > 0 and morphemes[i - 1].pos in ("noun", "pronoun", "suffix")
             and i + 1 < len(morphemes) and morphemes[i + 1].surface in ("と", "で") and _ends_or_breaks(morphemes, i + 1)
-            # (となりの本やで、本を見ていた is a bookshop, plan 362)
+            # (となりの本やで、本を見ていた is a bookshop, plan 363)
             and not (m.lemma == "屋" and _shop_of(morphemes[i - 1]) and not closes_sentence(morphemes, i + 1))
             or m.pos in ("particle", "suffix") and i > 0 and morphemes[i - 1].surface in ("なんぼ", "何ぼ"))) and (
             i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"
@@ -1526,10 +1526,10 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
             and morphemes[i - 1].pos != "symbol" \
             and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol" or morphemes[i + 1].surface in _AFTER_JA) \
             or m.pos == "auxiliary" and m.lemma == "じゃ" and i > 0 and m.surface in ("じゃっ", "じゃろう", "じゃろ"):
-        key = "じゃ_da"                     # 曲者じゃ！, 良さそうじゃの, 姫じゃった (plan 362)
+        key = "じゃ_da"                     # 曲者じゃ！, 良さそうじゃの, 姫じゃった (plan 363)
     elif m.pos == "particle" and m.surface in ("の", "のお", "のぉ") and i > 0 and morphemes[i - 1].surface == "じゃ" \
             and morphemes[i - 1].pos == "auxiliary" and closes_sentence(morphemes, i):
-        key = "のう"                        # そうじゃの: the のう of old, cut short -- no の that explains (plan 362)
+        key = "のう"                        # そうじゃの: the のう of old, cut short -- no の that explains (plan 363)
     elif m.pos == "particle" and m.surface in ("のう", "のぅ") and i > 0 \
             and (i + 1 >= len(morphemes) or morphemes[i + 1].pos == "symbol"):
         key = "のう"                        # なかなかやるのう
@@ -1650,7 +1650,7 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
             key = "ってば"
         elif base == "ぞ" and i > 0 and morphemes[i - 1].surface in ("ここ", "これ") \
                 and i + 1 < len(morphemes) and morphemes[i + 1].surface in ("と", "という"):
-            key = "ぞ_koko"                  # ここぞとばかりに, これぞという, no "I tell you!" (plan 362)
+            key = "ぞ_koko"                  # ここぞとばかりに, これぞという, no "I tell you!" (plan 363)
         elif base in ("ぞ", "ぜ", "かしら", "じゃん"):
             key = base
         elif base == "わ" and i > 0 and morphemes[i - 1].pos in ("verb", "adjective", "auxiliary", "particle"):
@@ -1660,7 +1660,7 @@ def _line_or_key(morphemes, i: int) -> str | dict | None:
         elif base == "な" and i > 0:
             prev = morphemes[i - 1]
             if prev.cform.startswith("連用形") and (prev.pos == "verb" or prev.lemma in ("とく", "どく", "てく", "でく")):
-                key = "な_order"              # (やめときな, plan 362)
+                key = "な_order"              # (やめときな, plan 363)
             elif prev.pos == "verb" and prev.cform.startswith(("終止形", "連体形")) and m.surface in ("な", "ナ"):
                 # 行くな is "don't go" as often as it is a sigh: the
                 # prohibition is the detector's to find (〜な（禁止）).
@@ -1834,7 +1834,7 @@ def _kansai_yo(morphemes, i: int) -> bool:
     """Whether で closes what is said after the west's や or あかん, its
     よ (plan 272): 千円やで, あかんで."""
     return ((morphemes[i - 1].surface == "あかん"
-             # (となりの本やで、本を見ていた: a bookshop's, plan 362)
+             # (となりの本やで、本を見ていた: a bookshop's, plan 363)
              or morphemes[i - 1].surface == "や" and (morphemes[i - 1].lemma != "屋" or i < 2
                                                      or not _shop_of(morphemes[i - 2]) or closes_sentence(morphemes, i)))
             # (同じ味やったで: after the west's past, plan 306)
@@ -1894,7 +1894,7 @@ def _quoting(morphemes, i: int) -> str:
     # plan 272)
     if closes_sentence(morphemes, i) and i > 0 and (morphemes[i - 1].cform.startswith("命令形") or (
             i > 1 and morphemes[i - 1].surface == "な" and morphemes[i - 1].pos == "particle"
-            and morphemes[i - 2].cform.startswith("連用形"))):   # (食べなって, plan 362)
+            and morphemes[i - 2].cform.startswith("連用形"))):   # (食べなって, plan 363)
         return "って_insist"              # 早く願い事しろって！ (plan 272)
     if closes_sentence(morphemes, i):
         return "って_end"

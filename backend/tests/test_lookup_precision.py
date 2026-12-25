@@ -1883,7 +1883,7 @@ class ChatAndStreamWordTests(unittest.TestCase):
         self.assertIsNotNone(token_of("じゃあ、行こうか。", "じゃあ")["vocab_match"])
         self.assertIsNotNone(token_of("それじゃあこのメモを渡してください。", "じゃあ")["vocab_match"])
         # だろうが before a full stop is "though", no insisting: what is left
-        # unsaid (plan 362).
+        # unsaid (plan 363).
         self.assertTrue(gloss_of("おおっぴらには普通言わないだろうが。", "が").startswith("(sentence end) though"))
 
     def test_an_imperative_read_as_a_causative(self) -> None:
@@ -2142,7 +2142,7 @@ class ThirdReviewWordTests(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertTrue(gloss_of(sentence, surface).startswith(start))
         # A え UniDic cut from a page of kana (いまえきついたよ, 駅) is a piece
-        # of the word beside it and no "eh?" (plan 362), and 呼んじゃ's じゃ is
+        # of the word beside it and no "eh?" (plan 363), and 呼んじゃ's じゃ is
         # では said short, no old copula.
         self.assertTrue(gloss_of("いまえきついたよー", "え").startswith("a piece of the word beside it"))
         self.assertFalse(gloss_of("下の名前で呼んじゃ。", "じゃ").startswith("(old"))
@@ -2327,7 +2327,7 @@ class FourthReviewWordTests(unittest.TestCase):
         self.assertTrue(gloss_of("美味しいやん。", "やん").startswith("(Kansai) isn't it"))
         self.assertTrue(gloss_of("なんでやねん。", "や").startswith("(Kansai) is"))
         self.assertTrue(gloss_of("なんでやねん。", "ねん").startswith("(Kansai) explains"))
-        # (何やかや is one expression, "this and that", plan 362)
+        # (何やかや is one expression, "this and that", plan 363)
         self.assertEqual(token_of("祖父はいつも何やかやぶつぶつ不平を言っていた。", "何やかや")["reading"], "なんやかや")
         self.assertEqual(token_of("聞いてへん。", "へん")["pos"], "auxiliary")
         # A door that will not open takes が; the rain that stopped is 止む.
@@ -3378,7 +3378,7 @@ class SegmentationRoundWordTests(unittest.TestCase):
         self.assertFalse(meaning("それも運命の定めだ。", "定め").startswith("provision"))
         self.assertTrue(meaning("このパンはカチカチだ。", "カチカチ").startswith("dry and hard"))
         self.assertTrue(meaning("時計がカチカチ鳴る。", "カチカチ").startswith("ticktock"))
-        # (ぴったり is the deck's own card, its three senses on it, plan 362)
+        # (ぴったり is the deck's own card, its three senses on it, plan 363)
         self.assertEqual(token_of("この服はあなたにぴったりだ。", "ぴったり")["vocab_match"]["raw_id"], "vocab_N3__ぴったり")
         self.assertEqual(token_of("家族が社会の基礎をなす。", "なす")["vocab_match"]["entry"]["kanji"], "成す")
         self.assertEqual(token_of("悪事をなす者。", "なす")["vocab_match"]["entry"]["kanji"], "為す")
@@ -5475,7 +5475,7 @@ class ThePlacementAuditsCardsTests(unittest.TestCase):
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
 class WordsBesideTheLessonsOfSpeechTests(unittest.TestCase):
-    """Plan 362: what the lessons of speech would have been written on, had
+    """Plan 363: what the lessons of speech would have been written on, had
     the words around them not been read first -- かさ, "umbrella", is no か
     + さ; となりの本やで a bookshop and no Osaka's やで; とどきました 届く and
     no と + 退く; お湯がわいて no old man's わい; いやがる 嫌がる unless

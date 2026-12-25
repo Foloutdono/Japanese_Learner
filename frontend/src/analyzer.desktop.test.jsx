@@ -219,7 +219,7 @@ describe('the analyser on the desk (plan 134)', () => {
 
     press('ArrowRight')
     await settle()
-    // A particle has a card of its own (plan 362), rather than the column
+    // A particle has a card of its own (plan 363), rather than the column
     // saying there is none or holding 駅.
     expect(shown()).toBe('で')
     expect($('.anl-desk__none')).toBeNull()

@@ -1075,7 +1075,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
   const meaningAbsent = isKanji && !firstGloss(meaning)
   const caption = isKana ? entry.romaji
     // (Opened from a line, a point of several uses says the one it has
-    // there, as the line's own card does: plan 362.)
+    // there, as the line's own card does: plan 363.)
     : isGrammar ? grammarGloss({ use, meaning }, lang)
     : meaningAbsent ? t.noMeaningRecorded
     : senses.length > 0 ? null
@@ -1796,7 +1796,7 @@ function useLookupStack(session, { term, kana, category, id, tr, part, use }, ex
   const here = stack[stack.length - 1]
   // Only the first lookup is the unasked one: a door opened from it is
   // the learner's own tap and keeps the nearest match. A sentence (plan
-  // 214) or a part of one (plan 362) is no entry and asks the dictionary
+  // 214) or a part of one (plan 363) is no entry and asks the dictionary
   // nothing.
   const { entry, loading, error } = useDictionaryLookup(session, here.term, here.category, lang, here.category !== SENTENCE && here.category !== PART, here.kana, here.id, exact && stack.length === 1, cached)
 
@@ -1828,7 +1828,7 @@ function useLookupStack(session, { term, kana, category, id, tr, part, use }, ex
 // The stack's frame for an example sentence (plan 214): a lookup
 // opened as {category: 'sentence', term: jp, tr} is its breakdown.
 const SENTENCE = 'sentence'
-// ... and for a part of a line no card explains (plan 362): {category:
+// ... and for a part of a line no card explains (plan 363): {category:
 // 'part', term, part} is the card the breakdown's own line makes.
 const PART = 'part'
 

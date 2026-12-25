@@ -1,4 +1,4 @@
-"""Every part of a line says what it is (plan 362, study/part_senses).
+"""Every part of a line says what it is (plan 363, study/part_senses).
 
 The owner's rule: no part of a sentence stands dark with nothing to
 press. The lines here were written for this test, in the voices a film, a
@@ -32,7 +32,7 @@ def _token(line: str, surface: str) -> dict:
 
 def _said(line: str, surface: str) -> list:
     """What the line says of each `surface` in it: the token's own line, or
-    the use its lesson has there (`use`, plan 362)."""
+    the use its lesson has there (`use`, plan 363)."""
     found = analysis.analyze_local(line)
     return [t.get("gloss") or next((g["use"] for g in found["grammar"] if "use" in g and any(
         a <= t["start"] and t["end"] <= b for a, b in g["segments"])), None)
@@ -163,7 +163,7 @@ class ExpressionTests(unittest.TestCase):
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
 class ConstructionGlossTests(unittest.TestCase):
     """The constructions no lesson teaches, told by the words around the
-    part (particle_glosses._plan_362)."""
+    part (particle_glosses._plan_363)."""
 
     def _says(self, line: str, surface: str, key: str) -> None:
         self.assertEqual(_said(line, surface)[0], particle_glosses._GLOSSES[key], line)

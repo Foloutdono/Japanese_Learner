@@ -43,7 +43,7 @@ export function Legend({ t }) {
 // speaking through the 2px rule under a word (lineState's classes, the
 // analyzer's own convention). A deck word is a door to its entry, a part
 // the breakdown explains itself (a name, え) to that line, and a rule's
-// word to the rule where `onPointClick` opens one (plan 362); a mark is
+// word to the rule where `onPointClick` opens one (plan 363); a mark is
 // text. Without an analysis the sentence prints plain,
 // exactly as the card would have printed it -- never a blank.
 //

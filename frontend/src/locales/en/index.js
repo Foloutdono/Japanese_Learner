@@ -1172,7 +1172,7 @@ const phraseAnalyzer = {
   kbdSentence:         'sentence',
   kbdPlay:             'play',
   dockNoEntry:         'No dictionary entry for this word.',
-  // 部品 — the card of a part of a line no entry explains (plan 362).
+  // 部品 — the card of a part of a line no entry explains (plan 363).
   partWord:            'Word',
   partParticle:        'Particle',
   partEnding:          'Ending',

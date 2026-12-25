@@ -126,7 +126,7 @@ export function readUse(line) {
   return f ? { say: cut[0].trim(), forms: f } : null
 }
 
-// ── A formula of several constructions (plan 362) ──
+// ── A formula of several constructions (plan 363) ──
 // "plain form + おかげで ／ noun + の + おかげで" is two formulas, one a
 // line; read as one, the ／ between them drew a slot of "おかげで ／ noun".
 // A spaced ／ sets two apart only where each side is a formula (a slot, a

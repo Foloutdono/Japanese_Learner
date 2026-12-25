@@ -1849,7 +1849,7 @@ export default function AnalyzerScreen({ session }) {
   function openTokenAt(i) {
     const tok = stageTokens[i]
     if (!tok) return
-    // Every part of the line opens something (plan 362): a word its
+    // Every part of the line opens something (plan 363): a word its
     // entry, a rule's word its rule, and what neither explains -- a name,
     // え, the の that closes the line -- the card of what it says there.
     const target = lineLookup(tok, focused)

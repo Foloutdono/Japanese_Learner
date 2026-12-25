@@ -2630,7 +2630,7 @@ class HeldOutPointTests(unittest.TestCase):
             ("歩きながらの電話は危ない。", "の", "の"),
             ("もっと勉強せねばならない。", "〜なければなりません", "ねばならない"),
             ("規則は守らねばなりません。", "〜なければなりません", "ねばなりません"),
-            ("明日は晴れるかなぁ。", "〜かな", "かなぁ"),    # (drawn out, it is かな whole, plan 362)
+            ("明日は晴れるかなぁ。", "〜かな", "かなぁ"),    # (drawn out, it is かな whole, plan 363)
         ):
             with self.subTest(sentence=sentence):
                 self.assertEqual(found_in(sentence).get(pattern), text, found_in(sentence))
@@ -4331,7 +4331,7 @@ class PhraseBreakTests(unittest.TestCase):
     def test_its_gloss_is_the_same_on_both(self) -> None:
         from study import analysis
         for sentence in ("何をしていたの　何を見ていたの", "何をしていたの 何を見ていたの"):
-            # (its lesson's use on this line, since plan 362)
+            # (its lesson's use on this line, since plan 363)
             points = [g for g in analysis.analyze_local(sentence)["grammar"] if g["pattern"] == "〜の（文末）"]
             self.assertEqual(len(points), 2, sentence)
             for point in points:
@@ -4607,7 +4607,7 @@ class SpeakingOfAndNoWayTests(unittest.TestCase):
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
 class LessonsOwnFormsTests(unittest.TestCase):
-    """Plan 362: the forms a lesson names in its own words ("Before a noun:
+    """Plan 363: the forms a lesson names in its own words ("Before a noun:
     における") and no example of it writes, which a page writes daily."""
 
     FOUND = (
@@ -4648,7 +4648,7 @@ class LessonsOwnFormsTests(unittest.TestCase):
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs the tokenizer")
 class LessonsOfSpeechTests(unittest.TestCase):
-    """Plan 362: the points a dialogue, a song or a story is made of and no
+    """Plan 363: the points a dialogue, a song or a story is made of and no
     lesson taught. Each is read off what stands around its letters, which
     ordinary words hold everywhere, and is pinned beside them."""
 

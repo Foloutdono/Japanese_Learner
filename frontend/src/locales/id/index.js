@@ -1180,7 +1180,7 @@ const phraseAnalyzer = {
   kbdSentence:         'kalimat',
   kbdPlay:             'putar',
   dockNoEntry:         'Tidak ada entri kamus untuk kata ini.',
-  // 部品 — the card of a part of a line no entry explains (plan 362).
+  // 部品 — the card of a part of a line no entry explains (plan 363).
   partWord:            'Kata',
   partParticle:        'Partikel',
   partEnding:          'Bentuk kata',

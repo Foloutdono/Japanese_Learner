@@ -20,14 +20,14 @@
 //   {category: 'kanji',   term}        -- one character
 //   {category: 'grammar', id, use}     -- a rule, by its card id, and the
 //                                         use it has on the line where it
-//                                         has several (plan 362)
+//                                         has several (plan 363)
 //   {category: 'sentence', term, tr}   -- an entry's example sentence,
 //                                         broken down (plan 214,
 //                                         dictionary/SentenceFrame)
 //   {category: 'part',    term, part}  -- a part of the line no card and
 //                                         no rule explains, by the line
 //                                         the breakdown wrote for it
-//                                         (plan 362, dictionary/PartFrame)
+//                                         (plan 363, dictionary/PartFrame)
 // `lookupKey` is the React key the sheet is mounted under: a new entry
 // starts a new ‹ stack rather than pushing onto the last one's.
 //
@@ -65,7 +65,7 @@ export function kanjiLookup(match) {
 export function grammarLookup(point) {
   if (!point?.raw_id) return null
   // A lesson of several uses, opened from a line, says the one it has
-  // there (`use`, plan 362): って that quotes, or that hands on a rumour.
+  // there (`use`, plan 363): って that quotes, or that hands on a rumour.
   return point.use
     ? { category: 'grammar', id: point.raw_id, use: point.use }
     : { category: 'grammar', id: point.raw_id }
@@ -100,7 +100,7 @@ export function lookupKey(lookup) {
   return parts.join(':')
 }
 
-// ── A part of a line with no card of its own (plan 362) ────────
+// ── A part of a line with no card of its own (plan 363) ────────
 // あんた, え, the の that closes 良さそうじゃの, a name, a number: the
 // breakdown says what each is (`gloss`, study/particle_glosses.py) and
 // that line was read nowhere but a row of the words list. It opens a
@@ -135,7 +135,7 @@ export function pointOn(token, points) {
   return over.sort((a, b) => (b.kind === 'marker') - (a.kind === 'marker') || width(a) - width(b))[0] ?? null
 }
 
-// What ANY part of a line opens when it is pressed (plan 362, the
+// What ANY part of a line opens when it is pressed (plan 363, the
 // owner's rule: every part of a sentence lights, and has a card that
 // explains it): its entry, the rule it is written in, the line the
 // breakdown wrote for it, its one kanji -- and, where the app has

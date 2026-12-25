@@ -7,7 +7,7 @@ its card's meaning, every particle and ending the grammar point written
 on it, a number its figure and a name the word "name". A part with none
 of these is a gap -- a row with no meaning, or a particle with no card
 to open -- and this lists them (with the parts the last reader alone
-answered, `broad_*`, since plan 362: study/part_senses.py), over every sentence the app teaches: the
+answered, `broad_*`, since plan 363: study/part_senses.py), over every sentence the app teaches: the
 reading bank, the grammar lessons, dictation, the conversation bank and
 the comprehension seeds. The rows are grouped as the screen groups them
 (frontend rows.js): a verb or an adjective takes its endings along, a
@@ -89,7 +89,7 @@ def rows(tokens: list[dict]) -> list[list[dict]]:
 
 def gaps(result: dict) -> list[tuple[str, dict]]:
     """(kind, token) for every part of one breakdown that says nothing,
-    and for every one only the last reader answered (`broad`, plan 362:
+    and for every one only the last reader answered (`broad`, plan 363:
     all a part may be, since nothing said what it is here)."""
     out = []
     for row in rows(result["tokens"]):

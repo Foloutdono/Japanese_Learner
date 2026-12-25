@@ -1847,7 +1847,7 @@ _AFTER_KASA = frozenset({"が", "を", "は", "も", "に", "で", "と", "の",
 
 
 def _umbrella(morphemes, k: int) -> bool:
-    """Whether the か and さ at k spell かさ, "umbrella" (plan 362): said of
+    """Whether the か and さ at k spell かさ, "umbrella" (plan 363): said of
     by a particle or the copula (さっきかさが一本, 名前があるかさと), after
     the な or the の that wants a noun (とうめいなかさ), or alone."""
     prev = morphemes[k - 1] if k else None
@@ -1861,7 +1861,7 @@ def _umbrella(morphemes, k: int) -> bool:
 
 def _west_and_again(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list]:
     """ってば and the west's や, で and やん where UniDic took them apart
-    (plan 362): 食べたってば is no って + ば "if"; そうやな, そうやで, せやな,
+    (plan 363): 食べたってば is no って + ば "if"; そうやな, そうやで, せやな,
     もう時間やで are だよ said in Osaka, no 嫌 "no!" and no copula's で; 行ったやん
     is じゃない, no noun. And a sage's じゃ and わい, which it read as 聖者, as
     ちゃう and as たわい."""
@@ -2004,7 +2004,7 @@ def _west_and_again(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list,
 
 
 def _miscut_speech(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list]:
-    """Seven cuts UniDic makes of plain speech (plan 362), each told by
+    """Seven cuts UniDic makes of plain speech (plan 363), each told by
     the words it leaves behind:
 
     - 見てらんない is 見て + いられない said short, no 蘭 or ラン: a らん
@@ -4102,7 +4102,7 @@ def _hates(morphemes, i: int) -> bool:
     """Whether the い + やがる at i is いやがる, 嫌がる, "to dislike": after
     を, or where no place, no まだ and no "that guy" says somebody is there
     (写真もいやがる人, 子どもがいやがる; まだいやがる and ここにいやがった are
-    居る said rudely, plan 362)."""
+    居る said rudely, plan 363)."""
     prev = morphemes[i - 1] if i else None
     if prev is not None and prev.surface == "を":
         return True

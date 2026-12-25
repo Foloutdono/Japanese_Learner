@@ -21,7 +21,7 @@ describe('tokenLookup', () => {
   })
 })
 
-// ── Every part of a line has a card (plan 362, the owner's rule) ──
+// ── Every part of a line has a card (plan 363, the owner's rule) ──
 // The three lines the owner sent dark: 鏡の中のあんたが、, え、本当に。,
 // 良さそうじゃの。 A word opens its entry, a rule's word its rule, and what
 // neither explains the card of the line the breakdown wrote for it.
@@ -73,7 +73,7 @@ describe('lineLookup', () => {
   })
 })
 
-// ── The use a lesson has on this line (plan 362) ──
+// ── The use a lesson has on this line (plan 363) ──
 describe('a lesson of several uses, opened from a line', () => {
   const tte = use => ({ raw_id: 'grammar_N4_〜って', pattern: '〜って', use })
   const quotes = { en: 'quotes', fr: 'cite', es: 'cita' }

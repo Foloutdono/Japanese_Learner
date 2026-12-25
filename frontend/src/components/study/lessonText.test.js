@@ -110,7 +110,7 @@ describe('the catalogue', () => {
   })
 })
 
-// ── A formula of several constructions (plan 362) ──
+// ── A formula of several constructions (plan 363) ──
 describe('formulaLines', () => {
   const lines = text => formulaLines([{ text }]).map(l => l.map(p => p.text).join(''))
 

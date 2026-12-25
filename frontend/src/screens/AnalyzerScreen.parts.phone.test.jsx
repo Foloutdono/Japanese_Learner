@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from '../LangContext'
 import '../index.css'
 
-// ── 部品 — every part of a line lights, and opens a card (plan 362) ──
+// ── 部品 — every part of a line lights, and opens a card (plan 363) ──
 // The owner's rule, on the three lines of a subtitle that broke it:
 // 鏡の中のあんたが、 (あんた dark, the 、 alone on a line of its own),
 // え、本当に。 (え and に dark) and 良さそうじゃの。 (じゃ and の dark, and

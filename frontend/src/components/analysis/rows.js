@@ -81,7 +81,7 @@ export function rowsOf(tokens) {
 // speech the course has no rule for -- ぞ, かしら, the negative ん --
 // carries the line the server wrote for it (`gloss`, plan 272), and a
 // row is the one place that line is read. Where a lesson teaches it
-// (plan 362) the point carries that line (`use`), and its card prints it:
+// (plan 363) the point carries that line (`use`), and its card prints it:
 // no row says it twice.
 const hasLesson = (tok, grammar) => grammar.some(p => p.use && coversToken(p, tok))
 
@@ -133,7 +133,7 @@ export function wordTileRows(analysis) {
 }
 
 /** Whether a word is new to the learner: no card studied yet. A part the
- *  breakdown explains itself -- え, a name, a number (plan 362) -- has no
+ *  breakdown explains itself -- え, a name, a number (plan 363) -- has no
  *  card to study, and is not a word to learn. */
 export function isFreshWord(row) {
   if (!row.head.vocab_match && row.head.gloss) return false

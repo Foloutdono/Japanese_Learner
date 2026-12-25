@@ -1726,7 +1726,7 @@ describe('the lookup sheet — a grammar point by its card id', () => {
     await screen.unmount()
   })
 
-  it('says the use the point has on the line it was opened from (plan 362)', async () => {
+  it('says the use the point has on the line it was opened from (plan 363)', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ ok: true, status: 200, json: async () => ({ results: [GRAMMAR] }) })
     const screen = await render(
       <LangProvider>

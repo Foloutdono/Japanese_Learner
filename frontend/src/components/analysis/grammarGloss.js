@@ -15,7 +15,7 @@ import { weld } from '../../locales/frenchSpacing'
 // rows read this too.
 //
 // A point whose lesson teaches several uses carries the one it has on
-// this line (`use`, plan 362: the って that quotes, the って that names a
+// this line (`use`, plan 363: the って that quotes, the って that names a
 // topic), and that line is the better answer where it is written in the
 // reader's language.
 // French is welded (« n'est-ce pas ! » never leaves its ! to open a line).
