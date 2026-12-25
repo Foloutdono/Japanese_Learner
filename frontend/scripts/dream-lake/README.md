@@ -94,25 +94,37 @@ into `src/components/station/print/lake.json`:
 - `mist-*`, the breath along the far shore;
 - the train, as it is seen through a window stood on its side (`scene.py`'s
   `studio`): its shell (`car-side`, the lead's `car-body`), whose panes are
-  clear, with what joins it to the next drawn on it (`art.py`'s `coach`: a
-  pleated bellows along its tail, and its own front carried on under the tail
-  of the one before it), and the last car's (`car-tail`), which ends in a nose
-  that looks the other way, red lamps and all, nothing seen through it; what is in it on two planes behind them (`car-{lead,a,b}-near0`, its
-  people a moment, `-near1`, the next, and `-far`), which the app slides on
-  the glass as the eye goes by; `car-sky`, the sky its paint gives back, which
-  stands still while the train goes by under it; and `car-nose0` and `1`, its
-  nose at thirty places down the line, melted one into the next, since no
-  plane will do for what is round;
+  clear, with what its paint and they mirror on it, and what joins it to the
+  next, which it goes out over (`art.py`'s `coach`: the next one's own front
+  is carried on under it); the last car's (`car-tail`), which ends in a nose
+  that looks the other way, red lamps and all, nothing seen through it; what
+  is in it on two planes behind them (`car-{lead,a,b}-near0`, its people a
+  moment, `-near1`, the next, and `-far`), which the app slides on the glass
+  as the eye goes by; and `car-nose0` and `1`, its nose at thirty places down
+  the line, melted one into the next, since no plane will do for what is
+  round;
 - what goes with it: `car-wet`, its light as the water draws it out,
   `car-flat`, the whole of it on one plane, for the desk's tiles to give back,
   `car-cast`, its windows' light on all it goes by, and `car-glare`, its
   lamps'.
 
-`print/dreamTrain.js` stands those pictures up in
-metres, along the curve and before the camera `scene.py` has: **the two say
-the same line**, so a change to the curve, the eye, the beam, the car's size,
-its windows on the frame or the mills in `scene.py` is made there too, and the focal length, the horizon and
-the lamp of a frame in `LAKE` (`print/dreamLake.js`).
+The app lays a car out a few times over, each for a stretch of the line
+(`laid`, in `LAKE`), and melts one into the next: a compositor shrinks a
+texture by picking pixels of it, so one that is seen more than about twice
+smaller than it is laid out glitters as it goes. A car seen from ahead is
+short for its height, and so it is laid out.
+
+`print/dreamTrain.js` stands those pictures up in metres, along the curve and
+before the camera `scene.py` has: **the two say the same line**, so a change
+to the curve, the eye, the platform's floor and how it is turned, the beam,
+the car's size, its windows on the frame or the mills in `scene.py` is made
+there too, and the focal length, the horizon, the lamp and the platform's edge
+of a frame in `LAKE` (`print/dreamLake.js`).
+
+**One perspective.** The platform is turned to run along the line, so its
+edge, its tiles and all that stands on it close on the point the train comes
+from; a sign or a bench stood square to the frame beside them reads as a cut-out.
+
 `DreamLake.browser.test.jsx` holds the train to its beam, and
 `print/dreamTrain.test.js` what is behind its glass to where the eye sees it.
 

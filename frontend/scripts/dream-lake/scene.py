@@ -50,11 +50,11 @@ OUT, W, H, SPP, DAY = sys.argv[1], *(int(v) for v in sys.argv[2:6])
 DAY = bool(DAY)
 # The frame: f and hz as sky.cpp has them. The rest is where a thing stands
 # in it, so that nothing of the screen drawn over the picture hides it.
-K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, lamp=-2.9, lampy=7.4, lampz=3.85,
+K = dict(f=.5, hz=.665, sx=.5, sy=.267, eye=4., edge=10.5, sign=2.0, signy=7.3, yaw=17., lamp=-2.9, lampy=7.4, lampz=2.95, signz=.98,
          head=6., cars=7, fuji=1050., tall=1.45, bench=0., benchy=7.6, mills=-.13, turned=0., off=0., moon=.62, dusk=.80, warm=1., lead=0, rear=0, kind=0, pose=0, part='', t=0., top=0., foot=1.)
 K.update((k, v if k == 'part' else float(v)) for k, v in (a.split('=') for a in sys.argv[6:]))
 P = type('P', (), K)
-FLOOR = 1.5      # the platform's
+FLOOR = 2.35     # the platform's: a grown-up's height under the eye
 # The key: a moon, or a sun, up on our right and a little behind us. One light
 # for all of it: sky.cpp's clouds have the same.
 KEY = (.80, -.30, .52)
@@ -407,8 +407,6 @@ def paint(lead):
                                                'Emission Color': lin(0xb6ff3c), 'Emission Strength': m.math('MULTIPLY', tex('lit'), 0. if CAST else pick(1.6, 5.))}).outputs[0]
     fres = m.node('ShaderNodeFresnel', {'IOR': 1.62}).outputs[0]
     pane = m.node('ShaderNodeMixShader', {0: fres, 1: m.node('ShaderNodeBsdfTransparent', {'Color': pick((.80, .88, .90), (.86, .90, .92))}).outputs[0], 2: m.node('ShaderNodeBsdfGlossy', {'Color': (1., 1., 1.), 'Roughness': 0.}).outputs[0]}).outputs[0]
-    if P.part == 'side':                  # clear, and no more: its sheen is the app's
-        pane = m.node('ShaderNodeBsdfTransparent', {'Color': (.86, .91, .92)}).outputs[0]
     wall = m.node('ShaderNodeBsdfDiffuse', {'Color': lin(0xe9e4da)}).outputs[0]
     clear = tex('clear')
     out = m.node('ShaderNodeMixShader', {0: clear, 1: skin, 2: pane}).outputs[0]
@@ -889,59 +887,87 @@ def floor(name, x0, x1, y0, y1, size, gloss):
     mesh(name, [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(0, 1, 2, 3)], mat, uv=[((a - x0) / size, (b - y1) / size) for a, b in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
 
 
+def stood(x, y, build):
+    """What `build` stands on the platform about (x, y), turned as the
+    platform is: it goes away to the right as the line does (to the left,
+    where the line does), so that all of it closes on one side with the
+    beam. Seen square on, it was a stage before a painted lake."""
+    was = set(bpy.data.objects)
+    build()
+    at = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(P.yaw) * (-1 if P.turned else 1), 4, 'Z')
+    bpy.context.view_layer.update()
+    for ob in set(bpy.data.objects) - was:
+        ob.matrix_world = at @ ob.matrix_world
+
+
 def platform():
     tiles()
-    e, far_ = P.edge, 45.
-    kerb = grey('kerb', pick(0xeef4f7, 0xc4d6e8), .45)
-    floor('floor', -far_, far_, -8, e - 1.35, 1.7, .22)
-    floor('strip', -far_, far_, e - 1.35, e - .85, .5, .5)
-    box('kerb', (-far_, e - .85, FLOOR - .32), (far_, e, FLOOR + .004), kerb, .03)
-    box('line', (-far_, e - .30, FLOOR), (far_, e - .14, FLOOR + .008), grey('white', 0xffffff, .4))
-    box('slab', (-far_, e - .6, -1), (far_, e - .25, FLOOR - .32), grey('slab', pick(0x9fb2c2, 0x4a6a90), .9))
-
-    # The sign, on two legs, lit from within.
-    m = Mat('sign')
-    uv = m.node('ShaderNodeUVMap').outputs[0]
-    pic = m.picture('sign.png', False, uv)
-    sign = m.plain(pic, .6, Emission_Color=pic, Emission_Strength=pick(.06, .80), Specular_IOR_Level=.2)
-    x, y, w, tall, low = P.sign, P.signy, 1.08, .975, FLOOR + 1.8
     metal = grey('chrome', pick(0xe4edf4, 0xa9c0d8), .22, pick(.6, 1.))
-    mesh('sign', [(x - w, y - .071, low), (x + w, y - .071, low), (x + w, y - .071, low + tall), (x - w, y - .071, low + tall)], [(0, 1, 2, 3)], sign, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
-    box('case', (x - w - .035, y - .07, low - .035), (x + w + .035, y + .07, low + tall + .035), metal, .025)
-    for e_ in (-.78, .78):
-        rod('leg', [(x + e_, y, FLOOR), (x + e_, y, low + .02)], .042, metal, sides=20)
-        rod('plate', [(x + e_, y, FLOOR), (x + e_, y, FLOOR + .03)], .11, metal, sides=24)
 
-    # A lamp: a globe of milk glass on a slim post.
-    x, y, top = P.lamp, P.lampy, FLOOR + P.lampz
-    rod('post', [(x, y, FLOOR), (x, y, top)], .045, metal, sides=20)
-    rod('foot', [(x, y, FLOOR), (x, y, FLOOR + .42)], .085, metal, sides=24)
-    rod('cup', [(x, y, top - .05), (x, y, top + .07)], .12, metal, sides=24)
-    m = Mat('globe')
-    milk = m.plain(lin(0xffffff), .12, Emission_Color=lin(pick(0xffffff, 0xffe2b0)), Emission_Strength=pick(.25, 7.), Coat_Weight=1.)
-    globe = ball('globe', (x, y, top + .25), .23, milk, 48)
-    globe.visible_shadow = False         # the light below is inside it
-    if not DAY:
-        # What it gives all round, and the pool it makes at its foot.
-        for kind, power, color in (('POINT', 420, (1, .74, .42)), ('SPOT', 1500, (1, .64, .28))):
-            glow = bpy.data.lights.new('glow', kind)
-            glow.energy, glow.color, glow.shadow_soft_size = power, color, .24
-            if kind == 'SPOT':
-                glow.spot_size, glow.spot_blend = 1.25, 1.
-            ob = bpy.data.objects.new('glow', glow)
-            scene.collection.objects.link(ob)
-            ob.location = (x, y - .1, top + .25)
+    def deck():
+        far_ = 60.
+        kerb = grey('kerb', pick(0xeef4f7, 0xc4d6e8), .45)
+        floor('floor', -far_, far_, -24, -1.05, 1.2, .22)
+        floor('strip', -far_, far_, -1.05, -.65, .4, .5)
+        # The kerb is laid in stones, whose joints go away with it.
+        for k in range(-20, 20):
+            box('kerb', (k * 1.8 + .006, -.65, FLOOR - .24), (k * 1.8 + 1.794, 0, FLOOR + .004), kerb, .02)
+        box('line', (-far_, -.24, FLOOR), (far_, -.12, FLOOR + .008), grey('white', 0xffffff, .4))
+        box('slab', (-far_, -.5, -1), (far_, -.18, FLOOR - .24), grey('slab', pick(0x9fb2c2, 0x4a6a90), .9))
+    stood(0, P.edge, deck)
 
-    if P.bench:
-        x, y = P.bench, P.benchy
+    def board():
+        # The sign, on two legs, lit from within: read at a glance by who
+        # stands before it.
+        m = Mat('sign')
+        uv = m.node('ShaderNodeUVMap').outputs[0]
+        pic = m.picture('sign.png', False, uv)
+        sign = m.plain(pic, .6, Emission_Color=pic, Emission_Strength=pick(.06, .80), Specular_IOR_Level=.2)
+        w, tall, low = 1.08, .975, FLOOR + P.signz
+        mesh('sign', [(-w, -.071, low), (w, -.071, low), (w, -.071, low + tall), (-w, -.071, low + tall)], [(0, 1, 2, 3)], sign, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+        box('case', (-w - .035, -.07, low - .035), (w + .035, .07, low + tall + .035), metal, .025)
+        for e_ in (-.86, .86):
+            rod('leg', [(e_, 0, FLOOR), (e_, 0, low + .02)], .042, metal, sides=20)
+            rod('plate', [(e_, 0, FLOOR), (e_, 0, FLOOR + .03)], .11, metal, sides=24)
+    stood(P.sign, P.signy, board)
+
+    def lamp():
+        # A globe of milk glass on a slim post.
+        top = FLOOR + P.lampz
+        rod('post', [(0, 0, FLOOR), (0, 0, top)], .045, metal, sides=20)
+        rod('foot', [(0, 0, FLOOR), (0, 0, FLOOR + .42)], .085, metal, sides=24)
+        rod('cup', [(0, 0, top - .05), (0, 0, top + .07)], .12, metal, sides=24)
+        m = Mat('globe')
+        milk = m.plain(lin(0xffffff), .12, Emission_Color=lin(pick(0xffffff, 0xffe2b0)), Emission_Strength=pick(.25, 7.), Coat_Weight=1.)
+        globe = ball('globe', (0, 0, top + .25), .23, milk, 48)
+        globe.visible_shadow = False         # the light below is inside it
+        # A ball at the side of a wide frame is drawn out into an egg, as a lens
+        # has it and no eye does: it is as much narrower, across the frame.
+        way = Matrix.Rotation(math.radians(P.yaw) * (-1 if P.turned else 1), 4, 'Z')
+        globe.matrix_world = way.inverted() @ Matrix.Diagonal((P.lampy / math.hypot(P.lamp, P.lampy), 1, 1, 1)) @ way
+        if not DAY:
+            # What it gives all round, and the pool it makes at its foot.
+            for kind, power, color in (('POINT', 420, (1, .74, .42)), ('SPOT', 1500, (1, .64, .28))):
+                glow = bpy.data.lights.new('glow', kind)
+                glow.energy, glow.color, glow.shadow_soft_size = power, color, .24
+                if kind == 'SPOT':
+                    glow.spot_size, glow.spot_blend = 1.25, 1.
+                ob = bpy.data.objects.new('glow', glow)
+                scene.collection.objects.link(ob)
+                ob.location = (0, -.1, top + .25)
+    stood(P.lamp, P.lampy, lamp)
+
+    def bench():
         wood = grey('wood', pick(0xe9f3f8, 0xcfe0ef), .35)
         for k in range(4):
-            box('slat', (x - .95, y - .02 + k * .115, FLOOR + .43), (x + .95, y + .075 + k * .115, FLOOR + .47), wood, .012)
+            box('slat', (-.95, -.02 + k * .115, FLOOR + .43), (.95, .075 + k * .115, FLOOR + .47), wood, .012)
         for k in range(3):
-            box('back', (x - .95, y + .46 + k * .02, FLOOR + .56 + k * .125), (x + .95, y + .49 + k * .02, FLOOR + .655 + k * .125), wood, .012)
+            box('back', (-.95, .46 + k * .02, FLOOR + .56 + k * .125), (.95, .49 + k * .02, FLOOR + .655 + k * .125), wood, .012)
         for e_ in (-.75, .75):
-            rod('bench leg', [(x + e_, y + .02, FLOOR), (x + e_, y + .02, FLOOR + .43), (x + e_, y + .42, FLOOR + .43), (x + e_, y + .53, FLOOR + .93)], .024, metal)
-            rod('bench foot', [(x + e_, y + .42, FLOOR), (x + e_, y + .42, FLOOR + .43)], .024, metal)
+            rod('bench leg', [(e_, .02, FLOOR), (e_, .02, FLOOR + .43), (e_, .42, FLOOR + .43), (e_, .53, FLOOR + .93)], .024, metal)
+            rod('bench foot', [(e_, .42, FLOOR), (e_, .42, FLOOR + .43)], .024, metal)
+    if P.bench:
+        stood(P.bench, P.benchy, bench)
 
 
 # ── the light, the camera ──
@@ -1181,22 +1207,27 @@ def studio():
     lead, s0 = P.lead > 0, SEEN
     at = place(s0)
     here = car(int(P.kind), at, lead or P.rear > 0, inside=P.part != 'side', rear=P.rear > 0)
-    for k in (-1, 1):
-        if not (lead and k < 0 or P.rear and k > 0):
-            for g in car(1, place(s0 + k * APART), False, inside=False).values():
-                for ob in g:
-                    ob.visible_camera = False
+    beside = [car(1, place(s0 + k * APART), False, inside=False) for k in (-1, 1) if not (lead and k < 0 or P.rear and k > 0)]
+    for kind, ob in ((kind, ob) for g in beside for kind, obs in g.items() for ob in obs):
+        ob.visible_camera = P.part == 'side' and kind in ('shell', 'under')
     if lead:
         lamplight(at)
     show = lambda *kinds: [setattr(ob, 'visible_camera', kind in kinds) for kind, g in here.items() for ob in g]
     if P.part == 'side':
-        # What it mirrors is left out: the app has it stand still as the car
-        # goes by (art.py's `gloss`).
-        # But for the last one's tail, which is round, and keeps its own.
-        show(*(('off', 'lamp') if P.rear else ('shell',)))  # what joins it to the next is drawn on it (art.py's `coach`)
-        if P.rear:
-            keep_floats(f'{OUT}.round', seen_on(cam, at, SIDE, W, H))
-        scene.world.cycles_visibility.glossy = False
+        # What it mirrors is on it, as it is from there: the sky on its crown,
+        # the shore along its middle, the lake under it. What joins it to the
+        # next is there too, and the front of that one: where it ends, each of
+        # its rows, art.py's `coach` is told.
+        show(*(('off', 'lamp') if P.rear else ('shell', 'under')))
+        eye = np.array(at.inverted() @ cam.matrix_world.translation)
+        x, z = maglev.section(129).T
+        end = np.stack([NEAR * x, 0 * x, z], -1)
+        seen = eye + (end - eye) * ((-maglev.HALF - eye[0]) / (end[:, 0] - eye[0]))[:, None]
+        # Past its crown it is behind itself, and so it is under its skirt.
+        a, b = sorted((seen[:, 2].argmin(), seen[:, 2].argmax()))
+        seen = seen[a:b + 1]
+        seen = seen[np.argsort(-seen[:, 2])]
+        keep_floats(f'{OUT}.tail', np.stack([TOP_ - seen[:, 2], LEN - seen[:, 1]], -1)[None])
         keep_floats(OUT, seen_on(cam, at, SIDE, W, H))
         return
     if P.part == 'flat':

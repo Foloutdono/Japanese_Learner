@@ -28,7 +28,8 @@ const CLOUDS = 6
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const FRONT = resolve(HERE, '../..')
-const OUT = join(FRONT, 'public/skin/dream', String(REV))
+// DREAM_OUT puts them elsewhere, to try something.
+const OUT = process.env.DREAM_OUT || join(FRONT, 'public/skin/dream', String(REV))
 const FACES = join(FRONT, 'node_modules/@fontsource')
 const python = process.env.DREAM_PYTHON || 'python3'
 const only = (process.argv.find(a => a.startsWith('--only=')) ?? '').slice(7).split(',').filter(Boolean)
@@ -89,11 +90,11 @@ try {
     // in metres: scene.py.
     const frames = {
       'lake-*': [1080, 2337, spp(40), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
-        ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'mills=-.155', 'fuji=1100']],
+        ['edge=9.2', 'sign=1.98', 'signy=6.9', 'lamp=-2.67', 'lampy=6.7', 'head=6', 'mills=-.155', 'fuji=1100']],
       'lake-*-wide': [1920, 1200, spp(40), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
-        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'mills=-.52', 'head=3.5', 'fuji=900']],
+        ['edge=11', 'sign=3.9', 'signy=8.2', 'lamp=6.62', 'lampy=8.6', 'bench=2.2', 'benchy=9.2', 'mills=-.52', 'head=3.5', 'fuji=900']],
       'front-*': [1920, 1080, spp(40), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36'],
-        ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'mills=-.12', 'fuji=1150', 'bench=3.6', 'benchy=8.2']],
+        ['turned=1', 'off=6', 'edge=11', 'sign=.95', 'signy=8.8', 'lamp=6.5', 'lampy=7.2', 'head=3', 'mills=-.12', 'fuji=1150', 'bench=3.8', 'benchy=7.9']],
     }
     // Its sky: the clear one, and the photographed clouds on it, in the frame
     // (`view`) and all round (`env`, what lights the place and what it
@@ -111,7 +112,7 @@ try {
     // `bank`), and so is the train.
     const keep = join(FRONT, 'src/components/station/print/lake.json')
     const only1 = process.env.DREAM_FRAME      // one frame alone: 'lake-night-wide'
-    const part1 = process.env.DREAM_PART       // and of it one part: 'far', 'near' or 'waves'
+    const part1 = process.env.DREAM_PART       // and of it one part: 'far', 'near', 'cast' or 'waves'
     if (wants('living')) {
       for (const [name, day, exposure, bloom] of hours) {
         for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames).filter(([n]) => n.startsWith('lake'))) {
@@ -143,7 +144,7 @@ try {
             writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
           }
           for (const [part, keys] of [['far', out], ['near', band(.6, 1)]]) if (!part1 || part1 === part) cut(part, keys)
-          if (part1 && part1 !== 'waves') { note(); continue }
+          if (part1 && part1 !== 'waves' && part1 !== 'cast') { note(); continue }
           if (day === '0' && !part1) {
             const down = .6
             for (const hand of [0, 1, 2]) {
@@ -153,12 +154,13 @@ try {
               cut(`town${hand}`, band(.105, .097), spp(24), ['far.bin', ...out.map(k => `b${k}`), 'q=72'])
             }
           }
-          if (day === '0' && !part1) {
+          if (day === '0' && (!part1 || part1 === 'cast')) {
             const [top, foot] = band(.06, .27).map(k => Number(k.split('=')[1]))
             scene('cast', ['part=cast', `top=${top}`, `foot=${foot}`], spp(32))
             art('cast', 'cast.bin', file('cast'), '1.6')
             boxes.cast = [0, top, 1, Number((foot - top).toFixed(6))]
           }
+          if (part1 === 'cast') { note(); continue }
           // The waves the near part's own water melts into, a moment apart.
           const [top, foot] = band(.024, .27).map(k => Number(k.split('=')[1]))
           for (const wave of [1, 2, 3, 4, 5]) {
@@ -183,16 +185,16 @@ try {
     if (wants('cars')) {
       const [, , , frame, place] = frames['lake-*']
       const lean = ['q=70', 'thin=60']               // they are many, and seen small
-      const car = process.env.DREAM_CAR ?? ''       // one picture alone: 'side', 'tail', 'inside', 'flat', 'nose', 'sky'
+      const car = process.env.DREAM_CAR ?? ''       // one picture alone: 'side', 'tail', 'inside', 'flat', 'nose', 'light'
       const has = what => !car || car === what
       for (const [name, day, exposure, bloom] of hours) {
-        const light = [`exposure=${exposure}`, `bloom=${bloom}`], file = part => join(OUT, `car-${part}-${name}.webp`)
+        const light = [`exposure=${exposure}`, `bloom=${bloom}`], warm = `warm=${day === '0' ? .2 : 0}`, file = part => join(OUT, `car-${part}-${name}.webp`)
         heavens(day, frame, .4621, null, '.8')
         const seen = (part, metres, tall, points, rays, keys = []) => run(python, [join(HERE, 'scene.py'), `${part}.bin`, String(Math.round(metres * points)), String(Math.round(tall * points)), String(spp(rays)), day, ...frame, ...place, `part=${part}`, ...keys])
         for (const [who, lead, kind] of [['lead', 1, 0], ['a', 0, 0], ['b', 0, 1]]) {
           if (kind === 0 && has('side')) {
             seen('side', 16.82, 4.12, 88, 48, [`lead=${lead}`])
-            art('coach', 'side.bin', file(lead ? 'body' : 'side'), `lead=${lead}`, `dark=${day === '0' ? .034 : .06}`, ...light, ...lean)
+            art('coach', 'side.bin', file(lead ? 'body' : 'side'), `lead=${lead}`, warm, ...light, ...lean)
           }
           if (kind === 0 && has('flat')) {
             const flat = lead ? 'flat-lead' : 'flat'
@@ -208,16 +210,15 @@ try {
         }
         if (has('tail')) {
           seen('side', 16.82, 4.12, 88, 48, ['rear=1'])
-          art('coach', 'side.bin', file('tail'), 'rear=1', `dark=${day === '0' ? .010 : .030}`, ...light, ...lean)
+          art('coach', 'side.bin', file('tail'), 'rear=1', `dark=${day === '0' ? .010 : .030}`, warm, ...light, ...lean)
         }
-        if (has('sky')) art('gloss', 'env.bin', file('sky'), exposure, '1.5', day === '0' ? '.3' : '.7')
         if (has('nose')) {
           writeFileSync(join(work, 'nose.txt'), NOSE.join(' '))
           seen('nose', 6, 4.12, 84, 24)
           art('noses', 'nose.bin', file('nose0'), file('nose1'), String(NOSE.length), exposure)
         }
       }
-      if (has('sky')) art('shine', OUT)
+      if (has('light')) art('shine', OUT)
     }
     if (wants('lake')) for (const [name, day, exposure, bloom] of hours) {
       for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames)) {

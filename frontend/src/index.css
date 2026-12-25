@@ -38840,21 +38840,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 }
 
 /* The train: its cars stand in the frame's own perspective, each a window
-   on its side with what is in it slid behind the glass, and the sky it
-   gives back slid over it. */
+   on its side with what is in it slid behind the glass. */
 :root[data-skin="dream"] .tpr-lake__seen { left: 0; width: 100%; overflow: hidden; }
 :root[data-skin="dream"] :is(.tpr-lake__line, .tpr-lake__glare) { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 :root[data-skin="dream"] .tpr-lake__line { left: 50%; perspective-origin: 0 0; }
 :root[data-skin="dream"] .tpr-lake__car { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
 :root[data-skin="dream"] .tpr-lake__line img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
-:root[data-skin="dream"] :is(.tpr-lake__in, .tpr-lake__sky, .tpr-lake__nose) { will-change: transform; }
+:root[data-skin="dream"] :is(.tpr-lake__in, .tpr-lake__nose) { will-change: transform; }
 :root[data-skin="dream"] .tpr-lake__looks { position: absolute; inset: 0; will-change: opacity; }
-:root[data-skin="dream"] .tpr-lake__ceiling { position: absolute; background: linear-gradient(180deg, #ffe9bd, #dda968); }
+:root[data-skin="dream"] .tpr-lake__ceiling { position: absolute; background: linear-gradient(180deg, #fff8e6, #f6dcb0); }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__ceiling { background: linear-gradient(180deg, #e9eef0, #b4c0c8); }
-:root[data-skin="dream"] :is(.tpr-lake__cabin, .tpr-lake__gloss) { position: absolute; overflow: hidden; }
-/* It comes in as the nose, which has its own, goes out; and so at the tail. */
-:root[data-skin="dream"] .tpr-lake__car[data-window="body"] .tpr-lake__gloss { mask: linear-gradient(90deg, transparent 5%, #000 70%); }
-:root[data-skin="dream"] .tpr-lake__car[data-window="last"] .tpr-lake__gloss { mask: linear-gradient(270deg, transparent 14%, #000 30%); }
+:root[data-skin="dream"] .tpr-lake__cabin { position: absolute; overflow: hidden; }
 /* What the train lights: the beam, its piers and the water it goes by,
    each as much as it took in the scene; and the glare of its lamps. */
 :root[data-skin="dream"] .tpr-lake__glare { will-change: transform, opacity; }
@@ -38867,7 +38863,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    give it back too, whole and faint. */
 :root[data-skin="dream"] .tpr-lake__wet { mask: var(--lake-wave, none) 0 0 / 100% 100% no-repeat; opacity: 0.9; }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__wet { opacity: 0.45; }
-:root[data-skin="dream"] .tpr-lake__tiled { mask: linear-gradient(180deg, transparent 24%, #000 34%); opacity: 0.26; }
+:root[data-skin="dream"] .tpr-lake__tiled { opacity: 0.26; }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__tiled { opacity: 0.14; }
 :root[data-skin="dream"] .tpr-lake__lamp {
   width: calc(150 * var(--lake-u));

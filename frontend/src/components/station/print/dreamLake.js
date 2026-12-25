@@ -52,23 +52,35 @@ export const dreamName = theme => (theme === 'light' ? 'dream-day' : 'dream-nigh
 //
 // The rest is the picture's camera, so what moves in it moves in the same
 // place (DreamLake.jsx): `hz` the horizon down the frame, `lamp` the
-// lamp's light, `mills` the first mill's (as a tangent), and the `line`'s: `depth` its focal length, `k` the size
-// the train's pictures are laid out at (the nearest it is seen, or they
-// would be blown up), where the train comes in and has gone by (`from`,
-// `to`: metres up the line, print/dreamTrain.js), its `cars`, the seconds
-// the lake is left alone (`rest`), where the canvas drew it (`drawn`) and
-// where it is when the lake opens. `soft` is how much smaller than it is
+// lamp's light, `mills` the first mill's (as a tangent), and the `line`'s:
+// `depth` its focal length, `k` its units to the metre, where the train
+// comes in and has gone by (`from`, `to`: metres up the line,
+// print/dreamTrain.js), its `cars`, the seconds the lake is left alone
+// (`rest`), where the canvas drew it (`drawn`), where it is when the lake
+// opens, and how far before us the platform's edge is (`edge`, scene.py's).
+// `laid` is how a car is laid out as it comes, units to the metre along it
+// and up it, each from where its front is `upto` metres up the line: about
+// as big as it is seen there, never much more, or it glitters. `nose` is its
+// nose's. `soft` is how much smaller than it is
 // seen the clouds' strip is laid out: a texture is as big as its layout.
 export const LAKE = {
   phone: {
     name: '', x: 0, y: -43, w: 390, h: 844, dial: { disc: 98, halo: 114, fare: 128 }, lift: 1.6, soft: 1.6,
-    hz: 0.712, lamp: [0.0703, 0.604], mills: -0.155,
-    line: { depth: 420.3, k: 24, from: 84, to: -15, cars: 6, rest: 11, drawn: 6, opens: 27 },
+    hz: 0.712, lamp: [0.0706, 0.597], mills: -0.155,
+    line: {
+      depth: 420.3, k: 24, from: 84, to: -15, cars: 6, rest: 11, drawn: 6, opens: 27,
+      laid: [{ x: 6.2, y: 10 }, { upto: 18, x: 10, y: 17 }, { upto: 7.5, x: 15, y: 22 }],
+      nose: [{ x: 9.5, y: 9.5 }, { upto: 20, x: 24, y: 24 }],
+    },
   },
   desk: {
     name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 1.5,
-    hz: 0.742, lamp: [0.933, 0.6405], mills: -0.52,
-    line: { depth: 810, k: 44, from: 154, to: -22, cars: 7, rest: 11, drawn: 3.5, opens: 34 },
+    hz: 0.742, lamp: [0.933, 0.58], mills: -0.52,
+    line: {
+      depth: 810, k: 44, from: 154, to: -22, cars: 7, rest: 11, drawn: 3.5, opens: 34, edge: 11,
+      laid: [{ x: 11, y: 17 }, { upto: 18, x: 17, y: 28 }, { upto: 8, x: 25, y: 36 }, { upto: 0, x: 34, y: 41 }],
+      nose: [{ x: 17, y: 17 }, { upto: 24, x: 44, y: 44 }],
+    },
   },
 }
 
@@ -89,10 +101,10 @@ export const mills = device => MILLS.map(([round, far, rest]) => {
 /** How many moments of the clouds there are (scripts/dream-lake/build.mjs). */
 export const CLOUDS = 6
 
-// The train's: its sides, its tail and their sky, its nose, its people, near and far,
+// The train's: its sides, its tail, its nose, its people, near and far,
 // a moment and the next, and what the water and the tiles give back of it.
 const CAR = [
-  'body', 'side', 'tail', 'sky', 'nose0', 'nose1', 'wet', 'wet-lead', 'flat', 'flat-lead',
+  'body', 'side', 'tail', 'nose0', 'nose1', 'wet', 'wet-lead', 'flat', 'flat-lead',
   ...['lead', 'a', 'b'].flatMap(who => ['far', 'near0', 'near1'].map(depth => `${who}-${depth}`)),
 ].map(part => `car-${part}`)
 

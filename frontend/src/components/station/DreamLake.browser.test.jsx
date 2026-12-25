@@ -109,7 +109,7 @@ describe('Dream lake behind the gate', () => {
 
   it.each([['phone', 'dream-night'], ['phone', 'dream-day'], ['desk', 'dream-night'], ['desk', 'dream-day']])('moves by transform and opacity alone: %s, %s', async (device, look) => {
     const root = await lake(device, { look })
-    const night = look === 'dream-night', { cars } = LAKE[device].line
+    const night = look === 'dream-night', { cars, laid, nose } = LAKE[device].line
     // The waves and the clouds' other moments are fetched once the lake is up.
     await expect.poll(() => root.querySelectorAll('.tpr-lake__cloud').length, { timeout: 5000 }).toBe(CLOUDS)
     const moving = document.getAnimations().filter(a => root.contains(a.effect.target))
@@ -117,16 +117,16 @@ describe('Dream lake behind the gate', () => {
     expect(of('.tpr-lake__clouds')).toBe(1)
     expect(of('.tpr-lake__cloud')).toBe(CLOUDS)
     expect(of('.tpr-lake__wave')).toBe(5)
-    // The train, its nose and what the water gives back of it; by night what
-    // it lights too; on the desk, the tiles'.
-    expect(of('.tpr-lake__car')).toBe(1 + cars * (2 + (night ? 1 : 0) + (device === 'desk' ? 1 : 0)))
+    // The train and its nose, each of their layings carried and melted into
+    // the next, and what the water gives back of it; by night what it lights
+    // too; on the desk, the tiles'.
+    expect(of('.tpr-lake__car')).toBe(2 * (cars * laid.length + nose.length) + cars * (1 + (night ? 1 : 0) + (device === 'desk' ? 1 : 0)))
     expect(of('.tpr-lake__glare')).toBe(night ? 4 : 0)
     // In a car: what is far in it, its people a moment and the next, who
-    // look up, and the sky on it.
-    expect(of('.tpr-lake__in')).toBe(cars * 3)
-    expect(of('.tpr-lake__looks')).toBe(cars * 2)
-    expect(of('.tpr-lake__sky')).toBe(cars)
-    expect(of('.tpr-lake__nose')).toBe(3)
+    // look up; but down the line, where nobody is seen to.
+    expect(of('.tpr-lake__in')).toBe(cars * (3 * laid.length - 1))
+    expect(of('.tpr-lake__looks')).toBe(cars * 2 * (laid.length - 1))
+    expect(of('.tpr-lake__nose')).toBe(3 * nose.length)
     expect(of('.tpr-lake__star')).toBe(night ? 2 : 0)
     expect(of('.tpr-lake__gull')).toBe(night ? 0 : 5)
     // The mills turn at every hour, and by night each has its light.

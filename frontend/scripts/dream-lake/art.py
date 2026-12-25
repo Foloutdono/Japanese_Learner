@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import gaussian_filter as blur, map_coordinates, median_filter, zoom
+from scipy.ndimage import gaussian_filter as blur, median_filter, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import cg
 
@@ -186,93 +186,54 @@ def noses(f, even, odd, count, exposure=1., q=74):
 FRONT = 1.75
 
 
+# How long it takes, past the joint, to go out over the next one.
+OVER = .35
+
 # Where the last car's tail begins, from its front: the cab's back wall.
 TAIL = 11.2
 
 
-def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, q=70, thin=60):
-    """A car's side (scene.py's `side`), with what joins it to the next: past
-    its tail a pleated bellows, as far as the gap, along the tail's own curve;
-    and, but for the lead, its front, which the one before it curves over. The
-    last (`rear`) has nobody behind it: past its cab's back wall it is a nose
-    that looks the other way, with its own sky on it, and nothing seen through."""
+def coach(f, out, lead=0., rear=0., exposure=1., bloom=0., dark=.012, warm=0., q=70, thin=60):
+    """A car's side (scene.py's `side`), as far as the next: what joins them is
+    on it, and there it goes out over the front of that one, which is carried
+    on under it. The last (`rear`) has nobody behind it: past its cab's back
+    wall it is a nose that looks the other way, and nothing seen through. Lit
+    within, its windows light the air before them (`warm`)."""
     x = load(f)
     h, w = x.shape[:2]
     points = w / (maglev.LEN + maglev.GAP)
-    gap = maglev.GAP * points
-    xx = np.arange(w)[None, :]
-    on = x[..., 3] > .5
-    rows = np.flatnonzero(on[:, :w // 2].any(1) & on[:, w // 2:].any(1))
-    tail = np.zeros(h)
-    tail[rows] = [np.flatnonzero(on[r])[-1] + 1 for r in rows]
-    tail[rows] = blur(median_filter(tail[rows], 5), 1.2)
-    far = xx - tail[:, None]                                    # past the tail, in points
-    t = np.clip(far / gap, 0, 1)
-    pleat = .55 + .45 * np.cos(far * 2 * np.pi / (points * .085))
-    high = 1 - np.arange(h)[:, None] / h
-    tone = dark * (.35 + 1.5 * high ** 2) * pleat * (.45 + .55 * t)
-    a = np.clip(far + 1.5, 0, 1) * np.clip(gap - far, 0, 1)
-    head, foot = rows[0] + .10 * points, rows[-1] - .07 * points  # a hand smaller than the car
-    a = a * smooth(head - 1, head + 1, np.arange(h))[:, None] * smooth(foot + 1, foot - 1, np.arange(h))[:, None]
-    joint = np.dstack([tone * a * k for k in (.85, 1., 1.25)] + [a])
+    row, end = load(f'{f}.tail')[0].T * points
+    tail = np.interp(np.arange(h) + .5, row, end)[:, None]     # where a car ends, each of its rows
     if rear:
-        t = smooth(TAIL - .2, TAIL + 2.6, xx / points)[..., None]
-        x = x * (1 - t) + load(f + '.round') * t
         a = np.clip(x[..., 3:], 0, 1)
-        shut = np.where(xx[..., None] > TAIL * points, np.clip(a / .6, 0, 1), a)
+        shut = np.where(np.arange(w)[None, :, None] > TAIL * points, np.clip(a / .6, 0, 1), a)
         x = np.concatenate([x[..., :3] + (shut - a) * dark, shut], -1)
     else:
-        x = x + joint * (1 - np.clip(x[..., 3:], 0, 1))
+        past = (np.arange(w)[None] - tail) / points
+        # Its bellows, as dark as they are where they are seen, on to the next.
+        on = smooth(.01, .03, past) * smooth(.10, .08, past) * x[..., 3]
+        fold = blur((x[..., :3] * on[..., None]).sum(1), (2, 0)) / np.maximum(blur(on.sum(1), 2), 1e-3)[:, None]
+        deep = np.clip(past * points + 1.5, 0, 1) * (past < maglev.GAP + .1) * (x[..., 3].max(1) > .5)[:, None]
+        deep = deep * (1 - np.clip(x[..., 3], 0, 1))
+        x = x + np.dstack([fold[:, None] * (deep * (1 - .45 * smooth(0, maglev.GAP, past)))[..., None], deep])
+        # And there it goes out, by its picture's edge.
+        over = np.clip(w / points - tail / points - maglev.GAP, .06, OVER)
+        x = x * smooth(maglev.GAP + over, maglev.GAP, past)[..., None]
     if not lead:
         ahead = round(FRONT * points)
         front = np.repeat(x[:, 2:6].mean(1, keepdims=True), ahead, 1)
-        under = np.arange(ahead)[None] + w - ahead - tail[:, None]
-        front = front * np.clip(under - gap * .4, 0, 1)[..., None]
+        # Never behind the glass of the one before it.
+        front = front * np.clip(np.arange(ahead)[None] + w - ahead - tail, 0, 1)[..., None]
         x = np.concatenate([front, x], 1)
         x[:, ahead:ahead + 2] = x[:, ahead + 2:ahead + 3]       # no seam between the two
     y, a = own(x, exposure, bloom)
+    if warm:
+        zs = maglev.TOP + .10 - (np.arange(h) + .5) / points
+        along = (np.arange(x.shape[1]) - (0 if lead else ahead)) / points
+        pane = np.clip(1 - x[..., 3] / .5, 0, 1) * ((zs > maglev.SILL - .8) & (zs < maglev.HEAD))[:, None] * ((along > (4.5 if lead else 0)) & (along < (TAIL if rear else maglev.LEN)))
+        veil = (warm * sum(blur(pane, r * points / 88) for r in (3, 9, 24)) / 3 * (a > .01))[..., None]
+        y, a = y * (1 - veil) + veil * np.array([1., .88, .68]), a * (1 - veil[..., 0]) + veil[..., 0]
     lay(y, a, out, q, 0., 1., whole=True, thin=thin)
-
-
-# From where to where round us, in degrees right of ahead, the train's side
-# can be a mirror of (dreamTrain.js has the same).
-MIRRORS = (5., 130.)
-
-
-def gloss(env, out, exposure=1., gain=1., glass=1.):
-    """What the train's side gives back of the sky as it goes by: a strip as
-    high as it is and as long as all it can mirror, which stands still while
-    the train slides under it. Its crown has the sky, its middle the shore,
-    its skirt the lake. `glass` is how much of it its windows give: by night
-    what is lit within is brighter."""
-    e = load(env)
-    h, w = e.shape[:2]
-    e = blur(e, (h / 260, w / 520, 0), mode=('nearest', 'wrap', 'nearest'))
-    x, z = maglev.section().T
-    dx, dz = np.gradient(x), np.gradient(z)
-    l = np.hypot(dx, dz)
-    H, W = 128, 768
-    zs = maglev.SPAN[1] - (np.arange(H) + .5) / H * (maglev.SPAN[1] - maglev.SPAN[0])
-    # Which way it faces: out, and up.
-    no, nu = np.interp(zs, z, dz / l)[:, None], np.interp(zs, z, -dx / l)[:, None]
-    az = np.radians(MIRRORS[0] + (np.arange(W) + .5) / W * (MIRRORS[1] - MIRRORS[0]))[None]
-    turn = np.clip(np.radians(122.8) - az, -1.4, 1.4)
-    up = (zs[:, None] - .3) / 19 * np.cos(turn)
-    into = np.cos(turn) * no - up * nu
-    el = np.arctan2(up + 2 * into * nu, np.hypot(-np.cos(turn) + 2 * into * no, np.sin(turn)))
-    at = lambda el_: np.stack([map_coordinates(e[..., c], [np.clip((.5 - el_ / np.pi) * h - .5, 0, h - 1), np.broadcast_to(((az / (2 * np.pi) + .25) % 1) * w, el_.shape)], order=1, mode='grid-wrap') for c in range(3)], -1)
-    sky = at(np.abs(el))
-    # The lake is the sky again, darker; between the two, the far hills.
-    lake = smooth(.004, -.02, el)[..., None]
-    c = sky * (1 - lake) + (sky * .42 + sky.mean((0, 1)) * [.10, .20, .26]) * lake
-    hill = np.exp(-((el - .022) / .020) ** 2)[..., None]
-    c = c * (1 - .72 * hill)
-    fres = .045 + .955 * (1 - np.clip(into / np.sqrt(1 + up ** 2), 0, 1)) ** 5
-    c = c * (fres * gain * smooth(maglev.TOP + .02, maglev.TOP - .22, zs)[:, None] * smooth(maglev.LOW - .02, maglev.LOW + .12, zs)[:, None])[..., None]
-    pane = smooth(maglev.SILL - .14, maglev.SILL + .02, zs) * smooth(maglev.HEAD + .14, maglev.HEAD - .02, zs)
-    c = c * (1 - (1 - glass) * pane)[:, None, None]
-    y = srgb(shoulder(c * exposure))
-    lay(y, y[..., 0] * 0, out, 84, 0., 1., whole=True)
 
 
 def cast(f, out, gain=1.):
@@ -561,8 +522,6 @@ if __name__ == '__main__':
         cast(args[0], args[1], float(args[2]))
     elif what == 'noses':
         noses(*args)
-    elif what == 'gloss':
-        gloss(args[0], args[1], *(float(a) for a in args[2:]))
     elif what == 'shine':
         shine(args[0])
     elif what == 'ripple':
