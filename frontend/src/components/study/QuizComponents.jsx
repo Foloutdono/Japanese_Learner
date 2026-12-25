@@ -4,7 +4,7 @@ import { playClick, playFlip, playArrival } from '../../lib/audio'
 import { Readings, ReadingGroup, ReadingShares } from './Readings'
 import { ReadingsHelp } from './ReadingsHelp'
 import { countUse } from '../../lib/screenTrail'
-import { glossParts } from './gloss'
+import { formatGlossLine, glossParts, shortGlosses } from './gloss'
 import { Loading } from '../ui/Loading'
 import { DictionaryLookupSheet, SpeakIcon, speakJapanese } from '../dictionary/DictionaryDetail'
 import { BreakdownSheet } from './BreakdownSheet'
@@ -164,12 +164,15 @@ export function MCQButton({ choice, display, correct, selected, answered, onClic
 
 // ── MCQ choices list ───────────────────────────────────────
 // `formatChoice` is an optional display transform for the choice text
-// — screens whose options are meanings pass formatGlossLine so a
-// packed "to appear,to leave" reads properly, while screens whose
-// options are kanji or romaji pass nothing and are left untouched.
+// (a grammar pattern's furigana); options that are kanji or romaji pass
+// nothing and are left untouched. `glosses` says the options are
+// meanings: a packed "to appear,to leave" reads properly, cut to the
+// glosses a row has room for while it is asked (shortGlosses), and
+// answered, the rows that stay say theirs whole, since the card does
+// not repeat the answer.
 // Only the rendered text changes; `choices`/`correct` stay raw for
 // keying and grading (see MCQButton).
-export function MCQGrid({ choices, correct, selected, answered, onAnswer, formatChoice }) {
+export function MCQGrid({ choices, correct, selected, answered, onAnswer, formatChoice, glosses = false }) {
   const cramped = useIsCramped()
   const desk = useDesk()
 
@@ -194,13 +197,19 @@ export function MCQGrid({ choices, correct, selected, answered, onAnswer, format
     return () => window.removeEventListener('keydown', handler)
   }, [choices, answered, onAnswer])
 
+  const short = glosses && !answered ? shortGlosses(choices) : null
+  const shown = (choice, i) => {
+    if (glosses) return short?.[i] ?? formatGlossLine(choice)
+    return formatChoice ? formatChoice(choice) : choice
+  }
+
   return (
-    <div className="mcq-list">
+    <div className={`mcq-list${glosses ? ' mcq-list--glosses' : ''}`}>
       {choices.map((choice, i) => (
         <MCQButton
           key={choice}
           choice={choice}
-          display={formatChoice ? formatChoice(choice) : choice}
+          display={shown(choice, i)}
           correct={correct}
           selected={selected}
           answered={answered}

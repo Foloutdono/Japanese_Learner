@@ -14,6 +14,7 @@ export default {
   // The picker's sample: the one word that tells this Spanish from the other.
   languageSample: 'Añadir',
   gateModeAdd: mode => `Añadir «${mode}» a Hoy`,
+  newCardsTake: 'Añadirlas a hoy',
   deskKeyAddReading: 'añade una lectura',
   readingsAdd: 'añadir una lectura',
   analyzerDoorSub: 'Texto, una foto, un vídeo, una canción',

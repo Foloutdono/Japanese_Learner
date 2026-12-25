@@ -238,7 +238,7 @@ function sweepStaleCaches() {
  *   refill de-dup below would silently drop whichever of the two arrived
  *   second, and the learner would never be asked it.
  * @param {number} [fetchTimeoutMs=10000]
- * @param {(cards: {card_id: string, mode: string}[], signal: AbortSignal) => Promise<{card_id: string, mode: string}[]>} [checkCached]
+ * @param {(cards: {card_id: string, mode: string, stage?: string}[], signal: AbortSignal) => Promise<{card_id: string, mode: string}[]>} [checkCached]
  *   Asked before a saved queue is resumed: resolves to the saved cards
  *   that have been answered since and are not due again, which are
  *   dropped. Without it the saved queue replays exactly as it was
@@ -476,7 +476,7 @@ export function useCardSession({
     }, CHECK_WAIT_MS)
 
     const asked = cards
-      .map(c => ({ card_id: c.card_id, mode: c.mode ?? mode }))
+      .map(c => ({ card_id: c.card_id, mode: c.mode ?? mode, stage: c.stage }))
       .filter(c => typeof c.mode === 'string' && c.mode.length > 0)
 
     Promise.resolve()

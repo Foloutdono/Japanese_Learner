@@ -128,6 +128,28 @@ export function glossesWithin(parts, room) {
   return parts.slice(0, kept)
 }
 
+// What a choice says of its meaning while it is asked: the whole glosses
+// that stand on two lines of a phone. A kanji carries up to a dozen, and
+// four choices of five lines each ran past the row and past the screen.
+const CHOICE_ROOM = 56
+
+/** A question's meanings, each cut to what a choice has room for, in the
+ *  order given. Two that would then read alike keep on until they part:
+ *  a choice has to be told from the others by what it says. */
+// eslint-disable-next-line react-refresh/only-export-components -- shortGlosses is a data helper MCQGrid builds on; not a component.
+export function shortGlosses(meanings, room = CHOICE_ROOM) {
+  const parts = meanings.map(glossParts)
+  const kept = parts.map(p => glossesWithin(p, room).length)
+  const lines = () => parts.map((p, i) => p.slice(0, kept[i]).join(' · '))
+  for (;;) {
+    const now = lines()
+    const alike = parts.flatMap((p, i) => (
+      kept[i] < p.length && now.some((line, j) => j !== i && line === now[i]) ? [i] : []))
+    if (!alike.length) return now
+    for (const i of alike) kept[i] += 1
+  }
+}
+
 // ── Senses that say the same thing ─────────────────────────
 // JMdict files a word under several senses, and two of them can carry
 // an identical gloss list and differ only by a frequency or usage tag:

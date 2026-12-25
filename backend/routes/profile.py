@@ -162,8 +162,9 @@ def _init_db() -> None:
                 # 回復運転 — the review plan (plan 217): the learner's
                 # own ceiling on the day's reviews, a catch-up chosen
                 # on the comeback sheet, "all of them now" said on a
-                # day, and an absence declared ahead. All NULL is the
-                # gate as it always was. See core/review_plan.py.
+                # day, an absence declared ahead, and the last day whose
+                # new cards were left out of it (plan 362). All NULL is
+                # the gate as it always was. See core/review_plan.py.
                 *review_plan.COLUMNS,
                 # 増発 — the new cards a catch-up left behind (plan 343):
                 # the pause's first day, the offer made when it ended,

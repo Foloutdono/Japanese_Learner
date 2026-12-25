@@ -532,7 +532,7 @@ export default function KanjiRun({ session }) {
               <MCQGrid
                 choices={(card.hints?.indice_1 ?? []).map(c => isKjToM ? c.meaning : c.kanji)}
                 correct={isKjToM ? card.meaning : card.kanji}
-                formatChoice={isKjToM ? formatGlossLine : undefined}
+                glosses={isKjToM}
                 selected={selected} answered={answered} onAnswer={onMCQAnswer}
               />
             )}

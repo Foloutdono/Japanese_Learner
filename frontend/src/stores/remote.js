@@ -41,6 +41,16 @@ export function peekStore(path) {
   return byPath.get(path)?.peek() ?? null
 }
 
+/** Seed the store that answers `path`, and ask it again after any request
+ *  in flight (its own seed and refreshAfter): Today's day moved by a
+ *  module every gate mounts (stores/newCards, plan 362). */
+export function seedStore(path, data) {
+  byPath.get(path)?.seed(data)
+}
+export function refetchStore(path) {
+  return byPath.get(path)?.refreshAfter() ?? Promise.resolve()
+}
+
 export function createRemoteStore(path, { ttlMs = 30_000 } = {}) {
   let cache = null
   let cacheAt = 0

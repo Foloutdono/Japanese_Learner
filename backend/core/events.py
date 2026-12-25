@@ -489,14 +489,16 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # recap opened from it, or the stub closed.
         # mailbox (plan 347): the envelope beside the gear opened, and a
         # letter's own door taken.
+        # new_cards (plan 362): the day's new cards left out of it, or
+        # taken, from Today's hand of cards, the services or a day done.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap", "mailbox"}),
+                              "rush", "recap", "mailbox", "new_cards"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
-                              "notice", "share", "choose"}),
+                              "notice", "share", "choose", "take", "leave"}),
     },
     "mission_done":    {"scope": frozenset({"day", "week", "bonus", "discovery", "achievement"}),
                         "kind": _MISSION_KINDS},
