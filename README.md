@@ -103,7 +103,7 @@ Tsuji is organised into five tabs.
 - **Kanji:** 2,212 characters by level, with stroke-order diagrams. Read
   them, then write them from memory. You can also study by radical, one
   family of characters at a time.
-- **Grammar:** 677 points from N5 to N1, each with a written lesson (what it
+- **Grammar:** 717 points from N5 to N1, each with a written lesson (what it
   attaches to, what it does, how it differs from its neighbours) and example
   sentences.
 - **Decks:** your own cards, typed in or imported from a spreadsheet, and
@@ -150,11 +150,11 @@ All content is organised by JLPT level:
 | Level | Vocabulary | Kanji | Grammar points |
 |---|---:|---:|---:|
 | N5 | 675 | 103 | 100 |
-| N4 | 642 | 144 | 133 |
-| N3 | 1,771 | 366 | 148 |
-| N2 | 1,767 | 367 | 148 |
-| N1 | 3,235 | 1,232 | 148 |
-| **Total** | **8,090** | **2,212** | **677** |
+| N4 | 642 | 144 | 142 |
+| N3 | 1,771 | 366 | 158 |
+| N2 | 1,767 | 367 | 158 |
+| N1 | 3,235 | 1,232 | 159 |
+| **Total** | **8,090** | **2,212** | **717** |
 
 - Every grammar lesson was drafted with AI, then reviewed continually by AI
   agents whose job is to find its errors. Each example sentence is checked

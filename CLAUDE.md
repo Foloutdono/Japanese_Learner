@@ -304,7 +304,12 @@ runtime purpose.
   substring gate too (`difficulty.GATE_BLIND`). An adverb or a conjunction
   that gains a point is still one word with its card
   (`analysis._CONJUNCTION_POINTS`, `_ADVERB_POINTS`): a point written on
-  its pieces stops the fold, and the word's card went dark. A `why` names a
+  its pieces stops the fold, and the word's card went dark. A word that
+  links two sentences and is also an ordinary phrase (そこで, "so" or
+  "there"; なのに at a sentence's head or after a noun) is read off what
+  stands before it, and is refused where that names a place or ends no
+  sentence. An adverb that asks for an ending (ほとんど〜ない, つい〜てしまう)
+  is the point only where the ending closes its own clause. A `why` names a
   choice by what it says, since every choice is shuffled.
 - **A breakdown rule is held to text it was not written for (plan
   272).** A rule found on one sentence is decided by what any sentence

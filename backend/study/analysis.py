@@ -1554,7 +1554,9 @@ _OWN_FORM_POINTS = frozenset({"い形容詞／な形容詞", "〜く／〜に（
                               # (a compound verb the pool holds whole is its word
                               # too: もつれ込む, 振り込む, 駆け出す, plan 272)
                               "〜こむ", "〜出す", "〜かける", "〜きる", "〜直す", "〜かねる",
-                              "〜はじめる／〜おわる／〜つづける"})
+                              "〜はじめる／〜おわる／〜つづける",
+                              # (溶きほぐし、混ぜる: 溶きほぐす's stem, plan 364)
+                              "連用形 〜、〜"})
 
 _MONTHS_EN = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
               "October", "November", "December")
@@ -1627,13 +1629,21 @@ def _date_dict(run: list, month: int, day: int) -> dict:
 # The catalogue's conjunctions, each a point written as the word itself.
 _CONJUNCTION_POINTS = frozenset({"そして", "それから", "しかし", "だから", "それで", "それに", "ところで",
                                  "または", "ところが", "つまり", "でも／だけど", "それでも", "すると",
-                                 "したがって", "ただし", "すなわち", "あるいは"})
+                                 "したがって", "ただし", "すなわち", "あるいは",
+                                 # (plan 364, and the adverbs cut the same way)
+                                 "それなら", "それなのに", "そのため", "そこで", "しかも", "それとも", "なぜなら",
+                                 "だからといって", "かといって", "ちなみに", "どうやら", "できるだけ／なるべく"})
+
+# (...and how talk says them)
+_CONJUNCTIONS_SAID = {"だからといって": ("だからって", "だからと言って"), "それなのに": ("なのに",), "それなら": ("そんなら", "それならば"),
+                      "なぜなら": ("なぜならば",), "できるだけ／なるべく": ("出来るだけ",)}
 
 
 # The adverbs of a point a negative closes that the tokenizer cuts in two
 # (plan 364): the point is written on them and on the negative, and each is
 # still one word with its card, no 必ず "without fail" and a しも.
-_ADVERB_POINTS = {"必ずしも〜ない": ("必ずしも", "かならずしも"), "めったに〜ない": ("滅多に", "めったに")}
+_ADVERB_POINTS = {"必ずしも〜ない": ("必ずしも", "かならずしも"), "めったに〜ない": ("滅多に", "めったに"),
+                  "一概に〜ない": ("一概に", "いちがいに")}
 
 
 def _adverb_runs(morphemes: list, grammar: list[dict]) -> dict[int, tuple]:
@@ -1664,7 +1674,8 @@ def _conjunction_runs(morphemes: list, grammar: list[dict]) -> dict[int, int]:
         s, e = g["segments"][0]
         inside = [j for j, m in enumerate(morphemes) if s <= m.start and m.end <= e]
         if len(inside) >= 2 and morphemes[inside[0]].start == s and morphemes[inside[-1]].end == e \
-                and "".join(morphemes[j].surface for j in inside) in g["pattern"].split("／"):
+                and "".join(morphemes[j].surface for j in inside) in (
+                    *g["pattern"].split("／"), *_CONJUNCTIONS_SAID.get(g["pattern"], ())):
             runs[inside[0]] = len(inside)
     return runs
 
@@ -1904,8 +1915,13 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
         if i in conjunctions:
             n = conjunctions[i]
             run = morphemes[i:i + n]
-            card = kana_card("".join(m.surface for m in run))
-            token = _compound_dict(run, *card) if card else _joined_dict(run, "conjunction")
+            said = "".join(m.surface for m in run)
+            card = kana_card("できるだけ" if said == "出来るだけ" else said)
+            # (...or the dictionary's, whose spelling may hold a kanji: 因みに)
+            rows = [] if card else jmdict_db.by_kana(said, 2)
+            row = rows[0] if len(rows) == 1 and jmdict_fr.pool_line(rows[0]["kanji"], rows[0]["kana"]) else None
+            token = _compound_dict(run, *card) if card else (
+                _pool_compound_dict(run, row) if row else _joined_dict(run, "conjunction"))
             token["pos"] = "conjunction"
             tokens.append(token)
             i += n

@@ -109,7 +109,7 @@ Tsuji est organisé en cinq onglets.
 - **Kanji** : 2 212 caractères par niveau, avec l’ordre des traits. Vous
   les lisez, puis vous les écrivez de mémoire. Vous pouvez aussi étudier par
   radical, une famille de caractères à la fois.
-- **Grammaire** : 677 points du N5 au N1. Chacun a une leçon rédigée (à
+- **Grammaire** : 717 points du N5 au N1. Chacun a une leçon rédigée (à
   quoi il s’attache, ce qu’il fait, en quoi il diffère de ses voisins) et
   des phrases d’exemple.
 - **Decks** : vos propres cartes, saisies à la main ou importées d’un
@@ -161,11 +161,11 @@ Tout le contenu est classé par niveau du JLPT :
 | Niveau | Vocabulaire | Kanji | Points de grammaire |
 |---|---:|---:|---:|
 | N5 | 675 | 103 | 100 |
-| N4 | 642 | 144 | 133 |
-| N3 | 1 771 | 366 | 148 |
-| N2 | 1 767 | 367 | 148 |
-| N1 | 3 235 | 1 232 | 148 |
-| **Total** | **8 090** | **2 212** | **677** |
+| N4 | 642 | 144 | 142 |
+| N3 | 1 771 | 366 | 158 |
+| N2 | 1 767 | 367 | 158 |
+| N1 | 3 235 | 1 232 | 159 |
+| **Total** | **8 090** | **2 212** | **717** |
 
 - Chaque leçon de grammaire a été rédigée avec l’IA, puis est relue en
   continu par des agents IA chargés d’y trouver des erreurs. Chaque phrase

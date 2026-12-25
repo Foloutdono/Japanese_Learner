@@ -1123,7 +1123,7 @@ GOLD = {
     # (a definition's ことだ is no advice, plan 319: こと and だ)
     "友情とは、困った時に助け合うことだ。": {("〜とは", "とは"), ("た形 〜た", "た"), ("〜とき", "時"), ("に", "に"),
                                              ("〜あう", "合う"), ("〜こと", "こと"), ("です／だ", "だ")},
-    "まさか彼が犯人だとは。": {("が", "が"), ("です／だ", "だ"), ("〜とは", "とは")},
+    "まさか彼が犯人だとは。": {("まさか", "まさか"), ("が", "が"), ("です／だ", "だ"), ("〜とは", "とは")},
     "何とか間に合った。": {("た形 〜た", "た")},
     "りんごとかバナナとかが好きだ。": {("〜とか", "とか"), ("が", "が"), ("〜が好きです", "が好きだ"), ("です／だ", "だ")},
     "コーヒーか紅茶か、どちらがいいですか。": {("か", "か"), ("〜か〜か", "か紅茶か"), ("が", "が"), ("です／だ", "です")},
@@ -2942,9 +2942,11 @@ class SaidAndSufferedTests(unittest.TestCase):
 
 
 def _on(sentence: str, piece: str) -> set[str]:
-    """The points lit on the られ of `piece` (its last occurrence)."""
+    """The points lit on the られ of `piece` (its last occurrence), the
+    link the whole verb makes before a comma aside (感じられ、, plan 364)."""
     at = sentence.rindex(piece) + piece.index("られ")
-    return {h["pattern"] for h in grammar_detect.hits(sentence) if any(a <= at < b for a, b in h["segments"])}
+    return {h["pattern"] for h in grammar_detect.hits(sentence)
+            if any(a <= at < b for a, b in h["segments"])} - {"連用形 〜、〜"}
 
 
 _PASSIVE, _POTENTIAL = "受身形 〜られる", "可能形 〜(ら)れる"
@@ -3398,7 +3400,12 @@ class AConstructionOwnsItsPieceTests(unittest.TestCase):
     by a blank or not) is no 〜てみる."""
 
     def test_the_piece_is_the_constructions(self) -> None:
+        # (だからといって opening a sentence is a point of its own, plan 364)
         found = found_in("だからといって、数字を捨ててしまえばそれまでだ。")
+        self.assertIn("だからといって", found)
+        self.assertNotIn("〜からといって", found)
+        self.assertNotIn("だから", found)
+        found = found_in("子どもだからといって、何をしてもいいわけではない。")
         self.assertIn("〜からといって", found)
         self.assertNotIn("だから", found)
         for sentence in ("その習慣は、日本全国＿＿＿わたって見られる。", "その習慣は、日本全国にわたって見られる。"):

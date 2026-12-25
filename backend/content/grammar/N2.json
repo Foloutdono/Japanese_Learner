@@ -3126,6 +3126,374 @@
     }
   },
   {
+    "pattern": "ただし",
+    "structure": "sentence。 + ただし、 + condition ・ exception",
+    "structure_fr": "phrase。 + ただし、 + condition ・ exception",
+    "structure_es": "oración。 + ただし、 + condición ・ excepción",
+    "structure_id": "kalimat。 + ただし、 + syarat ・ pengecualian",
+    "meaning": {
+      "en": "however, provided that: it adds a condition or an exception to what was granted",
+      "fr": "toutefois, à condition que : ajoute une condition ou une exception à ce qui est accordé",
+      "es": "eso sí, con la condición de que: añade una condición o excepción a lo concedido",
+      "id": "namun, dengan syarat: menambahkan syarat atau pengecualian pada yang sudah diizinkan"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "A rule is given, then **ただし** limits it: 入場は無料です。**ただし**、子どもは親と一緒に入ってください. The first sentence stays true; only its edges are drawn.",
+        "fr": "Une règle est posée, puis **ただし** la limite : 入場は無料です。**ただし**、子どもは親と一緒に入ってください. La première phrase reste vraie ; on en trace seulement les bords.",
+        "es": "Se da una regla y **ただし** la limita: 入場は無料です。**ただし**、子どもは親と一緒に入ってください. La primera oración sigue siendo cierta; solo se marcan sus límites.",
+        "id": "Aturan diberikan, lalu **ただし** membatasinya: 入場は無料です。**ただし**、子どもは親と一緒に入ってください. Kalimat pertama tetap berlaku; hanya batasnya yang digambar."
+      },
+      {
+        "kind": "use",
+        "en": "- Notices: 年中無休。ただし、一月一日を除く.\n- Permission with a string: 行ってもいい。ただし、六時までに帰ること.\n- Contracts and small print.",
+        "fr": "- Les avis : 年中無休。ただし、一月一日を除く.\n- Une permission conditionnelle : 行ってもいい。ただし、六時までに帰ること.\n- Contrats et petites lignes.",
+        "es": "- Avisos: 年中無休。ただし、一月一日を除く.\n- Un permiso con condición: 行ってもいい。ただし、六時までに帰ること.\n- Contratos y letra pequeña.",
+        "id": "- Pengumuman: 年中無休。ただし、一月一日を除く.\n- Izin bersyarat: 行ってもいい。ただし、六時までに帰ること.\n- Kontrak dan catatan kecil."
+      },
+      {
+        "kind": "careful",
+        "en": "It doesn't oppose two facts. « It's cheap, but it's bad » is しかし or でも, not ただし.",
+        "fr": "Il n'oppose pas deux faits. « C'est bon marché, mais mauvais » est しかし ou でも, pas ただし.",
+        "es": "No opone dos hechos. «Es barato, pero malo» es しかし o でも, no ただし.",
+        "id": "Tidak mempertentangkan dua fakta. \"Murah, tetapi jelek\" adalah しかし atau でも, bukan ただし."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "しかし",
+        "en": "しかし turns against what was said; ただし keeps it and adds a limit.",
+        "fr": "しかし s'oppose à ce qui est dit ; ただし le garde et y met une limite.",
+        "es": "しかし se opone a lo dicho; ただし lo mantiene y le pone un límite.",
+        "id": "しかし berbalik melawan yang dikatakan; ただし mempertahankannya dan memberi batas."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "外で遊んでもいいよ。ただし、暗くなる前に帰ること。",
+        "en": "You may play outside, provided you're home before dark.",
+        "fr": "Tu peux jouer dehors, à condition de rentrer avant la nuit.",
+        "es": "Puedes jugar afuera, con la condición de volver antes de que oscurezca.",
+        "id": "Boleh main di luar, asalkan pulang sebelum gelap.",
+        "register": "casual"
+      },
+      {
+        "jp": "参加費は無料です。ただし、飲み物代は別です。",
+        "en": "Taking part is free. Drinks, however, are extra.",
+        "fr": "La participation est gratuite. Les boissons, toutefois, sont en plus.",
+        "es": "La participación es gratis. Eso sí, las bebidas se pagan aparte.",
+        "id": "Ikut serta gratis. Namun, minuman dibayar terpisah."
+      },
+      {
+        "jp": "毎日開いています。ただし、雪の日は休みです。",
+        "en": "We are open every day, except when it snows.",
+        "fr": "Nous sommes ouverts tous les jours, sauf quand il neige.",
+        "es": "Abrimos todos los días, salvo cuando nieva.",
+        "id": "Kami buka tiap hari, kecuali saat bersalju."
+      },
+      {
+        "jp": "辞書を使ってもかまいません。ただし、紙のものに限ります。",
+        "en": "You may use a dictionary, but only a paper one.",
+        "fr": "Vous pouvez utiliser un dictionnaire, mais uniquement sur papier.",
+        "es": "Puede usar diccionario, pero solo en papel.",
+        "id": "Boleh memakai kamus, tetapi hanya yang cetak."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The rule stands; its limit follows",
+            "fr": "La règle tient ; sa limite suit",
+            "es": "La regla vale; sigue su límite",
+            "id": "Aturannya berlaku; batasnya menyusul"
+          },
+          "jp": "写真をとってもいいです。ただし、フラッシュは使えません。",
+          "tr": {
+            "en": "You may take photos. Flash, however, is not allowed.",
+            "fr": "Vous pouvez prendre des photos. Le flash, toutefois, est interdit.",
+            "es": "Puede sacar fotos. Eso sí, sin flash.",
+            "id": "Boleh memotret. Namun, lampu kilat dilarang."
+          },
+          "ask": {
+            "en": "What may a visitor do?",
+            "fr": "Que peut faire un visiteur ?",
+            "es": "¿Qué puede hacer un visitante?",
+            "id": "Apa yang boleh dilakukan pengunjung?"
+          },
+          "choices": [
+            {
+              "en": "Take photos, without the flash.",
+              "fr": "Photographier, sans flash.",
+              "es": "Sacar fotos, pero sin flash.",
+              "id": "Memotret tanpa lampu kilat."
+            },
+            {
+              "en": "Take no photos of any kind.",
+              "fr": "Aucune photo, en aucun cas.",
+              "es": "No sacar ninguna foto.",
+              "id": "Tidak memotret sama sekali."
+            },
+            {
+              "en": "Use the flash, if it is dark.",
+              "fr": "Le flash, s'il fait sombre.",
+              "es": "Usar flash si está oscuro.",
+              "id": "Memakai kilat kalau gelap."
+            }
+          ],
+          "why": {
+            "en": "ただし does not take the permission back; it draws its edge.",
+            "fr": "ただし ne retire pas la permission ; il en trace le bord.",
+            "es": "ただし no retira el permiso; marca su límite.",
+            "id": "ただし tidak mencabut izinnya; hanya memberi batas."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "lines": [
+          {
+            "who": "me",
+            "jp": "この自転車、何日借りられますか。",
+            "en": "How many days can I rent this bike for?",
+            "fr": "Combien de jours puis-je louer ce vélo ?",
+            "es": "¿Cuántos días puedo alquilar esta bicicleta?",
+            "id": "Sepeda ini bisa disewa berapa hari?"
+          },
+          {
+            "who": "them",
+            "jp": "一週間までです。ただし、毎日五時までに一度お持ちください。",
+            "en": "Up to a week. You must, however, bring it by before five each day.",
+            "fr": "Une semaine au plus. Mais il faut la rapporter chaque jour avant cinq heures.",
+            "es": "Hasta una semana. Eso sí, tráigala cada día antes de las cinco.",
+            "id": "Sampai seminggu. Namun, tiap hari harus dibawa ke sini sebelum jam lima."
+          }
+        ],
+        "them": {
+          "en": "The clerk",
+          "fr": "L'employé",
+          "es": "El empleado",
+          "id": "Petugas"
+        },
+        "note": {
+          "en": "Yes first, then the string attached.",
+          "fr": "D'abord oui, puis la condition.",
+          "es": "Primero el sí, luego la condición.",
+          "id": "Mula-mula ya, lalu syaratnya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "ねえ、車、貸してくれる？",
+            "en": "Hey, will you lend me the car?",
+            "fr": "Dis, tu me prêtes la voiture ?",
+            "es": "Oye, ¿me prestas el auto?",
+            "id": "Eh, boleh pinjam mobilnya?"
+          },
+          "task": {
+            "en": "Yes, on condition that they fill the tank.",
+            "fr": "Oui, à condition de faire le plein.",
+            "es": "Sí, con la condición de llenar el tanque.",
+            "id": "Boleh, dengan syarat bensinnya diisi penuh."
+          },
+          "choices": [
+            "いいよ。ただし、ガソリンを入れて返してね。",
+            "いいよ。しかも、ガソリンを入れて返すよ。",
+            "だめだよ。ガソリンが入っていないから。"
+          ],
+          "why": {
+            "en": "Granted with a condition: ただし. しかも adds another advantage, and だめだよ refuses.",
+            "fr": "Accordé sous condition : ただし. しかも ajoute un avantage, et だめだよ refuse.",
+            "es": "Concedido con condición: ただし. しかも añade una ventaja, y だめだよ se niega.",
+            "id": "Diizinkan dengan syarat: ただし. しかも menambah keuntungan, dan だめだよ menolak."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word adds a limit?",
+            "fr": "Quel mot ajoute une limite ?",
+            "es": "¿Qué palabra añade un límite?",
+            "id": "Kata mana yang menambahkan batas?"
+          },
+          "jp": "予約の変更はできます。＿＿＿、前日までにごれんらくください。",
+          "tr": {
+            "en": "You can change your booking, provided you tell us by the day before.",
+            "fr": "Vous pouvez modifier la réservation, à condition de prévenir la veille au plus tard.",
+            "es": "Puede cambiar la reserva, siempre que avise a más tardar el día anterior.",
+            "id": "Pemesanan bisa diubah, asalkan memberi tahu paling lambat sehari sebelumnya."
+          },
+          "choices": [
+            "ただし",
+            "それとも",
+            "したがって"
+          ],
+          "why": {
+            "en": "The change is granted within a limit: ただし. したがって would draw a conclusion from it.",
+            "fr": "Le changement est accordé, avec une limite : ただし. したがって en tirerait une conclusion.",
+            "es": "El cambio se concede con un límite: ただし. したがって sacaría una conclusión.",
+            "id": "Perubahan diizinkan dengan batas: ただし. したがって akan menarik kesimpulan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Who may borrow books here?",
+            "fr": "Qui peut emprunter ici ?",
+            "es": "¿Quién puede llevarse libros?",
+            "id": "Siapa yang boleh meminjam buku?"
+          },
+          "jp": "だれでも本を借りられます。ただし、市内に住む人に限ります。",
+          "tr": {
+            "en": "Anyone may borrow books, as long as they live in the city.",
+            "fr": "Tout le monde peut emprunter, à condition d'habiter la ville.",
+            "es": "Cualquiera puede llevarse libros, siempre que viva en la ciudad.",
+            "id": "Siapa pun boleh meminjam buku, asalkan tinggal di kota ini."
+          },
+          "choices": [
+            {
+              "en": "Any resident of the city.",
+              "fr": "Tout habitant de la ville.",
+              "es": "Cualquier vecino de la ciudad.",
+              "id": "Semua warga kota."
+            },
+            {
+              "en": "Anyone from any city at all.",
+              "fr": "Tous, de n'importe quelle ville.",
+              "es": "Cualquiera, de cualquier ciudad.",
+              "id": "Siapa pun dari kota mana pun."
+            },
+            {
+              "en": "Nobody who lives in the city.",
+              "fr": "Personne qui habite la ville.",
+              "es": "Nadie que viva en la ciudad.",
+              "id": "Tak seorang pun warga kota."
+            }
+          ],
+          "why": {
+            "en": "« Anyone », then the edge: only residents. ただし narrows what came before.",
+            "fr": "« Tout le monde », puis le bord : les habitants. ただし resserre ce qui précède.",
+            "es": "«Cualquiera», y luego el límite: los vecinos. ただし estrecha lo anterior.",
+            "id": "\"Siapa pun\", lalu batasnya: hanya warga. ただし mempersempit yang di depannya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Tell your child they may watch TV, but only for an hour.",
+            "fr": "Dis à ton enfant qu'il peut regarder la télé, mais une heure.",
+            "es": "Dile a tu hijo que puede ver la tele, pero solo una hora.",
+            "id": "Katakan kepada anakmu boleh menonton TV, tetapi hanya sejam."
+          },
+          "choices": [
+            "テレビを見てもいいよ。ただし、一時間だけだよ。",
+            "テレビを見てはだめだよ。ただし、一時間もだめだよ。",
+            "テレビを見てもいいよ。それに、何時間でもいいよ。"
+          ],
+          "why": {
+            "en": "A permission, then its limit. A ban leaves nothing to limit, and それに widens it.",
+            "fr": "Une permission, puis sa limite. Une interdiction n'a rien à limiter, et それに élargit.",
+            "es": "Un permiso y su límite. Una prohibición no tiene nada que limitar, y それに lo amplía.",
+            "id": "Izin, lalu batasnya. Larangan tak punya yang dibatasi, dan それに memperluas."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "What can follow ただし here?",
+            "fr": "Que peut-il suivre ただし ici ?",
+            "es": "¿Qué puede seguir a ただし aquí?",
+            "id": "Apa yang bisa mengikuti ただし di sini?"
+          },
+          "jp": "この部屋は自由に使えます。ただし、＿＿＿。",
+          "tr": {
+            "en": "You may use this room freely, but it closes at nine at night.",
+            "fr": "Cette salle est en libre accès, mais elle ferme à neuf heures du soir.",
+            "es": "Puede usar esta sala libremente, pero cierra a las nueve de la noche.",
+            "id": "Ruangan ini bebas dipakai, tetapi tutup jam sembilan malam."
+          },
+          "choices": [
+            "夜は九時までです",
+            "とても便利です",
+            "みんな喜びます"
+          ],
+          "why": {
+            "en": "A limit to 自由に: closing time. The other two only praise the room.",
+            "fr": "Une limite à 自由に : l'heure de fermeture. Les deux autres ne font que vanter la salle.",
+            "es": "Un límite a 自由に: la hora de cierre. Las otras dos solo la elogian.",
+            "id": "Batas bagi 自由に: jam tutup. Dua yang lain hanya memuji ruangannya."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "アルバイトをしてもいい。＿＿＿、週に二日までだ。",
+        "tr": {
+          "en": "You may take a part-time job, but no more than two days a week.",
+          "fr": "Tu peux avoir un petit boulot, mais deux jours par semaine au plus.",
+          "es": "Puedes trabajar a tiempo parcial, pero dos días por semana como máximo.",
+          "id": "Boleh kerja paruh waktu, tetapi paling banyak dua hari seminggu."
+        },
+        "choices": [
+          "ただし",
+          "すると",
+          "それとも"
+        ],
+        "why": {
+          "en": "Permission, then a limit: ただし. すると tells what happened next, それとも offers a choice.",
+          "fr": "Une permission, puis une limite : ただし. すると dit la suite, それとも propose un choix.",
+          "es": "Un permiso y un límite: ただし. すると dice qué pasó después, それとも ofrece una opción.",
+          "id": "Izin, lalu batas: ただし. すると menceritakan kelanjutan, それとも menawarkan pilihan."
+        }
+      },
+      {
+        "jp": "入場は自由です。＿＿＿、食べ物の持ちこみはできません。",
+        "tr": {
+          "en": "Entry is free. Food, however, may not be brought in.",
+          "fr": "L'entrée est libre. On ne peut toutefois pas apporter à manger.",
+          "es": "La entrada es libre. Eso sí, no se permite llevar comida.",
+          "id": "Masuk bebas. Namun, tidak boleh membawa makanan."
+        },
+        "choices": [
+          "ただし",
+          "したがって",
+          "たとえば"
+        ],
+        "why": {
+          "en": "The rule is kept and limited: ただし. したがって would make the ban a consequence of free entry.",
+          "fr": "La règle est gardée et limitée : ただし. したがって ferait de l'interdit une suite de l'entrée libre.",
+          "es": "La regla se mantiene y se limita: ただし. したがって haría de la prohibición una consecuencia.",
+          "id": "Aturan dipertahankan dan dibatasi: ただし. したがって menjadikan larangan akibat dari masuk bebas."
+        }
+      },
+      {
+        "jp": "返品は受け付けます。＿＿＿、一週間以内のものに限ります。",
+        "tr": {
+          "en": "We accept returns, but only within a week.",
+          "fr": "Nous reprenons les articles, mais dans la semaine seulement.",
+          "es": "Aceptamos devoluciones, pero solo dentro de una semana.",
+          "id": "Kami menerima pengembalian barang, tetapi hanya dalam seminggu."
+        },
+        "choices": [
+          "ただし",
+          "さらに",
+          "なぜなら"
+        ],
+        "why": {
+          "en": "に限ります limits: ただし. さらに would add, and なぜなら give a reason.",
+          "fr": "に限ります limite : ただし. さらに ajouterait, et なぜなら donnerait une raison.",
+          "es": "に限ります limita: ただし. さらに añadiría, y なぜなら daría una razón.",
+          "id": "に限ります membatasi: ただし. さらに menambah, dan なぜなら memberi alasan."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "もっとも（接続）",
     "reading": "もっとも（せつぞく）",
     "structure": "statement。 + もっとも、 + reservation (+ が ・ けど)",
@@ -3512,6 +3880,380 @@
           "fr": "À la réflexion, pas si sûr : もっとも…話だが.",
           "es": "Pensándolo bien, no tan seguro: もっとも…話だが.",
           "id": "Kalau dipikir lagi, belum tentu: もっとも…話だが."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "ちなみに",
+    "structure": "statement。 + ちなみに、 + side fact",
+    "structure_fr": "énoncé。 + ちなみに、 + détail en marge",
+    "structure_es": "enunciado。 + ちなみに、 + dato al margen",
+    "structure_id": "pernyataan。 + ちなみに、 + keterangan sampingan",
+    "meaning": {
+      "en": "by the way, for your information: it adds a fact close to the subject",
+      "fr": "à titre indicatif, au passage : ajoute un détail lié au sujet",
+      "es": "por cierto, a modo de dato: agrega un hecho cercano al tema",
+      "id": "sebagai informasi, sekadar tahu: menambah fakta yang dekat dengan topik"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**ちなみに** leaves the main thread for one sentence, to add a fact that touches it: この寺は古い。**ちなみに**、庭も有名だ.",
+        "fr": "**ちなみに** quitte le fil pour une phrase, le temps d'ajouter un fait qui s'y rattache : この寺は古い。**ちなみに**、庭も有名だ.",
+        "es": "**ちなみに** deja el hilo por una oración para agregar un dato que lo toca: この寺は古い。**ちなみに**、庭も有名だ.",
+        "id": "**ちなみに** meninggalkan alur sebentar untuk menambah fakta yang berkaitan: この寺は古い。**ちなみに**、庭も有名だ."
+      },
+      {
+        "kind": "use",
+        "en": "- To add a useful detail: ちなみに、入場は無料です.\n- To slip in a word on oneself: ちなみに、私も同じ年です.\n- To ask lightly: ちなみに、おいくつですか.",
+        "fr": "- Un détail utile : ちなみに、入場は無料です.\n- Un mot sur soi : ちなみに、私も同じ年です.\n- Une question en passant : ちなみに、おいくつですか.",
+        "es": "- Un detalle útil: ちなみに、入場は無料です.\n- Unas palabras sobre uno: ちなみに、私も同じ年です.\n- Una pregunta al pasar: ちなみに、おいくつですか.",
+        "id": "- Rincian berguna: ちなみに、入場は無料です.\n- Sekilas tentang diri: ちなみに、私も同じ年です.\n- Bertanya sambil lalu: ちなみに、おいくつですか."
+      },
+      {
+        "kind": "careful",
+        "en": "What it adds could be left out. A thing one must know takes なお or ただし.",
+        "fr": "Ce qu'il ajoute pourrait s'omettre. Ce qu'il faut savoir demande なお ou ただし.",
+        "es": "Lo que agrega se podría omitir. Lo que hay que saber pide なお o ただし.",
+        "id": "Yang ditambahkan boleh dihilangkan. Hal yang wajib diketahui memakai なお atau ただし."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "ところで",
+        "en": "ところで goes off to another subject; ちなみに stays beside this one.",
+        "fr": "ところで part vers un autre sujet ; ちなみに reste à côté de celui-ci.",
+        "es": "ところで se va a otro tema; ちなみに se queda junto a este.",
+        "id": "ところで pindah ke topik lain; ちなみに tetap di samping topik ini."
+      },
+      {
+        "pattern": "なお（接続）",
+        "en": "なお adds what the reader needs, on a notice; ちなみに, what may interest them.",
+        "fr": "なお ajoute ce que le lecteur doit savoir, dans un avis ; ちなみに, ce qui peut l'intéresser.",
+        "es": "なお agrega lo que el lector necesita, en un aviso; ちなみに, lo que quizás le interese.",
+        "id": "なお menambah yang perlu diketahui pembaca, di pengumuman; ちなみに yang mungkin menarik baginya."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "会場は三階です。ちなみに、エレベーターはありません。",
+        "en": "The hall is on the third floor. There's no lift, by the way.",
+        "fr": "La salle est au troisième. À titre indicatif, il n'y a pas d'ascenseur.",
+        "es": "El salón está en el tercer piso. Por cierto, no hay ascensor.",
+        "id": "Ruangannya di lantai tiga. Sebagai informasi, tidak ada lift."
+      },
+      {
+        "jp": "母は料理の先生です。ちなみに、父は料理が全くできません。",
+        "en": "My mother teaches cooking. My father, by the way, can't cook at all.",
+        "fr": "Ma mère enseigne la cuisine. Mon père, soit dit en passant, ne sait rien cuisiner.",
+        "es": "Mi madre es profesora de cocina. Mi padre, por cierto, no sabe cocinar nada.",
+        "id": "Ibu saya guru masak. Sekadar info, ayah saya sama sekali tak bisa masak."
+      },
+      {
+        "jp": "この寺は五百年前に建てられた。ちなみに、庭は後の時代のものだ。",
+        "en": "This temple was built five hundred years ago. The garden, incidentally, is of a later age.",
+        "fr": "Ce temple a été bâti il y a cinq cents ans. Le jardin, au passage, est d'une époque plus tardive.",
+        "es": "Este templo se construyó hace quinientos años. El jardín, por cierto, es de una época posterior.",
+        "id": "Kuil ini dibangun lima ratus tahun lalu. Tamannya, sekadar informasi, dari zaman yang lebih muda."
+      },
+      {
+        "jp": "旅行は六月です。ちなみに、六月は雨の多い時期です。",
+        "en": "The trip is in June. June, by the way, is a rainy time of year.",
+        "fr": "Le voyage est en juin. Au passage, juin est une période pluvieuse.",
+        "es": "El viaje es en junio. Por cierto, junio es época de lluvias.",
+        "id": "Perjalanannya bulan Juni. Sekadar info, Juni musim banyak hujan."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "A question asked in passing",
+            "fr": "Une question posée en passant",
+            "es": "Una pregunta hecha al pasar",
+            "id": "Pertanyaan sambil lalu"
+          },
+          "jp": "とてもいい部屋ですね。ちなみに、おいくらですか。",
+          "tr": {
+            "en": "It's a very nice room. Just out of interest, how much is it?",
+            "fr": "C'est une très belle chambre. À titre indicatif, quel est le prix ?",
+            "es": "Es una habitación muy linda. Solo por saber, ¿cuánto cuesta?",
+            "id": "Kamarnya bagus sekali. Sekadar ingin tahu, berapa harganya?"
+          },
+          "ask": {
+            "en": "What does ちなみに do to the question?",
+            "fr": "Que fait ちなみに à la question ?",
+            "es": "¿Qué le hace ちなみに a la pregunta?",
+            "id": "Apa pengaruh ちなみに pada pertanyaannya?"
+          },
+          "choices": [
+            {
+              "en": "Lightens it: nothing is decided yet.",
+              "fr": "Il l'allège : rien n'est encore décidé.",
+              "es": "La aligera: nada está decidido aún.",
+              "id": "Meringankannya: belum ada keputusan."
+            },
+            {
+              "en": "Hardens it: an answer is owed now.",
+              "fr": "Il la durcit : il faut répondre.",
+              "es": "La endurece: exige una respuesta ya.",
+              "id": "Mempertegasnya: harus dijawab sekarang."
+            },
+            {
+              "en": "Withdraws it: the price is known.",
+              "fr": "Il la retire : le prix est connu.",
+              "es": "La retira: el precio ya se sabe.",
+              "id": "Menariknya: harganya sudah diketahui."
+            }
+          ],
+          "why": {
+            "en": "Slipped in beside the subject, it says one is only asking.",
+            "fr": "Glissé à côté du sujet, il dit qu'on ne fait que demander.",
+            "es": "Deslizado junto al tema, dice que uno solo pregunta.",
+            "id": "Diselipkan di samping topik, artinya hanya bertanya."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "売店",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "こちらのおべんとうが人気です。ちなみに、残り二つです。",
+            "en": "This boxed lunch is the popular one. There are two left, by the way.",
+            "fr": "Ce bento est le plus demandé. À titre indicatif, il en reste deux.",
+            "es": "Este bento es el más pedido. Por cierto, quedan dos.",
+            "id": "Bekal ini yang paling laris. Sekadar info, tinggal dua."
+          },
+          {
+            "who": "me",
+            "jp": "じゃあ、二つともください。",
+            "en": "Then I'll take them both.",
+            "fr": "Alors, je prends les deux.",
+            "es": "Entonces, deme los dos.",
+            "id": "Kalau begitu, dua-duanya."
+          }
+        ],
+        "them": {
+          "en": "Shop assistant",
+          "fr": "Vendeuse",
+          "es": "Vendedora",
+          "id": "Penjual"
+        },
+        "note": {
+          "en": "The number left is added in passing, though it does its work.",
+          "fr": "Le nombre restant est glissé au passage, mais il fait son effet.",
+          "es": "La cantidad que queda se dice al pasar, aunque surte efecto.",
+          "id": "Jumlah sisanya disebut sambil lalu, tetapi ada pengaruhnya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "この町にくわしいですね。",
+            "en": "You know this town well.",
+            "fr": "Vous connaissez bien cette ville.",
+            "es": "Conoce bien esta ciudad.",
+            "id": "Anda kenal betul kota ini, ya."
+          },
+          "task": {
+            "en": "You lived here once. Add, in passing, that your mother was born here.",
+            "fr": "Tu as vécu ici. Ajoute au passage que ta mère y est née.",
+            "es": "Viviste aquí. Agrega, al pasar, que tu madre nació aquí.",
+            "id": "Kamu pernah tinggal di sini. Tambahkan sambil lalu bahwa ibumu lahir di sini."
+          },
+          "choices": [
+            "昔、住んでいたんです。ちなみに、母はここの生まれです。",
+            "昔、住んでいたんです。なぜなら、母はここの生まれです。",
+            "昔、住んでいたんです。それとも、母はここの生まれです。"
+          ],
+          "why": {
+            "en": "One more fact, beside the first: ちなみに. なぜなら would need からです, and それとも a second question.",
+            "fr": "Un fait de plus, à côté du premier : ちなみに. なぜなら demanderait からです, et それとも une seconde question.",
+            "es": "Un dato más, junto al primero: ちなみに. なぜなら pediría からです, y それとも otra pregunta.",
+            "id": "Satu fakta lagi di samping yang pertama: ちなみに. なぜなら memerlukan からです, dan それとも pertanyaan kedua."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word adds a detail in passing?",
+            "fr": "Quel mot ajoute un détail au passage ?",
+            "es": "¿Qué palabra agrega un detalle al pasar?",
+            "id": "Kata mana yang menambah rincian sambil lalu?"
+          },
+          "jp": "今日の会議は十時からです。＿＿＿、昨日と同じ部屋です。",
+          "tr": {
+            "en": "Today's meeting is at ten. It's in the same room as yesterday, by the way.",
+            "fr": "La réunion d'aujourd'hui est à dix heures. Même salle qu'hier, à titre indicatif.",
+            "es": "La reunión de hoy es a las diez. Es en la misma sala que ayer, por cierto.",
+            "id": "Rapat hari ini mulai jam sepuluh. Sekadar info, ruangannya sama dengan kemarin."
+          },
+          "choices": [
+            "ちなみに",
+            "それなのに",
+            "なぜなら"
+          ],
+          "why": {
+            "en": "A fact set beside the first: ちなみに. それなのに regrets, and なぜなら gives a reason.",
+            "fr": "Un fait posé à côté du premier : ちなみに. それなのに regrette, et なぜなら donne une raison.",
+            "es": "Un dato puesto junto al primero: ちなみに. それなのに se lamenta, y なぜなら da una razón.",
+            "id": "Fakta di samping yang pertama: ちなみに. それなのに menyesalkan, dan なぜなら memberi alasan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Which of the two facts matters more to the speaker?",
+            "fr": "Lequel des deux faits compte le plus ici ?",
+            "es": "¿Cuál de los dos hechos importa más aquí?",
+            "id": "Mana dari dua fakta itu yang lebih penting bagi pembicara?"
+          },
+          "jp": "試合は三対一で勝ちました。ちなみに、一点目は私が入れました。",
+          "tr": {
+            "en": "We won the match three to one. I scored the first goal, by the way.",
+            "fr": "On a gagné trois à un. Le premier but, au passage, c'est moi.",
+            "es": "Ganamos el partido tres a uno. El primer gol, por cierto, lo metí yo.",
+            "id": "Kami menang tiga lawan satu. Omong-omong, gol pertamanya dariku."
+          },
+          "choices": [
+            {
+              "en": "Told as a mere aside: the first goal. The win comes first.",
+              "fr": "La victoire ; le but n'est dit qu'en passant.",
+              "es": "La victoria; el gol se cuenta solo al pasar.",
+              "id": "Kemenangannya; golnya hanya disebut sambil lalu."
+            },
+            {
+              "en": "The goal; the win is told only as an aside.",
+              "fr": "Le but ; la victoire n'est dite qu'en passant.",
+              "es": "El gol; la victoria se cuenta solo al pasar.",
+              "id": "Golnya; kemenangannya hanya disebut sambil lalu."
+            },
+            {
+              "en": "Neither: the speaker is changing the subject.",
+              "fr": "Aucun : on change de sujet.",
+              "es": "Ninguno: cambia de tema.",
+              "id": "Tidak keduanya: ia mengganti topik."
+            }
+          ],
+          "why": {
+            "en": "ちなみに marks its own sentence as the side fact, even one is proud of.",
+            "fr": "ちなみに marque sa propre phrase comme accessoire, même si l'on en est fier.",
+            "es": "ちなみに marca su propia oración como lo accesorio, aunque dé orgullo.",
+            "id": "ちなみに menandai kalimatnya sendiri sebagai sampingan, meski dibanggakan."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You've told a guest when breakfast is. Add that the bread is home-made.",
+            "fr": "Tu as dit à un client l'heure du petit-déjeuner. Ajoute que le pain est maison.",
+            "es": "Le dijiste a un huésped la hora del desayuno. Agrega que el pan es casero.",
+            "id": "Kamu sudah memberi tahu jam sarapan. Tambahkan bahwa rotinya buatan sendiri."
+          },
+          "choices": [
+            "ちなみに、パンはここで焼いています。",
+            "ちなみに、朝食は七時からでしたか。",
+            "したがって、パンはここで焼いています。"
+          ],
+          "why": {
+            "en": "A pleasant extra: ちなみに. 七時からでしたか asks about the hour, and したがって would draw the bread from the time.",
+            "fr": "Un plus agréable : ちなみに. 七時からでしたか demande l'heure, et したがって tirerait le pain de l'horaire.",
+            "es": "Un dato simpático: ちなみに. 七時からでしたか pregunta la hora, y したがって sacaría el pan del horario.",
+            "id": "Tambahan yang menyenangkan: ちなみに. 七時からでしたか menanyakan jamnya, dan したがって menarik roti dari jam sarapan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word keeps the second fact beside the first?",
+            "fr": "Quel mot garde le second fait à côté du premier ?",
+            "es": "¿Qué palabra deja el segundo hecho junto al primero?",
+            "id": "Kata mana yang menaruh fakta kedua di samping yang pertama?"
+          },
+          "jp": "この駅は町で一番古い。＿＿＿、今の形になったのは十年前だ。",
+          "tr": {
+            "en": "This station is the oldest in town. It took its present form ten years ago, by the way.",
+            "fr": "Cette gare est la plus vieille de la ville. À titre indicatif, elle a sa forme actuelle depuis dix ans.",
+            "es": "Esta estación es la más vieja de la ciudad. Su forma actual, por cierto, es de hace diez años.",
+            "id": "Stasiun ini yang tertua di kota. Sekadar info, bentuknya yang sekarang sejak sepuluh tahun lalu."
+          },
+          "choices": [
+            "ちなみに",
+            "それとも",
+            "なぜなら"
+          ],
+          "why": {
+            "en": "One more thing about the same station: ちなみに. それとも joins two questions, and なぜなら needs a から.",
+            "fr": "Une chose de plus sur la même gare : ちなみに. それとも joint deux questions, et なぜなら demande から.",
+            "es": "Algo más sobre la misma estación: ちなみに. それとも une dos preguntas, y なぜなら pide から.",
+            "id": "Satu hal lagi tentang stasiun yang sama: ちなみに. それとも menghubungkan dua pertanyaan, dan なぜなら memerlukan から."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "兄が来月、店を開きます。＿＿＿、場所は駅の前です。",
+        "tr": {
+          "en": "My brother is opening a shop next month. It's in front of the station, by the way.",
+          "fr": "Mon frère ouvre un magasin le mois prochain. Devant la gare, à titre indicatif.",
+          "es": "Mi hermano abre una tienda el mes que viene. Queda frente a la estación, por cierto.",
+          "id": "Kakak saya membuka toko bulan depan. Tempatnya, sekadar info, di depan stasiun."
+        },
+        "choices": [
+          "ちなみに",
+          "それとも",
+          "あいにく"
+        ],
+        "why": {
+          "en": "A fact added beside the news: ちなみに. それとも joins two questions, and あいにく is « unfortunately ».",
+          "fr": "Un fait ajouté à la nouvelle : ちなみに. それとも joint deux questions, et あいにく est « malheureusement ».",
+          "es": "Un dato junto a la noticia: ちなみに. それとも une dos preguntas, y あいにく es «por desgracia».",
+          "id": "Fakta di samping kabar itu: ちなみに. それとも menghubungkan dua pertanyaan, dan あいにく berarti \"sayangnya\"."
+        }
+      },
+      {
+        "jp": "駅までは歩いて十分です。＿＿＿、バスなら三分で着きます。",
+        "tr": {
+          "en": "It's ten minutes to the station on foot. By bus, incidentally, it's three.",
+          "fr": "La gare est à dix minutes à pied. En bus, à titre indicatif, c'est trois.",
+          "es": "La estación está a diez minutos a pie. En bus, por cierto, son tres.",
+          "id": "Ke stasiun sepuluh menit jalan kaki. Sekadar info, naik bus cuma tiga menit."
+        },
+        "choices": [
+          "ちなみに",
+          "なぜなら",
+          "それなのに"
+        ],
+        "why": {
+          "en": "A useful aside: ちなみに. なぜなら gives a reason with から, and それなのに complains.",
+          "fr": "Une remarque utile : ちなみに. なぜなら donne une raison avec から, et それなのに se plaint.",
+          "es": "Una acotación útil: ちなみに. なぜなら da una razón con から, y それなのに se queja.",
+          "id": "Catatan yang berguna: ちなみに. なぜなら memberi alasan dengan から, dan それなのに mengeluh."
+        }
+      },
+      {
+        "jp": "この料理には油を使っていません。＿＿＿、塩もほとんど入っていません。",
+        "tr": {
+          "en": "There's no oil in this dish. Hardly any salt either, by the way.",
+          "fr": "Ce plat est sans huile. Et presque sans sel, au passage.",
+          "es": "Este plato no lleva aceite. Y casi nada de sal, por cierto.",
+          "id": "Masakan ini tanpa minyak. Garamnya juga hampir tidak ada, sekadar info."
+        },
+        "choices": [
+          "ちなみに",
+          "または",
+          "ところが"
+        ],
+        "why": {
+          "en": "A detail that goes with it: ちなみに. または is « or », and ところが brings what was not expected.",
+          "fr": "Un détail qui s'y rattache : ちなみに. または est « ou », et ところが amène l'inattendu.",
+          "es": "Un detalle que va con eso: ちなみに. または es «o», y ところが trae lo inesperado.",
+          "id": "Rincian yang berkaitan: ちなみに. または berarti \"atau\", dan ところが membawa hal tak terduga."
         }
       }
     ]
@@ -4744,6 +5486,1130 @@
         }
       ]
     }
+  },
+  {
+    "pattern": "だからといって",
+    "structure": "fact。 + だからといって、 + 〜わけではない ・ 〜てはいけない ・ 〜とはかぎらない",
+    "structure_fr": "fait。 + だからといって、 + 〜わけではない ・ 〜てはいけない ・ 〜とはかぎらない",
+    "structure_es": "hecho。 + だからといって、 + 〜わけではない ・ 〜てはいけない ・ 〜とはかぎらない",
+    "structure_id": "fakta。 + だからといって、 + 〜わけではない ・ 〜てはいけない ・ 〜とはかぎらない",
+    "meaning": {
+      "en": "that is no reason, even so: the fact stands, but not what one would draw from it",
+      "fr": "ce n'est pas une raison, pour autant : le fait est vrai, mais pas la conséquence",
+      "es": "no por eso, eso no quiere decir que: el hecho es cierto, pero no la conclusión",
+      "id": "bukan berarti, tetapi tidak lantas: faktanya benar, tetapi kesimpulannya tidak"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Grant a fact, then refuse what might be drawn from it: 安い。**だからといって**、買い過ぎてはいけない. The end is a denial or a ban.",
+        "fr": "On admet un fait, puis on refuse ce qu'on en tirerait : 安い。**だからといって**、買い過ぎてはいけない. La fin nie ou interdit.",
+        "es": "Se admite un hecho y se rechaza lo que se sacaría de él: 安い。**だからといって**、買い過ぎてはいけない. El final niega o prohíbe.",
+        "id": "Faktanya diterima, tetapi kesimpulannya ditolak: 安い。**だからといって**、買い過ぎてはいけない. Akhirnya menyangkal atau melarang."
+      },
+      {
+        "kind": "use",
+        "en": "- Against an excuse: 忙しい。だからといって、遅れていいわけではない.\n- Against a quick judgement: 若い。だからといって、何も知らないとは限らない.",
+        "fr": "- Contre une excuse : 忙しい。だからといって、遅れていいわけではない.\n- Contre un jugement hâtif : 若い。だからといって、何も知らないとは限らない.",
+        "es": "- Contra una excusa: 忙しい。だからといって、遅れていいわけではない.\n- Contra un juicio apresurado: 若い。だからといって、何も知らないとは限らない.",
+        "id": "- Melawan dalih: 忙しい。だからといって、遅れていいわけではない.\n- Melawan penilaian tergesa: 若い。だからといって、何も知らないとは限らない."
+      },
+      {
+        "kind": "careful",
+        "en": "Plain だから would lead to the very thing it refuses: 安い。だから、たくさん買う.",
+        "fr": "だから tout seul mènerait à ce qu'il refuse : 安い。だから、たくさん買う.",
+        "es": "だから solo llevaría justo a lo que rechaza: 安い。だから、たくさん買う.",
+        "id": "だから saja justru membawa ke hal yang ditolaknya: 安い。だから、たくさん買う."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "だから",
+        "en": "だから draws the result; だからといって stops one from drawing it.",
+        "fr": "だから tire la conséquence ; だからといって empêche de la tirer.",
+        "es": "だから saca la consecuencia; だからといって impide sacarla.",
+        "id": "だから menarik akibat; だからといって mencegahnya."
+      },
+      {
+        "pattern": "〜からといって",
+        "en": "からといって does it inside one sentence: 安いからといって、買い過ぎてはいけない.",
+        "fr": "からといって le fait dans une seule phrase : 安いからといって、買い過ぎてはいけない.",
+        "es": "からといって lo hace en una sola oración: 安いからといって、買い過ぎてはいけない.",
+        "id": "からといって melakukannya dalam satu kalimat: 安いからといって、買い過ぎてはいけない.",
+        "same": true
+      }
+    ],
+    "examples": [
+      {
+        "jp": "彼は子どもだ。だからといって、何をしてもいいわけではない。",
+        "en": "He's a child. That doesn't mean he can do whatever he likes.",
+        "fr": "C'est un enfant. Il n'a pas pour autant tous les droits.",
+        "es": "Es un niño. Eso no quiere decir que pueda hacer lo que quiera.",
+        "id": "Dia anak-anak. Tetapi bukan berarti boleh berbuat apa saja."
+      },
+      {
+        "jp": "この薬はよく効く。だからといって、たくさん飲んではいけない。",
+        "en": "This medicine works well. But that's no reason to take a lot of it.",
+        "fr": "Ce médicament est efficace. Il ne faut pas pour autant en prendre beaucoup.",
+        "es": "Esta medicina es eficaz. No por eso hay que tomar mucha.",
+        "id": "Obat ini manjur. Tetapi bukan berarti boleh diminum banyak-banyak."
+      },
+      {
+        "jp": "失敗は悪いことではない。だからといって、準備をしなくていいわけではない。",
+        "en": "Failing is no bad thing. But it doesn't mean you needn't prepare.",
+        "fr": "Échouer n'est pas un mal. Ce n'est pas une raison pour ne pas se préparer.",
+        "es": "Fallar no es malo. Pero eso no quiere decir que no haya que prepararse.",
+        "id": "Gagal bukan hal buruk. Tetapi bukan berarti tak perlu persiapan."
+      },
+      {
+        "jp": "日本に十年住んでいる。だからといって、漢字が全部読めるとは限らない。",
+        "en": "They've lived in Japan for ten years. Even so, they may not read every kanji.",
+        "fr": "Ils vivent au Japon depuis dix ans. Ils ne lisent pas pour autant tous les kanji.",
+        "es": "Llevan diez años en Japón. No por eso leen todos los kanji.",
+        "id": "Mereka sudah sepuluh tahun di Jepang. Bukan berarti semua kanji bisa dibaca."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "As a question, it blames",
+            "fr": "En question, il reproche",
+            "es": "Como pregunta, reprocha",
+            "id": "Sebagai pertanyaan, ia mencela"
+          },
+          "jp": "疲れているのは分かる。だからといって、約束を破っていいのか。",
+          "tr": {
+            "en": "I know you're tired. Does that make it all right to break your word?",
+            "fr": "Je sais que tu es fatigué. Est-ce une raison pour manquer à ta parole ?",
+            "es": "Sé que estás cansado. ¿Y por eso está bien faltar a tu palabra?",
+            "id": "Aku tahu kamu capek. Tetapi apa lantas boleh ingkar janji?"
+          },
+          "ask": {
+            "en": "What does the speaker think of the broken promise?",
+            "fr": "Que pense-t-on de la promesse rompue ?",
+            "es": "¿Qué piensa de la promesa rota?",
+            "id": "Bagaimana pendapatnya soal janji yang diingkari?"
+          },
+          "choices": [
+            {
+              "en": "Being tired does not excuse it.",
+              "fr": "La fatigue ne l'excuse pas.",
+              "es": "El cansancio no la excusa.",
+              "id": "Capek bukan alasan untuk itu."
+            },
+            {
+              "en": "Being tired excuses it this once.",
+              "fr": "La fatigue l'excuse pour cette fois.",
+              "es": "El cansancio la excusa esta vez.",
+              "id": "Kali ini capek bisa dimaklumi."
+            },
+            {
+              "en": "Being tired is only a made-up story.",
+              "fr": "La fatigue n'est qu'une invention.",
+              "es": "El cansancio es puro cuento.",
+              "id": "Capeknya hanya dibuat-buat."
+            }
+          ],
+          "why": {
+            "en": "The tiredness is granted, 分かる, and the excuse refused: いいのか expects « no ».",
+            "fr": "La fatigue est admise, 分かる, et l'excuse refusée : いいのか attend un « non ».",
+            "es": "El cansancio se admite, 分かる, y la excusa se rechaza: いいのか espera un «no».",
+            "id": "Capeknya diterima, 分かる, dalihnya ditolak: いいのか menanti jawaban \"tidak\"."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "車内",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "席が空いているから、荷物を置いてもいいでしょう。",
+            "en": "The seat is empty, so surely I may put my bags on it.",
+            "fr": "La place est libre, je peux bien y poser mes bagages.",
+            "es": "El asiento está libre, así que puedo poner mi equipaje.",
+            "id": "Kursinya kosong, jadi boleh taruh barang, kan?"
+          },
+          {
+            "who": "me",
+            "jp": "だからといって、三つも使うのはちょっと…。",
+            "en": "Even so, taking up three of them is a bit…",
+            "fr": "Ce n'est pas une raison pour en prendre trois…",
+            "es": "Eso no es motivo para ocupar tres…",
+            "id": "Tetapi bukan berarti boleh memakai tiga kursi…"
+          }
+        ],
+        "them": {
+          "en": "A passenger",
+          "fr": "Une voyageuse",
+          "es": "Una pasajera",
+          "id": "Seorang penumpang"
+        },
+        "note": {
+          "en": "The seat is free, that much is granted; what follows from it is not.",
+          "fr": "La place est libre, on l'admet ; la conséquence, non.",
+          "es": "El asiento está libre, eso se admite; la consecuencia, no.",
+          "id": "Kursinya memang kosong; kesimpulannya yang tidak diterima."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "このホテルは高いから、きっといい部屋ですよ。",
+            "en": "This hotel is dear, so the rooms must be good.",
+            "fr": "Cet hôtel est cher, les chambres sont sûrement bien.",
+            "es": "Este hotel es caro, así que las habitaciones serán buenas.",
+            "id": "Hotel ini mahal, kamarnya pasti bagus."
+          },
+          "task": {
+            "en": "Being dear is no proof. Say so.",
+            "fr": "Le prix n'est pas une preuve. Dis-le.",
+            "es": "El precio no prueba nada. Dilo.",
+            "id": "Mahal bukan bukti. Katakan itu."
+          },
+          "choices": [
+            "だからといって、いいとは限りませんよ。",
+            "だから、いいに決まっていますよ。",
+            "それで、いい部屋に泊まったんですよ。"
+          ],
+          "why": {
+            "en": "From « dear » one can't conclude « good »: だからといって … とは限りません. だから does conclude it, and それで … 泊まった tells of a night spent there.",
+            "fr": "De « cher », on ne peut conclure « bien » : だからといって … とは限りません. だから le conclut, et それで … 泊まった raconte une nuit passée là.",
+            "es": "De «caro» no se sigue «bueno»: だからといって … とは限りません. だから sí lo concluye, y それで … 泊まった cuenta una noche pasada ahí.",
+            "id": "Dari \"mahal\" tak bisa disimpulkan \"bagus\": だからといって … とは限りません. だから justru menyimpulkannya, dan それで … 泊まった menceritakan malam yang dihabiskan di sana."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word grants the fact and refuses its result?",
+            "fr": "Quel mot admet le fait et refuse sa suite ?",
+            "es": "¿Qué palabra admite el hecho y rechaza su consecuencia?",
+            "id": "Kata mana yang menerima faktanya dan menolak akibatnya?"
+          },
+          "jp": "車の運転に慣れてきた。＿＿＿、急いではいけない。",
+          "tr": {
+            "en": "You're getting used to driving. That's no reason to rush.",
+            "fr": "Tu prends l'habitude de conduire. Ce n'est pas une raison pour te presser.",
+            "es": "Ya te acostumbras a manejar. No por eso debes apurarte.",
+            "id": "Kamu mulai terbiasa menyetir. Bukan berarti boleh terburu-buru."
+          },
+          "choices": [
+            "だからといって",
+            "したがって",
+            "それとも"
+          ],
+          "why": {
+            "en": "Used to it, yes; free to rush, no: だからといって. したがって draws the result, and それとも joins two questions.",
+            "fr": "Habitué, oui ; libre de se presser, non : だからといって. したがって tire la conséquence, et それとも joint deux questions.",
+            "es": "Acostumbrado, sí; libre de apurarse, no: だからといって. したがって saca la consecuencia, y それとも une dos preguntas.",
+            "id": "Terbiasa, ya; bebas terburu-buru, tidak: だからといって. したがって menarik akibat, dan それとも menghubungkan dua pertanyaan."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Does the speaker want to see the film?",
+            "fr": "A-t-on envie de voir ce film ?",
+            "es": "¿Quiere ver la película?",
+            "id": "Apakah ia ingin menonton filmnya?"
+          },
+          "jp": "あの映画は人気がある。だからといって、見たいとは思わない。",
+          "tr": {
+            "en": "That film is popular. But that doesn't make me want to see it.",
+            "fr": "Ce film a du succès. Mais ce n'est pas ce qui me donne envie de le voir.",
+            "es": "Esa película es popular. Pero no por eso tengo ganas de verla.",
+            "id": "Film itu populer. Tetapi bukan berarti aku ingin menontonnya."
+          },
+          "choices": [
+            {
+              "en": "No: being popular is not enough.",
+              "fr": "Non : le succès ne suffit pas.",
+              "es": "No: que sea popular no basta.",
+              "id": "Tidak: populer saja tidak cukup."
+            },
+            {
+              "en": "Yes: it is popular, after all.",
+              "fr": "Oui : après tout, il a du succès.",
+              "es": "Sí: después de todo, es popular.",
+              "id": "Ya: soalnya memang populer."
+            },
+            {
+              "en": "No: it is not popular enough.",
+              "fr": "Non : il n'a pas assez de succès.",
+              "es": "No: no es lo bastante popular.",
+              "id": "Tidak: kurang populer."
+            }
+          ],
+          "why": {
+            "en": "人気がある is granted; the step from there to 見たい is refused.",
+            "fr": "人気がある est admis ; le passage à 見たい est refusé.",
+            "es": "人気がある se admite; el paso a 見たい se rechaza.",
+            "id": "人気がある diterima; langkah ke 見たい ditolak."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "A colleague is right, but was rude to a client. Tell them being right is no licence.",
+            "fr": "Un collègue a raison, mais il a été grossier avec un client. Dis-lui qu'avoir raison n'autorise pas tout.",
+            "es": "Un colega tiene razón, pero fue grosero con un cliente. Dile que eso no lo autoriza.",
+            "id": "Rekanmu benar, tetapi kasar kepada klien. Katakan bahwa benar pun tidak lantas boleh kasar."
+          },
+          "choices": [
+            "君は正しい。だからといって、失礼な言い方はよくない。",
+            "君は正しい。だからといって、間違っているわけではない。",
+            "君は正しい。だから、失礼な言い方でもかまわない。"
+          ],
+          "why": {
+            "en": "The right is granted, the rudeness refused. 間違っているわけではない only says again that they are right, and だから … かまわない gives the licence.",
+            "fr": "La raison est admise, la grossièreté refusée. 間違っているわけではない redit seulement qu'il a raison, et だから … かまわない donne la permission.",
+            "es": "Se admite la razón y se rechaza la grosería. 間違っているわけではない solo repite que tiene razón, y だから … かまわない le da permiso.",
+            "id": "Benarnya diterima, kasarnya ditolak. 間違っているわけではない hanya mengulang bahwa ia benar, dan だから … かまわない malah mengizinkan."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending suits だからといって?",
+            "fr": "Quelle fin convient à だからといって ?",
+            "es": "¿Qué final va con だからといって?",
+            "id": "Akhiran mana yang cocok dengan だからといって?"
+          },
+          "jp": "給料は安い。だからといって、仕事が＿＿＿。",
+          "tr": {
+            "en": "The pay is low. That doesn't mean the work is boring.",
+            "fr": "Le salaire est bas. Le travail n'est pas ennuyeux pour autant.",
+            "es": "El sueldo es bajo. Eso no quiere decir que el trabajo sea aburrido.",
+            "id": "Gajinya kecil. Bukan berarti pekerjaannya membosankan."
+          },
+          "choices": [
+            "つまらないわけではない",
+            "つまらないのは当然だ",
+            "つまらなくなってきた"
+          ],
+          "why": {
+            "en": "It wants a denial: わけではない. 当然だ draws the result it refuses, and なってきた merely tells a change.",
+            "fr": "Il veut un démenti : わけではない. 当然だ tire la conséquence refusée, et なってきた raconte un changement.",
+            "es": "Pide una negación: わけではない. 当然だ saca la consecuencia rechazada, y なってきた cuenta un cambio.",
+            "id": "Ia menuntut penyangkalan: わけではない. 当然だ menarik akibat yang ditolaknya, dan なってきた menceritakan perubahan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "一度失敗した。＿＿＿、あきらめることはない。",
+        "tr": {
+          "en": "You failed once. That's no reason to give up.",
+          "fr": "Tu as échoué une fois. Ce n'est pas une raison pour renoncer.",
+          "es": "Fallaste una vez. No por eso tienes que rendirte.",
+          "id": "Kamu gagal sekali. Bukan berarti harus menyerah."
+        },
+        "choices": [
+          "だからといって",
+          "したがって",
+          "すなわち"
+        ],
+        "why": {
+          "en": "The failure is no reason: だからといって. したがって draws a result, and すなわち says it another way.",
+          "fr": "L'échec n'est pas une raison : だからといって. したがって tire une conséquence, et すなわち reformule.",
+          "es": "El fallo no es motivo: だからといって. したがって saca una consecuencia, y すなわち lo dice de otro modo.",
+          "id": "Kegagalan bukan alasan: だからといって. したがって menarik akibat, dan すなわち mengatakan ulang."
+        }
+      },
+      {
+        "jp": "彼は無口だ。＿＿＿、怒っているわけではない。",
+        "tr": {
+          "en": "He doesn't talk much. That doesn't mean he's angry.",
+          "fr": "Il parle peu. Il n'est pas fâché pour autant.",
+          "es": "Habla poco. Eso no quiere decir que esté enojado.",
+          "id": "Dia pendiam. Bukan berarti sedang marah."
+        },
+        "choices": [
+          "だからといって",
+          "それとも",
+          "そのため"
+        ],
+        "why": {
+          "en": "Silence proves nothing: だからといって. そのため would make it a cause, and それとも joins two questions.",
+          "fr": "Le silence ne prouve rien : だからといって. そのため en ferait une cause, et それとも joint deux questions.",
+          "es": "El silencio no prueba nada: だからといって. そのため lo haría una causa, y それとも une dos preguntas.",
+          "id": "Diam tak membuktikan apa-apa: だからといって. そのため menjadikannya sebab, dan それとも menghubungkan dua pertanyaan."
+        }
+      },
+      {
+        "jp": "明日は休みだ。＿＿＿、一日中寝ているわけにはいかない。",
+        "tr": {
+          "en": "Tomorrow is a day off. Even so, I can't very well sleep all day.",
+          "fr": "Demain, c'est congé. Je ne peux pas pour autant dormir toute la journée.",
+          "es": "Mañana es día libre. No por eso puedo dormir todo el día.",
+          "id": "Besok libur. Bukan berarti aku bisa tidur seharian."
+        },
+        "choices": [
+          "だからといって",
+          "なぜなら",
+          "または"
+        ],
+        "why": {
+          "en": "The day off is no licence: だからといって. なぜなら gives a reason with から, and または is « or ».",
+          "fr": "Le congé n'autorise pas tout : だからといって. なぜなら donne une raison avec から, et または est « ou ».",
+          "es": "El día libre no lo permite todo: だからといって. なぜなら da una razón con から, y または es «o».",
+          "id": "Libur bukan izin untuk itu: だからといって. なぜなら memberi alasan dengan から, dan または berarti \"atau\"."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "かといって",
+    "structure": "one side refused。 + かといって、 + the other refused too",
+    "structure_fr": "un côté refusé。 + かといって、 + l'autre refusé aussi",
+    "structure_es": "un lado descartado。 + かといって、 + el otro también",
+    "structure_id": "satu sisi ditolak。 + かといって、 + sisi lain juga",
+    "meaning": {
+      "en": "but then again: one side won't do, and the other won't either",
+      "fr": "mais d'un autre côté : l'un ne va pas, et l'autre non plus",
+      "es": "pero tampoco: un lado no sirve, y el otro tampoco",
+      "id": "tetapi di sisi lain juga tidak: yang satu tak bisa, yang lain pun tidak"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "Refuse one side, then **かといって** refuses its opposite too: 高いのは困る。**かといって**、安過ぎるのも心配だ. One is left between the two.",
+        "fr": "On écarte un côté, puis **かといって** écarte aussi son contraire : 高いのは困る。**かといって**、安過ぎるのも心配だ. On reste entre les deux.",
+        "es": "Se descarta un lado y **かといって** descarta también el opuesto: 高いのは困る。**かといって**、安過ぎるのも心配だ. Uno queda entre los dos.",
+        "id": "Satu sisi ditolak, lalu **かといって** menolak lawannya juga: 高いのは困る。**かといって**、安過ぎるのも心配だ. Kita terjepit di tengah."
+      },
+      {
+        "kind": "use",
+        "en": "- A dilemma: 行きたくない。かといって、断れない.\n- A shade of opinion: 嫌いではない。かといって、好きでもない.",
+        "fr": "- Un dilemme : 行きたくない。かといって、断れない.\n- Un avis nuancé : 嫌いではない。かといって、好きでもない.",
+        "es": "- Un dilema: 行きたくない。かといって、断れない.\n- Una opinión matizada: 嫌いではない。かといって、好きでもない.",
+        "id": "- Dilema: 行きたくない。かといって、断れない.\n- Pendapat yang bernuansa: 嫌いではない。かといって、好きでもない."
+      },
+      {
+        "kind": "careful",
+        "en": "What follows is negative, or a trouble: のも困る, わけにもいかない, ほどでもない.",
+        "fr": "La suite est négative, ou un ennui : のも困る, わけにもいかない, ほどでもない.",
+        "es": "Lo que sigue es negativo, o un problema: のも困る, わけにもいかない, ほどでもない.",
+        "id": "Yang mengikuti negatif, atau masalah: のも困る, わけにもいかない, ほどでもない."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "だからといって",
+        "en": "だからといって refuses a conclusion; かといって refuses the opposite choice.",
+        "fr": "だからといって refuse une conclusion ; かといって refuse le choix opposé.",
+        "es": "だからといって rechaza una conclusión; かといって rechaza la opción opuesta.",
+        "id": "だからといって menolak kesimpulan; かといって menolak pilihan sebaliknya."
+      },
+      {
+        "pattern": "それでも",
+        "en": "それでも makes up its mind in spite of all; かといって cannot.",
+        "fr": "それでも se décide malgré tout ; かといって n'y arrive pas.",
+        "es": "それでも se decide a pesar de todo; かといって no puede.",
+        "id": "それでも memutuskan meski begitu; かといって tidak bisa."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "一人で行くのは不安だ。かといって、人に頼むのも悪い。",
+        "en": "I'm uneasy about going alone. But then again, I'd feel bad asking anyone.",
+        "fr": "L'idée d'y aller sans personne m'inquiète. Mais d'un autre côté, je m'en voudrais de demander à quelqu'un.",
+        "es": "Me inquieta ir sin compañía. Pero tampoco me parece bien pedírselo a alguien.",
+        "id": "Pergi sendiri aku cemas. Tetapi minta tolong orang juga tidak enak."
+      },
+      {
+        "jp": "この服は好きではない。かといって、捨てるのももったいない。",
+        "en": "I don't like these clothes. But then, throwing them away would be a waste.",
+        "fr": "Je n'aime pas ce vêtement. Mais le jeter serait du gâchis.",
+        "es": "No me gusta esta ropa. Pero tirarla también sería un desperdicio.",
+        "id": "Aku tak suka baju ini. Tetapi dibuang juga sayang."
+      },
+      {
+        "jp": "車を持つのは高い。かといって、ないと生活できない。",
+        "en": "Keeping a car is expensive. But then, I can't live without one.",
+        "fr": "Avoir une voiture coûte cher. Mais sans elle, je ne peux pas vivre.",
+        "es": "Tener auto es caro. Pero tampoco puedo vivir sin él.",
+        "id": "Punya mobil itu mahal. Tetapi tanpa mobil juga tak bisa hidup."
+      },
+      {
+        "jp": "肉はきらいではない。かといって、毎日食べたいわけでもない。",
+        "en": "I don't dislike meat. But I don't want to eat it every day, either.",
+        "fr": "Je ne déteste pas la viande. Mais je n'ai pas non plus envie d'en manger tous les jours.",
+        "es": "No me disgusta la carne. Pero tampoco quiero comerla todos los días.",
+        "id": "Aku bukan tak suka daging. Tetapi juga tak ingin makan setiap hari."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "Neither for nor against",
+            "fr": "Ni pour ni contre",
+            "es": "Ni a favor ni en contra",
+            "id": "Tidak setuju, tidak menentang"
+          },
+          "jp": "この計画に賛成はできない。かといって、反対する理由もない。",
+          "tr": {
+            "en": "I can't support this plan. But then, I have no reason to oppose it.",
+            "fr": "Je ne peux pas soutenir ce projet. Mais je n'ai pas non plus de raison de m'y opposer.",
+            "es": "No puedo apoyar este plan. Pero tampoco tengo motivos para oponerme.",
+            "id": "Aku tak bisa mendukung rencana ini. Tetapi juga tak punya alasan menentangnya."
+          },
+          "ask": {
+            "en": "How will the speaker vote?",
+            "fr": "Comment va-t-on voter ?",
+            "es": "¿Cómo votará?",
+            "id": "Bagaimana ia akan memilih?"
+          },
+          "choices": [
+            {
+              "en": "They can't say: both sides are closed.",
+              "fr": "On ne sait pas : les deux côtés sont fermés.",
+              "es": "No lo sabe: los dos lados están cerrados.",
+              "id": "Belum tahu: kedua pilihannya tertutup."
+            },
+            {
+              "en": "Against it: they found a good reason.",
+              "fr": "Contre : on a trouvé une bonne raison.",
+              "es": "En contra: encontró un buen motivo.",
+              "id": "Menentang: sudah ada alasannya."
+            },
+            {
+              "en": "For it: nothing speaks against it.",
+              "fr": "Pour : rien ne s'y oppose.",
+              "es": "A favor: nada se opone.",
+              "id": "Mendukung: tak ada yang menghalangi."
+            }
+          ],
+          "why": {
+            "en": "賛成 is refused first, then かといって refuses 反対 as well.",
+            "fr": "賛成 est écarté d'abord, puis かといって écarte aussi 反対.",
+            "es": "Primero se descarta 賛成 y luego かといって descarta también 反対.",
+            "id": "賛成 ditolak dulu, lalu かといって menolak 反対 juga."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "駅前",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "タクシーで帰る？",
+            "en": "Shall we take a taxi home?",
+            "fr": "On rentre en taxi ?",
+            "es": "¿Volvemos en taxi?",
+            "id": "Pulang naik taksi?"
+          },
+          {
+            "who": "me",
+            "jp": "高いなあ。かといって、歩くには遠いし。",
+            "en": "It's expensive. But then, it's too far to walk.",
+            "fr": "C'est cher. Mais à pied, c'est loin aussi.",
+            "es": "Es caro. Pero a pie también queda lejos.",
+            "id": "Mahal. Tetapi jalan kaki juga jauh."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "Each way home has its trouble, and the choice stays open.",
+          "fr": "Chaque solution a son défaut, et le choix reste ouvert.",
+          "es": "Cada opción tiene su problema, y la decisión queda abierta.",
+          "id": "Tiap pilihan ada masalahnya, jadi belum diputuskan."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "今の仕事、やめるの？",
+            "en": "Are you quitting your job?",
+            "fr": "Tu quittes ton travail ?",
+            "es": "¿Vas a dejar el trabajo?",
+            "id": "Kamu mau berhenti kerja?"
+          },
+          "task": {
+            "en": "It's hard. But then, you can't very well quit.",
+            "fr": "C'est dur. Mais tu ne peux pas non plus démissionner.",
+            "es": "Es duro. Pero tampoco puedes dejarlo.",
+            "id": "Berat. Tetapi berhenti juga tak bisa."
+          },
+          "choices": [
+            "つらいよ。かといって、やめるわけにもいかないんだ。",
+            "つらいよ。だから、やめることにしたんだ。",
+            "つらいよ。それに、続けたくもないんだ。"
+          ],
+          "why": {
+            "en": "Staying is hard, and leaving is closed too: かといって、やめるわけにも. だから leaves, and それに、続けたくも refuses the same side twice.",
+            "fr": "Rester est dur, partir est exclu aussi : かといって、やめるわけにも. だから s'en va, et それに、続けたくも refuse deux fois le même côté.",
+            "es": "Quedarse es duro y dejarlo tampoco se puede: かといって、やめるわけにも. だから se va, y それに、続けたくも rechaza dos veces lo mismo.",
+            "id": "Bertahan berat, berhenti pun tak bisa: かといって、やめるわけにも. だから berhenti, dan それに、続けたくも menolak sisi yang sama dua kali."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word closes the other way out too?",
+            "fr": "Quel mot ferme aussi l'autre issue ?",
+            "es": "¿Qué palabra cierra también la otra salida?",
+            "id": "Kata mana yang menutup jalan yang lain juga?"
+          },
+          "jp": "本当のことは言いにくい。＿＿＿、うそをつくのもいやだ。",
+          "tr": {
+            "en": "It's hard to tell the truth. But then, I don't want to lie either.",
+            "fr": "La vérité est difficile à dire. Mais mentir ne me plaît pas non plus.",
+            "es": "Es difícil decir la verdad. Pero tampoco quiero mentir.",
+            "id": "Sulit berkata jujur. Tetapi berbohong juga tak mau."
+          },
+          "choices": [
+            "かといって",
+            "したがって",
+            "すなわち"
+          ],
+          "why": {
+            "en": "Neither the truth nor the lie: かといって. したがって draws a result, and すなわち says it another way.",
+            "fr": "Ni la vérité ni le mensonge : かといって. したがって tire une conséquence, et すなわち reformule.",
+            "es": "Ni la verdad ni la mentira: かといって. したがって saca una consecuencia, y すなわち lo dice de otro modo.",
+            "id": "Tidak jujur, tidak bohong: かといって. したがって menarik akibat, dan すなわち mengatakan ulang."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker make of the town?",
+            "fr": "Que pense-t-on de cette ville ?",
+            "es": "¿Qué opina de la ciudad?",
+            "id": "Bagaimana pendapatnya tentang kota itu?"
+          },
+          "jp": "この町は便利ではない。かといって、住みにくいというほどでもない。",
+          "tr": {
+            "en": "This town isn't convenient. But it's not what you'd call hard to live in, either.",
+            "fr": "Cette ville n'est pas pratique. Mais on ne peut pas dire non plus qu'il y soit difficile de vivre.",
+            "es": "Esta ciudad no es práctica. Pero tampoco es que sea difícil vivir en ella.",
+            "id": "Kota ini tidak praktis. Tetapi juga tak sampai sulit ditinggali."
+          },
+          "choices": [
+            {
+              "en": "It is somewhere in between.",
+              "fr": "Elle est entre les deux.",
+              "es": "Está en un punto medio.",
+              "id": "Di tengah-tengah."
+            },
+            {
+              "en": "It is hard to live in.",
+              "fr": "Il est dur d'y vivre.",
+              "es": "Es dura para vivir.",
+              "id": "Sulit ditinggali."
+            },
+            {
+              "en": "It is handy, all told.",
+              "fr": "Elle est pratique, au fond.",
+              "es": "Es práctica, al fin y al cabo.",
+              "id": "Praktis juga akhirnya."
+            }
+          ],
+          "why": {
+            "en": "便利 is denied, and かといって denies 住みにくい too.",
+            "fr": "便利 est nié, et かといって nie aussi 住みにくい.",
+            "es": "Se niega 便利, y かといって niega también 住みにくい.",
+            "id": "便利 disangkal, dan かといって menyangkal 住みにくい juga."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "The big suitcase is heavy; the small one won't hold everything. Say you're stuck.",
+            "fr": "La grande valise est lourde, la petite ne contient pas tout. Dis ton embarras.",
+            "es": "La maleta grande pesa; en la chica no cabe todo. Di que estás en un aprieto.",
+            "id": "Koper besar berat; yang kecil tak muat. Katakan kamu bingung."
+          },
+          "choices": [
+            "大きいのは重い。かといって、小さいのでは入らない。",
+            "大きいのは重い。かといって、小さいのは軽くて便利だ。",
+            "大きいのは重い。だから、小さいのにしよう。"
+          ],
+          "why": {
+            "en": "Each has its fault: かといって、… 入らない. 軽くて便利だ would settle it for the small one, and だから does.",
+            "fr": "Chacune a son défaut : かといって、… 入らない. 軽くて便利だ réglerait la question, et だから la règle.",
+            "es": "Cada una tiene su falla: かといって、… 入らない. 軽くて便利だ resolvería el asunto, y だから lo resuelve.",
+            "id": "Masing-masing punya kekurangan: かといって、… 入らない. 軽くて便利だ akan menyelesaikannya, dan だから memang memilih yang kecil."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending keeps the dilemma?",
+            "fr": "Quelle fin garde le dilemme ?",
+            "es": "¿Qué final mantiene el dilema?",
+            "id": "Akhiran mana yang mempertahankan dilema?"
+          },
+          "jp": "外がうるさい。かといって、窓を閉めると＿＿＿。",
+          "tr": {
+            "en": "It's noisy outside. But then, with the window shut the air gets bad.",
+            "fr": "Il y a du bruit dehors. Mais fenêtre fermée, l'air devient mauvais.",
+            "es": "Afuera hay ruido. Pero con la ventana cerrada se vicia el aire.",
+            "id": "Di luar berisik. Tetapi kalau jendela ditutup, udaranya jadi pengap."
+          },
+          "choices": [
+            "空気が悪くなる",
+            "静かになる",
+            "よく眠れる"
+          ],
+          "why": {
+            "en": "The other way must fail too: 空気が悪くなる. 静かになる and よく眠れる would both settle it.",
+            "fr": "L'autre issue doit échouer aussi : 空気が悪くなる. 静かになる et よく眠れる régleraient tout.",
+            "es": "La otra salida también debe fallar: 空気が悪くなる. 静かになる y よく眠れる lo resolverían.",
+            "id": "Jalan lain juga harus gagal: 空気が悪くなる. 静かになる dan よく眠れる malah menyelesaikannya."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "毎日外で食べると高い。＿＿＿、自分で作る時間もない。",
+        "tr": {
+          "en": "Eating out every day is expensive. But then, I've no time to cook.",
+          "fr": "Manger dehors tous les jours coûte cher. Mais je n'ai pas non plus le temps de cuisiner.",
+          "es": "Comer afuera todos los días es caro. Pero tampoco tengo tiempo de cocinar.",
+          "id": "Makan di luar tiap hari mahal. Tetapi waktu untuk memasak juga tak ada."
+        },
+        "choices": [
+          "かといって",
+          "したがって",
+          "そのため"
+        ],
+        "why": {
+          "en": "Neither way works: かといって. したがって and そのため both draw a result.",
+          "fr": "Aucune des deux solutions ne va : かといって. したがって et そのため tirent une conséquence.",
+          "es": "Ninguna opción sirve: かといって. したがって y そのため sacan una consecuencia.",
+          "id": "Keduanya tak bisa: かといって. したがって dan そのため menarik akibat."
+        }
+      },
+      {
+        "jp": "彼女に会いたい。＿＿＿、突然行くのも失礼だ。",
+        "tr": {
+          "en": "I want to see her. But then, just turning up would be rude.",
+          "fr": "J'ai envie de la voir. Mais arriver à l'improviste serait impoli.",
+          "es": "Quiero verla. Pero aparecer de golpe también sería grosero.",
+          "id": "Aku ingin menemuinya. Tetapi datang tiba-tiba juga tidak sopan."
+        },
+        "choices": [
+          "かといって",
+          "なぜなら",
+          "すなわち"
+        ],
+        "why": {
+          "en": "Not going won't do, and going won't either: かといって. なぜなら gives a reason, and すなわち says it another way.",
+          "fr": "Ne pas y aller ne va pas, y aller non plus : かといって. なぜなら donne une raison, et すなわち reformule.",
+          "es": "No ir no sirve, e ir tampoco: かといって. なぜなら da una razón, y すなわち lo dice de otro modo.",
+          "id": "Tidak pergi salah, pergi pun salah: かといって. なぜなら memberi alasan, dan すなわち mengatakan ulang."
+        }
+      },
+      {
+        "jp": "薬は飲みたくない。＿＿＿、このまま痛いのも困る。",
+        "tr": {
+          "en": "I don't want to take medicine. But then, I can't go on in pain like this.",
+          "fr": "Je ne veux pas prendre de médicament. Mais rester avec cette douleur n'est pas possible non plus.",
+          "es": "No quiero tomar medicina. Pero tampoco puedo seguir con este dolor.",
+          "id": "Aku tak mau minum obat. Tetapi sakit terus begini juga repot."
+        },
+        "choices": [
+          "かといって",
+          "それとも",
+          "ちなみに"
+        ],
+        "why": {
+          "en": "Both are unwelcome: かといって … のも困る. それとも joins two questions, and ちなみに adds a side fact.",
+          "fr": "Les deux déplaisent : かといって … のも困る. それとも joint deux questions, et ちなみに ajoute un détail.",
+          "es": "Las dos cosas molestan: かといって … のも困る. それとも une dos preguntas, y ちなみに agrega un dato.",
+          "id": "Dua-duanya tak enak: かといって … のも困る. それとも menghubungkan dua pertanyaan, dan ちなみに menambah keterangan."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "それなのに",
+    "structure": "fact。 + それなのに、 + result against it",
+    "structure_fr": "fait。 + それなのに、 + résultat contraire",
+    "structure_es": "hecho。 + それなのに、 + resultado contrario",
+    "structure_id": "fakta。 + それなのに、 + hasil yang berlawanan",
+    "meaning": {
+      "en": "and yet: with regret or blame, things go against what was due",
+      "fr": "et pourtant : avec regret ou reproche, les choses vont contre ce qu'on attendait",
+      "es": "y sin embargo: con pena o reproche, las cosas van en contra de lo esperado",
+      "id": "padahal: dengan sesal atau celaan, hasilnya berlawanan dengan yang semestinya"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**それなのに** is それ and 〜のに: a fact, then a result that should not have followed: 早く寝た。**それなのに**、眠い. The speaker is let down, or blames.",
+        "fr": "**それなのに**, c'est それ et 〜のに : un fait, puis un résultat qui n'aurait pas dû suivre : 早く寝た。**それなのに**、眠い. On est déçu, ou on reproche.",
+        "es": "**それなのに** es それ y 〜のに: un hecho, y luego un resultado que no debía seguir: 早く寝た。**それなのに**、眠い. Hay decepción, o reproche.",
+        "id": "**それなのに** adalah それ dan 〜のに: sebuah fakta, lalu hasil yang tak semestinya: 早く寝た。**それなのに**、眠い. Pembicara kecewa, atau mencela."
+      },
+      {
+        "kind": "use",
+        "en": "- Blame: 約束した。それなのに、来なかった.\n- Letdown: がんばった。それなのに、負けた.\n- Surprise: もう十一月だ。それなのに、あつい.",
+        "fr": "- Un reproche : 約束した。それなのに、来なかった.\n- Une déception : がんばった。それなのに、負けた.\n- Une surprise : もう十一月だ。それなのに、あつい.",
+        "es": "- Un reproche: 約束した。それなのに、来なかった.\n- Una decepción: がんばった。それなのに、負けた.\n- Una sorpresa: もう十一月だ。それなのに、あつい.",
+        "id": "- Celaan: 約束した。それなのに、来なかった.\n- Kecewa: がんばった。それなのに、負けた.\n- Heran: もう十一月だ。それなのに、あつい."
+      },
+      {
+        "kind": "careful",
+        "en": "No order, request or plan can follow it: 雨だ。それでも、行こう. それなのに only looks at what is.",
+        "fr": "Ni ordre, ni demande, ni projet après lui : 雨だ。それでも、行こう. それなのに ne fait que constater.",
+        "es": "No le sigue orden, pedido ni plan: 雨だ。それでも、行こう. それなのに solo constata lo que hay.",
+        "id": "Tidak bisa diikuti perintah, permintaan, atau rencana: 雨だ。それでも、行こう. それなのに hanya melihat kenyataan."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "それでも",
+        "en": "それでも goes on in spite of it all; それなのに complains of it.",
+        "fr": "それでも continue malgré tout ; それなのに s'en plaint.",
+        "es": "それでも sigue a pesar de todo; それなのに se queja.",
+        "id": "それでも tetap maju meski begitu; それなのに mengeluhkannya."
+      },
+      {
+        "pattern": "〜のに",
+        "en": "のに says it inside one sentence: 早く寝たのに、眠い.",
+        "fr": "のに le dit dans une seule phrase : 早く寝たのに、眠い.",
+        "es": "のに lo dice en una sola oración: 早く寝たのに、眠い.",
+        "id": "のに mengatakannya dalam satu kalimat: 早く寝たのに、眠い.",
+        "same": true
+      }
+    ],
+    "examples": [
+      {
+        "jp": "何度も説明した。それなのに、だれも分かってくれない。",
+        "en": "I've explained it again and again. And yet nobody understands.",
+        "fr": "J'ai expliqué maintes fois. Et pourtant, personne ne me comprend.",
+        "es": "Lo expliqué muchas veces. Y sin embargo, nadie me entiende.",
+        "id": "Sudah berkali-kali kujelaskan. Padahal begitu, tak ada yang mengerti."
+      },
+      {
+        "jp": "毎日れんしゅうしました。それなのに、負けてしまいました。",
+        "en": "We practised every day. And yet we lost.",
+        "fr": "Nous nous sommes entraînés tous les jours. Et pourtant, nous avons perdu.",
+        "es": "Practicamos todos los días. Y sin embargo, perdimos.",
+        "id": "Kami berlatih setiap hari. Padahal begitu, kami tetap kalah."
+      },
+      {
+        "jp": "彼は来ると約束した。それなのに、来なかった。",
+        "en": "He promised he would come. And yet he didn't.",
+        "fr": "Il avait promis de venir. Et pourtant, il n'est pas venu.",
+        "es": "Prometió que vendría. Y sin embargo, no vino.",
+        "id": "Dia sudah janji datang. Nyatanya, dia tidak datang."
+      },
+      {
+        "jp": "まだ六月だ。それなのに、もう夏のようにあつい。",
+        "en": "It's only June. And yet it's already as hot as summer.",
+        "fr": "On n'est qu'en juin. Et pourtant, il fait déjà chaud comme en été.",
+        "es": "Apenas es junio. Y sin embargo, ya hace calor de verano.",
+        "id": "Baru bulan Juni. Padahal begitu, sudah sepanas musim panas."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The hurt behind it",
+            "fr": "La blessure derrière",
+            "es": "El dolor detrás",
+            "id": "Rasa sakit di baliknya"
+          },
+          "jp": "君のために料理を作った。それなのに、一口も食べないなんて。",
+          "tr": {
+            "en": "I cooked for you. And yet you won't take a single bite.",
+            "fr": "J'ai cuisiné pour toi. Et pourtant, tu n'y touches même pas.",
+            "es": "Cociné para ti. Y sin embargo, no pruebas ni un bocado.",
+            "id": "Aku memasak untukmu. Padahal begitu, kamu tidak makan sesuap pun."
+          },
+          "ask": {
+            "en": "What does the speaker feel?",
+            "fr": "Que ressent-on ?",
+            "es": "¿Qué siente quien habla?",
+            "id": "Apa yang dirasakan pembicara?"
+          },
+          "choices": [
+            {
+              "en": "Hurt: the trouble taken deserved better.",
+              "fr": "De la peine : l'effort méritait mieux.",
+              "es": "Dolor: el esfuerzo merecía algo mejor.",
+              "id": "Sakit hati: jerih payahnya layak dihargai."
+            },
+            {
+              "en": "Relief: there is more left for the others.",
+              "fr": "Du soulagement : il en reste pour les autres.",
+              "es": "Alivio: queda más para los demás.",
+              "id": "Lega: masih banyak sisa untuk yang lain."
+            },
+            {
+              "en": "Worry: the food may have gone bad.",
+              "fr": "De l'inquiétude : le plat est peut-être gâté.",
+              "es": "Preocupación: quizás la comida está mala.",
+              "id": "Cemas: mungkin makanannya sudah basi."
+            }
+          ],
+          "why": {
+            "en": "それなのに sets the untouched dish against 君のために.",
+            "fr": "それなのに oppose le plat intact à 君のために.",
+            "es": "それなのに opone el plato intacto a 君のために.",
+            "id": "それなのに mempertentangkan hidangan yang tak disentuh dengan 君のために."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "電車、まだ来ませんね。",
+            "en": "Still no train, is there?",
+            "fr": "Toujours pas de train.",
+            "es": "El tren todavía no viene.",
+            "id": "Keretanya belum datang juga, ya."
+          },
+          {
+            "who": "me",
+            "jp": "五分で来ると言っていました。それなのに、もう三十分です。",
+            "en": "They said five minutes. And yet it's been thirty.",
+            "fr": "On nous avait dit cinq minutes. Et pourtant, ça en fait trente.",
+            "es": "Dijeron que en cinco minutos. Y sin embargo, ya van treinta.",
+            "id": "Katanya lima menit lagi. Padahal begitu, ini sudah tiga puluh menit."
+          }
+        ],
+        "them": {
+          "en": "A traveller",
+          "fr": "Un voyageur",
+          "es": "Un viajero",
+          "id": "Seorang pelancong"
+        },
+        "note": {
+          "en": "What was announced against what one sees, with some irritation.",
+          "fr": "Ce qu'on a annoncé contre ce qu'on constate, avec de l'agacement.",
+          "es": "Lo anunciado frente a lo que se ve, con cierto fastidio.",
+          "id": "Yang diumumkan melawan yang dilihat, dengan sedikit kesal."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "どうして怒っているんですか。",
+            "en": "Why are you angry?",
+            "fr": "Pourquoi êtes-vous fâché ?",
+            "es": "¿Por qué está enojado?",
+            "id": "Mengapa Anda marah?"
+          },
+          "task": {
+            "en": "You booked, and there is no seat for you. Complain.",
+            "fr": "Tu avais réservé, et il n'y a pas de place pour toi. Plains-toi.",
+            "es": "Reservaste y no hay asiento para ti. Quéjate.",
+            "id": "Kamu sudah memesan, tetapi tak ada kursi untukmu. Protes."
+          },
+          "choices": [
+            "予約しました。それなのに、席がないんです。",
+            "予約しました。それで、席があるんです。",
+            "予約しませんでした。だから、席がないんです。"
+          ],
+          "why": {
+            "en": "The booking should have given a seat: それなのに. それで … ある finds all in order, and だから blames having no booking.",
+            "fr": "La réservation aurait dû donner une place : それなのに. それで … ある trouve tout en ordre, et だから accuse l'absence de réservation.",
+            "es": "La reserva debía dar un asiento: それなのに. それで … ある lo ve todo en orden, y だから culpa a la falta de reserva.",
+            "id": "Pemesanan seharusnya memberi kursi: それなのに. それで … ある semuanya beres, dan だから menyalahkan karena tidak memesan."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word brings the letdown?",
+            "fr": "Quel mot amène la déception ?",
+            "es": "¿Qué palabra trae la decepción?",
+            "id": "Kata mana yang membawa kekecewaan?"
+          },
+          "jp": "薬を飲んだ。＿＿＿、熱が下がらない。",
+          "tr": {
+            "en": "I took the medicine. And yet the fever won't go down.",
+            "fr": "J'ai pris le médicament. Et pourtant, la fièvre ne baisse pas.",
+            "es": "Tomé la medicina. Y sin embargo, la fiebre no baja.",
+            "id": "Sudah kuminum obatnya. Padahal begitu, demamnya tidak turun."
+          },
+          "choices": [
+            "それなのに",
+            "それなら",
+            "そのため"
+          ],
+          "why": {
+            "en": "It should have gone down: それなのに. それなら is « in that case », and そのため would make the medicine the cause.",
+            "fr": "Elle aurait dû baisser : それなのに. それなら est « dans ce cas », et そのため ferait du médicament la cause.",
+            "es": "Debía bajar: それなのに. それなら es «en ese caso», y そのため haría de la medicina la causa.",
+            "id": "Seharusnya turun: それなのに. それなら berarti \"kalau begitu\", dan そのため menjadikan obat itu penyebabnya."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Who should have been praised, to the speaker's mind?",
+            "fr": "Qui méritait l'éloge, à son avis ?",
+            "es": "¿Quién merecía el elogio, según quien habla?",
+            "id": "Menurut pembicara, siapa yang semestinya dipuji?"
+          },
+          "jp": "一番働いたのは彼女だ。それなのに、社長は私に礼を言った。",
+          "tr": {
+            "en": "She was the one who worked the most. And yet the president thanked me.",
+            "fr": "C'est elle qui a le plus travaillé. Et pourtant, c'est moi que le président a remercié.",
+            "es": "Fue ella quien más trabajó. Y sin embargo, el presidente me dio las gracias a mí.",
+            "id": "Dialah yang paling banyak bekerja. Padahal begitu, direktur berterima kasih kepadaku."
+          },
+          "choices": [
+            {
+              "en": "Her, not the speaker.",
+              "fr": "Elle, et non le locuteur.",
+              "es": "Ella, y no quien habla.",
+              "id": "Dia, bukan pembicara."
+            },
+            {
+              "en": "The speaker, not her.",
+              "fr": "Le locuteur, et non elle.",
+              "es": "Quien habla, y no ella.",
+              "id": "Pembicara, bukan dia."
+            },
+            {
+              "en": "Both of them alike.",
+              "fr": "Tous les deux autant.",
+              "es": "Los dos por igual.",
+              "id": "Keduanya sama-sama."
+            }
+          ],
+          "why": {
+            "en": "それなのに finds the thanks misplaced: 一番働いたのは彼女.",
+            "fr": "それなのに juge le merci mal adressé : 一番働いたのは彼女.",
+            "es": "それなのに ve mal dirigido el agradecimiento: 一番働いたのは彼女.",
+            "id": "それなのに menganggap ucapan itu salah alamat: 一番働いたのは彼女."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You came on time and the shop is shut. Complain.",
+            "fr": "Tu es arrivé à l'heure et le magasin est fermé. Plains-toi.",
+            "es": "Llegaste a tiempo y la tienda está cerrada. Quéjate.",
+            "id": "Kamu datang tepat waktu, tetapi tokonya tutup. Protes."
+          },
+          "choices": [
+            "時間に来ました。それなのに、閉まっています。",
+            "時間に来ました。それなのに、開いています。",
+            "時間に来ました。それで、開けてもらいました。"
+          ],
+          "why": {
+            "en": "The closed door is what should not be: それなのに、閉まっている. 開いている is just what one hoped for, and それで tells a happy result.",
+            "fr": "La porte fermée est l'anormal : それなのに、閉まっている. 開いている est justement ce qu'on espérait, et それで raconte une issue heureuse.",
+            "es": "La puerta cerrada es lo indebido: それなのに、閉まっている. 開いている es justo lo esperado, y それで cuenta un final feliz.",
+            "id": "Pintu tertutuplah yang tak semestinya: それなのに、閉まっている. 開いている justru yang diharapkan, dan それで menceritakan hasil yang baik."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending can follow それなのに?",
+            "fr": "Quelle fin peut suivre それなのに ?",
+            "es": "¿Qué final puede seguir a それなのに?",
+            "id": "Akhiran mana yang bisa mengikuti それなのに?"
+          },
+          "jp": "雨が降っている。それなのに、弟は＿＿＿。",
+          "tr": {
+            "en": "It's raining. And yet my little brother went out without an umbrella.",
+            "fr": "Il pleut. Et pourtant, mon petit frère est sorti sans parapluie.",
+            "es": "Está lloviendo. Y sin embargo, mi hermano menor salió sin paraguas.",
+            "id": "Hujan turun. Padahal begitu, adikku pergi tanpa payung."
+          },
+          "choices": [
+            "かさを持たずに出かけた",
+            "かさを持って出かけなさい",
+            "かさを持って出かけた"
+          ],
+          "why": {
+            "en": "Rain asks for an umbrella: 持たずに is the surprise. なさい is an order, and 持って出かけた is what the rain calls for.",
+            "fr": "La pluie demande un parapluie : 持たずに est la surprise. なさい est un ordre, et 持って出かけた est ce que la pluie appelle.",
+            "es": "La lluvia pide paraguas: 持たずに es la sorpresa. なさい es una orden, y 持って出かけた es lo normal con lluvia.",
+            "id": "Hujan menuntut payung: 持たずに itulah yang mengherankan. なさい adalah perintah, dan 持って出かけた wajar saat hujan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "電気は全部消したはずだ。＿＿＿、まだ部屋が明るい。",
+        "tr": {
+          "en": "I'm sure I switched everything off. And yet the room is still bright.",
+          "fr": "Je suis sûr d'avoir tout éteint. Et pourtant, la pièce est encore éclairée.",
+          "es": "Estoy seguro de que apagué todo. Y sin embargo, el cuarto sigue iluminado.",
+          "id": "Seharusnya semua lampu sudah kumatikan. Padahal begitu, kamarnya masih terang."
+        },
+        "choices": [
+          "それなのに",
+          "それなら",
+          "それとも"
+        ],
+        "why": {
+          "en": "Against what should be: それなのに. それなら draws advice, and それとも joins two questions.",
+          "fr": "Contre ce qui devrait être : それなのに. それなら amène un conseil, et それとも joint deux questions.",
+          "es": "Contra lo que debería ser: それなのに. それなら trae un consejo, y それとも une dos preguntas.",
+          "id": "Berlawanan dengan yang semestinya: それなのに. それなら membawa saran, dan それとも menghubungkan dua pertanyaan."
+        }
+      },
+      {
+        "jp": "兄は一年間よく勉強した。＿＿＿、試験に落ちた。",
+        "tr": {
+          "en": "My older brother studied hard for a year. And yet he failed the exam.",
+          "fr": "Mon grand frère a bien travaillé toute l'année. Et pourtant, il a raté l'examen.",
+          "es": "Mi hermano mayor estudió mucho todo un año. Y sin embargo, reprobó el examen.",
+          "id": "Kakakku belajar giat setahun penuh. Padahal begitu, dia gagal ujian."
+        },
+        "choices": [
+          "それなのに",
+          "そのため",
+          "例えば"
+        ],
+        "why": {
+          "en": "The year's work deserved better: それなのに. そのため would make it the cause, and 例えば gives an example.",
+          "fr": "Le travail méritait mieux : それなのに. そのため en ferait la cause, et 例えば donne un exemple.",
+          "es": "El esfuerzo merecía más: それなのに. そのため lo haría la causa, y 例えば da un ejemplo.",
+          "id": "Usahanya layak mendapat lebih: それなのに. そのため menjadikannya penyebab, dan 例えば memberi contoh."
+        }
+      },
+      {
+        "jp": "友だちは「すぐに返す」と言った。＿＿＿、まだ返してくれない。",
+        "tr": {
+          "en": "My friend said they'd give it back at once. And yet they still haven't.",
+          "fr": "Mon ami avait dit qu'il me le rendrait vite. Et pourtant, toujours rien.",
+          "es": "Mi amigo dijo que me lo devolvería enseguida. Y sin embargo, todavía no lo hace.",
+          "id": "Temanku bilang akan segera mengembalikannya. Padahal begitu, sampai sekarang belum."
+        },
+        "choices": [
+          "それなのに",
+          "なぜなら",
+          "それとも"
+        ],
+        "why": {
+          "en": "Said, and not done: それなのに. なぜなら gives a reason, and それとも joins two questions.",
+          "fr": "Dit, et pas fait : それなのに. なぜなら donne une raison, et それとも joint deux questions.",
+          "es": "Dicho, y no hecho: それなのに. なぜなら da una razón, y それとも une dos preguntas.",
+          "id": "Diucapkan, tetapi tidak dilakukan: それなのに. なぜなら memberi alasan, dan それとも menghubungkan dua pertanyaan."
+        }
+      }
+    ]
   },
   {
     "pattern": "〜どころか",
@@ -31197,6 +33063,395 @@
     }
   },
   {
+    "pattern": "〜とも（もちろん）",
+    "structure": "plain form ・ 〜ます ・ 〜です + とも",
+    "structure_fr": "forme neutre ・ 〜ます ・ 〜です + とも",
+    "structure_es": "forma simple ・ 〜ます ・ 〜です + とも",
+    "structure_id": "bentuk biasa ・ 〜ます ・ 〜です + とも",
+    "meaning": {
+      "en": "of course, certainly: one agrees with all one's heart",
+      "fr": "bien sûr, mais oui : on approuve de tout cœur",
+      "es": "claro que sí, por supuesto: uno asiente de todo corazón",
+      "id": "tentu saja, pasti: mengiakan dengan sepenuh hati"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "At the very end of a reply, **とも** leaves no room for doubt: 行きます**とも**. It answers a question, a request or a worry.",
+        "fr": "Tout à la fin d'une réponse, **とも** ne laisse aucun doute : 行きます**とも**. Il répond à une question, une demande ou une inquiétude.",
+        "es": "Al final mismo de una respuesta, **とも** no deja lugar a dudas: 行きます**とも**. Contesta a una pregunta, un pedido o una inquietud.",
+        "id": "Di ujung jawaban, **とも** tak menyisakan keraguan: 行きます**とも**. Ia menjawab pertanyaan, permintaan, atau kekhawatiran."
+      },
+      {
+        "kind": "use",
+        "en": "- To accept gladly: いいとも.\n- To reassure: 大丈夫だとも.\n- To confirm: ええ、そうですとも.",
+        "fr": "- Accepter volontiers : いいとも.\n- Rassurer : 大丈夫だとも.\n- Confirmer : ええ、そうですとも.",
+        "es": "- Aceptar con gusto: いいとも.\n- Tranquilizar: 大丈夫だとも.\n- Confirmar: ええ、そうですとも.",
+        "id": "- Menerima dengan senang: いいとも.\n- Menenangkan: 大丈夫だとも.\n- Membenarkan: ええ、そうですとも."
+      },
+      {
+        "kind": "careful",
+        "en": "It has an older, stately ring, much heard in films and novels. And 二人とも, 少なくとも are another とも.",
+        "fr": "Il sonne un peu âgé, un peu noble : films et romans l'aiment. Et 二人とも, 少なくとも sont un autre とも.",
+        "es": "Suena algo mayor, algo solemne: muy de películas y novelas. Y 二人とも, 少なくとも son otro とも.",
+        "id": "Kesannya agak tua dan berwibawa, sering di film dan novel. Sedangkan 二人とも, 少なくとも adalah とも lain."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜に決まっている",
+        "en": "に決まっている is sure of a fact, even against the other; とも sides with them.",
+        "fr": "に決まっている est sûr d'un fait, même contre l'autre ; とも va dans son sens.",
+        "es": "に決まっている está seguro de un hecho, aun contra el otro; とも se pone de su lado.",
+        "id": "に決まっている yakin akan fakta, bahkan melawan lawan bicara; とも memihaknya."
+      },
+      {
+        "pattern": "〜ぞ／〜ぜ",
+        "en": "ぞ announces something of one's own; とも only ever answers.",
+        "fr": "ぞ annonce quelque chose de soi-même ; とも ne fait que répondre.",
+        "es": "ぞ anuncia algo por iniciativa propia; とも solo responde.",
+        "id": "ぞ mengumumkan sesuatu dari diri sendiri; とも selalu menjawab."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "もちろん、喜んで行きますとも。",
+        "en": "Of course, I'll be delighted to go.",
+        "fr": "Bien sûr, j'irai avec grand plaisir.",
+        "es": "Por supuesto, iré con mucho gusto.",
+        "id": "Tentu saja, saya akan datang dengan senang hati."
+      },
+      {
+        "jp": "ええ、そうですとも。",
+        "en": "Yes, indeed it is.",
+        "fr": "Mais oui, absolument.",
+        "es": "Sí, claro que sí.",
+        "id": "Ya, tentu saja begitu."
+      },
+      {
+        "jp": "心配するな。君ならできるとも。",
+        "en": "Don't worry. Of course you can do it.",
+        "fr": "Ne t'en fais pas. Bien sûr que tu y arriveras.",
+        "es": "No te preocupes. Claro que puedes.",
+        "id": "Jangan khawatir. Kamu pasti bisa."
+      },
+      {
+        "jp": "ああ、あの日のことはよく覚えているとも。",
+        "en": "Ah yes, I remember that day perfectly well.",
+        "fr": "Ah oui, je me souviens très bien de ce jour-là.",
+        "es": "Ah, claro que recuerdo bien aquel día.",
+        "id": "Ah, tentu saja aku ingat betul hari itu."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "It is always a reply",
+            "fr": "C'est toujours une réponse",
+            "es": "Siempre es una respuesta",
+            "id": "Selalu berupa jawaban"
+          },
+          "jp": "ああ、君の気持ちは分かっているとも。",
+          "tr": {
+            "en": "Yes, of course I understand how you feel.",
+            "fr": "Oui, bien sûr que je comprends ce que tu ressens.",
+            "es": "Sí, claro que entiendo cómo te sientes.",
+            "id": "Ya, tentu saja aku mengerti perasaanmu."
+          },
+          "ask": {
+            "en": "What was most likely said just before?",
+            "fr": "Qu'a-t-on sans doute dit juste avant ?",
+            "es": "¿Qué se dijo probablemente justo antes?",
+            "id": "Apa yang kiranya diucapkan sebelumnya?"
+          },
+          "choices": [
+            {
+              "en": "« You don't understand me, do you? »",
+              "fr": "« Tu ne me comprends pas, hein ? »",
+              "es": "«Tú no me entiendes, ¿verdad?»",
+              "id": "\"Kamu tidak mengerti aku, kan?\""
+            },
+            {
+              "en": "« I understand you, don't worry. »",
+              "fr": "« Je te comprends, ne t'en fais pas. »",
+              "es": "«Yo te entiendo, no te preocupes.»",
+              "id": "\"Aku mengerti kamu, tenang saja.\""
+            },
+            {
+              "en": "« I don't care what you feel. »",
+              "fr": "« Je me moque de ce que tu ressens. »",
+              "es": "«No me importa lo que sientes.»",
+              "id": "\"Aku tak peduli perasaanmu.\""
+            }
+          ],
+          "why": {
+            "en": "とも answers a doubt or a question, and sweeps it away.",
+            "fr": "とも répond à un doute ou à une question, et le balaie.",
+            "es": "とも contesta a una duda o una pregunta, y la barre.",
+            "id": "とも menjawab keraguan atau pertanyaan, dan menyapunya."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "窓口",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "いいですとも。すぐにお調べします。",
+            "en": "By all means. I'll look it up at once.",
+            "fr": "Mais bien sûr. Je regarde tout de suite.",
+            "es": "Claro que sí. Lo busco enseguida.",
+            "id": "Tentu saja. Saya periksa sekarang juga."
+          },
+          {
+            "who": "me",
+            "jp": "助かります。ありがとうございます。",
+            "en": "That's a great help. Thank you.",
+            "fr": "Vous me sauvez. Merci beaucoup.",
+            "es": "Me ayuda muchísimo. Gracias.",
+            "id": "Sangat membantu. Terima kasih."
+          }
+        ],
+        "them": {
+          "en": "An old clerk",
+          "fr": "Un vieil employé",
+          "es": "Un empleado mayor",
+          "id": "Petugas tua"
+        },
+        "note": {
+          "en": "To a request, いいですとも says yes with warmth.",
+          "fr": "À une demande, いいですとも dit oui avec chaleur.",
+          "es": "Ante un pedido, いいですとも dice que sí con calidez.",
+          "id": "Atas permintaan, いいですとも mengiakan dengan hangat."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "来月の祭り、本当に来てくれるんですか。",
+            "en": "Will you really come to next month's festival?",
+            "fr": "Vous viendrez vraiment à la fête du mois prochain ?",
+            "es": "¿De verdad vendrá al festival del mes que viene?",
+            "id": "Anda sungguh akan datang ke festival bulan depan?"
+          },
+          "task": {
+            "en": "Leave no doubt: of course you will.",
+            "fr": "Ne laisse aucun doute : bien sûr que oui.",
+            "es": "No dejes dudas: claro que sí.",
+            "id": "Hilangkan keraguannya: tentu saja."
+          },
+          "choices": [
+            "ええ、行きますとも。",
+            "ええ、行くかもしれません。",
+            "ええ、二人とも行きません。"
+          ],
+          "why": {
+            "en": "No doubt left: 行きますとも. かもしれません keeps some, and 二人とも … ません says that neither will go.",
+            "fr": "Plus aucun doute : 行きますとも. かもしれません en garde, et 二人とも … ません dit qu'aucun des deux n'ira.",
+            "es": "Sin dudas: 行きますとも. かもしれません deja alguna, y 二人とも … ません dice que ninguno de los dos irá.",
+            "id": "Tak ada keraguan: 行きますとも. かもしれません masih ragu, dan 二人とも … ません berarti keduanya tak pergi."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending agrees without reserve?",
+            "fr": "Quelle fin approuve sans réserve ?",
+            "es": "¿Qué final asiente sin reservas?",
+            "id": "Akhiran mana yang mengiakan tanpa syarat?"
+          },
+          "jp": "金がいるのか。もちろん、いくらでも貸す＿＿＿。",
+          "tr": {
+            "en": "You need money? Of course I'll lend you as much as you like.",
+            "fr": "Tu as besoin d'argent ? Bien sûr que je t'en prête, autant que tu veux.",
+            "es": "¿Necesitas dinero? Claro que te presto, todo el que quieras.",
+            "id": "Butuh uang? Tentu saja kupinjami, berapa pun."
+          },
+          "choices": [
+            "とも",
+            "かな",
+            "っけ"
+          ],
+          "why": {
+            "en": "A wholehearted yes: とも. かな wonders, and っけ tries to recall.",
+            "fr": "Un oui de bon cœur : とも. かな s'interroge, et っけ cherche à se rappeler.",
+            "es": "Un sí de corazón: とも. かな se pregunta, y っけ intenta recordar.",
+            "id": "Ya yang sepenuh hati: とも. かな bertanya-tanya, dan っけ mencoba mengingat."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "How sure is the speaker's memory?",
+            "fr": "Ce souvenir est-il sûr ?",
+            "es": "¿Qué tan seguro es el recuerdo?",
+            "id": "Seyakin apa ingatannya?"
+          },
+          "jp": "ええ、覚えていますとも。忘れるはずがありません。",
+          "tr": {
+            "en": "Yes, of course I remember. How could I forget?",
+            "fr": "Oui, bien sûr que je m'en souviens. Comment l'oublier ?",
+            "es": "Sí, claro que me acuerdo. ¿Cómo iba a olvidarlo?",
+            "id": "Ya, tentu saja saya ingat. Mana mungkin lupa."
+          },
+          "choices": [
+            {
+              "en": "There is no doubt about it.",
+              "fr": "Il ne fait aucun doute.",
+              "es": "No cabe la menor duda.",
+              "id": "Sama sekali tak diragukan."
+            },
+            {
+              "en": "It is coming back bit by bit.",
+              "fr": "Il revient peu à peu.",
+              "es": "Va volviendo de a poco.",
+              "id": "Pelan-pelan kembali."
+            },
+            {
+              "en": "It may be that of another day.",
+              "fr": "C'est peut-être celui d'un autre jour.",
+              "es": "Quizás sea de otro día.",
+              "id": "Mungkin tertukar hari lain."
+            }
+          ],
+          "why": {
+            "en": "とも puts the yes beyond question, and はずがありません seconds it.",
+            "fr": "とも met le oui hors de doute, et はずがありません l'appuie.",
+            "es": "とも pone el sí fuera de duda, y はずがありません lo refuerza.",
+            "id": "とも membuat jawaban itu tak terbantahkan, dan はずがありません menguatkannya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "A friend asks if you believe them. You do, entirely.",
+            "fr": "Un ami demande si tu le crois. Oui, entièrement.",
+            "es": "Un amigo pregunta si le crees. Sí, por completo.",
+            "id": "Teman bertanya apa kamu percaya kepadanya. Ya, sepenuhnya."
+          },
+          "choices": [
+            "信じるとも。親友だろう。",
+            "信じるとも。君以外の人をね。",
+            "信じるものか。親友だろう。"
+          ],
+          "why": {
+            "en": "An entire yes: 信じるとも. 君以外 believes anyone but them, and ものか refuses flatly.",
+            "fr": "Un oui entier : 信じるとも. 君以外 croit tout le monde sauf lui, et ものか refuse net.",
+            "es": "Un sí entero: 信じるとも. 君以外 cree a todos menos a él, y ものか se niega de plano.",
+            "id": "Ya sepenuhnya: 信じるとも. 君以外 percaya siapa pun selain dia, dan ものか menolak mentah-mentah."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "Who might well speak like this?",
+            "fr": "Qui parle volontiers ainsi ?",
+            "es": "¿Quién suele hablar así?",
+            "id": "Siapa yang kiranya berbicara begini?"
+          },
+          "jp": "もちろんですとも。奥様、すぐにお持ちいたします。",
+          "tr": {
+            "en": "But of course, madam. I shall bring it at once.",
+            "fr": "Mais certainement, madame. Je vous l'apporte tout de suite.",
+            "es": "Por supuesto, señora. Se lo traigo enseguida.",
+            "id": "Tentu saja, Nyonya. Segera saya bawakan."
+          },
+          "choices": [
+            {
+              "en": "An old butler to the lady of the house.",
+              "fr": "Un vieux majordome à sa maîtresse.",
+              "es": "Un viejo mayordomo a la señora.",
+              "id": "Kepala pelayan tua kepada nyonyanya."
+            },
+            {
+              "en": "A schoolboy to a girl in his class.",
+              "fr": "Un écolier à une camarade de classe.",
+              "es": "Un escolar a una compañera.",
+              "id": "Anak sekolah kepada teman sekelas."
+            },
+            {
+              "en": "A mother scolding her noisy children.",
+              "fr": "Une mère à ses enfants bruyants.",
+              "es": "Una madre a sus hijos ruidosos.",
+              "id": "Ibu yang memarahi anak-anaknya."
+            }
+          ],
+          "why": {
+            "en": "ですとも has a stately, older ring, and 奥様 and お持ちいたします are a servant's words.",
+            "fr": "ですとも a un ton noble, un peu âgé, et 奥様 et お持ちいたします sont d'un serviteur.",
+            "es": "ですとも suena solemne y algo antiguo, y 奥様 y お持ちいたします son de un sirviente.",
+            "id": "ですとも berkesan berwibawa dan tua, sedangkan 奥様 dan お持ちいたします ucapan pelayan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "ええ、もちろん手伝います＿＿＿。",
+        "tr": {
+          "en": "Yes, of course I'll help you.",
+          "fr": "Oui, bien sûr que je vous aide.",
+          "es": "Sí, claro que lo ayudo.",
+          "id": "Ya, tentu saja saya bantu."
+        },
+        "choices": [
+          "とも",
+          "っけ",
+          "かしら"
+        ],
+        "why": {
+          "en": "One agrees gladly: とも. っけ tries to recall, and かしら wonders.",
+          "fr": "On accepte volontiers : とも. っけ cherche à se rappeler, et かしら s'interroge.",
+          "es": "Se acepta con gusto: とも. っけ intenta recordar, y かしら se pregunta.",
+          "id": "Mengiakan dengan senang: とも. っけ mencoba mengingat, dan かしら bertanya-tanya."
+        }
+      },
+      {
+        "jp": "もちろん、そうだ＿＿＿。これは全部、私が一人で作った。",
+        "tr": {
+          "en": "Certainly it is. I made all of this by myself.",
+          "fr": "Mais bien sûr. Tout cela, je l'ai fait tout seul.",
+          "es": "Claro que sí. Todo esto lo hice yo solo.",
+          "id": "Tentu saja. Semua ini kubuat sendirian."
+        },
+        "choices": [
+          "とも",
+          "っけ",
+          "なんて"
+        ],
+        "why": {
+          "en": "It confirms, with pride: そうだとも. っけ is unsure, and なんて makes light of a thing.",
+          "fr": "Il confirme, avec fierté : そうだとも. っけ n'est pas sûr, et なんて rabaisse.",
+          "es": "Confirma, con orgullo: そうだとも. っけ duda, y なんて le resta valor.",
+          "id": "Membenarkan dengan bangga: そうだとも. っけ ragu, dan なんて meremehkan."
+        }
+      },
+      {
+        "jp": "心配するな。必ず行くと約束する＿＿＿。",
+        "tr": {
+          "en": "Don't worry. You have my word that I'll go.",
+          "fr": "Ne t'inquiète pas. J'irai, je te le promets, bien sûr.",
+          "es": "No te preocupes. Claro que te prometo que iré.",
+          "id": "Jangan khawatir. Tentu saja aku janji akan pergi."
+        },
+        "choices": [
+          "とも",
+          "かな",
+          "っけ"
+        ],
+        "why": {
+          "en": "A firm yes: 約束するとも. かな wonders, and っけ tries to recall.",
+          "fr": "Un oui ferme : 約束するとも. かな s'interroge, et っけ cherche à se rappeler.",
+          "es": "Un sí firme: 約束するとも. かな se pregunta, y っけ intenta recordar.",
+          "id": "Ya yang mantap: 約束するとも. かな bertanya-tanya, dan っけ mencoba mengingat."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜だけあって",
     "structure": "plain form / noun + だけあって",
     "structure_fr": "forme neutre / nom + だけあって",
@@ -37020,6 +39275,380 @@
     }
   },
   {
+    "pattern": "どうやら",
+    "structure": "どうやら + 〜ようだ ・ 〜らしい ・ 〜そうだ ・ 〜みたいだ",
+    "structure_fr": "どうやら + 〜ようだ ・ 〜らしい ・ 〜そうだ ・ 〜みたいだ",
+    "structure_es": "どうやら + 〜ようだ ・ 〜らしい ・ 〜そうだ ・ 〜みたいだ",
+    "structure_id": "どうやら + 〜ようだ ・ 〜らしい ・ 〜そうだ ・ 〜みたいだ",
+    "meaning": {
+      "en": "it looks as if, apparently: one judges by the signs",
+      "fr": "on dirait bien que, apparemment : on juge aux signes",
+      "es": "parece que, por lo visto: se juzga por las señales",
+      "id": "rupanya, tampaknya: menilai dari tanda-tandanya"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**どうやら** puts the signs together, and ようだ, らしい, みたいだ or そうだ closes the guess: **どうやら**道に迷ったようだ.",
+        "fr": "**どうやら** rassemble les signes, et ようだ, らしい, みたいだ ou そうだ ferme la supposition : **どうやら**道に迷ったようだ.",
+        "es": "**どうやら** junta las señales, y ようだ, らしい, みたいだ o そうだ cierra la suposición: **どうやら**道に迷ったようだ.",
+        "id": "**どうやら** merangkai tanda-tanda, lalu ようだ, らしい, みたいだ, atau そうだ menutup dugaan: **どうやら**道に迷ったようだ."
+      },
+      {
+        "kind": "use",
+        "en": "- From what one sees: どうやら留守のようだ.\n- From what one hears: どうやら本当らしい.\n- « Somehow or other »: どうやら間に合った.",
+        "fr": "- D'après ce qu'on voit : どうやら留守のようだ.\n- D'après ce qu'on entend : どうやら本当らしい.\n- « Tant bien que mal » : どうやら間に合った.",
+        "es": "- Por lo que se ve: どうやら留守のようだ.\n- Por lo que se oye: どうやら本当らしい.\n- «A duras penas»: どうやら間に合った.",
+        "id": "- Dari yang terlihat: どうやら留守のようだ.\n- Dari yang terdengar: どうやら本当らしい.\n- \"Entah bagaimana akhirnya\": どうやら間に合った."
+      },
+      {
+        "kind": "careful",
+        "en": "It needs signs. For a bare perhaps, with nothing to go on, use もしかしたら.",
+        "fr": "Il lui faut des signes. Pour un simple peut-être, sans indice, prends もしかしたら.",
+        "es": "Necesita señales. Para un simple quizás, sin indicios, usa もしかしたら.",
+        "id": "Perlu tanda-tanda. Untuk sekadar mungkin tanpa petunjuk, pakai もしかしたら."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜ようです",
+        "en": "ようです already guesses; どうやら tells the listener, from the start, that one is putting signs together.",
+        "fr": "ようです suppose déjà ; どうやら prévient d'emblée qu'on assemble des signes.",
+        "es": "ようです ya supone; どうやら avisa desde el principio que se juntan señales.",
+        "id": "ようです sudah menduga; どうやら sejak awal memberi tahu bahwa kita merangkai tanda."
+      },
+      {
+        "pattern": "もしかしたら〜かもしれない",
+        "en": "もしかしたら is one chance among others; どうやら is nearly sure.",
+        "fr": "もしかしたら est une chance parmi d'autres ; どうやら est presque sûr.",
+        "es": "もしかしたら es una posibilidad entre otras; どうやら está casi seguro.",
+        "id": "もしかしたら satu kemungkinan di antara lain; どうやら hampir yakin."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "どうやら、道を間違えたようだ。",
+        "en": "It looks as if we've taken the wrong road.",
+        "fr": "On dirait bien qu'on s'est trompés de route.",
+        "es": "Parece que nos equivocamos de camino.",
+        "id": "Rupanya kita salah jalan."
+      },
+      {
+        "jp": "どうやら、彼は何も知らないらしい。",
+        "en": "Apparently he knows nothing about it.",
+        "fr": "Apparemment, il ne sait rien.",
+        "es": "Por lo visto, él no sabe nada.",
+        "id": "Tampaknya dia tidak tahu apa-apa."
+      },
+      {
+        "jp": "空が明るくなってきた。どうやら晴れそうだ。",
+        "en": "The sky is getting brighter. It looks like it'll be fine.",
+        "fr": "Le ciel s'éclaircit. Il va faire beau, on dirait.",
+        "es": "El cielo se está aclarando. Parece que va a despejar.",
+        "id": "Langit mulai terang. Rupanya akan cerah."
+      },
+      {
+        "jp": "どうやら、今日は電車が動いていないみたいです。",
+        "en": "It seems the trains aren't running today.",
+        "fr": "On dirait que les trains ne circulent pas aujourd'hui.",
+        "es": "Parece que hoy no circulan los trenes.",
+        "id": "Tampaknya hari ini keretanya tidak beroperasi."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "No guess: somehow it got done",
+            "fr": "Sans supposition : tant bien que mal",
+            "es": "Sin suposición: a duras penas",
+            "id": "Bukan dugaan: akhirnya jadi juga"
+          },
+          "jp": "三日かかったが、どうやら仕事は終わった。",
+          "tr": {
+            "en": "It took three days, but somehow or other the work got done.",
+            "fr": "Il a fallu trois jours, mais le travail est fini, tant bien que mal.",
+            "es": "Tomó tres días, pero mal que bien el trabajo se terminó.",
+            "id": "Butuh tiga hari, tetapi entah bagaimana pekerjaannya selesai juga."
+          },
+          "ask": {
+            "en": "How did the work go?",
+            "fr": "Comment le travail s'est-il passé ?",
+            "es": "¿Cómo fue el trabajo?",
+            "id": "Bagaimana pekerjaannya?"
+          },
+          "choices": [
+            {
+              "en": "With trouble, but it is finished.",
+              "fr": "Avec peine, mais il est fini.",
+              "es": "Con esfuerzo, pero está terminado.",
+              "id": "Susah payah, tetapi sudah selesai."
+            },
+            {
+              "en": "With trouble, and it goes on still.",
+              "fr": "Avec peine, et il continue.",
+              "es": "Con esfuerzo, y todavía sigue.",
+              "id": "Susah payah, dan masih berlanjut."
+            },
+            {
+              "en": "With ease, and ahead of its time.",
+              "fr": "Sans peine, et en avance.",
+              "es": "Con facilidad, y antes de tiempo.",
+              "id": "Mudah saja, dan lebih cepat."
+            }
+          ],
+          "why": {
+            "en": "With a plain past and no ようだ, どうやら is « somehow, at last ».",
+            "fr": "Avec un passé simple et sans ようだ, どうやら est « tant bien que mal ».",
+            "es": "Con un pasado simple y sin ようだ, どうやら es «mal que bien».",
+            "id": "Dengan lampau biasa tanpa ようだ, どうやら berarti \"akhirnya, entah bagaimana\"."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "だれもいませんね。どうしたんでしょう。",
+            "en": "There's no one here. I wonder why.",
+            "fr": "Il n'y a personne. Que se passe-t-il ?",
+            "es": "No hay nadie. ¿Qué habrá pasado?",
+            "id": "Tidak ada siapa-siapa, ya. Ada apa ini?"
+          },
+          {
+            "who": "me",
+            "jp": "どうやら、最後の電車はもう出たようですね。",
+            "en": "It looks as if the last train has already gone.",
+            "fr": "On dirait que le dernier train est déjà parti.",
+            "es": "Parece que ya salió el último tren.",
+            "id": "Rupanya kereta terakhir sudah berangkat."
+          }
+        ],
+        "them": {
+          "en": "A passenger",
+          "fr": "Une voyageuse",
+          "es": "Una pasajera",
+          "id": "Seorang penumpang"
+        },
+        "note": {
+          "en": "An empty platform is the sign, and どうやら … ようです reads it.",
+          "fr": "Un quai vide est le signe, et どうやら … ようです le lit.",
+          "es": "Un andén vacío es la señal, y どうやら … ようです la lee.",
+          "id": "Peron kosong adalah tandanya, dan どうやら … ようです membacanya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "店の電気が消えていますね。",
+            "en": "The shop's lights are off.",
+            "fr": "Les lumières du magasin sont éteintes.",
+            "es": "Las luces de la tienda están apagadas.",
+            "id": "Lampu tokonya mati, ya."
+          },
+          "task": {
+            "en": "Read the sign: it must be closed by now.",
+            "fr": "Lis le signe : il doit être fermé.",
+            "es": "Lee la señal: ya debe de estar cerrada.",
+            "id": "Baca tandanya: sepertinya sudah tutup."
+          },
+          "choices": [
+            "どうやら、もう閉まったようですね。",
+            "まだ、ゆっくり買い物ができますね。",
+            "なるべく、早く閉めてほしいですね。"
+          ],
+          "why": {
+            "en": "No light, so closed: どうやら … 閉まったようです. 買い物ができます goes against the sign, and なるべく … てほしい is a wish.",
+            "fr": "Pas de lumière, donc fermé : どうやら … 閉まったようです. 買い物ができます contredit le signe, et なるべく … てほしい est un souhait.",
+            "es": "Sin luz, luego cerrada: どうやら … 閉まったようです. 買い物ができます va contra la señal, y なるべく … てほしい es un deseo.",
+            "id": "Tanpa lampu, jadi tutup: どうやら … 閉まったようです. 買い物ができます bertentangan dengan tandanya, dan なるべく … てほしい adalah keinginan."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which ending does どうやら call for?",
+            "fr": "Quelle fin どうやら demande-t-il ?",
+            "es": "¿Qué final pide どうやら?",
+            "id": "Akhiran mana yang diminta どうやら?"
+          },
+          "jp": "のどが痛くて、寒気もする。どうやら、かぜを＿＿＿。",
+          "tr": {
+            "en": "My throat hurts and I feel chilly. It looks as if I've caught a cold.",
+            "fr": "J'ai mal à la gorge et des frissons. On dirait que j'ai pris froid.",
+            "es": "Me duele la garganta y tengo escalofríos. Parece que me resfrié.",
+            "id": "Tenggorokanku sakit dan badan menggigil. Rupanya aku masuk angin."
+          },
+          "choices": [
+            "ひいたらしい",
+            "ひいてください",
+            "ひかないつもりだ"
+          ],
+          "why": {
+            "en": "From the signs, a guess: らしい. てください asks for it, and つもり is a plan.",
+            "fr": "Des signes, une supposition : らしい. てください le demande, et つもり est un projet.",
+            "es": "De las señales, una suposición: らしい. てください lo pide, y つもり es un plan.",
+            "id": "Dari tanda, dugaan: らしい. てください memintanya, dan つもり adalah rencana."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "On what does the speaker base this?",
+            "fr": "Sur quoi se fonde-t-on ?",
+            "es": "¿En qué se basa?",
+            "id": "Apa dasar ucapannya?"
+          },
+          "jp": "部屋の明かりがついている。どうやら、息子はまだ起きているようだ。",
+          "tr": {
+            "en": "There's a light on in the room. It looks as if my son is still up.",
+            "fr": "La chambre est éclairée. On dirait que mon fils ne dort pas encore.",
+            "es": "Hay luz en el cuarto. Parece que mi hijo sigue despierto.",
+            "id": "Lampu kamarnya menyala. Rupanya anakku belum tidur."
+          },
+          "choices": [
+            {
+              "en": "On something seen from outside.",
+              "fr": "Sur ce qu'on voit du dehors.",
+              "es": "En algo visto desde afuera.",
+              "id": "Pada yang terlihat dari luar."
+            },
+            {
+              "en": "On something the son has said.",
+              "fr": "Sur ce que le fils a dit.",
+              "es": "En algo que dijo el hijo.",
+              "id": "Pada ucapan anaknya."
+            },
+            {
+              "en": "On a bare hope, with no sign.",
+              "fr": "Sur un simple espoir, sans indice.",
+              "es": "En una mera esperanza, sin señal.",
+              "id": "Pada harapan semata, tanpa tanda."
+            }
+          ],
+          "why": {
+            "en": "The light is the sign, and どうやら … ようだ draws the guess from it.",
+            "fr": "La lumière est le signe, et どうやら … ようだ en tire la supposition.",
+            "es": "La luz es la señal, y どうやら … ようだ saca de ella la suposición.",
+            "id": "Lampu adalah tandanya, dan どうやら … ようだ menarik dugaan darinya."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You've searched your bag for your wallet. Tell a friend it seems you left it at home.",
+            "fr": "Tu as fouillé ton sac. Dis à un ami que tu as dû laisser ton portefeuille chez toi.",
+            "es": "Buscaste la billetera en tu bolso. Dile a un amigo que parece que la dejaste en casa.",
+            "id": "Kamu sudah mencari dompet di tas. Bilang ke teman, rupanya tertinggal di rumah."
+          },
+          "choices": [
+            "どうやら、財布を家に忘れてきたみたいだ。",
+            "どうやら、財布を家に忘れてはいけない。",
+            "どうやら、財布は家に置いておくそうだ。"
+          ],
+          "why": {
+            "en": "The empty bag leads to a guess: 忘れてきたみたいだ. てはいけない forbids it, and 置いておくそうだ reports someone else's plan.",
+            "fr": "Le sac vide mène à une supposition : 忘れてきたみたいだ. てはいけない l'interdit, et 置いておくそうだ rapporte le projet d'un autre.",
+            "es": "El bolso vacío lleva a suponer: 忘れてきたみたいだ. てはいけない lo prohíbe, y 置いておくそうだ informa el plan de otro.",
+            "id": "Tas kosong membawa dugaan: 忘れてきたみたいだ. てはいけない melarangnya, dan 置いておくそうだ melaporkan rencana orang lain."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "The signs point one way. Which word opens the sentence?",
+            "fr": "Les signes vont dans un sens. Quel mot ouvre la phrase ?",
+            "es": "Las señales apuntan a un lado. ¿Qué palabra abre la oración?",
+            "id": "Tandanya mengarah ke satu hal. Kata mana yang membuka kalimat?"
+          },
+          "jp": "みんな笑っている。＿＿＿、うまくいったようだ。",
+          "tr": {
+            "en": "Everyone is smiling. It looks as if it went well.",
+            "fr": "Tout le monde sourit. On dirait que ça s'est bien passé.",
+            "es": "Todos sonríen. Parece que salió bien.",
+            "id": "Semuanya tersenyum. Rupanya berjalan lancar."
+          },
+          "choices": [
+            "どうやら",
+            "けっして",
+            "いったい"
+          ],
+          "why": {
+            "en": "Smiles, so success: どうやら … ようだ. けっして wants a negative, and いったい a question.",
+            "fr": "Des sourires, donc un succès : どうやら … ようだ. けっして veut une négation, et いったい une question.",
+            "es": "Sonrisas, luego éxito: どうやら … ようだ. けっして pide una negación, y いったい una pregunta.",
+            "id": "Senyum, berarti berhasil: どうやら … ようだ. けっして menuntut bentuk negatif, dan いったい pertanyaan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "何度呼んでも返事がない。＿＿＿、留守のようだ。",
+        "tr": {
+          "en": "I've called again and again without an answer. It seems they're out.",
+          "fr": "J'ai appelé plusieurs fois, sans réponse. On dirait qu'il n'y a personne.",
+          "es": "Llamé varias veces y no contestan. Parece que no hay nadie.",
+          "id": "Sudah berkali-kali dipanggil tidak ada jawaban. Rupanya sedang tak di rumah."
+        },
+        "choices": [
+          "どうやら",
+          "せめて",
+          "わざわざ"
+        ],
+        "why": {
+          "en": "The silence is the sign: どうやら. せめて is « at least », and わざわざ « going to the trouble ».",
+          "fr": "Le silence est le signe : どうやら. せめて est « au moins », et わざわざ « se donner la peine ».",
+          "es": "El silencio es la señal: どうやら. せめて es «al menos», y わざわざ «tomarse la molestia».",
+          "id": "Kesunyian itu tandanya: どうやら. せめて berarti \"setidaknya\", dan わざわざ \"repot-repot\"."
+        }
+      },
+      {
+        "jp": "二人は一言も話さない。＿＿＿、けんかをしたらしい。",
+        "tr": {
+          "en": "The two of them won't say a word. It seems they've quarrelled.",
+          "fr": "Ils ne se disent pas un mot. On dirait qu'ils se sont disputés.",
+          "es": "Los dos no se dicen ni una palabra. Parece que se pelearon.",
+          "id": "Keduanya tak berbicara sepatah pun. Rupanya habis bertengkar."
+        },
+        "choices": [
+          "どうやら",
+          "めったに",
+          "なるべく"
+        ],
+        "why": {
+          "en": "From their silence, a guess: どうやら … らしい. めったに wants a negative, and なるべく is « as far as possible ».",
+          "fr": "De leur silence, une supposition : どうやら … らしい. めったに veut une négation, et なるべく est « autant que possible ».",
+          "es": "De su silencio, una suposición: どうやら … らしい. めったに pide una negación, y なるべく es «en lo posible».",
+          "id": "Dari diamnya, dugaan: どうやら … らしい. めったに menuntut bentuk negatif, dan なるべく berarti \"sebisa mungkin\"."
+        }
+      },
+      {
+        "jp": "黒い雲が出てきた。＿＿＿、雨になりそうだ。",
+        "tr": {
+          "en": "Black clouds are coming up. It looks like rain.",
+          "fr": "Des nuages noirs arrivent. Il va pleuvoir, on dirait.",
+          "es": "Vienen nubes negras. Parece que va a llover.",
+          "id": "Awan hitam mulai muncul. Rupanya akan hujan."
+        },
+        "choices": [
+          "どうやら",
+          "せっかく",
+          "たとえ"
+        ],
+        "why": {
+          "en": "The clouds say so: どうやら … そうだ. せっかく regrets a trouble taken, and たとえ wants ても.",
+          "fr": "Les nuages le disent : どうやら … そうだ. せっかく regrette un effort, et たとえ veut ても.",
+          "es": "Lo dicen las nubes: どうやら … そうだ. せっかく lamenta un esfuerzo, y たとえ pide ても.",
+          "id": "Awan mengatakannya: どうやら … そうだ. せっかく menyesali jerih payah, dan たとえ menuntut ても."
+        }
+      }
+    ]
+  },
+  {
     "pattern": "〜に決まっている",
     "reading": "〜にきまっている",
     "structure": "plain form + に決まっている",
@@ -37826,6 +40455,747 @@
           "fr": "La réponse est connue d'avance : どうせ. せめて nomme un minimum, et さぞ imagine un sentiment fort.",
           "es": "La respuesta se sabe de antemano: どうせ. せめて nombra un mínimo, y さぞ imagina un sentimiento fuerte.",
           "id": "Jawabannya sudah diketahui: どうせ. せめて menyebut batas terkecil, dan さぞ membayangkan perasaan yang kuat."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "かえって",
+    "structure": "(cause) + かえって + the opposite result",
+    "structure_fr": "(cause) + かえって + le résultat contraire",
+    "structure_es": "(causa) + かえって + el resultado contrario",
+    "structure_id": "(sebab) + かえって + hasil sebaliknya",
+    "meaning": {
+      "en": "on the contrary, all the more: the effect is the reverse of what was meant",
+      "fr": "au contraire, du coup : l'effet est l'inverse de celui qu'on attendait",
+      "es": "al contrario, más bien: el efecto es el inverso del esperado",
+      "id": "malah, justru: akibatnya kebalikan dari yang diharapkan"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "You expect one effect and get its opposite: 薬を飲んだら、**かえって**悪くなった, I took medicine and got worse. The cause often ends in たら, ので, て or と.",
+        "fr": "On attend un effet et on obtient l'inverse : 薬を飲んだら、**かえって**悪くなった, j'ai pris un remède et je vais plus mal. La cause finit souvent par たら, ので, て ou と.",
+        "es": "Esperas un efecto y sale el contrario: 薬を飲んだら、**かえって**悪くなった, tomé la medicina y empeoré. La causa suele acabar en たら, ので, て o と.",
+        "id": "Kamu mengharapkan satu akibat, yang datang kebalikannya: 薬を飲んだら、**かえって**悪くなった, minum obat malah tambah parah. Sebabnya sering berakhir たら, ので, て, atau と."
+      },
+      {
+        "kind": "use",
+        "en": "- A cure that harms: 急ぐとかえって遅くなる.\n- Good from bad: 失敗して、かえってよかった.\n- Politeness: かえってすみません, « you shouldn't have ».",
+        "fr": "- Un remède qui nuit : 急ぐとかえって遅くなる.\n- Un mal pour un bien : 失敗して、かえってよかった.\n- Politesse : かえってすみません, « il ne fallait pas ».",
+        "es": "- Un remedio que daña: 急ぐとかえって遅くなる.\n- No hay mal que por bien no venga: 失敗して、かえってよかった.\n- Cortesía: かえってすみません, «no hacía falta».",
+        "id": "- Obat yang merugikan: 急ぐとかえって遅くなる.\n- Musibah membawa berkah: 失敗して、かえってよかった.\n- Sopan santun: かえってすみません, \"malah jadi merepotkan\"."
+      },
+      {
+        "kind": "careful",
+        "en": "There must be an expectation to overturn. For a plain surprise with no cause, say ところが.",
+        "fr": "Il faut une attente à renverser. Pour une simple surprise sans cause, dis ところが.",
+        "es": "Tiene que haber una expectativa que se invierte. Para una simple sorpresa sin causa, di ところが.",
+        "id": "Harus ada harapan yang dibalik. Untuk kejutan biasa tanpa sebab, pakai ところが."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜どころか",
+        "en": "どころか denies one thing by naming its extreme (友だちどころか敵だ); かえって tells of a cause that backfired.",
+        "fr": "どころか nie une chose en nommant l'extrême (友だちどころか敵だ) ; かえって dit qu'une cause s'est retournée.",
+        "es": "どころか niega algo nombrando el extremo (友だちどころか敵だ); かえって dice que una causa salió al revés.",
+        "id": "どころか menyangkal dengan menyebut ujungnya (友だちどころか敵だ); かえって menceritakan sebab yang berbalik."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "車で行ったら、かえって時間がかかった。",
+        "en": "I went by car, and it took longer instead.",
+        "fr": "En y allant en voiture, j'ai mis encore plus de temps.",
+        "es": "Fui en auto y tardé más.",
+        "id": "Aku pergi naik mobil, malah lebih lama."
+      },
+      {
+        "jp": "説明を聞いて、かえって分からなくなった。",
+        "en": "After hearing the explanation, I understood even less.",
+        "fr": "Après l'explication, je comprenais encore moins.",
+        "es": "Tras oír la explicación entendí aún menos.",
+        "id": "Setelah mendengar penjelasannya, aku malah makin bingung."
+      },
+      {
+        "jp": "手伝ったつもりが、かえってじゃまをしてしまった。",
+        "en": "I meant to help, and only got in the way.",
+        "fr": "Je croyais aider, et j'ai plutôt gêné.",
+        "es": "Quise ayudar y más bien estorbé.",
+        "id": "Maksudku membantu, malah mengganggu."
+      },
+      {
+        "jp": "雨の日のほうが、かえって人が少なくていいですよ。",
+        "en": "A rainy day is actually better: there are fewer people.",
+        "fr": "Un jour de pluie, c'est même mieux : il y a moins de monde.",
+        "es": "Un día de lluvia es incluso mejor: hay menos gente.",
+        "id": "Hari hujan justru lebih enak, orangnya sedikit."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "The effect turned round",
+            "fr": "L'effet s'est retourné",
+            "es": "El efecto se dio vuelta",
+            "id": "Akibatnya berbalik"
+          },
+          "jp": "父をなぐさめたら、かえっておこられた。",
+          "tr": {
+            "en": "I tried to comfort my father, and got scolded for it.",
+            "fr": "J'ai voulu consoler mon père, et je me suis fait gronder.",
+            "es": "Quise consolar a mi padre y me regañó.",
+            "id": "Aku mencoba menghibur ayah, malah dimarahi."
+          },
+          "ask": {
+            "en": "What was expected?",
+            "fr": "À quoi s'attendait-on ?",
+            "es": "¿Qué se esperaba?",
+            "id": "Apa yang diharapkan?"
+          },
+          "choices": [
+            {
+              "en": "That he would feel better.",
+              "fr": "Qu'il se sente mieux.",
+              "es": "Que se sintiera mejor.",
+              "id": "Ia merasa lebih baik."
+            },
+            {
+              "en": "That he would be angry.",
+              "fr": "Qu'il se fâche.",
+              "es": "Que se enojara.",
+              "id": "Ia akan marah."
+            },
+            {
+              "en": "That he would come home.",
+              "fr": "Qu'il rentre à la maison.",
+              "es": "Que volviera a casa.",
+              "id": "Ia akan pulang."
+            }
+          ],
+          "why": {
+            "en": "かえって marks the reverse of the aim: comfort was meant, anger came. It isn't 帰って here.",
+            "fr": "かえって marque l'inverse du but : on voulait consoler, la colère est venue. Ce n'est pas 帰って.",
+            "es": "かえって marca lo inverso del fin: se quería consolar y vino el enojo. No es 帰って.",
+            "id": "かえって menandai kebalikan tujuan: maksudnya menghibur, yang datang marah. Ini bukan 帰って."
+          },
+          "kind": "trap"
+        }
+      ],
+      "scene": {
+        "place": "ホーム",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "タクシーで来たのに、遅かったね。",
+            "en": "You came by taxi and you're still late.",
+            "fr": "Tu es venu en taxi, et tu es en retard.",
+            "es": "Viniste en taxi y aun así llegas tarde.",
+            "id": "Kamu naik taksi, kok tetap terlambat."
+          },
+          {
+            "who": "me",
+            "jp": "道がこんでいて、かえって時間がかかったんだ。",
+            "en": "The roads were jammed, so it took even longer.",
+            "fr": "Ça bouchonnait, j'ai mis plus de temps, du coup.",
+            "es": "Había atasco y al contrario, tardé más.",
+            "id": "Jalannya macet, malah lebih lama."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Une amie",
+          "es": "Una amiga",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "The taxi was to save time; かえって turns it round.",
+          "fr": "Le taxi devait gagner du temps ; かえって retourne l'effet.",
+          "es": "El taxi era para ganar tiempo; かえって lo da vuelta.",
+          "id": "Taksi mestinya menghemat waktu; かえって membalikkannya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "コーヒーを三杯も飲んだんでしょう？目がさめた？",
+            "en": "You had three coffees, didn't you? Are you awake now?",
+            "fr": "Tu as bu trois cafés ? Ça t'a réveillé ?",
+            "es": "¿Tomaste tres cafés? ¿Te despejaste?",
+            "id": "Kamu minum kopi tiga cangkir, kan? Sudah segar?"
+          },
+          "task": {
+            "en": "It made you sleepier.",
+            "fr": "Cela t'a donné encore plus sommeil.",
+            "es": "Te dio más sueño.",
+            "id": "Malah membuatmu makin mengantuk."
+          },
+          "choices": [
+            "ううん、かえってねむくなったよ。",
+            "ううん、やっと目がさめたよ。",
+            "うん、おかげで元気になったよ。"
+          ],
+          "why": {
+            "en": "The reverse of what coffee is for: かえって. やっと and おかげで both say that it worked.",
+            "fr": "L'inverse de l'effet du café : かえって. やっと et おかげで disent qu'il a agi.",
+            "es": "Lo contrario de lo que hace el café: かえって. やっと y おかげで dicen que funcionó.",
+            "id": "Kebalikan dari guna kopi: かえって. やっと dan おかげで berarti berhasil."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word fits?",
+            "fr": "Quel mot convient ?",
+            "es": "¿Qué palabra va?",
+            "id": "Kata mana yang tepat?"
+          },
+          "jp": "やせようとして食べなかったら、＿＿＿体をこわした。",
+          "tr": {
+            "en": "I stopped eating to lose weight, and ruined my health instead.",
+            "fr": "J'ai cessé de manger pour maigrir, et j'y ai plutôt laissé ma santé.",
+            "es": "Dejé de comer para adelgazar y más bien arruiné mi salud.",
+            "id": "Aku berhenti makan agar kurus, malah jatuh sakit."
+          },
+          "choices": [
+            "かえって",
+            "せっかく",
+            "ようやく"
+          ],
+          "why": {
+            "en": "Health was the aim, illness the result: かえって. ようやく is « at last », せっかく « with such trouble ».",
+            "fr": "On visait la santé, on a la maladie : かえって. ようやく est « enfin », せっかく « avec tant de peine ».",
+            "es": "Se buscaba salud y vino la enfermedad: かえって. ようやく es «por fin», せっかく «con tanto esfuerzo».",
+            "id": "Tujuannya sehat, hasilnya sakit: かえって. ようやく \"akhirnya\", せっかく \"susah payah\"."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What did the present do?",
+            "fr": "Quel effet a eu le cadeau ?",
+            "es": "¿Qué efecto tuvo el regalo?",
+            "id": "Apa akibat hadiah itu?"
+          },
+          "jp": "高すぎるプレゼントは、かえって相手を困らせる。",
+          "tr": {
+            "en": "Too costly a present only embarrasses the other person.",
+            "fr": "Un cadeau trop cher met plutôt l'autre dans l'embarras.",
+            "es": "Un regalo demasiado caro más bien incomoda al otro.",
+            "id": "Hadiah yang terlalu mahal malah membuat orang lain tidak enak."
+          },
+          "choices": [
+            {
+              "en": "It troubles instead of pleasing.",
+              "fr": "Il gêne au lieu de plaire.",
+              "es": "Incomoda en vez de agradar.",
+              "id": "Merepotkan, bukan menyenangkan."
+            },
+            {
+              "en": "It pleases more than a cheap one.",
+              "fr": "Il plaît plus qu'un autre.",
+              "es": "Agrada más que uno barato.",
+              "id": "Lebih menyenangkan dari yang murah."
+            },
+            {
+              "en": "It has to be given back later on.",
+              "fr": "Il faut le rendre après.",
+              "es": "Hay que devolverlo luego.",
+              "id": "Harus dikembalikan nanti."
+            }
+          ],
+          "why": {
+            "en": "A present should please; かえって says it does the reverse. Nothing is « returned ».",
+            "fr": "Un cadeau devrait plaire ; かえって dit l'inverse. Rien n'est « rendu ».",
+            "es": "Un regalo debería agradar; かえって dice lo contrario. Nada se «devuelve».",
+            "id": "Hadiah mestinya menyenangkan; かえって berarti sebaliknya. Tak ada yang \"dikembalikan\"."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "You were told not to rush: say rushing makes mistakes.",
+            "fr": "On t'a dit de ne pas courir : dis que se presser fait faire des erreurs.",
+            "es": "Te dijeron que no corrieras: di que las prisas traen errores.",
+            "id": "Kamu dinasihati jangan buru-buru: katakan tergesa malah banyak salah."
+          },
+          "choices": [
+            "急ぐと、かえってまちがいが増えますからね。",
+            "急ぐと、かえってまちがいがなくなりますからね。",
+            "急いで帰って、まちがいを直しますからね。"
+          ],
+          "why": {
+            "en": "Rushing should save time, and brings mistakes: かえって. The 帰って of 急いで帰って is « go home ».",
+            "fr": "Se presser devrait faire gagner du temps, et amène des erreurs : かえって. Le 帰って de 急いで帰って est « rentrer ».",
+            "es": "Las prisas deberían ahorrar tiempo y traen errores: かえって. El 帰って de 急いで帰って es «volver a casa».",
+            "id": "Buru-buru mestinya cepat, malah banyak salah: かえって. 帰って dalam 急いで帰って berarti \"pulang\"."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which result fits かえって?",
+            "fr": "Quel résultat va avec かえって ?",
+            "es": "¿Qué resultado va con かえって?",
+            "id": "Hasil mana yang cocok dengan かえって?"
+          },
+          "jp": "部屋をあたたかくしすぎて、かえって＿＿＿。",
+          "tr": {
+            "en": "I heated the room so much that I couldn't sleep.",
+            "fr": "J'ai tant chauffé la chambre que je n'ai pas pu dormir, au contraire.",
+            "es": "Calenté tanto el cuarto que, al contrario, no pude dormir.",
+            "id": "Kamar kuhangatkan berlebihan, malah tidak bisa tidur."
+          },
+          "choices": [
+            "ねむれなくなった",
+            "よくねむれた",
+            "あたたかくなった"
+          ],
+          "why": {
+            "en": "The warmth was for sleeping well; the reverse came. The other two are just what was wanted.",
+            "fr": "La chaleur devait aider à dormir ; l'inverse est venu. Les deux autres sont l'effet voulu.",
+            "es": "El calor era para dormir bien; vino lo contrario. Las otras dos son lo deseado.",
+            "id": "Kehangatan untuk tidur nyenyak; yang datang kebalikannya. Dua yang lain justru yang diinginkan."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "いろいろ直していたら、＿＿＿前より悪くなった。",
+        "tr": {
+          "en": "I kept correcting it, and it ended up worse than before.",
+          "fr": "À force de corriger, c'est devenu pire qu'avant.",
+          "es": "De tanto corregir, quedó peor que antes.",
+          "id": "Karena terus diperbaiki, malah lebih buruk dari sebelumnya."
+        },
+        "choices": [
+          "かえって",
+          "ようやく",
+          "たとえ"
+        ],
+        "why": {
+          "en": "Corrections that spoil: かえって. ようやく is « at last », for what one hoped for, and たとえ wants ても.",
+          "fr": "Des corrections qui gâtent : かえって. ようやく est « enfin », pour ce qu'on espérait, et たとえ veut ても.",
+          "es": "Correcciones que estropean: かえって. ようやく es «por fin», para lo que se esperaba, y たとえ pide ても.",
+          "id": "Perbaikan yang merusak: かえって. ようやく berarti \"akhirnya\", untuk hal yang diharapkan, dan たとえ menuntut ても."
+        }
+      },
+      {
+        "jp": "安いくつを買ったら、すぐこわれて、＿＿＿高くついた。",
+        "tr": {
+          "en": "I bought cheap shoes, they broke at once, and it cost me more in the end.",
+          "fr": "J'ai acheté des chaussures bon marché : vite usées, elles m'ont coûté plus cher.",
+          "es": "Compré zapatos baratos, se rompieron enseguida y al final salió más caro.",
+          "id": "Aku beli sepatu murah, cepat rusak, malah jadi lebih mahal."
+        },
+        "choices": [
+          "かえって",
+          "せめて",
+          "さいわい"
+        ],
+        "why": {
+          "en": "Cheap was meant to save; it cost more: かえって. せめて is « at least », and さいわい is glad of the result.",
+          "fr": "Le bas prix devait épargner ; il a coûté plus : かえって. せめて est « au moins », et さいわい s'en réjouit.",
+          "es": "Lo barato era para ahorrar y salió caro: かえって. せめて es «al menos», y さいわい se alegra.",
+          "id": "Murah maksudnya hemat, jadinya mahal: かえって. せめて berarti \"setidaknya\", dan さいわい menyambut baik hasilnya."
+        }
+      },
+      {
+        "jp": "あまり心配すると、＿＿＿相手に気をつかわせますよ。",
+        "tr": {
+          "en": "If you worry too much, you only make them uneasy.",
+          "fr": "À trop t'inquiéter, tu mets plutôt l'autre mal à l'aise.",
+          "es": "Si te preocupas demasiado, más bien incomodas al otro.",
+          "id": "Kalau terlalu khawatir, malah membuat orang lain sungkan."
+        },
+        "choices": [
+          "かえって",
+          "まさか",
+          "なるべく"
+        ],
+        "why": {
+          "en": "Care that weighs on them: かえって. なるべく is « as far as possible », まさか « surely not ».",
+          "fr": "Un souci qui pèse sur l'autre : かえって. なるべく est « autant que possible », まさか « tout de même pas ».",
+          "es": "Un cuidado que pesa al otro: かえって. なるべく es «en lo posible», まさか «no me digas».",
+          "id": "Perhatian yang membebani: かえって. なるべく \"sebisa mungkin\", まさか \"masa\"."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "そもそも",
+    "structure": "そもそも + sentence ・ そもそも + の + noun",
+    "structure_fr": "そもそも + phrase ・ そもそも + の + nom",
+    "structure_es": "そもそも + oración ・ そもそも + の + sustantivo",
+    "structure_id": "そもそも + kalimat ・ そもそも + の + kata benda",
+    "meaning": {
+      "en": "to begin with, in the first place: one goes back to the root of the matter",
+      "fr": "d'abord, à la base : on remonte à la racine de l'affaire",
+      "es": "para empezar, de entrada: se vuelve a la raíz del asunto",
+      "id": "dari awalnya, pada dasarnya: kembali ke akar persoalan"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "**そもそも** goes back behind the question to what it rests on: **そもそも**、行く必要があるのか. With の it names an origin: **そもそも**の原因.",
+        "fr": "**そもそも** remonte en deçà de la question, à ce qui la fonde : **そもそも**、行く必要があるのか. Avec の, il nomme une origine : **そもそも**の原因.",
+        "es": "**そもそも** va más atrás de la pregunta, a su fundamento: **そもそも**、行く必要があるのか. Con の nombra un origen: **そもそも**の原因.",
+        "id": "**そもそも** mundur ke dasar pertanyaannya: **そもそも**、行く必要があるのか. Dengan の menyebut asal mula: **そもそも**の原因."
+      },
+      {
+        "kind": "use",
+        "en": "- To question the premise: そもそも、だれが決めたのか.\n- To find where it went wrong: そもそも、始めたのが遅かった.\n- The origin: そもそもの始まり.",
+        "fr": "- Contester la base : そもそも、だれが決めたのか.\n- Trouver la première faute : そもそも、始めたのが遅かった.\n- L'origine : そもそもの始まり.",
+        "es": "- Cuestionar la base: そもそも、だれが決めたのか.\n- Hallar el primer error: そもそも、始めたのが遅かった.\n- El origen: そもそもの始まり.",
+        "id": "- Mempertanyakan dasarnya: そもそも、だれが決めたのか.\n- Mencari kesalahan pertama: そもそも、始めたのが遅かった.\n- Asal mula: そもそもの始まり."
+      },
+      {
+        "kind": "careful",
+        "en": "It often sounds like blame, since it says the talk itself started wrong.",
+        "fr": "Il sonne souvent comme un reproche : c'est dire que la discussion est mal partie.",
+        "es": "Suele sonar a reproche: dice que la discusión misma empezó mal.",
+        "id": "Sering terdengar mencela, karena menyatakan pembicaraannya sudah salah dari awal."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "いったい",
+        "en": "いったい presses for an answer; そもそも asks if the question makes sense at all.",
+        "fr": "いったい réclame une réponse ; そもそも demande si la question a un sens.",
+        "es": "いったい exige una respuesta; そもそも pregunta si la pregunta tiene sentido.",
+        "id": "いったい mendesak jawaban; そもそも mempertanyakan apakah pertanyaannya masuk akal."
+      },
+      {
+        "pattern": "とにかく",
+        "en": "とにかく leaves the causes and acts; そもそも goes back to the causes.",
+        "fr": "とにかく laisse les causes et agit ; そもそも y retourne.",
+        "es": "とにかく deja las causas y actúa; そもそも vuelve a ellas.",
+        "id": "とにかく meninggalkan sebab dan bertindak; そもそも kembali ke sebabnya."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "そもそも、この計画には無理があった。",
+        "en": "This plan was unworkable to begin with.",
+        "fr": "À la base, ce projet n'était pas réaliste.",
+        "es": "Para empezar, este plan no era realista.",
+        "id": "Dari awal, rencana ini memang tidak masuk akal."
+      },
+      {
+        "jp": "そもそも、なぜ会議を開く必要があるのですか。",
+        "en": "Why do we need to hold a meeting in the first place?",
+        "fr": "D'abord, pourquoi faut-il une réunion ?",
+        "es": "Para empezar, ¿por qué hace falta una reunión?",
+        "id": "Pada dasarnya, mengapa perlu mengadakan rapat?"
+      },
+      {
+        "jp": "彼が遅れたのは、そもそも私が時間を間違えて伝えたからだ。",
+        "en": "He was late because I'd given him the wrong time in the first place.",
+        "fr": "S'il est arrivé en retard, c'est qu'à la base je lui avais donné la mauvaise heure.",
+        "es": "Llegó tarde porque, de entrada, yo le di mal la hora.",
+        "id": "Dia terlambat karena dari awal akulah yang salah memberi tahu jamnya."
+      },
+      {
+        "jp": "そもそもの原因は、説明が足りなかったことだ。",
+        "en": "The root cause is that not enough was explained.",
+        "fr": "La cause première, c'est le manque d'explications.",
+        "es": "La causa de fondo es que faltó explicación.",
+        "id": "Sebab mulanya adalah penjelasan yang kurang."
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "With の, the origin itself",
+            "fr": "Avec の, l'origine même",
+            "es": "Con の, el origen mismo",
+            "id": "Dengan の, asal mulanya"
+          },
+          "jp": "一本のかさが、二人のけんかのそもそもの始まりだった。",
+          "tr": {
+            "en": "One umbrella was how the two of them came to quarrel in the first place.",
+            "fr": "Un parapluie, voilà l'origine première de leur dispute.",
+            "es": "Un paraguas fue el origen mismo de su pelea.",
+            "id": "Sebuah payung adalah asal mula pertengkaran mereka."
+          },
+          "ask": {
+            "en": "What does the umbrella have to do with the quarrel?",
+            "fr": "Quel rapport entre le parapluie et la dispute ?",
+            "es": "¿Qué tiene que ver el paraguas con la pelea?",
+            "id": "Apa hubungan payung itu dengan pertengkarannya?"
+          },
+          "choices": [
+            {
+              "en": "Everything else came out of it.",
+              "fr": "Tout le reste en est sorti.",
+              "es": "Todo lo demás salió de ahí.",
+              "id": "Semuanya bermula dari situ."
+            },
+            {
+              "en": "It put an end to it at last.",
+              "fr": "Il y a mis fin pour de bon.",
+              "es": "Le puso fin de una vez.",
+              "id": "Itu yang mengakhirinya."
+            },
+            {
+              "en": "It was broken in the course of it.",
+              "fr": "Il s'y est cassé.",
+              "es": "Se rompió en ella.",
+              "id": "Payungnya rusak saat itu."
+            }
+          ],
+          "why": {
+            "en": "そもそもの始まり is the very first cause, however small.",
+            "fr": "そもそもの始まり est la toute première cause, si petite soit-elle.",
+            "es": "そもそもの始まり es la primerísima causa, por pequeña que sea.",
+            "id": "そもそもの始まり adalah sebab paling awal, sekecil apa pun."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "改札",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "ICカードが使えませんか。",
+            "en": "Doesn't your card work?",
+            "fr": "Votre carte ne marche pas ?",
+            "es": "¿No funciona su tarjeta?",
+            "id": "Kartunya tidak bisa dipakai?"
+          },
+          {
+            "who": "me",
+            "jp": "はい。そもそも、お金が入っていなかったみたいです。",
+            "en": "No. It seems there was no money on it to begin with.",
+            "fr": "Non. En fait, il n'y avait pas d'argent dessus, à la base.",
+            "es": "No. Parece que, para empezar, no tenía saldo.",
+            "id": "Ya. Sepertinya dari awal memang tidak ada saldonya."
+          }
+        ],
+        "them": {
+          "en": "Station staff",
+          "fr": "Agent de gare",
+          "es": "Empleado de la estación",
+          "id": "Petugas stasiun"
+        },
+        "note": {
+          "en": "Not the gate's fault: the trouble lies further back.",
+          "fr": "Le portique n'y est pour rien : le problème est en amont.",
+          "es": "No es culpa del torniquete: el problema viene de antes.",
+          "id": "Bukan salah gerbangnya: masalahnya ada sebelumnya."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "電車が遅れたせいで、間に合わなかったよ。",
+            "en": "I missed it because the train was late.",
+            "fr": "J'ai raté le début parce que le train avait du retard.",
+            "es": "No llegué a tiempo porque el tren se retrasó.",
+            "id": "Aku terlambat gara-gara keretanya telat."
+          },
+          "task": {
+            "en": "Go back further: they left home too late.",
+            "fr": "Remonte plus haut : il est parti trop tard.",
+            "es": "Ve más atrás: salió de casa demasiado tarde.",
+            "id": "Tarik lebih jauh ke belakang: dia berangkat kesiangan."
+          },
+          "choices": [
+            "そもそも、家を出るのが遅かったんだよ。",
+            "とにかく、次の電車に乗ればいいよ。",
+            "そのため、家を出るのが遅かったんだよ。"
+          ],
+          "why": {
+            "en": "The first cause is the late start: そもそも. とにかく looks ahead, and そのため would make the train the cause of leaving late.",
+            "fr": "La première cause est le départ tardif : そもそも. とにかく regarde devant, et そのため ferait du train la cause de ce départ.",
+            "es": "La primera causa es la salida tardía: そもそも. とにかく mira adelante, y そのため haría del tren la causa de haber salido tarde.",
+            "id": "Sebab pertamanya berangkat telat: そもそも. とにかく melihat ke depan, dan そのため menjadikan kereta penyebab berangkat telat."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which word goes back to the root of the matter?",
+            "fr": "Quel mot remonte à la racine ?",
+            "es": "¿Qué palabra vuelve a la raíz del asunto?",
+            "id": "Kata mana yang kembali ke akar persoalan?"
+          },
+          "jp": "＿＿＿、だれがこんな規則を決めたんですか。",
+          "tr": {
+            "en": "Who made such a rule in the first place?",
+            "fr": "D'abord, qui a décidé d'une règle pareille ?",
+            "es": "Para empezar, ¿quién puso una regla así?",
+            "id": "Lagi pula, dari awal siapa yang membuat aturan begini?"
+          },
+          "choices": [
+            "そもそも",
+            "せっかく",
+            "わざわざ"
+          ],
+          "why": {
+            "en": "Behind the rule, its origin: そもそも. せっかく regrets a trouble taken, and わざわざ is « going to the trouble ».",
+            "fr": "Derrière la règle, son origine : そもそも. せっかく regrette un effort, et わざわざ est « se donner la peine ».",
+            "es": "Detrás de la regla, su origen: そもそも. せっかく lamenta un esfuerzo, y わざわざ es «tomarse la molestia».",
+            "id": "Di balik aturan, asalnya: そもそも. せっかく menyesali jerih payah, dan わざわざ berarti \"repot-repot\"."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What does the speaker think of the argument over the price?",
+            "fr": "Que pense-t-on du débat sur le prix ?",
+            "es": "¿Qué piensa de la discusión sobre el precio?",
+            "id": "Apa pendapatnya soal perdebatan harga?"
+          },
+          "jp": "値段の話をしているが、そもそも、この機械は必要なのか。",
+          "tr": {
+            "en": "We're talking about the price, but do we need this machine in the first place?",
+            "fr": "On parle du prix, mais d'abord, cette machine est-elle nécessaire ?",
+            "es": "Hablamos del precio, pero para empezar, ¿hace falta esta máquina?",
+            "id": "Kita membahas harga, tetapi pada dasarnya, apa mesin ini perlu?"
+          },
+          "choices": [
+            {
+              "en": "Another question should come first.",
+              "fr": "Une autre question devrait passer avant.",
+              "es": "Otra pregunta debería ir primero.",
+              "id": "Ada pertanyaan lain yang lebih dulu."
+            },
+            {
+              "en": "The price should be lower than that.",
+              "fr": "Le prix devrait être plus bas.",
+              "es": "El precio debería ser más bajo.",
+              "id": "Harganya seharusnya lebih murah."
+            },
+            {
+              "en": "The argument has gone on long enough.",
+              "fr": "Le débat a assez duré.",
+              "es": "La discusión ya duró bastante.",
+              "id": "Perdebatannya sudah cukup lama."
+            }
+          ],
+          "why": {
+            "en": "そもそも steps back behind the price, to whether one should buy at all.",
+            "fr": "そもそも remonte en deçà du prix : faut-il même l'acheter ?",
+            "es": "そもそも va más atrás del precio: ¿hay que comprarla siquiera?",
+            "id": "そもそも mundur ke belakang soal harga: perlu beli atau tidak."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Friends are choosing a date for a trip you never agreed to. Go back to that.",
+            "fr": "Des amis choisissent la date d'un voyage que tu n'as jamais accepté. Reviens là-dessus.",
+            "es": "Tus amigos eligen la fecha de un viaje que nunca aceptaste. Vuelve a ese punto.",
+            "id": "Teman-teman memilih tanggal perjalanan yang tak pernah kamu setujui. Kembali ke soal itu."
+          },
+          "choices": [
+            "そもそも、行くとは言っていないよ。",
+            "そもそも、行くのはいつがいいかな。",
+            "とにかく、早く日を決めようよ。"
+          ],
+          "why": {
+            "en": "The date rests on a yes that was never given: そもそも、言っていない. いつがいい takes the trip for granted, and とにかく hurries on.",
+            "fr": "La date suppose un oui jamais donné : そもそも、言っていない. いつがいい tient le voyage pour acquis, et とにかく presse le pas.",
+            "es": "La fecha supone un sí que nunca se dio: そもそも、言っていない. いつがいい da el viaje por hecho, y とにかく apura.",
+            "id": "Tanggalnya bertumpu pada persetujuan yang tak ada: そもそも、言っていない. いつがいい menganggap jadi pergi, dan とにかく malah terburu-buru."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form names the first cause?",
+            "fr": "Quelle forme nomme la cause première ?",
+            "es": "¿Qué forma nombra la causa primera?",
+            "id": "Bentuk mana yang menyebut sebab pertama?"
+          },
+          "jp": "＿＿＿間違いは、地図を持ってこなかったことだ。",
+          "tr": {
+            "en": "The first mistake was not to have brought a map.",
+            "fr": "L'erreur de départ, c'est de ne pas avoir pris de carte.",
+            "es": "El error de origen fue no haber traído un mapa.",
+            "id": "Kesalahan awalnya adalah tidak membawa peta."
+          },
+          "choices": [
+            "そもそもの",
+            "なるべくの",
+            "めったの"
+          ],
+          "why": {
+            "en": "そもそも takes の before a noun. なるべく and めったに never do.",
+            "fr": "そもそも prend の devant un nom. なるべく et めったに, jamais.",
+            "es": "そもそも lleva の ante un sustantivo. なるべく y めったに, nunca.",
+            "id": "そもそも memakai の di depan kata benda. なるべく dan めったに tidak pernah."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "試験に落ちたのは当然だ。＿＿＿、勉強していなかったのだから。",
+        "tr": {
+          "en": "No wonder you failed the exam. You hadn't studied in the first place.",
+          "fr": "Pas étonnant que tu aies raté l'examen. À la base, tu n'avais pas étudié.",
+          "es": "Es lógico que reprobaras. Para empezar, no habías estudiado.",
+          "id": "Wajar kamu gagal ujian. Dari awalnya memang tidak belajar."
+        },
+        "choices": [
+          "そもそも",
+          "わざわざ",
+          "めったに"
+        ],
+        "why": {
+          "en": "The root of the failure: そもそも. わざわざ is « going to the trouble », and めったに « hardly ever ».",
+          "fr": "La racine de l'échec : そもそも. わざわざ est « se donner la peine », et めったに « presque jamais ».",
+          "es": "La raíz del fracaso: そもそも. わざわざ es «tomarse la molestia», y めったに «casi nunca».",
+          "id": "Akar kegagalannya: そもそも. わざわざ berarti \"repot-repot\", dan めったに \"jarang sekali\"."
+        }
+      },
+      {
+        "jp": "道が分からないと言うが、＿＿＿、住所は聞いたのか。",
+        "tr": {
+          "en": "You say you don't know the way, but did you ask for the address in the first place?",
+          "fr": "Tu dis que tu ne connais pas le chemin, mais d'abord, as-tu demandé l'adresse ?",
+          "es": "Dices que no sabes llegar, pero para empezar, ¿pediste la dirección?",
+          "id": "Kamu bilang tak tahu jalannya, tetapi dari awal apa kamu tanya alamatnya?"
+        },
+        "choices": [
+          "そもそも",
+          "どうやら",
+          "せめて"
+        ],
+        "why": {
+          "en": "One goes back a step: そもそも. どうやら judges by signs, and せめて is « at least ».",
+          "fr": "On revient en arrière : そもそも. どうやら juge sur des signes, et せめて est « au moins ».",
+          "es": "Se vuelve un paso atrás: そもそも. どうやら juzga por señales, y せめて es «al menos».",
+          "id": "Mundur selangkah: そもそも. どうやら menilai dari tanda-tanda, dan せめて berarti \"setidaknya\"."
+        }
+      },
+      {
+        "jp": "音が悪いのではない。＿＿＿、いい曲ではないのだ。",
+        "tr": {
+          "en": "It isn't that the sound is bad. It's not a good tune to begin with.",
+          "fr": "Ce n'est pas le son qui est mauvais. À la base, le morceau n'est pas bon.",
+          "es": "No es que el sonido sea malo. De entrada, la canción no es buena.",
+          "id": "Bukan suaranya yang jelek. Pada dasarnya lagunya memang tidak bagus."
+        },
+        "choices": [
+          "そもそも",
+          "いったい",
+          "わざわざ"
+        ],
+        "why": {
+          "en": "Not the sound: what lies behind it: そもそも. いったい wants a question, and わざわざ is « going to the trouble ».",
+          "fr": "Pas le son, mais ce qu'il y a derrière : そもそも. いったい veut une question, et わざわざ est « se donner la peine ».",
+          "es": "No el sonido, sino lo de fondo: そもそも. いったい pide una pregunta, y わざわざ es «tomarse la molestia».",
+          "id": "Bukan suaranya, melainkan dasarnya: そもそも. いったい menuntut pertanyaan, dan わざわざ berarti \"repot-repot\"."
         }
       }
     ]
@@ -55779,7 +59149,7 @@
         "id": "Betapa indahnya pemandangan dari puncak gunung."
       },
       {
-        "jp": "一人での海外生活は、さぞかし大変だったでしょう。",
+        "jp": "一人での海外生活は、さぞ大変だったでしょう。",
         "en": "Living abroad alone must have been very hard.",
         "fr": "Vivre seul à l'étranger a dû être bien dur.",
         "es": "Vivir solo en el extranjero debió de ser muy duro.",
@@ -64573,6 +67943,381 @@
           "fr": "De tous les jours à une fois par mois : せめて. まるで est « tout comme », et さぞ imagine ce que l'autre ressent.",
           "es": "De todos los días a una vez al mes: せめて. まるで es «igual que», y さぞ imagina lo que siente otro.",
           "id": "Dari tiap hari turun ke sebulan sekali: せめて. まるで berarti \"persis seperti\", dan さぞ membayangkan perasaan orang lain."
+        }
+      }
+    ]
+  },
+  {
+    "pattern": "〜まで（強調）",
+    "reading": "〜まで（きょうちょう）",
+    "structure": "noun + まで ・ noun + に ・ で + まで",
+    "structure_fr": "nom + まで ・ nom + に ・ で + まで",
+    "structure_es": "sustantivo + まで ・ sustantivo + に ・ で + まで",
+    "structure_id": "kata benda + まで ・ kata benda + に ・ で + まで",
+    "meaning": {
+      "en": "even, going as far as: it reaches what one would not have expected",
+      "fr": "même, jusqu'à : cela va jusqu'à ce qu'on n'aurait pas cru",
+      "es": "hasta, incluso: llega hasta lo que uno no esperaba",
+      "id": "bahkan, sampai-sampai: menjangkau yang tak disangka"
+    },
+    "steps": [
+      {
+        "kind": "rule",
+        "en": "The reach of a thing goes so far that it takes in the noun before **まで**: 子どもに**まで**笑われた. It is the まで of « until », taken past all expectation.",
+        "fr": "La chose va si loin qu'elle touche le nom devant **まで** : 子どもに**まで**笑われた. C'est le まで de « jusqu'à », poussé au-delà de l'attendu.",
+        "es": "La cosa llega tan lejos que alcanza al sustantivo antes de **まで**: 子どもに**まで**笑われた. Es el まで de «hasta», llevado más allá de lo esperado.",
+        "id": "Jangkauannya begitu jauh sampai mengenai kata benda sebelum **まで**: 子どもに**まで**笑われた. Ini まで \"sampai\" yang melewati dugaan."
+      },
+      {
+        "kind": "use",
+        "en": "- One thing on top of others: 雨だけでなく、風まで強くなった.\n- Someone who should not: 君まで反対なのか.\n- With a particle: 夢にまで見る.",
+        "fr": "- Une chose de plus : 雨だけでなく、風まで強くなった.\n- Quelqu'un qu'on n'attendait pas là : 君まで反対なのか.\n- Avec une particule : 夢にまで見る.",
+        "es": "- Una cosa más encima: 雨だけでなく、風まで強くなった.\n- Alguien que no debía: 君まで反対なのか.\n- Con partícula: 夢にまで見る.",
+        "id": "- Satu hal lagi di atasnya: 雨だけでなく、風まで強くなった.\n- Orang yang tak disangka: 君まで反対なのか.\n- Dengan partikel: 夢にまで見る."
+      },
+      {
+        "kind": "careful",
+        "en": "After a time or a place it keeps its first sense: 五時まで, 駅まで. Only what surprises makes it « even ».",
+        "fr": "Après une heure ou un lieu, il garde son premier sens : 五時まで, 駅まで. Seule la surprise en fait « même ».",
+        "es": "Tras una hora o un lugar conserva su primer sentido: 五時まで, 駅まで. Solo la sorpresa lo vuelve «hasta, incluso».",
+        "id": "Setelah waktu atau tempat, artinya tetap: 五時まで, 駅まで. Hanya kejutan yang menjadikannya \"bahkan\"."
+      }
+    ],
+    "compare": [
+      {
+        "pattern": "〜さえ",
+        "en": "さえ takes an extreme case to prove the rest, often in the negative: 名前さえ書けない. まで adds one more, and marvels.",
+        "fr": "さえ prend un cas extrême comme preuve, souvent au négatif : 名前さえ書けない. まで en ajoute un, et s'étonne.",
+        "es": "さえ toma un caso extremo como prueba, a menudo en negativo: 名前さえ書けない. まで suma uno más, y se asombra.",
+        "id": "さえ mengambil contoh ekstrem sebagai bukti, sering negatif: 名前さえ書けない. まで menambah satu lagi, dengan heran."
+      },
+      {
+        "pattern": "から〜まで",
+        "en": "から〜まで gives a start and an end; this まで only says how far it goes.",
+        "fr": "から〜まで donne un début et une fin ; ce まで dit seulement jusqu'où cela va.",
+        "es": "から〜まで da un principio y un fin; este まで solo dice hasta dónde llega.",
+        "id": "から〜まで memberi awal dan akhir; まで ini hanya menyatakan sejauh mana."
+      }
+    ],
+    "examples": [
+      {
+        "jp": "雨だけでなく、雪まで降ってきた。",
+        "en": "It wasn't only the rain: now it's even snowing.",
+        "fr": "Non seulement il pleut, mais voilà même de la neige.",
+        "es": "No solo llueve: hasta empezó a nevar.",
+        "id": "Bukan cuma hujan, bahkan salju pun turun."
+      },
+      {
+        "jp": "家族にまで反対されてしまった。",
+        "en": "Even my family was against me.",
+        "fr": "Même ma famille s'y est opposée.",
+        "es": "Hasta mi familia se opuso.",
+        "id": "Bahkan keluargaku pun menentangnya."
+      },
+      {
+        "jp": "最近は、犬まで私の言うことを聞かない。",
+        "en": "These days even the dog won't do as I say.",
+        "fr": "Ces temps-ci, même le chien ne m'écoute plus.",
+        "es": "Últimamente ni el perro me hace caso.",
+        "id": "Belakangan ini, bahkan anjing pun tak menurut kepadaku."
+      },
+      {
+        "jp": "親友の君まで、そんなことを言うのか。",
+        "en": "Even you, my best friend, would say that?",
+        "fr": "Même toi, mon meilleur ami, tu dis cela ?",
+        "es": "¿Hasta tú, mi mejor amigo, dices eso?",
+        "id": "Bahkan kamu, sahabatku, berkata begitu?"
+      }
+    ],
+    "tour": {
+      "twists": [
+        {
+          "notion": {
+            "en": "One too many",
+            "fr": "Un de trop",
+            "es": "Uno de más",
+            "id": "Satu lagi yang kelewatan"
+          },
+          "jp": "母だけでなく、妹までが私をうそつきだと言う。",
+          "tr": {
+            "en": "Not just my mother: even my little sister calls me a liar.",
+            "fr": "Pas seulement ma mère : même ma petite sœur me traite de menteur.",
+            "es": "No solo mi madre: hasta mi hermana menor me llama mentiroso.",
+            "id": "Bukan hanya ibu, bahkan adikku pun menyebutku pembohong."
+          },
+          "ask": {
+            "en": "Whose words hurt the most here?",
+            "fr": "Quelles paroles blessent le plus ici ?",
+            "es": "¿Las palabras de quién duelen más?",
+            "id": "Ucapan siapa yang paling menyakitkan di sini?"
+          },
+          "choices": [
+            {
+              "en": "The sister's: they were not expected.",
+              "fr": "Celles de la sœur : on ne s'y attendait pas.",
+              "es": "Las de la hermana: no se esperaban.",
+              "id": "Adiknya: tak disangka-sangka."
+            },
+            {
+              "en": "The mother's: they came as a surprise.",
+              "fr": "Celles de la mère : elles ont surpris.",
+              "es": "Las de la madre: fueron la sorpresa.",
+              "id": "Ibunya: itulah yang mengejutkan."
+            },
+            {
+              "en": "Those of someone outside the family.",
+              "fr": "Celles de quelqu'un hors de la famille.",
+              "es": "Las de alguien de fuera de la familia.",
+              "id": "Orang di luar keluarga."
+            }
+          ],
+          "why": {
+            "en": "まで stands on 妹: it went as far as her, against what one hoped.",
+            "fr": "まで porte sur 妹 : c'est allé jusqu'à elle, contre tout espoir.",
+            "es": "まで recae en 妹: llegó hasta ella, contra lo esperado.",
+            "id": "まで ada pada 妹: sampai kepadanya, di luar harapan."
+          },
+          "kind": "usage"
+        }
+      ],
+      "scene": {
+        "place": "駅前",
+        "lines": [
+          {
+            "who": "them",
+            "jp": "送別会、にぎやかだったね。",
+            "en": "The farewell party was lively, wasn't it?",
+            "fr": "La fête d'adieu était animée, hein ?",
+            "es": "La despedida estuvo animada, ¿no?",
+            "id": "Pesta perpisahannya ramai, ya."
+          },
+          {
+            "who": "me",
+            "jp": "うん。社長まで来てくれて、びっくりしたよ。",
+            "en": "Yes. Even the president came. I was amazed.",
+            "fr": "Oui. Même le président est venu, ça m'a surpris.",
+            "es": "Sí. Hasta el presidente vino, me sorprendió.",
+            "id": "Ya. Bahkan direktur pun datang, aku kaget."
+          }
+        ],
+        "them": {
+          "en": "A friend",
+          "fr": "Un ami",
+          "es": "Un amigo",
+          "id": "Teman"
+        },
+        "note": {
+          "en": "Of all who came, the president is the one nobody expected.",
+          "fr": "De tous les présents, le président est celui qu'on n'attendait pas.",
+          "es": "De todos los que vinieron, al presidente no lo esperaba nadie.",
+          "id": "Dari semua yang datang, direkturlah yang tak disangka."
+        },
+        "ask": {
+          "cue": {
+            "who": "them",
+            "jp": "引っ越し、大変だったでしょう。",
+            "en": "Moving house must have been hard.",
+            "fr": "Le déménagement a dû être dur.",
+            "es": "La mudanza debió de ser dura.",
+            "id": "Pindahannya pasti berat, ya."
+          },
+          "task": {
+            "en": "Say that even the neighbours helped you.",
+            "fr": "Dis que même les voisins t'ont aidé.",
+            "es": "Di que hasta los vecinos te ayudaron.",
+            "id": "Katakan bahwa bahkan tetangga pun membantumu."
+          },
+          "choices": [
+            "でも、近所の人まで手伝ってくれました。",
+            "でも、近所の人しか手伝ってくれませんでした。",
+            "でも、近所の人さえ手伝ってくれませんでした。"
+          ],
+          "why": {
+            "en": "They helped, beyond what one hoped: まで. しか … ません is « nobody but them », and さえ … ません « not even them ».",
+            "fr": "Ils ont aidé, au-delà de l'espoir : まで. しか … ません est « personne sauf eux », et さえ … ません « même pas eux ».",
+            "es": "Ayudaron, más de lo esperado: まで. しか … ません es «nadie más que ellos», y さえ … ません «ni siquiera ellos».",
+            "id": "Mereka membantu, di luar dugaan: まで. しか … ません berarti \"hanya mereka\", dan さえ … ません \"mereka pun tidak\"."
+          }
+        }
+      },
+      "quiz": [
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which particle says that it went as far as that?",
+            "fr": "Quelle particule dit que c'est allé jusque-là ?",
+            "es": "¿Qué partícula dice que llegó hasta ese punto?",
+            "id": "Partikel mana yang berarti sampai sejauh itu?"
+          },
+          "jp": "頭が痛いだけでなく、熱＿＿＿出てきた。",
+          "tr": {
+            "en": "It isn't only my head that hurts: now I even have a fever.",
+            "fr": "Je n'ai pas seulement mal à la tête : j'ai même de la fièvre.",
+            "es": "No solo me duele la cabeza: ahora hasta tengo fiebre.",
+            "id": "Bukan hanya kepalaku sakit, bahkan sekarang aku demam."
+          },
+          "choices": [
+            "まで",
+            "より",
+            "ほど"
+          ],
+          "why": {
+            "en": "After だけでなく, one trouble more: まで. より compares, and ほど measures.",
+            "fr": "Après だけでなく, un mal de plus : まで. より compare, et ほど mesure.",
+            "es": "Tras だけでなく, un mal más: まで. より compara, y ほど mide.",
+            "id": "Setelah だけでなく, satu penderitaan lagi: まで. より membandingkan, dan ほど mengukur."
+          }
+        },
+        {
+          "kind": "meaning",
+          "ask": {
+            "en": "What was the mother like, as a rule?",
+            "fr": "Comment était la mère, d'habitude ?",
+            "es": "¿Cómo era la madre normalmente?",
+            "id": "Bagaimana ibunya biasanya?"
+          },
+          "jp": "父も兄も怒った。そして、母まで怒り出した。",
+          "tr": {
+            "en": "My father and my brother got angry. And then even my mother did.",
+            "fr": "Mon père et mon frère se sont fâchés. Et puis même ma mère.",
+            "es": "Mi padre y mi hermano se enojaron. Y después hasta mi madre.",
+            "id": "Ayah dan kakak marah. Lalu bahkan ibu pun ikut marah."
+          },
+          "choices": [
+            {
+              "en": "Someone who seldom got angry.",
+              "fr": "Quelqu'un qui se fâchait rarement.",
+              "es": "Alguien que rara vez se enojaba.",
+              "id": "Orang yang jarang marah."
+            },
+            {
+              "en": "The first of them to get angry.",
+              "fr": "La première à se fâcher.",
+              "es": "La primera en enojarse.",
+              "id": "Yang paling dulu marah."
+            },
+            {
+              "en": "Angrier than all of the others.",
+              "fr": "Plus fâchée que tous les autres.",
+              "es": "Más enojada que los demás.",
+              "id": "Yang paling marah di antara semua."
+            }
+          ],
+          "why": {
+            "en": "まで marks the one least expected; it does not say who was angrier.",
+            "fr": "まで marque celle qu'on attendait le moins ; il ne dit pas qui l'était le plus.",
+            "es": "まで marca a la menos esperada; no dice quién lo estaba más.",
+            "id": "まで menandai yang paling tak disangka; bukan siapa yang paling marah."
+          }
+        },
+        {
+          "kind": "use",
+          "ask": {
+            "en": "Say with pride that your town's cakes are read about abroad, no less.",
+            "fr": "Dis avec fierté qu'on parle des gâteaux de ta ville jusqu'à l'étranger.",
+            "es": "Di con orgullo que los pasteles de tu ciudad se conocen hasta en el extranjero.",
+            "id": "Katakan dengan bangga bahwa kue kotamu dikenal bahkan sampai luar negeri."
+          },
+          "choices": [
+            "この町のケーキは、外国でまで有名です。",
+            "この町のケーキは、外国では有名ではありません。",
+            "この町のケーキは、外国でまで売っていません。"
+          ],
+          "why": {
+            "en": "The fame goes past the border: 外国でまで有名. では有名ではありません denies it, and 売っていません says it isn't sold there.",
+            "fr": "La renommée passe la frontière : 外国でまで有名. では有名ではありません la nie, et 売っていません dit qu'on n'en vend pas là-bas.",
+            "es": "La fama cruza la frontera: 外国でまで有名. では有名ではありません la niega, y 売っていません dice que allá no se venden.",
+            "id": "Kemasyhurannya melewati batas negara: 外国でまで有名. では有名ではありません menyangkalnya, dan 売っていません berarti tidak dijual di sana."
+          }
+        },
+        {
+          "kind": "form",
+          "ask": {
+            "en": "Which form fits « laughed at by even a small child »?",
+            "fr": "Quelle forme dit que même un petit enfant a ri ?",
+            "es": "¿Qué forma dice que hasta un niño se rió?",
+            "id": "Bentuk mana yang berarti ditertawakan bahkan oleh anak kecil?"
+          },
+          "jp": "転んでしまって、小さな子ども＿＿＿笑われた。",
+          "tr": {
+            "en": "I fell over, and even a small child laughed at me.",
+            "fr": "Je suis tombé, et même un petit enfant s'est moqué de moi.",
+            "es": "Me caí, y hasta un niño pequeño se rió de mí.",
+            "id": "Aku jatuh, dan bahkan anak kecil pun menertawakanku."
+          },
+          "choices": [
+            "にまで",
+            "をまで",
+            "までに"
+          ],
+          "why": {
+            "en": "笑われる takes に for the one who laughs, then まで: 子どもにまで. までに is « by », a time limit.",
+            "fr": "笑われる prend に pour qui se moque, puis まで : 子どもにまで. までに est « avant », une limite de temps.",
+            "es": "笑われる lleva に para quien se ríe, y luego まで: 子どもにまで. までに es «antes de», un plazo.",
+            "id": "笑われる memakai に untuk yang menertawakan, lalu まで: 子どもにまで. までに adalah batas waktu."
+          }
+        }
+      ]
+    },
+    "choose": [
+      {
+        "jp": "お金だけでなく、かぎ＿＿＿なくしてしまった。",
+        "tr": {
+          "en": "I lost not only my money but even my key.",
+          "fr": "J'ai perdu non seulement mon argent, mais même ma clé.",
+          "es": "No solo perdí el dinero, sino hasta la llave.",
+          "id": "Bukan hanya uang, bahkan kunciku pun hilang."
+        },
+        "choices": [
+          "まで",
+          "しか",
+          "より"
+        ],
+        "why": {
+          "en": "After だけでなく, one loss more: まで. しか wants a negative, and より compares.",
+          "fr": "Après だけでなく, une perte de plus : まで. しか veut une négation, et より compare.",
+          "es": "Tras だけでなく, una pérdida más: まで. しか pide una negación, y より compara.",
+          "id": "Setelah だけでなく, satu kehilangan lagi: まで. しか menuntut bentuk negatif, dan より membandingkan."
+        }
+      },
+      {
+        "jp": "ずっと信じていた君＿＿＿、私にうそをつくのか。",
+        "tr": {
+          "en": "Even you, whom I always trusted, would lie to me?",
+          "fr": "Même toi, en qui j'ai toujours cru, tu me mens ?",
+          "es": "¿Hasta tú, en quien siempre creí, me mientes?",
+          "id": "Bahkan kamu, yang selalu kupercaya, berbohong kepadaku?"
+        },
+        "choices": [
+          "まで",
+          "しか",
+          "ほど"
+        ],
+        "why": {
+          "en": "The last person one would think of: 君まで. しか wants a negative, and ほど measures.",
+          "fr": "La dernière personne à qui l'on penserait : 君まで. しか veut une négation, et ほど mesure.",
+          "es": "La última persona en quien se pensaría: 君まで. しか pide una negación, y ほど mide.",
+          "id": "Orang terakhir yang disangka: 君まで. しか menuntut bentuk negatif, dan ほど mengukur."
+        }
+      },
+      {
+        "jp": "弟はそうじだけでなく、宿題＿＿＿私にやらせた。",
+        "tr": {
+          "en": "My little brother made me do not only his cleaning but even his homework.",
+          "fr": "Mon petit frère m'a fait faire non seulement son ménage, mais même ses devoirs.",
+          "es": "Mi hermano menor me hizo hacer no solo su limpieza, sino hasta su tarea.",
+          "id": "Adikku menyuruhku bukan hanya bersih-bersih, bahkan mengerjakan PR-nya."
+        },
+        "choices": [
+          "まで",
+          "より",
+          "しか"
+        ],
+        "why": {
+          "en": "He went as far as that: 宿題まで. より compares, and しか wants a negative.",
+          "fr": "Il est allé jusque-là : 宿題まで. より compare, et しか veut une négation.",
+          "es": "Llegó hasta ese punto: 宿題まで. より compara, y しか pide una negación.",
+          "id": "Sampai sejauh itu: 宿題まで. より membandingkan, dan しか menuntut bentuk negatif."
         }
       }
     ]

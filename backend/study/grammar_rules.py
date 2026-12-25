@@ -34,6 +34,19 @@ def _closes(tokens, i) -> bool:
     return i >= len(tokens) or tokens[i].pos == "symbol" or tokens[i - 1].end != tokens[i].start
 
 
+def _spells(tokens, i, words) -> int | None:
+    """The last of the tokens that spell one of `words` from tokens[i] on,
+    the words the tagger cuts included (一 + 度 + も, もし + か + し + たら)."""
+    said = ""
+    for k in range(i, min(i + 6, len(tokens))):
+        if k > i and tokens[k - 1].end != tokens[k].start:
+            return None
+        said += tokens[k].surface
+        if said in words:
+            return k
+    return None
+
+
 # ── N5 ──────────────────────────────────────────────────────────
 
 # What あげる lifts rather than gives.
@@ -214,22 +227,27 @@ def _just_like(tokens):
     return out
 
 
-def _with_a_negative(*adverbs):
+def _with_a_negative(*adverbs, near=False):
     """The rule of an adverb a negative answers (けっして忘れない, めったに
-    ない): the adverb, and the first negative after it before the sentence
-    closes."""
+    ない, 一度も会わない): the adverb, in as many pieces as the tagger cuts
+    it, and the first negative after it before the sentence closes.
+
+    `near` is for an adverb that says as much without one (ほとんど同じだ):
+    the negative is its own clause's, never the next one's (ほとんど終わった
+    が、まだ帰れない), nor a duty's (ほとんど毎日行かなければならない)."""
     def rule(tokens):
         out = []
         for i, t in enumerate(tokens):
-            if t.surface in adverbs:
-                end = i
-            elif i + 1 < len(tokens) and t.surface + tokens[i + 1].surface in adverbs and _is(tokens, i + 1):
-                end = i + 1
-            else:
+            end = _spells(tokens, i, adverbs)
+            if end is None:
                 continue
             for k in range(end + 1, len(tokens)):
                 n = tokens[k]
                 if n.surface in ("。", "！", "？"):
+                    break
+                if near and (n.surface in ("の", "が", "けど", "から", "ので") and (k == end + 1 or n.conjunctive)
+                             or n.surface in ("、", "，") and k > end + 1 or n.surface in ("なけれ", "なきゃ", "なくちゃ")
+                             or n.surface == "なく" and _is(tokens, k + 1, "て") and _is(tokens, k + 2, "は")):
                     break
                 if n.lemma in ("ない", "無い", "ぬ", "ず") and n.pos in ("auxiliary", "adjective") or (
                         n.surface in ("ん", "ぬ") and tokens[k - 1].surface == "ませ"):
@@ -753,6 +771,343 @@ def _once_it_is(tokens):
     return out
 
 
+# ── the words a talk turns on (plan 364) ────────────────────────
+
+def _opening(*words, after=(), not_before=()):
+    """A conjunction opening what is said, however the tagger cuts it (それ
+    + なら, だ + から + と + いっ + て): never the same letters inside a
+    sentence (子どもだからといって is 〜からといって's; そのための道具).
+    `after` are the words it may also stand after (行くのか、それとも…),
+    `not_before` the ones that make another word of it (さておき)."""
+    def rule(tokens):
+        out = []
+        for i, t in enumerate(tokens):
+            if not (_opens(tokens, i) or i and tokens[i - 1].surface in after):
+                continue
+            end = _spells(tokens, i, words)
+            if end is not None and not (end + 1 < len(tokens) and tokens[end + 1].surface in not_before):
+                out.append((t.start, tokens[end].end))
+        return out
+    return rule
+
+
+def _and_so_one_did(tokens):
+    """そこで between two sentences, "and so" (客が来ない。そこで、安くした),
+    where grammar_detect._and_so reads no place; and no そこで、待っていて,
+    which is the place, a comma after it."""
+    from study.grammar_detect import _and_so
+    return [(t.start, tokens[i + 1].end) for i, t in enumerate(tokens[:-1])
+            if _and_so(tokens, i) and not (i == 0 and i + 3 < len(tokens) and tokens[i + 3].pos == "verb")]
+
+
+def _said_whole(*words, not_before=()):
+    """A word wherever it stands, however it is cut (どう + やら)."""
+    def rule(tokens):
+        out = []
+        for i, t in enumerate(tokens):
+            end = _spells(tokens, i, words)
+            if end is not None and not (end + 1 < len(tokens) and tokens[end + 1].surface in not_before):
+                out.append((t.start, tokens[end].end))
+        return out
+    return rule
+
+
+def _what_on_earth(tokens):
+    """いったい／一体 before a question, never the 一体 that is one body
+    (一体になる, 一体の像) nor a count of one (一体あたり)."""
+    return [(t.start, t.end) for i, t in enumerate(tokens) if t.surface in ("いったい", "一体", "一体全体")
+            and not (i + 1 < len(tokens) and (tokens[i + 1].pos in ("particle", "auxiliary", "suffix")
+                                              or tokens[i + 1].surface in ("化", "感", "型", "あたり", "当たり", "ずつ")))]
+
+
+def _so_to_call_it(tokens):
+    """いわゆる／所謂 before the word people use."""
+    return [(t.start, t.end) for t in tokens if t.surface in ("いわゆる", "所謂")]
+
+
+# What one does in such a way, no favor: 急いでやる is "do it in a hurry".
+_IN_SUCH_A_WAY = frozenset({"急ぐ", "頑張る", "がんばる", "続ける", "黙る", "慌てる", "焦る", "落ち着く", "喜ぶ", "合わせる",
+                            "安心", "協力", "集中", "無理", "工夫", "苦労", "慣れる", "本気", "分ける", "楽しむ", "怒る",
+                            "気をつける", "尽くす", "付ける", "つける", "並ぶ", "やる", "遣る", "決める", "隠れる", "考える", "分かる"})
+
+
+# What one keeps to while doing it: 責任を持ってやる, 順序を踏んでやる.
+_BORNE_IN_MIND = frozenset({"責任", "自信", "余裕", "誇り", "興味", "意欲", "勇気", "目的", "順序", "手順", "段階", "気", "心", "力"})
+
+
+def _done_for_one_below(tokens):
+    """〜てやる: a favor to a child, a younger one or an animal, or a vow
+    thrown at somebody (見返してやる). Never the て of how a thing is done
+    (急いでやる, どうやってやる), nor やって来る, which is coming."""
+    out = []
+    for i in range(1, len(tokens) - 1):
+        verb = tokens[i + 1]
+        if not (_is(tokens, i, "て", "で", pos="particle") and tokens[i - 1].pos in ("verb", "auxiliary")
+                and verb.pos == "verb" and verb.lemma in ("やる", "遣る") and verb.surface[0] == "や"):
+            continue
+        done = tokens[i - 1]
+        if i > 2 and tokens[i - 2].surface == "を" and tokens[i - 3].surface in _BORNE_IN_MIND:
+            continue
+        if done.lemma in _IN_SUCH_A_WAY or done.surface == "し" and i > 1 and tokens[i - 2].surface in _IN_SUCH_A_WAY:
+            continue
+        if verb.surface == "やっ" and _is(tokens, i + 2, "て") and i + 3 < len(tokens) and tokens[i + 3].lemma in (
+                "来る", "くる", "行く", "いく", "いける", "行ける"):
+            continue
+        out.append((tokens[i].start, verb.end))
+    return out
+
+
+def _it_may_be(tokens):
+    """もしかしたら／もしかすると／ひょっとしたら, and the かもしれない that
+    closes the guess, or the bare かも of talk."""
+    out = []
+    for i, t in enumerate(tokens):
+        end = _spells(tokens, i, ("もしかしたら", "もしかすると", "もしかして", "ひょっとしたら", "ひょっとすると"))
+        if end is None:
+            continue
+        for k in range(end + 1, len(tokens)):
+            if tokens[k].surface in "。！？":
+                break
+            said = tokens[k].surface
+            if said in ("かも", "か") and (said == "かも" or _is(tokens, k + 1, "も")):
+                last = k if said == "かも" else k + 1
+                if last + 1 < len(tokens) and tokens[last + 1].surface in ("しれ", "知れ"):
+                    last += 1
+                    while last + 1 < len(tokens) and tokens[last + 1].surface in ("ない", "ませ", "ん", "なかっ", "なく", "ぬ"):
+                        last += 1
+                elif not _closes(tokens, last + 1) and tokens[last + 1].pos != "particle":
+                    continue
+                out.append(((t.start, tokens[end].end), (tokens[k].start, tokens[last].end)))
+                break
+    return out
+
+
+def _as_far_as_one_can(tokens):
+    """できるだけ and なるべく: never the だけ that says no more than one can
+    do (待つことができるだけだ), nor なるべくして."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface in ("なるべく", "成るべく") and t.pos == "adverb" and not (
+                _is(tokens, i + 1, "し") and _is(tokens, i + 2, "て")):
+            out.append((t.start, t.end))
+            continue
+        end = _spells(tokens, i, ("できるだけ", "出来るだけ"))
+        if end is None or i > 1 and tokens[i - 1].surface in ("が", "も", "は", "しか") and tokens[i - 2].surface in ("こと", "事"):
+            continue
+        if end + 1 < len(tokens) and tokens[end + 1].surface in ("だ", "です", "で", "の"):
+            continue
+        out.append((t.start, tokens[end].end))
+    return out
+
+
+def _going_as_far_as(tokens):
+    """〜まで that reaches what nobody expected (家族にまで, 犬まで): the
+    まで particle_glosses reads "even", after a noun or a particle; never an
+    end (駅まで, 五時まで), a verb's (言うまでもない) nor 〜までして's."""
+    from study.grammar_detect import _even_made
+    return [(t.start, t.end) for i, t in enumerate(tokens)
+            if i and t.surface == "まで" and t.pos == "particle" and tokens[i - 1].pos in ("noun", "pronoun", "suffix", "particle")
+            and tokens[i - 1].surface not in ("いつ", "何時", "どこ", "何処", "どれ", "何", "誰", "だれ", "どちら", "いくつ")
+            and not _is(tokens, i + 1, "し", "する", "ない", "は", "の", "に", "しか")
+            and not (tokens[i - 1].surface in ("皆", "みな") and _is(tokens, i + 1, "いう", "言う", "言わ", "いわ")) and not (_is(tokens, i + 1, "も") and _is(tokens, i + 2, "ない", "なく"))
+            and _even_made(tokens, i)]
+
+
+# What なんて asks about, no cry: なんて言うんだろう, なんて書いてあるんだろう.
+_SAYS_WHAT = frozenset({"言う", "いう", "書く", "呼ぶ", "読む", "答える", "聞く", "思う", "返す", "伝える", "話す", "名乗る"})
+
+
+def _how_wonderful(tokens):
+    """なんて … んだろう: a cry at what stands between (なんて広いんだろう),
+    never "what does one say" (なんて言うんだろう), nor the なんて that
+    makes light of the word before it (勉強なんて、いつするんだろう)."""
+    out = []
+    for i, t in enumerate(tokens):
+        end = _spells(tokens, i, ("なんて", "何て", "なんと", "何と"))
+        if end is None or i and tokens[i - 1].pos in ("noun", "pronoun", "verb", "auxiliary", "suffix") \
+                and tokens[i - 1].end == t.start and not _is(tokens, i - 1, "、"):
+            continue
+        for k in range(end + 1, len(tokens)):
+            if tokens[k].surface in "。！？、" or tokens[k].lemma in _SAYS_WHAT and k <= end + 2:
+                break
+            if tokens[k].surface in ("ん", "の") and k + 1 < len(tokens) and tokens[k + 1].surface in ("だろう", "だろ", "でしょう", "でしょ"):
+                out.append(((t.start, tokens[end].end), (tokens[k].start, tokens[k + 1].end)))
+                break
+            if tokens[k].surface in ("ん", "の") and _is(tokens, k + 1, "で") and _is(tokens, k + 2, "あろう"):
+                out.append(((t.start, tokens[end].end), (tokens[k].start, tokens[k + 2].end)))
+                break
+    return out
+
+
+def _written_and(tokens):
+    """連用形 before a comma, the written link (席を立ち、出ていった): a verb
+    in its bare stem, its voice with it (名前を呼ばれ、立った); the おり of
+    ており is 〜ています's own. Never the stem that is a noun, nor し of a list
+    (安いし、近い), nor an ending the page only cut (それに従い、is に従い's)."""
+    out = []
+    for i, t in enumerate(tokens[:-2]):
+        if tokens[i + 1].surface not in ("、", "，") or not t.cform.startswith("連用形") or tokens[i + 1].start != t.end:
+            continue
+        start = i
+        if t.pos == "auxiliary" and t.lemma in ("れる", "られる", "せる", "させる") and i and tokens[i - 1].pos == "verb":
+            start = i - 1
+        elif t.pos != "verb":
+            continue
+        if t.pos == "verb" and i and _is(tokens, i - 1, "に", "と", "を", pos="particle") and t.lemma in (
+                "従う", "伴う", "基づく", "関する", "対する", "よる", "因る", "依る", "つく", "就く", "際する", "先立つ", "反する",
+                "応ずる", "応じる", "沿う", "加える", "比べる", "代わる", "当たる", "渡る", "わたる", "おく", "於く", "する", "為る",
+                "通じる", "除く", "始める", "込める", "含める", "めぐる", "巡る", "問う", "見る", "限る", "至る", "いう", "言う"):
+            continue
+        if t.pos == "verb" and t.lemma not in ("する", "為る") and i and (
+                tokens[i - 1].pos == "prefix" or _is(tokens, i - 1, "の", pos="particle")):
+            continue                             # (お休み、, 部活のかけもち、: the noun)
+        if t.surface == "ぶっちゃけ" or t.surface in ("高め", "低め", "強め", "弱め", "早め", "速め", "長め", "多め") \
+                and not (i and tokens[i - 1].surface == "を"):
+            continue                             # (ぶっちゃけ、: "frankly"; 内角高め、: on the high side)
+        if t.lemma in ("する", "為る") and i and tokens[i - 1].pos == "noun":
+            start = i - 1                        # (勉強し、)
+        out.append((tokens[start].start, t.end))
+    return out
+
+
+# A time after つい: "only just" (つい昨日), no slip.
+_JUST_NOW = frozenset({"昨日", "きのう", "先日", "先週", "先月", "先ほど", "さきほど", "さっき", "最近", "今", "いま", "この間", "このあいだ",
+                       "去年", "昨年", "昨夜", "ゆうべ", "今朝", "けさ", "今しがた", "この", "数", "一", "二", "三", "先", "前"})
+
+
+def _before_one_knows_it(tokens):
+    """つい … てしまう／ちゃう: one slipped; never つい昨日, "only
+    yesterday"."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface not in ("つい", "ついつい") or t.pos != "adverb" or i + 1 < len(tokens) and tokens[i + 1].surface in _JUST_NOW:
+            continue
+        for k in range(i + 1, len(tokens)):
+            if tokens[k].surface in "。！？":
+                break
+            if tokens[k].lemma in ("仕舞う", "しまう") and _is(tokens, k - 1, "て", "で", pos="particle"):
+                out.append(((t.start, t.end), (tokens[k - 1].start, tokens[k].end)))
+                break
+            if tokens[k].lemma in ("ちゃう", "じゃう", "ちまう", "じまう"):
+                out.append(((t.start, t.end), (tokens[k].start, tokens[k].end)))
+                break
+    return out
+
+
+def _of_course_it_is(tokens):
+    """〜とも closing a reply after a finite predicate (行きますとも, いいとも):
+    never a noun's (二人とも), a く-form's (遅くとも), the volitional's (何と
+    言おうとも), nor the と of a quotation and its も (行くとも言わない)."""
+    out = []
+    for i in range(1, len(tokens)):
+        if tokens[i].surface == "とも":
+            end = i
+        elif tokens[i].surface == "と" and _is(tokens, i + 1, "も"):
+            end = i + 1
+        else:
+            continue
+        before = tokens[i - 1]
+        if end + 1 < len(tokens) and tokens[end + 1].surface not in ("。", "！", "？", "!", "」", "』", "…", "よ"):
+            continue
+        if before.pos in ("verb", "auxiliary", "adjective") and before.cform.startswith(("終止形", "連体形")) and before.end == tokens[i].start:
+            out.append((tokens[i].start, tokens[end].end))
+    return out
+
+
+# What only gives its light, and judges nothing.
+_GIVES_LIGHT = frozenset({"光", "月", "日", "太陽", "電灯", "ライト", "灯", "明かり", "火", "月光", "日光", "ランプ", "懐中電灯", "窓"})
+
+
+def _much_less(tokens):
+    """まして, ましてや opening the stronger case; never the 〜にもまして that
+    outdoes a noun, nor 増して, the verb."""
+    return [(t.start, tokens[i + 1].end if _is(tokens, i + 1, "や") else t.end) for i, t in enumerate(tokens)
+            if t.surface in ("まして", "ましてや", "況して", "況してや") and t.pos == "adverb"
+            and not _is(tokens, i - 1, "も", "を", pos="particle")]
+
+
+def _when_it_comes_to_it(tokens):
+    """いざ … となると／となれば／となったら, いざというとき: the moment really
+    here; never the いざ that calls to set off (いざ、出発)."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface != "いざ":
+            continue
+        for k in range(i + 1, len(tokens) - 2):
+            if tokens[k].surface in ("。", "！", "？"):
+                break
+            if not _is(tokens, k, "と", pos="particle"):
+                continue
+            after = tokens[k + 2].surface
+            if tokens[k + 1].lemma in ("なる", "成る") and after in ("と", "ば", "たら", "て") or (
+                    k == i + 1 and tokens[k + 1].lemma in ("いう", "言う") and after in ("とき", "時", "場合", "際")):
+                end = tokens[k + 2].end
+                out.append((t.start, end) if k == i + 1 else ((t.start, t.end), (tokens[k].start, end)))
+                break
+    return out
+
+
+def _to_what_extent(tokens):
+    """いかに, and the か that closes what it measures or the ても it makes
+    "however much"; never いかにも, "just like"."""
+    out = []
+    for i, t in enumerate(tokens):
+        if t.surface not in ("いかに", "如何に") or _is(tokens, i + 1, "も"):
+            continue
+        closing = None
+        for k in range(i + 1, len(tokens)):
+            n = tokens[k]
+            if n.surface in ("。", "！", "？"):
+                break
+            if n.surface == "か" and n.pos == "particle" and tokens[k - 1].pos != "pronoun":
+                # (…か, never the か of 何か, 誰か)
+                closing = (n.start, n.end)
+                break
+            if n.surface == "も" and tokens[k - 1].surface in ("て", "で"):
+                closing = (tokens[k - 1].start, n.end)
+                break
+        out.append(((t.start, t.end), closing) if closing else (t.start, t.end))
+    return out
+
+
+def _by_no_means(tokens):
+    """到底 with the negative that answers it, or with what says as much
+    without one (到底無理だ)."""
+    out = _with_a_negative("到底", "とうてい")(tokens)
+    seen = {a[0] for a, _b in out}
+    for i, t in enumerate(tokens):
+        if t.surface in ("到底", "とうてい") and t.start not in seen:
+            said = next((n for n in tokens[i + 1:] if n.surface in ("無理", "むり", "不可能")), None)
+            if said:
+                out.append(((t.start, t.end), (said.start, said.end)))
+    return out
+
+
+def _not_properly(tokens):
+    """ろくに, ろくな and the negative; never ろくでもない."""
+    return _with_a_negative("ろくに", "碌に", "ろくな", "碌な")(tokens)
+
+
+def _all_the_way(tokens):
+    """いっそ, いっそのこと; never いっそう, "still more"."""
+    return [(t.start, tokens[i + 2].end if _is(tokens, i + 1, "の") and _is(tokens, i + 2, "こと") else t.end)
+            for i, t in enumerate(tokens) if t.surface == "いっそ"]
+
+
+def _held_up_to(tokens):
+    """〜に照らして／に照らすと／に照らせば: judged by a law, a rule, a fact;
+    never lit by the moon (月に照らされて) nor held to a lamp."""
+    out = []
+    for i in range(1, len(tokens) - 2):
+        if not (_is(tokens, i, "に") and tokens[i + 1].lemma == "照らす" and tokens[i - 1].surface not in _GIVES_LIGHT):
+            continue
+        verb = tokens[i + 1].surface
+        if verb == "照らし" and _is(tokens, i + 2, "て") or verb == "照らす" and _is(tokens, i + 2, "と") \
+                or verb == "照らせ" and _is(tokens, i + 2, "ば"):
+            out.append((tokens[i].start, tokens[i + 2].end))
+    return out
+
+
 RULES = {
     "あげる／もらう／くれる": _give_and_get,
     "でも／だけど": _but_opening,
@@ -808,6 +1163,47 @@ RULES = {
     "もっとも（接続）": _heads_with("もっとも", "尤も"),
     "〜ても仕方がない／〜てもしょうがない": _no_use_doing,
     "めったに〜ない": _with_a_negative("めったに", "滅多に"),
+    "ほとんど〜ない": _with_a_negative("ほとんど", "殆ど", near=True),
+    "一度も〜ない": _with_a_negative("一度も", "いちども"),
+    "〜てやる": _done_for_one_below,
+    "やっぱり／やはり": _the_adverb("やっぱり", "やはり", "やっぱ", "矢張り"),
+    "それなら": _opening("それなら", "そんなら", "それならば"),
+    "たとえば": _the_adverb("たとえば", "例えば"),
+    "もしかしたら〜かもしれない": _it_may_be,
+    "できるだけ／なるべく": _as_far_as_one_can,
+    "それとも": _opening("それとも", after=("か", "の", "かな", "かしら"),
+                      not_before=("違う", "違い", "違っ", "違わ", "ちがう", "似", "同じ", "別", "関係")),
+    "そこで": _and_so_one_did,
+    "しかも": _opening("しかも", after=("て", "で", "く", "が")),
+    "それなのに": _opening("それなのに", "なのに"),
+    "そのため": _opening("そのため", not_before=("に", "の", "だ", "です", "だけ", "に")),
+    "なぜなら": _opening("なぜなら", "なぜならば", not_before=("ない", "なかっ", "なく", "ぬ", "ず")),
+    "とにかく": _the_adverb("とにかく", "兎に角"),
+    "さて": _opening("さて", not_before=("は", "おき", "置き", "おい", "置い")),
+    "まさか": _said_whole("まさか", not_before=("の",)),
+    "いったい": _what_on_earth,
+    "いわゆる": _so_to_call_it,
+    "〜まで（強調）": _going_as_far_as,
+    "なんて〜んだろう": _how_wonderful,
+    "連用形 〜、〜": _written_and,
+    "つい〜てしまう": _before_one_knows_it,
+    "〜とも（もちろん）": _of_course_it_is,
+    "ちなみに": _opening("ちなみに", "因みに"),
+    "だからといって": _opening("だからといって", "だからと言って", "だからって", not_before=("も",)),
+    "かといって": _opening("かといって", "かと言って", not_before=("も",)),
+    "そもそも": _said_whole("そもそも"),
+    "どうやら": _said_whole("どうやら", not_before=("せる", "せ", "れ", "れる", "ない", "なかっ")),
+    "〜に照らして": _held_up_to,
+    "まして": _much_less,
+    "もはや": _the_adverb("もはや", "最早"),
+    "あえて": _the_adverb("あえて", "敢えて", "敢て"),
+    "いざ〜となると": _when_it_comes_to_it,
+    "いかに〜か": _to_what_extent,
+    "到底〜ない": _by_no_means,
+    "一概に〜ない": _with_a_negative("一概に", "いちがいに"),
+    "ろくに〜ない": _not_properly,
+    "いっそ": _all_the_way,
+    "なおさら": _the_adverb("なおさら", "尚更", "猶更"),
 }
 
 RULE_ONLY = frozenset({
@@ -822,4 +1218,9 @@ RULE_ONLY = frozenset({
     "〜をもってすれば", "〜こそすれ", "〜ば〜で",
     "〜にもほどがある", "〜だの〜だの", "〜なりとも", "〜ようによっては", "〜としたことが",
     "むしろ", "せめて", "どうせ", "さすが／さすがに", "なお（接続）", "もっとも（接続）", "〜ても仕方がない／〜てもしょうがない",
+    "ほとんど〜ない", "一度も〜ない", "〜てやる", "やっぱり／やはり", "それなら", "たとえば",
+    "もしかしたら〜かもしれない", "できるだけ／なるべく", "それとも", "そこで", "しかも", "それなのに", "そのため",
+    "なぜなら", "とにかく", "さて", "まさか", "いったい", "いわゆる", "〜まで（強調）", "なんて〜んだろう", "連用形 〜、〜",
+    "つい〜てしまう", "〜とも（もちろん）", "ちなみに", "だからといって", "かといって", "そもそも", "どうやら", "〜に照らして",
+    "まして", "もはや", "あえて", "いざ〜となると", "いかに〜か", "到底〜ない", "一概に〜ない", "ろくに〜ない", "いっそ", "なおさら",
 })

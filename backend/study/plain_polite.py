@@ -380,6 +380,9 @@ def _clause_register(tokens: list) -> tuple | None:
     m = k                                     # the last word, final particles with it
     while k and tokens[k - 1].pos == "particle" and tokens[k - 1].surface in _FINAL_PARTICLES:
         k -= 1
+    if k == m and k > 2 and tokens[k - 1].surface == "も" and tokens[k - 2].surface == "と" \
+            and tokens[k - 2].pos == "particle" and tokens[k - 3].cform.startswith(("終止形", "連体形")):
+        k -= 2                                # (行きますとも: "of course I'm going", plan 364)
     if k and tokens[k - 1].pos == "particle" and tokens[k - 1].surface in _OPEN_CLAUSE:
         k -= 1
     if not k or not _closing(tokens[k - 1]):

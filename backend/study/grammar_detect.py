@@ -4576,14 +4576,50 @@ def _even_made(tokens, i: int) -> bool:
     listed too."""
     prev = tokens[i - 1] if i else None
     nxt = tokens[i + 1] if i + 1 < len(tokens) else None
-    if (prev is not None and prev.pos == "particle" and prev.surface == "に") or (
+    if (prev is not None and prev.pos == "particle" and prev.surface in ("に", "と", "で")) or (
             nxt is not None and nxt.pos == "particle" and nxt.surface == "も"):
-        return True
+        return True                    # (ばかとまで言われた, 外国でまで有名だ: plan 364)
+    if prev is not None and _somebody(prev) and not (i > 1 and _numeral_token(tokens[i - 2])):
+        return _nobody_expected(tokens, i)
     if prev is None or prev.pos not in ("noun", "suffix") or prev.counter or prev.proper or _numeral_token(prev) \
             or _a_place_or_tool(prev) or any(u.surface == "から" and u.pos == "particle" and not u.conjunctive
                                              for u in tokens):
         return False
     return _added_to_before(tokens, i - 1) or _in_place_of_its_object(tokens, i)
+
+
+# What is brought or told to somebody, who is then where it ends (plan
+# 364): 先生まで連絡してください, 係まで申し出る.
+_REACHES_SOMEBODY = ("連絡", "問い合わせ", "知らせ", "電話", "メール", "申し", "届", "返信", "報告", "相談", "送", "渡", "運", "持っ",
+                     "もっ", "回", "続", "並", "聞こえ", "近づ", "距離", "行", "お越し", "おいで", "のぼ", "上り", "登り", "昇")
+
+
+def _somebody(t) -> bool:
+    """Whether a token is a person, by a pronoun or a word for one."""
+    return (t.pos == "pronoun" and t.surface not in _POINTS_AT_NOBODY
+            or t.pos in ("noun", "suffix") and not t.proper and (t.surface in _DOERS or _a_person_by_gloss(t)))
+
+
+_POINTS_AT_NOBODY = frozenset({"ここ", "そこ", "あそこ", "どこ", "これ", "それ", "あれ", "どれ", "いつ", "こちら", "そちら", "あちら",
+                               "どちら", "何", "なに", "こっち", "そっち", "あっち", "どっち", "誰", "だれ", "いくつ", "いくら"})
+
+
+def _nobody_expected(tokens, i: int) -> bool:
+    """Whether the まで at tokens[i], after somebody, marks who does or
+    undergoes what is said, "even" (plan 364): 君まで来たのか, 母まで怒り
+    出した, 社長までが来た. A person is no end of a road, unless something
+    reaches them (_REACHES_SOMEBODY) or the sentence says where it starts
+    from (大人から子どもまで)."""
+    after = []
+    for u in tokens[i + 1:]:
+        if u.surface in _UTTERANCE_ENDS:
+            break
+        after.append(u)
+    if not any(u.pos in ("verb", "adjective") for u in after) or after[0].surface in ("に", "の", "は", "だ", "です"):
+        return False
+    if any(u.surface == "から" and u.pos == "particle" and not u.conjunctive for u in tokens[:i]):
+        return False
+    return not any(w in "".join(u.surface for u in after) for w in _REACHES_SOMEBODY)
 
 
 # What まで after it ends a stretch at, never "even" (plan 306): a time,
@@ -4593,7 +4629,9 @@ _ENDS_AND_TIMES = frozenset({"最後", "終わり", "おわり", "最初", "初�
                              "春", "夏", "秋", "冬", "期限", "締め切り", "当日", "翌日", "前日", "年末", "月末", "時間",
                              "端", "奥", "底", "隅", "先", "上", "下", "頂上", "限界", "死",
                              # (十時ごろまで待つ: about a time, plan 314)
-                             "頃", "ごろ", "ころ"})
+                             "頃", "ごろ", "ころ",
+                             # (遠くまで投げた: how far, plan 364)
+                             "遠く", "近く", "大戦"})
 
 
 def _in_place_of_its_object(tokens, i: int) -> bool:
@@ -4660,7 +4698,7 @@ def _numeral_token(t) -> bool:
 
 # What adds a thing to what the sentence said before it (plan 306).
 _ADDING = ("のみならず", "だけでなく", "だけじゃなく", "ばかりか", "ばかりでなく", "に加えて", "にくわえて", "に限らず",
-           "のほかに", "以外にも")
+           "のほかに", "以外にも", "その上、", "おまけに")
 
 
 def _added_to_before(tokens, k: int) -> bool:
@@ -6028,6 +6066,47 @@ _SOURCES = frozenset({"話", "はなし", "説明", "考え", "意見", "調査"
                       "発表", "見方", "情報", "統計", "結果"})
 
 
+# Where one goes or a thing is: the sentence before そこで then names the
+# place it points back to (_a_place_was_just_named).
+_GOING = frozenset({"行く", "着く", "寄る", "立ち寄る", "向かう", "入る", "戻る", "帰る", "移る", "引っ越す", "泊まる", "出掛ける", "通う"})
+
+
+def _a_place_was_just_named(tokens, i: int) -> bool:
+    """Whether the sentence before the そこ at `i` closes on going
+    somewhere (ラーメンの店へ行きます。そこで、はしを使います) or on what a
+    place holds, the place told first (海べを歩いていたら、すなの上にごみが
+    ありました。そこで、ひろっている人に会いました): そこ is that place,
+    "there", and no "and so" (plan 364). Never what one has to say
+    (お願いがあります。そこで、…), whose place no に tells."""
+    k = i - 1
+    while k >= 0 and tokens[k].pos == "symbol":
+        k -= 1
+    before = []
+    while k >= 0 and tokens[k].surface not in _SENTENCE_ENDS:
+        before.insert(0, tokens[k])
+        k -= 1
+    verbs = [n for n, u in enumerate(before) if u.pos == "verb"]
+    if not verbs:
+        return False
+    last = before[verbs[-1]]
+    held = before[:verbs[-1]]
+    ending = before[verbs[-1] + 1:]
+    if any(u.lemma in ("ない", "無い", "ぬ", "ず") for u in ending):
+        return False                   # (バスでは行けない。そこで、…: what one did about it)
+    to = [n for n, u in enumerate(held) if u.pos == "particle" and u.surface in ("に", "へ") and n
+          and held[n - 1].pos in ("noun", "pronoun", "suffix")]
+    if last.lemma in _GOING:
+        return bool(to) and not any(u.lemma in ("たい", "う") for u in ending)
+    return last.lemma in ("有る", "ある", "居る", "いる") and bool(to) and not (
+        verbs[-1] and held[-1].surface in ("て", "で")) and held[to[-1] - 1].surface in _PLACE_WORDS
+
+
+# What a thing is on, in or beside.
+_PLACE_WORDS = frozenset({"上", "うえ", "下", "した", "中", "なか", "前", "まえ", "横", "よこ", "隣", "となり", "そば", "近く", "ちかく",
+                          "裏", "うら", "奥", "おく", "外", "そと", "向こう", "むこう", "庭", "にわ", "道", "みち", "部屋", "へや",
+                          "駅", "公園", "店", "みせ", "町", "まち", "村", "海べ", "海辺", "山", "森", "学校", "家", "うち"})
+
+
 def _and_so(tokens, i: int | None) -> bool:
     """Whether the そこ at `i` opens そこで, "and so", and is no place
     (plan 364): at the head of a sentence or of what is quoted, before a
@@ -6036,6 +6115,8 @@ def _and_so(tokens, i: int | None) -> bool:
     is the place: そこで待って."""
     if i is None or tokens[i].surface != "そこ" or i + 2 >= len(tokens) or tokens[i + 1].surface != "で" \
             or not (i == 0 or tokens[i - 1].surface in _SENTENCE_ENDS or tokens[i - 1].surface in "「『"):
+        return False
+    if _a_place_was_just_named(tokens, i):
         return False
     nxt, after = tokens[i + 2], tokens[i + 3] if i + 3 < len(tokens) else None
     return nxt.surface in _COMMAS or (nxt.pos in ("noun", "pronoun") and after is not None and after.surface in ("が", "は")) \
@@ -6794,7 +6875,7 @@ _TO_MANNER = frozenset({"意外", "案外", "平然", "漠然", "毅然", "呆�
 
 _COMPOUND_VERBS = frozenset({"就く", "付く", "つく", "取る", "対する", "因る", "依る", "関する", "於く", "おく",
                              "渡る", "沿う", "基づく", "従う", "伴う", "先立つ", "代わる", "応じる", "際する",
-                             "向ける", "限る", "かける", "掛ける", "当たる", "とる"})
+                             "向ける", "限る", "かける", "掛ける", "当たる", "とる", "照らす"})
 
 
 def _compound_ni(tokens, start: int, end: int) -> bool:
@@ -8970,7 +9051,9 @@ _PART_OF = {"〜さえ": ("〜さえ〜ば",), "〜まい": ("〜ようが〜ま
             "〜という": ("〜といい〜といい",),
             # (読めば読むほど and 彼ほど速くない: the ほど of those points, 犬より
             # 猫のほうが: their より, plan 335)
-            "〜ほど": ("〜ば〜ほど", "〜ほど〜ない"), "〜より": ("〜より〜のほうが",)}
+            "〜ほど": ("〜ば〜ほど", "〜ほど〜ない"), "〜より": ("〜より〜のほうが",),
+            # (一度も会っていない: no "as many as once", plan 364)
+            "〜も（強調）": ("一度も〜ない",)}
 
 
 def _parts_owned(found):
@@ -10203,14 +10286,14 @@ def _left_so_spans(tokens):
 
 
 # The form points that span a whole word (_detect's containment rule).
-_WORD_FORMS = frozenset({"意向形 〜(よ)う", "可能形 〜(ら)れる", "命令形 〜ろ／〜え"})
+_WORD_FORMS = frozenset({"意向形 〜(よ)う", "可能形 〜(ら)れる", "命令形 〜ろ／〜え", "連用形 〜、〜"})
 
 # The forms a saying's own words take, which are its letters and no point
 # of their own inside it: 備えあれば's ば, 陸に上がった河童's た, 盾の両面を
 # 見よ's order (plan 272).
 _SAYING_FORMS = frozenset({"た形 〜た", "ない形 〜ない", "〜ば", "命令形 〜ろ／〜え", "意向形 〜(よ)う", "可能形 〜(ら)れる",
                            "受身形 〜られる", "〜ます／〜ません", "〜ました／〜ませんでした", "〜たいです", "です／だ",
-                           "い形容詞／な形容詞", "〜く／〜に（副詞形）", "〜て、〜て"})
+                           "い形容詞／な形容詞", "〜く／〜に（副詞形）", "〜て、〜て", "連用形 〜、〜"})
 
 
 def _a_case_particle(tokens, segments) -> bool:
@@ -11151,7 +11234,9 @@ def _singles(sentence: str, tokens) -> list[tuple[str, str, int, int, str, tuple
         # (Only a construction that stands: the ちゃいけない of
         # なくちゃいけない, itself refused, excuses nothing inside it.)
         bare = [h for h in found if _refused(tokens, h[0], h[2], h[3], h[6])]
-        whole = [(h[2], h[3]) for h in found if h[5] and h not in bare]
+        # (Nor does the link of two clauses, written on a verb whole: the
+        # potential refused in 感じられ、 stays refused, plan 364.)
+        whole = [(h[2], h[3]) for h in found if h[5] and h not in bare and h[0] != "連用形 〜、〜"]
         refused = [h for h in bare
                    if not ("〜" in h[0] and any((s, e) != (h[2], h[3]) and s <= h[2] and h[3] <= e
                                                 for s, e in whole))]

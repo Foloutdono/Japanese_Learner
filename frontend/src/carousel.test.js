@@ -730,9 +730,10 @@ describe('explaining a point in its own sentence', () => {
   })
 
   it('names a particle no point is written on by what the sentence settles, else leaves it bare (plan 234e)', () => {
-    // まで after a verb is “until”, after に “even”.
+    // まで after a verb is “until”; after に it is “even”, a point of its own
+    // since plan 364 (〜まで（強調）, N2), whose gloss it says.
     expect(glossOf('祖父は亡くなるまで、日記を書きつづけました。', 'まで')).toBe('until')
-    expect(glossOf('給与が高いからといって、会社の人間関係にまで恵まれているとは限らない。', 'まで')).toBe('even · as far as')
+    expect(glossOf('給与が高いからといって、会社の人間関係にまで恵まれているとは限らない。', 'まで')).toMatch(/^even, going as far as/)
     // と before a verb of saying quotes; after an adverb it makes one.
     expect(glossOf('息子は注射を怖がるから、病院には行きたくないと言う。', 'と')).toBe('that (quoting)')
     expect(glossOf('息子は注射を怖がるから、病院には行きたくないと言う。', 'と', 'fr')).toBe('que (citation)')

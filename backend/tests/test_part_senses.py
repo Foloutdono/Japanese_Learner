@@ -173,9 +173,8 @@ class ConstructionGlossTests(unittest.TestCase):
 
     def test_each_is_said(self) -> None:
         for line, surface, key in (
-                ("もちろんいいとも。", "と", "とも_end"), ("雨は降るわ風は吹くわで大変だった。", "わ", "わ_list"),
+                ("雨は降るわ風は吹くわで大変だった。", "わ", "わ_list"),
                 ("雨は降るわ風は吹くわで大変だった。", "で", "わ_with"),
-                ("教えてやるよ。", "て", "て_yaru"),
                 ("学生からなるチームだ。", "から", "からなる"),
                 ("好きなだけ食べて。", "な", "な_before_dake"),
                 ("一晩中しゃべりまくる。", "まくる", "まくる"), ("もう見てらんない。", "らん", "らん_cannot"),
@@ -189,7 +188,8 @@ class ConstructionGlossTests(unittest.TestCase):
         for line, surface, pattern in (
                 ("行ったら行ったで楽しい。", "で", "〜ば〜で"), ("来てちょうだい。", "て", "〜てくれ／〜てちょうだい"),
                 ("私としたことが忘れた。", "と", "〜としたことが"), ("警察ともあろう者が。", "と", "〜ともあろう"),
-                ("肉だの魚だの買った。", "だ", "〜だの〜だの")):
+                ("肉だの魚だの買った。", "だ", "〜だの〜だの"), ("もちろんいいとも。", "と", "〜とも（もちろん）"),
+                ("教えてやるよ。", "て", "〜てやる"), ("雨まで降ってきた。", "まで", "〜まで（強調）")):
             points = [g["pattern"] for t in analysis.analyze_local(line)["tokens"] if t["surface"].startswith(surface)
                       for g in t.get("grammar") or []]
             self.assertIn(pattern, points, line)

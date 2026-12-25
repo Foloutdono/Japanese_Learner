@@ -646,7 +646,10 @@ class KanaStemTests(unittest.TestCase):
                 named = (card_lookup._by_partner(morphemes, i, spelled),
                          beside, noun, card_lookup._kana_adjective(morphemes, i, noun),
                          # (the one deck verb spelled so: 右にまがって, no 紛う)
-                         spelled[0] if len(spelled) == 1 else None)
+                         spelled[0] if len(spelled) == 1 else None,
+                         # (what the sentence is about, plan 272: この電気は、
+                         # …つく is 点く)
+                         card_lookup._by_sentence(morphemes, i, spelled) if len(spelled) > 1 else None)
                 with self.subTest(sentence=sentence, word=m.surface):
                     self.assertIn(after, (before, None, *named))
 
@@ -2794,8 +2797,10 @@ class EighthReviewWordTests(unittest.TestCase):
         # point is written on is never glossed: the point carries it)
         self.assertEqual([g["pattern"] for g in token_of("花粉の飛ぶ量は、非常に多いでしょう。", "の")["grammar"]],
                          ["〜の（主語）"])
-        for sentence, surface, gloss in (("ついには親の預金にまで手をつけるしまつだ。", "まで", "even, as far as"),
-                                         ("人の都合に合わせて育ってはくれない。", "は",
+        # (and まで "even", since plan 364)
+        self.assertEqual([g["pattern"] for g in token_of("ついには親の預金にまで手をつけるしまつだ。", "まで")["grammar"]],
+                         ["〜まで（強調）"])
+        for sentence, surface, gloss in (("人の都合に合わせて育ってはくれない。", "は",
                                           "(between a て form and a negative)"),
                                          ("一円たりともむだにはできない。", "は", "(after a particle)")):
             with self.subTest(sentence=sentence):
@@ -2880,7 +2885,6 @@ class EighthReviewWordTests(unittest.TestCase):
                                          ("何度も確かめては ため息ついた", "は", "(after 〜て, then another doing)"),
                                          ("そんな運転をしていては、大けがをする。", "は", "(after a て form) if"),
                                          ("てめえ、今なんつった？", "つっ", "(rough) って言った"),
-                                         ("老舗の鮮魚店までもが店を閉めた。", "まで", "even, as far as"),
                                          ("なんぼやと思う？", "や", "(Kansai) is"),
                                          ("千円やで、千円！", "で", "(Kansai, at the end)"),
                                          ("言うたかて、しゃあないやんか。", "かて", "(Kansai) even if"),
@@ -4492,7 +4496,9 @@ class MadeGlossTests(unittest.TestCase):
     object's place, no "until" before the copula of 〜までのことだ."""
 
     def test_its_gloss(self) -> None:
-        self.assertTrue(gloss_of("畑で農薬を使い過ぎると、近くの井戸の水まで汚しかねない。", "まで").startswith("even"))
+        # (まで "even" is a point of its own since plan 364)
+        for sentence in ("畑で農薬を使い過ぎると、近くの井戸の水まで汚しかねない。", "老舗の鮮魚店までもが店を閉めた。"):
+            self.assertIn("〜まで（強調）", [g["pattern"] for g in token_of(sentence, "まで")["grammar"]])
         self.assertNotEqual(gloss_of("駅員として、するべきことをしたまでです。", "まで"), "until (it happens)")
         self.assertEqual(gloss_of("子どもが大人になるまで見守る。", "まで"), "until (it happens)")
 
@@ -5232,7 +5238,7 @@ class WhatTheSecondPassGlossedTests(unittest.TestCase):
         self.assertIn("〜はしない／〜もしない", [g["pattern"] for g in token_of("止められはしない。", "は").get("grammar") or []])
         # (十時ごろまで ends a stretch: "until", no "even")
         self.assertIn("から〜まで", [g["pattern"] for g in token_of("十時ごろまで待ちます。", "まで").get("grammar") or []])
-        self.assertTrue(gloss_of("親の預金にまで手をつける。", "まで").startswith("even"))
+        self.assertIn("〜まで（強調）", [g["pattern"] for g in token_of("親の預金にまで手をつける。", "まで").get("grammar") or []])
 
 
 @unittest.skipUnless(morphology.MORPHOLOGY_AVAILABLE, "needs a tokenizer")
@@ -5537,6 +5543,26 @@ class WordsBesideTheLessonsOfSpeechTests(unittest.TestCase):
                 self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
                 self.assertTrue(token.get("grammar"))
         self.assertEqual(token_of("必ず行きます。", "必ず")["vocab_match"]["level"], "N4")
+
+    def test_a_word_that_opens_a_sentence_is_one_word_with_its_point(self) -> None:
+        """The conjunctions the tokenizer cuts (それ + なら, そこ + で, できる +
+        だけ) are one part of the line, with the point and the deck's card
+        where it has one -- and stay in their pieces where they are none
+        (そこで待つ, 待つことができるだけだ), plan 364."""
+        for sentence, word, raw_id in (("それなら、私も行く。", "それなら", None),
+                                       ("だからって、怒らなくてもいい。", "だからって", None),
+                                       ("雨だ。そのため、休む。", "そのため", "vocab_N2__そのため"),
+                                       ("客が来ない。そこで、安くした。", "そこで", "vocab_N3__そこで"),
+                                       ("どうやら雨らしい。", "どうやら", "vocab_N1__どうやら"),
+                                       ("できるだけ早く来て。", "できるだけ", "vocab_N4__できるだけ"),
+                                       ("出来るだけ早く来て。", "出来るだけ", "vocab_N4__できるだけ")):
+            with self.subTest(sentence=sentence):
+                token = token_of(sentence, word)
+                self.assertTrue(token.get("grammar"))
+                if raw_id:
+                    self.assertEqual(token["vocab_match"]["raw_id"], raw_id)
+        self.assertEqual(token_of("そこで待つ。", "そこ")["vocab_match"]["raw_id"], "vocab_N5__そこ")
+        self.assertIsNotNone(token_of("待つことができるだけだ。", "だけ"))
 
     def test_nothing_to_do_is_no_monument(self) -> None:
         said = [(m.surface, m.lemma) for m in morphology.tokenize("毎日ひまで困る。")]
