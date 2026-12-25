@@ -28,6 +28,11 @@ export const ATTRIBUTIONS = [
   { id: 'mplus-rounded', name: 'M PLUS Rounded 1c',  by: 'M+ Fonts Project', what: 'type',       license: 'SIL OFL 1.1', url: 'https://fonts.google.com/specimen/M+PLUS+Rounded+1c' },
   { id: 'zen-dots', name: 'Zen Dots',                by: 'The Dots Project', what: 'type',       license: 'SIL OFL 1.1', url: 'https://github.com/googlefonts/zen-dots' },
   { id: 'dotgothic', name: 'DotGothic16',            by: 'Fontworks',        what: 'type',       license: 'SIL OFL 1.1', url: 'https://github.com/fontworks-fonts/DotGothic16/' },
+  // What Dream lake's pictures are rendered from (scripts/dream-lake/
+  // sources.py). None of the three asks for a credit: this is provenance.
+  { id: 'ambientcg', name: 'ambientCG',              by: 'Lennart Demes',    what: 'pictures',   license: 'CC0 1.0', url: 'https://ambientcg.com/' },
+  { id: 'makehuman', name: 'MakeHuman',              by: 'MakeHuman Community', what: 'pictures', license: 'CC0 1.0', url: 'https://static.makehumancommunity.org/' },
+  { id: 'srtm',     name: 'SRTM',                    by: 'NASA · USGS',      what: 'pictures',   license: { terms: 'USGS' }, url: 'https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1' },
 ]
 
 /** A source's licence as the Credits page prints it: a named licence as

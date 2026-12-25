@@ -25,6 +25,7 @@ import '@fontsource/noto-sans-jp/400.css'
 import '@fontsource/noto-sans-jp/500.css'
 import '@fontsource/noto-sans-jp/700.css'
 import './index.css'
+import { DreamFlow } from './components/chrome/DreamFlow'
 import App from './App.jsx'
 import NativeReturn from './screens/NativeReturn.jsx'
 import { isNativeReturn } from './lib/nativeReturn'
@@ -110,6 +111,6 @@ const front = passingThrough ? undefined : takeEntry()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {passingThrough ? <NativeReturn /> : <App front={front} />}
+    {passingThrough ? <NativeReturn /> : <><DreamFlow /><App front={front} /></>}
   </StrictMode>,
 )

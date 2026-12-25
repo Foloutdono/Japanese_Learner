@@ -3,6 +3,8 @@
 export default {
   id: 'aujourdhui',
   start: '/today',
+  // What must stand before anything is taken: in Dream lake, its lake.
+  up: ':root:not([data-skin="dream"]), :root[data-lake]',
   // The gate as it stands (stills.mjs), what is announced over it shut.
   async still(page) {
     if (await page.locator('dialog[open], .sheet').count()) {
