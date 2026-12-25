@@ -421,10 +421,11 @@ def _has_been_done(tokens):
 
 
 def _is_made_so(tokens):
-    """〜ようになっている: 自動で閉まるようになっている."""
+    """〜ようになっている: 自動で閉まるようになっている. After a noun's の it
+    is a likeness (湖のようになっている)."""
     out = []
     for i in range(1, len(tokens) - 3):
-        if _is(tokens, i, "よう", "様") and _is(tokens, i + 1, "に") and _is(tokens, i + 2, "なっ"):
+        if tokens[i - 1].pos in ("verb", "auxiliary") and _is(tokens, i, "よう", "様") and _is(tokens, i + 1, "に") and _is(tokens, i + 2, "なっ"):
             end = _teiru(tokens, i + 3)
             if end is not None:
                 out.append((tokens[i].start, tokens[end - 1].end))
@@ -487,13 +488,16 @@ def _wonder_if(tokens):
 
 
 def _may_i_ask_you_to(tokens):
-    """〜てもらってもいいですか: a request, worded as a permission."""
+    """〜てもらってもいいですか: a request, worded as a permission. In talk
+    the も falls (撮ってもらっていい？)."""
     out = []
-    for i in range(1, len(tokens) - 4):
-        if _is(tokens, i, "て", "で", pos="particle") and _is(tokens, i + 1, "もらっ", "いただい", "貰っ", "頂い") \
-                and _is(tokens, i + 2, "て") and _is(tokens, i + 3, "も") \
-                and _is(tokens, i + 4, "いい", "良い", "よろしい", "大丈夫", "かまい", "構い"):
-            k = i + 5
+    for i in range(1, len(tokens) - 3):
+        if not (_is(tokens, i, "て", "で", pos="particle") and _is(tokens, i + 1, "もらっ", "いただい", "貰っ", "頂い")
+                and _is(tokens, i + 2, "て")):
+            continue
+        k = i + 4 if _is(tokens, i + 3, "も") else i + 3
+        if _is(tokens, k, "いい", "良い", "よろしい", "大丈夫", "かまい", "構い"):
+            k += 1
             while _is(tokens, k, "です", "でしょう", "ませ", "ん"):
                 k += 1
             if _asks(tokens, k):
@@ -532,10 +536,12 @@ def _cannot_not(tokens):
 
 
 def _not_that_it_isnt(tokens):
-    """〜なくはない／〜なくもない: 分からなくもない, 高くなくはない."""
+    """〜なくはない／〜なくもない: 分からなくもない, 高くなくはない,
+    興味がなくはない."""
     out = []
     for i in range(1, len(tokens) - 2):
-        if _is(tokens, i, "なく", lemma=("ない", "無い")) and tokens[i - 1].pos in ("verb", "adjective", "auxiliary") \
+        if _is(tokens, i, "なく", lemma=("ない", "無い")) \
+                and (tokens[i - 1].pos in ("verb", "adjective", "auxiliary") or _is(tokens, i - 1, "が", "も")) \
                 and _is(tokens, i + 1, "は", "も"):
             end = _negative(tokens, i + 2)
             if end is not None and not _is(tokens, end, "し"):
