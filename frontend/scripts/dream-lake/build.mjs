@@ -91,7 +91,7 @@ try {
       'lake-*': [1080, 2337, spp(40), ['f=.498', 'hz=.712', 'sx=.5', 'sy=.267'],
         ['edge=10.5', 'sign=2.02', 'signy=7.3', 'lamp=-2.95', 'lampy=7.4', 'head=6', 'mills=-.155', 'fuji=1100']],
       'lake-*-wide': [1920, 1200, spp(40), ['f=.9', 'hz=.742', 'sx=.435', 'sy=.26'],
-        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'mills=-.57', 'head=3.5', 'fuji=900']],
+        ['edge=13', 'sign=3.9', 'signy=8.4', 'lamp=6.62', 'lampy=8.6', 'lampz=3.22', 'bench=1.2', 'benchy=8.2', 'mills=-.52', 'head=3.5', 'fuji=900']],
       'front-*': [1920, 1080, spp(40), ['f=.9', 'hz=.735', 'sx=.74', 'sy=.36'],
         ['turned=1', 'off=6', 'edge=13', 'sign=.95', 'signy=8.4', 'lamp=7.75', 'lampy=8.6', 'lampz=3.22', 'head=3', 'mills=-.12', 'fuji=1150', 'bench=3.6', 'benchy=8.2']],
     }
@@ -111,6 +111,7 @@ try {
     // `bank`), and so is the train.
     const keep = join(FRONT, 'src/components/station/print/lake.json')
     const only1 = process.env.DREAM_FRAME      // one frame alone: 'lake-night-wide'
+    const part1 = process.env.DREAM_PART       // and of it one part: 'far' or 'near'
     if (wants('living')) {
       for (const [name, day, exposure, bloom] of hours) {
         for (const [frameName, [width, height, samples, frame, place]] of Object.entries(frames).filter(([n]) => n.startsWith('lake'))) {
@@ -135,8 +136,14 @@ try {
             boxes[part] = JSON.parse(readFileSync(join(work, `${id}-${part}.json`), 'utf8'))
           }
           const out = band(1, .27)
-          cut('far', out)
-          cut('near', band(.6, 1))
+          const note = () => {
+            const all = existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}
+            all[id] = part1 ? { ...all[id], [part1]: boxes[part1] } : boxes
+            const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": [${box.join(', ')}]`).join(',\n')}\n  }`)
+            writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
+          }
+          for (const [part, keys] of [['far', out], ['near', band(.6, 1)]]) if (!part1 || part1 === part) cut(part, keys)
+          if (part1) { note(); continue }
           if (day === '0') {
             const down = .6
             for (const hand of [0, 1, 2]) {
@@ -161,10 +168,7 @@ try {
           }
           art('ripple', 'wave.bin', file('ripple'), String(f), String(hz), String(width / height), String(top), String(foot))
           boxes.ripple = boxes.wave1
-          const all = existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}
-          all[id] = boxes
-          const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": [${box.join(', ')}]`).join(',\n')}\n  }`)
-          writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
+          note()
         }
       }
     }

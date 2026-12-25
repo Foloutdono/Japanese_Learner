@@ -67,7 +67,7 @@ export const LAKE = {
   },
   desk: {
     name: '-wide', x: -250, y: -2, w: 1440, h: 900, dial: { disc: 117, halo: 136, fare: 152 }, lift: 0, soft: 1.5,
-    hz: 0.742, lamp: [0.933, 0.6405], mills: -0.57,
+    hz: 0.742, lamp: [0.933, 0.6405], mills: -0.52,
     line: { depth: 810, k: 44, from: 154, to: -22, cars: 7, rest: 11, drawn: 3.5, opens: 34 },
   },
 }
