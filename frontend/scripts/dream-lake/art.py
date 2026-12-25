@@ -167,7 +167,8 @@ def cast(f, out, gain=1.):
     x = load(f)
     v = (x[..., :3] * (.35, .5, .15)).sum(2)
     v = blur(v, 1.2)[::2, ::2]
-    a = srgb(shoulder(v * gain))
+    # What light creeps round to what faces us is none: the sign's face.
+    a = np.clip((srgb(shoulder(v * gain)) - .1) / .9, 0, 1)
     im = Image.fromarray((np.dstack([a * 0 + 1] * 3 + [a]) * 255 + .5).astype('u1'), 'RGBA')
     im.save(out, quality=1, method=6)
 
