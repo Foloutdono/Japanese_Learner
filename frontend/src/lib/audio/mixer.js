@@ -3,7 +3,7 @@ import { SOUND_CATEGORIES, getVolume, isMuted, onSettingsChange, trimFor } from 
 
 // ── The mixing desk ───────────────────────────────────────
 //
-//   source → trim → category bus → master bus → makeup → limiter → destination
+//   source → trim → category bus → master bus → makeup → limiter → ceiling → destination
 //
 // The old implementation multiplied master × category × trim into a
 // single number and baked it into each source at the moment it
@@ -32,8 +32,22 @@ import { SOUND_CATEGORIES, getVolume, isMuted, onSettingsChange, trimFor } from 
 // the lift would push past full scale (a kana clip peaks at -6 dBFS
 // before it). Level between the sounds is settings.js's BASE_GAIN; how
 // loud the app is against everything else is this.
-const MAKEUP = 2.8      // +9 dB: the voice from about -21 to -12 LUFS
-const LIMIT_AT = -2     // dBFS, where the limiter starts to hold
+//
+// The limiter alone does not keep the peaks under full scale. The Web
+// Audio compressor adds a makeup gain of its own that cannot be turned
+// off (1.14 dB at these settings), lets the first milliseconds of a hit
+// through, and still rises 1 dB for every 20 pushed into it: measured on
+// the app's own clips, a loud voice left it at 1.10 with every slider at
+// 100% and at 1.45 with them at 200%, and the device cut the rest off
+// flat, which is heard as a crackle. So its own gain is taken back out,
+// and the last stage bends whatever is still over KNEE towards full
+// scale instead of letting the device cut it.
+const MAKEUP = 3.2           // +10 dB: the voice from about -21 to -12 LUFS
+const LIMIT_AT = -2          // dBFS, where the limiter starts to hold
+const LIMITER_GAIN = 1.14    // what the compressor adds by itself at LIMIT_AT
+const KNEE = 0.85            // under this the ceiling changes nothing
+const CEILING = 0.98         // and over it, nothing leaves louder than this
+const CURVE_RANGE = 2        // the loudest sample the curve is drawn for
 
 const RAMP = 0.06   // seconds — long enough to avoid a click, short
                     // enough that a slider still feels instant
@@ -52,10 +66,25 @@ function ramp(param, value, seconds = RAMP) {
   param.linearRampToValueAtTime(value, now + seconds)
 }
 
-// master → makeup → limiter → the speakers. Returns the node master
-// feeds. A context without a compressor (a test's double) skips the
-// limiter and keeps the lift, so nothing here is a reason for silence.
-function outputStage(ctx) {
+// The ceiling's curve. A shaper reads its input over -1..1 only, so the
+// stage before it divides by CURVE_RANGE and the curve is drawn that much
+// wider. Straight up to KNEE, then a tanh that leaves at the same slope.
+function ceilingCurve() {
+  const points = 8193   // odd, so that silence is a point of its own
+  const curve = new Float32Array(points)
+  const room = CEILING - KNEE
+  for (let i = 0; i < points; i++) {
+    const x = (i / (points - 1) * 2 - 1) * CURVE_RANGE
+    const over = Math.abs(x) - KNEE
+    curve[i] = over <= 0 ? x : Math.sign(x) * (KNEE + room * Math.tanh(over / room))
+  }
+  return curve
+}
+
+// master → makeup → limiter → ceiling → the speakers. Returns the node
+// master feeds. A context without a compressor (a test's double) skips
+// both and keeps the lift, so nothing here is a reason for silence.
+export function outputStage(ctx) {
   const makeup = ctx.createGain()
   makeup.gain.value = MAKEUP
   if (typeof ctx.createDynamicsCompressor !== 'function') {
@@ -66,10 +95,16 @@ function outputStage(ctx) {
   limiter.threshold.value = LIMIT_AT
   limiter.knee.value = 0
   limiter.ratio.value = 20
-  limiter.attack.value = 0.002
+  limiter.attack.value = 0.001
   limiter.release.value = 0.12
+  const fit = ctx.createGain()
+  fit.gain.value = 1 / (LIMITER_GAIN * CURVE_RANGE)
+  const ceiling = ctx.createWaveShaper()
+  ceiling.curve = ceilingCurve()
   makeup.connect(limiter)
-  limiter.connect(ctx.destination)
+  limiter.connect(fit)
+  fit.connect(ceiling)
+  ceiling.connect(ctx.destination)
   return makeup
 }
 

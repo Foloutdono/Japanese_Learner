@@ -16,8 +16,9 @@ export const SOUND_CATEGORIES = ['kana', 'tts', 'sfx', 'ui', 'jingle', 'announce
 
 // How far a slider goes (plan 349): past full, since full was still
 // quiet beside a phone's other apps for some learners. The output
-// stage's limiter (mixer.js) holds what the boost pushes past full
-// scale, so a slider at 200% is louder, never clipped.
+// stage (mixer.js: a limiter, then a ceiling) holds what the boost
+// pushes past full scale, so a slider at 200% is louder, never clipped
+// (mixer.browser.test.js).
 export const MAX_VOLUME = 2
 
 export const DEFAULT_VOLUMES = {

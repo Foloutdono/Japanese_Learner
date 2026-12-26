@@ -11,6 +11,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 // the browser's business, so the context is a recorder.
 
 class FakeContext {
+  constructor(options) { this.options = options }
   state = 'suspended'
   resume = vi.fn(() => { this.state = 'running'; return Promise.resolve() })
 }
@@ -89,6 +90,15 @@ describe('the first gesture', () => {
     expect(unlocked).not.toHaveBeenCalled()
     press('keydown', { key: ' ' })
     expect(unlocked).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the buffer', () => {
+  // The default hint is the device's smallest buffer, 3 ms on an Android
+  // phone: every busier moment of the page was a hole in the sound.
+  it('is not the smallest the device has', () => {
+    press('click')
+    expect(audio.getAudioContext().options).toEqual({ latencyHint: 'balanced' })
   })
 })
 
