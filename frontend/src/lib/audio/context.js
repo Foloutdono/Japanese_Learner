@@ -22,6 +22,18 @@
 // Decoded buffers are cached by URL so a kana played fifty times is
 // fetched and decoded once.
 
+// ── How far ahead it plays ────────────────────────────────
+// Left unsaid, the hint is 'interactive': the smallest buffer the device
+// has. On an Android phone that is one hardware burst, 144 samples on
+// the one it was found on, so the app had 3 ms to answer each time, and
+// every wait longer than that (a card turning, a print moving, a screen
+// recorder) was a 3 ms hole in the sound: 39 of them in a minute of a
+// learner's recording, heard as a voice that crackles at any volume.
+// 'balanced' asks for 20 ms there and leaves the sound with the finger.
+// 'playback' would be safer still, but Android then takes its
+// power-saving path, too late for a tap's click.
+const LATENCY = 'balanced'
+
 let ctx = null
 let unlocked = false
 const waiting = new Set()
@@ -41,7 +53,7 @@ export function getAudioContext() {
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return null
     playThroughSilentSwitch()
-    ctx = new AC()
+    ctx = new AC({ latencyHint: LATENCY })
   }
   // Only auto-resume when someone is actually looking. Without this
   // guard, any sound attempted while the tab is hidden would undo the

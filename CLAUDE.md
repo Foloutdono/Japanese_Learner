@@ -1224,6 +1224,14 @@ runtime purpose.
   `lib/audio/speech.js`, whose turn is what lets a stop reach a clip
   still on its way and keeps the app's own cancels from reading as a
   device that failed.
+- **No sound leaves clipped, and none is asked for at the last moment
+  (2026-12-26).** The context is made with `latencyHint: 'balanced'`
+  (`lib/audio/context.js`): the default is an Android phone's smallest
+  buffer, 3 ms, and every busier moment of the page was a hole in the
+  voice. The output stage (`mixer.js`) ends in a ceiling after its
+  limiter, since the browser's compressor lets a loud clip past full
+  scale by itself; a change to its figures, to a trim or to `MAX_VOLUME`
+  is held by `mixer.browser.test.js`, rendered at every slider's top.
 - **The placement test is replayed from its seed (plan 224).** The climb
   (`study/placement.walk`) keeps nothing between two answers: it is
   rebuilt from the seed at each one, in whatever process answers it. So
