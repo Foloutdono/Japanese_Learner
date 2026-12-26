@@ -39049,8 +39049,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.tpr-lake__line, .tpr-lake__glare) { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 :root[data-skin="dream"] .tpr-lake__line { left: 50%; perspective-origin: 0 0; }
 :root[data-skin="dream"] .tpr-lake__car { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
-:root[data-skin="dream"] .tpr-lake__line img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+/* The see-through ground is no decoration: a layer that is one picture and
+   nothing else, Chromium keeps at the file's own size, however small it is
+   laid out, and a phone ran out of memory as the train came. */
+:root[data-skin="dream"] .tpr-lake__line img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; background: linear-gradient(transparent, transparent); }
 :root[data-skin="dream"] :is(.tpr-lake__in, .tpr-lake__nose) { will-change: transform; }
+:root[data-skin="dream"] .tpr-lake__nose { position: absolute; inset: 0; }
 :root[data-skin="dream"] .tpr-lake__looks { position: absolute; inset: 0; will-change: opacity; }
 :root[data-skin="dream"] .tpr-lake__ceiling { position: absolute; background: linear-gradient(180deg, #fff8e6, #f6dcb0); }
 :root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__ceiling { background: linear-gradient(180deg, #e9eef0, #b4c0c8); }

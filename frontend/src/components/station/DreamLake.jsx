@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReducedMotion } from '../dayclear/useReducedMotion'
 import { dreamArt } from '../../skin/art'
 import { CLOUDS, LAKE, mills } from './print/dreamLake'
-import { APART, FLOOR, GLARE, SHEET, WINDOWS, cabin, carAt, ceiling, insideAt, kept, laidAt, lampAt, meltRun, noseRun, noseStill, run, size, stretch, tiles, units, within } from './print/dreamTrain'
+import { APART, FLOOR, GLARE, WINDOWS, cabin, carAt, ceiling, insideAt, laidAt, lampAt, meltRun, noseCell, noseOn, noseRun, noseStill, run, size, stretch, tiles, units, within } from './print/dreamTrain'
 import { loadLake } from './print/loadLake'
 import BOXES from './print/lake.json'
 
@@ -141,7 +141,6 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
   const art = name => dreamArt(`car-${name}`)
   const mine = name => art(`${name}-${time}`)
   const glare = GLARE * k
-  const still = noseStill(drawn)
   // Which window each car is, and who rides in it.
   const stands = i => (as === 'cast' ? 'cast' : !whole ? (i ? 'side' : 'flat') : i === cars - 1 ? 'last' : i ? 'coach' : 'body')
   const riders = i => (i ? 'ab'[i % 2] : 'lead')
@@ -163,18 +162,15 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
     // Which laying of what it is: how it is laid out, and the way it has.
     const own = el => {
       const of = el.dataset.window === 'nose' ? nose : laid, j = Number(el.dataset.laid)
-      return whole ? { of, j, l: of[j], way: at => run(trip, kept(stretch(of, j, trip), s => ({ transform: at(s) }))) } : { way: at => run(trip, s => ({ transform: at(s) })) }
+      return whole ? { of, j, l: of[j], on: stretch(of, j, trip) } : {}
     }
     const going = [
       ...all('.tpr-lake__car').flatMap(el => {
-        const { of, j, l, way } = own(el)
-        return [start(el, way(s => carAt(s, el.dataset.window, { ...eye, l }))), ...(of?.length > 1 ? [start(el, round, meltRun(round, of, j, trip))] : [])]
+        const { of, j, l, on } = own(el)
+        return [start(el, run(trip, s => ({ transform: carAt(s, el.dataset.window, { ...eye, l }) }), { on, aside: true })), ...(of?.length > 1 ? [start(el, round, meltRun(round, of, j, trip))] : [])]
       }),
-      ...all('.tpr-lake__in').map(el => { const { l, way } = own(el); return start(el, way(s => insideAt(s, el.dataset.depth, el.dataset.window, l))) }),
-      ...all('.tpr-lake__nose').flatMap(el => {
-        const { turns, fades } = noseRun(round, Number(el.dataset.hand))
-        return [start(el, round, turns), ...(el.dataset.hand === '1' ? [start(el, round, fades)] : [])]
-      }),
+      ...all('.tpr-lake__in').map(el => { const { l, on } = own(el); return start(el, run(trip, s => ({ transform: insideAt(s, el.dataset.depth, el.dataset.window, l) }), { on })) }),
+      ...all('.tpr-lake__nose').map(el => start(el, round, noseRun(round, Number(el.dataset.cell)))),
       ...all('.tpr-lake__glare').map(el => start(el, run(trip, s => lampAt(s, Number(el.dataset.hand), eye)))),
       ...all('.tpr-lake__looks').map(el => el.animate(looks[Number(el.dataset.pose)], { duration: LOOKS + Number(el.dataset.car) * 1700, delay: Number(el.dataset.car) * -2300, iterations: Infinity })),
     ]
@@ -184,8 +180,10 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
   const picture = (src, box_, more) => <img src={src} alt="" decoding="sync" draggable="false" style={box_} {...more} />
 
   // A car, as it is laid out by `l`: its people behind their glass, and its
-  // shell. Down the line nobody is seen to look up.
+  // shell. Down the line nobody is seen to look up: they do from the third
+  // laying on, some eight metres off.
   const car = (i, [l, j]) => {
+    const close = moving && j > 1
     const w = stands(i), s = drawn + i * APART, who = riders(i)
     const here = { 'data-car': i, 'data-window': w, 'data-laid': j }
     const in_ = depth_ => ({ ...within(depth_, l), transform: insideAt(s, depth_, w, l) })
@@ -194,8 +192,8 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
         <span className="tpr-lake__cabin" style={cabin(w, l)}>
           <i className="tpr-lake__ceiling" style={ceiling(w, l)} />
           {picture(mine(`${who}-far`), in_('far'), { className: 'tpr-lake__in', 'data-depth': 'far', ...here })}
-          {(moving && j ? [0, 1] : [0]).map(pose => (
-            <span key={pose} className={moving && j ? 'tpr-lake__looks' : undefined} data-car={i} data-pose={pose} style={{ opacity: 1 - pose }}>
+          {(close ? [0, 1] : [0]).map(pose => (
+            <span key={pose} className={close ? 'tpr-lake__looks' : undefined} data-car={i} data-pose={pose} style={{ opacity: 1 - pose }}>
               {picture(mine(`${who}-near${pose}`), in_('near'), { className: 'tpr-lake__in', 'data-depth': 'near', ...here })}
             </span>
           ))}
@@ -222,7 +220,10 @@ function Line({ as = 'train', time, device, box: [, top, , tall] = [0, 0, 1, 1],
         })}
         {whole && layings(nose, drawn).map(([l, j]) => (
           <span key={`nose ${j}`} className="tpr-lake__car" data-car={0} data-window="nose" data-laid={j} style={{ ...size('nose', l), transform: carAt(drawn, 'nose', { ...eye, l }) }}>
-            {(moving ? [0, 1] : [still.hand]).map(hand => picture(mine(`nose${hand}`), { width: `${SHEET.across * 100}%`, height: `${SHEET.down * 100}%`, transform: moving ? undefined : still.transform }, { key: hand, className: 'tpr-lake__nose', 'data-hand': hand, 'data-car': 0 }))}
+            {(moving ? noseOn(stretch(nose, j, trip)) : [noseStill(drawn)]).map(i => {
+              const { hand, style: cell } = noseCell(i)
+              return <i key={i} className="tpr-lake__nose" data-cell={i} data-car={0} style={{ ...cell, backgroundImage: `url('${mine(`nose${hand}`)}')` }} />
+            })}
           </span>
         ))}
         {/* Its lamps, which look at us as they come. */}

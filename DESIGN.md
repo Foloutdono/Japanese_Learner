@@ -3482,7 +3482,8 @@ style is a **look and its sounds**, nothing else.
   left alone between two. **The compositor does all of it**: a transform or an
   opacity, never a script's frame, never a colour or a shadow, looped by the
   Web Animations API (a CSS loop wakes the page each time it turns), inside a
-  phone's budget for textures (`DreamLake.browser.test.jsx`). Under reduced
+  phone's budget for textures (`DreamLake.browser.test.jsx`), what is not to be
+  seen put aside and never only made transparent. Under reduced
   motion it is the still picture, the train where the canvas drew it. On a
   day with nothing left the last train has gone, as in the station's prints.
 - **The public page wears it.** `/` opens in Dream lake, the station one press

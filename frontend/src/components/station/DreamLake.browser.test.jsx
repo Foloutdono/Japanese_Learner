@@ -6,7 +6,7 @@ import { TodayPrint } from './TodayPrint'
 import { DreamFlow } from '../chrome/DreamFlow'
 import { previewSkin } from '../../stores/skin'
 import { printVars } from './print/usePrint'
-import { APART, EYE, pose } from './print/dreamTrain'
+import { APART, EYE, noseOn, pose, run, stretch } from './print/dreamTrain'
 import { CLOUDS, LAKE, mills } from './print/dreamLake'
 import { loadLake } from './print/loadLake'
 import PRINT from './print/print.json'
@@ -124,9 +124,9 @@ describe('Dream lake behind the gate', () => {
     expect(of('.tpr-lake__glare')).toBe(night ? 4 : 0)
     // In a car: what is far in it, its people a moment and the next, who
     // look up; but down the line, where nobody is seen to.
-    expect(of('.tpr-lake__in')).toBe(cars * (3 * laid.length - 1))
-    expect(of('.tpr-lake__looks')).toBe(cars * 2 * (laid.length - 1))
-    expect(of('.tpr-lake__nose')).toBe(3 * nose.length)
+    expect(of('.tpr-lake__in')).toBe(cars * (3 * laid.length - 2))
+    expect(of('.tpr-lake__looks')).toBe(cars * 2 * (laid.length - 2))
+    expect(of('.tpr-lake__nose')).toBe(nose.reduce((sum, _, i) => sum + noseOn(stretch(nose, i, LAKE[device].line)).length, 0))
     expect(of('.tpr-lake__star')).toBe(night ? 2 : 0)
     expect(of('.tpr-lake__gull')).toBe(night ? 0 : 5)
     // The mills turn at every hour, and by night each has its light.
@@ -185,16 +185,33 @@ describe('Dream lake behind the gate', () => {
 
   // As the prints are held to it (print/liftPrint.budget.browser.test.js):
   // a box the compositor moves is a texture a phone keeps. A computer, or a
-  // tablet wide enough to be drawn the desk's lake, has room for more.
-  it.each([['phone', 5], ['desk', 7]])('stays in budget for moving textures: %s', async (device, most) => {
+  // tablet wide enough to be drawn the desk's lake, has room for more. Held at
+  // every place on the round, for the train is not all there at once: what is
+  // put aside is kept by nobody.
+  it.each([['phone', 4.2], ['desk', 6]])('stays in budget for moving textures: %s', async (device, most) => {
     const root = await lake(device)
     await expect.poll(() => root.querySelectorAll('.tpr-lake__cloud').length, { timeout: 5000 }).toBe(CLOUDS)
-    const { w, h } = LAKE[device]
-    let sum = 0
-    // Of the nose's sheets, its window: the browser keeps what is seen.
-    for (const el of root.querySelectorAll('.tpr-lake__nose')) sum += el.parentElement.offsetWidth * el.parentElement.offsetHeight
-    for (const el of root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling, .tpr-lake__car img:not(.tpr-lake__nose), .tpr-lake__glare img')) sum += el.offsetWidth * el.offsetHeight
-    expect(sum / (w * h)).toBeLessThan(most)
+    const { w, h, line } = LAKE[device], round = run(line, () => ({}))
+    const area = els => [...els].reduce((sum, el) => sum + el.offsetWidth * el.offsetHeight, 0) / (w * h)
+    const still = area(root.querySelectorAll('.tpr-lake__star--1, .tpr-lake__star--2, .tpr-lake__cloud, .tpr-lake__town, .tpr-lake__wave, .tpr-lake__mist, .tpr-lake__lamp, .tpr-lake__falling'))
+    const moving = document.getAnimations().filter(a => a.effect.target.closest('.tpr-lake__line') && !a.effect.target.matches('.tpr-lake__looks'))
+    moving.forEach(a => a.pause())
+    const there = el => { for (let up = el; !up.matches('.tpr-lake__line'); up = up.parentElement) if (Math.abs(new DOMMatrix(getComputedStyle(up).transform).m41) > 9000) return false; return true }
+    const drawn = [...root.querySelectorAll('.tpr-lake__line img, .tpr-lake__nose')]
+    let peak = 0
+    for (let s = line.from; s > line.to - line.cars * APART; s -= 6) {
+      for (const a of moving) a.currentTime = Math.max(0, round.when(s) - Number(a.effect.target.dataset.car) * round.behind)
+      peak = Math.max(peak, area(drawn.filter(there)))
+    }
+    expect(peak).toBeGreaterThan(0)
+    expect(still + peak).toBeLessThan(most)
+  })
+
+  // Chromium keeps a layer that is one picture and nothing else at the file's
+  // own size, not the size it is laid out at: seven times the memory.
+  it('has its pictures kept at the size they are laid out', async () => {
+    const root = await lake('phone')
+    for (const img of root.querySelectorAll('.tpr-lake__line img')) expect(getComputedStyle(img).backgroundImage).toContain('gradient')
   })
 
   it('rests the ribbons behind it while it hides them', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { NOSE, SHEET, WINDOWS, insideAt, laidAt, meltRun, noseRun, pose, run } from './dreamTrain'
+import { NOSE, WINDOWS, carAt, insideAt, laidAt, meltRun, noseCell, noseOn, noseRun, pose, run, stretch } from './dreamTrain'
 import { LAKE } from './dreamLake'
 
 // ── 夢の湖 — the train's own geometry (plan 360) ──────────────────
@@ -31,26 +31,58 @@ describe('Dream lake\'s train', () => {
     const t = b.offset > a.offset ? (share - a.offset) / (b.offset - a.offset) : 0
     return key === 'opacity' ? a.opacity + (b.opacity - a.opacity) * t : t > 0.5 ? b[key] : a[key]
   }
-  const picture = (transform, hand) => {
-    const [x, y] = numbers(transform)
-    return 2 * Math.round(-x / 100 * SHEET.across + -y / 100 * SHEET.down * SHEET.across) + hand
-  }
+  // Put aside: moved so far off that the browser keeps nothing of it.
+  const aside = (frames, share) => Number(at(frames, share, 'transform').match(/^translateX\(calc\(var\(--lake-u\) \* (-?\d+)\)\)/)[1]) < -9000
 
   it.each([['a phone', { from: 84, to: -15 }], ['the desk', { from: 154, to: -22 }]])('melts each picture of its nose into the next, on %s', (_, trip) => {
     const round = run({ ...trip, cars: 7, rest: 11 }, () => ({}))
-    const [under, over] = [0, 1].map(hand => noseRun(round, hand))
-    let was = null
-    for (let s = Math.min(trip.from, NOSE[0]) - 0.01; s > NOSE[NOSE.length - 1]; s -= 0.05) {
+    const cells = NOSE.map((_v, i) => noseRun(round, i))
+    for (let s = Math.min(trip.from, NOSE[0]) - 0.01; s > trip.to + 0.01; s -= 0.05) {
       const share = round.share(s)
-      const i = NOSE.findLastIndex(v => v >= s)
-      const near = picture(at(under.turns, share, 'transform'), 0), veil = picture(at(over.turns, share, 'transform'), 1), much = at(over.fades, share, 'opacity')
-      // The two seen are the two it stands between.
-      if (much > 0.05) expect(Math.abs(veil - i - 0.5), `over, ${s}`).toBeLessThan(1)
-      if (much < 0.95) expect(Math.abs(near - i - 0.5), `under, ${s}`).toBeLessThan(1)
-      // And the one under changes while it is covered.
-      if (was !== null && was !== near) expect(much, String(s)).toBeGreaterThan(0.9)
-      was = near
+      const seen = cells.flatMap((frames, i) => (at(frames, share, 'opacity') > 0.001 ? [i] : []))
+      // The two seen are the two it stands between, the one under whole.
+      const under = Math.max(0, NOSE.findLastIndex(v => v > s))
+      expect(seen.every(i => i === under || i === under + 1), `${seen} at ${s}`).toBe(true)
+      expect(at(cells[under], share, 'opacity'), String(s)).toBeGreaterThan(0.98)
+      // Each was there before it is seen, and most are away.
+      for (const i of seen) expect(aside(cells[i], share), `${i} at ${s}`).toBe(false)
+      expect(cells.filter(frames => !aside(frames, share)).length, String(s)).toBeLessThan(14)
     }
+  })
+
+  it('deals its pictures from the two sheets, and each stretch those it shows', () => {
+    expect(noseCell(0)).toEqual({ hand: 0, style: { backgroundSize: '500% 300%', backgroundPosition: '0% 0%' } })
+    expect(noseCell(13)).toEqual({ hand: 1, style: { backgroundSize: '500% 300%', backgroundPosition: '25% 50%' } })
+    expect(noseCell(29).style.backgroundPosition).toBe('100% 100%')
+    const { line } = LAKE.phone
+    const on = line.nose.map((_, i) => noseOn(stretch(line.nose, i, line)))
+    expect(new Set(on.flat()).size).toBe(NOSE.length)
+    expect(on[0].length).toBeLessThan(9)
+  })
+
+  // Hidden by its opacity alone, an animated picture keeps its texture: a phone
+  // held every laying of every car, and dropped the sky as the train came
+  // (2026-12-26). And one brought back as it is seen is not drawn yet.
+  it.each(['phone', 'desk'])('puts a laying aside when it is not seen, and has it back a second before: %s', device => {
+    const { line } = LAKE[device], round = run(line, () => ({})), eye = { k: line.k, depth: line.depth }
+    const metre = round.share(line.from - 1)
+    line.laid.forEach((l, i) => {
+      const { frames } = run(line, s => ({ transform: carAt(s, 'coach', { ...eye, l }) }), { on: stretch(line.laid, i, line), aside: true })
+      expect(frames[0].offset).toBe(0)
+      expect(frames[frames.length - 1].offset).toBe(1)
+      expect(frames.every((f, j) => !j || f.offset > frames[j - 1].offset)).toBe(true)
+      const melt = meltRun(round, line.laid, i, line)
+      let there = 0, steps = 0
+      for (let share = 0; share < 1; share += metre / 4, steps++) {
+        if (!aside(frames, share)) there++
+        if (at(melt, share, 'opacity') > 0.001 && share < round.share(line.to)) {
+          expect(aside(frames, share), `${i} seen at ${share}`).toBe(false)
+          if (share > 7 * metre) expect(aside(frames, share - 6.5 * metre), `${i} ready at ${share}`).toBe(false)
+        }
+      }
+      expect(there / steps, `laying ${i}`).toBeLessThan(0.45)
+      expect(aside(frames, 0.999)).toBe(true)
+    })
   })
 
   // A texture seen much smaller than it is laid out glitters as it goes: the
@@ -69,13 +101,11 @@ describe('Dream lake\'s train', () => {
   })
 
   it('has every frame in order, as an animation wants them', () => {
-    for (const trip of [{ from: 84, to: -15 }, { from: 154, to: -22 }]) for (const hand of [0, 1]) {
-      const { turns, fades } = noseRun(run({ ...trip, cars: 7, rest: 11 }, () => ({})), hand)
-      for (const frames of [turns, fades]) {
-        expect(frames[0].offset).toBe(0)
-        expect(frames[frames.length - 1].offset).toBe(1)
-        expect(frames.every((f, i) => !i || f.offset >= frames[i - 1].offset)).toBe(true)
-      }
+    for (const trip of [{ from: 84, to: -15 }, { from: 154, to: -22 }]) for (const i of NOSE.keys()) {
+      const frames = noseRun(run({ ...trip, cars: 7, rest: 11 }, () => ({})), i)
+      expect(frames[0].offset).toBe(0)
+      expect(frames[frames.length - 1].offset).toBe(1)
+      expect(frames.every((f, j) => !j || f.offset >= frames[j - 1].offset)).toBe(true)
     }
   })
 })
