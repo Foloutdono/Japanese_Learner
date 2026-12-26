@@ -1206,7 +1206,12 @@ runtime purpose.
   its file is cut to the size it is seen at (`scripts/dream-lake/fit.py`).
   A layer hidden by an animated opacity still costs all it is: it is moved
   far aside while it is not wanted and back a second before it is
-  (`dreamTrain.js`, `AWAY`). What moves behind a
+  (`dreamTrain.js`, `AWAY`). What turns
+  or glides is a box, never an `<svg>`: Chromium moves an `<svg>` on the
+  main thread, and the lake's mills and gulls had the page handed over at
+  every frame, its layers kept twice (the train's cars lost their sides on
+  a phone, 2026-12-26). Measure with the train running, never held still.
+  What moves behind a
   screen moves by a transform or an opacity, never by a script's frame,
   stands still under reduced motion, and stops on a stage, where a card is
   being read.

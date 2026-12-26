@@ -22,7 +22,7 @@ import { chromium } from 'playwright'
 import { NOSE } from '../../src/components/station/print/dreamTrain.js'
 import { MARK_INK, MARK_ROAD } from '../../src/components/ui/markPaths.js'
 
-export const REV = 4
+export const REV = 5
 // How many moments of the clouds are drawn, for the app to melt one into the
 // next (the last into the first).
 const CLOUDS = 6

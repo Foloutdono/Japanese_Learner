@@ -19,12 +19,20 @@ import '../index.css'
 // the file has and in the file's own proportions. Any other is drawn again as
 // large as it is ever seen, and in the train's perspective that is a screen or
 // two each: nothing but pictures may stand there. All of it is counted, every
-// laying of every car, though most are put aside at any one time: some sixty
-// megabytes are there at once by day and eighty by night. A change that
+// laying of every car, though most are put aside at any one time. A change that
 // needs more than this makes its picture smaller, it does not raise the figure.
+//
+// And nothing may keep the main thread drawing: each time it hands the page
+// over, the layers it touched are kept twice while the new ones are drawn, so
+// a page that fits stopped does not fit running. The mills and the gulls were
+// <svg>s turned by a transform, which Chromium does not give its compositor:
+// they had the page handed over at every frame, and the train's cars went
+// without their sides for a second at a time, the third time round.
 
 const DENSITY = 3.5
-const MOST = 110
+const MOST = 90
+// What is there the whole time, train or none: what it has to come in beside.
+const ALWAYS = 42
 
 const LANES = [
   { id: 's~kanji~N4~kanji.flashcard.f2b', kind: 'section', source: 'kanji', deck: 'N4', mode: 'kanji.flashcard.f2b', due: 9 },
@@ -122,6 +130,15 @@ describe('Today in Dream lake, on a phone', () => {
     await expect.poll(async () => (all = await read()).filter(l => l.picture).length, { timeout: 15000 }).toBe(there)
     await done()
     expect(document.querySelector('.tpr-lake').dataset.time).toBe(theme === 'dark' ? 'night' : 'day')
+    // What goes on for good is the compositor's to move, whole.
+    const endless = document.getAnimations().filter(a => a.effect.getTiming().iterations === Infinity && a.playState === 'running')
+    expect(endless.length).toBeGreaterThan(40)
+    for (const { effect } of endless) {
+      const { target, pseudoElement } = effect, name = `${target.tagName}.${target.getAttribute('class')}${pseudoElement ?? ''}`
+      const moved = new Set(effect.getKeyframes().flatMap(k => Object.keys(k)).filter(k => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)))
+      expect([...moved].filter(k => !['transform', 'opacity', 'translate', 'rotate', 'scale'].includes(k)), `${name} is redrawn as it goes`).toEqual([])
+      if (target instanceof SVGElement) expect([...moved], `${name} is an <svg>, moved on the main thread: put it in a box`).toEqual(['opacity'])
+    }
     const pictures = all.filter(l => l.picture)
     expect(there).toBeGreaterThan(80)
 
@@ -132,7 +149,9 @@ describe('Today in Dream lake, on a phone', () => {
       expect(Math.max(w * DENSITY / W, h * DENSITY / H), `${name} is laid out larger than its file`).toBeLessThanOrEqual(1)
       expect(Math.abs(W * h / w - H), `${name} is laid out out of its proportions`).toBeLessThan(1.5)
     }
-    const sum = all.reduce((mb, l) => mb + l.mb, 0)
-    expect(sum, all.sort((a, b) => b.mb - a.mb).slice(0, 8).map(l => `${l.mb.toFixed(1)} ${l.name}`).join(', ')).toBeLessThan(MOST)
+    for (const [held, most] of [[all, MOST], [all.filter(l => !l.line), ALWAYS]]) {
+      const sum = held.reduce((mb, l) => mb + l.mb, 0)
+      expect(sum, held.sort((a, b) => b.mb - a.mb).slice(0, 8).map(l => `${l.mb.toFixed(1)} ${l.name}`).join(', ')).toBeLessThan(most)
+    }
   }, 40000)
 })

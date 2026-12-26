@@ -43,7 +43,7 @@ function useLake(look, device, later) {
 // small and drawn up: by SMALL at least, more for one that is coarser. Which
 // size its file is, is then the only thing that says what it costs
 // (scripts/dream-lake/fit.py; screens/TodayScreen.textures.phone.test.jsx).
-const SMALL = 2, COARSE = 4
+const SMALL = 2, COARSE = 4, PLAIN = 8
 
 // A part stands where it was cut out of the frame.
 function Part({ name, id, className = '', small = SMALL }) {
@@ -64,6 +64,10 @@ function Part({ name, id, className = '', small = SMALL }) {
 // again finds the train where it would be.
 const began = typeof performance === 'undefined' ? 0 : performance.now()
 
+// What turns or glides is a box, never an <svg>: Chromium moves an <svg> on the
+// main thread, so three mills had the page drawn again at every frame, and
+// each time a phone kept its textures twice. The drawing is in the box.
+//
 // What comes round, by the Web Animations API and not the sheet's: a CSS
 // loop fires an event each time it turns, React listens for all of them,
 // and the main thread is woken for each (plan 207, print/liftPrint.js).
@@ -305,7 +309,7 @@ export function DreamLake({ look, device, train = true }) {
   }, [moments, time, device])
   return (
     <div ref={lake} className={`tpr-lake${ready ? ' tpr-lake--in' : ''}`} style={{ '--lake-w': w, '--lake-h': h }} data-time={time}>
-      <Part name={name} id="sky" small={COARSE} />
+      <Part name={name} id="sky" small={PLAIN} />
       {night && glints(name).map(([x, y, bright]) => (
         <span key={`${x} ${y}`} className="tpr-lake__spark" style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--glint': bright }}>
           <img className="tpr-lake__glint" src={dreamArt('glint-night')} alt="" decoding="sync" draggable="false" />
@@ -322,26 +326,30 @@ export function DreamLake({ look, device, train = true }) {
       {/* The mills' rotors, which turn, and by night the light on each. */}
       {mills(device).map(({ x, up, reach, rest }, i) => (
         <span key={i} className="tpr-lake__mill" style={{ left: units(w / 2 + x - reach), top: units(hz * h - up - reach), width: units(2 * reach), height: units(2 * reach) }}>
-          <svg className="tpr-lake__rotor" viewBox="-62 -62 124 124" focusable="false" aria-hidden="true" style={{ transform: `rotate(${rest}deg)` }}>
-            {[0, 120, 240].map(turn => <path key={turn} transform={`rotate(${turn})`} d="M-1.3 0-1.5-7.4-1.2-18.6-.8-43.4-.2-62 .4-62 1.5-43.4 2.9-18.6 3.6-7.4 1.3 0Z" fill={night ? '#c3d8f0' : '#f5fafd'} />)}
-          </svg>
+          <span className="tpr-lake__rotor" style={{ transform: `rotate(${rest}deg)` }}>
+            <svg viewBox="-62 -62 124 124" focusable="false" aria-hidden="true">
+              {[0, 120, 240].map(turn => <path key={turn} transform={`rotate(${turn})`} d="M-1.3 0-1.5-7.4-1.2-18.6-.8-43.4-.2-62 .4-62 1.5-43.4 2.9-18.6 3.6-7.4 1.3 0Z" fill={night ? '#c3d8f0' : '#f5fafd'} />)}
+            </svg>
+          </span>
           {night && <i className="tpr-lake__beacon" />}
         </span>
       ))}
-      {night && [0, 1, 2].map(i => <Part key={i} name={name} id={`town${i}`} className={`tpr-lake__town tpr-lake__town--${i}`} />)}
+      {night && [0, 1, 2].map(i => <Part key={i} name={name} id={`town${i}`} small={COARSE} className={`tpr-lake__town tpr-lake__town--${i}`} />)}
       <span className="tpr-lake__mist" style={{ '--lake-loop': units(1.6 * w), top: units(hz * h - 0.062 * f), height: units(0.082 * f), backgroundImage: `url('${dreamArt(`mist-${time}`)}')` }} />
       {!night && moving && (
         <span className="tpr-lake__gulls" style={{ top: `${(hz - 0.17) * 100}%` }}>
           {GULLS.map(([back, down, size], i) => (
-            <svg key={i} className="tpr-lake__gull" viewBox="0 0 32 14" focusable="false" aria-hidden="true" style={{ '--gull': size * (device === 'desk' ? 1.7 : 1), right: units(back * (device === 'desk' ? 1.7 : 1)), top: units(down * (device === 'desk' ? 1.7 : 1)) }}>
-              <path d="M0 3.4C8 .6 13 2.6 16 7.4 19 2.6 24 .6 32 3.4 25 3.4 20.6 5.4 18.2 9.3 17.4 10.6 14.6 10.6 13.8 9.3 11.4 5.4 7 3.4 0 3.4Z" fill="#fff" />
-              <path d="M6 3.2C11 4 13 6.4 14.6 8.9 15.2 9.8 16.8 9.8 17.4 8.9 19 6.4 21 4 26 3.2 21.6 4.2 20 6.4 18.2 9.3 17.4 10.6 14.6 10.6 13.8 9.3 12 6.4 10.4 4.2 6 3.2Z" fill="#7f9fc6" />
-              <path d="M0 3.4 4.4 2.2 3.6 3.3ZM32 3.4 27.6 2.2 28.4 3.3Z" fill="#2d4468" />
-            </svg>
+            <span key={i} className="tpr-lake__gull" style={{ '--gull': size * (device === 'desk' ? 1.7 : 1), right: units(back * (device === 'desk' ? 1.7 : 1)), top: units(down * (device === 'desk' ? 1.7 : 1)) }}>
+              <svg viewBox="0 0 32 14" focusable="false" aria-hidden="true">
+                <path d="M0 3.4C8 .6 13 2.6 16 7.4 19 2.6 24 .6 32 3.4 25 3.4 20.6 5.4 18.2 9.3 17.4 10.6 14.6 10.6 13.8 9.3 11.4 5.4 7 3.4 0 3.4Z" fill="#fff" />
+                <path d="M6 3.2C11 4 13 6.4 14.6 8.9 15.2 9.8 16.8 9.8 17.4 8.9 19 6.4 21 4 26 3.2 21.6 4.2 20 6.4 18.2 9.3 17.4 10.6 14.6 10.6 13.8 9.3 12 6.4 10.4 4.2 6 3.2Z" fill="#7f9fc6" />
+                <path d="M0 3.4 4.4 2.2 3.6 3.3ZM32 3.4 27.6 2.2 28.4 3.3Z" fill="#2d4468" />
+              </svg>
+            </span>
           ))}
         </span>
       )}
-      {moments && [1, 2, 3, 4, 5].map(i => <Part key={i} name={name} id={`wave${i}`} className="tpr-lake__wave" />)}
+      {moments && [1, 2, 3, 4, 5].map(i => <Part key={i} name={name} id={`wave${i}`} small={COARSE} className="tpr-lake__wave" />)}
       {/* What the train lights, and what the water gives back of it on its
           ripples, both behind it; the train; what it goes by behind; and what
           the desk's tiles, wide enough to hold it, give back. */}
