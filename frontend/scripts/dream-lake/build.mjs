@@ -7,7 +7,8 @@
 // bpy (Blender as a module, for the lakes alone), numpy, scipy and Pillow
 // (DREAM_PYTHON names another), and Playwright's Chromium, which sets the
 // type and the masks; and what the place is made of that nobody here made,
-// which sources.py fetches into DREAM_SOURCES. The
+// which sources.py fetches into DREAM_SOURCES. What the
+// app moves is then cut to the size it is seen at (fit.py). The
 // scene is deterministic; the encoder is not held to a byte, so rebuild
 // only with a change to the pictures, under a new REV here and in
 // src/skin/art.js (src/skin/art.test.js holds the two equal), deleting
@@ -140,7 +141,7 @@ try {
           const note = () => {
             const all = existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : {}
             all[id] = part1 ? { ...all[id], ...boxes } : boxes
-            const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": [${box.join(', ')}]`).join(',\n')}\n  }`)
+            const lines = Object.entries(all).map(([k, parts]) => `  "${k}": {\n${Object.entries(parts).map(([p, box]) => `    "${p}": ${JSON.stringify(box).replaceAll(',', ', ')}`).join(',\n')}\n  }`)
             writeFileSync(keep, `{\n${lines.join(',\n')}\n}\n`)
           }
           for (const [part, keys] of [['far', out], ['near', band(.6, 1)]]) if (!part1 || part1 === part) cut(part, keys)
@@ -231,6 +232,8 @@ try {
       }
     }
   }
+  // And what of it the app moves, cut to the size it is seen at.
+  if (['living', 'clouds', 'cars'].some(wants)) run(python, [join(HERE, 'fit.py'), OUT, join(FRONT, 'src/components/station/print/lake.json')])
   if (wants('grounds')) art('grounds', OUT)
   if (wants('disc')) art('disc', join(OUT, 'disc.webp'))
   // What stands in chrome is drawn white on black first: a mask art.py

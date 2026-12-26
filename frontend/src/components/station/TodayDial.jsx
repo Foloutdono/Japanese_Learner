@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { LINE_COLOR } from '../../config/tabs'
 import { DIAL, dialArcs, fareArc } from '../../domain/dial'
+import { dreamArt } from '../../skin/art'
 
 // ── 一目 — the day's dial (plan 199) ────────────────────────────
 // The owner's pick A2 of the canvas "Tsuji — Today at a glance": the
@@ -188,17 +189,20 @@ function PrintDial({ parts, fare, className, print, seal, stamp, ringIn, thread,
     <div className={classes} style={vars}>
       {/* The glow on a sheet of its own, so its breath is the
           compositor's to draw and not a reason to draw the disc's blurs
-          again every frame (plan 208). */}
-      <svg className="tdy-dial__glow" viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id={`${id}g`} cx={mid} cy={mid} r={glow} gradientUnits="userSpaceOnUse">
-            <stop offset={r / glow} style={{ stopColor: glowInk, stopOpacity: glowOp }} />
-            <stop offset={(r + 24) / glow} style={{ stopColor: glowInk, stopOpacity: glowOp * 0.35 }} />
-            <stop offset="1" style={{ stopColor: glowInk, stopOpacity: 0 }} />
-          </radialGradient>
-        </defs>
-        <circle cx={mid} cy={mid} r={glow} fill={`url(#${id}g)`} />
-      </svg>
+          again every frame (plan 208). The foil's is a picture: a sheet as
+          wide as the screen is what a phone dropped first. */}
+      {foil ? <img className="tdy-dial__glow tdy-dial__glow--foil" src={dreamArt(`${seal ? 'glow-seal' : disc.light}${frame.light}`)} alt="" aria-hidden="true" draggable="false" /> : (
+        <svg className="tdy-dial__glow" viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id={`${id}g`} cx={mid} cy={mid} r={glow} gradientUnits="userSpaceOnUse">
+              <stop offset={r / glow} style={{ stopColor: glowInk, stopOpacity: glowOp }} />
+              <stop offset={(r + 24) / glow} style={{ stopColor: glowInk, stopOpacity: glowOp * 0.35 }} />
+              <stop offset="1" style={{ stopColor: glowInk, stopOpacity: 0 }} />
+            </radialGradient>
+          </defs>
+          <circle cx={mid} cy={mid} r={glow} fill={`url(#${id}g)`} />
+        </svg>
+      )}
       {foil && <span className="tdy-dial__foil" aria-hidden="true"><i /></span>}
       {/* The lines' halo on a sheet of its own too, for the same reason. */}
       {disc.haloGlow > 0 && arcs.length > 0 && (

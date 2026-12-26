@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DREAM_REV, dreamArt } from './art'
-import { LAKE, lakePictures } from '../components/station/print/dreamLake'
+import { CUTS, LAKE, dreamLook, lakePictures } from '../components/station/print/dreamLake'
 
 // Dream lake's pictures (plan 360, scripts/dream-lake): one revision,
 // named in three places that cannot import one another.
@@ -54,9 +54,28 @@ describe('Dream lake\'s pictures', () => {
     for (const { mills } of Object.values(LAKE)) expect(build).toContain(`'mills=${String(mills).replace('-0.', '-.')}'`)
   })
 
+  // What fit.py cuts and what the app lays out are one thing said twice: a
+  // picture laid out in other proportions than its file's is drawn again as
+  // large as it is seen, and a phone runs out of textures.
+  it('are cut as the app lays them out', () => {
+    const fit = read('scripts/dream-lake/fit.py'), row = name => fit.match(new RegExp(`^${name} = (.+)$`, 'm'))[1]
+    for (const [size, points] of Object.entries(CUTS)) if (size !== 'whole') expect(row('SIZES'), size).toContain(`'${size}': (${points.join(', ')})`)
+    const said = n => String(n).replace('0.', '.')
+    for (const { name, drift, dial } of Object.values(LAKE)) {
+      expect(row('DRIFT'), name).toContain(`'${name}': (${drift.map(said).join(', ')}, `)
+      expect(row('DISCS'), name).toContain(`'${dial.light}': ${dial.disc}`)
+    }
+    for (const time of ['day', 'night']) {
+      const { disc, band } = dreamLook(`dream-${time}`)
+      expect(row('GLOWS')).toContain(`'${time}': ('${disc.glow.slice(1)}', ${said(disc.glowOp)})`)
+      expect(fit).toContain(`('${time}', '${band.slice(1)}')`)
+      expect(CSS).toContain(`--dream-top: ${band};`)
+    }
+  })
+
   // The lake is moved in its parts, so it is more to fetch than the one
-  // picture it was (92 KB): the clouds are a strip three frames long, the
-  // train its cars, its people near and far, its nose at every angle it is
+  // picture it was (92 KB): the clouds are a strip wider than the frame, the
+  // train its cars at each size they are seen, its people near and far, its nose at every angle it is
   // seen at and what it lights. The waves and the clouds' other moments come
   // after it is up, and never under reduced motion.
   it('stay light: what a phone fetches of the lake, its page\'s ground and the disc', () => {

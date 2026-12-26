@@ -37444,6 +37444,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      word set straight on it. */
   --dream-hush: rgba(8, 26, 92, 0.14);
   --dream-ground: url('/skin/dream/4/ramp-night.webp');
+  /* The lake's own top (print/dreamLake.js, `band`). */
+  --dream-top: #0d2460;
   --flow-0: #57d7ff;
   --flow-1: #aef6ff;
   --flow-2: #c9ff62;
@@ -37563,6 +37565,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --dream-bezel-line: rgba(20, 110, 180, 0.28);
   --dream-hush: rgba(226, 244, 255, 0.06);
   --dream-ground: url('/skin/dream/4/ramp-day.webp');
+  --dream-top: #4a90dc;
   --flow-0: #fff;
   --flow-1: #fff;
   --flow-2: #eaffc0;
@@ -38917,6 +38920,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .lvlbar__unit { font-family: var(--font-dot); font-size: var(--fs-body); font-weight: 400; letter-spacing: 0; }
 
 /* ── Today: the disc, its rings, what is said on the lake ── */
+/* Its light is a picture, laid out small and drawn up as the lake's are. */
+:root[data-skin="dream"] .tdy-dial__glow--foil { inset: auto; left: 43.75%; top: 43.75%; width: 12.5%; height: 12.5%; scale: 8; }
 :root[data-skin="dream"] .tdy-dial__foil {
   position: absolute;
   left: 50%;
@@ -38925,8 +38930,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   width: calc(var(--dial-disc, 1) * 100%);
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 50%;
-  box-shadow: 0 0 34px rgba(190, 230, 255, 0.4), 0 8px 22px rgba(2, 10, 60, 0.45);
+}
+/* Its shade, 160 to the disc's 98 (scripts/dream-lake/fit.py), laid out as
+   its light is. */
+:root[data-skin="dream"] .tdy-dial__foil::before {
+  content: '';
+  position: absolute;
+  left: 39.8%;
+  top: 39.8%;
+  width: 20.4%;
+  height: 20.4%;
+  background: url('/skin/dream/4/foil-shade.webp') 0 0 / 100% 100% no-repeat;
+  scale: 8;
+  will-change: transform;
 }
 :root[data-skin="dream"] .tdy-dial__foil i {
   position: absolute;
@@ -38993,7 +39009,30 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   left: calc(var(--lake-x, 0) * var(--tpr-u));
   top: calc(var(--lake-y, 0) * var(--tpr-u) + min(0 * var(--tpr-u), var(--tpr-up) + 12 * var(--tpr-u)) * var(--lake-lift, 0));
 }
-:root[data-skin="dream"] .tpr-lake__air { mask: linear-gradient(180deg, transparent, #000 13%); }
+/* Each a picture alone on its layer, laid out small and drawn up
+   (DreamLake.jsx, SMALL), so a phone keeps it at its file's size: no
+   background, mask, border or radius on one of them. */
+:root[data-skin="dream"] :is(.tpr-lake__part, .tpr-lake__glint, .tpr-lake__cloud, .tpr-lake__line img) { transform-origin: 0 0; will-change: transform; }
+/* What stands behind the lake until it is up rests once it is: the print's sky,
+   and the page's own ground (body::before). Under it is then a sheet of the
+   lake's top colour from edge to edge, and one colour costs no texture. */
+:root[data-skin="dream"] .tpr__art--lake { background: none; }
+:root[data-skin="dream"] .tpr__art--lake::before { content: ''; position: absolute; inset: 0; background: var(--tpr-sky); }
+:root[data-skin="dream"][data-lake] :is(.tpr__art--lake, body)::before { visibility: hidden; transition: visibility 0s 600ms; }
+:root[data-skin="dream"][data-lake] body::after { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; background: var(--dream-top); }
+:root[data-skin="dream"][data-lake] .tpr { background-color: transparent; transition: background-color 0s 600ms; }
+/* Its foot stops a hair short of some frames': the ground goes on under it. */
+:root[data-skin="dream"][data-lake] .tpr::after { content: ''; position: absolute; inset: auto 0 0; z-index: -1; height: var(--sp-3); background: var(--tpr-ground, var(--bg-main)); will-change: transform; }
+/* The bars' shadows and the foot's, kept inside the screen: past its sides they
+   were a second sheet each. */
+:root[data-skin="dream"][data-lake] .hud { clip-path: inset(0 0 -60px); }
+:root[data-skin="dream"][data-lake] .tabbar { clip-path: inset(-60px 0 0); }
+:root[data-skin="dream"] .tdy--print .tdy__foot { clip-path: inset(-60px calc(-1 * var(--sp-5)) 0); }
+/* The halo is still, on the sheet of the disc over it; the light round it breathes. */
+:root[data-skin="dream"] .tdy-dial__halo { animation: none; }
+/* The brightest stars, which breathe. */
+:root[data-skin="dream"] .tpr-lake__spark { width: 0; height: 0; opacity: var(--glint, 1); }
+:root[data-skin="dream"] .tpr-lake__glint { position: absolute; left: calc(-7 * var(--lake-u)); top: calc(-7 * var(--lake-u)); width: calc(7 * var(--lake-u)); height: calc(7 * var(--lake-u)); max-width: none; scale: 2; }
 /* The star that falls, now and then. */
 :root[data-skin="dream"] .tpr-lake__falling {
   left: 62%;
@@ -39013,18 +39052,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   transform-origin: 50% 62%;
   will-change: transform;
 }
-/* The clouds: one long strip that joins its own end, in a few moments that
-   melt into one another. */
-:root[data-skin="dream"] .tpr-lake__clouds {
-  transform: scale(var(--lake-soft, 1));
-  transform-origin: 0 0;
-}
-:root[data-skin="dream"] .tpr-lake__cloud {
-  position: absolute;
-  inset: 0;
-  background: var(--lake-from, 50%) 0 / var(--lake-strip, 100%) 100% repeat-x;
-  will-change: opacity;
-}
+/* The clouds: one long strip, in a few moments that melt into one another. */
+:root[data-skin="dream"] .tpr-lake__cloud { position: absolute; left: 0; top: 0; max-width: none; }
 :root[data-skin="dream"] .tpr-lake__cloud + .tpr-lake__cloud { opacity: 0; }
 /* The breath along the far shore, on the same round. */
 :root[data-skin="dream"] .tpr-lake__mist {
@@ -39049,15 +39078,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] :is(.tpr-lake__line, .tpr-lake__glare) { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 :root[data-skin="dream"] .tpr-lake__line { left: 50%; perspective-origin: 0 0; }
 :root[data-skin="dream"] .tpr-lake__car { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
-/* The see-through ground is no decoration: a layer that is one picture and
-   nothing else, Chromium keeps at the file's own size, however small it is
-   laid out, and a phone ran out of memory as the train came. */
-:root[data-skin="dream"] .tpr-lake__line img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; background: linear-gradient(transparent, transparent); }
-:root[data-skin="dream"] :is(.tpr-lake__in, .tpr-lake__nose) { will-change: transform; }
-:root[data-skin="dream"] .tpr-lake__nose { position: absolute; inset: 0; }
+:root[data-skin="dream"] .tpr-lake__line img { position: absolute; left: 0; top: 0; max-width: none; }
+:root[data-skin="dream"] .tpr-lake__nose { position: absolute; inset: 0; will-change: transform; }
 :root[data-skin="dream"] .tpr-lake__looks { position: absolute; inset: 0; will-change: opacity; }
-:root[data-skin="dream"] .tpr-lake__ceiling { position: absolute; background: linear-gradient(180deg, #fff8e6, #f6dcb0); }
-:root[data-skin="dream"] .tpr-lake[data-time="day"] .tpr-lake__ceiling { background: linear-gradient(180deg, #e9eef0, #b4c0c8); }
 :root[data-skin="dream"] .tpr-lake__cabin { position: absolute; overflow: hidden; }
 /* What the train lights: the beam, its piers and the water it goes by,
    each as much as it took in the scene; and the glare of its lamps. */

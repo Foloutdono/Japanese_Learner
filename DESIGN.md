@@ -3472,7 +3472,7 @@ style is a **look and its sounds**, nothing else.
   the train itself. The clouds are photographed ones and go as slowly as
   clouds do, a third of a pixel a second: what is seen of them is that they
   billow and fray, one moment growing in over the last. Three mills turn far
-  out on the water. The stars and the far windows breathe by turns, the mist goes along the
+  out on the water. The brightest stars and the far windows breathe by turns, the mist goes along the
   shore, the waves melt one into the next; a star falls now and then, and by day
   a few gulls go by. **One light falls on all of it**, from the right, on Fuji
   as on the clouds and the train, and what moves lights what it passes. The
@@ -3482,8 +3482,10 @@ style is a **look and its sounds**, nothing else.
   left alone between two. **The compositor does all of it**: a transform or an
   opacity, never a script's frame, never a colour or a shadow, looped by the
   Web Animations API (a CSS loop wakes the page each time it turns), inside a
-  phone's budget for textures (`DreamLake.browser.test.jsx`), what is not to be
-  seen put aside and never only made transparent. Under reduced
+  phone's budget for textures, held over the whole of Today
+  (`TodayScreen.textures.phone.test.jsx`): each thing that moves in it is one
+  picture alone, cut to the size it is seen at, and what is not to be
+  seen is put aside and never only made transparent. Under reduced
   motion it is the still picture, the train where the canvas drew it. On a
   day with nothing left the last train has gone, as in the station's prints.
 - **The public page wears it.** `/` opens in Dream lake, the station one press

@@ -1191,14 +1191,22 @@ runtime purpose.
   (the winter's evening snow did, from the night the season turned, with
   no deploy behind it). `liftPrint.budget.browser.test.js` holds every
   print of the year to it; a crowd is drawn on few dense boxes
-  (`scripts/today-print/README.md`), and
-  `DreamLake.browser.test.jsx` the lake (plan 360). Two things cost a
-  texture that nobody sees (2026-12-26, the lake's train dropped the sky and
-  half its own nose on a phone): a layer hidden by an animated opacity,
-  which is moved far aside while it is not wanted and back a second before
-  it is (`dreamTrain.js`, `AWAY`), and an `img` alone on its layer, which
-  Chromium keeps at the file's size and not at its layout's (the
-  see-through ground of `.tpr-lake__line img`). What moves behind a
+  (`scripts/today-print/README.md`). Dream lake's train did it again
+  (2026-12-26), and a first fix that measured the lake alone, by its
+  layout, at a computer's density, shipped and changed nothing: measure
+  the whole screen, by Chromium's own layers, at a phone's density
+  (`src/screens/TodayScreen.textures.phone.test.jsx`, which holds Today in
+  Dream lake to it; `DreamLake.browser.test.jsx` the lake at the desk
+  too). Any layer that comes near in a perspective is drawn again as large
+  as it is ever seen, a screen or two for a car, but for one that is a
+  single picture and nothing else (no background, mask, border or
+  radius), laid out with no more points than its file has and in the
+  file's proportions: that one costs its file's size wherever it is. So a
+  picture there is laid out at half or less and drawn up by `scale`, and
+  its file is cut to the size it is seen at (`scripts/dream-lake/fit.py`).
+  A layer hidden by an animated opacity still costs all it is: it is moved
+  far aside while it is not wanted and back a second before it is
+  (`dreamTrain.js`, `AWAY`). What moves behind a
   screen moves by a transform or an opacity, never by a script's frame,
   stands still under reduced motion, and stops on a stage, where a card is
   being read.
