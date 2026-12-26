@@ -130,31 +130,31 @@ jobs:
 
   ios:
     if: startsWith(github.ref, 'refs/tags/v')
-    # App Store Connect takes only builds made with the iOS 26 SDK or
-    # later, which is Xcode 26's. macos-15's default Xcode is 16.4: v1.1.5
-    # was signed, archived and exported there, then refused at the upload.
-    # macos-26's default is Xcode 26. From April 2027 it takes only the
-    # iOS 27 SDK (Xcode 27); build 1242 got ITMS-90725 as the notice. The
-    # newest Xcode the image has is selected below, so the day a runner
-    # image carries Xcode 27 the build uses it; raise MIN_XCODE to 27 then.
-    runs-on: macos-26
+    # From April 2027 App Store Connect takes only builds made with the
+    # iOS 27 SDK, which is Xcode 27's (ITMS-90725, the notice builds 1242
+    # and 1387 got on macos-26). GitHub's image for it is named after
+    # Xcode, not macOS: `xcode-27`, there is no macos-27. An app built with
+    # this SDK must use the scene life cycle or it dies at launch, so
+    # SceneDelegate.swift and Info.plist's scene manifest stay.
+    runs-on: xcode-27
     env:
-      MIN_XCODE: 26
+      MIN_XCODE: 27
     steps:
       # Checked first, so a runner image that moves its default back costs
-      # seconds, not a whole archive.
-      - name: Newest Xcode, 26 or later
+      # seconds, not a whole archive. A beta is passed over: the image
+      # carries them under a plain name too (Xcode_27.2.app is a link to
+      # Xcode_27.2_beta_2.app), and the App Store refuses what they build.
+      - name: Newest released Xcode, 27 or later
         run: |
-          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          newest=$(for app in /Applications/Xcode_*.app; do
+            case "$(readlink -f "$app")" in *[Bb]eta*) ;; *) echo "$app" ;; esac
+          done | sort -V | tail -1)
+          if [ -d "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
           major=$(xcodebuild -version | awk 'NR == 1 { split($2, v, "."); print v[1] }')
           if [ "${major:-0}" -lt "$MIN_XCODE" ]; then
             echo "::error::Xcode ${major} is too old: App Store Connect takes only builds made with Xcode ${MIN_XCODE} or later"
             exit 1
-          fi
-          if [ "${major:-0}" -lt 27 ]; then
-            echo "::warning::Built with Xcode ${major}: from April 2027 App Store Connect takes only the iOS 27 SDK (Xcode 27), ITMS-90725"
           fi
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
