@@ -80,6 +80,43 @@ def test_the_longest_corpus_sentence_reaches_the_route(client, monkeypatch, tmp_
     assert client.get("/api/grammar/audio", params={"text": longest}).status_code == 200
 
 
+def test_every_sentence_a_grammar_card_says_has_a_clip():
+    # 2026-12-26: Choisir's own questions and the scene lines Construire is
+    # cut from were refused, so a phone said them in its own voice or not
+    # at all; the quiz's Listen button, which has only the server, was mute.
+    from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL
+    from study.grammar_choose import choose_items, choose_payload
+    from study.grammar_ladder import _sources
+    asked = {"choose": [], "build": [], "quiz": []}
+    for level, entries in GRAMMAR_POINTS_BY_LEVEL.items():
+        for entry in entries:
+            asked["choose"] += [item["jp"].replace("＿＿＿", item["choices"][0], 1) for item in choose_items(entry)]
+            asked["build"] += [jp for _key, jp, _tr in _sources(entry)]
+            asked["quiz"] += [q["jp"] for q in (entry.get("tour") or {}).get("quiz") or [] if q["kind"] == "meaning"]
+    for kind, lines in asked.items():
+        assert lines, kind
+        refused = [jp for jp in lines if not grammar_audio.speakable(jp, "reader")]
+        assert not refused, (kind, len(refused), refused[:5])
+        # Within what the route takes (routes/tts.py's max_length).
+        assert max(map(len, lines)) <= 120, kind
+    # What the card shows and asks for is that same sentence.
+    level, entry = find("〜を（移動）")
+    shown = [choose_payload(level, entry, item, "fr")["jp"] for item in choose_items(entry)]
+    assert "このはしをわたって、右にまがってください。" in shown
+    assert all(grammar_audio.speakable(jp, "reader") for jp in shown)
+
+
+def test_a_scenes_line_asked_of_the_reader_is_the_scenes_own_clip(monkeypatch, tmp_path):
+    # Construire's card asks the reader for it; the clip the tour plays is
+    # the one served, never a second one.
+    _example, them, me, _replies = _lines()
+    monkeypatch.setattr(grammar_audio, "clip_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(grammar_audio, "is_current", lambda path: True)
+    for line, who in ((them, "them"), (me, "me")):
+        assert line not in grammar_audio.catalog()["reader"]
+        assert grammar_audio.clip_for(line, "reader") == grammar_audio.clip_for(line, who)
+
+
 def test_two_speakers_never_share_a_clip():
     _example, them, _me, _r = _lines()
     assert grammar_audio.clip_name(them, "them") != grammar_audio.clip_name(them, "me")
