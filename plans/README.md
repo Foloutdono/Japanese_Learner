@@ -7486,3 +7486,19 @@ Plan 312's readers, bringing the Indonesian up to plans 318–319, read the corr
 | 334d | **Main merged again** (plans 321–324): its new N3 point 〜はしない／〜もしない written in Indonesian (gloss, formation, lesson, tour and Choisir's own questions, 67 texts), its French and Spanish given no sex for the learner (« J'étais si occupé », «Estaba tan ocupado») nor the speaker (« Il ne m'a même pas regardé »); the screen strings of the video library (plan 322) and Sign in with Apple (plan 321) in Indonesian; the stand-in language's routes without the `/card` routes main dropped, and `/api/today/ahead` asked at an instant it still answers; the landing page and the carousel bank rebuilt (546 points) | DONE |
 | 334e | **Main took plans 325–327 meanwhile** (the analyser's hairline frame, the card contents strip and panel): this plan's citations moved again, 325 to 328, the next free number to 329 | DONE |
 | 334f | **Main took plans 328–333 meanwhile** (the cards set aside, the register badge, the translation review, missions, referral, readings): this plan moved from 328 to 334, `LOCAL_REV` to 53 over main's 52, the next free number 335 | DONE |
+
+## Plans 365–367 — three plans from the survey of 2026-12-26
+
+Written, not built, from a survey of the app at `872a032a` with the production figures read (aggregates only). Each file stands alone: `plans/365-answers-that-land.md`, `plans/366-guest-keeps-card.md`, `plans/367-stuck-cards.md` (untracked, like every plan file).
+
+**Order**: 365 first, it is the only one that loses a learner's work. The three do not depend on each other. 366's steps 1-2 (the measuring) ship alone. 366 and 367 each stop for the owner's pick of a drawing before anything on screen is built. Studying with no connection from the start, if it is ever wanted, needs 365 first.
+
+| Phase | What | Status |
+|---|---|---|
+| 365 | **届く, an answer reaches the server**: the six runs post a card's answer once and forget it, so a dropped connection or a restart loses the review, its XP and its schedule in silence. The answer is kept on the device before it is sent, sent twice, then again when the connection is back; the server counts it once (`review_log.client_key`) and dates it when it was given | TODO |
+| 366 | **本乗車券, a guest keeps the card**: say who becomes an account and from which ask (`account_claimed` is declared and never sent), then offer it on the first cleared day, before most guests leave for good | TODO (steps 3-5 wait for a pick) |
+| 367 | **難所, a card missed again and again**: after six misses, and until it is mastered, a word or kanji card shows its sentence and its kanji once turned, from the strip plan 326 drew; no schedule changes | TODO (waits for a pick) |
+
+**Two findings of the survey corrected while planning**: the guest *is* asked again after the boarding, on Today, after 1, 2, 4, 7, 14 and 30 days (plan 270), and it works (13 of the 46 who came back became accounts); it comes too late for the 85 of 131 who did not. And the most-missed cards *are* listed, in Statistics; what is missing is anything that acts on them in a run.
+
+**Considered and left out**: a row naming the word a stuck card is mixed up with (right for too few, wrong for some: 367, "Considered and left out"); resting a stuck card for two weeks; more asks of a guest, or louder ones.
