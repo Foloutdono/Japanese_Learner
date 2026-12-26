@@ -17,7 +17,8 @@
 // fall on: a car down the line, seen a tenth as long as it was laid out, was
 // a different handful of its window posts at every frame, and glittered. So
 // a car is laid out a few times over, each for a stretch of the line (its
-// `laid`, dreamLake.js), and one melts into the next as it comes.
+// `laid`, dreamLake.js), and one melts into the next as it comes. What is not
+// on its stretch is put away (AWAY), or a phone would keep every one of them.
 // Metres everywhere; x right, y away, z up, as scene.py.
 
 const RAD = Math.PI / 180
@@ -153,20 +154,41 @@ export function lampAt(s, hand, { k, depth, mirrored = null }) {
 /** A lamp's glare, in metres each way. */
 export const GLARE = 5
 
+// Where what is not to be seen is put, in the frame's units. Hidden by its
+// opacity alone, an animated layer keeps its texture: a phone held every
+// laying of every car at once, some ninety pictures, ran out, and dropped the
+// sky. So far off, the browser keeps nothing of it. Never `visibility`, which
+// wakes the main thread.
+const AWAY = -20000
+const put = (away, transform = '') => `translateX(${units(away ? AWAY : 0)}) ${transform}`.trim()
+/** How long before it is seen it is back, in metres of the line: a second,
+ *  for a slow phone to draw it in. */
+const READY = 7
+const INSTANT = 1e-5
+
 /** The run: a car's keyframes from out of the frame on the right (`from`
  *  metres up the line) until it has gone by on the left (`to`), each what
  *  `place` says of it there; how long the whole round is, with the lake
- *  left alone for `rest` seconds; and each car's start behind the lead's. */
-export function run({ from, to, cars, rest }, place) {
+ *  left alone for `rest` seconds; and each car's start behind the lead's.
+ *  `on` is the stretch of the line it is wanted for, if not the whole of it:
+ *  it waits at either end of it, `aside` where it is not to be seen. */
+export function run({ from, to, cars, rest }, place, { on: [in_, out] = [from, to], aside = false } = {}) {
   const went = (from - to) / SPEED
   const round = went + (cars - 1) * APART / SPEED + rest
   const steps = Math.ceil((from - to) / 4)
-  const frames = Array.from({ length: steps + 1 }, (_, i) => ({
-    offset: +(i / steps * went / round).toFixed(6),
-    ...place(from + (to - from) * i / steps),
-  }))
-  frames.push({ ...frames[steps], offset: 1 })
   const when = s => (from - s) / SPEED * 1000
+  // Every laying of a car is placed at the same steps, or two would part
+  // between them as one melts into the other.
+  const step = s => (from - s) / (from - to) * steps
+  const first = Math.max(0, Math.floor(step(in_ + READY))), last = Math.min(steps, Math.ceil(step(out)))
+  const frame = (i, away = false) => {
+    const { transform, ...more } = place(from + (to - from) * i / steps)
+    return { ...more, ...(transform && { transform: aside ? put(away, transform) : transform }) }
+  }
+  const at = i => +(i / steps * went / round).toFixed(6)
+  const frames = Array.from({ length: last - first + 1 }, (_, i) => ({ offset: at(first + i), ...frame(first + i) }))
+  if (first) frames.unshift({ offset: 0, ...frame(first, true) }, { offset: at(first) - INSTANT, ...frame(first, true) })
+  frames.push({ offset: at(last) + INSTANT, ...frame(last, true) }, { offset: 1, ...frame(last, true) })
   return { frames, round: round * 1000, behind: APART / SPEED * 1000, when, share: s => Math.min(1, Math.max(0, when(s) / 1000 / round)) }
 }
 
@@ -183,24 +205,19 @@ export function tiles({ w, h, hz, line: { depth, edge } }, top, tall) {
 // ── nearer and nearer ──
 
 // How long one laying of a car is in melting into the next, in metres of the
-// line; and how much further than its stretch each is carried: a keyframe's
-// step and more, for between two of them it is where they put it.
-const MELT = 2.5, SPARE = 5
+// line.
+const MELT = 2.5
 
 /** The stretch of the line the `i`th of a car's layings (`laid`) is seen on,
  *  its front where it comes in and where it goes: `upto` is where each one
  *  begins. It is whole until the next has come in over it. */
 export const stretch = (laid, i, { from, to }) => [i ? laid[i].upto : from, i + 1 < laid.length ? laid[i + 1].upto - MELT : to]
 
-/** What `place` says of it there, and no further: past its stretch it waits,
- *  or the browser would make it as big as it is ever going to be. */
-export const kept = ([in_, out], place) => s => place(Math.min(in_ + SPARE, Math.max(out - SPARE, s)))
-
 /** It comes in over the one before it, and goes under the next. */
 export function meltRun({ share }, laid, i, trip) {
   const [in_, out] = stretch(laid, i, trip)
   const frames = i ? [{ offset: 0, opacity: 0 }, { offset: share(in_), opacity: 0 }, { offset: share(in_ - MELT), opacity: 1 }] : [{ offset: 0, opacity: 1 }]
-  if (i + 1 < laid.length) frames.push({ offset: share(out), opacity: 1 }, { offset: share(out) + 1e-5, opacity: 0 })
+  if (i + 1 < laid.length) frames.push({ offset: share(out), opacity: 1 }, { offset: share(out) + INSTANT, opacity: 0 })
   return [...frames, { offset: 1, opacity: i + 1 < laid.length ? 0 : 1 }]
 }
 
@@ -217,37 +234,48 @@ export const NOSE = [
 ]
 /** The two sheets it is dealt to by turns, five across. */
 export const SHEET = { across: 5, down: 3 }
-const cell = j => `translate(${-(j % SHEET.across) * 100 / SHEET.across}%, ${n(-Math.floor(j / SHEET.across) * 100 / SHEET.down)}%)`
 
-/** One of its two sheets on the way (`hand`, 0 or 1), as keyframes. The one
- *  under is always whole; the one over it comes and goes, and each changes
- *  its picture while it is not seen. */
-export function noseRun({ share }, hand) {
-  const turns = [], fades = []
-  const last = NOSE.length - 1
-  for (let i = 0; i <= last; i++) {
-    const at = share(NOSE[i])
-    fades.push({ offset: at, opacity: i % 2 })
-    // At the other's places this one changes.
-    if (i % 2 !== hand) {
-      const before = i - 1, after = i + 1
-      if (before >= 0) turns.push({ offset: at, transform: cell((before - hand) / 2) })
-      if (after <= last) turns.push({ offset: Math.min(1, at + 1e-5), transform: cell((after - hand) / 2) })
-    }
+/** The `i`th of its pictures, on which sheet (`hand`) and where. Each is a box
+ *  of its own: one sheet moved under a window had to be drawn anew at every
+ *  picture, and on a phone the nose came by with half of it missing. */
+export function noseCell(i) {
+  const j = (i - i % 2) / 2
+  return {
+    hand: i % 2,
+    style: {
+      backgroundSize: `${SHEET.across * 100}% ${SHEET.down * 100}%`,
+      backgroundPosition: `${n(j % SHEET.across * 100 / (SHEET.across - 1))}% ${n(Math.floor(j / SHEET.across) * 100 / (SHEET.down - 1))}%`,
+    },
   }
-  return { turns: whole(turns), fades: whole(fades) }
+}
+
+/** Those of them that are seen on a stretch of the line. */
+export const noseOn = ([in_, out]) => NOSE.flatMap((_, i) => ((NOSE[i - 1] ?? Infinity) > out && (NOSE[i + 1] ?? -Infinity) < in_ ? [i] : []))
+
+/** One of them on the way: it comes in over the one before it as that one's
+ *  place is left behind, is whole at its own, and goes once the next is
+ *  whole over it. */
+export function noseRun({ share }, i) {
+  const frames = [], add = (at, away, opacity) => frames.push({ offset: Math.min(1, at), transform: put(away), opacity })
+  const before = i ? share(NOSE[i - 1]) : 0, own = share(NOSE[i])
+  // What comes in before the line begins is there from the first.
+  if (before > 0) {
+    const ready = share(NOSE[i - 1] + READY)
+    if (ready > INSTANT) { add(0, true, 0); add(ready - INSTANT, true, 0) }
+    add(ready > INSTANT ? ready : 0, false, 0)
+    add(before, false, 0)
+  }
+  add(own > before ? own : 0, false, 1)
+  if (i + 1 < NOSE.length) {
+    const gone = share(NOSE[i + 1])
+    add(gone, false, 1)
+    add(gone + INSTANT, true, 0)
+    add(1, true, 0)
+  } else add(1, false, 1)
+  // Of those crowded at the start (places further than the line goes) the last.
+  const going = frames.filter((f, k) => f.offset > 0 || !(frames[k + 1]?.offset === 0))
+  return going[0].offset > 0 ? [{ ...going[0], offset: 0 }, ...going] : going
 }
 
 /** The picture nearest to where it stands still. */
-export function noseStill(s) {
-  const i = NOSE.reduce((best, v, j) => (Math.abs(v - s) < Math.abs(NOSE[best] - s) ? j : best), 0)
-  return { hand: i % 2, transform: cell((i - i % 2) / 2) }
-}
-
-// Keyframes that go all the way: held before the first and after the last,
-// and of those crowded at the start (places further than the line goes) the
-// last alone.
-function whole(frames) {
-  const going = frames.filter((f, i) => f.offset > 0 || frames[i + 1]?.offset > 0 || i === frames.length - 1)
-  return [{ ...going[0], offset: 0 }, ...going.filter(f => f.offset > 0 && f.offset < 1), { ...going[going.length - 1], offset: 1 }]
-}
+export const noseStill = s => NOSE.reduce((best, v, j) => (Math.abs(v - s) < Math.abs(NOSE[best] - s) ? j : best), 0)

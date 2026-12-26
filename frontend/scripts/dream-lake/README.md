@@ -115,7 +115,11 @@ The app lays a car out a few times over, each for a stretch of the line
 (`laid`, in `LAKE`), and melts one into the next: a compositor shrinks a
 texture by picking pixels of it, so one that is seen more than about twice
 smaller than it is laid out glitters as it goes. A car seen from ahead is
-short for its height, and so it is laid out.
+short for its height, and so it is laid out. What is not on its stretch is
+put aside (`AWAY`), far out of the frame, and back a second before it is seen,
+and each place of the nose is a box of its own over its sheet: a phone
+holds what an opacity alone hides, and a sheet slid under a window comes up
+half drawn.
 
 `print/dreamTrain.js` stands those pictures up in metres, along the curve and
 before the camera `scene.py` has: **the two say the same line**, so a change
