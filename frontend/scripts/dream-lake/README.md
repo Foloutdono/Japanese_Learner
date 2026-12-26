@@ -64,6 +64,8 @@ never committed.
   grain), whole or a part of it, draws the ribbons (`ground-*`), the ramp
   under the app's own moving ones (`ramp-*`) and the disc, and turns a white mask into
   chrome or gel.
+- `fit.py` cuts what the app moves to the size it is seen at, last ("What a
+  phone keeps", below).
 - `build.mjs` runs them, and holds the frames: the disc's light stands on
   the dial's centre, the horizon low, so that the train, Fuji and the
   sign fill what the dial, the missions and Depart leave open
@@ -80,8 +82,7 @@ into `src/components/station/print/lake.json`:
 
 | part | what it is | how it moves |
 |---|---|---|
-| `air` | the sky, no star, no cloud | still |
-| `star0`-`2` | the stars, in three hands | two breathe, by turns |
+| `sky` | the air and its stars, as far down as it is seen (`fit.py`, from the `air` and three hands of `star`) | still; its brightest stars breathe, each a `glint-night` set where `glints` says |
 | `far` | Fuji, the shore, the lake out there, the mills' towers, the beam on its piers | still; the app turns the mills' rotors |
 | `town0`-`2` | the far shore's windows, at night | shimmer by turns |
 | `near` | the platform and what stands on it | still |
@@ -91,7 +92,8 @@ into `src/components/station/print/lake.json`:
 
 `--only=cars` makes what crosses it:
 
-- `clouds0`-`5-*`, a strip that joins its own end, in six moments of the same
+- `clouds0`-`5-*`, a strip that joins its own end, of which `fit.py` keeps what
+  is ever seen (`drift0`-`5-*`), in six moments of the same
   vapour (`clouds.py`'s `moment`): each grows in over the one before and thins
   out under the next, so the clouds billow and fray, and never only slide;
 - `mist-*`, the breath along the far shore;
@@ -108,11 +110,12 @@ into `src/components/station/print/lake.json`:
   round;
 - what goes with it: `car-wet`, its light as the water draws it out,
   `car-flat`, the whole of it on one plane, for the desk's tiles to give back,
-  `car-cast`, its windows' light on all it goes by, and `car-glare`, its
+  `car-cast`, its windows' light on all it goes by (`car-throw`, half of it, is
+  what is kept), and `car-glare`, its
   lamps'.
 
 The app lays a car out a few times over, each for a stretch of the line
-(`laid`, in `LAKE`), and melts one into the next: a compositor shrinks a
+(`laid`, in `LAKE`), each with pictures of its own size, and melts one into the next: a compositor shrinks a
 texture by picking pixels of it, so one that is seen more than about twice
 smaller than it is laid out glitters as it goes. A car seen from ahead is
 short for its height, and so it is laid out. What is not on its stretch is
@@ -120,6 +123,27 @@ put aside (`AWAY`), far out of the frame, and back a second before it is seen,
 and each place of the nose is a box of its own over its sheet: a phone
 holds what an opacity alone hides, and a sheet slid under a window comes up
 half drawn.
+
+**What a phone keeps.** A phone has room for some hundred megabytes of
+textures, and drops the rest: the sky, the train and the bars flickered as the
+train came (2026-12-26). A layer that is one picture and nothing else is kept at
+its file's own size however near it comes, if it is laid out with no more points
+than the file has and in the file's proportions; any other layer in a
+perspective is drawn again as large as it is ever seen. So:
+
+- what moves is an `img` alone on its layer (the nose, one cell of a sheet):
+  no background, mask, border or radius on it, which each make it a drawing;
+- it is laid out at half its size or less and drawn up by `scale`;
+- its file is as big as it is seen, and no bigger. `fit.py` makes those: a car,
+  its people and what is behind them at three sizes (`-s`, `-m`, `-l`; the desk
+  has them whole too), the clouds and the sky as far as they are seen, and the
+  light and the shade of the dial's disc, `glow-*` and `foil-shade`. Its `SIZES`,
+  `DRIFT`, `DISCS` and `GLOWS` are `print/dreamLake.js`'s, held equal by
+  `src/skin/art.test.js`.
+
+`src/screens/TodayScreen.textures.phone.test.jsx` holds the whole of Today to it,
+by the layers Chromium says it has made; `DreamLake.browser.test.jsx` the lake,
+on a phone and at the desk.
 
 `print/dreamTrain.js` stands those pictures up in metres, along the curve and
 before the camera `scene.py` has: **the two say the same line**, so a change

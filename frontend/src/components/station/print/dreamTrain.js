@@ -112,11 +112,13 @@ const BAND = { top: 2.13, w: LEN + 3.6, h: 1.71 }
 export const within = (depth, l) => ({ width: units(BAND.w * l.x * INSIDE[depth].laid), height: units(BAND.h * l.y * INSIDE[depth].laid) })
 
 /** The ceiling, which is all there is to see over those as it goes by: a plain
- *  strip behind the windows' heads. */
+ *  strip behind the windows' heads, a dot of it drawn out. */
 export const ceiling = (w, l) => {
   const before = WINDOWS[w].y - LEN + (w === 'body' ? cut + 0.45 : 0.3)
-  return { left: units(before * l.x), width: units((WINDOWS[w].y - before - 0.3) * l.x), top: units((TOP - BAND.top) * l.y), height: units(0.6 * l.y) }
+  const [long, tall] = [(WINDOWS[w].y - before - 0.3) * l.x, 0.6 * l.y]
+  return { left: units(before * l.x), top: units((TOP - BAND.top) * l.y), width: units(DOT), height: units(DOT), scale: `${n(long / DOT)} ${n(tall / DOT)}` }
 }
+const DOT = 3
 
 /** What is on one of them, slid and shrunk on the glass as the eye goes by:
  *  in the window's own axes. */
@@ -161,6 +163,8 @@ export const GLARE = 5
 // wakes the main thread.
 const AWAY = -20000
 const put = (away, transform = '') => `translateX(${units(away ? AWAY : 0)}) ${transform}`.trim()
+/** The same, for what else comes and goes on the lake. */
+export const aside = away => put(away)
 /** How long before it is seen it is back, in metres of the line: a second,
  *  for a slow phone to draw it in. */
 const READY = 7
