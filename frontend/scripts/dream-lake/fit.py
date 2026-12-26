@@ -17,6 +17,8 @@ is seen, and no bigger:
 - the air (`sky`), as far down as it is seen, its top melted into the one colour a
   taller frame shows, its stars on it; and where the brightest of them are
   (`glints`, in LAKE.json), over which the app sets a `glint` that breathes;
+- the phone's place, part by part (`PLACE`): it is there the whole time, and asked
+  for more than the train did;
 - the light round the dial's disc (`glow`), which breathes: it was a sheet as
   wide as the screen, drawn at every density; and that disc's shade.
 
@@ -43,10 +45,13 @@ FINE = {'s': 58, 'm': 60, 'l': 65}
 PLANES = {'near': .85, 'far': .6}
 # What is ever seen of the clouds' strip, as shares of it from the frame's middle
 # (print/dreamLake.js, `drift`), and how wide its picture is.
-DRIFT = {'': (-.275, .15, 1216), '-wide': (-.405, .28, 2104)}
+DRIFT = {'': (-.275, .15, 608), '-wide': (-.405, .28, 2104)}
 # How far down its frame the air is seen: past there the shore and the platform
 # are all there is. And how wide its picture is, with stars on it and without.
-SKY = {'': (.74, 752, 540), '-wide': (.78, 1350, 960)}
+SKY = {'': (.74, 540, 180), '-wide': (.78, 1350, 960)}
+# How wide the phone's place is kept, part by part: what is looked at finer than
+# the water's glitter and the lights along the shore. (The desk has the memory.)
+PLACE = {'far': 756, 'near': 810, 'wave': 540, 'town': 540}
 
 
 def shrunk(im, w, h):
@@ -174,6 +179,16 @@ for name, parts in lake.items():
     lake[name] = {'sky': [0, 0, 1, down], **{k: v for k, v in parts.items() if k != 'air' and not k.startswith('star')}}
     if wide == starred:
         lake[name]['glints'] = [[round(u / W, 4), round(v / H * deep, 4), round(.55 + .45 * g / top, 2)] for u, v, g in glints]
+for name, parts in lake.items():
+    for part in parts:
+        wide = PLACE.get(part.rstrip('0123456789'))
+        if name.endswith('-wide') or not wide:
+            continue
+        im = read(f'{name}-{part}')
+        # A share of the frame, so a part that is not as wide as it is stays so.
+        w = round(wide * parts[part][2])
+        if im.width > w:
+            save(shrunk(im, w, im.height * w / im.width), f'{name}-{part}', 84, 90)
 N = 48
 yy, xx = (np.mgrid[:N, :N] + .5) / N * 2 - 1
 r = np.hypot(xx, yy)

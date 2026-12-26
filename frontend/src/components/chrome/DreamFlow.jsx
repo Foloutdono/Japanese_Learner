@@ -55,15 +55,19 @@ const RIBBONS = [
 const Ribbon = memo(function Ribbon({ id, drawn }) {
   return (
     <span className={`dream-flow__band dream-flow__band--${id}`}>
-      <svg className="dream-flow__strip" viewBox={`0 0 ${PERIOD * 2} ${TALL}`} preserveAspectRatio="none" focusable="false">
-        {drawn.map(({ d, lead, ink }, i) => (
-          <g key={i} style={{ stroke: ink }}>
-            {lead && <path className="dream-flow__glow" d={d} />}
-            {lead && <path className="dream-flow__glow dream-flow__glow--near" d={d} />}
-            <path className={lead ? 'dream-flow__lead' : 'dream-flow__line'} d={d} />
-          </g>
-        ))}
-      </svg>
+      {/* The strip is a box, not the <svg> itself: Chromium moves an <svg> on
+          the main thread, and drew the page again at every frame. */}
+      <span className="dream-flow__strip">
+        <svg viewBox={`0 0 ${PERIOD * 2} ${TALL}`} preserveAspectRatio="none" focusable="false">
+          {drawn.map(({ d, lead, ink }, i) => (
+            <g key={i} style={{ stroke: ink }}>
+              {lead && <path className="dream-flow__glow" d={d} />}
+              {lead && <path className="dream-flow__glow dream-flow__glow--near" d={d} />}
+              <path className={lead ? 'dream-flow__lead' : 'dream-flow__line'} d={d} />
+            </g>
+          ))}
+        </svg>
+      </span>
     </span>
   )
 })
