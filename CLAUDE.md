@@ -1417,6 +1417,11 @@ B for the learner. `build_grammar_audio` makes them ahead of the first
 learner, as `build_dictation_audio` does for dictation; without it each
 line is made on the request that wants it. Without `--tours` it also
 voices every example sentence in the catalogue (~2,400 lines).
+A new sentence a card or a tour says out loud joins
+`grammar_audio.catalog()` and a part of `prewarm_all_audio` in the same
+change: one left out is a 404, said by whatever voice the device has or
+by nothing (2026-12-26: every Choisir question and Construire's scene
+lines were).
 
 `prewarm_word_audio` does the same for the `/api/tts` card readings (plan
 209): the first reading of every vocab and kanji entry at the levels asked

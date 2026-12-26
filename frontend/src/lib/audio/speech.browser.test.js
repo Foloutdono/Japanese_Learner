@@ -389,6 +389,69 @@ describe("a learner's own text", () => {
   })
 })
 
+// ── A device slow to start, and no clip ──────────────────────────
+// 2026-12-26: a phone's engine that took longer than the watchdog to
+// start was cancelled even where nothing else could say the sentence,
+// and after two of those was never asked again: silence, on some cards
+// and not on others.
+
+describe('a word only the device can say', () => {
+  /** A device whose voice starts `ms` after it is asked, unless it is
+   *  cancelled first. `heard` is what it got to say. */
+  function slowDevice(ms) {
+    const heard = []
+    const timers = new Set()
+    const synth = stubSynth({
+      voices: [JA_VOICE],
+      onSpeak: u => {
+        if (!u.text.trim()) return
+        const timer = setTimeout(() => { timers.delete(timer); heard.push(u.text); u.onstart?.() }, ms)
+        timers.add(timer)
+      },
+    })
+    synth.cancel.mockImplementation(() => { timers.forEach(clearTimeout); timers.clear() })
+    return heard
+  }
+
+  it('is heard from a device slower than the watchdog', async () => {
+    const heard = slowDevice(700)
+    noClip()
+    const { speakSentence } = await loadSpeech()
+
+    speakSentence('きのう、映画を見た。')
+
+    await vi.waitFor(() => expect(heard).toEqual(['きのう、映画を見た。']), { timeout: 2000 })
+  })
+
+  it('is heard however slow the device was before', async () => {
+    const heard = slowDevice(700)
+    noClip()
+    const { speakSentence } = await loadSpeech()
+
+    for (const line of ['一つ目。', '二つ目。', '三つ目。']) {
+      speakSentence(line, null, { own: true })
+      await vi.waitFor(() => expect(heard.at(-1)).toBe(line), { timeout: 2500 })
+    }
+    // Two strikes in: the session no longer waits on this device, and
+    // still turns to it for what has no clip.
+    speakSentence('四つ目。')
+    await vi.waitFor(() => expect(heard.at(-1)).toBe('四つ目。'), { timeout: 2500 })
+  })
+
+  it('is not brought back after a stop', async () => {
+    const heard = slowDevice(700)
+    noClip()
+    const { speakSentence, stopSpeaking } = await loadSpeech()
+
+    speakSentence('一つ目。', null, { own: true })
+    await silence()
+    stopSpeaking()
+    await new Promise(r => setTimeout(r, 900))
+
+    expect(heard).toEqual([])
+  })
+})
+
 // ── What a cancel is not ─────────────────────────────────────────
 // The app cancels its own speech: for the next word, and to stop (the
 // tour moving on, the tab hidden). None of that is the device failing,

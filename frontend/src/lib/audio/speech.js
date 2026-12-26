@@ -236,7 +236,8 @@ export function wordClipPath(text, written = '') {
 // A sentence's clip, from the grammar catalogue's reader (plan 187d):
 // the one server voice for a sentence, and only for a sentence the
 // catalogue says -- an example, a twist, a Choisir question -- or the
-// reading bank does (backend/content/reading_sentences.py), or a Tatoeba
+// reading bank does (backend/content/reading_sentences.py), or a line of
+// a tour's scene, which Construire asks too, or a Tatoeba
 // sentence the app serves (backend/study/grammar_audio.is_corpus_sentence).
 function sentenceClipPath(text) {
   return `/api/grammar/audio?text=${encodeURIComponent(text)}&who=reader`
@@ -265,6 +266,15 @@ function playServerClip(text, path, mine) {
     .catch(() => false)
 }
 
+// The clip, for a device that took the word and said nothing -- and, if
+// there is no clip either, the device again, with all the time it needs:
+// nothing else can say it.
+function clipOrDevice(text, told, path, mine) {
+  playServerClip(text, path, mine).then(had => {
+    if (!had && mine === turn) speakOnDevice(told, null, mine)
+  })
+}
+
 // The server first, the device if it is late or has nothing. `told` is
 // what the device is handed (speakSentence's `forDevice`).
 function sayClipFirst(text, told, path, mine) {
@@ -277,7 +287,7 @@ function sayClipFirst(text, told, path, mine) {
   const late = canWait && setTimeout(() => {
     if (settled || mine !== turn) return
     settled = true
-    speakOnDevice(told, () => playServerClip(text, path, mine), mine)
+    speakOnDevice(told, () => clipOrDevice(text, told, path, mine), mine)
   }, CLIP_WAIT_MS)
   callOff = () => { settled = true; clearTimeout(late) }
   getBuffer(api(voicedUrl(path))).catch(() => null).then(buffer => {
@@ -285,19 +295,22 @@ function sayClipFirst(text, told, path, mine) {
     settled = true
     clearTimeout(late)
     if (buffer) playing = playBuffer(buffer, 'tts', text)
-    else if (!deviceSpeechBroken) speakOnDevice(told, null, mine)
+    else speakOnDevice(told, null, mine)
   })
 }
 
 // The device first, for what a learner wrote (`own`).
 function sayOnDeviceFirst(text, told, path, mine) {
-  const clip = () => playServerClip(text, path, mine)
+  const clip = () => clipOrDevice(text, told, path, mine)
   if (!deviceSpeechBroken && speakOnDevice(told, clip, mine)) return
   clip()
 }
 
 // Whether the device took the word. `onSilence` is what to do if it
-// took it and then said nothing.
+// took it and then said nothing; null where nothing else can say it, and
+// then the device is given its time (startUtterance), whatever this
+// session has seen of it (`deviceSpeechBroken`): a slow voice is better
+// than none.
 function speakOnDevice(text, onSilence, mine) {
   const synth = synthOf()
   if (!synth) return false
@@ -345,11 +358,20 @@ function startUtterance(synth, voice, text, onSilence, mine) {
   const settle = () => { settled = true; clearTimeout(timer) }
   const fallBack = () => {
     if (settled) return
+    // Nothing to fall back to: a device slow to start is left to it.
+    // Cancelling it here was how a sentence the server does not hold was
+    // said by nobody, on a phone whose engine takes longer than
+    // SILENCE_MS to wake (2026-12-26). The next word cancels it, if it
+    // is still held then.
+    if (!onSilence) {
+      warming = null
+      return
+    }
     settle()
     if (++strikes >= STRIKES) deviceSpeechBroken = true
     warming = null
     try { synth.cancel() } catch { /* nothing to stop */ }
-    if (mine === turn) onSilence?.()
+    if (mine === turn) onSilence()
   }
   // Neither `start` nor `error` inside the window: the browser took the
   // utterance and did nothing with it, which is how iOS says no. Take
