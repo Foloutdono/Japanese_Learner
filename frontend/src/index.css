@@ -49240,6 +49240,16 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     line-height: 1.1;
   }
   :root[data-skin="dream"] :is(.desk-fig__value, .desk-verdict__value) { font-family: var(--font-figure); }
+  /* Where each answer sends the card: a well in the glass, its answer's
+     light risen from its foot. A pigment laid over the whole tile went
+     grey on the navy, and by day it was a slip of card. */
+  :root[data-skin="dream"] .desk-verdicts > .desk-verdict {
+    border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent);
+    background: radial-gradient(90% 56% at 50% 100%, color-mix(in srgb, var(--rating-color) 34%, transparent), transparent), color-mix(in srgb, var(--dream-track) 62%, transparent);
+    box-shadow: var(--dream-well);
+  }
+  :root[data-skin="dream"][data-theme="light"] .desk-verdicts > .desk-verdict { background: radial-gradient(90% 56% at 50% 100%, color-mix(in srgb, var(--rating-color) 18%, #fff), transparent), linear-gradient(180deg, #f2faff, #dceffb); }
+  :root[data-skin="dream"] .desk-verdict__dot { box-shadow: 0 0 8px var(--rating-color); }
   /* The rail speaks in the style's own voice: sentence case, and a gate
      a pill tall enough to press. */
   :root[data-skin="dream"] .desk-gate { gap: var(--sp-4); padding-inline: var(--sp-4); border-radius: var(--r-pill); color: var(--text-on-panel); font-size: var(--fs-body); letter-spacing: 0; text-transform: none; }
