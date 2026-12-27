@@ -167,9 +167,11 @@ MAX_INTERVAL_DAYS = 36500
 
 class Scheduler:
 
-    def review(self, state: CardState, quality: int) -> CardState:
+    def review(self, state: CardState, quality: int, now: datetime | None = None) -> CardState:
 
-        now = datetime.now(timezone.utc)
+        # The instant the answer was given: now, unless it reached the
+        # server late (plan 368).
+        now = now or datetime.now(timezone.utc)
 
         # The review payloads take quality as a plain int, and the two
         # tables below are keyed lookups rather than the chain of

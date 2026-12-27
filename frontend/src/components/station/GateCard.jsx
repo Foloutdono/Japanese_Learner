@@ -33,7 +33,7 @@ import { WeekStamps } from '../dayclear/kit/WeekStamps'
 import { Odometer } from '../dayclear/kit/Odometer'
 import { VERDICT_INK } from '../dayclear/kit/constants'
 import { Cranes, Lanterns, NightVeil } from '../dayclear/FinishSky'
-import { MissRow, MonthTicket, ShareRow, TicketRow } from '../dayclear/FinishBoard'
+import { KeepRow, MissRow, MonthTicket, ShareRow, TicketRow } from '../dayclear/FinishBoard'
 import PileSheet from '../dayclear/PileSheet'
 import { shareTicket } from '../../lib/shareTicket'
 import { readMain, writeMain } from '../../lib/gateMain'
@@ -101,7 +101,7 @@ const titlesOf = t => Object.fromEntries(Object.entries(LINE_TITLE).map(([k, f])
 // gate, a partial run on the open one, and both end as Today.
 const CLEARED = new Set(['day', 'ticket', 'month'])
 
-export default function GateCard({ today, failed, session = null, finish = null }) {
+export default function GateCard({ today, failed, session = null, finish = null, onKeep = null }) {
   const { t, lang } = useLang()
   const desk = useDesk()
   const credits = useCredits()
@@ -136,7 +136,7 @@ export default function GateCard({ today, failed, session = null, finish = null 
   // in the other modes is a row of the board, not a gate still open --
   // unless the learner rides every mode, who keeps the gate for them.
   const dayDone = main && mainLeft(today) === 0 && Boolean(today.day_clear?.done)
-  if (cleared || dayDone || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} />
+  if (cleared || dayDone || (today.total ?? 0) === 0) return <ClearedGate today={today} desk={desk} finish={cleared} session={session} onKeep={onKeep} />
 
   const lanes = orderLanes(today.lanes ?? [])
   const isOn = lane => !off.has(lane.id) && (!main || isMainLane(lane))
@@ -883,7 +883,7 @@ function DeskWeek({ today, fade = false }) {
 // the board, punched there; on a month (30 and on) night falls, a
 // lantern a day is set on the lake and the gold ticket rises out of
 // their light under the moon. What the finish adds stays for the visit.
-function ClearedGate({ today, desk, finish = null, session = null }) {
+function ClearedGate({ today, desk, finish = null, session = null, onKeep = null }) {
   const { t, lang } = useLang()
   const summary = useProfileSummary()
   const fin = finish
@@ -1085,6 +1085,9 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
         <span className="tdy-next__min">≈ {tomorrow.minutes} {t.gateMinutes}</span>
       </div>
     ),
+    // A guest's card, offered on the first day done (plan 366): last,
+    // under what the day has left to do, and once the finish has ended.
+    onKeep && stamped && !fin?.playing && <KeepRow key="keep" onKeep={() => { playClick(); onKeep() }} />,
   ].filter(Boolean)
   // A month's foot holds its place from the first beat, unseen until its
   // own: the ticket under the moon is drawn to the room it leaves.

@@ -9,6 +9,8 @@ vi.mock('../lib/api', () => ({ apiJson: api.apiJson }))
 vi.mock('./profileSummary', () => ({ applyXpGain: xp.applyXpGain, applyStreak: xp.applyStreak }))
 vi.mock('./today', () => ({ refreshToday: today.refreshToday, refetchToday: today.refetchToday }))
 vi.mock('../lib/reviews', () => ({ reviewsSettled: reviews.reviewsSettled }))
+const outbox = vi.hoisted(() => ({ flushOutbox: vi.fn(() => Promise.resolve({ sent: 0 })) }))
+vi.mock('../lib/outbox', () => ({ flushOutbox: outbox.flushOutbox }))
 
 const { requestClear, retryClear, peekDayClear, resetDayClear, runKey, markRestSeen, restNoticeSeen } = await import('./dayClear')
 const { RUN_DAY, CLEAR_DAY, CLEAR_MONTH30, RUN_MONTH30, CLEAR_PARTIAL, RUN_PARTIAL } = await import('../components/dayclear/fixtures')
@@ -47,6 +49,32 @@ describe('asking whether the day is cleared', () => {
     await settle()
     await settle()
     expect(api.apiJson).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends the answers kept on the device first, eight seconds at most (plan 368)', async () => {
+    let land
+    outbox.flushOutbox.mockReturnValueOnce(new Promise(r => { land = r }))
+    api.apiJson.mockResolvedValue(CLEAR_DAY)
+    requestClear(RUN_DAY, SESSION)
+    await settle()
+    expect(outbox.flushOutbox).toHaveBeenCalledWith(SESSION)
+    expect(api.apiJson).not.toHaveBeenCalled()
+    land({ sent: 1 })
+    await settle()
+    expect(api.apiJson).toHaveBeenCalledTimes(1)
+
+    resetDayClear()
+    vi.useFakeTimers()
+    try {
+      outbox.flushOutbox.mockReturnValueOnce(new Promise(() => {}))
+      requestClear(RUN_DAY, SESSION)
+      await vi.advanceTimersByTimeAsync(7900)
+      expect(api.apiJson).toHaveBeenCalledTimes(1)
+      await vi.advanceTimersByTimeAsync(200)
+      expect(api.apiJson).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('pays the bonus and the jackpot into the pass once, and says when a level is crossed', async () => {

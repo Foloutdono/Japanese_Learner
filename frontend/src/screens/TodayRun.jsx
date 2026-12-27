@@ -18,12 +18,14 @@ import { useBuild } from '../hooks/useBuild'
 import { Loading } from '../components/ui/Loading'
 import { CardTransition } from '../components/study/CardTransition'
 import { useReviewGates } from '../hooks/useReviewGates'
+import { useMissPage } from '../hooks/useMissPage'
 import { MCQGrid, TypeInput, RunHairline } from '../components/study/QuizComponents'
 import { DrawingQuiz } from '../components/study/DrawingCanvas'
 import ReadingsInput from '../components/study/ReadingsInput'
 import RatingBar from '../components/study/RatingBar'
 import HintBar from '../components/study/HintBar'
 import { CardStrip } from '../components/study/CardStrip'
+import { MissPage } from '../components/study/MissPage'
 import { useFuriganaDefault } from '../hooks/useFuriganaDefault'
 import { hasStrip, lineOf } from '../domain/cardContents'
 import SpeakToggle from '../components/study/SpeakToggle'
@@ -317,6 +319,7 @@ export default function TodayRun({ session }) {
     advance: useCallback(() => { advance(); setCardNonce(n => n + 1) }, [advance]),
     sessionKey: 'today',
   })
+  const missPage = useMissPage(card, session, () => gates.release('page'))
 
   const nc = card ? normalizeCard(card) : null
   const { structureKey, renderer, isRadical, isFill, isContrast, isBuild, isWrite, isF2B } = cardShape(nc ?? {})
@@ -429,9 +432,11 @@ export default function TodayRun({ session }) {
     // 250): what it was, its line, its verdict and its climb -- the
     // board's À revoir opens the ones missed.
     const preview = card.review_preview?.[quality]
+    const opens = missPage.due(quality)
     if (!gates.review(preview, {
-      cardKey: transitionKey, quality, face: cardFace(card, { quality, preview }),
+      cardKey: transitionKey, quality, hold: opens ? ['page'] : [], face: cardFace(card, { quality, preview }),
     })) return
+    if (opens) missPage.open()
 
     setShowRating(false)
     setRatedKey(transitionKey)
@@ -713,7 +718,7 @@ export default function TodayRun({ session }) {
             {entry && !answered && <BuildEntry entry={entry} t={t} />}
 
             {/* The strip the learner chose (plan 326). */}
-            <CardStrip card={card} revealed={showRating} session={session} />
+            <CardStrip card={card} revealed={showRating || missPage.page !== null} session={session} />
 
             {/* The bar comes up where Choisir's dock (on a phone) and
                 Construire's entry stood (plan 194). */}
@@ -733,6 +738,9 @@ export default function TodayRun({ session }) {
             onClose={() => setSheet(null)}
           />
         )}
+
+        {/* The page a stuck card opens when it is missed (plan 367). */}
+        {missPage.page && <MissPage {...missPage.page} session={session} onClose={missPage.close} />}
 
     </StudyStage>
   )

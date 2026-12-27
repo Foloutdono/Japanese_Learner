@@ -12553,6 +12553,17 @@ button.cstrip__row {
 }
 .cstrip__chev { flex: none; color: var(--text-secondary); }
 
+/* ── 難所 — the page after a miss (plan 367) ─────────────────────────
+   components/study/MissPage.jsx, the owner's pick B of the canvas
+   "Tsuji — stuck cards": a sheet over the run holding the word with its
+   reading and its meaning, the strip's own rows, and Continue. */
+.miss-page { display: flex; flex-direction: column; gap: var(--sp-5); }
+.miss-page__head { display: flex; align-items: baseline; gap: var(--sp-5); }
+.miss-page__word { flex: none; max-width: 60%; font-family: var(--font-jp); font-size: var(--fs-heading); font-weight: 700; overflow-wrap: anywhere; }
+.miss-page__of { min-width: 0; display: flex; flex-direction: column; color: var(--text-secondary); }
+.miss-page__kana { font-family: var(--font-jp); }
+.miss-page__meaning { color: var(--text-primary); }
+
 /* A hand-written card has no distractors to offer, so it says why
    rather than showing a control that would do nothing. */
 .study-assist__na {
@@ -34697,6 +34708,9 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tdy-next__ticket { font-size: var(--fs-sm); white-space: nowrap; }
 .tdy-next__n--gold { color: var(--gate-gold-lit); }
 .tdy-next__stub { justify-self: end; }
+/* A row that says a sentence and has no figure (KeepRow, plan 366): its
+   words take the figure's column too. */
+.tdy-next__said { grid-column: span 2; text-wrap: balance; }
 /* The 硬券, drawn small and punched on its row. */
 .tdy-mtk-wrap { position: relative; flex: none; }
 .tdy-mtk {

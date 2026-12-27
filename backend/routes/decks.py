@@ -5,10 +5,10 @@ import io
 import random
 from dataclasses import dataclass
 from urllib.parse import quote
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Header, Query, Response
 from pydantic import BaseModel, Field
 from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import bell, content_filter, credits
+from core import answers, bell, content_filter, credits, once
 from core.db import db_conn
 from core.pace import new_card_limit, resolve_pace
 from core.rls import enable_rls
@@ -895,6 +895,9 @@ class ReviewPayload(BaseModel):
     # — sent back by the client from the card payload it was handed,
     # instead of looked up again here.
     prev_stage: str | None = None
+    # How long ago the card was answered, in seconds, by the device's own
+    # clock, for an answer that waited there (plan 368, core/answers.py).
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 
 class AppCardRef(BaseModel):
@@ -2837,8 +2840,12 @@ def get_deck_study_cards(deck_id: str, mode: str = "standard.flashcard.f2b", lan
 
 
 @router.post("/api/decks/{deck_id}/review")
-def review_deck_card(deck_id: str, payload: ReviewPayload,
-                     user_id: str = Depends(get_user_id)):
+def review_deck_card(
+    deck_id: str,
+    payload: ReviewPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
     # The path segment used to be decorative here — the card id carries
     # its own user prefix, so a review could only ever write the
     # caller's own state whatever deck it named. It is checked now
@@ -2846,24 +2853,31 @@ def review_deck_card(deck_id: str, payload: ReviewPayload,
     # do not own and do not follow should not be a study surface.
     resolve_deck(deck_id, user_id)
     card_id = f"{user_id}:{payload.card_id}"
-    s = srs.review(card_id, payload.mode, payload.quality)
-    # The fare, charged only now that the scheduler has accepted the
-    # review (plan 069): a rejected review is not a ride. The plan's
-    # price (core/credits.card_fare): the line whose reviews ride free is
-    # a section line (FREE_REVIEW_SOURCES), and no deck structure is a
-    # kana one (study/structures.py), so a personal card never is.
-    fare = credits.spend_review(user_id, "personal", s, card_id)
-    return {
-        "card_id":     payload.card_id,
-        "interval":    s["interval"],
-        "next_review": s["next_review"],
-        "xp_earned":   s["xp_earned"],
-        "leveled_up":  s["leveled_up"],
-        "new_level":   s["new_level"],
-        "stage_up":    _stage_promotion(payload.prev_stage, s["stage"]),
-        "stage_down":  _stage_demotion(payload.prev_stage, s["stage"]),
-        "credits":     fare,
-    }
+
+    # Counted once, however often it arrives, and dated when it was
+    # given (plan 368, core/answers.py).
+    def write(key, at):
+        s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
+        # The fare, charged only now that the scheduler has accepted the
+        # review (plan 069): a rejected review is not a ride. The plan's
+        # price (core/credits.card_fare): the line whose reviews ride free is
+        # a section line (FREE_REVIEW_SOURCES), and no deck structure is a
+        # kana one (study/structures.py), so a personal card never is.
+        fare = credits.spend_review(user_id, "personal", s, card_id)
+        return {
+            "card_id":     payload.card_id,
+            "interval":    s["interval"],
+            "next_review": s["next_review"],
+            "xp_earned":   s["xp_earned"],
+            "leveled_up":  s["leveled_up"],
+            "new_level":   s["new_level"],
+            "stage_up":    _stage_promotion(payload.prev_stage, s["stage"]),
+            "stage_down":  _stage_demotion(payload.prev_stage, s["stage"]),
+            "credits":     fare,
+        }
+
+    answer = answers.answer_once(user_id, "/api/decks/review", idempotency_key, card_id, payload.mode, payload.late_s, write)
+    return {"card_id": payload.card_id, **answer}
 
 
 @router.get("/api/decks/{deck_id}/stats")

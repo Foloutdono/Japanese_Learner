@@ -19,7 +19,9 @@ import { RatingSheet } from '../components/feedback/RatingSheet'
 import { DuelsNewsSheet } from '../components/pvp/DuelsNewsSheet'
 import { MissionsNewsSheet } from '../components/missions/MissionsNewsSheet'
 import { AccountSheet } from '../components/boarding/CardSheets'
-import { noteAskedToKeep, shouldAskToKeep } from '../lib/guest'
+import { noteAskedToKeep, shouldAskToKeep, shouldOfferToKeep } from '../lib/guest'
+import { noteClaimDoor } from '../lib/claimTrail'
+import { track } from '../lib/track'
 import { useClaimOffer, usePaywall } from '../stores/credits'
 import { InkFilters } from '../components/dayclear/kit'
 import { restWeek, utcToday } from '../domain/dayClear'
@@ -83,7 +85,9 @@ import { nativePlatform } from '../lib/platform'
 // day, two, four, a week, two weeks, a month, then never: lib/guest.js),
 // after the guide, the transfer offer and the early-access question have
 // had their turn, and never over another sheet. « Continuer en invité »
-// is always the way past it.
+// is always the way past it. On the first day done, where no sheet asks,
+// it is the board's last row instead, which opens the same sheet (plan
+// 366, `shouldOfferToKeep`): never a row and a sheet on one visit.
 //
 // 新しい (plan 331): the missions' pill under the gate's legend is told
 // the same way (MissionsNewsSheet, `missionsNews`), after the duels' news
@@ -204,6 +208,8 @@ export default function TodayScreen({ session }) {
     && !showTransfer && !showRate && !showNews
   // Read once, at mount: the visit that asks keeps the sheet up.
   const [keepAsk] = useState(() => shouldAskToKeep(session))
+  const [keepOffer] = useState(() => shouldOfferToKeep(session))
+  const [keepOpen, setKeepOpen] = useState(false)
   const [keepLeft, setKeepLeft] = useState(false)
   const [keepSent, setKeepSent] = useState(null)
   const claimOffer = useClaimOffer()
@@ -213,9 +219,25 @@ export default function TodayScreen({ session }) {
     && !showTransfer && !showRate && !showNews && !showMissionsNews && !claimOffer && !paywall
   const keepUserId = session?.user?.id
   useEffect(() => {
-    if (showKeep) noteAskedToKeep(keepUserId)
+    if (!showKeep) return
+    noteAskedToKeep(keepUserId)
+    // 足跡: who keeps the card, and from which ask (plan 366).
+    noteClaimDoor('today')
+    track('keep_ask', { where: 'today', act: 'shown' })
   }, [showKeep, keepUserId])
-  const leaveKeep = () => setKeepLeft(true)
+  // The row is not an ask until it is opened; then it is one more, and
+  // the next is two days away.
+  const openKeep = () => {
+    noteAskedToKeep(keepUserId, new Date(), { again: true })
+    noteClaimDoor('finish')
+    track('keep_ask', { where: 'finish', act: 'shown' })
+    setKeepOpen(true)
+  }
+  const leaveKeep = () => {
+    // An address waiting on its link was not left.
+    if (!keepSent) track('keep_ask', { where: keepOpen ? 'finish' : 'today', act: 'left' })
+    setKeepLeft(true)
+  }
   const restMinutes = today?.seconds_per_review && today?.total
     ? Math.max(1, Math.ceil((today.total * today.seconds_per_review) / 60))
     : null
@@ -253,7 +275,10 @@ export default function TodayScreen({ session }) {
           action={{ label: t.tryAgain, onClick: clear.status === 'error' ? clear.retry : refreshToday }}
         />
       ) : (
-        <GateCard today={today} failed={failed && !today} session={session} finish={run ? fin : null} />
+        <GateCard
+          today={today} failed={failed && !today} session={session} finish={run ? fin : null}
+          onKeep={keepOffer && !keepLeft ? openKeep : null}
+        />
       )}
       {fin.toast && <XpToast toast={fin.toast} onDone={() => {}} />}
       {guide.open && !showRest && <Guide gate="today" onEnd={guide.onEnd} />}
@@ -269,12 +294,12 @@ export default function TodayScreen({ session }) {
       {showMissionsNews && (
         <MissionsNewsSheet session={session} onClose={() => setMissionsLeft(true)} />
       )}
-      {showKeep && (
+      {(showKeep || (keepOpen && !keepLeft)) && (
         <AccountSheet
           open
           onClose={leaveKeep}
           onGuest={leaveKeep}
-          onKept={leaveKeep}
+          onKept={() => setKeepLeft(true)}
           onSent={setKeepSent}
           sent={keepSent}
         />

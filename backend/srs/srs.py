@@ -51,6 +51,13 @@ PACE_PRIOR_RUNS = 3
 # counts below spell the same 21 out inline.
 MASTERED_DAYS = 21
 
+# How many misses, over a card's life in a mode, make it stuck there
+# until it is mastered (plan 367): recall a day later has fallen from
+# 97% to about 70% by then, and showing the same bare card sooner has
+# been tried that many times. Read off card_modes.lapses, which counts
+# every miss, in the learning steps too; never stored.
+STUCK_MISSES = 4
+
 # The grade an answer to the level rule's check must reach to keep the
 # card known (plan 224): the scheduler's pass, and the ladder's.
 CHECK_PASS = 3
@@ -447,6 +454,30 @@ class SRSEngine:
                     ADD COLUMN IF NOT EXISTS assumed BOOLEAN NOT NULL DEFAULT FALSE
                 """)
 
+                # The key the device gave the answer (plan 368): an answer
+                # whose reply was lost is posted again, minutes or a day
+                # later, and this is what says it is already written
+                # (core/answers.py). Null for one that came without a key.
+                # The index is not unique: _save_state has moved the card
+                # by the time the row is written, so a violation there
+                # would lose the row and keep the move.
+                self._log_sql("add_review_log_client_key", """
+                    ALTER TABLE review_log
+                    ADD COLUMN IF NOT EXISTS client_key TEXT
+                """)
+                cur.execute("""
+                    ALTER TABLE review_log
+                    ADD COLUMN IF NOT EXISTS client_key TEXT
+                """)
+                self._log_sql("create_review_log_client_key_index", """
+                    CREATE INDEX IF NOT EXISTS idx_review_log_client_key
+                    ON review_log(client_key) WHERE client_key IS NOT NULL
+                """)
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_review_log_client_key
+                    ON review_log(client_key) WHERE client_key IS NOT NULL
+                """)
+
                 # XP that isn't a review. review_log.xp_earned used to
                 # *be* lifetime XP, so anything else worth rewarding had
                 # nowhere to live except a fake review row — which would
@@ -780,7 +811,15 @@ class SRSEngine:
             "last_quality": state.last_quality,
         }
 
-    def review(self, card_id: str, mode: str, quality: int) -> dict[str, Any]:
+    def review(self, card_id: str, mode: str, quality: int, *,
+               key: str | None = None, at: datetime | None = None) -> dict[str, Any]:
+        """Schedule the card on the answer, log it, and say what moved.
+
+        `key` is the device's name for this answer and `at` the instant it
+        was given, for one that reached the server late (plan 368,
+        core/answers.py, which is what decides whether to call this at
+        all). The card is scheduled from `at` and the row dated by it;
+        without one, now."""
         # Clamped before the card is touched, not inside the scheduler
         # alone: review_log.quality is a SMALLINT, so a grade past 32767
         # raised on the INSERT below — after _save_state had already
@@ -808,7 +847,7 @@ class SRSEngine:
         assumed = self.is_assumed(state)
         if assumed and quality < CHECK_PASS:
             state = CardState(card_id=card_id, mode=mode)
-        updated = self._schedule(state, quality)
+        updated = self._schedule(state, quality, at)
         if assumed and quality >= CHECK_PASS:
             # The check passed: the real answer takes the virtual one's
             # place (plan 300), so the row counts what was answered and a
@@ -825,7 +864,7 @@ class SRSEngine:
                 updated.total_reviews -= 1
                 updated.correct_reviews -= 1
         self._save_state(updated)
-        xp_info = self._log_review(card_id, mode, quality, assumed=assumed)
+        xp_info = self._log_review(card_id, mode, quality, assumed=assumed, key=key, at=at)
         result = self._to_dict(updated)
         result.update(xp_info)  # xp_earned, leveled_up, new_level
         # updated.total_reviews/interval_days are already in hand from
@@ -840,12 +879,12 @@ class SRSEngine:
         result["first"] = first
         return result
 
-    def _schedule(self, state: CardState, quality: int) -> CardState:
+    def _schedule(self, state: CardState, quality: int, now: datetime | None = None) -> CardState:
         """The row after a review: the grammar ladder walks its own steps
         (srs/ladder.py, plan 194), every other track the scheduler's."""
         if state.mode == ladder.LADDER_MODE:
-            return ladder.review(state, quality)
-        return self.scheduler.review(state, quality)
+            return ladder.review(state, quality, now)
+        return self.scheduler.review(state, quality, now)
 
     @staticmethod
     def is_repeat(total_reviews: int, is_learning: bool) -> bool:
@@ -890,6 +929,13 @@ class SRSEngine:
         return round(0.5 + 0.5 * math.log(days) / math.log(MASTERED_DAYS), 3)
 
     @staticmethod
+    def _stuck(misses: int, interval_days: int) -> bool:
+        """Whether a card missed `misses` times is stuck: it has been
+        missed STUCK_MISSES times and is not mastered. A mastered card
+        that slips keeps its interval, so it is not."""
+        return misses >= STUCK_MISSES and interval_days < MASTERED_DAYS
+
+    @staticmethod
     def whole_cards(progresses) -> int:
         """How many cards a set of progresses adds up to, as a figure to
         print (plan 184). A card in progress counts for how far it has
@@ -906,17 +952,23 @@ class SRSEngine:
         """_progress for each of `card_ids` in `mode`, 0.0 for a card
         with no row yet. Same shape and scope as get_bulk_stats, for the
         handful of cards a study batch serves."""
+        return self._progress_of(card_ids, self._progress_rows(card_ids, mode))
+
+    def _progress_rows(self, card_ids: list[str], mode: str) -> dict[str, Any]:
+        """The rows a card's bar and its stuckness are read off, by id."""
         if not card_ids:
             return {}
         with self.storage.cursor() as cur:
             sql = """
-                SELECT card_id, total_reviews, interval_days, is_learning, learning_step
+                SELECT card_id, total_reviews, interval_days, is_learning, learning_step, lapses
                 FROM card_modes
                 WHERE mode = %s AND card_id = ANY(%s)
             """
             self._log_sql("get_bulk_progress", sql, (mode, card_ids))
             cur.execute(sql, (mode, card_ids))
-            rows = {row['card_id']: row for row in cur.fetchall()}
+            return {row['card_id']: row for row in cur.fetchall()}
+
+    def _progress_of(self, card_ids: list[str], rows: dict[str, Any]) -> dict[str, float]:
         result: dict[str, float] = {}
         for card_id in card_ids:
             row = rows.get(card_id)
@@ -933,7 +985,8 @@ class SRSEngine:
         work and reads what the stop's figure reads."""
         return self.whole_cards(self.get_bulk_progress(card_ids, mode).values())
 
-    def _log_review(self, card_id: str, mode: str, quality: int, assumed: bool = False) -> dict[str, Any]:
+    def _log_review(self, card_id: str, mode: str, quality: int, assumed: bool = False,
+                    key: str | None = None, at: datetime | None = None) -> dict[str, Any]:
         # card_id is always "{user_id}:{raw_id}" (see auth.prefixed) and
         # user_id itself is assumed colon-free everywhere else in this
         # codebase (e.g. _user_prefix_pattern's LIKE '{user_id}:%'), so
@@ -949,9 +1002,13 @@ class SRSEngine:
         xp_earned = self._compute_review_xp(user_id, quality)
 
         with self.storage.cursor() as cur:
-            sql = "INSERT INTO review_log(card_id, mode, quality, xp_earned, assumed) VALUES (%s, %s, %s, %s, %s)"
-            self._log_sql("log_review", sql, (card_id, mode, quality, xp_earned, assumed))
-            cur.execute(sql, (card_id, mode, quality, xp_earned, assumed))
+            sql = (
+                "INSERT INTO review_log(card_id, mode, quality, xp_earned, assumed, client_key, reviewed_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, COALESCE(%s, NOW()))"
+            )
+            params = (card_id, mode, quality, xp_earned, assumed, key, at)
+            self._log_sql("log_review", sql, params)
+            cur.execute(sql, params)
         self._history_changed(user_id)
 
         prior_level = xp_math.level_from_xp(prior_xp)
@@ -962,6 +1019,24 @@ class SRSEngine:
             "leveled_up": new_level != prior_level,
             "new_level": new_level,
         }
+
+    def answer_known(self, user_id: str, key: str) -> bool:
+        """Whether this learner's answer named `key` is already written."""
+        with self.storage.cursor() as cur:
+            sql = "SELECT 1 FROM review_log WHERE client_key = %s AND card_id LIKE %s LIMIT 1"
+            params = (key, self._user_prefix_pattern(user_id))
+            self._log_sql("answer_known", sql, params)
+            cur.execute(sql, params)
+            return cur.fetchone() is not None
+
+    def answered_since(self, card_id: str, mode: str, at: datetime) -> bool:
+        """Whether this card was answered in this mode after `at`."""
+        with self.storage.cursor() as cur:
+            sql = "SELECT 1 FROM review_log WHERE card_id = %s AND mode = %s AND reviewed_at > %s LIMIT 1"
+            params = (card_id, mode, at)
+            self._log_sql("answered_since", sql, params)
+            cur.execute(sql, params)
+            return cur.fetchone() is not None
 
     def get_reviews_today(self, user_id: str) -> int:
         pattern = self._user_prefix_pattern(user_id)
@@ -1269,16 +1344,25 @@ class SRSEngine:
         one get_bulk_progress per mode among them -- so the Today queue's
         mixed batch costs a query per mode, like its stages do. A card
         payload names itself by its raw `card_id` and its `mode`; one
-        without both is left as it is."""
+        without both is left as it is.
+
+        Off the same row, `stuck` on a card whose next miss would be its
+        fourth or a later one, short of mastered (plan 367): what opens
+        the page after the miss (frontend hooks/useMissPage). Absent
+        everywhere else."""
         by_mode: dict[str, list[dict]] = {}
         for card in cards:
             if card.get("card_id") and card.get("mode"):
                 by_mode.setdefault(card["mode"], []).append(card)
         for mode, group in by_mode.items():
             ids = [f"{user_id}:{c['card_id']}" for c in group]
-            found = self.get_bulk_progress(ids, mode)
+            rows = self._progress_rows(ids, mode)
+            found = self._progress_of(ids, rows)
             for card, card_id in zip(group, ids):
                 card["progress"] = found.get(card_id, 0.0)
+                row = rows.get(card_id)
+                if row and self._stuck(int(row['lapses'] or 0) + 1, int(row['interval_days'] or 0)):
+                    card["stuck"] = True
         return cards
 
     def _load_states_bulk(self, card_ids: list[str], mode: str) -> dict[str, CardState]:

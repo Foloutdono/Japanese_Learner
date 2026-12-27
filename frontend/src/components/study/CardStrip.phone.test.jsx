@@ -59,6 +59,7 @@ const { default: HintBar } = await import('./HintBar')
 const { RunMenu } = await import('./RunMenu')
 const { CardContentsPage } = await import('../settings/CardContentsPage')
 const { forgetCardContents } = await import('../../stores/cardContents')
+const { markMissedToday, resetMissedToday } = await import('../../stores/missedToday')
 
 const settle = (ms = 120) => new Promise(r => setTimeout(r, ms))
 const $ = sel => document.querySelector(sel)
@@ -75,6 +76,8 @@ async function strip(card, revealed) {
 
 beforeEach(() => {
   localStorage.setItem('lang', 'fr')
+  localStorage.removeItem('tsuji.missedToday')
+  resetMissedToday()
   forgetCardContents()
   apiFetch.mockReset()
   apiJson.mockReset()
@@ -173,6 +176,52 @@ describe('the strip under the card', () => {
     apiFetch.mockImplementation(async () => ({ ok: true, json: async () => ({ ...CHOSEN, vocab: [], kanji: [] }) }))
     await strip(word('vocab.flashcard.f2b'), true)
     expect(apiJson.mock.calls.some(([p]) => p.startsWith('/api/card-extras'))).toBe(false)
+    expect($('.cstrip')).toBeNull()
+  })
+})
+
+// Plan 367: a word whose page was opened today comes back over its own
+// sentence, chosen or not, and the translation waits for the turn.
+describe('a word missed today', () => {
+  const nothing = () => apiFetch.mockImplementation(async () => ({ ok: true, json: async () => ({ ...CHOSEN, vocab: [], kanji: [] }) }))
+
+  it('comes back over its sentence, without the translation until it is turned', async () => {
+    nothing()
+    markMissedToday('vocab_N4_届ける_とどける', session)
+    await strip(word('vocab.flashcard.f2b'), false)
+    const asked = apiJson.mock.calls.map(([p]) => p).filter(p => p.startsWith('/api/card-extras'))
+    expect(asked).toHaveLength(1)
+    expect(asked[0]).toContain('lang=fr')
+    expect(asked[0]).toContain('help=1')
+    expect($$('.cstrip__row')).toHaveLength(1)
+    expect($('.cstrip__jp').textContent).toBe('家に届けていただけますか。')
+    expect($('.cstrip__tr')).toBeNull()
+    expect($('[data-action="strip-breakdown"]')).toBeNull()
+    await cleanup()
+    await strip(word('vocab.flashcard.f2b'), true)
+    // The sentence alone: what else the page held was the page's.
+    expect($$('.cstrip__row')).toHaveLength(1)
+    expect($('.cstrip__tr').textContent).toBe('Pourriez-vous me le livrer à domicile ?')
+  })
+
+  it('says nothing over a question its sentence would answer', async () => {
+    nothing()
+    markMissedToday('vocab_N4_届ける_とどける', session)
+    await strip(word('vocab.flashcard.b2f'), false)
+    expect($('.cstrip')).toBeNull()
+    await cleanup()
+    await strip(word('vocab.word_reading'), false)
+    expect($('.cstrip')).toBeNull()
+    expect(apiJson.mock.calls.some(([p]) => p.startsWith('/api/card-extras'))).toBe(false)
+  })
+
+  it('is asked bare again the next day, and by another learner', async () => {
+    nothing()
+    localStorage.setItem('tsuji.missedToday', JSON.stringify({ user: '', day: '2026-01-01', ids: ['vocab_N4_届ける_とどける'] }))
+    await strip(word('vocab.flashcard.f2b'), false)
+    expect($('.cstrip')).toBeNull()
+    markMissedToday('vocab_N4_届ける_とどける', { ...session, user: { id: 'someone-else' } })
+    await settle()
     expect($('.cstrip')).toBeNull()
   })
 })

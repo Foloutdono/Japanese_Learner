@@ -22,9 +22,11 @@ import { useRunExit } from '../hooks/useRunExit'
 import { SessionPanel } from '../components/study/SessionPanel'
 import { CardTransition } from '../components/study/CardTransition'
 import { useReviewGates } from '../hooks/useReviewGates'
+import { useMissPage } from '../hooks/useMissPage'
 import PromptCard from '../components/study/PromptCard'
 import HintBar from '../components/study/HintBar'
 import { CardStrip } from '../components/study/CardStrip'
+import { MissPage } from '../components/study/MissPage'
 import { hasStrip, lineOf } from '../domain/cardContents'
 import ReadingsInput from '../components/study/ReadingsInput'
 import SessionError from '../components/study/SessionError'
@@ -174,6 +176,7 @@ export default function KanjiRun({ session }) {
   // Every screen's rating flow: the lock, the gates the celebrations
   // open, and the advance once they all close. See hooks/useReviewGates.
   const gates = useReviewGates({ advance, sessionKey: storageKey })
+  const missPage = useMissPage(card, session, () => gates.release('page'))
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- id-keyed reset in shape, but `showRating`/`showDrawing`/`answered` are also set mid-flow by postReview() and other handlers below; moving this into a key-remounted child would need that mid-flow logic threaded back down too.
@@ -234,11 +237,15 @@ export default function KanjiRun({ session }) {
     // dismissed (see DrawingOverlay's onDone below).
     const needTraining = quality <= 3 && card?.direction === 'b2f' && drawingEnabled
 
+    // A miss writes the kanji or reads its page (plan 367), never both.
+    const opens = !needTraining && missPage.due(quality)
+
     // The gates own the lock, so a review already in flight is refused
     // here rather than half-fired.
     if (!gates.review(card.review_preview?.[quality], {
-      cardKey: card.card_id, quality, hold: needTraining ? ['training'] : [],
+      cardKey: card.card_id, quality, hold: needTraining ? ['training'] : opens ? ['page'] : [],
     })) return
+    if (opens) missPage.open()
 
     setShowRating(false)
     if (needTraining) setShowDrawing(true)
@@ -563,7 +570,7 @@ export default function KanjiRun({ session }) {
             )}
 
             {/* The strip the learner chose (plan 326). */}
-            <CardStrip card={card} revealed={showRating} session={session} />
+            <CardStrip card={card} revealed={showRating || missPage.page !== null} session={session} />
 
             <RatingBar active={showRating && !gates.locked} onRate={postReview}
                        hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
@@ -583,6 +590,8 @@ export default function KanjiRun({ session }) {
             )}
           </>
         )}
+        {/* The page a stuck card opens when it is missed (plan 367). */}
+        {missPage.page && <MissPage {...missPage.page} session={session} onClose={missPage.close} />}
     </StudyStage>
   )
 }

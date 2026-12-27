@@ -70,10 +70,7 @@ def test_the_unused_features_list_is_the_enum():
 # Every event the app records is read by some question, or it lands in
 # event_log with nothing to show it -- as plans 215-217's did, until
 # their questions were written after the fact. The exceptions say why.
-UNREAD = {
-    # Declared for the guest's claim (lib/guest.js); nothing sends it yet.
-    "account_claimed",
-}
+UNREAD: set[str] = set()
 
 
 def test_every_event_is_read_by_a_question():
