@@ -152,9 +152,10 @@ function rail(lang, T, before, after) {
 /**
  * The whole document. `at(lang)` is this page's address in each
  * language, `crumbs` its trail (the last one itself), `teaches` what a
- * search engine is told it teaches.
+ * search engine is told it teaches, `page` its kind as an arrival notes it
+ * (src/lib/arrival.PAGES).
  */
-function document_({ lang, at, title, description, crumbs, body, cta, teaches, level, assets, plainSheet }) {
+function document_({ lang, at, title, description, crumbs, body, cta, teaches, level, assets, plainSheet, page }) {
   const T = STRINGS[lang]
   const here = at(lang)
   const t = typo(lang, fit(title, TITLE_WIDTH))
@@ -201,7 +202,7 @@ ${alternates}
 <link rel="icon" href="/pwa-64x64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
 ${FACE_PRELOADS}
-<script>${arrivalScript()}</script>
+<script>${arrivalScript(page)}</script>
 <script>${THEME}</script>
 <link rel="stylesheet" href="${assets.css}">
 <script type="application/ld+json">${safeJson(JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }))}</script>
@@ -252,7 +253,7 @@ function indexPage(c) {
       + section(say(lang, T.index.kana), `<p>${say(lang, T.index.kanaLead)}</p><p class="doors">${CHARTS.map(name =>
         `<a class="door" href="${paths.chart(lang, name)}">${ja(name === 'hiragana' ? 'あいう' : 'アイウ')}<span>${esc(T.charts[name])}</span></a>`).join('')}</p>`)
     return document_({
-      lang, at, assets, body, title: T.index.title, description: T.index.description(total),
+      lang, at, assets, body, page: 'list', title: T.index.title, description: T.index.description(total),
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: at(lang) }],
       cta: T.cta.list, teaches: T.index.h1,
     })
@@ -278,7 +279,7 @@ function levelPage(c, level) {
       + `<p class="note">${say(lang, T.official)}</p>`
       + rail(lang, T, side(LEVELS[k - 1]), side(LEVELS[k + 1]))
     return document_({
-      lang, at, assets, body, level, title: T.level.title(level), description: T.level.description(level, n),
+      lang, at, assets, body, level, page: 'list', title: T.level.title(level), description: T.level.description(level, n),
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: paths.index(lang) }, { name: `JLPT ${level}`, path: at(lang) }],
       cta: T.cta.list, teaches: `JLPT ${level}`,
     })
@@ -328,7 +329,7 @@ function listPage(c, level, kind) {
     const body = `<h1>${say(lang, L.h1(level, n))}</h1><p class="lead">${say(lang, L.lead)}</p>${list}`
       + `<p class="note">${say(lang, T.official)}</p><p class="also">${[...others, ...levels].join('')}</p>`
     return document_({
-      lang, at, assets, body, level, title: L.title(level, n), description: L.description(level, n),
+      lang, at, assets, body, level, page: 'list', title: L.title(level, n), description: L.description(level, n),
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: paths.index(lang) },
         { name: `JLPT ${level}`, path: paths.level(lang, level) }, { name: T.kinds[kind], path: at(lang) }],
       cta: T.cta.list, teaches: `${T.kinds[kind]} JLPT ${level}`,
@@ -371,7 +372,7 @@ function pointPage(c, p) {
       + `<p class="more"><a href="${paths.list(lang, p.level, 'grammar')}">${say(lang, T.point.list(p.level))}</a></p>`
       + rail(lang, T, side(p.before), side(p.after))
     return document_({
-      lang, at, assets, body, level: p.level,
+      lang, at, assets, body, level: p.level, page: 'grammar',
       title: pointTitles(T, p),
       description: T.point.description(p.pattern, p.romaji, p.level, p.meaning[lang], p.examples.length),
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: paths.index(lang) },
@@ -435,7 +436,7 @@ function kanjiPage(c, x) {
       + `<p class="more"><a href="${paths.list(lang, x.level, 'kanji')}">${say(lang, K.list(x.level))}</a></p>`
       + rail(lang, T, side(x.before), side(x.after))
     return document_({
-      lang, at, assets, body, level: x.level,
+      lang, at, assets, body, level: x.level, page: 'kanji',
       title: K.title(x.char, first), description: K.description(x.char, meaning.split('; ').slice(0, 3).join(', '), short(on) || short(kun), short(on) ? short(kun) : '', x.strokes, x.level),
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: paths.index(lang) },
         { name: `JLPT ${x.level}`, path: paths.level(lang, x.level) },
@@ -482,7 +483,7 @@ function chartPage(c, name) {
       + section(say(lang, C.order), `<p>${say(lang, C.orderNote)}</p><div class="signs">${strokes}</div>`)
       + `<p class="more"><a href="${paths.chart(lang, other)}">${say(lang, C.other[name])}</a></p>`
     return document_({
-      lang, at, assets, body, title: C.title[name], description: C.description[name],
+      lang, at, assets, body, page: 'kana', title: C.title[name], description: C.description[name],
       crumbs: [{ name: 'Tsuji', path: HOMES[lang] }, { name: T.reference, path: paths.index(lang) }, { name: T.charts[name], path: at(lang) }],
       cta: T.cta.chart, teaches: T.charts[name],
     })
@@ -517,6 +518,7 @@ export function missingPage(assets) {
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="${CHROME_COLOR.dream.dark}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
+<script>${arrivalScript()}</script>
 <script>${THEME}</script>
 <link rel="stylesheet" href="${assets.css}">
 <script type="module" src="${assets.js}"></script>

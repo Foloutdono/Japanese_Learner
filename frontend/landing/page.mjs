@@ -9,6 +9,7 @@ import { MARK_INK, MARK_ROAD } from '../src/components/ui/markPaths.js'
 import { flagSvg } from '../src/components/ui/flags.js'
 import { RATING_SCALES } from '../src/domain/ratingScales.js'
 import { CHROME_COLOR } from '../src/domain/skin.js'
+import { ARRIVAL_KEY, ASSISTANT, NOT_ARRIVED, REFERRAL_KEY, SRC_SHAPE } from '../src/lib/arrival.js'
 import { DARK, LIGHT, SCALE, FONTS, DREAM_NIGHT, DREAM_LIT, DREAM_DAY, DREAM_FONTS, block } from './tokens.mjs'
 import {
   SITE_ORIGIN, PAGES, DEFAULT_LANG, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY, STORES, CONTACT,
@@ -809,25 +810,28 @@ const FORWARD_QUERY = ['code', 'token_hash', 'error', 'error_code', 'error_descr
 const FORWARD_HASH = ['access_token', 'error', 'error_code', 'error_description']
 const STAY = 'tsuji-landing'
 
-// 入口 (plan 313): the first arrival's ?src= and the HOST of the page
-// that sent the visitor, noted on the device before anything forwards
-// (src/lib/arrival.js reads it and sends only its class). Its own try:
-// a storage that refuses must not keep a sign-in's return from going on.
-export const ARRIVAL_KEY = 'tsuji.arrival'
-// The app's lib/arrival.REFERRAL_KEY: a referral link's username (plan 332).
-export const REFERRAL_KEY = 'tsuji.referral'
-
-export function arrivalScript() {
+// 入口 (plans 313, 365): the first arrival's ?src=, the HOST of the page
+// that sent the visitor and the kind of page it opened on, noted on the
+// device before anything forwards (src/lib/arrival.js reads it and sends
+// only their classes). Its own try: a storage that refuses must not keep a
+// sign-in's return from going on.
+/** `page`: the kind of page this is (lib/arrival.PAGES), or null. The
+ *  steps are lib/arrival.noteArrival's, on its own patterns. */
+export function arrivalScript(page = null) {
   // A referral link's username, as the app's lib/arrival.noteReferral keeps it (plan 332).
   return '(function(){try{var q=new URLSearchParams(location.search),n=q.get(\'ref\');'
     + 'if((q.get(\'src\')||\'\').toLowerCase()===\'referral\'&&n&&/^[A-Za-z0-9_]{3,20}$/.test(n)&&!localStorage.getItem(\'' + REFERRAL_KEY + '\'))'
     + 'localStorage.setItem(\'' + REFERRAL_KEY + '\',n)}catch(e){}})();'
-    + '(function(){try{if(localStorage.getItem(\'' + ARRIVAL_KEY + '\'))return;'
-    + 'var s=new URLSearchParams(location.search).get(\'src\'),r=null;'
-    + 'if(s)s=s.toLowerCase();if(s&&!/^[a-z0-9_-]{1,20}$/.test(s))s=null;'
+    + `(function(){try{var K='${ARRIVAL_KEY}',N=${NOT_ARRIVED},P=${JSON.stringify(page)},k=null;`
+    + 'try{k=JSON.parse(localStorage.getItem(K))}catch(e){}'
+    + 'if(k&&(k.src||(k.ref&&!N.test(k.ref))))return;'
+    + "var q=new URLSearchParams(location.search),s=q.get('src'),r=null,w=false;"
+    + `if(s===null&&${ASSISTANT}.test((q.get('utm_source')||'').toLowerCase()))s='assistant';`
+    + `if(s)s=s.toLowerCase();if(!s||!${SRC_SHAPE}.test(s))s=null;`
     + 'try{r=document.referrer?new URL(document.referrer).hostname:null}catch(e){}'
-    + 'if(r&&/(^|\\.)(tsuji\\.app|vercel\\.app|localhost)$/.test(r))r=null;'
-    + 'if(s||r)localStorage.setItem(\'' + ARRIVAL_KEY + '\',JSON.stringify({src:s,ref:r}))}catch(e){}})()'
+    + 'if(r&&N.test(r)){r=null;w=true}'
+    + 'if(!s&&!r&&(k||w||!P))return;'
+    + 'localStorage.setItem(K,JSON.stringify({src:s,ref:r,page:P}))}catch(e){}})()'
 }
 
 export function forwardScript() {
@@ -889,7 +893,7 @@ ${Object.values(PAGES).filter(p => p.lang !== lang).map(p => `<meta property="og
 <link rel="icon" href="/pwa-64x64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
 ${FACE_PRELOADS}
-<script>${arrivalScript()}</script><script>${forwardScript()}</script>
+<script>${arrivalScript('home')}</script><script>${forwardScript()}</script>
 <script>${THEME}</script>
 <style>${FACE_RULES}${styles()}</style>
 <script type="application/ld+json">${safeJson(jsonLd(t, facts, media, live))}</script>

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { ARRIVAL_KEY, REFERRAL_KEY, SOURCES, arrivalSource, classify, noteArrival, noteReferral, referralSuggestion } from './arrival'
-import { arrivalScript, ARRIVAL_KEY as LANDING_KEY, REFERRAL_KEY as LANDING_REFERRAL_KEY } from '../../landing/page.mjs'
+import { ARRIVAL_KEY, PAGES, REFERRAL_KEY, SOURCES, arrivalPage, arrivalSource, classify, noteArrival, noteReferral, referralSuggestion } from './arrival'
+import { arrivalScript } from '../../landing/page.mjs'
+import { VALUES } from './track'
 
 // 入口 (plan 313): the door a learner came in by, as one closed class.
 
@@ -28,7 +29,25 @@ describe('classify', () => {
     expect(classify({ ref: 'www.google.fr' })).toBe('search')
     expect(classify({ ref: 'duckduckgo.com' })).toBe('search')
     expect(classify({ ref: 'www.qwant.com' })).toBe('search')
+    expect(classify({ ref: 'com.google.android.googlequicksearchbox' })).toBe('search')
     expect(classify({ ref: 't.co' })).toBe('other')
+  })
+
+  it('tells an assistant from a search engine, Gemini from Google (plan 365)', () => {
+    for (const ref of ['chatgpt.com', 'chat.openai.com', 'www.perplexity.ai', 'claude.ai', 'gemini.google.com', 'copilot.microsoft.com', 'chat.mistral.ai']) {
+      expect(classify({ ref }), ref).toBe('assistant')
+    }
+    expect(classify({ src: 'assistant' })).toBe('assistant')
+    expect(classify({ ref: 'www.bing.com' })).toBe('search')
+    // Hosts that only end alike, and Google's own that are no search.
+    for (const ref of ['notclaude.ai', 'thankyou.com', 'mail.google.com', 'docs.google.com']) expect(classify({ ref }), ref).toBe('other')
+  })
+
+  it('takes a sign-in for no arrival, in a note made before it knew (plan 365)', () => {
+    for (const ref of ['accounts.google.com', 'accounts.google.fr', 'accounts.youtube.com', 'appleid.apple.com', 'abcdefgh.supabase.co']) {
+      expect(classify({ src: null, ref }), ref).toBe('direct')
+      expect(classify({ src: null, ref }, true), ref).toBe('store')
+    }
   })
 
   it('names the store for the native app, and direct when nothing is known', () => {
@@ -51,7 +70,7 @@ describe('noteArrival', () => {
     const storage = memory()
     noteArrival({ search: '?src=TikTok', referrer: 'https://www.tiktok.com/@tsuji', storage })
     noteArrival({ search: '', referrer: 'https://www.google.com/', storage })
-    expect(JSON.parse(storage.getItem(ARRIVAL_KEY))).toEqual({ src: 'tiktok', ref: 'www.tiktok.com' })
+    expect(JSON.parse(storage.getItem(ARRIVAL_KEY))).toEqual({ src: 'tiktok', ref: 'www.tiktok.com', page: null })
     expect(arrivalSource({ storage })).toBe('tiktok')
   })
 
@@ -76,17 +95,71 @@ describe('noteArrival', () => {
   })
 })
 
-describe('the landing page’s note', () => {
-  const run = ({ search = '', referrer = '', seed = {} } = {}) => {
+// 入口 (plan 365): the kind of page the arrival opened on.
+describe('the page an arrival opened on', () => {
+  it('is the one its source led to', () => {
+    const storage = memory()
+    noteArrival({ referrer: 'https://www.google.com/', page: 'grammar', storage })
+    noteArrival({ referrer: 'https://www.tsuji.app/', page: 'app', storage })
+    noteArrival({ referrer: 'https://www.reddit.com/', page: 'home', storage })
+    expect([arrivalSource({ storage }), arrivalPage({ storage })]).toEqual(['search', 'grammar'])
+  })
+
+  it('is kept for a visitor nothing sent, until a source is known', () => {
+    const storage = memory()
+    noteArrival({ page: 'home', storage })
+    noteArrival({ page: 'kana', storage })
+    expect([arrivalSource({ storage }), arrivalPage({ storage })]).toEqual(['direct', 'home'])
+    noteArrival({ referrer: 'https://www.google.com/', page: 'kanji', storage })
+    expect([arrivalSource({ storage }), arrivalPage({ storage })]).toEqual(['search', 'kanji'])
+  })
+
+  it('leaves a direct visitor direct when a sign-in sends them back', () => {
+    const storage = memory()
+    noteArrival({ page: 'home', storage })
+    noteArrival({ search: '?code=abc', referrer: 'https://accounts.google.com/', page: 'app', storage })
+    expect([arrivalSource({ storage }), arrivalPage({ storage })]).toEqual(['direct', 'home'])
+  })
+
+  it('reads the assistant in ChatGPT’s own link, and no other utm_source', () => {
+    const chat = memory()
+    noteArrival({ search: '?utm_source=chatgpt.com', page: 'grammar', storage: chat })
+    expect([arrivalSource({ storage: chat }), arrivalPage({ storage: chat })]).toEqual(['assistant', 'grammar'])
+    const letter = memory()
+    noteArrival({ search: '?utm_source=newsletter', page: 'home', storage: letter })
+    expect(arrivalSource({ storage: letter })).toBe('direct')
+    expect(letter.getItem(ARRIVAL_KEY)).not.toContain('newsletter')
+  })
+
+  it('answers only a kind the trail accepts, and nothing for an older note', () => {
+    expect(arrivalPage({ storage: memory() })).toBeNull()
+    expect(arrivalPage({ storage: memory({ [ARRIVAL_KEY]: '{"src":null,"ref":"www.google.com"}' }) })).toBeNull()
+    expect(arrivalPage({ storage: memory({ [ARRIVAL_KEY]: '{"src":null,"ref":null,"page":"/en/kanji/5b66"}' }) })).toBeNull()
+    expect(VALUES.boarding_done.page).toEqual(PAGES)
+    expect(VALUES.boarding_done.source).toEqual(SOURCES)
+  })
+})
+
+describe('the public pages’ note', () => {
+  const run = ({ search = '', referrer = '', seed = {}, page = 'home' } = {}) => {
     const storage = memory(seed)
-    new Function('location', 'localStorage', 'document', arrivalScript())({ search }, storage, { referrer })
+    new Function('location', 'localStorage', 'document', arrivalScript(page))({ search }, storage, { referrer })
     return storage
   }
 
-  it('writes the note the app reads, under the same key', () => {
-    expect(LANDING_KEY).toBe(ARRIVAL_KEY)
-    const storage = run({ search: '?src=ig', referrer: 'https://l.instagram.com/' })
-    expect(arrivalSource({ storage })).toBe('instagram')
+  it('writes what the app would have, whatever was noted before', () => {
+    const searches = ['', '?src=ig', '?src=TikTok', '?src=', '?src=' + encodeURIComponent('<script>'), '?utm_source=chatgpt.com', '?utm_source=ChatGPT.com&src=yt', '?utm_source=letter', '?code=abc']
+    const referrers = ['', 'https://www.google.com/', 'https://gemini.google.com/app', 'https://accounts.google.com/', 'https://www.tsuji.app/en', 'https://l.instagram.com/', 'android-app://com.google.android.googlequicksearchbox/', 'not a url']
+    const seeds = [null, '{"src":"tiktok","ref":null}', '{"src":null,"ref":"accounts.google.com"}', '{"src":null,"ref":null,"page":"kana"}', '{"src":null,"ref":"www.reddit.com","page":"home"}', 'not json']
+    let count = 0
+    for (const search of searches) for (const referrer of referrers) for (const seed of seeds) for (const page of ['grammar', null]) {
+      const start = seed ? { [ARRIVAL_KEY]: seed } : {}
+      const storage = memory(start)
+      noteArrival({ search, referrer, page, storage })
+      expect(run({ search, referrer, page, seed: start }).getItem(ARRIVAL_KEY), JSON.stringify({ search, referrer, seed, page })).toBe(storage.getItem(ARRIVAL_KEY))
+      count += 1
+    }
+    expect(count).toBe(864)
   })
 
   it('leaves a noted arrival alone, and notes nothing for the site itself', () => {
@@ -96,7 +169,6 @@ describe('the landing page’s note', () => {
   })
 
   it('keeps the username of a referral link for the app to suggest, and nothing else (plan 332)', () => {
-    expect(LANDING_REFERRAL_KEY).toBe(REFERRAL_KEY)
     const storage = run({ search: '?src=referral&ref=Mei_2' })
     expect(referralSuggestion({ storage })).toBe('Mei_2')
     expect(arrivalSource({ storage })).toBe('referral')

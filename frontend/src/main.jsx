@@ -51,7 +51,7 @@ loadSkinFaces()
 
 // 入口 (plan 313): a link straight into the app notes where it came from,
 // as the landing page does for everyone it forwards (lib/arrival.js).
-noteArrival({ search: window.location.search, referrer: document.referrer })
+noteArrival({ search: window.location.search, referrer: document.referrer, page: isNative() ? null : 'app' })
 noteReferral({ search: window.location.search })
 
 // ── The service worker (plan 065) ──

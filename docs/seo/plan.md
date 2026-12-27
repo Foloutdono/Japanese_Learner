@@ -11,9 +11,14 @@ what opens next and on which figure, and what only the owner can do.
 | Pages a search engine could show | 3: `/`, `/en`, `/es` |
 | `site:tsuji.app` | no page of the site found by our search tool; Search Console is the figure to trust |
 | An address that does not exist | answered with the app at HTTP 200 (a soft 404), so was every app route |
-| Boardings in 30 days | 147, of which 10 from a search engine (7 %) |
-| Since the source has been noted | 24 from search, against 163 from the stores (187 came before it was noted) |
+| Boardings in 30 days | 147, of which 4 to 10 from a search engine (3 to 7 %) |
+| Since the source has been noted | 6 to 24 from search, against 163 from the stores (187 came before it was noted) |
 | Interface language chosen by hand | English 127, French 113, Indonesian 1, Spanish 1 |
+
+Why a range: until this plan, coming back from a Google sign-in read as
+coming from Google's search. Of the 24, 13 kept their card with Google and
+5 had an account already, and no learner counted as direct had kept theirs
+with Google. The low figure leaves out all 18.
 
 Two things follow. One page a language cannot rank for thousands of
 different questions, and the "French first" of `keywords.md` is not what
@@ -114,8 +119,12 @@ Once a month, in this order:
    `/grammar/`, `/grammaire/`, `/kanji/`, `/jlpt/`) and by query. A page
    with many impressions at positions 5 to 15 is the one to improve; a
    high position with few clicks needs a better title.
-3. **Boarded?** `boarding_done.source = 'search'` in Metabase's funnels,
-   or the weekly digest. The baseline is 10 in 30 days.
+3. **Boarded, and through which pages?** "Where they came from" in the
+   weekly digest, or "Embarqués par source" and "Embarqués par page
+   d'arrivée" in Metabase's funnels: `boarding_done`'s `source` (`search`,
+   and `assistant` for ChatGPT, Gemini, Claude, Perplexity and the like)
+   beside its `page` (home, list, grammar, kanji, kana, app). The baseline is
+   4 to 10 from search in 30 days. `page` is known from the day this ships.
 
 | By | Indexed | Boardings from search in 30 days |
 |---|---|---|
@@ -147,17 +156,6 @@ the posts stop.
    every video's description, to the page of what the video teaches
    rather than to the home page.
 5. **Keyword Planner**, for the tiers above, with any Google Ads account.
-
-## Two decisions left to the owner
-
-Both widen what the arrival note records, so each needs a line in
-`privacy.html` first (ADR 0022):
-
-- **Which kind of page a learner arrived on** (home, list, grammar, kanji,
-  kana), as a class beside `source`. Without it we know that search
-  brought a boarding, not that a grammar page did.
-- **Assistants as a source of their own** (ChatGPT, Perplexity, Claude,
-  Gemini). Today they are under `other`, and Gemini under `search`.
 
 ## Left out on purpose
 

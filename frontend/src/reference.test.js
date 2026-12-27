@@ -6,6 +6,7 @@ import { content } from '../reference/content.mjs'
 import { DESCRIPTION_WIDTH, TITLE_WIDTH, widthOf } from '../reference/render.mjs'
 import { KANA_REV, referenceSite } from '../reference/site.mjs'
 import { STRINGS } from '../reference/strings.mjs'
+import { PAGES } from './lib/arrival.js'
 import { DREAM_REV } from './skin/art.js'
 import en from './locales/en/index.js'
 import fr from './locales/fr/index.js'
@@ -55,6 +56,18 @@ describe('the reference, as a search engine reads it', () => {
     expect(points.length).toBeGreaterThan(700)
     expect(new Set(kanjiPages.map(x => x.level))).toEqual(new Set(KANJI_PAGE_LEVELS))
     expect(addresses.size).toBe(LANGS.length * (1 + 2 + LEVELS.length * 4 + points.length + kanjiPages.length))
+  })
+
+  it('says its own kind to an arrival, never its address (lib/arrival.js)', () => {
+    const { points, kanjiPages } = content()
+    const kinds = new Map(LANGS.flatMap(lang => [
+      ...points.map(p => [paths.point(lang, p.slug), 'grammar']),
+      ...kanjiPages.map(x => [paths.kanji(lang, x.code), 'kanji']),
+      ...['hiragana', 'katakana'].map(name => [paths.chart(lang, name), 'kana']),
+    ]))
+    const wrong = [...addresses.keys()].filter(address => !open(address).includes(`P="${kinds.get(address) ?? 'list'}"`))
+    expect(wrong.slice(0, 8)).toEqual([])
+    for (const kind of [...kinds.values(), 'list']) expect(PAGES).toContain(kind)
   })
 
   it('leaves no link that leads nowhere', () => {

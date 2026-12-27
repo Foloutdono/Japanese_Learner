@@ -56,6 +56,14 @@ An address is a promise: search engines and other sites hold it.
 - Two points that would share a slug: the higher level carries its level
   (`to-n4`).
 
+## What an arrival notes
+
+Each page tells the device its kind, never its address (`page` in
+`render.mjs`, one of `src/lib/arrival.js`'s `PAGES`), and `boarding_done`
+carries it beside the source: that is how we know which pages bring
+learners. A new kind of page is a new value there, in `events.VALUES`, in
+`track.js` and in the three languages of `public/privacy.html`.
+
 ## What holds it
 
 `src/reference.test.js` renders every page and reads it as a crawler
