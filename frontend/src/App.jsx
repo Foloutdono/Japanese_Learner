@@ -34,6 +34,7 @@ import { supabase } from './lib/supabase'
 import { authRedirectError } from './lib/authRedirect'
 import { forgetParkedGuest, isGuest, parkGuest, startGuest } from './lib/guest'
 import { inAppBrowser } from './lib/inAppBrowser'
+import { watchClaim } from './lib/claimTrail'
 import { ownOutbox } from './lib/outbox'
 import { watchResends } from './lib/reviews'
 import { rememberOnboarded, wasOnboardedHere } from './stores/onboarded'
@@ -589,7 +590,6 @@ export default function App({ front = NO_FRONT }) {
   // again at the reading, never the first card (lib/rideProgress.js).
   const rideStart = cardsRidden(session?.user?.id) ? '/ride/reading'
     : onboardingProfile?.kanaKnown === 'none' ? '/ride/intro' : '/ride/cards'
-  // 案内 — no gate's guide may open under the 改札 cutscene (plan 100).
   // 届く — the card answers that never reached the server go again
   // (plan 365, lib/outbox.js): whose they are is known as soon as the
   // learner is, and they leave once the gate has let the learner through,
@@ -599,6 +599,7 @@ export default function App({ front = NO_FRONT }) {
     if (onboarding !== 'done' || !gateUser) return undefined
     return watchResends(() => gateSession.current)
   }, [onboarding, gateUser])
+  // 案内 — no gate's guide may open under the 改札 cutscene (plan 100).
   useEffect(() => { holdGuide(onboarding === 'finishing') }, [onboarding])
   const rideDone = () => setGate(g => (
     g?.profile ? { ...g, profile: { ...g.profile, tutorialAt: new Date().toISOString() } } : g
@@ -615,7 +616,10 @@ export default function App({ front = NO_FRONT }) {
   // interaction.
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => setSession(session))
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      watchClaim(session)
+      setSession(session)
+    })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
       // Signed out — from Settings, from the boarding's two exits, or
       // by a 401 (lib/api.js). The router is about to unmount, and the
@@ -624,6 +628,7 @@ export default function App({ front = NO_FRONT }) {
       // it, so without this the boarding hands a brand-new learner the
       // last one's screen. A token refresh carries a session and moves
       // nothing.
+      watchClaim(next)
       if (next) setPageBoard(false)
       if (!next) {
         setBoarding(false)

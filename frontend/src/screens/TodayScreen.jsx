@@ -20,6 +20,8 @@ import { DuelsNewsSheet } from '../components/pvp/DuelsNewsSheet'
 import { MissionsNewsSheet } from '../components/missions/MissionsNewsSheet'
 import { AccountSheet } from '../components/boarding/CardSheets'
 import { noteAskedToKeep, shouldAskToKeep } from '../lib/guest'
+import { noteClaimDoor } from '../lib/claimTrail'
+import { track } from '../lib/track'
 import { useClaimOffer, usePaywall } from '../stores/credits'
 import { InkFilters } from '../components/dayclear/kit'
 import { restWeek, utcToday } from '../domain/dayClear'
@@ -213,9 +215,17 @@ export default function TodayScreen({ session }) {
     && !showTransfer && !showRate && !showNews && !showMissionsNews && !claimOffer && !paywall
   const keepUserId = session?.user?.id
   useEffect(() => {
-    if (showKeep) noteAskedToKeep(keepUserId)
+    if (!showKeep) return
+    noteAskedToKeep(keepUserId)
+    // 足跡: who keeps the card, and from which ask (plan 366).
+    noteClaimDoor('today')
+    track('keep_ask', { where: 'today', act: 'shown' })
   }, [showKeep, keepUserId])
-  const leaveKeep = () => setKeepLeft(true)
+  const leaveKeep = () => {
+    // An address waiting on its link was not left.
+    if (!keepSent) track('keep_ask', { where: 'today', act: 'left' })
+    setKeepLeft(true)
+  }
   const restMinutes = today?.seconds_per_review && today?.total
     ? Math.max(1, Math.ceil((today.total * today.seconds_per_review) / 60))
     : null
@@ -274,7 +284,7 @@ export default function TodayScreen({ session }) {
           open
           onClose={leaveKeep}
           onGuest={leaveKeep}
-          onKept={leaveKeep}
+          onKept={() => setKeepLeft(true)}
           onSent={setKeepSent}
           sent={keepSent}
         />

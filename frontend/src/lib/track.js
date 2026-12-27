@@ -51,6 +51,9 @@ export const EVENTS = {
   boarding_done: ['motive', 'kana_known', 'level', 'pace', 'notifications', 'lines', 'ms', 'level_how', 'placed',
     'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source', 'skin'],
   account_claimed: ['from'],
+  // A guest asked to keep the card (plan 366): where, and whether they
+  // were shown it or left it.
+  keep_ask: ['where', 'act'],
   // The first ride (plan 097): the two lessons after the boarding and
   // the guide over each gate. Step and stop names are the app's own,
   // never anything typed.
@@ -152,13 +155,13 @@ export const EVENTS = {
   // ... and the slot given back when no model was paid (an outage).
   ai_refund: ['feature'],
   api_error: ['path', 'status'],
-  install_prompt: ['outcome'],
-  // An uncaught error, by screen -- never its message or stack -- and
-  // the page's own speed once per load (lib/clientErrors.js,
   // Card answers that waited on the device and went later (plan 365):
   // how many, how many the server already had, how many were let go,
   // and the oldest's wait in minutes.
   reviews_resent: ['n', 'already', 'dropped', 'mins'],
+  install_prompt: ['outcome'],
+  // An uncaught error, by screen -- never its message or stack -- and
+  // the page's own speed once per load (lib/clientErrors.js,
   // lib/vitals.js; plan 218).
   client_error: ['route', 'step', 'where'],
   vitals: ['route', 'lcp', 'inp', 'cls', 'ttfb'],
@@ -179,6 +182,8 @@ export const EVENTS = {
 // (one name per key, single-quoted strings) and keep the end marker.
 // A value outside its list is dropped here and again on the server.
 export const VALUES = {
+  account_claimed: { from: ['boarding', 'today', 'finish', 'settings'] },
+  keep_ask: { where: ['boarding', 'today', 'finish'], act: ['shown', 'left'] },
   recap_share: {
     period: ['week', 'month'],
     theme: ['light', 'dark'],

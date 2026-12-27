@@ -102,6 +102,9 @@ EVENTS: dict[str, frozenset[str]] = {
     # abandoned boarding leaves an auth user with no profile row. `from`
     # tells the two apart.
     "account_claimed": frozenset({"from"}),
+    # A guest asked to keep the card (plan 366): `where`, and whether the
+    # ask was `shown` or `left` with « Continuer en invité ».
+    "keep_ask":       frozenset({"where", "act"}),
 
     # ── 試乗 — the first ride (plan 097) ────────────────────────────
     # The two lessons after the boarding, measured the way the boarding
@@ -361,14 +364,14 @@ EVENTS: dict[str, frozenset[str]] = {
     # `path` is a route pattern, never a URL with ids in it, and no
     # response body is ever carried.
     "api_error":      frozenset({"path", "status"}),
-    "install_prompt": frozenset({"outcome"}),
-
-    # ── 対戦 — the duels (plan 279) ──────────────────────────────
     # 届く — the card answers that waited on a device and were sent again
     # (plan 365, frontend lib/outbox.js): `n` that landed, `already` of
     # those the server had, `dropped` for the ones let go (refused, or
     # past two days), `mins` the longest wait. Never which cards.
     "reviews_resent": frozenset({"n", "already", "dropped", "mins"}),
+    "install_prompt": frozenset({"outcome"}),
+
+    # ── 対戦 — the duels (plan 279) ──────────────────────────────
     # Written server-side by routes/pvp.py. Never a username, never who
     # played whom: what was done, at which level, and how it ended.
     # `against` is how the opponent was found (a friend; a ranked run
@@ -431,6 +434,13 @@ _GAMES = frozenset({"crossword", "mystery", "karuta", "shiritori", "pieces", "cr
 _GAME_LEVELS = frozenset({"N5", "N4", "N3", "N2", "N1"})
 
 VALUES: dict[str, dict[str, frozenset[str]]] = {
+    "account_claimed": {
+        "from": frozenset({"boarding", "today", "finish", "settings"}),
+    },
+    "keep_ask": {
+        "where": frozenset({"boarding", "today", "finish"}),
+        "act":   frozenset({"shown", "left"}),
+    },
     "recap_share": {
         "period": frozenset({"week", "month"}),
         "theme":  frozenset({"light", "dark"}),

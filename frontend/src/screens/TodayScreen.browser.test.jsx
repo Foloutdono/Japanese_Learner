@@ -46,6 +46,7 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 const { default: TodayScreen } = await import('./TodayScreen')
 const { beginDeparture } = await import('../stores/departure')
 const { forgetShown } = await import('../stores/guide')
+const { track } = await import('../lib/track')
 
 const settle = (ms = 80) => new Promise(r => setTimeout(r, ms))
 
@@ -661,12 +662,19 @@ describe('TodayScreen — asking a guest to keep the card', () => {
   })
 
   it('asks a guest, and « Continuer en invité » goes on', async () => {
+    const asks = () => track.mock.calls.filter(([n]) => n === 'keep_ask').map(([, p]) => p)
+    track.mockClear()
+    localStorage.setItem('tsuji.guest', JSON.stringify({ id: 'g1', from: 'boarding' }))
     let screen = await mountAs(guest)
     await arrives(sheet)
+    // Counted, and the door a claim would be credited to (plan 366).
+    expect(asks()).toEqual([{ where: 'today', act: 'shown' }])
+    expect(JSON.parse(localStorage.getItem('tsuji.guest'))).toEqual({ id: 'g1', from: 'today' })
     expect(sheet().querySelector('[data-action="account-guest"]').textContent).toBe('Continuer en invité')
     sheet().querySelector('[data-action="account-guest"]').click()
     await settle()
     expect(sheet()).toBeNull()
+    expect(asks()).toEqual([{ where: 'today', act: 'shown' }, { where: 'today', act: 'left' }])
     await screen.unmount()
     // The same day, the next visit is not asked again.
     screen = await mountAs(guest)
