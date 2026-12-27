@@ -123,37 +123,44 @@ async function next() {
   await settle(300)
 }
 
-describe('a practice run on three panels', () => {
-  it('stands this run and its lines, the exercise, and the sealed breakdown side by side', async () => {
+/** WCAG contrast of two colours, their channels 0-255. */
+function ratio(a, b) {
+  const lum = c => {
+    const [r, g, bl] = c.slice(0, 3).map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4 })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+describe('a practice run on its card', () => {
+  it('is one closed card in the middle until the sentence is graded', async () => {
     await reading()
-    await settle(300)
+    await settle(500)
     expect($('.screen').classList.contains('desk-run--panels')).toBe(true)
-    const left = $('.desk-run__left').getBoundingClientRect()
     const stage = $('.stage').getBoundingClientRect()
-    const side = $('.desk-run__side').getBoundingClientRect()
-    expect(left.right).toBeLessThanOrEqual(stage.left)
-    expect(stage.right).toBeLessThanOrEqual(side.left)
-    // The run panel over the lines, the level bar a row of it: no strip
-    // on the floor, no count in the head.
-    expect($('.desk-run__left > .desk-session .lvlbar')).not.toBeNull()
-    expect($('.desk-run__left > .desk-sentences')).not.toBeNull()
-    expect($('.screen > .lvlbar')).toBeNull()
-    expect($('.stage__head .today-remaining')).toBeNull()
-    expect($('.desk-figs').textContent).toContain('Phrases')
-    // Before the grade the breakdown is the answer: sealed.
+    const screen = $('.screen').getBoundingClientRect()
+    expect(Math.abs((stage.left + stage.right) / 2 - (screen.left + screen.right) / 2)).toBeLessThan(2)
+    // Before the grade the breakdown is the answer: no page for it.
     expect($('.desk-run__side > .desk-sealed')).not.toBeNull()
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
     expect($('.desk-run__side .bkd')).toBeNull()
+    // The head says where the learner stands: a run with no end tracks the
+    // level, and nothing says how many are left.
+    expect($('.desk-runhead__far').textContent).toMatch(/20$/)
+    expect($('.desk-runhead__track').getAttribute('role')).toBe('progressbar')
   })
 
-  // Unframed since plan 185 (owner-directed): the floor stands on the
-  // page at the card's edges, the card the one panel in the column.
-  it('stands the floor under the card unframed, and prints no cap on it', async () => {
+  // Unframed since plan 185 (owner-directed): the floor stands at the
+  // foot of the page, on the page's own ground.
+  it('stands the floor at the page\'s foot unframed, its keys behind Help', async () => {
     await reading()
     await settle(300)
     const foot = $('form.stage__foot')
     const stage = $('.stage').getBoundingClientRect()
     const box = foot.getBoundingClientRect()
-    expect(Math.abs(box.bottom - stage.bottom)).toBeLessThan(2)
+    expect(stage.bottom - box.bottom).toBeGreaterThan(0)
+    expect(stage.bottom - box.bottom).toBeLessThanOrEqual(parseFloat(getComputedStyle($('.stage')).paddingBottom) + 1)
     expect(getComputedStyle(foot).borderTopStyle).toBe('none')
     expect(getComputedStyle(foot).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(foot).position).toBe('static')
@@ -165,16 +172,17 @@ describe('a practice run on three panels', () => {
     const card = $('.stage .prompt-card').getBoundingClientRect()
     expect(box.top - card.bottom).toBeLessThan(40)
     await grade('denki')
-    // Next, unframed too.
-    expect(getComputedStyle($('.stage__foot')).borderTopStyle).toBe('none')
-    expect($('.stage__foot .btn-primary .desk-kbd')).toBeNull()
-    expect($('.stage__head .stage__leave .desk-kbd')).toBeNull()
+    // Next, unframed too, in the run's foot under the open card, its key
+    // printed on it.
+    expect(getComputedStyle($('.desk-run__foot .stage__foot')).borderTopStyle).toBe('none')
+    expect($('.desk-run__foot .btn-primary .desk-kbd').textContent).toBe('Entrée')
+    expect($('.desk-runhead .stage__leave .desk-kbd')).toBeNull()
     const caps = $$('.run-help .desk-keys .desk-kbd').map(k => k.textContent)
     // Space first: it shows the sentence the run's play button holds.
     expect(caps).toEqual(['Espace', 'Entrée', '1–4', 'Échap'])
     // The keys sit behind Help in the head, shut until asked for.
-    const pop = $('.stage__head .run-help .desk-keys')
-    const help = $('.stage__head .run-help__btn')
+    const pop = $('.desk-runhead .run-help .desk-keys')
+    const help = $('.desk-runhead .run-help__btn')
     expect(pop.hidden).toBe(true)
     help.click()
     await settle(40)
@@ -215,11 +223,10 @@ describe('a practice run on three panels', () => {
     expect(well.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right)
   })
 
-  // The rating bar unframed with them (plan 185): its misses carry their
-  // own sumi, the ground their panel inks read on -- in the light theme
-  // too, where the frame's surface was paper under them. Since plan 203
-  // (券売機) the sumi is each key's own face, not a panel's.
-  it('stands the rating bar unframed, its misses on their own sumi in either theme', async () => {
+  // The keys stand on the picture under the card (plan 370): an enamel
+  // face each, never a glass the night's sky shows through, its word at
+  // 4.5:1 on it in either theme, and the digit that presses it.
+  it('stands the rating keys under the card, each a face its word reads on in either theme', async () => {
     for (const theme of [null, 'light']) {
       if (theme) document.documentElement.setAttribute('data-theme', theme)
       else document.documentElement.removeAttribute('data-theme')
@@ -230,22 +237,21 @@ describe('a practice run on three panels', () => {
       await settle(20)
       await userEvent.keyboard('denki')
       await userEvent.keyboard('{Enter}')
-      await settle(250)
-      const bar = $('.stage > .rating-bar')
+      await settle(400)
+      const bar = $('.desk-run__foot .rating-bar')
       expect(getComputedStyle(bar).borderTopStyle).toBe('none')
-      expect(getComputedStyle(bar).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-      const misses = [...document.querySelectorAll('.rating-bar__misses .rating-bar__btn')]
-      expect(misses.length).toBeGreaterThan(0)
-      for (const miss of misses) {
-        // The face's stops, as rgb() or color(srgb …): each one sumi.
-        const image = getComputedStyle(miss).backgroundImage
+      expect(bar.getBoundingClientRect().top).toBeGreaterThanOrEqual($('.stage').getBoundingClientRect().bottom)
+      const keys = [...bar.querySelectorAll('.rating-bar__btn')]
+      expect(keys.map(k => k.querySelector('.desk-kbd').textContent)).toEqual(['4', '3', '2', '1'])
+      for (const key of keys) {
+        const cs = getComputedStyle(key)
         const stops = [
-          ...[...image.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)].map(m => m.slice(1).map(Number)),
-          ...[...image.matchAll(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(v => Number(v) * 255)),
-        ]
-        expect(stops.length, theme ?? 'dark').toBeGreaterThan(1)
-        for (const stop of stops) expect(Math.max(...stop), theme ?? 'dark').toBeLessThan(80)
-        expect(getComputedStyle(miss).color).toBe('rgb(246, 238, 223)')
+          ...[...cs.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(',').map(Number)),
+          ...[...cs.backgroundImage.matchAll(/color\(srgb ([^)]+)\)/g)].map(m => m[1].replace('/', ' ').split(/\s+/).filter(Boolean).map((v, i) => (i < 3 ? Number(v) * 255 : Number(v)))),
+        ].filter(c => (c[3] ?? 1) >= 0.99)
+        const face = stops.length ? stops : [cs.backgroundColor.match(/[\d.]+/g).map(Number)]
+        const ink = getComputedStyle(key.querySelector('.rating-bar__btn-label')).color.match(/[\d.]+/g).map(Number)
+        for (const stop of face) expect(ratio(ink, stop), `${theme ?? 'dark'} ${key.textContent}`).toBeGreaterThanOrEqual(4.5)
       }
     }
     document.documentElement.removeAttribute('data-theme')
@@ -258,19 +264,17 @@ describe('a practice run on three panels', () => {
     expect($('.desk-run__side > .desk-pane .bkd')).not.toBeNull()
     expect($('.desk-run__side .desk-sealed')).toBeNull()
     // One sentence, good, the fare paid.
-    const figures = $$('.desk-figs .desk-fig__value').map(v => v.textContent)
-    expect(figures.slice(0, 3)).toEqual(['1', '100%', '+7XP'])
+    expect($$('.desk-runhead__figs > span b').map(v => v.textContent)).toEqual(['1', '100%', '+7'])
   })
 })
 
-describe('the run\'s panel', () => {
+describe('the run\'s two pages', () => {
   // The owner cut the list of sentences and the streak's stamp
-  // (2026-11-29): the panel keeps the asking and the rhythm alone.
+  // (2026-11-29): the page beside the card keeps the breakdown and the
+  // asking alone.
   it('lists no sentence and stamps no streak, however many are passed', async () => {
     await reading()
     await settle(300)
-    expect($('.desk-run__left > .desk-sentences')).not.toBeNull()
-    expect($('.desk-sentences__list')).toBeNull()
     await grade('denki')
     await next()
     await grade('yama')
@@ -278,21 +282,20 @@ describe('the run\'s panel', () => {
     expect($('.desk-sentences__list')).toBeNull()
     expect($('.desk-sentence')).toBeNull()
     expect($('.run-streak')).toBeNull()
-    // The sentence being written keeps its column sealed.
-    expect($('.desk-run__side > .desk-sealed')).not.toBeNull()
+    // The sentence being written closes the card again.
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
   })
 
-  it('stands for translation too, with no list', async () => {
+  it('opens for translation too', async () => {
     await render(<Run at="/practice/translation/level/N5" path="/practice/translation/level/:level" element={<TranslationRun session={null} />} />)
     await settle(300)
-    expect($('.desk-run__left > .desk-sentences')).not.toBeNull()
-    expect($('.desk-sentences__list')).toBeNull()
+    expect($('.desk-run--panels')).not.toBeNull()
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
   })
 
   it('stands for dictation too, Help listing Space first', async () => {
     await render(<Run at="/practice/dictation/N5" path="/practice/dictation/:level" element={<DictationRun session={null} />} />)
     await settle(300)
     expect($$('.run-help .desk-keys .desk-kbd').map(k => k.textContent)).toEqual(['Espace', 'Entrée', '1–4', 'Échap'])
-    expect($('.desk-sentences__list')).toBeNull()
   })
 })

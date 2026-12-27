@@ -45,7 +45,7 @@ describe('the band along the card\'s foot', () => {
     await settle()
     const card = $('.prompt-card').getBoundingClientRect()
     const band = $('.card-band').getBoundingClientRect()
-    // The print's margin (plan 368), and the paper's own hairline.
+    // The print's margin (plan 369), and the paper's own hairline.
     const inset = 1 + parseFloat(getComputedStyle($('.prompt-card')).getPropertyValue('--card-rim'))
     expect(Math.abs(band.bottom - (card.bottom - inset))).toBeLessThan(1)
     expect(Math.abs(band.left - (card.left + inset))).toBeLessThan(1)

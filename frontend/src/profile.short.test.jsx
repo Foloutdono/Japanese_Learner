@@ -45,8 +45,8 @@ const settle = (ms = 500) => new Promise(r => setTimeout(r, ms))
 const $ = sel => document.querySelector(sel)
 const $$ = sel => [...document.querySelectorAll(sel)]
 
-describe('the profile on the short desk (plan 248)', () => {
-  it('keeps every insert whole, the card and the stamps at their size, the columns ending together', async () => {
+describe('the profile on the short desk (plans 248, 370)', () => {
+  it('keeps the card, its figures and the ways out in the first window, and cuts nothing under them', async () => {
     api.live = liveLearner()
     await render(
       <LangProvider>
@@ -59,23 +59,20 @@ describe('the profile on the short desk (plan 248)', () => {
     )
     await settle()
     expect(window.innerHeight).toBe(600)
-    // The room gives way a rung.
-    expect(getComputedStyle($('.desk-profile__col')).rowGap).toBe('12px')
-    expect(getComputedStyle($('.desk-bz__cell')).paddingTop).toBe('4px')
-    // The objects keep their size: the card at the side column's width,
-    // the stamps as round as on a tall desk.
-    expect(Math.round($('.pcard-slot--profile').getBoundingClientRect().width)).toBe(360)
+    for (const sel of ['.desk-self__top .pcard-slot--profile', '.desk-self__figs', '.desk-self__doors']) {
+      expect($(sel).getBoundingClientRect().bottom, sel).toBeLessThanOrEqual(600)
+    }
+    // The stamps are as round as on a tall desk.
     const stamp = $('.sbook__stamp').getBoundingClientRect()
     expect(stamp.width).toBeGreaterThan(36)
     expect(stamp.height).toBeCloseTo(stamp.width, 0)
-    // Nothing is cut: every insert holds its content.
-    for (const sel of ['.desk-doors', '.sbook', '.records--three', '.pf-ledger', '.desk-bz']) {
+    // Nothing is cut: every part holds its content, and the page scrolls.
+    for (const sel of ['.desk-self__about', '.sbook', '.pf-ledger', '.banzuke']) {
       const el = $(sel)
-      expect(el.scrollHeight, sel).toBeLessThanOrEqual(el.clientHeight + 1)
+      // (A stamp struck askew reaches a pixel or two past its cell.)
+      expect(el.scrollHeight, sel).toBeLessThanOrEqual(el.clientHeight + 4)
+      expect(el.scrollWidth, sel).toBeLessThanOrEqual(el.clientWidth + 1)
     }
-    expect($$('.desk-bz__row').every(r => r.getBoundingClientRect().height >= r.querySelector('.leaderboard-row__rank').getBoundingClientRect().height)).toBe(true)
-    // And the two columns still end together.
-    const [left, right] = $$('.desk-profile > .desk-profile__col').map(c => c.getBoundingClientRect())
-    expect(left.bottom).toBeCloseTo(right.bottom, 0)
+    expect($$('.banzuke .leaderboard-row').every(r => r.getBoundingClientRect().height >= r.querySelector('.leaderboard-row__rank').getBoundingClientRect().height)).toBe(true)
   })
 })

@@ -25,10 +25,8 @@ import { intlLocale } from '../../lib/locale'
 // Rendered before the summary arrives too, at its full height, so the
 // docks above it never move when the figures land.
 //
-// On the desk a card run stands on three panels (plan 126) and this
-// bar is a row of the session panel (components/study/RunPanel.jsx)
-// rather than a strip on the floor: the same object, the 机 section
-// restyling it there. The track carries the progressbar role, not the
+// On the desk a run's level stands in its head (components/study/RunHead.jsx,
+// plan 370), not on a floor. The track carries the progressbar role, not the
 // bar (plan 124): a progressbar's children are presentational, and the
 // bar has had figures beside its track.
 export function LevelBar() {

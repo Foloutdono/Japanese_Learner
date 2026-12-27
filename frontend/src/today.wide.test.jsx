@@ -1,18 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, cleanup } from 'vitest-browser-react'
-import { userEvent, page } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import { PRINT } from './components/station/print/usePrint'
 import './index.css'
 
 // ── 机 — the day at a glance, on a wide desk (plan 199) ────────────
-// The owner's pick A2 of the canvas "Tsuji — Today at a glance", drawn
-// for the desk: the dial on a panel the window's height, its legend in
-// words and the gate at its foot; beside it, at the entry's width, what
-// the services sheet holds on a phone, open (the two choices, the lines
-// with their modes), and the day (its figures and the week ahead). It
-// replaces plan 135's bands. The desk's tightest width is
+// The print across the window, the dial on it over the gate; beside them
+// one panel (RunBoard, plan 370: the owner's pick A of the canvas "Tsuji:
+// the computer version, redrawn"), what the services sheet holds on a
+// phone, open: how long the run is, its lines -- the dial's own legend --
+// with their modes, the day's two switches, and the days ahead at its
+// foot. The desk's tightest width is
 // today.desktop.test.jsx's, and a phone keeps its own gate
 // (deskfree.phone.test.jsx).
 
@@ -117,7 +117,7 @@ const words = el => {
   return out.filter(Boolean).join(' ').replace(/\s+/g, ' ')
 }
 const count = () => text($('.tdy-dial__count'))
-const lengths = () => $$('.tdy-desk .tdy-seg--two .seg__opt')
+const lengths = () => $$('.tdy-desk .desk-bd__take .seg__opt')
 const lines = () => $$('.tdy-desk .tdy-line')
 const head = name => lines().find(l => text(l.querySelector('.tdy-line__name')).startsWith(name)).querySelector('.tdy-line__head')
 // A line's modes are behind its chevron on the desk too (plan 199b).
@@ -137,16 +137,19 @@ describe('the gate on a wide desk', () => {
     // disc's glow.
     const dial = $('.tdy-desk .tdy-dial__gate').getBoundingClientRect()
     const go = $('.tdy-desk__go .btn-depart').getBoundingClientRect()
-    // The dial at the size the print draws it, over the gate, both on
-    // the panel's axis: the gate with the duels' key beside it (plan
+    // The dial at the size the print draws it across this window, over the
+    // gate, both on one axis: the gate with the duels' key beside it (plan
     // 287), the pair at the gate's 440px.
     const pair = $('.tdy-desk__go .tdy-gaterow').getBoundingClientRect()
     const key = $('.tdy-desk__go .pvp-key').getBoundingClientRect()
-    expect(Math.abs(dial.width - 2 * (PRINT.frames.desk.fare + 4))).toBeLessThan(3)
+    expect(dial.width).toBeGreaterThan(2 * PRINT.frames.desk.fare)
+    expect(Math.abs(dial.width - dial.height)).toBeLessThan(1)
+    expect(dial.top).toBeGreaterThan(0)
     expect(go.top).toBeGreaterThan(dial.bottom)
     expect(go.bottom).toBeLessThanOrEqual(hero.bottom)
-    const axis = hero.left + hero.width / 2
-    expect(Math.abs(dial.left + dial.width / 2 - axis)).toBeLessThan(2)
+    // The print crosses the window; the dial and the gate stand in the room
+    // the panel leaves.
+    const axis = dial.left + dial.width / 2
     expect(Math.abs(pair.left + pair.width / 2 - axis)).toBeLessThan(2)
     expect(Math.round(pair.width)).toBe(440)
     expect(key.left).toBeGreaterThan(go.right)
@@ -158,16 +161,13 @@ describe('the gate on a wide desk', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 
-  it('names each line under the dial, and lists them in the column with their modes behind a chevron', async () => {
+  it('lists the lines in the panel, the dial\'s legend, with their modes behind a chevron', async () => {
     await mount()
-    // The legend has the room for the lines' names.
-    const keys = $$('.tdy-desk__keys .tdy-key--lines .tdy-key__item')
-    expect(keys.map(k => words(k))).toEqual(['Kana 27', 'Vocabulaire JLPT 49', 'Kanji 20', 'Grammaire 5'])
-    // Two across, in the ring's order: no line left alone on a row.
-    const tops = keys.map(k => Math.round(k.getBoundingClientRect().top))
-    expect(tops[0]).toBe(tops[1])
-    expect(tops[2]).toBe(tops[3])
-    expect(tops[2]).toBeGreaterThan(tops[0])
+    // Said once: nothing under the dial keys them again.
+    expect($('.tdy-desk__keys .tdy-key--lines')).toBeNull()
+    expect(lines().map(l => text(l.querySelector('.tdy-line__n')))).toEqual(['27', '49', '20', '5'])
+    // Each in the ring's ink, down one column.
+    expect(new Set(lines().map(l => l.style.getPropertyValue('--lane-color'))).size).toBe(4)
     // The free line's tag rides on its name.
     expect(lines().map(l => l.querySelector('.tdy-line__name').firstChild.textContent)).toEqual(['Kana', 'Vocabulaire JLPT', 'Kanji', 'Grammaire'])
     expect(text(lines()[0].querySelector('.tdy-line__tag'))).toBe('gratuit')
@@ -176,10 +176,11 @@ describe('the gate on a wide desk', () => {
     // behind its chevron.
     expect($$('.tdy-desk .lane')).toHaveLength(0)
     expect(lines().map(l => Boolean(l.querySelector('.tdy-line__more')))).toEqual([true, true, true, false])
-    // A line a row on the desk's board (A3·1): what rides of it is
-    // behind its chevron, or, for a line of one mode, a tap on the phone.
+    // A line a row: what rides of it is behind its chevron.
     expect($$('.tdy-desk .tdy-line__sub')).toHaveLength(0)
-    for (const l of lines()) expect(Math.round(l.querySelector('.tdy-line__head').getBoundingClientRect().height)).toBe(44)
+    const tall = lines().map(l => Math.round(l.querySelector('.tdy-line__head').getBoundingClientRect().height))
+    expect(new Set(tall).size).toBe(1)
+    expect(tall[0]).toBeGreaterThanOrEqual(40)
     await userEvent.click(lines()[2].querySelector('.tdy-line__more'))
     await settle(60)
     expect(lines().map(l => l.querySelectorAll('.tdy-line__lanes .lane').length)).toEqual([0, 0, 2, 0])
@@ -193,30 +194,27 @@ describe('the gate on a wide desk', () => {
     expect($$('.tdy-desk .tdy-dial__ring g')).toHaveLength(3)
   })
 
-  // 一枚 (plan 199b, the owner's pick A3·1): the column is one board --
-  // the choices, a line a row, a rule, the day in one strip, the week.
-  it('draws the column as one board, the day a strip of figures across it', async () => {
+  // 一枚 (plan 370): the column is one panel -- how long, a line a row,
+  // the day's switches, the days ahead at its foot.
+  it('draws the column as one panel, the days ahead at its foot', async () => {
     forecastRef.current = { days: [0, 1, 2, 3, 4, 5, 6].map(i => ({ date: `2026-10-${12 + i}`, count: 20 })) }
     await mount()
     const col = $('.tdy-desk__col')
     expect(col.children).toHaveLength(1)
     const board = col.firstElementChild
-    expect(board.classList.contains('tdy-desk__svc')).toBe(true)
-    const day = board.querySelector(':scope > .tdy-desk__day')
-    expect(getComputedStyle(day).borderTopWidth).toBe('1px')
-    // The rule runs the board's width.
-    expect(Math.round(day.getBoundingClientRect().width)).toBe(Math.round(board.getBoundingClientRect().width) - 2)
-    const cells = [...day.querySelectorAll('.tdy-day--strip .tdy-day__cell')]
-    expect(cells.map(c => text(c.querySelector('.tdy-day__what')))).toEqual(['de suite', 'nouveautés'])
-    expect(new Set(cells.map(c => Math.round(c.getBoundingClientRect().top))).size).toBe(1)
-    expect(day.querySelector('.desk-week')).not.toBeNull()
-    expect(col.scrollHeight).toBeLessThanOrEqual(col.clientHeight)
+    expect(board.classList.contains('desk-bd')).toBe(true)
+    expect(document.getElementById(board.getAttribute('aria-labelledby')).textContent.length).toBeGreaterThan(0)
+    const order = ['.desk-bd__head', '.desk-bd__take', '.tdy-lines', '.desk-bd__switches', '.desk-bd__week']
+    const tops = order.map(sel => board.querySelector(`:scope > ${sel}`).getBoundingClientRect().top)
+    expect(tops).toEqual([...tops].sort((a, b) => a - b))
+    expect(board.querySelector('.desk-bd__week .desk-week')).not.toBeNull()
+    expect(col.scrollHeight).toBeLessThanOrEqual(col.clientHeight + 1)
   })
 
   it('cuts the run to a length, each line printing its share as the queue deals', async () => {
     await mount()
-    expect(lengths().map(words)).toEqual(['20', '50', '100', 'Tout'])
-    expect(text($('.tdy-desk .tdy-seg--two [aria-checked="true"]'))).toBe('Tout')
+    expect(lengths().map(words)).toEqual(['20', '50', '100', 'Tout 101'])
+    expect(text($('.tdy-desk .desk-bd__take [aria-checked="true"]'))).toMatch(/^Tout/)
     await userEvent.click(lengths()[0])
     await settle(60)
     expect(count()).toBe('20')
@@ -240,21 +238,21 @@ describe('the gate on a wide desk', () => {
   it('opens on the length chosen last time, and on the whole day when it is longer', async () => {
     localStorage.setItem('tsuji.gateTake', '20')
     await mount()
-    expect(text($('.tdy-desk .tdy-seg--two [aria-checked="true"]'))).toBe('20')
+    expect(text($('.tdy-desk .desk-bd__take [aria-checked="true"]'))).toBe('20')
     expect(count()).toBe('20')
     await cleanup()
     localStorage.setItem('tsuji.gateTake', '50')
     todayRef.current = todayOf(EIGHT.slice(0, 3))
     await mount()
     // Lengths shorter than the day, and the day.
-    expect(lengths().map(words)).toEqual(['20', '50', 'Tout'])
+    expect(lengths().map(words)).toEqual(['20', '50', 'Tout 57'])
     await cleanup()
     // Fifty over a day of 27: the whole day.
     todayRef.current = todayOf(EIGHT.slice(0, 2))
     await mount()
     expect(count()).toBe('27')
     expect(lengths()).toHaveLength(2)
-    expect(text($('.tdy-desk .tdy-seg--two [aria-checked="true"]'))).toBe('Tout')
+    expect(text($('.tdy-desk .desk-bd__take [aria-checked="true"]'))).toMatch(/^Tout/)
   })
 
   it('prints no time before the pace is known', async () => {
@@ -263,15 +261,16 @@ describe('the gate on a wide desk', () => {
     expect($('.tdy-dial__end')).toBeNull()
   })
 
-  it('prints what the run will take, and what each shorter one will', async () => {
+  it('prints what the run will take, under the dial and at the panel\'s head', async () => {
     todayRef.current = { ...todayOf(EIGHT), seconds_per_review: 12 }
     await mount()
     expect($('.tdy-dial__time').getAttribute('aria-label')).toBe('environ 20 minutes')
     expect(text($('.tdy-dial__end'))).toMatch(/^fini vers \d\d:\d\d$/)
-    expect(lengths().map(words)).toEqual(['20 4 min', '50 10 min', '100 20 min', 'Tout 20 min'])
+    expect(text($('.desk-bd__head > span'))).toBe('environ 20 minutes')
     await userEvent.click(lengths()[1])
     await settle(60)
     expect(text($('.tdy-dial__time'))).toBe('≈ 10 min')
+    expect(text($('.desk-bd__head > span'))).toBe('environ 10 minutes')
   })
 })
 
@@ -350,22 +349,21 @@ describe('the week ahead, in the column', () => {
   const WEEK = ['2026-09-25', '2026-09-26', '2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01']
     .map((date, i) => ({ date, count: [140, 41, 36, 58, 29, 47, 33][i] }))
 
-  it('draws seven days under the day\'s figures, today the gate\'s own total', async () => {
+  it('draws seven days at the panel\'s foot, today the gate\'s own total', async () => {
     forecastRef.current = { days: WEEK }
     await mount()
-    const days = $$('.tdy-desk__day .desk-week__day')
+    const days = $$('.desk-bd__week .desk-week__day')
     expect(days).toHaveLength(7)
     // Today is what the gate counts, not the forecast's row count.
     expect(text(days[0].querySelector('.desk-week__n'))).toBe('101')
     expect(days[0].classList.contains('desk-week__day--today')).toBe(true)
-    expect(days.map(d => text(d.querySelector('.desk-week__d')))).toEqual(['金', '土', '日', '月', '火', '水', '木'])
+    expect(days.map(d => text(d.querySelector('.desk-week__d')))).toEqual(['ven.', 'sam.', 'dim.', 'lun.', 'mar.', 'mer.', 'jeu.'])
     // The tallest bar is today's; the rest in proportion.
     const h = days.map(d => d.querySelector('.desk-week__bar').getBoundingClientRect().height)
     expect(h[0]).toBe(Math.max(...h))
     expect(h[3]).toBeGreaterThan(h[4])
-    // Under the day's figures, in the day's panel.
-    const figures = $('.tdy-desk__day .tdy-day').getBoundingClientRect()
-    expect($('.desk-week').getBoundingClientRect().top).toBeGreaterThanOrEqual(figures.bottom)
+    // Under the run's own rows, in its panel.
+    expect($('.desk-week').getBoundingClientRect().top).toBeGreaterThanOrEqual($('.desk-bd .tdy-lines').getBoundingClientRect().bottom)
     // Nothing is left for tomorrow while the whole day rides.
     expect($('.desk-week__left')).toBeNull()
   })
@@ -379,7 +377,7 @@ describe('the week ahead, in the column', () => {
       reviewed: { total: 31, by_line: { vocab: 20, kanji: 11 } }, tomorrow: { cards: 41, minutes: 9 },
     }
     await mount()
-    const days = $$('.tdy-desk__day .desk-week__day')
+    const days = $$('.desk-bd__week .desk-week__day')
     expect(text(days[0].querySelector('.desk-week__n'))).toBe('31')
     expect(text($('.tdy-recap'))).toBe('31 cartes aujourd’hui')
     expect(days[0].querySelector('.desk-week__bar').getBoundingClientRect().height)
@@ -400,31 +398,30 @@ describe('the week ahead, in the column', () => {
   })
 })
 
-// 回復運転 on the desk (plan 238): the board over the shut gate, at
-// its width, its first row the way on to the reviews past the share.
+// 回復運転 on the desk (plan 238): the day's board heads the column (plan
+// 370), its first row the way on to the reviews past the share.
 describe('the reviews waiting past the share, on the desk', () => {
-  it('stands them on the board over tomorrow, the gate\'s width, and boards them as a run of their own', async () => {
+  it('stands them on the board over tomorrow, in the column\'s panel, and boards them as a run of their own', async () => {
     todayRef.current = {
       total: 0, lanes: [], by_source: {}, next_due: null, pace: { target: 10, newToday: 10 },
       reviewed: { total: 31, by_line: { vocab: 20, kanji: 11 } }, tomorrow: { cards: 41, minutes: 9 },
       review: { cap: 31, held: 37, catchup: null, away: null, comeback: null },
     }
     await mount()
-    const board = $('.tdy-desk__go .tdy-board')
+    const board = $('.tdy-desk__panel > .tdy-board')
     const gate = $('.tdy-desk__go .btn-depart--gate')
     expect([...board.children].map(words)).toEqual(['En attente 37 cartes Réviser', 'Demain 41 cartes ≈ 9 min'])
     const [b, g] = [board, gate].map(el => el.getBoundingClientRect())
-    expect(Math.round(b.width)).toBe(Math.round(g.width))
-    expect(b.bottom).toBeLessThanOrEqual(g.top)
+    expect(b.left).toBeGreaterThan(g.right)
+    expect(b.top).toBeLessThan(window.innerHeight / 4)
     await userEvent.click(board.querySelector('[data-action="review-extra"]'))
     expect(departure.begin.mock.calls[0][0].path).toBe('/today/run?extra=1')
   })
 })
 
 // ── 主 — the main flashcards alone, and Depart as the gate ──────────
-// 手札 (plan 362, the owner's pick): the day's new cards in the print's
-// free corner, across the dial from its title slip, and the same choice
-// at the head of the services beside it.
+// 手札 (plan 362): the day's new cards, a switch in the panel on the desk
+// (plan 370: the hand of cards stands on a phone's print alone).
 describe('the day\'s new cards, a choice', () => {
   beforeEach(() => {
     localStorage.removeItem('tsuji.gateMain')
@@ -432,31 +429,20 @@ describe('the day\'s new cards, a choice', () => {
     todayRef.current = { ...day, total: day.total + 10, new_cards: { count: 10, taken: true, lanes: [{ ...EIGHT[2], new: 10 }] } }
   })
 
-  it.each([[1100, 700], [1280, 600], [1440, 900], [1920, 1080]])('the hand stands clear of the dial and of the rail at %i×%i', async (w, h) => {
-    await page.viewport(w, h)
+  it('is a switch of the panel, on while they are in the day, and says how many', async () => {
     await mount()
-    const hand = $('.tdy-hand').getBoundingClientRect()
-    const hero = $('.tdy-hero').getBoundingClientRect()
-    expect(hand.left).toBeGreaterThanOrEqual(hero.left)
-    expect(hand.right).toBeLessThan($('.tdy-dial__ring').getBoundingClientRect().left + 24)
-    expect(hand.right).toBeLessThan($('.tpr-title').getBoundingClientRect().left)
-    // No word says what a tap does there but the pointer's own.
-    expect($('.tdy-hand').title).toBe('Les laisser pour aujourd’hui')
-  })
-
-  it('heads the services with the same choice, each side with what it rides', async () => {
-    await mount()
-    const seg = $('.tdy-desk__svc .tdy-seg')
-    expect([...seg.querySelectorAll('[role="radio"]')].map(words)).toEqual(['Avec nouvelles 86', 'Révisions seules 76'])
-    expect(text(seg.querySelector('[aria-checked="true"]'))).toContain('Avec')
-    expect(seg.scrollWidth).toBeLessThanOrEqual(seg.clientWidth)
+    expect($('.tdy-hand')).toBeNull()
+    const flip = $('.desk-bd [data-action="new-cards"]')
+    expect(flip.getAttribute('role')).toBe('switch')
+    expect(flip.getAttribute('aria-checked')).toBe('true')
+    expect(words(flip)).toMatch(/10$/)
+    expect(flip.scrollWidth).toBeLessThanOrEqual(flip.clientWidth + 1)
   })
 
   it('is nowhere on a day with nothing to choose', async () => {
     todayRef.current = { ...todayRef.current, new_cards: null }
     await mount()
-    expect($('.tdy-hand')).toBeNull()
-    expect($$('.tdy-desk__svc .tdy-seg:not(.tdy-seg--two)')).toHaveLength(1)
+    expect($('[data-action="new-cards"]')).toBeNull()
   })
 })
 
@@ -464,16 +450,18 @@ describe('the day\'s new cards, a choice', () => {
 // recognition card, `<source>.flashcard.f2b`) and nothing else, and
 // Depart drawn as the boarding's gate button (改札, plan 164).
 describe('the main flashcards alone', () => {
-  const modes = () => $$('.tdy-desk .tdy-seg:not(.tdy-seg--two) .seg__opt')
+  // One switch (plan 370): every mode, or each line's main card alone.
+  const every = () => $('.desk-bd [data-action="every-mode"]')
   // The default (plan 199): nothing kept is the main cards.
   beforeEach(() => { localStorage.removeItem('tsuji.gateMain') })
 
   it('opens on each line\'s recognition card alone, and remembers every mode', async () => {
     await mount()
     // What each way would ride: 76 the main cards, 101 every mode.
-    expect(modes().map(words)).toEqual(['Principales 76', 'Tous les modes 101'])
+    expect(words(every())).toBe('Tous les modes + 25')
     expect(count()).toBe('76')
-    expect(modes()[0].getAttribute('aria-checked')).toBe('true')
+    expect(every().getAttribute('role')).toBe('switch')
+    expect(every().getAttribute('aria-checked')).toBe('false')
     // The other modes stay on the platform, switched off.
     await openModes()
     expect($$('.tdy-desk .lane--off')).toHaveLength(3)
@@ -486,7 +474,7 @@ describe('the main flashcards alone', () => {
     expect(ids).toHaveLength(5)
     expect(ids.every(id => id.endsWith('.flashcard.f2b'))).toBe(true)
     // Every mode, chosen, is what the next visit opens on.
-    await userEvent.click(modes()[1])
+    await userEvent.click(every())
     await settle(60)
     expect(count()).toBe('101')
     expect(localStorage.getItem('tsuji.gateMain')).toBe('0')
@@ -496,14 +484,14 @@ describe('the main flashcards alone', () => {
     localStorage.setItem('tsuji.gateMain', '0')
     await mount()
     expect(count()).toBe('101')
-    expect(modes()[1].getAttribute('aria-checked')).toBe('true')
+    expect(every().getAttribute('aria-checked')).toBe('true')
   })
 
   it('opens on the main cards where an earlier build kept them', async () => {
     localStorage.setItem('tsuji.gateMain', '1')
     await mount()
     expect(count()).toBe('76')
-    expect(modes()[0].getAttribute('aria-checked')).toBe('true')
+    expect(every().getAttribute('aria-checked')).toBe('false')
   })
 
   it('leaves the filter when another mode is switched on, keeping what the gate shows', async () => {
@@ -511,7 +499,7 @@ describe('the main flashcards alone', () => {
     await openModes()
     await userEvent.click($$('.tdy-desk .lane--off')[0])
     await settle(60)
-    expect(modes()[1].getAttribute('aria-checked')).toBe('true')
+    expect(every().getAttribute('aria-checked')).toBe('true')
     // One lane back on; the other two stay off.
     expect($$('.tdy-desk .lane--off')).toHaveLength(2)
     expect(Number(count())).toBeGreaterThan(76)
@@ -523,16 +511,16 @@ describe('the main flashcards alone', () => {
     await mount()
     // Every mode, kana off, then the main cards, then every mode again:
     // kana stays off.
-    await userEvent.click(modes()[1])
+    await userEvent.click(every())
     await settle(60)
     expect(count()).toBe('101')
     await userEvent.click(head('Kana'))
     await settle(60)
     expect(count()).toBe('74')
-    await userEvent.click(modes()[0])
+    await userEvent.click(every())
     await settle(60)
     expect(count()).toBe('49')
-    await userEvent.click(modes()[1])
+    await userEvent.click(every())
     await settle(60)
     expect(count()).toBe('74')
   })

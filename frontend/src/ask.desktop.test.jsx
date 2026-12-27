@@ -118,20 +118,14 @@ const field = () => $('.desk-ask__field')
 const turns = () => $$('.desk-ask__turn')
 
 describe('the asking in a sentence run', () => {
-  it('stands sealed in the run\'s panel until the answer is graded', async () => {
+  it('stands under the breakdown once the answer is graded, never before', async () => {
     await reading()
     await settle(300)
-    const panel = $('.desk-run__left .desk-sentences')
-    expect(panel.querySelector(':scope > .desk-ask')).not.toBeNull()
-    expect(field().disabled).toBe(true)
-    expect($('.desk-ask__hint').textContent).toBe('Les questions s’ouvrent une fois ta réponse notée.')
-    // No list of lines above it (2026-11-29): the asking takes the
-    // panel down to the rhythm.
-    expect(panel.querySelector('.desk-sentences__list')).toBeNull()
-    const asking = panel.querySelector('.desk-ask').getBoundingClientRect()
-    const rhythm = panel.querySelector('.desk-rhythm').getBoundingClientRect()
-    expect(asking.bottom).toBeLessThanOrEqual(rhythm.top + 1)
+    // Sealed with the page beside the card, which is not there yet.
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
     await grade('denki')
+    const [asking, bkd] = [$('.desk-run__side .desk-ask'), $('.desk-run__side .bkd')].map(el => el.getBoundingClientRect())
+    expect(asking.top).toBeGreaterThanOrEqual(bkd.bottom)
     expect(field().disabled).toBe(false)
     expect(field().placeholder).toBe('Ta question…')
     expect(askCalls()).toHaveLength(0)

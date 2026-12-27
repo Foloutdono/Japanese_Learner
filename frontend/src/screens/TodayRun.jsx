@@ -9,11 +9,10 @@ import { SideLookup } from '../components/analysis/SideLookup'
 import { GrammarLessonSheet } from '../components/study/GrammarLesson'
 import { GrammarGate } from '../components/study/GrammarGate'
 import { GlyphGate, glyphGated } from '../components/study/GlyphGate'
-import { TourRoute, TourLedger } from '../components/study/TourPanels'
+import { TourAsk, TourLedger, TourStops } from '../components/study/TourPanels'
 import { useAsk } from '../hooks/useAsk'
 import { useGrammarCardAsk } from '../hooks/useGrammarCardAsk'
 import { useDesk } from '../hooks/useDesk'
-import { CardPanel } from '../components/study/CardPanel'
 import { BuildEntry, GrammarTiles } from '../components/study/GrammarPlate'
 import { useBuild } from '../hooks/useBuild'
 import { Loading } from '../components/ui/Loading'
@@ -508,12 +507,14 @@ export default function TodayRun({ session }) {
       remaining={desk || length == null ? remaining : `${cleared} / ${length}`}
       // The speak-on-reveal switch for a card that says a sentence, in
       // the head as GrammarRun keeps it.
-      aside={card && !gated && speaksSentence ? <SpeakToggle variant="head" /> : undefined}
+      aside={card && !gated && speaksSentence ? <SpeakToggle /> : undefined}
       toast={gates.xpToast}
       onToastDone={gates.toastDone}
       records
-      panel={touring ? <TourRoute point={lessonOf(card)} view={tourView} ask={asking} />
-        : card && !glyphing ? <CardPanel card={card} remaining={remaining} keys={structureKey === 'kanji' && renderer === RENDER.TYPE ? 'readings' : undefined} /> : null}
+      panel={touring ? <TourAsk view={tourView} ask={asking} /> : null}
+      card={touring || glyphing ? null : nc}
+      keys={structureKey === 'kanji' && renderer === RENDER.TYPE ? 'readings' : undefined}
+      trip={length ? { done: cleared, of: length } : null}
       done={done}
       side={error && !card ? null : (
         <SideLookup lookup={comparing} onExit={closeCompared} session={session}>
@@ -532,6 +533,7 @@ export default function TodayRun({ session }) {
 
         {card && gated && (
           <div className="gl-gate">
+            {desk && touring && <TourStops point={lessonOf(card)} view={tourView} />}
             <GrammarGate
               point={lessonOf(card)}
               session={session}
@@ -563,8 +565,7 @@ export default function TodayRun({ session }) {
                 with no hint to offer. */}
             <HintBar
               available={availableHints} active={activeHints}
-              onToggle={toggleHint} disabled={gates.locked} speaks={speaksWord}
-              personalize={hasStrip(card) ? lineOf(card) : null} session={session}
+              onToggle={toggleHint} disabled={gates.locked}
             />
 
             <CardTransition

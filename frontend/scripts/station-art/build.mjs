@@ -1,4 +1,4 @@
-// 版画 — the station's pictures, built (plan 368).
+// 版画 — the station's pictures, built (plan 369).
 //
 //   cd frontend && node scripts/station-art/build.mjs [--only=views,papers,patterns]
 //
@@ -34,7 +34,7 @@ mkdirSync(OUT, { recursive: true })
 // The gates' views, and where the desk's window opens on each: a phone sees
 // the whole print; the desk a band of it, drawn at the desk's own size, with
 // Fuji at its head and the water at its foot (units from the print's top).
-const VIEWS = { river: 366, station: 338, lake: 342, torii: 348 }
+const VIEWS = { river: 366, station: 338, lake: 342, torii: 296 }
 const SEASONS = ['spring', 'summer', 'autumn', 'winter']
 const HOURS = ['night', 'day']
 // Where the train is on its run when the picture is taken.

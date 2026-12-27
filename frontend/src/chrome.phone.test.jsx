@@ -180,7 +180,7 @@ describe('the HUD', () => {
     // passes under. The bar's edge is one line in a cast of the panel's
     // own ink, the HUD's is its foot, drawn with no journey to fill it.
     // The bar throws a shadow up at the content; the HUD throws none, since
-    // it is the head of the sky the view is wiped with (plan 368).
+    // it is the head of the sky the view is wiped with (plan 369).
     const bar = document.querySelector('.tabbar')
     expect(getComputedStyle(bar).borderTopWidth).toBe('1px')
     const foot = hud.querySelector('.hud__line')
@@ -297,7 +297,7 @@ describe('the tab bar', () => {
     const on = bar.querySelector('.tab--on')
     expect(on.getAttribute('aria-current')).toBe('page')
     expect(on.dataset.tab).toBe('learn')
-    // Lit, in the metal's own light (plan 368).
+    // Lit, in the metal's own light (plan 369).
     bar.style.setProperty('caret-color', 'var(--gate-gold-lit)')
     expect(getComputedStyle(on).color).toBe(getComputedStyle(bar).caretColor)
     expect(getComputedStyle(on, '::before').height).toBe('2px')
@@ -443,7 +443,7 @@ describe('the bar', () => {
     expect(plate.querySelector('h1.bar__title').textContent).toBe('Kanji')
     const stripe = getComputedStyle(plate.querySelector('.bar__stripe'))
     expect(stripe.height).toBe('3px')
-    // From the line's colour, gone by the far end (plan 368).
+    // From the line's colour, gone by the far end (plan 369).
     plate.style.setProperty('caret-color', 'var(--line-kanji)')
     expect(stripe.backgroundImage).toMatch(/^linear-gradient\(90deg/)
     expect(stripe.backgroundImage).toContain(getComputedStyle(plate).caretColor)

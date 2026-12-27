@@ -1,4 +1,4 @@
-// 和柄 — the patterns a line's plate is printed with (plan 368): each a tile
+// 和柄 — the patterns a line's plate is printed with (plan 369): each a tile
 // of white lines, laid over the line's pigment in the stylesheet
 // (--line-pattern). Drawn from their constructions, so a tile meets itself
 // on every side.

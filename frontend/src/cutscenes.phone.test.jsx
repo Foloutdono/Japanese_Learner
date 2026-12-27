@@ -268,7 +268,7 @@ describe('the gate stands up close and parts like the door (plan 253)', () => {
   })
 
   // By day the pigments are deep and carry kinari; by night they are lit
-  // (plan 368) and carry the dark ink the gold does.
+  // (plan 369) and carry the dark ink the gold does.
   it('inks the name in kinari on the lines that carry it, and dark on gold', async () => {
     document.documentElement.setAttribute('data-theme', 'light')
     try {

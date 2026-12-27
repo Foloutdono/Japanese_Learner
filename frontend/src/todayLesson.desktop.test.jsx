@@ -109,15 +109,16 @@ describe('a lesson\'s compare row in the day\'s run on the desk', () => {
     await settle(400)
     expect($('[role="dialog"]')).toBeNull()
     expect(side.querySelector('.desk-entry .dict-plate__word').textContent).toBe('〜ないでください')
-    // The session panel steps aside, kept mounted for the way back.
-    expect(side.querySelector('.desk-sealed').closest('[hidden]')).not.toBeNull()
+    // The page opens on it, beside the lesson.
+    expect(getComputedStyle(side).display).toBe('flex')
+    expect(side.getBoundingClientRect().width).toBeGreaterThan(300)
     // The lesson being read stays where it was.
     expect($('.gl--gate .dict-plate__word').textContent).toBe('〜てください')
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
     await settle()
     expect(side.querySelector('.desk-entry')).toBeNull()
-    expect(side.querySelector('.desk-sealed').closest('[hidden]')).toBeNull()
+    expect(getComputedStyle(side).display).toBe('none')
     expect($('.gl--gate')).not.toBeNull()
     expect($('.platforms-probe')).toBeNull()
   })

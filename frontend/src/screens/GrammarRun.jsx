@@ -15,7 +15,7 @@ import {
 } from '../components/study/GrammarPieces'
 import { GrammarLessonSheet } from '../components/study/GrammarLesson'
 import { GrammarGate } from '../components/study/GrammarGate'
-import { TourRoute, TourLedger } from '../components/study/TourPanels'
+import { TourAsk, TourLedger, TourStops } from '../components/study/TourPanels'
 import { useAsk } from '../hooks/useAsk'
 import { useGrammarCardAsk } from '../hooks/useGrammarCardAsk'
 import { AskEntry } from '../components/study/AskPage'
@@ -31,7 +31,6 @@ import { Loading } from '../components/ui/Loading'
 import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { SideLookup } from '../components/analysis/SideLookup'
 import { useDesk } from '../hooks/useDesk'
 import { CardTransition } from '../components/study/CardTransition'
@@ -352,12 +351,13 @@ export default function GrammarRun({ session }) {
       // the head, as the sentence runs keep it, rather than in a row of
       // its own over a Choisir that has no hint to stand beside and no
       // height to spare on a short desk.
-      aside={saysSentence ? <SpeakToggle variant="head" /> : undefined}
+      aside={saysSentence ? <SpeakToggle /> : undefined}
       toast={gates.xpToast}
       onToastDone={gates.toastDone}
       records
       progress={progress}
-      panel={touring ? <TourRoute point={lessonOf(card)} view={tourView} ask={asking} /> : card ? <CardPanel card={card} /> : null}
+      panel={touring ? <TourAsk view={tourView} ask={asking} /> : null}
+      card={touring ? null : card}
       done={done}
       side={error && !card ? null : (
         <SideLookup lookup={comparing} onExit={closeCompared} session={session}>
@@ -374,6 +374,7 @@ export default function GrammarRun({ session }) {
 
         {card && !loading && gated && (
           <div className="gl-gate">
+            {desk && touring && <TourStops point={lessonOf(card)} view={tourView} />}
             <GrammarGate
               point={lessonOf(card)}
               session={session}
@@ -389,7 +390,7 @@ export default function GrammarRun({ session }) {
         {card && !loading && !gated && (
           <>
             <HintBar available={availableHints} active={activeHints}
-                     onToggle={toggleHint} disabled={gates.locked} session={session} />
+                     onToggle={toggleHint} disabled={gates.locked} />
 
             <CardTransition
               className="grammar-card-boost"

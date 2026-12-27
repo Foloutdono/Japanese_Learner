@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from '../../LangContext'
 import cards from '../../testing/grammarLadder.json'
@@ -8,18 +7,16 @@ import '../../index.css'
 
 // ── Speak on reveal ─────────────────────────────────────────────
 // A kana or vocab card says its word when it is revealed, a grammar,
-// reading or translation card its sentence; the speaker switch beside
-// the hints (or in a sentence run's head; on a phone, behind the head's
-// three dots, RunHead.phone.test.jsx) stops it, for every run, and
-// the choice is kept. What is pinned: the switch stands where a card
-// speaks even with no hint to offer, a tap turns it off and keeps that,
+// reading or translation card its sentence; the speaker switch in a run's
+// head (behind its menu where it has one, RunHead.phone.test.jsx) stops
+// it, for every run, and the choice is kept. What is pinned: a tap turns it
+// off and keeps that,
 // off means the reveal says nothing, and a run's next card says nothing
 // before its own reveal.
 
 const speakSentence = vi.fn()
 vi.mock('../../lib/audio', async (o) => ({ ...(await o()), speakSentence: (...a) => speakSentence(...a), playToggle: vi.fn() }))
 
-const { default: HintBar } = await import('./HintBar')
 const { default: SpeakToggle } = await import('./SpeakToggle')
 const { useRevealSpeech } = await import('../../hooks/useRevealSpeech')
 const { grammarSentence } = await import('../../domain/cardShape')
@@ -73,26 +70,6 @@ afterEach(() => {
 })
 
 describe('the switch', () => {
-  it('stands last beside the hints, and alone on a card that speaks with none to offer', async () => {
-    // The row is the desk's (plan 361).
-    await page.viewport(1280, 800)
-    const withHints = (await mount(
-      <HintBar available={['indice_3', 'indice_1']} active={[]} onToggle={() => {}} speaks />,
-    )).container
-    const buttons = [...withHints.querySelectorAll('.study-assist button')]
-    expect(buttons).toHaveLength(3)
-    expect(buttons.at(-1).dataset.action).toBe('speak-on-reveal')
-
-    const alone = (await mount(<HintBar available={[]} active={[]} onToggle={() => {}} speaks />)).container
-    expect(alone.querySelectorAll('.study-assist button')).toHaveLength(1)
-    await page.viewport(414, 896)
-  })
-
-  it('is not offered on a card that says nothing', async () => {
-    const root = (await mount(<HintBar available={[]} active={[]} onToggle={() => {}} />)).container
-    expect(root.querySelector('.study-assist')).toBeNull()
-  })
-
   it('is on until tapped, then off, and the choice is kept', async () => {
     const root = (await mount(<SpeakToggle />)).container
     const button = root.querySelector('[data-action="speak-on-reveal"]')
@@ -106,8 +83,8 @@ describe('the switch', () => {
     expect(localStorage.getItem('jp-app-speak-on-reveal')).toBe('0')
   })
 
-  it("wears the run head's icon switch in a sentence run", async () => {
-    const root = (await mount(<SpeakToggle variant="head" />)).container
+  it("is the run head's icon switch", async () => {
+    const root = (await mount(<SpeakToggle />)).container
     expect(root.querySelector('.btn-icon-toggle.btn-icon-toggle--on')).not.toBeNull()
   })
 })

@@ -198,7 +198,7 @@ async function settled(container) {
 // The card's own 1px bottom border sits between the strip's border box
 // and the card's — anything past that is dead space.
 const BORDER = 1.5
-// A study card is a print (plan 368): its margin stands between the paper's
+// A study card is a print (plan 369): its margin stands between the paper's
 // edge and all that is printed on it, the strip included.
 const rimOf = card => parseFloat(getComputedStyle(card).getPropertyValue('--card-rim')) || 0
 

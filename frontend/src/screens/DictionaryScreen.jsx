@@ -54,6 +54,8 @@ import { LEVEL_COLORS } from '../components/dictionary/levelColors'
 import { FuriganaParts } from '../components/study/Readings'
 import { pickPlateReadings } from '../domain/readingPick'
 import { cardProgress } from '../domain/cardProgress'
+import { Way, Ways } from '../components/station/Ways'
+import { DeskHead } from '../components/chrome/DeskHead'
 import { Leave, DeskCrumb } from '../components/chrome/Bar'
 import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
@@ -183,7 +185,10 @@ export default function DictionaryScreen({ session }) {
 	// and are state from then on — the address is not rewritten as the
 	// learner moves between chips. Anything unrecognised is the default.
 	const [sp] = useSearchParams()
-	const initialCategory = (CATEGORIES.some(([key]) => key === sp.get('category')) || sp.get('category') === FAVORITES)
+	// A query asked from a page's head (plan 370, chrome/HeadSearch): a lone
+	// kanji is looked for among the kanji, anything else among the words.
+	const [asked] = useState(useLocation().state?.query ?? '')
+	const initialCategory = asked ? (/^\p{Script=Han}$/u.test(asked) ? 'kanji' : 'vocab') : (CATEGORIES.some(([key]) => key === sp.get('category')) || sp.get('category') === FAVORITES)
 		? sp.get('category') : 'kanji'
 	const initialLevel = LEVELLED.includes(initialCategory) && LEVELS.includes(sp.get('level')) ? sp.get('level') : null
 	// 予熱 (plan 292): the catalogue as the gate opens on it -- kanji, every
@@ -192,7 +197,7 @@ export default function DictionaryScreen({ session }) {
 	// asked again quietly behind it, with no loading line over it.
 	const opening = GATE_PATHS.catalogue(lang)
 	const [warmed] = useState(() => (
-		initialCategory === 'kanji' && !initialLevel ? lastCachedJson(opening, session) : undefined
+		initialCategory === 'kanji' && !initialLevel && !asked ? lastCachedJson(opening, session) : undefined
 	))
 
 	// The plate's add-to-deck roundel (a grammar entry's one action)
@@ -207,7 +212,7 @@ export default function DictionaryScreen({ session }) {
 	const favorites = useFavorites(session)
 
 	const [mode, setMode]             = useState('search') // 'search' | 'radical'
-	const [query, setQuery]           = useState('')
+	const [query, setQuery]           = useState(asked)
 	const [category, setCategory]     = useState(initialCategory) // 'kanji' | 'vocab' | 'grammar' | 'hiragana' | 'katakana'
 	// The JLPT level the grammar collection is narrowed to; null is every level.
 	const [level, setLevel]           = useState(initialLevel)
@@ -250,6 +255,8 @@ export default function DictionaryScreen({ session }) {
 	const debounceRef = useRef(null)
 	const observerRef = useRef(null)
 	const sentinelRef = useRef(null)
+	// 机: the left page, whose scroll the catalogue is read in.
+	const listRef     = useRef(null)
 	const searchRef   = useRef(null)
 	// The latest page-0 request's number. Two searches in flight can
 	// answer out of order — a slow "た" landing after a fast "たべ" — and
@@ -278,7 +285,7 @@ export default function DictionaryScreen({ session }) {
 
 
 	useEffect(() => {
-		fetchPage(0, '', category, null, level, Boolean(warmed))
+		fetchPage(0, query, category, null, level, Boolean(warmed))
 		if (!radicalGroups) loadRadicalGrid()
 	}, [])
 
@@ -296,10 +303,10 @@ export default function DictionaryScreen({ session }) {
 		function onKey(e) {
 			if (e.metaKey || e.ctrlKey || e.altKey || dialogOpen()) return
 			const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable
-			// ↓ from the search field steps into the catalogue, on the
-			// open tile (plan 123): the grid is one tab stop, walked by key.
+			// ↓ from the search field steps into the words, on the open
+			// one (plan 123): the list is one tab stop, walked by key.
 			if (e.key === 'ArrowDown' && isDesk() && e.target === searchRef.current && !composing(e)) {
-				const tile = document.querySelector('.dict-grid > [tabindex="0"]')
+				const tile = document.querySelector('.desk-words > [tabindex="0"]')
 				if (tile) {
 					e.preventDefault()
 					tile.focus()
@@ -347,7 +354,7 @@ export default function DictionaryScreen({ session }) {
 	// A tile chosen from the keyboard is brought into view.
 	useEffect(() => {
 		if (!desk || !selected) return
-		document.querySelector('.dict-entry-card--selected')?.scrollIntoView?.({ block: 'nearest' })
+		listRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest' })
 	}, [desk, selected])
 
 	useEffect(() => {
@@ -730,9 +737,9 @@ export default function DictionaryScreen({ session }) {
 	// 案内 — once the first page of the catalogue has painted (plan 100).
 	const guide = useGuide('dictionary', !loading && results.length > 0)
 
-	// 机 (plan 128): the entry's column, stood beside the whole catalogue
-	// rather than inside the results (DeskColumns). Below the desk the
-	// results still carry their own dock, the sheet it becomes there.
+	// 机: the entry's page, across from the whole catalogue (plan 370). Below
+	// the desk the results still carry their own dock, the sheet it becomes
+	// there.
 	const dock = desk && selected && !showingRadicalGrid && (
 		<DetailDock
 			entry={selected}
@@ -744,6 +751,324 @@ export default function DictionaryScreen({ session }) {
 		/>
 	)
 
+	// ── The console (canvas) ──
+	// The five collections as chips in their own line colours, and
+	// the field itself across the bottom with the count in its slot
+	// — the dots stand in for the figure until it exists (plan 067)
+	// — and, at the field's trailing edge, the 部 index under the
+	// kanji collection (a word can span several radicals, and kana
+	// have none at all).
+	//
+	// The index was a sixth chip in the row above, where it read as
+	// a sixth collection — a shelf beside the kanji rather than a
+	// second way of reading the one already chosen — and where it
+	// put a control that appears under one collection into the row
+	// you pick the collection FROM, so that row changed length as
+	// you moved along it. It is a toggle in the field now, which is
+	// where the other way of asking the same question already
+	// lives.
+	const collections = (
+		<Chips label={t.dictCollections} className="dict-collections" guide="dict.chips">
+			{CATEGORIES.map(([key, label, color]) => (
+				<Chip key={key} on={category === key} color={color} onClick={() => switchCategory(key)}>
+					{label}
+				</Chip>
+			))}
+			{/* The shelf, last on the row (plan 093). It wears no
+			    line pigment: the five are places and this one is the
+			    learner's (DESIGN.md, "Three families"), so its on
+			    state washes in the ambient ink instead. The star is
+			    its glyph, drawn rather than set — the roundel a
+			    section chip carries is for a character. */}
+			<Chip
+				className="dict-fav-chip"
+				on={isShelf}
+				color="var(--text-primary)"
+				onClick={() => switchCategory(FAVORITES)}
+			>
+				<StarIcon size={12} filled={isShelf} />
+				{t.dictFavorites}
+			</Chip>
+		</Chips>
+	)
+	// The levels, under the three collections filed on them
+	// (LEVELLED). The JLPT level is the axis the whole
+	// catalogue is already ordered by, and every one of the
+	// three is a long wall without it: 355 grammar points,
+	// 13,131 characters, 220,865 words. A second row of the
+	// same chips, not a second control: each level in its own
+	// tint (the catalogue cards' badge), "all" in 辞書's.
+	//
+	// Not anywhere in the radical MODE, grid or results:
+	// that index is the complete one, deck and pool in stroke
+	// order, and it is not a thing a level can cut (see
+	// fetchPage). Hidden rather than shown-and-inert — a chip
+	// that narrowed nothing would be the smaller problem; the
+	// larger one is that switchLevel refetches without a
+	// radical, so a level picked over a radical's results
+	// would silently drop the radical.
+	const levels = LEVELLED.includes(category) && mode !== 'radical' && (
+		<Chips label={t.dictLevels} className="dict-levels">
+			<Chip on={level == null} color={DICTIONARY_COLOR} onClick={() => switchLevel(null)}>
+				{t.dictLevelAll}
+			</Chip>
+			{LEVELS.map(lvl => (
+				<Chip key={lvl} on={level === lvl} color={LEVEL_COLORS[lvl]} onClick={() => switchLevel(lvl)}>
+					{lvl}
+				</Chip>
+			))}
+		</Chips>
+	)
+	// How the query is read: how strictly (a whole word, the
+	// start of one, anywhere) and where (everything, the
+	// Japanese alone, the meaning alone). Two groups on one row
+	// under the same hairline as the levels, opened from the
+	// toggle in the field (searchToggle below).
+	const searchOptions = optsOpen && hasSearchOpts && (
+		<div className="dict-search-opts">
+			<Chips label={t.dictMatch}>
+				{MATCHES.map(key => (
+					<Chip key={key} on={searchOpts.match === key} color={DICTIONARY_COLOR} onClick={() => switchSearchOpt('match', key)}>
+						{t.dictMatchOptions[key]}
+					</Chip>
+				))}
+			</Chips>
+			<Chips label={t.dictField}>
+				{FIELDS.map(key => (
+					<Chip key={key} on={searchOpts.field === key} color={DICTIONARY_COLOR} onClick={() => switchSearchOpt('field', key)}>
+						{t.dictFieldOptions[key]}
+					</Chip>
+				))}
+			</Chips>
+		</div>
+	)
+	// The FIELD is hidden while browsing the plain radical grid
+	// (there is nothing to type at an index of 214 glyphs, and
+	// what would be typed is not what a radical is filed under)
+	// and shown again once a radical is picked, to narrow its
+	// characters further. The ROW stays either way, because the
+	// toggle is in it and is the only way back out; it holds the
+	// toggle alone, riding the trailing edge the way a lone
+	// action rides row 1's. The whole row is hidden for the
+	// syllabary categories: nothing to search on a fixed chart,
+	// and no radical to read a kana by.
+	//
+	// The count slot holds a figure, not a wait: while a search is in
+	// flight it says nothing rather than running three gold dots
+	// beside the placeholder, where they read as a stray second
+	// loader. The one wait for this moment is ResultsSection's
+	// <Loading /> under the console. On a narrow screen it is not
+	// printed at all (index.css, .console__toggle): the figure is
+	// the first thing to give when the row runs out of room, and
+	// the toggle beside it is a control.
+	//
+	// No autoFocus: the field used to take focus on arrival, and
+	// on a phone that opens the keyboard over the catalogue the
+	// learner came to look at. The screen is a shelf to browse at
+	// least as often as a box to type in, so the one thing it did
+	// on arrival was hide itself. Both ways in are unchanged — tap
+	// the field, or press "/" (the keyboard effect above).
+	const field = !isSyllabary && !isShelf && (
+		<ConsoleIndex
+			field={!showingRadicalGrid}
+			inputRef={searchRef}
+			value={query}
+			onChange={onSearch}
+			onClear={() => onSearch({ target: { value: '' } })}
+			placeholder={mode === 'radical' ? t.dictionaryPlaceholderRadical
+				: category === 'grammar' ? t.dictionaryPlaceholderGrammar
+				: t.dictionaryPlaceholder}
+			clearLabel={t.close}
+			count={loading ? null : t.dictionaryResults(total)}
+			toggle={<>
+				{/* The search options' door. Lit while the row is
+				    open, and while a setting is not the default even
+				    with the row folded, so a stricter or looser
+				    search never hides behind a closed toggle. */}
+				{hasSearchOpts && (
+					<Chip
+						className="console__toggle dict-opts-toggle"
+						on={optsOpen || searchOptsSet}
+						aria-expanded={optsOpen}
+						color={DICTIONARY_COLOR}
+						title={t.dictSearchOptions}
+						aria-label={t.dictSearchOptions}
+						data-guide="dict.options"
+						onClick={() => { playUi('click-mode-selection'); setOptsOpen(open => !open) }}
+					>
+						<SlidersIcon size={16} />
+					</Chip>
+				)}
+				{category === 'kanji' && (
+				/* The glyph alone. 部 is the name of the thing —
+				   DESIGN.md, "a body that names itself" — and the
+				   word beside it bought nothing a learner reading a
+				   kanji dictionary does not already have, at the
+				   price of two thirds of the field it stands in.
+				   The name is still there for a pointer (title) and
+				   for a screen reader (aria-label), which are the
+				   two readers the glyph does not serve. */
+				<Chip
+					className="console__toggle dict-radical-toggle"
+					on={mode === 'radical'}
+					color={DICTIONARY_COLOR}
+					title={t.dictModeRadical}
+					aria-label={t.dictModeRadical}
+					onClick={() => (mode === 'radical' ? switchToSearchMode() : switchToRadicalMode())}
+				>
+					<span lang="ja" aria-hidden="true">部</span>
+				</Chip>
+				)}
+			</>}
+		/>
+	)
+
+	// もしかして — the search answered a question the learner did
+	// not quite ask: what they typed found nothing, so it was
+	// retried against the nearest word this catalogue holds
+	// (backend study/search_match.py). Saying so is not optional.
+	// A page of results for a word nobody typed, with no line to
+	// explain it, is a dictionary that looks like it cannot spell.
+	// One line, the corrected word in ink, and no "did you mean?"
+	// — the correction has already happened; offering it as a
+	// question would be asking about something already done.
+	const correction = corrected && !loading && (
+		<p className="dict-corrected" role="status">
+			{t.dictCorrectedFor} <b>{corrected}</b>
+		</p>
+	)
+	// Selected-radical header — one rail: the way back, the radical
+	// itself in the line's ink, its number and stroke count as the
+	// tracked caption, the kanji it files at the far end, one
+	// hairline under all of it. No title of its own; the glyph is
+	// the name (DESIGN.md, "a body that names itself").
+	const radicalHead = mode === 'radical' && selectedRadical != null && (() => {
+		const r = radicalByNumber[selectedRadical]
+		const strokes = r ? `${r.strokes} ${r.strokes === 1 ? t.dictStrokeSingular : t.dictStrokesPlural}` : null
+		const number = t.dictRadicalNumber ? t.dictRadicalNumber(selectedRadical) : `radical #${selectedRadical}`
+		// On the desk the way back is a crumb over the header
+		// (plan 115), as it is over every other page.
+		const back = <Leave onClick={backToRadicalGrid}>{t.dictBackToRadicals}</Leave>
+		return (
+			<>
+			{desk && <DeskCrumb leave={back} />}
+			<div className="dict-radical-header">
+				{desk ? null : back}
+				<span className="dict-radical-header__mark">
+					<span className="dict-radical-header__glyph" lang="ja">{r?.char ?? '?'}</span>
+					<span className="dict-radical-header__cap">{strokes ? `${number} · ${strokes}` : number}</span>
+					{r && <span className="dict-radical-header__tally">{r.count}</span>}
+				</span>
+			</div>
+			</>
+		)
+	})()
+	// The radical picker, or the results (a search's, or a radical's kanji).
+	const catalogue = showingRadicalGrid ? (
+		<RadicalGrid
+			groups={radicalGroups}
+			loading={loadingRadicals}
+			onPick={pickRadical}
+			t={t}
+		/>
+	) : isSyllabary ? (
+		<SyllabaryGrid
+			results={results}
+			loading={loading}
+			selected={selected}
+			setSelected={pickEntry}
+			onRadicalClick={jumpToRadical}
+			onKanjiClick={char => openEntry(char, 'kanji')}
+			onVocabClick={(k, r) => openEntry(k || r, 'vocab', r)}
+			onKanaClick={(k, type) => openEntry(k, type)}
+			onReview={reviewCard}
+			mining={mining}
+			favorites={shelf}
+			accentColor={TYPE_META[category]?.color}
+			t={t}
+		/>
+	) : (
+		<ResultsSection
+			loading={loading}
+			loadingMore={loadingMore}
+			hasMore={hasMore}
+			results={results}
+			total={total}
+			query={query}
+			selected={selected}
+			setSelected={pickEntry}
+			sentinelRef={sentinelRef}
+			onRadicalClick={jumpToRadical}
+			onKanjiClick={char => openEntry(char, 'kanji')}
+			onVocabClick={(k, r) => openEntry(k || r, 'vocab', r)}
+			onKanaClick={(k, type) => openEntry(k, type)}
+			onGrammarClick={openGrammar}
+			onSentenceClick={openSentence}
+			onReview={reviewCard}
+			mining={mining}
+			favorites={shelf}
+			shelf={isShelf}
+			t={t}
+		/>
+	)
+
+	// 机 — an open book (plan 370, the owner's pick A): the page's name with
+	// the field beside it, the collections and the levels as one quiet line,
+	// and under them two pages, the words on the left and the entry on the
+	// right, each with its own scroll. The analyser's door is the rail's here.
+	// The radical index has no entry to show, so its page is the whole spread;
+	// the kana charts are the thing to see, so theirs is the wide one.
+	if (desk) {
+		// Nothing found, or an empty shelf: one page says so.
+		const nothing = !loading && !isSyllabary && results.length === 0
+		const spread = showingRadicalGrid || nothing ? ' desk-tome--whole' : isSyllabary ? ' desk-tome--chart' : ''
+		return (
+			<main id="main-content" className="dictionary dictionary--desk" style={{ '--line-color': DICTIONARY_COLOR }}>
+				{guide.open && <Guide gate="dictionary" onEnd={guide.onEnd} />}
+				<DeskHead title={t.dictionaryTitle}>
+					{field && <div className="desk-ask-word" data-guide="dict.console">{field}</div>}
+				</DeskHead>
+				<div className="desk-ways">
+					<Ways label={t.dictCollections} guide="dict.chips">
+						{CATEGORIES.map(([key, label]) => (
+							<Way key={key} on={category === key} onClick={() => switchCategory(key)}>{label}</Way>
+						))}
+						<Way on={isShelf} onClick={() => switchCategory(FAVORITES)}>
+							<StarIcon size={14} filled={isShelf} />
+							{t.dictFavorites}
+						</Way>
+					</Ways>
+					{levels && (
+						<Ways label={t.dictLevels}>
+							<Way on={level == null} onClick={() => switchLevel(null)}>{t.dictLevelAll}</Way>
+							{LEVELS.map(lvl => <Way key={lvl} on={level === lvl} onClick={() => switchLevel(lvl)}>{lvl}</Way>)}
+						</Ways>
+					)}
+				</div>
+				{optsOpen && hasSearchOpts && (
+					<div className="desk-ways desk-ways--how">
+						<Ways label={t.dictMatch}>
+							{MATCHES.map(key => <Way key={key} on={searchOpts.match === key} onClick={() => switchSearchOpt('match', key)}>{t.dictMatchOptions[key]}</Way>)}
+						</Ways>
+						<Ways label={t.dictField}>
+							{FIELDS.map(key => <Way key={key} on={searchOpts.field === key} onClick={() => switchSearchOpt('field', key)}>{t.dictFieldOptions[key]}</Way>)}
+						</Ways>
+					</div>
+				)}
+				<DeskDockContext.Provider value={deskDock}>
+					<div className={`desk-tome desk-tome--dict${spread}`}>
+						<div className="desk-tome__a" ref={listRef}>
+							{correction}
+							{radicalHead}
+							{catalogue}
+						</div>
+						{!showingRadicalGrid && !nothing && (dock || <div className="desk-tome__b" />)}
+					</div>
+				</DeskDockContext.Provider>
+			</main>
+		)
+	}
+
 	return (
 		<main id="main-content" className="dictionary" style={{ '--line-color': DICTIONARY_COLOR }}>
 			{guide.open && <Guide gate="dictionary" onEnd={guide.onEnd} />}
@@ -752,12 +1077,6 @@ export default function DictionaryScreen({ session }) {
 			    screen's clipped <h1>. */}
 			<h1 className="sr-only">{t.dictionaryTitle}</h1>
 
-			{/* 机 (plan 128): on the desk the catalogue and its entry are two
-			    columns, the entry standing from the page's top rather than under
-			    the door and the console, where the window cut it off (see
-			    DeskColumns). A phone gets the same children with no wrapper. */}
-			<DeskDockContext.Provider value={desk ? deskDock : null}>
-			<DeskColumns desk={desk} bare={showingRadicalGrid} page={category === 'grammar'} chart={isSyllabary} dock={dock}>
 			{/* The analyzer, behind its door (canvas Dictionary): one row
 			    naming the section and its four intakes. The pass tag the
 			    canvas draws on it stays out until a purchase flow exists
@@ -795,277 +1114,18 @@ export default function DictionaryScreen({ session }) {
 				</span>
 			</div>
 
-			{/* ── The console (canvas) ──
-			    The five collections as chips in their own line colours, and
-			    the field itself across the bottom with the count in its slot
-			    — the dots stand in for the figure until it exists (plan 067)
-			    — and, at the field's trailing edge, the 部 index under the
-			    kanji collection (a word can span several radicals, and kana
-			    have none at all).
-
-			    The index was a sixth chip in the row above, where it read as
-			    a sixth collection — a shelf beside the kanji rather than a
-			    second way of reading the one already chosen — and where it
-			    put a control that appears under one collection into the row
-			    you pick the collection FROM, so that row changed length as
-			    you moved along it. It is a toggle in the field now, which is
-			    where the other way of asking the same question already
-			    lives. */}
 			<Console guide="dict.console">
 				<ConsoleTop>
-					<Chips label={t.dictCollections} className="dict-collections" guide="dict.chips">
-						{CATEGORIES.map(([key, label, color]) => (
-							<Chip key={key} on={category === key} color={color} onClick={() => switchCategory(key)}>
-								{label}
-							</Chip>
-						))}
-						{/* The shelf, last on the row (plan 093). It wears no
-						    line pigment: the five are places and this one is the
-						    learner's (DESIGN.md, "Three families"), so its on
-						    state washes in the ambient ink instead. The star is
-						    its glyph, drawn rather than set — the roundel a
-						    section chip carries is for a character. */}
-						<Chip
-							className="dict-fav-chip"
-							on={isShelf}
-							color="var(--text-primary)"
-							onClick={() => switchCategory(FAVORITES)}
-						>
-							<StarIcon size={12} filled={isShelf} />
-							{t.dictFavorites}
-						</Chip>
-					</Chips>
-					{/* The levels, under the three collections filed on them
-					    (LEVELLED). The JLPT level is the axis the whole
-					    catalogue is already ordered by, and every one of the
-					    three is a long wall without it: 355 grammar points,
-					    13,131 characters, 220,865 words. A second row of the
-					    same chips, not a second control: each level in its own
-					    tint (the catalogue cards' badge), "all" in 辞書's.
-
-					    Not anywhere in the radical MODE, grid or results:
-					    that index is the complete one, deck and pool in stroke
-					    order, and it is not a thing a level can cut (see
-					    fetchPage). Hidden rather than shown-and-inert — a chip
-					    that narrowed nothing would be the smaller problem; the
-					    larger one is that switchLevel refetches without a
-					    radical, so a level picked over a radical's results
-					    would silently drop the radical. */}
-					{LEVELLED.includes(category) && mode !== 'radical' && (
-						<Chips label={t.dictLevels} className="dict-levels">
-							<Chip on={level == null} color={DICTIONARY_COLOR} onClick={() => switchLevel(null)}>
-								{t.dictLevelAll}
-							</Chip>
-							{LEVELS.map(lvl => (
-								<Chip key={lvl} on={level === lvl} color={LEVEL_COLORS[lvl]} onClick={() => switchLevel(lvl)}>
-									{lvl}
-								</Chip>
-							))}
-						</Chips>
-					)}
-					{/* How the query is read: how strictly (a whole word, the
-					    start of one, anywhere) and where (everything, the
-					    Japanese alone, the meaning alone). Two groups on one row
-					    under the same hairline as the levels, opened from the
-					    toggle in the field (searchToggle below). */}
-					{optsOpen && hasSearchOpts && (
-						<div className="dict-search-opts">
-							<Chips label={t.dictMatch}>
-								{MATCHES.map(key => (
-									<Chip key={key} on={searchOpts.match === key} color={DICTIONARY_COLOR} onClick={() => switchSearchOpt('match', key)}>
-										{t.dictMatchOptions[key]}
-									</Chip>
-								))}
-							</Chips>
-							<Chips label={t.dictField}>
-								{FIELDS.map(key => (
-									<Chip key={key} on={searchOpts.field === key} color={DICTIONARY_COLOR} onClick={() => switchSearchOpt('field', key)}>
-										{t.dictFieldOptions[key]}
-									</Chip>
-								))}
-							</Chips>
-						</div>
-					)}
+					{collections}
+					{levels}
+					{searchOptions}
 				</ConsoleTop>
-				{/* The FIELD is hidden while browsing the plain radical grid
-				    (there is nothing to type at an index of 214 glyphs, and
-				    what would be typed is not what a radical is filed under)
-				    and shown again once a radical is picked, to narrow its
-				    characters further. The ROW stays either way, because the
-				    toggle is in it and is the only way back out; it holds the
-				    toggle alone, riding the trailing edge the way a lone
-				    action rides row 1's. The whole row is hidden for the
-				    syllabary categories: nothing to search on a fixed chart,
-				    and no radical to read a kana by.
-
-				    The count slot holds a figure, not a wait: while a search is in
-				    flight it says nothing rather than running three gold dots
-				    beside the placeholder, where they read as a stray second
-				    loader. The one wait for this moment is ResultsSection's
-				    <Loading /> under the console. On a narrow screen it is not
-				    printed at all (index.css, .console__toggle): the figure is
-				    the first thing to give when the row runs out of room, and
-				    the toggle beside it is a control.
-
-				    No autoFocus: the field used to take focus on arrival, and
-				    on a phone that opens the keyboard over the catalogue the
-				    learner came to look at. The screen is a shelf to browse at
-				    least as often as a box to type in, so the one thing it did
-				    on arrival was hide itself. Both ways in are unchanged — tap
-				    the field, or press "/" (the keyboard effect above). */}
-				{!isSyllabary && !isShelf && (
-					<ConsoleIndex
-						field={!showingRadicalGrid}
-						inputRef={searchRef}
-						value={query}
-						onChange={onSearch}
-						onClear={() => onSearch({ target: { value: '' } })}
-						placeholder={mode === 'radical' ? t.dictionaryPlaceholderRadical
-							: category === 'grammar' ? t.dictionaryPlaceholderGrammar
-							: t.dictionaryPlaceholder}
-						clearLabel={t.close}
-						count={loading ? null : t.dictionaryResults(total)}
-						toggle={<>
-							{/* The search options' door. Lit while the row is
-							    open, and while a setting is not the default even
-							    with the row folded, so a stricter or looser
-							    search never hides behind a closed toggle. */}
-							{hasSearchOpts && (
-								<Chip
-									className="console__toggle dict-opts-toggle"
-									on={optsOpen || searchOptsSet}
-									aria-expanded={optsOpen}
-									color={DICTIONARY_COLOR}
-									title={t.dictSearchOptions}
-									aria-label={t.dictSearchOptions}
-									data-guide="dict.options"
-									onClick={() => { playUi('click-mode-selection'); setOptsOpen(open => !open) }}
-								>
-									<SlidersIcon size={16} />
-								</Chip>
-							)}
-							{category === 'kanji' && (
-							/* The glyph alone. 部 is the name of the thing —
-							   DESIGN.md, "a body that names itself" — and the
-							   word beside it bought nothing a learner reading a
-							   kanji dictionary does not already have, at the
-							   price of two thirds of the field it stands in.
-							   The name is still there for a pointer (title) and
-							   for a screen reader (aria-label), which are the
-							   two readers the glyph does not serve. */
-							<Chip
-								className="console__toggle dict-radical-toggle"
-								on={mode === 'radical'}
-								color={DICTIONARY_COLOR}
-								title={t.dictModeRadical}
-								aria-label={t.dictModeRadical}
-								onClick={() => (mode === 'radical' ? switchToSearchMode() : switchToRadicalMode())}
-							>
-								<span lang="ja" aria-hidden="true">部</span>
-							</Chip>
-							)}
-						</>}
-					/>
-				)}
+				{field}
 			</Console>
 
-			{/* もしかして — the search answered a question the learner did
-			    not quite ask: what they typed found nothing, so it was
-			    retried against the nearest word this catalogue holds
-			    (backend study/search_match.py). Saying so is not optional.
-			    A page of results for a word nobody typed, with no line to
-			    explain it, is a dictionary that looks like it cannot spell.
-			    One line, the corrected word in ink, and no "did you mean?"
-			    — the correction has already happened; offering it as a
-			    question would be asking about something already done. */}
-			{corrected && !loading && (
-				<p className="dict-corrected" role="status">
-					{t.dictCorrectedFor} <b>{corrected}</b>
-				</p>
-			)}
-
-			{/* Selected-radical header — one rail: the way back, the radical
-			    itself in the line's ink, its number and stroke count as the
-			    tracked caption, the kanji it files at the far end, one
-			    hairline under all of it. No title of its own; the glyph is
-			    the name (DESIGN.md, "a body that names itself"). */}
-			{mode === 'radical' && selectedRadical != null && (() => {
-				const r = radicalByNumber[selectedRadical]
-				const strokes = r ? `${r.strokes} ${r.strokes === 1 ? t.dictStrokeSingular : t.dictStrokesPlural}` : null
-				const number = t.dictRadicalNumber ? t.dictRadicalNumber(selectedRadical) : `radical #${selectedRadical}`
-				// On the desk the way back is a crumb over the header
-				// (plan 115), as it is over every other page.
-				const back = <Leave onClick={backToRadicalGrid}>{t.dictBackToRadicals}</Leave>
-				return (
-					<>
-					{desk && <DeskCrumb leave={back} />}
-					<div className="dict-radical-header">
-						{desk ? null : back}
-						<span className="dict-radical-header__mark">
-							<span className="dict-radical-header__glyph" lang="ja">{r?.char ?? '?'}</span>
-							<span className="dict-radical-header__cap">{strokes ? `${number} · ${strokes}` : number}</span>
-							{r && <span className="dict-radical-header__tally">{r.count}</span>}
-						</span>
-					</div>
-					</>
-				)
-			})()}
-
-			{/* Radical picker grid */}
-			{showingRadicalGrid && (
-				<RadicalGrid
-					groups={radicalGroups}
-					loading={loadingRadicals}
-					onPick={pickRadical}
-					t={t}
-				/>
-			)}
-
-			{/* Results (search mode, or a radical's kanji) */}
-			{!showingRadicalGrid && (
-				isSyllabary ? (
-					<SyllabaryGrid
-						results={results}
-						loading={loading}
-						selected={selected}
-						setSelected={pickEntry}
-						onRadicalClick={jumpToRadical}
-						onKanjiClick={char => openEntry(char, 'kanji')}
-						onVocabClick={(k, r) => openEntry(k || r, 'vocab', r)}
-						onKanaClick={(k, type) => openEntry(k, type)}
-						onReview={reviewCard}
-						mining={mining}
-						favorites={shelf}
-						accentColor={TYPE_META[category]?.color}
-						t={t}
-					/>
-				) : (
-					<ResultsSection
-						loading={loading}
-						loadingMore={loadingMore}
-						hasMore={hasMore}
-						results={results}
-						total={total}
-						query={query}
-						selected={selected}
-						setSelected={pickEntry}
-						sentinelRef={sentinelRef}
-						onRadicalClick={jumpToRadical}
-						onKanjiClick={char => openEntry(char, 'kanji')}
-						onVocabClick={(k, r) => openEntry(k || r, 'vocab', r)}
-						onKanaClick={(k, type) => openEntry(k, type)}
-						onGrammarClick={openGrammar}
-						onSentenceClick={openSentence}
-						onReview={reviewCard}
-						mining={mining}
-						favorites={shelf}
-						shelf={isShelf}
-						t={t}
-					/>
-				)
-			)}
-			</DeskColumns>
-			</DeskDockContext.Provider>
+			{correction}
+			{radicalHead}
+			{catalogue}
 			{/* The entry a door led to, over the catalogue rather than in
 			    place of it (see openEntry). Keyed on what it was opened on,
 			    so a second door from the panel underneath starts its own
@@ -1073,7 +1133,7 @@ export default function DictionaryScreen({ session }) {
 			    radical and the run because this shell has both — the 部 index
 			    is a mode of the catalogue under it, and a run is somewhere to
 			    board from a screen that is not itself a run. */}
-			{lookup && !desk && (
+			{lookup && (
 				<DictionaryLookupSheet
 					key={lookupKey(lookup)}
 					term={lookup.term} kana={lookup.kana} id={lookup.id} category={lookup.category} tr={lookup.tr}
@@ -1168,42 +1228,6 @@ function cardFurigana(entry) {
 	return entry.furigana?.some(part => part.reading) ? entry.furigana : null
 }
 
-// ── 机 — the catalogue and its entry, two columns (plan 128) ──
-// The entry stood under the analyser's door and the console, 270px
-// down, at the side column's 360px: a kanji's plate, stroke sheet,
-// words and record ran some 230px past the window's foot, so the page
-// had to scroll before the entry could, and a word's senses or a
-// grammar lesson ran on for a page more. On the desk the catalogue --
-// the door, the console, the results -- is one column and the entry
-// stands beside all of it, from the page's top, at --desk-entry-w. The
-// column is held while a page loads, so the catalogue does not widen
-// and narrow again under a search; only the radical index, which has
-// no entry to show, takes the width alone (`bare`). A phone renders
-// the children as they were, with no wrapper.
-//
-// The grammar collection turns the split round (`page`, the owner's
-// second pick of the four): a point is its lesson, rule, use, rivals
-// and four sentences, which ran on for a page in any column, and its
-// catalogue is a list to read down rather than tiles to scan. So the
-// catalogue is the narrow column, its points one to a row, and the
-// entry takes the rest of the page, its lesson in two columns where
-// they fit.
-//
-// The kana charts (`chart`, the owner's pick of four) are the other
-// way about: the whole syllabary is the thing to see, every table at
-// once and each cell marked with where the learner stands on it, and a
-// kana's entry is short, so the entry stands at the side column's width.
-function DeskColumns({ desk, bare, page, chart, dock, children }) {
-	if (!desk) return children
-	const variant = bare ? ' desk-dict--bare' : page ? ' desk-dict--page' : chart ? ' desk-dict--chart' : ''
-	return (
-		<div className={`desk-dict${variant}`}>
-			<div className="desk-dict__main">{children}</div>
-			{dock}
-		</div>
-	)
-}
-
 // The dock's focusable controls, in order: where a door is found again
 // once the entry it belongs to is back.
 const doorsIn = node => [...node.querySelectorAll('button:not([disabled]), a[href], input, [tabindex="0"]')]
@@ -1267,8 +1291,8 @@ function DetailDock({ entry, onClose, onRadicalClick, onKanjiClick, onVocabClick
 		<>
 			{/* Only painted in sheet mode — on a desktop nothing is
 			    covered, so there is nothing to dim. */}
-			<div className="dict-dock__scrim" onClick={onClose} aria-hidden="true" />
-			<aside className="dict-dock" ref={dockRef} tabIndex={docked ? -1 : undefined} {...remember}>
+			{!docked && <div className="dict-dock__scrim" onClick={onClose} aria-hidden="true" />}
+			<aside className={docked ? 'desk-tome__b' : 'dict-dock'} ref={dockRef} tabIndex={docked ? -1 : undefined} {...remember}>
 				{lookup ? (
 					<DictionaryLookupBody
 						key={lookupKey(lookup)}
@@ -1277,11 +1301,13 @@ function DetailDock({ entry, onClose, onRadicalClick, onKanjiClick, onVocabClick
 						onRadicalClick={deskDock.onRadicalClick}
 						onReview={deskDock.onReview}
 						onExit={deskDock.exit}
+						page
 					/>
 				) : (
 				<DictionaryDetail
 					entry={entry}
-					onClose={deskDock ? undefined : onClose}
+					page={docked}
+					onClose={docked ? undefined : onClose}
 					onRadicalClick={onRadicalClick}
 					onKanjiClick={onKanjiClick}
 					onVocabClick={onVocabClick}
@@ -1315,12 +1341,12 @@ function cardHeadword(entry) {
 // the cards come. Counted generously: the grid's columns at the
 // window's width (.dict-grid: two on a phone, one per 168px from 560px)
 // by the rows its height holds, and a row more -- a card's 149px, or
-// the desk list's 68px row, whichever the screen may draw.
-const ROW_PX = { card: 149, list: 68 }
+// the 74px of a word's row on the desk, where they stand one a line.
+const ROW_PX = { card: 149, list: 74 }
 function screenful(desk) {
 	if (typeof window === 'undefined') return Infinity
 	const width = window.innerWidth
-	const columns = width < 560 ? 2 : Math.max(1, Math.floor(width / 168))
+	const columns = desk ? 1 : width < 560 ? 2 : Math.max(1, Math.floor(width / 168))
 	const rows = Math.ceil(window.innerHeight / (desk ? ROW_PX.list : ROW_PX.card)) + 1
 	return columns * rows
 }
@@ -1344,6 +1370,39 @@ function useScreenfulFirst(results, desk) {
 		}
 	}, [whole, head])
 	return whole ? results.length : Math.min(results.length, screenful(desk))
+}
+
+// 机 — a word on the book's left page (plan 370): the word in the serif, its
+// reading over its meaning, its level at the line's end with how far the
+// learner has come under it. A point of grammar is its pattern over its
+// gloss.
+function DeskWord({ entry, stage, selected, kept, guide, tabIndex, onOpen }) {
+	const { t } = useLang()
+	const isGrammar = entry.type === 'grammar'
+	const word = cardHeadword(entry)
+	const reading = isGrammar || isKanaType(entry.type) ? '' : (entry.word_reading || shortKana(entry.kana, entry.type))
+	return (
+		<button
+			type="button"
+			className={`desk-word${isGrammar ? ' desk-word--point' : ''}${stage ? ` desk-word--${stage}` : ''}`}
+			style={{ '--len': [...word].length, ...bandStyle(entry) }}
+			data-guide={guide}
+			tabIndex={tabIndex}
+			aria-current={selected ? 'true' : undefined}
+			onClick={onOpen}
+		>
+			<span className="desk-word__jp" lang="ja">{word}</span>
+			<span className="desk-word__says">
+				{reading && reading !== word && <span className="desk-word__read" lang="ja">{reading}</span>}
+				<span className="desk-word__means">{isGrammar ? entry.meaning : shortMeaning(entry.meaning)}</span>
+			</span>
+			<span className="desk-word__end">
+				{kept && <span className="desk-word__kept"><StarIcon size={12} /><span className="sr-only">{t.dictFavorite}</span></span>}
+				{entry.level}
+				{stage && <span className="sr-only">{t[stage]}</span>}
+			</span>
+		</button>
+	)
 }
 
 function ResultsSection({
@@ -1393,12 +1452,25 @@ function ResultsSection({
 					    the order it carries them — with the level in its corner
 					    and the stage along the card's bottom edge. */}
 					<div className="dict-results-wrap">
-						<div className="dict-grid" onKeyDown={onGridWalk} aria-keyshortcuts={desk ? 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End' : undefined}>
+						<div className={desk ? 'desk-words' : 'dict-grid'} onKeyDown={onGridWalk} aria-keyshortcuts={desk ? 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End' : undefined}>
 							{results.map((entry, i) => {
 								if (i >= drawn) {
-									return <div key={entryKey(entry)} className="dict-entry-card dict-entry-card--pending" aria-hidden="true" />
+									return <div key={entryKey(entry)} className={desk ? 'desk-word desk-word--pending' : 'dict-entry-card dict-entry-card--pending'} aria-hidden="true" />
 								}
 								const stage = stageOf(entry.status?.status)
+								const isSelected = Boolean(selected && entryKey(selected) === entryKey(entry))
+								if (desk) {
+									return (
+										<DeskWord
+											key={entryKey(entry)}
+											entry={entry} stage={stage} selected={isSelected}
+											kept={Boolean(favorites?.has(entry))}
+											guide={i === 0 ? 'dict.entry' : undefined}
+											tabIndex={entryKey(entry) === stopKey ? 0 : -1}
+											onOpen={() => { playUi('click-menu'); setSelected(entry) }}
+										/>
+									)
+								}
 								const furigana = cardFurigana(entry)
 								const isGrammar = entry.type === 'grammar'
 								const headword = cardHeadword(entry)
@@ -1407,8 +1479,6 @@ function ResultsSection({
 										key={entryKey(entry)}
 										type="button"
 										data-guide={i === 0 ? 'dict.entry' : undefined}
-										tabIndex={stopKey ? (entryKey(entry) === stopKey ? 0 : -1) : undefined}
-										aria-current={desk && selected && entryKey(selected) === entryKey(entry) ? 'true' : undefined}
 										onClick={() => { playUi('click-menu'); setSelected(entry) }}
 										// --len is how many characters the headword has: the
 										// tile divides its own width by it and sets the word to
@@ -1425,7 +1495,7 @@ function ResultsSection({
 											'dict-entry-card',
 											isGrammar ? 'dict-entry-card--grammar' : '',
 											stage ? `dict-entry-card--${stage}` : '',
-											selected && entryKey(selected) === entryKey(entry) ? 'dict-entry-card--selected' : '',
+											isSelected ? 'dict-entry-card--selected' : '',
 										].filter(Boolean).join(' ')}
 									>
 										<LevelBadge level={entry.level} />

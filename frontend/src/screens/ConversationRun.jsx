@@ -16,6 +16,7 @@ import { SceneLine, Mark } from '../components/study/GrammarTour'
 import { ChevronIcon } from '../components/ui/Icons'
 import { DeskPane } from '../components/analysis/BreakdownSide'
 import { FuriganaParts } from '../components/study/Readings'
+import { RunFoot } from '../components/study/RunFoot'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { Dots, Loading } from '../components/ui/Loading'
 import Empty from '../components/ui/Empty'
@@ -524,34 +525,34 @@ function Run({ session, id, mode }) {
   let foot = null
   if (stage === 'brief') {
     foot = (
-      <div className="stage__foot">
+      <RunFoot>
         <button type="button" className="btn-primary" onClick={start} aria-keyshortcuts={desk ? 'Enter' : undefined}>
           {t.cvsStart}
           <KeyCap>{t.keyEnter}</KeyCap>
         </button>
         <EnterKey onEnter={start} />
-      </div>
+      </RunFoot>
     )
   } else if (stage === 'over') {
     foot = (
-      <div className="stage__foot btn-row">
+      <RunFoot className="stage__foot btn-row">
         <button type="button" className="btn-secondary" onClick={again}>{t.cvsAgain}</button>
         <button type="button" className="btn-primary" onClick={leave} aria-keyshortcuts={desk ? 'Enter' : undefined}>
           {t.cvsOther}
           <KeyCap>{t.keyEnter}</KeyCap>
         </button>
         <EnterKey onEnter={leave} />
-      </div>
+      </RunFoot>
     )
   } else if (stage === 'talk' && mode === 'choose') {
     foot = pick == null ? null : (
-      <div className="stage__foot">
+      <RunFoot>
         <button type="button" className="btn-primary" onClick={next} aria-keyshortcuts={desk ? 'Enter' : undefined}>
           {script.turns[turn + 1] ? t.cvsNext : t.cvsFinish}
           <KeyCap>{t.keyEnter}</KeyCap>
         </button>
         <EnterKey onEnter={next} />
-      </div>
+      </RunFoot>
     )
   } else if (stage === 'talk' && mode === 'translate') {
     if (said == null) {
@@ -560,22 +561,22 @@ function Run({ session, id, mode }) {
       foot = <RatingBar active onRate={rateTranslation} />
     } else {
       foot = (
-        <div className="stage__foot">
+        <RunFoot>
           <button type="button" className="btn-primary" onClick={next} aria-keyshortcuts={desk ? 'Enter' : undefined}>
             {script.turns[turn + 1] ? t.cvsNext : t.cvsFinish}
             <KeyCap>{t.keyEnter}</KeyCap>
           </button>
           <EnterKey onEnter={next} />
-        </div>
+        </RunFoot>
       )
     }
   } else if (stage === 'talk' && mode === 'free') {
     const owesGrade = !waiting && !rated && last?.who === 'them' && lines.some(l => l.who === 'me')
     if (talkError === 'limit' || talkError === 'off') {
       foot = (
-        <div className="stage__foot">
+        <RunFoot>
           <button type="button" className="btn-primary" onClick={leave}>{t.cvsOther}</button>
-        </div>
+        </RunFoot>
       )
     } else if (owesGrade) {
       foot = <RatingBar active onRate={rateLine} />
@@ -614,7 +615,7 @@ function Run({ session, id, mode }) {
         )
         : null}
       pass={false}
-      aside={<SpeakToggle variant="head" />}
+      aside={<SpeakToggle />}
       menu={{ speaks: true }}
       toast={fare.toast}
       onToastDone={fare.toastDone}

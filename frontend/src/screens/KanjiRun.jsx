@@ -20,7 +20,6 @@ import { Loading } from '../components/ui/Loading'
 import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { CardTransition } from '../components/study/CardTransition'
 import { useReviewGates } from '../hooks/useReviewGates'
 import PromptCard from '../components/study/PromptCard'
@@ -339,7 +338,8 @@ export default function KanjiRun({ session }) {
       onToastDone={gates.toastDone}
       records
       progress={progress}
-      panel={card && !glyphing ? <CardPanel card={card} keys={renderer === RENDER.TYPE ? 'readings' : undefined} /> : null}
+      card={glyphing ? null : card}
+      keys={renderer === RENDER.TYPE ? 'readings' : undefined}
       done={done}
       side={error && !card ? null : <SessionPanel done={done} />}
       sideLabel={t.dictionaryTitle}
@@ -362,7 +362,7 @@ export default function KanjiRun({ session }) {
         {card && !loading && !glyphing && (
           <>
             <HintBar available={availableHints} active={activeHints}
-                     onToggle={toggleHint} disabled={gates.locked} personalize={hasStrip(card) ? lineOf(card) : null} session={session} />
+                     onToggle={toggleHint} disabled={gates.locked} />
             <CardTransition
               className="specimen-card-stage"
               cardKey={card.card_id}

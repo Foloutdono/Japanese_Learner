@@ -13,6 +13,7 @@ import { dialogOpen } from '../../lib/dialogOpen'
 import { composing, pressedByPointer, trackPresses } from '../../lib/keyGuards'
 import { gapForm, holeText, tourAsk } from '../../domain/ask'
 import { AskEntry } from './AskPage'
+import { RunFoot } from './RunFoot'
 
 // ── 発見 — a grammar point found before it is drilled (plan 187b) ──
 // The owner's pick of the canvas "Tsuji — grammar, learned by doing":
@@ -643,7 +644,7 @@ function useTourKeys(ref, on) {
       if (e.key !== 'Enter' || e.shiftKey) return
       const control = target?.closest('button, a[href], summary')
       if (control && !pressedByPointer(control)) return
-      const gate = root.querySelector('.tour__foot .btn-depart')
+      const gate = document.querySelector('.desk-run .tour__foot .btn-depart')
       if (!gate || gate.disabled) return
       e.preventDefault()
       gate.click()
@@ -814,14 +815,14 @@ export function GrammarTour({ point, onBoard, onSkip, onLesson, replay = false, 
           <AskEntry ask={ask} askKey={asked.key} context={asked.context} open={asked.open} title={point.pattern} />
         )}
       </div>
-      <div className="tour__foot">
+      <RunFoot className="tour__foot" here={desk}>
         {gate}
         {skippable && (
           <button type="button" className="brd__link" onClick={skip} data-action="skip">
             {t.tourSkip}
           </button>
         )}
-      </div>
+      </RunFoot>
     </section>
   )
 }

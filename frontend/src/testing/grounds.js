@@ -1,5 +1,5 @@
 // ── What a colour is read on ──
-// The station's surfaces are printed (plan 368): a sheet is a tone under
+// The station's surfaces are printed (plan 369): a sheet is a tone under
 // its fibres, a bar is the sky graded, a chip that is on is gold leaf. A
 // guard that composites background-color alone reads straight through them
 // to the page. This reads the paint itself: every stop of every gradient

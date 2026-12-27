@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { page } from 'vitest/browser'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import { parkPointer } from './testing/parkPointer'
@@ -100,16 +101,24 @@ describe('a line\'s station at 1100px (plan 251)', () => {
     expect(document.documentElement.scrollHeight).toBeGreaterThan(window.innerHeight)
   })
 
-  it('fits every face to its well, a rung down where it must', async () => {
-    await mount('/learn/grammar/N5', <Route path="/learn/grammar/:level" element={<GrammarScreen session={null} />} />)
-    await settle()
-    for (const car of cars()) {
-      const well = car.querySelector('.desk-spec')
-      const face = car.querySelector('.desk-spec__face')
-      if (!face) continue
-      const pad = parseFloat(getComputedStyle(well).paddingTop)
-      expect(face.scrollHeight, car.textContent).toBeLessThanOrEqual(rect(well).height - 2 * pad + 1)
-      expect(face.scrollWidth, car.textContent).toBeLessThanOrEqual(rect(well).width - 2 * pad + 1)
+  // At this width and at the first that stands them four to a row, where a
+  // car is at its narrowest.
+  it.each([[1100, 3], [1280, 4]])('fits every face to its well at %ipx, a rung down where it must', async (width, cols) => {
+    await page.viewport(width, 800)
+    try {
+      await mount('/learn/grammar/N5', <Route path="/learn/grammar/:level" element={<GrammarScreen session={null} />} />)
+      await settle()
+      expect(document.querySelector('.desk-platforms').style.getPropertyValue('--cars')).toBe(String(cols))
+      for (const car of cars()) {
+        const well = car.querySelector('.desk-spec')
+        const face = car.querySelector('.desk-spec__face')
+        if (!face) continue
+        const pad = parseFloat(getComputedStyle(well).paddingTop)
+        expect(face.scrollHeight, car.textContent).toBeLessThanOrEqual(rect(well).height - 2 * pad + 1)
+        expect(face.scrollWidth, car.textContent).toBeLessThanOrEqual(rect(well).width - 2 * pad + 1)
+      }
+    } finally {
+      await page.viewport(1100, 800)
     }
   })
 

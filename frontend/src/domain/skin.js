@@ -24,7 +24,7 @@ export const CHROME_COLOR = {
 }
 
 /** Whether that head is dark, and what is written on it light: the
- *  station's is dyed in both themes (plan 368), the lake's by night. */
+ *  station's is dyed in both themes (plan 369), the lake's by night. */
 export const darkChrome = (skin, theme) => !(skin === 'dream' && theme === 'light')
 
 export function chromeColor(skin, theme) {

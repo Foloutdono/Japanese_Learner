@@ -121,11 +121,11 @@ export function deskPlaceFor(pathname, t = {}) {
 }
 
 /**
- * What the rail lists under a lit gate: its sections, minus the one the
- * gate row already is (Today's queue, the dictionary itself) and minus
- * the places (above), which the rail lists on their own. Titles only:
- * the rail is chrome, and a section's pigment never goes on chrome
- * (DESIGN.md, "Colour is an edge, a ring, or a numeral").
+ * What a gate has behind it on the desk: its sections, minus the one the
+ * gate itself is (Today's queue, the dictionary) and minus the places
+ * (above), which the rail lists on their own. A station's page prints
+ * them beside its name (components/chrome/Bar.jsx, plan 370); until then
+ * they stood under the lit gate in the rail.
  */
 export function getDeskSections(tabId, t) {
   const root = `/${tabId}`
@@ -137,12 +137,13 @@ export function getDeskSections(tabId, t) {
 
 /**
  * Whether the desk's rail already has a door to `path` (plan 114): a
- * gate (the duels' among them), one of any gate's stations, or a place.
- * A screen's ‹ way out to one of those is a second door to the same
- * place on the desk, and the Bar drops it (components/chrome/Bar.jsx).
+ * gate (the duels' among them) or a place. A screen's ‹ way out to one
+ * of those is a second door to the same place on the desk, and the Bar
+ * drops it (components/chrome/Bar.jsx). A gate's station is not one since
+ * plan 370: the way back up to it is the crumb over the page's name.
  */
 export function onDeskRail(path) {
-  return DESK_TAB_IDS.some(id => path === `/${id}` || getDeskSections(id, {}).some(s => s.path === path))
+  return DESK_TAB_IDS.some(id => path === `/${id}`)
     || path === DESK_DUELS_PATH
     || getDeskPlaces({}).some(p => p.path === path)
 }
@@ -294,7 +295,7 @@ function sections(t) {
  *  practice section names its own in `group`. */
 export const PRACTICE_GROUPS = ['understand', 'express', 'test']
 
-// 和柄 — the pattern each line's pigment is printed in (plan 368): the block
+// 和柄 — the pattern each line's pigment is printed in (plan 369): the block
 // its plate opens on (station/LinePlate), and nothing else about it. Told
 // apart by shape as well as by colour, so no two that hang together share one.
 const PATTERN = {

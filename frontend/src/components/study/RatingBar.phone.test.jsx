@@ -95,7 +95,7 @@ describe('the rating bar\'s keys on a phone', () => {
     // Easy: moulded in its ink (新橋, a step deep), kinari on it, no glow, wider than a miss.
     expect(getComputedStyle(pass).backgroundImage).toContain('rgb(66, 128, 189)')
     expect(getComputedStyle(pass).color).toBe('rgb(255, 250, 240)')
-    // What it throws is what every key throws (plan 368), never a light of its own.
+    // What it throws is what every key throws (plan 369), never a light of its own.
     expect(blurs(getComputedStyle(pass).boxShadow)).toEqual(blurs(getComputedStyle(miss).boxShadow))
     expect(pass.getBoundingClientRect().width).toBeGreaterThan(miss.getBoundingClientRect().width * 1.15)
     // Correct on the four: the plain dark key, its check in the panel's ink.

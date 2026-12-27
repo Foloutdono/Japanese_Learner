@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs'
 //   一面  a panel's corner is --r-panel, a control's --r-card
 //   一金  every primary action is the metal (--metal)
 //   一選  what is chosen is a leaf of the metal, lit (--sel-leaf, plan
-//         368; Dream lake has its own, so the wash stands behind it)
-//   線    a line's edge is 4px, its pattern's band (plan 368); a figure on a plate is not boxed
+//         369; Dream lake has its own, so the wash stands behind it)
+//   線    a line's edge is 4px, its pattern's band (plan 369); a figure on a plate is not boxed
 //   一戻  the way back is bare
 //   状態  the rating's best tile is not gold
 //   正解  a pass is a key in its verdict's ink, not the metal (plan 180)
@@ -99,7 +99,7 @@ describe('調和 — the harmony rules (plan 174)', () => {
 
   it('正解: a pass is a key in its verdict\'s own ink, not the metal (plan 180)', () => {
     const key = rule('.rating-bar__btn.rating-bar__btn--key')
-    // The verdict's own face (plan 368): a blue key, a green one, never gold.
+    // The verdict's own face (plan 369): a blue key, a green one, never gold.
     expect(decl(key, 'background')).toBe('var(--key-best)')
     expect(key).not.toContain('--metal')
     expect(key).not.toContain('--accent2')

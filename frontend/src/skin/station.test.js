@@ -8,7 +8,7 @@ import views from '../components/chrome/views.json'
 import { getTabs, linePattern } from '../config/tabs'
 import en from '../locales/en'
 
-// The station's pictures (plan 368, scripts/station-art): one revision,
+// The station's pictures (plan 369, scripts/station-art): one revision,
 // named in four places that cannot import one another.
 const FRONT = fileURLToPath(new URL('../..', import.meta.url))
 const read = path => readFileSync(join(FRONT, path), 'utf8')

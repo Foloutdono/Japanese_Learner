@@ -843,7 +843,7 @@ export function forwardScript() {
     + `l.replace('${APP_ENTRY}'+l.search+l.hash)}catch(e){}})()`
 }
 
-// The station's serif, for the names (plan 368): its Latin letters, the
+// The station's serif, for the names (plan 369): its Latin letters, the
 // Japanese staying the system's. Fetched only by a page that sets a word in
 // it, the pass's name in either style.
 export const STATION_FACES = [

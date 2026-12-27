@@ -7,10 +7,10 @@ import './index.css'
 // ── 終着 on a 1280×600 window (plan 250) ─────────────────────────────
 // The finishes at rest on the short desk: what stands under the dial
 // (the week's stamps, the thread's key, the month's ticket and its rest
-// day) clear of the board over the gate, the gate in the window and
-// nothing past its edges. The month's ticket is drawn smaller here
+// day) clear of the gate, the gate in the window and nothing past its
+// edges. The month's ticket is drawn smaller here
 // than the canvas drew it (GateCard's useTicketFit), never under the
-// board.
+// gate.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()),
@@ -45,11 +45,12 @@ function mount(query) {
   )
 }
 
-// The lowest thing each finish stands under its dial, and what it must clear.
+// The lowest thing each finish stands under its dial, and what it must
+// clear: the gate, the day's board standing in the column (plan 370).
 const LOWEST = {
-  day: ['.tdy-rally', '.tdy-board'],
-  ticket7: ['.tdy-rally', '.tdy-board'],
-  month30: ['.tdy-mtkt', '.tdy-board'],
+  day: ['.tdy-rally', '.tdy-desk__go .btn-depart--gate'],
+  ticket7: ['.tdy-rally', '.tdy-desk__go .btn-depart--gate'],
+  month30: ['.tdy-mtkt', '.tdy-desk__go .btn-depart--gate'],
   partial: ['.tdy-key--fare', '.tdy-desk__go .btn-depart--gate'],
 }
 

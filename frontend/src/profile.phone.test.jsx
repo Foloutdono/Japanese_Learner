@@ -245,7 +245,7 @@ describe('the settings at phone width', () => {
     const railCy = strip.getBoundingClientRect().top + parseFloat(rail.top) + parseFloat(rail.height) / 2
     expect(Math.abs(railCy - cy(off))).toBeLessThan(1)
     // Every action on a page is the same box, across the sheet it is on
-    // (plan 368: a group is a sheet, with its own padding and hairline).
+    // (plan 369: a group is a sheet, with its own padding and hairline).
     const acts = [...screen.container.querySelectorAll('.slip__act')].map(a => a.getBoundingClientRect())
     const slip = screen.container.querySelector('.slip')
     const slipCss = getComputedStyle(slip)

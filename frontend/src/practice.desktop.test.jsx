@@ -110,9 +110,8 @@ async function oneSentence(answer) {
   expect($('.rating-bar')).toBeNull()
   const next = nextButton()
   expect(next, 'Next answers Enter').toBeTruthy()
-  // On the run's panels (plan 129) the button prints no cap: the run's
-  // lines list the keys, Enter first.
-  expect(next.querySelector('.desk-kbd')).toBeNull()
+  // The run's one next step prints its key (plan 370), and Help lists it.
+  expect(next.querySelector('.desk-kbd').textContent).toMatch(/^(Enter|Entrée)$/)
   expect($$('.run-help .desk-keys .desk-kbd').some(k => /^(Enter|Entrée)$/.test(k.textContent))).toBe(true)
   await userEvent.keyboard('{Enter}')
   await settle(300)
@@ -168,7 +167,7 @@ describe('a sentence run on the desk', () => {
     await settle(300)
     const play = $('.clip-player__play')
     expect(play.getAttribute('aria-keyshortcuts')).toBe('Space')
-    expect($('.clip-player .desk-kbd')).toBeNull()
+    expect($('.clip-player .desk-kbd').textContent).toMatch(/^(Space|Espace)$/)
     expect($('.run-help .desk-keys .desk-kbd')?.textContent).toMatch(/^(Space|Espace)$/)
     // Nothing is focused on arrival, so the first Space is the clip's.
     expect(document.activeElement).not.toBe(field())

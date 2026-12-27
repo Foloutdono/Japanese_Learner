@@ -1542,7 +1542,7 @@ describe('Guard 4: contrast', () => {
     expect(violations, `\n\n${violations.length} contrast violation(s):\n\n  ${violations.join('\n\n  ')}\n\n`).toEqual([])
   })
 
-  // What is lit in Dream lake (plan 368) is a gradient, which the pairs
+  // What is lit in Dream lake (plan 369) is a gradient, which the pairs
   // above cannot say: its ink is held on every stop of it, so no part of a
   // chip or of a key that is on is read through its own light.
   it('holds the ink of what is lit in Dream lake on every stop of its light', async () => {

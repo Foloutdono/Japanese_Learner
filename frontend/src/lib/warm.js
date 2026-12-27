@@ -110,7 +110,7 @@ export function warmGates({ session, desk = false, lang, basics = false }) {
   whenIdle(() => {
     if (warmedFor !== user) return
     for (let i = 0; i < AT_ONCE; i++) drain(tasks, user)
-    // The print each gate stands on (plan 368), so it is drawn with the gate.
+    // The print each gate stands on (plan 369), so it is drawn with the gate.
     if (currentSkin() !== 'dream') preloadViews(desk)
   })
 }

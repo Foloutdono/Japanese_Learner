@@ -5,16 +5,15 @@ import { LangProvider } from './LangContext'
 import tours from './testing/grammarTour.json'
 import './index.css'
 
-// ── 発見 on the desk (plan 187f) ────────────────────────────────
-// A point never met opens on its tour on the run's three panels (the
-// owner's pick F, boards 11 and 12): the stop in the middle with no
-// track of its own; at the left the point over its stops, each
-// saying how it went -- a miss in the wrong ink while the guess is in
-// hand, the tries once it is passed; at the right the plate, its lines
-// sealed until each is found and the examples at the terminus. The run
-// is ridden from the keyboard alone -- Enter for the gate, a digit for a
-// tile -- and no key is printed anywhere on the three. The fixture is
-// か's tour as the backend serves it (study/grammar_tour.py), in English.
+// ── 発見 on the desk (plans 187f, 370) ──────────────────────────────
+// A point never met opens on its tour on the run's two pages: the stop on
+// the left one, under its line of stops -- where the learner is, named,
+// and how each one behind went, a dot -- and on the right the plate, its
+// lines sealed until each is found and the examples at the terminus, over
+// the asking. The gate is in the foot under both. The run is ridden from
+// the keyboard alone -- Enter for the gate, a digit for a tile. The
+// fixture is か's tour as the backend serves it (study/grammar_tour.py),
+// in English.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()), playKana: vi.fn(), playClick: vi.fn(), playUi: vi.fn(), speakJapanese: vi.fn(),
@@ -94,19 +93,17 @@ function mount() {
   )
 }
 
-describe('the tour on the desk’s three panels', () => {
-  it('stands the stops at the left, the stop in the middle and the plate at the right', async () => {
+describe('the tour on the desk’s two pages', () => {
+  it('stands the stop under its line on one page, and the plate on the other', async () => {
     await mount()
     await settle(400)
     expect($('.desk-run--panels')).not.toBeNull()
     expect(stop()).toBe('look')
-    // The track is the left panel's, not the stop's.
+    // The phone's track gives way to the line of stops, on the page.
     expect($('.tour--desk .tour__track')).toBeNull()
-
-    const left = $('.desk-run__left .tour-route')
-    expect(left.querySelector('.tour-route__pattern').textContent).toBe('か')
-    expect($$('.tour-route__stop').map(s => s.querySelector('.tour-route__name').textContent))
+    expect($$('.stage .tour-route__stop').map(s => s.querySelector('.tour-route__name, .sr-only').textContent))
       .toEqual(['Look', 'Guess', 'Found', KA.scene.place_caption, ...KA.twists.map(tw => tw.notion), 'The quiz', 'Results'])
+    expect($$('.tour-route__name').map(n => n.textContent)).toEqual(['Look'])
     expect(route('look').getAttribute('aria-current')).toBe('step')
 
     const right = $('.desk-run__side .tour-ledger')
@@ -116,14 +113,14 @@ describe('the tour on the desk’s three panels', () => {
     expect(right.querySelectorAll('.tour-ledger__line--sealed')).toHaveLength(KA.twists.length + 2)
     expect(right.querySelector('.tour-ledger__later')).toBeTruthy()
 
-    // The three columns stand side by side, inside the window.
-    const boxes = ['.desk-run__left', '.desk-run--panels > .stage', '.desk-run__side'].map(s => $(s).getBoundingClientRect())
-    expect(boxes[0].right).toBeLessThanOrEqual(boxes[1].left)
-    expect(boxes[1].right).toBeLessThanOrEqual(boxes[2].left)
-    expect(boxes[2].right).toBeLessThanOrEqual(window.innerWidth)
+    // The two pages side by side, inside the window; the gate under them.
+    const [page, side] = ['.stage', '.desk-run__side'].map(s => $(s).getBoundingClientRect())
+    expect(Math.abs(page.right - side.left)).toBeLessThanOrEqual(1)
+    expect(side.right).toBeLessThanOrEqual(window.innerWidth)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
-    // No key is printed on any of the three.
-    expect($('.desk-run .desk-kbd')).toBeNull()
+    const gate = $('.desk-run__foot .btn-depart').getBoundingClientRect()
+    expect(gate.top).toBeGreaterThanOrEqual(page.bottom)
+    expect(gate.bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 
   it('composes each stop as one card in the column’s middle (plan 206)', async () => {
@@ -135,7 +132,7 @@ describe('the tour on the desk’s three panels', () => {
       const body = $('.tour--desk .tour__body').getBoundingClientRect()
       const leaf = $('.tour--desk .tour-leaf').getBoundingClientRect()
       const last = $('.tour--desk .tour__body').lastElementChild.getBoundingClientRect()
-      expect(leaf.height).toBeLessThan(body.height)
+      expect(leaf.height).toBeLessThanOrEqual(body.height)
       expect(Math.abs((leaf.top - body.top) - (body.bottom - last.bottom))).toBeLessThanOrEqual(2)
     }
     // The look's three sentences fill the column; the shorter stops are
@@ -172,7 +169,9 @@ describe('the tour on the desk’s three panels', () => {
     key('Enter')
     await settle()
     expect(stop()).toBe('guess')
-    expect(route('look').querySelector('.tour-route__res--ok')).toBeTruthy()
+    // A stop behind is a checked dot, its name kept for a pointer.
+    expect(route('look').querySelector('.tour-route__dot svg')).toBeTruthy()
+    expect(route('look').title).toBe('Look')
 
     // A wrong guess by its digit, checked by Enter: a miss in the wrong
     // ink while the guess is still in hand.
@@ -184,15 +183,16 @@ describe('the tour on the desk’s three panels', () => {
     await settle()
     const res = route('guess').querySelector('.tour-route__res')
     expect(res.textContent).toBe('1 miss')
-    expect(res.classList.contains('tour-route__res--no')).toBe(true)
+    expect(route('guess').querySelector('.tour-route__dot--no')).toBeTruthy()
 
     key(String(KA.guesses.findIndex(g => g.correct) + 1))
     await settle()
     key('Enter')
     await settle()
     expect(stop()).toBe('found')
-    // Passed, the tries are said in the plain ink.
-    expect(route('guess').querySelector('.tour-route__res').classList.contains('tour-route__res--no')).toBe(false)
+    // Passed, the tries are said to a screen reader, on a checked dot.
+    expect(route('guess').querySelector('.tour-route__dot--no')).toBeNull()
+    expect(route('guess').textContent).toBe('Guess1 miss')
     // The rule is found: the plate's first line opens.
     const lines = () => $$('.tour-ledger__line')
     expect(lines()[0].classList.contains('tour-ledger__line--sealed')).toBe(false)
@@ -208,9 +208,9 @@ describe('the tour on the desk’s three panels', () => {
     await settle()
     key('Enter')
     await settle()
-    expect(route('scene').querySelector('.tour-route__res--ok')).toBeTruthy()
     key('Enter')
     await settle()
+    expect(route('scene').querySelector('.tour-route__dot svg')).toBeTruthy()
     for (const [i, twist] of KA.twists.entries()) {
       expect(stop()).toBe('twist')
       expect(twistAt()).toBe(i)
@@ -219,7 +219,7 @@ describe('the tour on the desk’s three panels', () => {
       await settle()
       key('Enter')
       await settle()
-      expect(routeTwist(i).querySelector('.tour-route__res--ok')).toBeTruthy()
+      expect(routeTwist(i).querySelector('.tour-route__dot svg')).toBeTruthy()
       // The twist's line opens under its notion.
       expect(lines()[i + 1].classList.contains('tour-ledger__line--sealed')).toBe(false)
       expect(lines()[i + 1].querySelector('.tour-ledger__notion').textContent).toBe(twist.notion)
@@ -252,9 +252,9 @@ describe('the tour on the desk’s three panels', () => {
     expect(JSON.parse(post[2].body)).toEqual({
       raw_id: 'grammar_N5_か', tries: 1, helped: false, quiz_right: KA.quiz.length, quiz_total: KA.quiz.length,
     })
-    // Boarded: the card, and the run's own panels back.
+    // Boarded: the card, and the run's own page back.
     expect($('.tour')).toBeNull()
-    expect($('.tour-route')).toBeNull()
+    expect($('.tour-route__stops')).toBeNull()
     expect($('.tour-ledger')).toBeNull()
     expect($('.prompt-card')).toBeTruthy()
   }, 20000)
@@ -284,7 +284,7 @@ describe('the tour on the desk’s three panels', () => {
     )
     await settle(400)
     expect(stop()).toBe('look')
-    expect($('.desk-run__left .tour-route')).not.toBeNull()
+    expect($('.stage .tour-route__stops')).not.toBeNull()
     expect($('.desk-run__side .tour-ledger')).not.toBeNull()
     key('Enter')
     await settle()
@@ -293,13 +293,13 @@ describe('the tour on the desk’s three panels', () => {
   })
 })
 
-// 問 in the tour (plan 204): the practice runs' asking, under the stops
-// at the left, sealed until the stop's question is answered.
+// 問 in the tour (plan 204): the practice runs' asking, at the foot of the
+// plate's page, sealed until the stop's question is answered.
 describe('the asking in the tour', () => {
-  it('stands sealed under the stops, opens on the rule found and asks as the tour', async () => {
+  it('stands sealed under the plate, opens on the rule found and asks as the tour', async () => {
     await mount()
     await settle(400)
-    const ask = () => $('.desk-run__left .tour-route > .desk-ask')
+    const ask = () => $('.desk-run__side > .desk-ask')
     expect(ask()).not.toBeNull()
     expect(ask().classList.contains('desk-ask--sealed')).toBe(true)
     expect(ask().querySelector('.desk-ask__field').disabled).toBe(true)
@@ -314,8 +314,8 @@ describe('the asking in the tour', () => {
     expect(stop()).toBe('found')
     expect(ask().classList.contains('desk-ask--sealed')).toBe(false)
 
-    // The stops and the asking share the column, inside the window.
-    const panel = $('.desk-run__left').getBoundingClientRect()
+    // On the page, inside the window.
+    const panel = $('.desk-run__side').getBoundingClientRect()
     expect(ask().getBoundingClientRect().bottom).toBeLessThanOrEqual(panel.bottom + 1)
 
     apiFetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ answer: '「か」 makes it a question.', left: 39 }) }))

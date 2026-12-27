@@ -52,8 +52,9 @@ describe('the finish on the desk', () => {
     // The rail stays; the phone's bars are not the desk's.
     expect($('.phone--desk .desk-rail')).not.toBeNull()
     expect($('.hud')).toBeNull()
-    expect($('.tdy-desk__col')).toBeNull()
-    expect(await until(() => $('.tdy-desk__col'))).toBeTruthy()
+    // The day's board comes to the column at its beat.
+    expect($('.tdy-desk__panel')).toBeNull()
+    expect(await until(() => $('.tdy-desk__col .tdy-board'))).toBeTruthy()
     expect($('.phone--desk .desk-rail')).not.toBeNull()
     // At rest: the board and the shut gate at the window's foot.
     const gate = await until(() => $('.tdy-desk__go .btn-depart--gate'))
@@ -71,13 +72,14 @@ describe('the finish on the desk', () => {
     expect($('.tdy-desk__col')).not.toBeNull()
   })
 
-  it('stands the month\'s ticket under the moon, clear of the board', async () => {
+  it('stands the month\'s ticket under the moon, clear of the gate', async () => {
     await mount('?scene=month30&bare=1&reduced=1')
     expect(await until(() => $('.tdy-mtkt') && $('.tdy-board'))).toBeTruthy()
     await settle(200)
     const ticket = box('.tdy-mtkt')
     expect(ticket.top).toBeGreaterThan(box('.tdy-dial__gate').bottom)
-    expect(ticket.bottom).toBeLessThanOrEqual(box('.tdy-board').top)
+    expect(ticket.bottom).toBeLessThanOrEqual(box('.tdy-desk__go .btn-depart--gate').top)
+    expect(ticket.right).toBeLessThanOrEqual(box('.tdy-board').left)
     expect(box('.tdy-desk__go .btn-depart--gate').bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 })

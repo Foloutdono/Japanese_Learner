@@ -35,7 +35,7 @@ import { intlLocale } from '../../lib/locale'
 // On the desk the row has the width to say where on the line the
 // learning is: the one rail becomes a rail per stop (a kana set, a JLPT
 // level), each filled with that stop's own learned / total and named
-// under it, the stop being ridden in full ink. Same arithmetic as the
+// over it, the stop being ridden in full ink. Same arithmetic as the
 // figure, cut by stop (deckItems), so the stops add up to the figure.
 
 // ── The mark a cell names itself with ─────────────────────────
@@ -86,13 +86,13 @@ export function LineLedger({ stats, t, lang, navigate }) {
             style={{ '--line-color': s.color }}
             onClick={() => { if (!desk) navigate(s.path) }}
           >
-            <LineMark section={s} />
+            {desk ? <span className="pf-line__jp">{t.nudgeLine[source]}</span> : <LineMark section={s} />}
             {desk ? (
               <span className="pf-line__stops" aria-hidden="true">
                 {stopsOf(stats, source).map(stop => (
                   <span key={stop.key} className={`pf-line__stop${stop.here ? ' pf-line__stop--here' : ''}`}>
+                    <span className="pf-line__stop-name" lang={stop.jp ? 'ja' : undefined}>{stop.label}</span>
                     <span className="pf-line__track"><span className="pf-line__done" style={{ width: `${stop.pct}%` }} /></span>
-                    <span className={`pf-line__stop-name${stop.jp ? ' pf-line__stop-name--jp' : ''}`} lang={stop.jp ? 'ja' : undefined}>{stop.label}</span>
                   </span>
                 ))}
               </span>

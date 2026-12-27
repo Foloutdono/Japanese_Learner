@@ -2,9 +2,6 @@ import { useState } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from '../../LangContext'
-import { outcomesOf } from '../../domain/ladderLine'
-import { ratingButtons } from '../../domain/ratingScales'
-import en from '../../locales/en'
 import cards from '../../testing/grammarLadder.json'
 import '../../index.css'
 
@@ -97,64 +94,29 @@ describe('the point’s roundel', () => {
     expect(root.querySelector('.gl-ring__of--miss').textContent).toBe('again')
   })
 
-  it('maps the walk on the desk, each stop with its wait', async () => {
+  // Plan 370: along the foot of the opened card, every stop on one rail,
+  // the one in hand and the last named.
+  it('maps the walk on the desk, a stop ahead keeping its wait for a pointer and a reader', async () => {
     const root = (await mount(<LadderMap card={cards.build} />)).container
     const stops = [...root.querySelectorAll('.gl-map__stop')]
-    expect(stops.map(s => s.querySelector('.gl-map__name').textContent)).toEqual([
+    expect(stops.map(s => s.querySelector('.gl-map__name, .sr-only').textContent)).toEqual([
       'Tutorial', 'Choose 1', 'Choose 2', 'Choose 3', 'Build 1', 'Build 2', 'Build 3', 'Build 4', 'Mastered',
     ])
+    expect([...root.querySelectorAll('.gl-map__name')].map(n => n.textContent)).toEqual(['Build 2', 'Mastered'])
     expect(root.querySelector('[aria-current="step"] .gl-map__name').textContent).toBe('Build 2')
-    expect(stops[6].querySelector('.gl-map__when').textContent).toBe('+4 d')
+    expect(stops[6].title).toBe('Build 3 · +4 d')
+    expect(stops[6].querySelector('.sr-only:last-child').textContent).toBe('+4 d')
   })
 
-  // Plan 198: a stop done wears a check and a stop in hand is lit; neither
-  // prints a word (it is for a screen reader), and only a stop ahead says
-  // its wait.
-  it('checks the stops done and leaves them, and the stop in hand, to say nothing', async () => {
+  it('checks the stops done, and says where each stands to a screen reader', async () => {
     const root = (await mount(<LadderMap card={cards.build} />)).container
     const stops = [...root.querySelectorAll('.gl-map__stop')]
     expect(stops.map(s => s.className.match(/gl-map__stop--(done|now|ahead)/)[1])).toEqual([
       'done', 'done', 'done', 'done', 'done', 'now', 'ahead', 'ahead', 'ahead',
     ])
     expect(root.querySelectorAll('.gl-map__stop--done .gl-map__dot svg')).toHaveLength(5)
-    expect(root.querySelectorAll('.gl-map__when')).toHaveLength(3)
-    expect(root.querySelector('.gl-map__stop--done > .sr-only').textContent).toBe('done')
+    expect(root.querySelector('.gl-map__stop--done > .sr-only:last-child').textContent).toBe('done')
     expect(root.querySelector('.gl-map__stop--now > .sr-only').textContent).toBe('now')
-    expect(root.querySelector('.gl-outs')).toBeNull()
-  })
-
-  it('opens the stop in hand into what each rating does, a row an outcome', async () => {
-    const verdicts = ratingButtons('simple', en).map((b, i) => ({ ...b, digit: i + 1 })).reverse()
-    const outcomes = outcomesOf(cards.choose, verdicts, en)
-    const root = (await mount(<LadderMap card={cards.choose} outcomes={outcomes} />)).container
-    const stop = root.querySelector('[aria-current="step"]')
-    expect(stop.classList.contains('gl-map__stop--outs')).toBe(true)
-    const rows = [...stop.querySelectorAll(':scope > .gl-outs > .gl-out')]
-    expect(rows.map(r => r.className)).toEqual(['gl-out gl-out--stay', 'gl-out gl-out--next gl-out--pass'])
-    expect(rows.map(r => [...r.querySelectorAll('.gl-out__key')].map(k => k.textContent))).toEqual([
-      ['4Missed', '3Almost'], ['2Correct', '1Easy'],
-    ])
-    expect(rows.map(r => r.querySelector('.gl-out__when').textContent)).toEqual(['10min', '1h'])
-    // The keys and the wait are drawn; a screen reader hears each row whole.
-    expect(rows.every(r => r.querySelector('.gl-out__keys').getAttribute('aria-hidden') === 'true')).toBe(true)
-    expect(rows.map(r => r.querySelector(':scope > .sr-only').textContent)).toEqual([
-      'Missed, Almost: try again, in 10 min',
-      'Correct, Easy: next step, in 1 h',
-    ])
-    expect(stop.querySelector('.gl-outs').getAttribute('aria-label')).toBe('What each rating does')
-  })
-
-  it('names the relapse a miss once mastered is, and says a pass stays mastered', async () => {
-    const verdicts = ratingButtons('simple', en).map((b, i) => ({ ...b, digit: i + 1 })).reverse()
-    const root = (await mount(<LadderMap card={cards.mastered} outcomes={outcomesOf(cards.mastered, verdicts, en)} />)).container
-    const rows = [...root.querySelectorAll('.gl-out')]
-    expect(rows.map(r => r.className)).toEqual([
-      'gl-out gl-out--back', 'gl-out gl-out--stay gl-out--pass',
-    ])
-    expect(rows[0].querySelector('.gl-out__note').textContent).toBe('Relapse')
-    expect(rows.slice(1).every(r => !r.querySelector('.gl-out__note'))).toBe(true)
-    expect(rows[0].querySelector(':scope > .sr-only').textContent).toBe('Missed, Almost: relapse, in 10 min')
-    expect(rows[1].querySelector(':scope > .sr-only').textContent).toMatch(/^Correct, Easy: stays mastered, in /)
   })
 })
 

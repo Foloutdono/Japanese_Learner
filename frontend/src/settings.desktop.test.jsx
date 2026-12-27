@@ -96,7 +96,9 @@ describe('settings on the desk', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1)
     const list = document.querySelector('.desk-settings__list')
     const page = document.querySelector('.desk-settings__page')
-    expect(list.querySelector('h1')).not.toBeNull()
+    // The page's own head names it (plan 370), over the list and the page.
+    const name = document.querySelector('h1.desk-head__name')
+    expect(name.getBoundingClientRect().bottom).toBeLessThanOrEqual(list.getBoundingClientRect().top)
     expect(page.querySelector('h2')).not.toBeNull()
     const l = contentBox(list)
     const p = page.getBoundingClientRect()
@@ -123,16 +125,13 @@ describe('settings on the desk', () => {
     expect(document.querySelector('.stg-row[aria-current="page"]').dataset.page).toBe('sound')
   })
 
-  it('prints no title over the column or the page (plan 139)', async () => {
+  it('prints no title over the open page, whose row says it (plan 139)', async () => {
     await mount('/profile/settings/sound')
     await settle()
     expect(document.querySelector('.desk-settings .bar')).toBeNull()
-    const h1 = document.querySelector('.desk-settings__list h1')
     const h2 = document.querySelector('.desk-settings__page h2')
-    for (const h of [h1, h2]) {
-      expect(h.classList.contains('sr-only')).toBe(true)
-      expect(h.getBoundingClientRect().width).toBeLessThanOrEqual(1)
-    }
+    expect(h2.classList.contains('sr-only')).toBe(true)
+    expect(h2.getBoundingClientRect().width).toBeLessThanOrEqual(1)
   })
 
   it('marks the card\'s field whose page is open', async () => {

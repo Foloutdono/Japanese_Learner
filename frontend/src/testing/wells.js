@@ -11,7 +11,7 @@ import { contrast, groundsOf, over } from './grounds'
 
 // The ground is everything painted BENEATH the field -- the element's own
 // background deliberately excluded, since that is the other half of the
-// comparison. Printed paper is a tone from light to deep (plan 368), so the
+// comparison. Printed paper is a tone from light to deep (plan 369), so the
 // step is measured from the middle of it.
 function groundUnder(el) {
   const [a, b = a] = groundsOf(el, { own: false })

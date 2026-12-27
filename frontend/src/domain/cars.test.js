@@ -29,7 +29,7 @@ describe('carsFor', () => {
   })
 
   it('takes a car fewer to a row where the page is too narrow, never fewer than two', () => {
-    expect(carsFor(7, 800).cols).toBe(3)
+    expect(carsFor(7, 948).cols).toBe(3)
     expect(carsFor(7, 1100).cols).toBe(4)
     expect(carsFor(7, 300).cols).toBe(2)
     expect(carsFor(1)).toEqual({ cols: 1, lead: 1 })

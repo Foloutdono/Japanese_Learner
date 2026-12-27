@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lineMarks, lineStops, lineTotals, stopsAround, stopsTravelled, ORIGIN_STOP, LEVEL_STOPS, KANA_STOPS } from './lineProgress'
+import { levelShare, lineMarks, lineStops, lineTotals, stopsAround, stopsTravelled, ORIGIN_STOP, LEVEL_STOPS, KANA_STOPS } from './lineProgress'
 
 // The unit is CARDS, not (card x mode) drills, and it comes from
 // /api/stats' `items` block rather than being recomputed here out of
@@ -171,5 +171,25 @@ describe('stopsAround', () => {
     expect(around.here.label).toBe('キャ')
     expect(around.next).toBeNull()
     expect(around.leg).toBe(1)
+  })
+})
+
+describe('how far into one level the learner is (plan 370)', () => {
+  const lv = (learned, total) => ({ learned, total })
+  const items = { items: {
+    vocab: { N5: lv(108, 730), N4: lv(0, 663) },
+    kanji: { N5: lv(33, 103) },
+    grammar: { N5: lv(13, 103) },
+    kana: { hiragana_basic: lv(46, 46) },
+  } }
+
+  it('adds the three lines of that level up, floored, the kana left out', () => {
+    expect(levelShare(items, 'N5')).toBe(Math.floor(((108 + 33 + 13) / (730 + 103 + 103)) * 100))
+    expect(levelShare(items, 'N4')).toBe(0)
+  })
+
+  it('is nothing with no level, and before anything has arrived', () => {
+    expect(levelShare(items, null)).toBeNull()
+    expect(levelShare({ items: {} }, 'N5')).toBeNull()
   })
 })

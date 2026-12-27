@@ -130,7 +130,7 @@ export function palette(ground) {
   return {
     paper,
     // A slide is a sheet of the app's paper, washi or sumi, and not the sky
-    // the app hangs its sheets on (plan 368): what lies on it is one step off.
+    // the app hangs its sheets on (plan 369): what lies on it is one step off.
     bg: paper ? t['--bg-card'] : t['--bg-main'],
     card: paper ? mix(t['--text-primary'], t['--bg-card'], 0.05) : t['--bg-card'],
     panel: t['--bg-panel'],

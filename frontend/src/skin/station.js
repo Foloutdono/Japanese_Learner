@@ -19,6 +19,19 @@ export function viewFor(pathname) {
   return VIEW_OF[root(pathname)] ?? 'lake'
 }
 
+// ── 間 — what a page stands on, on the desk (plan 370) ──
+// The owner's pick A of "Tsuji: the computer version, redrawn": the picture
+// is inside the folding screen on Learn and Practice, so what is behind it is
+// a room, plain and quiet; the learner's own door and Today keep the print
+// whole; and a page of panels, which let the print through in slivers, has it
+// as a band behind its name.
+const ROOMS = ['/learn', '/practice', '/dictionary']
+export function groundFor(pathname) {
+  const path = pathname.replace(/\/$/, '')
+  if (path === '/today' || path === '/profile') return 'print'
+  return ROOMS.includes(path) ? 'room' : 'band'
+}
+
 export const viewSrc = (view, season, hour, desk = false) => `/skin/station/${STATION_REV}/${view}-${season}-${hour}${desk ? '-wide' : ''}.webp`
 
 /** What the sheet picks from: the season's view by night and by day, for a

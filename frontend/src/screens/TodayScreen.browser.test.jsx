@@ -298,7 +298,7 @@ describe('.btn-primary — the filled action (plans 051, 052, 174)', () => {
     const style = getComputedStyle(screen.container.querySelector('.btn-primary'))
     // --text-on-fill #1c1811.
     expect(rgbOf(style.color)).toEqual([28, 24, 17])
-    // Struck metal (plan 368): lit from the top, deep at its foot, and the
+    // Struck metal (plan 369): lit from the top, deep at its foot, and the
     // ink reads on the worst of it.
     expect(style.backgroundImage).toMatch(/^linear-gradient/)
     for (const gold of groundsOf(screen.container.querySelector('.btn-primary'))) {

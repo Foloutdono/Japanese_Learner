@@ -763,7 +763,7 @@ export default function App({ front = NO_FRONT }) {
   return (
     <LangProvider>
       <BrowserRouter>
-        {/* 名所 — the print behind every page (plan 368). */}
+        {/* 名所 — the print behind every page (plan 369). */}
         <StationView />
         <Routes>
           {/* 車内 — the shell (plan 068): the HUD, the screen, the five

@@ -16,7 +16,6 @@ import { Loading } from '../components/ui/Loading'
 import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { CardTransition } from '../components/study/CardTransition'
 import PromptCard from '../components/study/PromptCard'
 import ReviewDeck from '../components/study/ReviewDeck'
@@ -298,7 +297,7 @@ export default function KanaRun({ session }) {
       onToastDone={gates.toastDone}
       records
       progress={progress}
-      panel={card && !glyphing ? <CardPanel card={card} /> : null}
+      card={glyphing ? null : card}
       done={done}
       side={error && !card ? null : <SessionPanel done={done} />}
       sideLabel={t.dictionaryTitle}
@@ -320,8 +319,6 @@ export default function KanaRun({ session }) {
               active={activeHints}
               onToggle={toggleHint}
               disabled={gates.locked}
-              speaks
-              session={session}
             />
             <CardTransition
               className="specimen-card-stage"

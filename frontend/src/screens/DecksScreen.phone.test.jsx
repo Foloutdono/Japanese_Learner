@@ -104,7 +104,7 @@ describe('the shelf’s bar on a phone', () => {
     expect(b.height).toBe(c.height)
     expect(b.height).toBeGreaterThanOrEqual(36)
     // The filled one is the create action, in the shelf's pigment; the
-    // library door is a slip of the view's own paper (plan 368) (DESIGN.md:
+    // library door is a slip of the view's own paper (plan 369) (DESIGN.md:
     // one screen, one filled action).
     browse().style.setProperty('caret-color', 'var(--surface)')
     const paper = getComputedStyle(browse()).caretColor

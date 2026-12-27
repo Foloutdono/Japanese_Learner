@@ -1,4 +1,4 @@
-"""紙 — the station's two papers (plan 368).
+"""紙 — the station's two papers (plan 369).
 
     python3 scripts/station-art/papers.py OUT
 

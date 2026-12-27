@@ -63,11 +63,7 @@ beforeEach(() => {
   }))
 })
 
-// The dock arrives rising 10px over 280ms (@keyframes arrive), and the
-// 250ms settle below lands inside it: on a slow runner the dock was
-// measured a pixel below the door (23 against 22) — in the dock's own
-// test first, then on the grammar page, which measured without waiting.
-// So every mount waits for it, and a test measures where the dock lands,
+// What arrives settles first, so a test measures where a page lands,
 // not where it is on the way.
 // (Short ones only: a looping animation's `finished` never settles.)
 const landed = () => Promise.all(document.getAnimations()
@@ -95,40 +91,52 @@ async function mount(entry = '/dictionary') {
 }
 
 const headword = () => {
-  const w = document.querySelector('.dict-dock .dict-plate__word')?.cloneNode(true)
+  const w = document.querySelector('.desk-tome__b .desk-lemma__word')?.cloneNode(true)
   w?.querySelectorAll('rt').forEach(rt => rt.remove())
   return w?.textContent
 }
 
-describe('the dock on the desk', () => {
-  it('is open from the first frame, on the page\'s first row, beside the catalogue', async () => {
+describe('the dictionary on the desk: two pages of one book (plan 370)', () => {
+  it('is open from the first frame, the words on the left page and the entry on the right', async () => {
     await mount()
-    const dock = document.querySelector('.dict-dock')
-    expect(dock).not.toBeNull()
     expect(headword()).toBe('駅')
-    const grid = document.querySelector('.dict-grid').getBoundingClientRect()
-    expect(dock.getBoundingClientRect().left).toBeGreaterThan(grid.right - 1)
-    // --desk-entry-w since plan 128, and level with the analyser's door.
-    const width = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk-entry-w'))
-    expect(Math.round(dock.getBoundingClientRect().width)).toBe(width)
-    expect(Math.round(dock.getBoundingClientRect().top)).toBe(Math.round(document.querySelector('.anl-door').getBoundingClientRect().top))
+    const [a, b, book] = ['.desk-tome__a', '.desk-tome__b', '.desk-tome'].map(q => document.querySelector(q).getBoundingClientRect())
+    expect(Math.abs(b.left - a.right)).toBeLessThanOrEqual(1)
+    expect(b.width).toBeGreaterThan(a.width)
+    expect(a.top).toBe(b.top)
+    expect(a.height).toBe(b.height)
+    // Each page scrolls its own, and the book ends in the window.
+    for (const page of document.querySelectorAll('.desk-tome > *')) expect(getComputedStyle(page).overflowY).toBe('auto')
+    expect(book.bottom).toBeLessThanOrEqual(innerHeight)
     // A standing companion, not a panel that was opened: nothing closes it.
-    const labels = [...dock.querySelectorAll('button')].map(b => b.getAttribute('aria-label'))
+    const labels = [...document.querySelectorAll('.desk-tome__b button')].map(b => b.getAttribute('aria-label'))
     expect(labels.filter(l => /fermer|close/i.test(l ?? ''))).toEqual([])
   })
 
-  it('shows the tile that is chosen', async () => {
+  it('names itself once, the field beside its name, and leaves the analyser to the rail', async () => {
     await mount()
-    ;[...document.querySelectorAll('.dict-entry-card')].find(c => c.textContent.includes('電車')).click()
+    expect([...document.querySelectorAll('h1')]).toHaveLength(1)
+    const [name, field] = ['.desk-head__name', '.desk-head .desk-ask-word input'].map(q => document.querySelector(q).getBoundingClientRect())
+    expect(field.left).toBeGreaterThan(name.right)
+    expect(document.querySelector('.anl-door')).toBeNull()
+    // The collections, then the levels, each a quiet line of words.
+    const groups = [...document.querySelectorAll('.desk-ways > *')]
+    expect(groups).toHaveLength(2)
+    expect(groups[0].querySelector('[aria-pressed="true"], [aria-checked="true"], [aria-current]')).not.toBeNull()
+  })
+
+  it('shows the word that is chosen', async () => {
+    await mount()
+    ;[...document.querySelectorAll('.desk-word')].find(c => c.textContent.includes('電車')).click()
     await settle()
     expect(headword()).toBe('電車')
   })
 
-  it('opens a door INTO the dock, and steps back out of it', async () => {
+  it('opens a door on the entry\'s page, and steps back out of it', async () => {
     await mount()
-    ;[...document.querySelectorAll('.dict-entry-card')].find(c => c.textContent.includes('電車')).click()
+    ;[...document.querySelectorAll('.desk-word')].find(c => c.textContent.includes('電車')).click()
     await settle()
-    document.querySelector('.dict-dock .dict-word').click()
+    document.querySelector('.desk-tome__b .dict-word').click()
     await settle(250)
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(headword()).toBe('電')
@@ -142,7 +150,7 @@ describe('the dock on the desk', () => {
     expect(headword()).toBe('電車')
   })
 
-  it('walks the tiles with ← and →', async () => {
+  it('walks the words with ← and →', async () => {
     await mount()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     await settle()
@@ -197,28 +205,28 @@ describe('the readings on the desk', () => {
     new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
   )
 
-  it('open in the dock, in the entry\'s place, and step back to it', async () => {
+  it('open on the entry\'s page, in its place, and step back to it', async () => {
     await mount()
-    const door = document.querySelector('.dict-dock .dict-plate__more')
+    const door = document.querySelector('.desk-tome__b .dict-plate__more')
     expect(door.hasAttribute('aria-haspopup')).toBe(false)
     door.click()
     await settle()
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-    const list = document.querySelector('.dict-dock .desk-readings')
+    const list = document.querySelector('.desk-tome__b .desk-readings')
     expect(list).not.toBeNull()
     expect(list.getAttribute('aria-label')).toContain('駅')
     expect(list.querySelector('.dict-readings__glyph').textContent).toBe('駅')
     expect(list.querySelector('.dict-rd__yomi').textContent).toBe('エキ')
-    expect(document.querySelector('.dict-dock .dict-plate__word')).toBeNull()
-    expect(document.activeElement).toBe(list.querySelector('.dict-plate__btn'))
+    expect(document.querySelector('.desk-tome__b .desk-lemma__word')).toBeNull()
+    expect(list.contains(document.activeElement)).toBe(true)
     // The catalogue is untouched beside it.
-    expect(document.querySelectorAll('.dict-grid .dict-entry-card').length).toBe(3)
+    expect(document.querySelectorAll('.desk-words .desk-word').length).toBe(3)
 
     escape()
     await settle()
     expect(document.querySelector('.desk-readings')).toBeNull()
-    expect(document.querySelector('.dict-dock .dict-plate__word').textContent).toBe('駅')
-    expect(document.activeElement).toBe(document.querySelector('.dict-dock .dict-plate__more'))
+    expect(document.querySelector('.desk-tome__b .desk-lemma__word').textContent).toBe('駅')
+    expect(document.activeElement).toBe(document.querySelector('.desk-tome__b .dict-plate__more'))
   })
 
   it('open in a lookup dialog\'s own place, and Esc peels only the list', async () => {
@@ -248,17 +256,17 @@ describe('the readings on the desk', () => {
   })
 })
 
-// ── plan 123, P15 — the catalogue walked as a grid ──
-// One tab stop, the open tile; the arrows walk the grid as the eye
-// reads it and open the tile they land on, so the ring and the dock
-// agree; ↓ from the search field steps in on the open tile.
+// ── plan 123, P15 — the words walked by key ──
+// One tab stop, the open word; the arrows walk the list and open the
+// word they land on, so the ring and the entry agree; ↓ from the search
+// field steps in on the open word.
 describe('the catalogue walked by key (plan 123)', () => {
-  const tiles = () => [...document.querySelectorAll('.dict-grid > .dict-entry-card')]
-  it('is one tab stop, walked by row and column, the dock following', async () => {
+  const tiles = () => [...document.querySelectorAll('.desk-words > .desk-word')]
+  it('is one tab stop, walked a word at a time, the entry following', async () => {
     await mount()
     expect(tiles().filter(t => t.tabIndex === 0)).toEqual([tiles()[0]])
     expect(tiles()[0].getAttribute('aria-current')).toBe('true')
-    const search = document.querySelector('.dict-search input, input[type="search"], .console input')
+    const search = document.querySelector('.desk-ask-word input')
     search.focus()
     await userEvent.keyboard('{ArrowDown}')
     expect(document.activeElement).toBe(tiles()[0])
@@ -267,13 +275,13 @@ describe('the catalogue walked by key (plan 123)', () => {
     // One tile, not two: the page's own ←/→ did not walk it again.
     expect(document.activeElement).toBe(tiles()[1])
     expect(headword()).toBe('電車')
-    const columns = getComputedStyle(document.querySelector('.dict-grid')).gridTemplateColumns.split(' ').length
     await userEvent.keyboard('{Home}')
     await settle()
     expect(document.activeElement).toBe(tiles()[0])
     await userEvent.keyboard('{ArrowDown}')
     await settle()
-    expect(document.activeElement).toBe(tiles()[Math.min(columns, tiles().length - 1)])
+    // A row each: ↓ is the next word.
+    expect(document.activeElement).toBe(tiles()[1])
     expect(tiles().filter(t => t.tabIndex === 0)).toEqual([document.activeElement])
   })
 })
@@ -286,9 +294,9 @@ describe('the catalogue walked by key (plan 123)', () => {
 describe('a door in the dock, and back', () => {
   it('gives the focus back to the door, and the entry its scroll', async () => {
     await mount()
-    ;[...document.querySelectorAll('.dict-entry-card')].find(c => c.textContent.includes('電車')).click()
+    ;[...document.querySelectorAll('.desk-word')].find(c => c.textContent.includes('電車')).click()
     await settle()
-    const dock = document.querySelector('.dict-dock')
+    const dock = document.querySelector('.desk-tome__b')
     // Short enough to scroll, whatever the entry holds.
     dock.style.maxHeight = '160px'
     dock.scrollTop = 60
@@ -309,17 +317,11 @@ describe('a door in the dock, and back', () => {
 })
 
 
-// ── plan 128 — the catalogue and its entry, two columns ──
-// The entry stood in the results, under the analyser's door and the
-// console, at the side column's 360px: its foot hung some 230px below
-// the window, so the page scrolled before the entry could. It stands
-// beside the whole catalogue now, from the page's top, at
-// --desk-entry-w; a character's entry reads whole in the window, and
-// its plate is laid across. A word or a grammar point keeps the plate
-// stacked -- 〜てください, laid across, wrapped its own pattern and set
-// its structure line a character a line. The phone's side is
-// deskfree.phone.
-describe('the catalogue and its entry (plan 128)', () => {
+// ── plan 370 — the entry on its page ──
+// The entry is a page of a book: headed by its meaning, what a learner
+// does with it beside the name, where they stand under it, then its own
+// matter, with no plate, no band and no box around a part.
+describe('the entry on its page (plan 370)', () => {
   const word = (kanji, kana, meaning, furigana) => ({ kanji, kana, meaning, level: 'N5', furigana })
   const DO = {
     type: 'kanji', kanji: '土', kana: 'ド・ト・つち', word_reading: 'つち', meaning: 'sol; terre; terrain; Turquie', level: 'N5',
@@ -334,84 +336,48 @@ describe('the catalogue and its entry (plan 128)', () => {
     ],
     readings: [{ reading: 'ド', words: [] }, { reading: 'ト', words: [] }, { reading: 'つち', words: [] }],
   }
-  const POINT = {
-    type: 'grammar', raw_id: 'grammar_N5_〜てください', level: 'N5', pattern: '〜てください',
-    structure: 'verb て-form + ください', meaning: 'faites..., s\'il vous plaît', status: { status: 'new' },
-    steps: [], compare: [], examples: [],
-  }
   const serve = rows => apiFetch.mockImplementation(async path => ({
     ok: true, status: 200,
     json: async () => (String(path).startsWith('/api/dictionary/radicals')
       ? { groups: [{ stroke_count: 1, radicals: [{ number: 1, char: '一', kanji_count: 32 }] }] }
       : { results: rows, total: rows.length, has_more: false }),
   }))
+  const page = () => document.querySelector('.desk-tome__b')
+  const boxOf = q => page().querySelector(q).getBoundingClientRect()
 
-  it('stands beside the whole catalogue from the page\'s top, and never past the window', async () => {
+  it('opens on the glyph, its meaning beside it, what the learner has done under them, and no plate', async () => {
     serve([DO, KANJI])
     await mount()
-    const dock = document.querySelector('.dict-dock').getBoundingClientRect()
-    for (const part of ['.anl-door', '.console', '.dict-grid']) {
-      expect(document.querySelector(`.desk-dict__main ${part}`).getBoundingClientRect().right).toBeLessThan(dock.left)
-    }
-    expect(dock.bottom).toBeLessThanOrEqual(innerHeight)
-  })
-
-  it('reads a character\'s entry whole: the plate, the sheet, the words and the record', async () => {
-    serve([DO, KANJI])
-    await mount()
-    const dock = document.querySelector('.dict-dock')
-    expect(dock.querySelectorAll('.dict-word')).toHaveLength(4)
-    expect(dock.querySelector('.records')).not.toBeNull()
-    expect(dock.scrollHeight).toBeLessThanOrEqual(dock.clientHeight)
-    expect(dock.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
-  })
-
-  it('lays a character\'s plate across, and keeps a word\'s and a grammar point\'s stacked', async () => {
-    serve([DO, VOCAB, POINT])
-    await mount()
-    const plate = () => document.querySelector('.dict-dock .dict-plate')
-    expect(getComputedStyle(plate()).display).toBe('grid')
-    // The glyph at the left, its readings beside it.
-    const glyph = plate().querySelector('.dict-plate__word').getBoundingClientRect()
-    expect(plate().querySelector('.dict-plate__readings').getBoundingClientRect().left).toBeGreaterThan(glyph.right)
-
-    ;[...document.querySelectorAll('.dict-entry-card')].find(c => c.textContent.includes('電車')).click()
+    ;[...document.querySelectorAll('.desk-word')].find(c => c.textContent.includes('土')).click()
     await settle()
-    expect(getComputedStyle(plate()).display).toBe('flex')
-
-    ;[...document.querySelectorAll('.dict-entry-card')].find(c => c.textContent.includes('てください')).click()
-    await settle()
-    expect(getComputedStyle(plate()).display).toBe('flex')
-    // The pattern on one line, over its gloss; its formation opens the
-    // lesson as a formula, on one line too (plan 235).
-    const pattern = plate().querySelector('.dict-plate__word')
-    expect(pattern.getBoundingClientRect().height).toBeLessThan(2 * parseFloat(getComputedStyle(pattern).fontSize))
-    expect(plate().querySelector('.dict-plate__structure')).toBeNull()
-    const pieces = [...document.querySelectorAll('.dict-dock .gl-formula > *')].map(el => el.getBoundingClientRect())
-    expect(Math.max(...pieces.map(p => p.top)) - Math.min(...pieces.map(p => p.top))).toBeLessThan(pieces[0].height)
+    expect(page().querySelector('.dict-plate')).toBeNull()
+    const [glyph, head, record] = ['.desk-lemma__word', '.desk-lemma__means', '.desk-owncard'].map(boxOf)
+    expect(head.left).toBeGreaterThan(glyph.right)
+    expect(record.top).toBeGreaterThanOrEqual(glyph.bottom - 1)
+    // The other meanings follow the first, and nothing is said twice.
+    expect(page().querySelector('.desk-lemma__means').textContent).toMatch(/^sol$/i)
+    expect(page().querySelector('.desk-lemma__also').textContent).toContain('terrain')
+    expect(page().querySelectorAll('.dict-word')).toHaveLength(4)
   })
 
-  it('holds its column under a search, and gives the width up to the radical index', async () => {
+  it('keeps the entry\'s page under a search, and gives the whole spread to the radical index', async () => {
     serve([DO, KANJI])
     await mount()
-    const columns = () => getComputedStyle(document.querySelector('.desk-dict')).gridTemplateColumns.split(' ').length
     // The search's answer is held until the page has been read while it
-    // loads. Answered at once, it could land before `fill` returned on a
-    // slow runner — the 300ms debounce, then the first row back in the
-    // dock — and the entry was found where it had to be gone.
+    // loads.
     let answer
     const served = apiFetch.getMockImplementation()
     apiFetch.mockImplementation(async (path, ...rest) => (
       new URLSearchParams(String(path).split('?')[1]).get('q') === 'z'
         ? { ok: true, status: 200, json: () => new Promise(r => { answer = r }) }
         : served(path, ...rest)))
-    const input = document.querySelector('.console input')
+    const input = document.querySelector('.desk-ask-word input')
     input.focus()
     await userEvent.fill(input, 'z')
     await expect.poll(() => typeof answer).toBe('function')
-    // The entry is gone while the page loads; its column is not.
-    expect(document.querySelector('.dict-dock')).toBeNull()
-    expect(columns()).toBe(2)
+    // The entry is gone while the page loads; its page is not.
+    expect(headword()).toBeUndefined()
+    expect(page()).not.toBeNull()
     answer({ results: [DO, KANJI], total: 2, has_more: false })
     await settle(600)
     await userEvent.fill(input, '')
@@ -419,105 +385,76 @@ describe('the catalogue and its entry (plan 128)', () => {
 
     document.querySelector('.dict-radical-toggle').click()
     await settle()
-    expect(document.querySelector('.desk-dict--bare')).not.toBeNull()
-    expect(document.querySelector('.dict-dock')).toBeNull()
-    expect(columns()).toBe(1)
-    expect(Math.round(document.querySelector('.desk-dict__main').getBoundingClientRect().width))
-      .toBe(Math.round(document.querySelector('.desk-dict').getBoundingClientRect().width))
+    expect(document.querySelector('.desk-tome--whole')).not.toBeNull()
+    expect(page()).toBeNull()
+    expect(Math.round(document.querySelector('.desk-tome__a').getBoundingClientRect().width))
+      .toBe(Math.round(document.querySelector('.desk-tome').getBoundingClientRect().width))
+  })
+
+  it('says on one page that nothing was found', async () => {
+    serve([])
+    await mount()
+    expect(document.querySelector('.desk-tome--whole')).not.toBeNull()
+    expect(page()).toBeNull()
+    expect(document.querySelector('.desk-tome__a').textContent.trim()).not.toBe('')
   })
 })
 
-// ── plan 128 — the grammar page ──
-// The grammar collection turns the split round: its points one to a row
-// in the side column, the entry across the rest of the canvas, its
-// plate laid left with the marks beside the pattern (over it, for a
-// long one, which beside them broke across two lines on this lane), the
-// learner's record under the stripe, the lesson in one column here and
-// two on a wider desk (dictionary.wide). Points: the catalogue's own
-// payloads for は, 〜てください and 〜なければなりません.
-describe('the grammar page (plan 128)', () => {
-  const token = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
+// The grammar collection is the same book: the points a row each, the
+// point's lesson its page. Points: the catalogue's own payloads for は,
+// 〜てください and 〜なければなりません.
+describe('a grammar point on its page (plan 370)', () => {
   const serveGrammar = async () => {
     const { default: POINTS } = await import('./testing/grammarPoints.json')
     apiFetch.mockImplementation(async () => ({
       ok: true, status: 200, json: async () => ({ results: POINTS, total: POINTS.length, has_more: false }),
     }))
   }
-  const open = pattern => [...document.querySelectorAll('.dict-entry-card')]
-    .find(c => c.querySelector('.dict-entry-card__char').textContent.trim() === pattern).click()
-  const plate = () => document.querySelector('.dict-dock .dict-plate')
+  const open = pattern => [...document.querySelectorAll('.desk-word')]
+    .find(c => c.querySelector('.desk-word__jp').textContent.trim() === pattern).click()
   const box = sel => document.querySelector(sel).getBoundingClientRect()
 
-  it('lists the points in the side column and gives the entry the rest', async () => {
+  it('lists the points a row each, the pattern over its gloss and the level at the end', async () => {
     await serveGrammar()
     await mount('/dictionary?category=grammar')
-    expect(document.querySelector('.desk-dict--page')).not.toBeNull()
-    // At most the side column, and the entry never narrower than the
-    // kanji's: on this lane, the narrowest desk, the list gives.
-    expect(Math.round(box('.desk-dict__main').width)).toBeLessThanOrEqual(token('--desk-side-w'))
-    expect(Math.round(box('.dict-dock').width)).toBeGreaterThanOrEqual(token('--desk-entry-w'))
-    expect(getComputedStyle(document.querySelector('.dict-grid')).gridTemplateColumns.split(' ')).toHaveLength(1)
-    const dock = box('.dict-dock')
-    expect(dock.left).toBeGreaterThan(box('.desk-dict__main').right)
-    expect(Math.round(dock.right)).toBe(Math.round(box('.desk-dict').right))
-    expect(Math.round(dock.top)).toBe(Math.round(box('.anl-door').top))
-    expect(dock.bottom).toBeLessThanOrEqual(innerHeight)
-    // A row: the pattern over its gloss, the level at the right.
-    const row = document.querySelector('.dict-entry-card')
-    expect(row.querySelector('.dict-entry-card__meaning').getBoundingClientRect().top)
-      .toBeGreaterThanOrEqual(row.querySelector('.dict-entry-card__char').getBoundingClientRect().bottom - 1)
-    expect(row.querySelector('.dict-level-badge').getBoundingClientRect().left)
-      .toBeGreaterThan(row.querySelector('.dict-entry-card__meaning').getBoundingClientRect().right - 1)
-
-    // The kanji keep the entry's column (A).
-    ;[...document.querySelectorAll('.console .chip')].find(c => /kanji/i.test(c.textContent)).click()
-    await settle(300)
-    expect(document.querySelector('.desk-dict--page')).toBeNull()
+    const row = document.querySelector('.desk-word')
+    const [jp, means, end] = ['.desk-word__jp', '.desk-word__means', '.desk-word__end'].map(q => row.querySelector(q).getBoundingClientRect())
+    expect(means.top).toBeGreaterThanOrEqual(jp.bottom - 1)
+    expect(end.left).toBeGreaterThan(means.right - 1)
+    const rows = [...document.querySelectorAll('.desk-word')].map(r => r.getBoundingClientRect())
+    expect(new Set(rows.map(r => Math.round(r.left))).size).toBe(1)
   })
 
-  it('lays the plate left, the marks beside a pattern and over a long one', async () => {
+  it('keeps a pattern on one line, however long, inside its page', async () => {
+    await serveGrammar()
+    await mount('/dictionary?category=grammar')
+    for (const pattern of ['〜てください', '〜なければなりません']) {
+      open(pattern)
+      await settle()
+      const word = document.querySelector('.desk-tome__b .desk-lemma__word')
+      expect(word.getBoundingClientRect().height, pattern).toBeLessThan(2 * parseFloat(getComputedStyle(word).fontSize))
+      expect(word.getBoundingClientRect().right, pattern).toBeLessThanOrEqual(box('.desk-tome__b').right)
+    }
+  })
+
+  it('sets the learner\'s record before the lesson, and the lesson\'s formula on one line', async () => {
     await serveGrammar()
     await mount('/dictionary?category=grammar')
     open('〜てください')
     await settle()
-    const stack = plate().querySelector('.dict-plate__stack').getBoundingClientRect()
-    expect(plate().querySelector('.dict-plate__row').getBoundingClientRect().left).toBeGreaterThan(stack.right - 1)
-    const word = plate().querySelector('.dict-plate__word')
-    expect(word.getBoundingClientRect().left - plate().getBoundingClientRect().left).toBeLessThan(2 * token('--sp-5'))
-    expect(word.getBoundingClientRect().height).toBeLessThan(2 * parseFloat(getComputedStyle(word).fontSize))
-
-    open('〜なければなりません')
-    await settle()
-    const long = plate().querySelector('.dict-plate__word')
-    expect(plate().querySelector('.dict-plate__row').getBoundingClientRect().bottom)
-      .toBeLessThanOrEqual(long.getBoundingClientRect().top)
-    expect(long.getBoundingClientRect().height).toBeLessThan(2 * parseFloat(getComputedStyle(long).fontSize))
+    const record = box('.desk-tome__b .desk-owncard')
+    expect(record.bottom).toBeLessThanOrEqual(box('.desk-tome__b .gl-body').top + 1)
+    const pieces = [...document.querySelectorAll('.desk-tome__b .gl-formula > *')].map(el => el.getBoundingClientRect())
+    expect(Math.max(...pieces.map(p => p.top)) - Math.min(...pieces.map(p => p.top))).toBeLessThan(pieces[0].height)
   })
 
-  it('sets the learner\'s record under the stripe, before the lesson', async () => {
+  // Plan 146: the order the phone reads -- the lesson's sections, then
+  // the sentences, then the rivals, each the page's width.
+  it('sets the lesson down the page: the rule, the sentences, the rivals', async () => {
     await serveGrammar()
     await mount('/dictionary?category=grammar')
-    open('〜てください')
-    await settle()
-    const record = document.querySelector('.dict-dock .records').getBoundingClientRect()
-    expect(record.top).toBeGreaterThan(plate().querySelector('.dict-plate__stripe').getBoundingClientRect().bottom - 1)
-    expect(record.bottom).toBeLessThanOrEqual(document.querySelector('.dict-dock .gl-body').getBoundingClientRect().top + 1)
-    expect(getComputedStyle(document.querySelector('.dict-dock .records')).gridTemplateColumns.split(' ')).toHaveLength(4)
-  })
-
-  // Plan 146: two columns where two fit (dictionary.wide), and here,
-  // where they do not, the one the phone reads -- the lesson's sections,
-  // then the sentences, then the rivals, each the column's width.
-  it('sets the lesson in one column on the narrow desk', async () => {
-    await serveGrammar()
-    await mount('/dictionary?category=grammar')
-    const cols = document.querySelector('.dict-dock .gl-cols')
-    expect(getComputedStyle(cols).gridTemplateColumns.split(' ')).toHaveLength(1)
-    const [lesson, rest] = [...cols.querySelectorAll('.gl-col')].map(col => col.getBoundingClientRect())
-    expect(Math.round(rest.left)).toBe(Math.round(lesson.left))
-    expect(Math.round(rest.width)).toBe(Math.round(lesson.width))
-    expect(rest.top).toBeGreaterThan(lesson.bottom - 1)
-    const [rule, sentences, rivals] = ['rule', 'examples', 'compare'].map(k => box(`.dict-dock .gl-sec--${k}`))
+    const [rule, sentences, rivals] = ['rule', 'examples', 'compare'].map(k => box(`.desk-tome__b .gl-sec--${k}`))
+    expect(Math.round(sentences.left)).toBe(Math.round(rule.left))
     expect(sentences.top).toBeGreaterThan(rule.bottom)
     expect(rivals.top).toBeGreaterThanOrEqual(sentences.bottom - 1)
   })
@@ -526,14 +463,13 @@ describe('the grammar page (plan 128)', () => {
 // ── plan 128 — the kana charts ──
 // The owner's pick of four: every chart at once, three columns, each
 // cell marked with where the learner stands on its kana -- no chart's
-// mark, no tally, no summary -- and the kana's short entry at the side
-// column's width. On this lane, the narrowest desk, the columns wrap;
-// on a wider one they stand in one row inside the window
+// mark, no tally, no summary -- on the book's wide page, the kana's short
+// entry on the narrow one. On this lane, the narrowest desk, the columns
+// wrap; on a wider one they stand in one row inside the window
 // (dictionary.wide). Rows: the catalogue's own kana, with a learner who
 // has mastered the vowels and か行 and is learning さ行 (katakana: the
 // vowels, and カ行 in progress).
 describe('the kana charts (plan 128)', () => {
-  const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   const serveKana = async () => {
     const { default: KANA } = await import('./testing/kanaRows.json')
     apiFetch.mockImplementation(async path => ({
@@ -558,11 +494,11 @@ describe('the kana charts (plan 128)', () => {
     return color
   }
 
-  it('stands every chart unmarked in three columns, beside a side-width entry', async () => {
+  it('stands every chart unmarked in three columns on the wide page, the entry on the narrow one', async () => {
     await serveKana()
     await mount('/dictionary?category=hiragana')
-    expect(document.querySelector('.desk-dict--chart')).not.toBeNull()
-    expect(Math.round(document.querySelector('.dict-dock').getBoundingClientRect().width)).toBe(parseFloat(token('--desk-side-w')))
+    const [charts, entry] = ['.desk-tome--chart > .desk-tome__a', '.desk-tome__b'].map(q => document.querySelector(q).getBoundingClientRect())
+    expect(charts.width).toBeGreaterThan(entry.width)
     // 五十音 | 濁音 and 長音 | 拗音.
     expect(tablesPerColumn()).toEqual([1, 2, 1])
     expect(document.querySelectorAll('.syllabary-col')[2].querySelector('.syllabary-table--narrow')).not.toBeNull()

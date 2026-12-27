@@ -1,11 +1,13 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLang } from '../../LangContext'
 import { playCorrect, playWrong } from '../../lib/audio'
 import { ratingButtons } from '../../domain/ratingScales'
 import { useRatingScale } from '../../stores/ratingScale'
 import { useDesk } from '../../hooks/useDesk'
 import { dialogOpen } from '../../lib/dialogOpen'
-import { RunPanelsContext } from './runPanels'
+import { dueFigure, dueText } from '../../domain/forecast'
+import { RunCardContext, RunFootContext, RunPanelsContext } from './runPanels'
 import { CheckIcon } from '../ui/Icons'
 import { HintKeys } from './HintKeys'
 
@@ -49,11 +51,14 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
   const { t } = useLang()
   const preferred = useRatingScale()
   const desk = useDesk()
-  // On the run's panels (plan 126) the tiles print no digit -- the card
-  // panel's verdict tiles carry them -- and stand unlit and inert before
-  // the reveal rather than unseen: the console's buttons are drawn, dark,
-  // until there is something to press.
-  const panels = useContext(RunPanelsContext)
+  // In the desk's frame (plan 370) the bar stands under both pages, in the
+  // frame's foot, and each key says when the card comes back if it is the
+  // one pressed (the card's own review_preview, srs.py's
+  // preview_reviews_bulk) and the digit that presses it. Before the answer
+  // it is not there: the foot holds the turn and the hints.
+  const panels = useContext(RunPanelsContext) && !specimen
+  const foot = useContext(RunFootContext)
+  const card = useContext(RunCardContext)
   const [pressed, setPressed] = useState(null)
   const pressedTimer = useRef(null)
   useEffect(() => () => clearTimeout(pressedTimer.current), [])
@@ -124,6 +129,8 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
   // stays on the best answer the bar offers (QUALITY_BTNS[0] on every
   // scale, best-first), for the tests and the guide.
   function tile({ q, label, digit }) {
+    const due = panels ? card?.review_preview?.[String(q)]?.due_in : null
+    const when = panels ? dueFigure(due, t) : null
     const cls = [
       'rating-bar__btn',
       `rating-bar__btn--q${q}`,
@@ -131,7 +138,7 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
       q === best && 'rating-bar__btn--best',
       !specimen && pressed === q && 'rating-bar__btn--pressed',
     ].filter(Boolean).join(' ')
-    const mark = isKey(q)
+    const mark = isKey(q) && !panels
       ? <CheckIcon size={18} className="rating-bar__btn-check" />
       : <span className="rating-bar__btn-lamp" aria-hidden="true" />
     if (specimen) {
@@ -146,7 +153,6 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
       <button
         key={q}
         type="button"
-        disabled={panels && !active}
         onClick={() => handleRate(q)}
         className={cls}
         /* The digits are NOT in display order: QUALITY_BTNS is
@@ -162,7 +168,7 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
         aria-keyshortcuts={String(digit)}
         title={`${label} (${digit})`}
       >
-        {desk && !panels && <kbd className="desk-kbd" aria-hidden="true">{digit}</kbd>}
+        {desk && <kbd className="desk-kbd" aria-hidden="true">{digit}</kbd>}
         {/* The lamp (or a pass's check) says nothing the label does
             not -- it is the light, and the word under it is the name --
             so it is hidden from a screen reader. Its ink is the
@@ -170,10 +176,17 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
             (RunConsole.jsx). */}
         {mark}
         <span className="rating-bar__btn-label">{label}</span>
+        {when && (
+          <span className="desk-when" aria-hidden="true">{when.value} {when.unit}</span>
+        )}
+        {when && <span className="sr-only">{dueText(due, t)}</span>}
       </button>
     )
   }
 
+  // The key just pressed stays down for its beat in the foot too, over
+  // what the next card puts there.
+  if (panels && !active && pressed === null) return null
   // On a phone the slot kept before the answer holds the card's hints
   // (plan 361, HintKeys): `hints` is their props, null once the card is
   // answered, so they are not back for the beat its stamp takes.
@@ -189,8 +202,8 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
   // also takes the buttons out of the tab order and out of hit-testing,
   // so nothing is reachable before there is a card to rate. The
   // keyboard handler above is separately gated on `active`.
-  return (
-    <Box className={`rating-bar${specimen ? ' rating-bar--specimen' : active ? '' : offers ? ' rating-bar--hints' : (panels ? ' rating-bar--unlit' : ' rating-bar--idle')}`} aria-hidden={specimen || (!active && !offers)} data-guide={guide}>
+  const bar = (
+    <Box className={`rating-bar${specimen ? ' rating-bar--specimen' : active ? '' : offers ? ' rating-bar--hints' : ' rating-bar--idle'}`} aria-hidden={specimen || (!active && !offers)} data-guide={guide}>
       {/* Worst to best, in DOM order too (and therefore tab and
           screen-reader order): the misses, then the passes, two
           groups of the same keys -- see index.css for why.
@@ -205,4 +218,5 @@ export default function RatingBar({ onRate, active, scale, guide, specimen = fal
       {offers && <HintKeys {...hints} />}
     </Box>
   )
+  return panels && foot ? createPortal(bar, foot) : bar
 }

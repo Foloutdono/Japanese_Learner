@@ -21,7 +21,7 @@ in. The page works without that script.
 | `tokens.mjs` | The app's tokens, copied. `src/landing.test.js` holds them equal to `index.css`. |
 | `page.mjs` | The renderer: the sections, the SEO head, the JSON-LD. |
 | `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, for both styles. |
-| `station.css` | The station's look (plan 368): the paper, the indigo bar, the serif, the metal, each rule under `:not([data-skin=dream])`. Inlined between the two. |
+| `station.css` | The station's look (plan 369): the paper, the indigo bar, the serif, the metal, each rule under `:not([data-skin=dream])`. Inlined between the two. |
 | `dream.css` | Dream lake over it, the page's own style (plan 360, "The two styles" below), inlined after it. |
 | `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` (an index: `sitemap-pages.xml` for these pages, and the reference's maps, plan 365) and `public/robots.txt`. |
 | `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.jpg`, `og-en.jpg`, `og-es.jpg`). |

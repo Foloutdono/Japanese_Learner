@@ -2,24 +2,19 @@ import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
-// The shipped face (main.jsx), so a platform's name is measured in the
-// font it is drawn in: since plan 174 the names are the display face,
-// and the runner's fallback for it (DejaVu Sans) sets « Entraînement à
-// la lecture » 45px wider than Space Grotesk does.
+// The faces the app draws in (main.jsx), so a leaf's name and its card
+// break where a learner sees them break.
 import '@fontsource/space-grotesk/latin-700.css'
-// ... and the wells' Japanese in the app's own face, so a sentence
-// breaks where a learner sees it break.
 import '@fontsource/noto-sans-jp/400.css'
 import '@fontsource/noto-sans-jp/700.css'
 import './index.css'
 
-// ── 机 — the Practice gate on a laptop (plans 165, 254) ──────────────
-// The `wide` lane: a laptop's 1440×900. The eight plates stand three to
-// a row, the drill's and the exam's two-wide paper the last (plan 353), and the gate holds the
-// window whole: every name on its plate (a long one in two lines) and
-// every platform's card whole in its well at every grade. At the desk's
-// tightest (screens/PracticeScreen.desktop.test.jsx) the rows go two
-// across and the window scrolls a row.
+// ── 机 — the Practice gate on a laptop (plans 165, 254, 370) ─────────
+// The `wide` lane: a laptop's 1440×900. The eight platforms are one
+// folding screen in the window, one leaf open, and its card is whole at
+// every grade, on every platform. The desk's tightest is
+// screens/PracticeScreen.desktop.test.jsx, the short window's
+// gates.short.test.jsx.
 
 const { default: CARDS } = await import('./testing/practiceCards.json')
 vi.mock('./lib/api', () => ({
@@ -55,9 +50,7 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 const { default: PracticeScreen } = await import('./screens/PracticeScreen')
 const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1']
 
-// Past the timer, the plates' staggered arrivals themselves (index.css's
-// `arrive`): a plate caught mid-rise is a row out of line, as the short
-// lane's were on a loaded runner (23c70d2).
+// Past the timer, what still arrives, waited for by its own end.
 const settle = async (ms = 400) => {
   await new Promise(r => setTimeout(r, ms))
   await document.fonts.ready
@@ -76,43 +69,33 @@ const gate = () => render(
     </MemoryRouter>
   </LangProvider>
 )
-const plates = () => $$('.practice > .plates > .plate')
-const nameOf = plate => plate.querySelector('.plate__title').textContent
 
-describe('the Practice gate on a laptop (plans 165, 254)', () => {
-  it('stands the eight three to a row in the window, every card whole at every grade', async () => {
+describe('the Practice gate on a laptop (plan 370)', () => {
+  it('stands the eight leaves in the window, every card whole at every grade', async () => {
     try {
       for (const level of LEVELS) {
         learner.grade = level
         const screen = await gate()
         await settle()
         expect(document.scrollingElement.scrollHeight, level).toBeLessThanOrEqual(window.innerHeight + 1)
-        const boxes = plates().map(box)
-        expect(boxes).toHaveLength(8)
-        // Three rows: the first two of three plates, the drill's and the
-        // paper's the third, the paper two plates wide (plan 353)
-        // (a row's plates within a pixel: the rows share the window).
-        const rows = boxes.reduce((acc, b) => (acc.some(r => Math.abs(r - b.top) <= 1) ? acc : [...acc, b.top]), [])
-        expect(rows).toHaveLength(3)
-        expect(boxes.filter(b => Math.abs(b.top - rows[0]) <= 1)).toHaveLength(3)
-        expect(boxes.filter(b => Math.abs(b.top - rows[1]) <= 1)).toHaveLength(3)
-        expect(boxes.filter(b => Math.abs(b.top - rows[2]) <= 1)).toHaveLength(2)
-        expect(Math.abs(boxes[7].left - boxes[1].left), level).toBeLessThanOrEqual(1)
-        expect(Math.abs(boxes[7].right - boxes[2].right), level).toBeLessThanOrEqual(1)
-        for (const plate of plates()) {
-          const what = `${level} ${nameOf(plate)}`
-          const well = plate.querySelector('.prc-spec--plate')
-          expect(well.textContent, what).not.toBe('')
-          expect(well.scrollHeight, what).toBeLessThanOrEqual(well.clientHeight + 1)
-          expect(well.scrollWidth, what).toBeLessThanOrEqual(well.clientWidth + 1)
-          const title = plate.querySelector('.plate__title')
-          expect(title.scrollWidth, what).toBeLessThanOrEqual(title.clientWidth)
+        const doors = $$('.prc-leaf__door')
+        expect(doors).toHaveLength(8)
+        for (const door of doors) {
+          door.click()
+          await settle(120)
+          const leaf = door.closest('.byobu__leaf')
+          const what = `${level} ${door.textContent}`
+          expect($$('.prc-leaf--open'), what).toHaveLength(1)
+          const paper = leaf.querySelector('.prc-spec')
+          expect(paper.textContent, what).not.toBe('')
+          expect(paper.scrollHeight, what).toBeLessThanOrEqual(paper.clientHeight + 1)
+          expect(paper.scrollWidth, what).toBeLessThanOrEqual(paper.clientWidth + 1)
+          expect(box(leaf.querySelector('.prc-leaf__foot')).bottom, what).toBeLessThanOrEqual(box(leaf).bottom)
         }
-        expect(plates()[0].querySelector('.prc-spec__jp').textContent).toBe(CARDS.reading[level].card.jp)
         await screen.unmount()
       }
     } finally {
       learner.grade = 'N5'
     }
-  })
+  }, 40000)
 })

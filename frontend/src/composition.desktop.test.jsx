@@ -121,6 +121,8 @@ async function answered(sentence = SENTENCE) {
 describe('a composition run on the desk', () => {
   it('stands the point\'s lesson beside the field while the learner writes, and draws no door on the card', async () => {
     await run()
+    // The page has turned.
+    await settle(500)
     const side = $('.desk-run__side')
     expect(side).not.toBeNull()
     expect(side.getAttribute('aria-label')).toBe('Leçon')
@@ -131,11 +133,10 @@ describe('a composition run on the desk', () => {
     expect(side.textContent).toContain(EXAMPLE)
     expect($('.stage').textContent).not.toContain(EXAMPLE)
     expect($('.stage .prose__breakdown')).toBeNull()
-    // The run's third column (plan 129), right of the stage, in the
-    // run's own pigment: the lesson as its one panel.
+    // The card's right page (plan 370), in the run's own pigment.
     const box = side.getBoundingClientRect()
     expect(box.width).toBeGreaterThanOrEqual(300)
-    expect(box.left).toBeGreaterThan($('.stage').getBoundingClientRect().right)
+    expect(Math.abs(box.left - $('.stage').getBoundingClientRect().right)).toBeLessThanOrEqual(1)
     expect(side.querySelector(':scope > .desk-pane .gl')).not.toBeNull()
     // Computed, so the var() is resolved: the side wears the run's pigment.
     const sakubun = getComputedStyle(document.documentElement).getPropertyValue('--line-sakubun').trim()

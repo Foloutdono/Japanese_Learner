@@ -17,7 +17,7 @@ import { CheckIcon, ChevronIcon, PlusIcon, CalendarIcon } from '../ui/Icons'
 import LevelFitLine from './LevelFitLine'
 import ComebackLine from './ComebackLine'
 import RushLine from './RushLine'
-import { NewCardsHand, NewCardsRow, NewCardsSeg } from './NewCards'
+import { NewCardsHand, NewCardsRow, NewCardsSeg, NewCardsSwitch } from './NewCards'
 import { RecapLine } from './RecapLine'
 import { useCredits } from '../../stores/credits'
 import { useProfileSummary } from '../../stores/profileSummary'
@@ -39,7 +39,7 @@ import { shareTicket } from '../../lib/shareTicket'
 import { readMain, writeMain } from '../../lib/gateMain'
 import { WeekAhead } from '../journey/WeekAhead'
 import { TodayDial, FareKey, LineKeys, ThreadKey } from './TodayDial'
-import { TodayDay } from './TodayDay'
+import { DayNotes, TodayDay } from './TodayDay'
 import { DuelKey } from '../pvp/DuelKey'
 import { DuelBoard } from '../pvp/DuelRow'
 import { TodayPrint, PrintTitle } from './TodayPrint'
@@ -410,8 +410,8 @@ function LaneRow({ lane, on, metered, t }) {
 // run, and what it holds today when that is more). Under it, a line of
 // one mode says it; a line of several lists them as switches behind a
 // chevron, on the desk as on a phone (plan 199b, the owner's word: the
-// details are not opened by default). `bare` (the desk's board, A3·1)
-// keeps a closed line to its one row: what rides of it is a tap away.
+// details are not opened by default). `bare` (the desk's panel) keeps a
+// closed line to its one row: what rides of it is a tap away.
 // Opened, a line whose modes the learner chooses (plan 273) also offers
 // its other modes, to add to Today or take off (LineModes).
 function LineRow({ line, isOn, share, toggle, toggleLine, metered, open, onOpen, bare = false, session, t }) {
@@ -513,12 +513,8 @@ function LineModes({ line, session, t }) {
   )
 }
 
-// ── 選 — the services: the choices and the lines ─────────────────
-// The sheet's body on a phone and the column's head on the desk. No
-// title over any choice (the owner's word on the canvas): each option
-// says what it is and what it rides.
-function Services({ lines, isOn, run, toggle, toggleLine, choices, main, setMain, setTake, newCards = null, metered, desk = false, session, t }) {
-  const { share, cut } = run
+// Which lines stand open, a line's modes under it.
+function useOpenLines() {
   const [open, setOpen] = useState(() => new Set())
   const flip = type => setOpen(prev => {
     const next = new Set(prev)
@@ -526,6 +522,15 @@ function Services({ lines, isOn, run, toggle, toggleLine, choices, main, setMain
     else next.add(type)
     return next
   })
+  return [open, flip]
+}
+
+// ── 選 — the services: the choices and the lines ─────────────────
+// The sheet's body on a phone. No title over any choice (the owner's
+// word on the canvas): each option says what it is and what it rides.
+function Services({ lines, isOn, run, toggle, toggleLine, choices, main, setMain, setTake, newCards = null, metered, session, t }) {
+  const { share, cut } = run
+  const [open, flip] = useOpenLines()
   return (
     <>
       <div className="tdy-asks">
@@ -543,12 +548,66 @@ function Services({ lines, isOn, run, toggle, toggleLine, choices, main, setMain
             line={line} isOn={isOn} share={share} toggle={toggle} toggleLine={toggleLine} metered={metered} t={t}
             open={open.has(line.type)}
             onOpen={() => flip(line.type)}
-            bare={desk}
             session={session}
           />
         ))}
       </ul>
     </>
+  )
+}
+
+// ── 今宵 — the run's panel on the desk (plan 370) ─────────────────
+// The owner's pick A of the canvas "Tsuji — the computer version": one
+// panel over the print, read down as one sentence. What the run is and
+// how long it takes; how many of its cards, one control; its lines, a
+// row each; then the two things that are on or off, a switch each (the
+// day's new cards, every mode). The week it belongs to under them.
+function RunBoard({ today, evening, lines, isOn, run, toggle, toggleLine, choices, main, setMain, setTake, metered, session, t }) {
+  const { share, cut, minutes } = run
+  const [open, flip] = useOpenLines()
+  // A day whose lanes are all main ones has no other mode to switch on.
+  const others = (today.lanes ?? []).some(l => !isMainLane(l))
+  const [mains, every] = choices.kinds
+  return (
+    <section className="tdy-desk__panel desk-bd" aria-labelledby="run-board">
+      <header className="desk-bd__head">
+        <h2 id="run-board">{evening ? t.tonightTitle : t.todayTitle}</h2>
+        {minutes != null && <span>{t.gateMinutesLabel(minutes)}</span>}
+      </header>
+      {choices.steps.length > 0 && (
+        <Seg
+          full className="tdy-seg desk-bd__take" label={t.gateHowMany}
+          options={[
+            ...choices.steps.map(n => ({ key: String(n), label: String(n) })),
+            { key: 'all', label: t.gateTakeWord, figure: run.chosenTotal },
+          ]}
+          value={cut != null ? String(cut) : 'all'} onChange={key => setTake(key === 'all' ? null : Number(key))}
+        />
+      )}
+      <ul className="tdy-lines" aria-label={t.todayLines}>
+        {lines.map(line => (
+          <LineRow
+            key={line.type}
+            line={line} isOn={isOn} share={share} toggle={toggle} toggleLine={toggleLine} metered={metered} t={t}
+            open={open.has(line.type)}
+            onOpen={() => flip(line.type)}
+            bare
+            session={session}
+          />
+        ))}
+      </ul>
+      <div className="desk-bd__switches">
+        {/* 手札 (plan 362): the day's new cards, in it or left out. */}
+        <NewCardsSwitch choice={today.new_cards} session={session} />
+        {others && (
+          <button type="button" role="switch" className="desk-bd__switch" aria-checked={!main} data-action="every-mode" onClick={() => { playClick(); setMain(!main) }}>
+            <span>{t.gateModesAllName}{every.figure > mains.figure && <small>+{every.figure - mains.figure}</small>}</span>
+            <span className="bz-switch" aria-hidden="true"><span className="bz-switch__knob" /></span>
+          </button>
+        )}
+      </div>
+      <DeskWeek today={today} />
+    </section>
   )
 }
 
@@ -646,20 +705,29 @@ function PhoneGate({ today, lanes, lines, isOn, off, toggle, toggleLine, take, s
   )
 }
 
-// ── 机 — the gate as the desk draws it (plan 199) ────────────────
-// The owner's pick A2 on the desk: the dial at the size the room gives
-// it on a panel the window's height, its legend in words, the gate at
-// the panel's foot; beside it, in a column at the entry's width, what
-// the sheet holds on a phone -- the two choices and the lines, their
-// modes behind a chevron (plan 199b) -- and the day: its four figures
-// and the week ahead. One board since plan 199b (the owner's pick A3·1
-// of the canvas): a line a row, the day a strip of four figures over a
-// slim week, so the column holds a five-line day without scrolling
-// down to the short desk.
+// ── 机 — the gate as the desk draws it (plans 199, 205, 370) ──────
+// The print across the whole window; on it the dial, the minutes it
+// takes and the day's missions, the gate at its foot. Beside them the
+// run's panel (RunBoard), whose lines are the dial's legend: nothing
+// under the dial says again what the panel says of them. Over the panel
+// the few lines that have something to tell, when they do.
+// The sky the frame cut off the print's top, in its units, given back to
+// the dial: it hangs as far under the window's edge as the canvas hung
+// it, as long as what stands under it (the minutes, the missions) keeps
+// clear of the gate.
+const UNDER_DIAL = 62
+const GATE_ROOM = 172
+function skyRoom({ box, frame }) {
+  if (!box) return 0
+  const { u, y, h } = box
+  const free = (h - GATE_ROOM - y) / u - (frame.cy + frame.fare + UNDER_DIAL)
+  return Math.max(0, Math.min(-y / u, free))
+}
+
 function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, main, setMain, chosen, credits, metered, enforced, t, lang, session, finish = null }) {
   const run = runOf({ today, isOn, take, metered, credits, enforced, lang })
   const choices = choicesOf(chosen, run.chosenTotal, run.spr, t)
-  const { mix, parts, short, fare } = dialOf({ lines, isOn, run, metered })
+  const { parts, short, fare } = dialOf({ lines, isOn, run, metered })
   const fin = finish
   const thread = fin && !short ? threadOf(today, fin) : null
   // What this choice leaves for tomorrow, for the week ahead beside it.
@@ -674,31 +742,31 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
   const hero = useRef(null)
   const p = usePrint('desk', hero)
   const { frame } = p
+  const cy = frame.cy + skyRoom(p)
+  const evening = p.now.getHours() >= 18 || p.now.getHours() < 4
 
   return (
     <div className={finishClass('tdy-desk tdy--print tdy--desk', fin)} style={p.style} data-hour={p.hour}>
       <TodayPrint look={p.look} device={p.print} frameRef={p.frameRef} />
       <section className="tdy-hero tdy-hero--print" aria-label={t.fareGate}>
         <PrintTitle now={p.now} look={p.look} />
-        <NewCardsHand choice={today.new_cards} session={session} hold={Boolean(fin?.playing)} />
-        <TodayDial parts={parts} fare={fare} thread={thread} print={p.dial} className="tpr-at" style={at(frame.cx, frame.cy)}>
+        <TodayDial parts={parts} fare={fare} thread={thread} print={p.dial} className="tpr-at" style={at(frame.cx, cy)}>
           <span className="tdy-dial__gate" data-guide="today.gate" aria-hidden="true" />
           <DialCount run={run} t={t} roll={rollOf(run, fin)} />
         </TodayDial>
         {fin
-          ? <FinishStake today={today} fin={fin} t={t} style={at(frame.cx, frame.cy + frame.fare + 28)} />
-          : <DialTime run={run} t={t} lang={lang} style={at(frame.cx, frame.cy + frame.fare + 28)} />}
-        {/* The legend and what follows it, one column: two rows or three,
-            in either style, nothing under it is run into (plan 360). */}
-        <div className="tdy-desk__keys tpr-at tpr-at--top" style={at(frame.cx, frame.cy + frame.fare + 62)}>
-          <LineKeys mix={mix} titles={titlesOf(t)} named label={t.todayLines} />
+          ? <FinishStake today={today} fin={fin} t={t} style={at(frame.cx, cy + frame.fare + 28)} />
+          : <DialTime run={run} t={t} lang={lang} style={at(frame.cx, cy + frame.fare + 28)} />}
+        {/* What follows the minutes, one column: nothing in it is run
+            into, in either style (plan 360). */}
+        <div className="tdy-desk__keys tpr-at tpr-at--top" style={at(frame.cx, cy + frame.fare + 62)}>
           {short && <FareKey rides={run.rides} waits={run.waits} clock={run.clock} t={t} />}
           {thread && fin.at('KEY') && <ThreadKey done={thread.rides} left={thread.total - thread.rides} t={t} className="clrk-fade" />}
           {!fin && <MissionsGate session={session} inline />}
         </div>
       </section>
       <div className="tdy-desk__hero" ref={hero}>
-        <div className="tdy-desk__go">
+        <div className="tdy-desk__go" style={{ '--tdy-axis': frame.cx }}>
           <div className="tdy-gaterow">
             <GateButton
               label={fin ? t.finContinue : t.depart}
@@ -721,14 +789,10 @@ function DeskGate({ today, lines, isOn, off, toggle, toggleLine, take, setTake, 
         <ReferralNotice session={session} />
         {/* 週報 · 月報 (plan 345): the period just ended, once, at a glance. */}
         <RecapLine session={session} hold={Boolean(fin?.playing)} />
-        <section className="tdy-desk__panel tdy-desk__svc" aria-label={t.gateServicesTitle}>
-          <Services
-            lines={lines} isOn={isOn} run={run} toggle={toggle} toggleLine={toggleLine}
-            choices={choices} main={main} setMain={setMain} setTake={setTake}
-            newCards={today.new_cards} metered={metered} desk session={session} t={t}
-          />
-          <DeskDay today={today} part />
-        </section>
+        <RunBoard
+          today={today} evening={evening} lines={lines} isOn={isOn} run={run} toggle={toggle} toggleLine={toggleLine}
+          choices={choices} main={main} setMain={setMain} setTake={setTake} metered={metered} session={session} t={t}
+        />
       </aside>
       <DepartKey onDepart={depart} disabled={closed} />
     </div>
@@ -785,24 +849,16 @@ function FinishStake({ today, fin, t, style }) {
   )
 }
 
-// The desk's day: the four figures over the week ahead. A panel of its
-// own beside a cleared dial; under the services, the board's foot, its
-// figures a strip (`part`, plan 199b).
-function DeskDay({ today, part = false }) {
-  const { t } = useLang()
-  if (part) {
-    return (
-      <div className="tdy-desk__day">
-        <TodayDay today={today} strip />
-        <WeekAhead />
-      </div>
-    )
-  }
+// The week the run belongs to: the days in a row, a bar a day, and what
+// else the day holds in a line (the basics' unit, a catch-up, the next
+// block of the agenda). The panel's foot, and a panel of its own beside
+// a cleared dial.
+function DeskWeek({ today, fade = false }) {
   return (
-    <section className="tdy-desk__panel tdy-desk__day" aria-label={t.todayDayLabel}>
-      <TodayDay today={today} />
+    <div className={`desk-bd__week${fade ? ' clrk-fade' : ''}`}>
       <WeekAhead />
-    </section>
+      <DayNotes today={today} />
+    </div>
   )
 }
 
@@ -1035,6 +1091,16 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
   const hold = kind === 'month'
   const boardCome = came('BOARD')
   const gateCome = came('GATE')
+  // The day's board: over the gate on a phone, in the column on the desk,
+  // where the print crosses the whole window and what stands under the
+  // dial needs the room down to the gate (plan 370).
+  const board = (boardCome || (hold && !desk)) && (
+    <DuelBoard
+      rows={rows}
+      ask={!fin?.playing}
+      className={`tdy-board${fin ? (boardCome ? ' clrk-arrive' : ' clrk-held') : ''}`}
+    />
+  )
   const foot = (
     <>
       {/* 週報 · 月報 (plan 345): the period just ended, once -- on a
@@ -1043,13 +1109,7 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
       {!desk && <RecapLine session={session} hold={Boolean(fin?.playing)} />}
       {/* The duels as the board's row once the day is done (plan 287):
           the gate is shut, and the key with it. */}
-      {(boardCome || hold) && (
-        <DuelBoard
-          rows={rows}
-          ask={!fin?.playing}
-          className={`tdy-board${fin ? (boardCome ? ' clrk-arrive' : ' clrk-held') : ''}`}
-        />
-      )}
+      {!desk && board}
       {(gateCome || hold) && (
         <GateButton
           label={opens ?? t.depart}
@@ -1077,14 +1137,17 @@ function ClearedGate({ today, desk, finish = null, session = null }) {
         <TodayPrint look={p.look} device={p.print} frameRef={p.frameRef} train={false} />
         {hero}
         <div className="tdy-desk__hero" ref={heroRef}>
-          <div className="tdy-desk__go tdy-desk__go--clear" ref={footRef}>{foot}</div>
+          <div className="tdy-desk__go tdy-desk__go--clear" style={{ '--tdy-axis': frame.cx }} ref={footRef}>{foot}</div>
         </div>
-        {came('CHROME') && (
-          <aside className={`tdy-desk__col${fin ? ' clrk-fade' : ''}`}>
-            <RecapLine session={session} hold={Boolean(fin?.playing)} />
-            <DeskDay today={today} />
-          </aside>
-        )}
+        <aside className="tdy-desk__col">
+          {(board || came('CHROME')) && (
+            <section className="tdy-desk__panel desk-bd" aria-label={t.todayDayLabel}>
+              {board}
+              {came('CHROME') && <DeskWeek today={today} fade={Boolean(fin)} />}
+            </section>
+          )}
+          {came('CHROME') && <RecapLine session={session} hold={Boolean(fin?.playing)} />}
+        </aside>
         {sheet}
       </div>
     )
@@ -1116,8 +1179,8 @@ function monthTicketAt(frame, desk, fit = null) {
 
 // A short desk (1280×600) has less room under the moon than the canvas
 // drew: there the ticket is drawn smaller, down to the room between its
-// top and the foot (the board and the gate, in their places from the
-// first beat), never under the board. The phone's column grows to hold
+// top and the foot (the gate, in its place from the first beat), never
+// under it. The phone's column grows to hold
 // it instead (--tpr-room). The zoom on the print it may take, or null
 // while unmeasured; measured from the layout (offsetHeight is the
 // ticket's height unzoomed, the rest line under it as it is).
