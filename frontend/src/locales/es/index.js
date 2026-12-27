@@ -3751,6 +3751,9 @@ const reviewPlan = {
   todayHeld: 'En espera',
   todayHeldGo: 'Repasar',
   todayBonus: 'Otros modos',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Tu pase solo se guarda en este dispositivo',
+  keepRowGo: 'Guardarlo',
   settingsReviews: 'Repasos',
   rvRowNone: 'Sin límite',
   rvRowCap: n => `${n} como máximo al día`,

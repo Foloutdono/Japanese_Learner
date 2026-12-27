@@ -11,7 +11,7 @@ from core.db import db_conn
 from core.srs_instance import srs
 from main import app
 from srs.scheduler import LEARNING_STEPS
-from srs.srs import MASTERED_DAYS, SRSEngine
+from srs.srs import MASTERED_DAYS, STUCK_MISSES, SRSEngine
 
 USER = "progress-test-learner"
 MODE = "kanji.flashcard.f2b"
@@ -89,6 +89,47 @@ def test_the_batch_carries_progress_on_every_card(client, clean):
             app.dependency_overrides.pop(get_user_id, None)
         else:
             app.dependency_overrides[get_user_id] = previous
+
+
+# ── The cards that will not go in (plan 367) ──
+
+def _served(user=USER, mode=MODE) -> dict:
+    [card] = srs.attach_progress([{"card_id": "kanji_N5_progress", "mode": mode}], user)
+    return card
+
+
+def test_a_card_is_stuck_when_its_next_miss_is_the_fourth(clean):
+    for n in range(STUCK_MISSES - 1):
+        # Absent, not false: the other payloads say nothing of it.
+        assert "stuck" not in _served(), f"after {n} misses"
+        srs.review(CARD, MODE, 1)
+    assert _served()["stuck"] is True
+    # Learnt again and answered right since, it is still the card that
+    # did not go in ...
+    srs.review(CARD, MODE, 4)
+    assert _served()["stuck"] is True
+    # ... in that mode alone, and for that learner.
+    assert "stuck" not in _served(mode="kanji.flashcard.b2f")
+    assert "stuck" not in _served(user=f"{USER}-else")
+
+
+def test_an_almost_is_a_miss_as_the_scheduler_counts_it(clean):
+    for quality in (0, 1, 2):
+        srs.review(CARD, MODE, quality)
+    assert _served()["stuck"] is True
+
+
+def test_a_mastered_card_that_slips_is_not_stuck(clean):
+    for _ in range(STUCK_MISSES + 2):
+        srs.review(CARD, MODE, 1)
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE card_modes SET interval_days = %s WHERE card_id = %s", (MASTERED_DAYS, CARD))
+        conn.commit()
+    finally:
+        conn.close()
+    assert "stuck" not in _served()
 
 
 def test_the_dictionary_reads_the_same_bar(clean):

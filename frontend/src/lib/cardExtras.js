@@ -12,13 +12,21 @@ import { apiJson } from './api'
 // there when the card is turned, and the next card's comes with it.
 // What came back is kept per language for the visit; a change of
 // choice forgets it all (forgetCardExtras).
+//
+// The page a stuck card opens when it is missed (plan 367,
+// components/study/MissPage) is made of the same pieces, whatever the
+// learner chose: the same request with `help=1`, asked while the card
+// is in hand so the page is never waited for, and kept apart, since a
+// card's strip and its page do not hold the same things.
 
 const WINDOW_MS = 30
 // The server reads at most thirty a request (routes/card_extras.py).
 const MAX_IDS = 30
 
+const HELP = '+help'
+
 const kept = new Map()        // `${lang}:${id}` -> extras | null (asked, nothing)
-const asked = new Map()       // lang -> Set of ids waiting for the window
+const asked = new Map()       // lang (or lang+help) -> Set of ids waiting for the window
 const listeners = new Set()
 let timer = null
 let lastSession = null
@@ -34,7 +42,8 @@ function flush() {
     const list = [...ids]
     for (let i = 0; i < list.length; i += MAX_IDS) {
       const part = list.slice(i, i + MAX_IDS)
-      const qs = `ids=${encodeURIComponent(part.join(','))}&lang=${encodeURIComponent(lang)}`
+      const help = lang.endsWith(HELP)
+      const qs = `ids=${encodeURIComponent(part.join(','))}&lang=${encodeURIComponent(help ? lang.slice(0, -HELP.length) : lang)}${help ? '&help=1' : ''}`
       apiJson(`/api/card-extras?${qs}`, lastSession)
         .then(res => {
           if (gen !== generation) return
@@ -100,4 +109,10 @@ export function useCardExtras(id, lang, session, active, also = []) {
     askCardExtras([id, ...(alsoKey ? alsoKey.split(',') : [])], lang, session)
   }, [active, id, lang, session, alsoKey, missing])
   return extras
+}
+
+/** What the page after a miss holds for `id` (plan 367): undefined while
+ *  unknown, null for nothing. Asked for when `active`. */
+export function useCardHelp(id, lang, session, active) {
+  return useCardExtras(id, lang + HELP, session, active)
 }

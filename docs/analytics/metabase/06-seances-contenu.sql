@@ -80,6 +80,28 @@ WHERE reviewed_at >= now() - ({{days}} || ' days')::interval
 GROUP BY 1 ORDER BY 2 DESC;
 
 -- ==== question
+-- title: Rappel des cartes ratées quatre fois ou plus, par mois
+-- display: table
+-- size: 12x7
+-- description: Les réponses données au moins 20 heures après la précédente (le vrai rappel, pas la répétition du jour), selon que la carte avait déjà été ratée quatre fois ou non. C'est ce que la page après un raté (plan 367, livrée fin décembre 2026) doit faire bouger ; un écart de moins de 3 points est du bruit. Si rien n'a bougé après deux mois, la retirer. feature_use miss_page dit combien de fois elle s'ouvre.
+SELECT date_trunc('month', reviewed_at AT TIME ZONE 'Europe/Paris')::date AS "Mois", mode AS "Mode",
+       count(*) FILTER (WHERE missed_before >= 4) AS "Réponses après 4 ratés",
+       round(100.0 * avg((quality >= 3)::int) FILTER (WHERE missed_before >= 4), 1) AS "% rappel après 4 ratés",
+       round(100.0 * avg((quality >= 3)::int) FILTER (WHERE coalesce(missed_before, 0) < 4), 1) AS "% rappel des autres"
+FROM (
+  SELECT card_id, mode, quality, reviewed_at,
+         sum((quality < 3)::int) OVER (PARTITION BY card_id, mode ORDER BY reviewed_at, id
+                                       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS missed_before,
+         reviewed_at - lag(reviewed_at) OVER (PARTITION BY card_id, mode ORDER BY reviewed_at, id) AS gap
+  FROM review_log
+  WHERE mode IN ('vocab.flashcard.f2b', 'vocab.flashcard.b2f', 'vocab.word_reading',
+                 'kanji.flashcard.f2b', 'kanji.flashcard.b2f')
+    AND split_part(card_id, ':', 1) NOT IN {{snippet: internal_users}}
+) r
+WHERE gap >= interval '20 hours' AND reviewed_at >= now() - interval '6 months'
+GROUP BY 1, 2 ORDER BY 1 DESC, 3 DESC;
+
+-- ==== question
 -- title: Pratique par semaine (réponses)
 -- display: bar
 -- size: 12x7

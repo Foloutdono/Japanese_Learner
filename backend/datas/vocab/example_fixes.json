@@ -715,6 +715,13 @@
    "es": "En esa tienda venden artículos diversos de todo tipo.",
    "why": "translationese 多くのタイプの"
   },
+  "あそこに立ってる女の人はだれですか。": {
+   "jp": "あそこに立ってる女の人は誰ですか。",
+   "en": "Who is the woman standing there?",
+   "fr": "Qui est la femme debout là-bas ?",
+   "es": "¿Quién es la mujer que está de pie allí?",
+   "why": "the card is 誰, and its own sentence wrote it in kana (plan 367)"
+  },
   "あそこのスポーツカーを見なさい。": {
    "jp": "見て、あそこにスポーツカーが止まっているよ。",
    "en": "Look, there's a sports car parked over there.",

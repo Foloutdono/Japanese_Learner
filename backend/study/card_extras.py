@@ -23,6 +23,12 @@ the strip says nothing the dictionary would not:
 A piece the content lacks is absent, never invented: a word with no
 example has no example row, a noun no verb row. A card the app does not
 own (a learner's deck card, a pool word) has no strip at all.
+
+The page a stuck card opens when it is missed (plan 367, the owner's
+pick B) is made of the same pieces, the same for every learner whatever
+they chose for the strip (`help_for`): a word's sentence and its kanji,
+a kanji's words. A word of one kanji has its sentence alone: the
+kanji's meaning would only say the answer again.
 """
 import json
 import re
@@ -40,6 +46,10 @@ LEVELS = ("N5", "N4", "N3", "N2", "N1")
 # The strip holds a few rows, never a page: the dictionary has the rest.
 MAX_MEANINGS = 2
 MAX_WORDS = 3
+# The page after a miss (plan 367): what it holds, and how much of a
+# kanji's meaning, whose list runs past forty characters on most words.
+HELP = {"vocab": {"example", "kanji"}, "kanji": {"words"}}
+HELP_GLOSSES = 2
 _CJK = re.compile(r"[一-龯]")
 # JMdict's tags that say what kind of verb a word is.
 _VERB_TAG = re.compile(r"^(v1|v5.*|vk|vs.*|vz|vt|vi)$")
@@ -230,4 +240,22 @@ def extras_for(card_ids, chosen: dict[str, list[str]], lang: str) -> dict[str, d
         built = (vocab_extras if line == "vocab" else kanji_extras)(level, entry, fields, lang)
         if built:
             out[card_id] = built
+    return out
+
+
+def help_for(card_ids, lang: str) -> dict[str, dict]:
+    """{card_id: help} for the built-in vocab and kanji cards among
+    `card_ids`: what the page after a miss holds (plan 367)."""
+    out = extras_for(card_ids, HELP, lang)
+    for card_id, built in list(out.items()):
+        kanji = built.get("kanji")
+        if kanji is None:
+            continue
+        if len(kanji) < 2:
+            del built["kanji"]
+        else:
+            for k in kanji:
+                k["meaning"] = ", ".join(g.strip() for g in k["meaning"].split(";")[:HELP_GLOSSES])
+        if not built:
+            del out[card_id]
     return out

@@ -16,8 +16,11 @@ import { DictionaryLookupSheet } from '../dictionary/DictionaryDetail'
 // breakdown: its dictionary entry, in a sheet over this one (`onSheet`
 // puts it on this sheet's own layer, mounted after, so it covers the
 // breakdown instead of rising under it, and keeps an Escape there from
-// closing both).
-export function BreakdownSheet({ sentence, translation, session, onClose }) {
+// closing both). `over`: opened from a sheet of its own (the page after
+// a miss, plan 367), it keeps its Escape from that one; and since both
+// traps then listen first, an Escape pressed on an entry above it is the
+// entry's alone.
+export function BreakdownSheet({ sentence, translation, session, onClose, over = false }) {
   const { t, lang } = useLang()
   // undefined while it is asked, null when it could not be had.
   const [analysis, setAnalysis] = useState(undefined)
@@ -35,7 +38,7 @@ export function BreakdownSheet({ sentence, translation, session, onClose }) {
     return () => { live = false }
   }, [sentence, session, lang])
   return (
-    <Sheet open onClose={onClose} title={t.deskBreakdownLabel} icon={TextLinesIcon} dismiss>
+    <Sheet open onClose={over && lookup ? closeLookup : onClose} over={over} title={t.deskBreakdownLabel} icon={TextLinesIcon} dismiss>
       {analysis
         ? (
           <SentenceBreakdown

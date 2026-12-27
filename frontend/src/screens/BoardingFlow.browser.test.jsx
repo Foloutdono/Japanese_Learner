@@ -218,6 +218,7 @@ const printed = (screen, page) => q(screen, `[data-door="${page}"] .pcb__value`)
 const completes = () => apiJsonWithTimeout.mock.calls.filter(c => c[0] === '/api/onboarding/complete')
 const posted = () => JSON.parse(completes()[0][2].body)
 const done = () => tracked.mock.calls.filter(c => c[0] === 'boarding_done').map(c => c[1])
+const asks = () => tracked.mock.calls.filter(c => c[0] === 'keep_ask').map(c => c[1])
 // The account sheet's three fields (plan 270): the address, the password
 // and the password again.
 function fillAccount(email, password = 'secret1', again = password) {
@@ -746,9 +747,11 @@ describe('BoardingFlow', () => {
     expect(sheet().textContent).toContain(fr.brdAccountAsk)
     expect(inSheet('[data-action="account-later"]')).toBeNull()
     expect(inSheet('[data-action="account-guest"]').textContent).toBe(fr.brdStayGuest)
+    expect(asks()).toEqual([{ where: 'boarding', act: 'shown' }])
     await clickSheet('[data-action="account-guest"]')
     await settle(80)
     expect(sheet()).toBeNull()
+    expect(asks()).toEqual([{ where: 'boarding', act: 'shown' }, { where: 'boarding', act: 'left' }])
     expect(completes()).toHaveLength(1)
     expect(done()[0]).toMatchObject({ kept: 'none' })
   })
@@ -765,6 +768,7 @@ describe('BoardingFlow', () => {
     await settle(80)
     expect(completes()).toHaveLength(1)
     expect(done()[0]).toMatchObject({ kept: 'password' })
+    expect(asks()).toEqual([{ where: 'boarding', act: 'shown' }])
   })
 
   it('asks once: shut without an answer, the gate issues on the next press', async () => {

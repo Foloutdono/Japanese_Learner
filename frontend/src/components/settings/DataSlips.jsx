@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLang } from '../../LangContext'
 import { supabase } from '../../lib/supabase'
 import { apiFetch, apiJson } from '../../lib/api'
+import { forgetOutbox } from '../../lib/outbox'
 import { saveBlob } from '../../lib/platform'
 import { playClick } from '../../lib/audio'
 import { refreshSummary, resetCelebrated } from '../../stores/profileSummary'
@@ -75,7 +76,8 @@ export function DataSlips({ session }) {
     setResetting(true)
     setResetState(null)
     apiJson('/api/stats/reset', session, { method: 'DELETE' })
-      .then(() => { setResetState('done'); resetCelebrated(); refreshSummary() })
+      // The answers waiting here are part of what was erased (plan 368).
+      .then(() => { setResetState('done'); forgetOutbox(session?.user?.id); resetCelebrated(); refreshSummary() })
       .catch(() => setResetState('failed'))
       .finally(() => { setResetting(false); setArming(false) })
   }
@@ -88,6 +90,8 @@ export function DataSlips({ session }) {
       // The gate's note for this id goes with the rows: an erased
       // account is not one this device has "already let through".
       forgetOnboarded(session?.user?.id ?? null)
+      // Nor have the answers waiting here anywhere to go (plan 368).
+      forgetOutbox(session?.user?.id)
       await supabase.auth.signOut({ scope: 'local' })
     } catch {
       setDeleteFailed(true)

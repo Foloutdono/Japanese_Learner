@@ -929,6 +929,13 @@ met Today before the key stood there is told of it once, over Today
 (`DuelsNewsSheet`, the profile's `duelsNews`); a learner new to Today meets
 it as a stop of the gate's guide.
 
+**A guest's card is offered as the board's last row** (`KeepRow`, plan 366,
+the owner's pick A), on the first day done and once its finish has ended:
+under what the day has left, never over the stamp. It is a sentence and its
+way on, with no figure, so its words take the figure's column. It has no ✕,
+since it asks for nothing: it opens the account's sheet, and is gone the
+next day, when the sheet asks by itself.
+
 **The day's new cards are a hand of cards at Today's free corner** (手札,
 plan 362, the owner's pick of the canvas "Tsuji — the day's new cards, a
 choice", lit). A learner may ride a day on its reviews alone, and says so

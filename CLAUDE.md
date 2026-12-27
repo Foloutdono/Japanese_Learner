@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **366** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference). `git ls-tree HEAD plans/` under-reports
+  The next free number is **369** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -562,6 +562,21 @@ runtime purpose.
   those tables in the server (the stats reset, the account's deletion)
   calls `srs.forget_history(user_id)` after it commits. The cache is in
   process: the API runs one worker.
+- **An answer is kept until it lands, and counted once (plan 368).** A
+  card's answer is sent by `postReview` alone (`lib/reviews.js`): it is
+  written on the device first (`lib/outbox.js`, one localStorage item an
+  answer, under its learner's id), leaves when the server has said it
+  heard it or refused it, and otherwise goes again with the next answer
+  that lands, the connection's return or the minute's look
+  (`watchResends`), for two days (`KEEP_MS`, `core/answers.LATE_MAX_S`,
+  held equal). A route that writes an answer takes the `Idempotency-Key`
+  and `late_s` and does its writing inside `core/answers.answer_once`,
+  never around it: a key already in `review_log.client_key` answers
+  `{"already": true}` and writes nothing, as does an old answer to a card
+  answered since, and a late one is scheduled and dated from when it was
+  given. What asks the server for cards leaves out the ones whose answer
+  still waits (`parkedPairs`, in `useCardSession`), and what counts the
+  day sends them first (`stores/dayClear.js`).
 - **The gate counts the day's share (plan 217).** A learner's ceiling
   or catch-up (`core/review_plan.py`) cuts the due reviews to the day's
   share before the ration joins them (`review_plan.cut`, over
@@ -827,6 +842,24 @@ runtime purpose.
   run changes the choice in a panel over the card (`CardContentsSheet`,
   plan 327), never by leaving the queue, and the strip's sentence opens
   its breakdown only once the card is turned.
+- **A card missed four times has a page of its own (plan 367, the owner's
+  pick B).** The server says which: `stuck`, on a run's card alone
+  (`SRSEngine.attach_progress`), when the next miss would be the card's
+  fourth or a later one in that mode (`STUCK_MISSES`) and it is not
+  mastered; read off its row, never stored, and it moves no schedule.
+  Missed, a word or a kanji of Today's, the vocabulary's or the kanji's
+  run opens the page (`hooks/useMissPage`, `study/MissPage`) before the
+  next card comes, once a day a card (`stores/missedToday`, on the
+  device): the word, its reading and its meaning, its sentence and its
+  kanji, a one-kanji word its sentence alone, a kanji its words
+  (`card_extras.help_for`), and Continue. It never counts the misses nor
+  names them. That day the word comes back over its sentence, without its
+  translation; the next day it is asked bare. The page is asked for while
+  the card is in hand and never waited for. A gate a screen opens
+  (`useReviewGates`' `hold`: this page, the writing drill) is the
+  learner's to close, and no timer closes it. Whether it helps is
+  `06-seances-contenu.sql`'s question, read two months after it shipped:
+  if the recall after four misses has not moved, it goes.
 - **A card set aside is gone from every queue, and only from the
   queues (plan 328).** A learner sets a card aside from a run (the eye
   beside an answered card's flag, on a phone the run's ⋯) and takes it

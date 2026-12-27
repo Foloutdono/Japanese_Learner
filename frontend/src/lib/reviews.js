@@ -1,7 +1,9 @@
 import { apiJson, ApiError } from './api'
 import { invalidateMine } from './cachedJson'
 import { applySpend, reconcileCredits, markRunOut, peekCredits } from '../stores/credits'
+import { refreshToday } from '../stores/today'
 import { cardFare } from '../domain/credits'
+import { deliver, flushOutbox, hasWaiting, park } from './outbox'
 
 // ── Posting a review, with the fare (plan 069) ─────────────────
 // Every study screen used to fire its review POST and forget it. It
@@ -13,8 +15,13 @@ import { cardFare } from '../domain/credits'
 // and an out_of_credits refusal raises the run-out sheet
 // (stores/credits.js) instead of vanishing into a catch.
 //
-// Resolves to the response body; rejects only with the ApiError, after
-// the sheet is up, so a caller may still `.catch(() => {})` as before.
+// Resolves to the response body; rejects only with the error, after the
+// sheet is up, so a caller may still `.catch(() => {})` as before.
+//
+// An answer that does not land is not lost (plan 368): it is kept on the
+// device before it is sent (lib/outbox.js), tried twice, and sent again
+// with the next sign of a connection (watchResends, below).
+
 // The review POSTs not yet answered (see reviewsSettled, below).
 const inFlight = new Set()
 
@@ -29,11 +36,13 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
   // card's stage before the answer when the body carries it.
   const met = first ?? body?.prev_stage === 'new'
   applySpend(cardFare(peekCredits(), body?.mode, { first: met }))
-  const request = apiJson(path, session, { method: 'POST', body: JSON.stringify(body) })
+  const request = deliver(park(session?.user?.id, path, body), session)
   inFlight.add(request)
   try {
     const res = await request
     reconcileCredits(res?.credits)
+    // The connection that carried this one will carry those that wait.
+    resendReviews(session)
     return res
   } catch (e) {
     if (e instanceof ApiError && e.code === 'out_of_credits') {
@@ -45,6 +54,42 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
     // The figures beside the stops (the tiers met, a platform's own,
     // plan 211) are the ones a review moves: the next screen asks again.
     invalidateMine()
+  }
+}
+
+// ── 届く — the answers that waited (plan 368) ─────────────────────────
+// Sent again quietly: the fare was already taken off the HUD when the
+// card was answered, so only the server's own figure is put back, and a
+// refusal raises no sheet over whatever the learner is doing now.
+export async function resendReviews(session) {
+  const { sent, credits } = await flushOutbox(session)
+  if (!sent) return
+  reconcileCredits(credits)
+  invalidateMine()
+  refreshToday()
+}
+
+// A server that restarts says nothing when it is back, and a phone that
+// never lost its connection fires no `online`.
+const LOOK_EVERY_MS = 60_000
+
+/** Send what waits, now and at each sign of a connection, for as long as
+ *  the learner is here (App.jsx). `sessionOf`: the session as it stands
+ *  then, its token fresh. Asks nothing while nothing waits. */
+export function watchResends(sessionOf) {
+  const look = () => {
+    const session = sessionOf()
+    if (document.visibilityState === 'hidden' || navigator.onLine === false) return
+    if (hasWaiting(session?.user?.id)) resendReviews(session)
+  }
+  look()
+  window.addEventListener('online', look)
+  document.addEventListener('visibilitychange', look)
+  const timer = setInterval(look, LOOK_EVERY_MS)
+  return () => {
+    window.removeEventListener('online', look)
+    document.removeEventListener('visibilitychange', look)
+    clearInterval(timer)
   }
 }
 

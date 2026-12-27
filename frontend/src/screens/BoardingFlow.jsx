@@ -33,6 +33,7 @@ import { FeedbackSheet } from '../components/feedback/FeedbackSheet'
 import { failureOf } from '../lib/feedback'
 import { BoardBack } from '../components/boarding/boardBack'
 import { noteAskedToKeep } from '../lib/guest'
+import { noteClaimDoor } from '../lib/claimTrail'
 import { arrivalPage, arrivalSource } from '../lib/arrival'
 import { isNative } from '../lib/platform'
 import { intlLocale } from '../lib/locale'
@@ -497,6 +498,11 @@ export default function BoardingFlow({
 
   // ── The card's sheets ────────────────────────────────────────
   const close = () => { setSheet(null); setAsking(false) }
+  // The gate's ask let go, as a guest; an address waiting on its link
+  // was not (plan 366).
+  const leftAsk = () => {
+    if (asking && !linkSent && !dryRun) track('keep_ask', { where: 'boarding', act: 'left' })
+  }
   const edit = field => setEdited(e => (e[field] ? e : { ...e, [field]: true }))
   // The origin goes back to the question that set it: a reader's level,
   // or the kana.
@@ -632,7 +638,11 @@ export default function BoardingFlow({
       setAskedKeep(true)
       setAsking(true)
       setSheet('account')
-      if (!dryRun) noteAskedToKeep(session?.user?.id)
+      if (!dryRun) {
+        noteAskedToKeep(session?.user?.id)
+        noteClaimDoor('boarding')
+        track('keep_ask', { where: 'boarding', act: 'shown' })
+      }
       return
     }
     if (answers.reminderAnswered || !canNudge()) { issue(answers.notifications, by); return }
@@ -816,13 +826,13 @@ export default function BoardingFlow({
       <NameSheet open={sheet === 'name'} onClose={close} value={answers.cardName} onSave={saveName} />
       <AccountSheet
         open={sheet === 'account'}
-        onClose={close}
+        onClose={() => { leftAsk(); close() }}
         sent={linkSent}
         // The last moment before the web navigates away for Google, when
         // the answers still only exist in memory.
         onLeaveForAuth={() => stash({ answers, step: 'card', sheet: 'account', keeping: 'google', edited, history, askedKeep, asking })}
         // Raised by the gate, an answer issues the card (plan 270).
-        onGuest={asking ? () => { close(); complete('guest') } : null}
+        onGuest={asking ? () => { leftAsk(); close(); complete('guest') } : null}
         onKept={(by, email = null) => { setKeptBy(by); setKeptEmail(email); close(); if (asking) complete(by) }}
         onSent={email => { setLinkSent(email); setKeptBy('link'); close(); if (asking) complete('link') }}
       />
@@ -875,7 +885,7 @@ export default function BoardingFlow({
             onSign={() => setSheet('name')}
             // Opened by the learner, the sheet has been seen: the gate
             // does not ask again (plan 270).
-            onKeep={() => { setAskedKeep(true); setSheet('account') }}
+            onKeep={() => { noteClaimDoor('boarding'); setAskedKeep(true); setSheet('account') }}
             onEnter={() => complete()}
             onSwitch={guest ? null : onSignIn}
             onReport={() => setReporting(true)}

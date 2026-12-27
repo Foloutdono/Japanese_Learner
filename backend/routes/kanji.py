@@ -1,9 +1,9 @@
 import logging
 import random
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from content.kanji_data import KANJI_BY_LEVEL, LEVELS, kanji_to_id
 from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits
+from core import answers, credits, once
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -45,6 +45,9 @@ class ReviewPayload(BaseModel):
     # computed once per batch removes that whole extra call from the
     # critical path.
     prev_stage: str | None = None
+    # How long ago the card was answered, in seconds, by the device's own
+    # clock, for an answer that waited there (plan 368, core/answers.py).
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 # Card stage promotions worth a visual "stamp" on the frontend (see
 # CardStamp.jsx) — only the two forward crossings the SRS ladder can
@@ -415,38 +418,49 @@ def get_kanji_review_cards(level: str | None = None, lang: str = "fr", radical: 
 
 
 @router.post("/api/kanji/review")
-def post_kanji_review(payload: ReviewPayload, user_id: str = Depends(get_user_id)):
+def post_kanji_review(
+    payload: ReviewPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
     # Refused before the scheduler, as require_mode does on the card
     # endpoints: a key this section does not grade would otherwise
     # schedule, log and charge a review under a mode nothing reads.
     if resolve_for_source(KANJI, payload.mode) is None:
         raise HTTPException(status_code=400, detail=f"Invalid mode: {payload.mode!r}")
     card_id = f"{user_id}:{payload.card_id}"
-    s = srs.review(card_id, payload.mode, payload.quality)
-    # The fare, charged only now that the scheduler has accepted the
-    # review (plan 069): a rejected review is not a ride. Priced by
-    # THIS router's source rather than by the client's mode key, so a
-    # `kana.*` posted here pays a graduated review too (core/credits.py,
-    # FREE_REVIEW_SOURCES); the plan's price for a card met or back, and
-    # nothing on a learning step's repeat (credits.card_fare, plan 342).
-    fare = credits.spend_review(user_id, KANJI, s, card_id)
-    # No extra bulk-stats call needed at all now — review() returns
-    # the post-review stage directly (it already has the updated
-    # total_reviews/interval_days in hand from the save), and the
-    # pre-review stage comes from the client, which already had it on
-    # the card payload (see _select_cards). That's one full DB round
-    # trip removed from the critical path of every single review.
-    return {
-        "card_id": payload.card_id,
-        "interval": s["interval"],
-        "next_review": s["next_review"],
-        "xp_earned": s["xp_earned"],
-        "leveled_up": s["leveled_up"],
-        "new_level": s["new_level"],
-        "stage_up": _stage_promotion(payload.prev_stage, s["stage"]),
-        "stage_down": _stage_demotion(payload.prev_stage, s["stage"]),
-        "credits": fare,
-    }
+
+    # Counted once, however often it arrives, and dated when it was
+    # given (plan 368, core/answers.py).
+    def write(key, at):
+        s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
+        # The fare, charged only now that the scheduler has accepted the
+        # review (plan 069): a rejected review is not a ride. Priced by
+        # THIS router's source rather than by the client's mode key, so a
+        # `kana.*` posted here pays a graduated review too (core/credits.py,
+        # FREE_REVIEW_SOURCES); the plan's price for a card met or back, and
+        # nothing on a learning step's repeat (credits.card_fare, plan 342).
+        fare = credits.spend_review(user_id, KANJI, s, card_id)
+        # No extra bulk-stats call needed at all now — review() returns
+        # the post-review stage directly (it already has the updated
+        # total_reviews/interval_days in hand from the save), and the
+        # pre-review stage comes from the client, which already had it on
+        # the card payload (see _select_cards). That's one full DB round
+        # trip removed from the critical path of every single review.
+        return {
+            "card_id": payload.card_id,
+            "interval": s["interval"],
+            "next_review": s["next_review"],
+            "xp_earned": s["xp_earned"],
+            "leveled_up": s["leveled_up"],
+            "new_level": s["new_level"],
+            "stage_up": _stage_promotion(payload.prev_stage, s["stage"]),
+            "stage_down": _stage_demotion(payload.prev_stage, s["stage"]),
+            "credits": fare,
+        }
+
+    answer = answers.answer_once(user_id, "/api/kanji/review", idempotency_key, card_id, payload.mode, payload.late_s, write)
+    return {"card_id": payload.card_id, **answer}
 
 
 @router.get("/api/kanji/stats")
