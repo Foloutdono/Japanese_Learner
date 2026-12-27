@@ -9,7 +9,7 @@
 // Playwright's Chromium, sharp, and a python3 with numpy, scipy and Pillow
 // for the two papers (ART_PYTHON names another). Rebuild after the
 // sceneries change, or with a change here, under a new REV here and in
-// src/skin/art.js and index.css (src/skin/art.test.js holds them equal),
+// src/skin/art.js and index.css (src/skin/station.test.js holds them equal),
 // deleting the old folder in the same commit: a picture is cached for good.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

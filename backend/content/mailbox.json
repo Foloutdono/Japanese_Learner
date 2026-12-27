@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "station-redrawn",
+      "kind": "update",
+      "date": "2026-12-27",
+      "title": {
+        "en": "The Station style, drawn again",
+        "fr": "Le style Gare, redessiné",
+        "es": "El estilo Estación, dibujado de nuevo",
+        "id": "Gaya Stasiun, digambar ulang"
+      },
+      "lead": {
+        "en": "The woodblock print behind Today now goes on through the whole app: its sky in the bars, a view on every tab, and your cards on real paper.",
+        "fr": "L’estampe d’Aujourd’hui se prolonge maintenant dans toute l’appli : son ciel dans les barres, une vue sur chaque onglet, et tes cartes sur du vrai papier.",
+        "es": "La estampa de Hoy ahora sigue por toda la app: su cielo en las barras, una vista en cada pestaña y tus tarjetas sobre papel de verdad.",
+        "id": "Cetakan kayu di layar Hari Ini kini berlanjut ke seluruh aplikasi: langitnya di bilah-bilah, satu pemandangan di setiap tab, dan kartumu di atas kertas sungguhan."
+      },
+      "body": {
+        "en": "Each line has its own printed pattern, the gold is struck metal, and the light and dark themes are a clear day and a night over the same lake. Nothing has moved: your cards, your progress and every screen are where you left them. Dream lake has been tidied up too, and you can switch between the two styles whenever you like.",
+        "fr": "Chaque ligne a son propre motif imprimé, l’or est un métal frappé, et les thèmes clair et sombre sont un jour clair et une nuit sur le même lac. Rien n’a bougé : tes cartes, tes progrès et tous les écrans sont là où tu les as laissés. Lac de rêve a eu droit à des retouches aussi, et tu peux passer d’un style à l’autre quand tu veux.",
+        "es": "Cada línea tiene su propio motivo impreso, el oro es metal acuñado, y los temas claro y oscuro son un día despejado y una noche sobre el mismo lago. Nada se ha movido: tus tarjetas, tu progreso y todas las pantallas están donde los dejaste. Lago de ensueño también recibió retoques, y puedes pasar de un estilo a otro cuando quieras.",
+        "id": "Setiap jalur punya motif cetaknya sendiri, emasnya logam tempaan, dan tema terang serta gelap menjadi siang yang cerah dan malam di atas danau yang sama. Tidak ada yang berpindah: kartu, kemajuan, dan semua layarmu tetap di tempatnya. Danau Mimpi juga dirapikan, dan kamu bisa berganti gaya kapan saja."
+      },
+      "action": {
+        "to": "/profile/settings/display",
+        "label": {
+          "en": "Choose a style",
+          "fr": "Choisir un style",
+          "es": "Elegir un estilo",
+          "id": "Pilih gaya"
+        }
+      }
+    },
+    {
       "id": "grouped-grammar",
       "kind": "update",
       "date": "2026-12-25",

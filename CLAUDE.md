@@ -88,7 +88,11 @@ runtime purpose.
   sounds, plan 285),
   `REV` in `frontend/scripts/dream-lake/build.mjs` (Dream lake's pictures,
   plan 360; `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`
-  are held equal).
+  are held equal),
+  `REV` in `frontend/scripts/station-art/build.mjs` (the station's views,
+  papers and patterns, plan 368; `STATION_REV` in `src/skin/art.js`, the
+  paths in `index.css` and `components/chrome/views.json` are held equal by
+  `src/skin/station.test.js`).
   An exam id's `generator_version` (`study/exam_catalogue.py`) is one too: a bump
   retires the papers it made without deleting them (plan 257 bumped `vocab-gen`).
   A change to what any of them produces bumps it, or learners keep the old.
@@ -1978,6 +1982,7 @@ python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; num
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
+node scripts/station-art/build.mjs    # the station's views, papers and patterns (plan 368; Chromium, sharp, numpy, scipy, Pillow)
 node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 360; g++, Blender's bpy, numpy, scipy, Pillow, Chromium, and what sources.py fetches)
 ```
 
@@ -2018,7 +2023,7 @@ deck it counts, or to the sound palette (`src/lib/audio/recipes.js`, the
 trims in `settings.js`), run `npm run landing`**: the same test fails on a
 committed page, or demos' `voices.js`, that differs from what the build
 writes. It opens in Dream lake (plan 360, `landing/dream.css`), the station
-in its footer's switch, and shows the app in photographs
+(plan 368, `landing/station.css`) in its footer's switch, and shows the app in photographs
 (`public/landing/app/`): after a change to a screen they show, retake them
 with `npm run landing:stills`. Its footage is uploaded to a
 public Supabase Storage bucket by file name and needs no rebuild;

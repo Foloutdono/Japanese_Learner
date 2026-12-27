@@ -6,7 +6,8 @@ records decisions, `plans/` holds the work — this file says what the app
 
 Read this before writing any CSS or building any screen.
 
-It describes the station, the style the app wears by default. The second
+It describes the station, the style the app wears by default, as plan 368
+redrew it ("The print goes on", below, holds what it is made of). The second
 style, Dream lake, keeps its rules and changes its materials: its section is
 near the end.
 
@@ -62,6 +63,90 @@ This is not decoration. It is the reason the app can show a dozen subjects
 without a menu that looks like a menu, and the reason a colour can mean
 something. Every visual decision should be answerable with "what would a
 station do?"
+
+## The print goes on (版画, plan 368)
+
+Today stood on a woodblock print, and every other screen on a flat ground
+with grey panels: one gate looked like an app somebody cared for. The owner's
+pick A of the canvas "Tsuji — the station, remastered" carries the print
+through: **a screen is a place, and what lies on it is paper.** Everything
+below in this file holds; this is what the station is made of.
+
+### The view (名所)
+
+- **Every screen stands on a view**, drawn once behind it and never moving
+  (`components/chrome/StationView.jsx`, mounted beside the routes): the river
+  behind Learn, the platform behind Practice, the shrine's gate behind the
+  profile, the lake behind the Dictionary and everything that is behind no
+  gate (`skin/station.js`). In the day's season, by night in the dark theme
+  and by day in the light one; Today alone follows the hour, in its own print.
+- **The pictures are generated** (`scripts/station-art/`, its README): the
+  reading challenge's sceneries, whole, for a phone and for the desk. The
+  sky's own gradient stands there from the first frame and the picture fades
+  in over it; the four gates' are fetched ahead (`lib/warm.js`).
+- **A stage keeps the sky alone**, held close and washed: a card is read
+  there, and a mountain behind it is one thing too many. A practice run's is
+  the lake's, since the platform's own sky is its roof.
+- **No words straight on the view**, but for a page's own head. The head of
+  the sky is a band wiped dark (天ぼかし: indigo by day, ink by night), and a
+  screen's name, its way back and a run's head are written there, in
+  `--sky-ink`. Anything else that has no panel gets a **slip** (札):
+  `--slip`, `--slip-shade`, at `--r-card`, hugging its line.
+
+### Paper (紙)
+
+- **A panel is a sheet of dyed paper**: washi by day, sumi by night. For a
+  panel's `background` it is `--sheet` (its tone under its fibres) with
+  `--sheet-shade` (a lit upper lip, and what it throws on the print); for
+  anything that must be one flat colour (a lattice's cells, a sticky head
+  over a scrolled page) it is `--surface`, the same sheet's colour.
+- **A sheet inside a sheet is not paper again**: it is a well (`--well`), a
+  hairline, or nothing.
+- **A study card is a print**: `--print-ground` with the line's pigment wiped
+  down from its head, a printed margin `--card-rim` in from the edge, a
+  corner of its own (`--r-print`), and the deepest shadow in the app.
+
+### Metal, leaf and lacquer (金 · 箔 · 漆)
+
+- **The metal is lit from the top** and stands on its foot: `--metal` on the
+  one filled action.
+- **A choice made on paper is gold leaf** (`--sel-leaf`, `--sel-leaf-ink`,
+  `--sel-leaf-edge`): a chip, a segment, a band's option. A row or a card
+  chosen is too large for leaf and keeps the wash and the line (`--sel-*`).
+- **A key is lacquer by night, thick paper by day** (`--key-cap`), on a foot
+  it travels down when pressed (`--key-foot`): the ratings, the options, the
+  steppers.
+
+### A line's pattern (和柄)
+
+Each line has a pattern beside its pigment (`config/tabs.js`, `PATTERN`):
+青海波 for words, 亀甲 for kanji, 矢絣 for grammar, 麻の葉 for kana. It is
+printed in white over the pigment on **one block**, the band at the head of a
+plate that holds the line's seal, and nowhere else in a screen of text. The
+six solo games share one pigment, so there the pattern does all the telling.
+
+### Ink on what is painted
+
+- **A painted ground carries a solid colour of its own** as its last layer
+  (`--sheet`, `--print-ground`, `--sel-leaf`, `--door-ground`, `--bar-head`,
+  `--bar-foot`): it is what stands where a picture fails, and the one colour a
+  reader of the page can name.
+- **An ink is measured where its line stands**, on the darkest and the lightest
+  the paint is there, never on the colour under it. `src/testing/grounds.js`
+  reads the gradient at the element's own height, and the contrast guard
+  (`src/contrast.browser.test.jsx`) goes through it, the sky's band included.
+- **A state said on the bars' dark has its own ink there** (`--panel-ok`,
+  `--panel-warn`, `--panel-bad`, `--panel-medal`), since the bars are dark by
+  day too and a day's inks are cut for paper. On a fill of pigment the ink is
+  `--on-ink` (`--on-danger` on vermilion), and a small gold fill with a word on
+  it is `--leaf-fill` with `--leaf-fill-ink`.
+
+### What it does not change
+
+The words, the structure, the DOM, the sizes and the spaces. A screen that
+reads well in the station reads well in Dream lake, which replaces these
+materials with its own (*Dream lake*); a rule written for the station names a
+token both styles set, or carries a fallback Dream lake reads.
 
 ## The rule above all others
 
@@ -120,8 +205,9 @@ Each section owns exactly one pigment, and nothing else may use it. The
 pigments walk the colour wheel so no two are confusable at roundel size, and
 none doubles as a state colour. Any use of a line pigment outside its section is drift.
 
-**The pigments are one family** (一族): one lightness per theme (.56 on sumi, .48 on paper) and about one
-strength (.09), each keeping its hue, so **the hue alone says which line**.
+**The pigments are one family** (一族): one lightness per theme (.68 on sumi, .48 on washi; the dark
+theme's went up from .56 in plan 368, since a print behind the panels asks more of a colour on them) and about one
+strength (.10), each keeping its hue, so **the hue alone says which line**.
 朱 keeps a step more strength as the app's accent and 茶 a step less, as a
 tea is; 山吹 is not recut, because it is the metal (below). A new line's
 pigment is minted at that lightness — `src/harmony.css.test.js` measures
@@ -144,26 +230,34 @@ the ramp for everything else.
 
 - **一金 — every primary action is the metal** (`--metal`, the gate's gold
   lit from the top, `--metal-hover` its lift). See *The primary button*.
-- **一選 — what is chosen is lit in the selection's gold** (`--sel-wash`
-  under it, `--sel-line` round it, `--sel-ink` on it): a chip, a segment, a
-  console band's option, a stroke key, a picked answer in the boarding. **Where you are is not a choice**:
+- **一選 — what is chosen is the selection's gold**: leaf on a small thing
+  (`--sel-leaf`: a chip, a segment, a console band's option, a stroke key),
+  a wash and a line on a large one (`--sel-wash` under it, `--sel-line` round
+  it, `--sel-ink` on it: a picked answer in the boarding, a service's row). **Where you are is not a choice**:
   `.chip--here` keeps the line's pigment, because it names a place.
 
 The gold is the pass's metal (below); the action and the selection borrow it
 because both are things the learner does, and a place never is.
 
-### Colour is an edge, a ring, or a numeral — never a fill
+### Colour is an edge, a seal, a numeral, or one printed block
 
 The pigment appears as:
 
 - a **stripe** — under a plate, along a board's head, down a pass's right edge
-- a **rail** — 3px down the left of a row, revealed on hover
-- a **ring** — the roundel, 2–2.5px, unfilled
+- a **rail** — 4px down the left of a row, revealed on hover
+- a **seal** — the roundel (plan 368): filled with the line's pigment, deep
+  enough for cream letters, ringed in cream and again in the pigment, as a
+  stamp is pressed. On a sheet of rows it is still a ring.
 - a **numeral or glyph** — a platform number, a rank
+- a **block** — the head of a plate, a quarter of its width at most, in the
+  pigment under the line's own pattern (*A line's pattern*). One to a plate:
+  it is what the plate opens on, and it holds nothing but the seal.
+- a **wipe** — the pigment graded into the paper from a print's head, gone
+  before the first word.
 
-It is never a card background, and it is **never on chrome**. The top bar
-carries no line colour at all: it is sumi ink and two registers of text. The
-frame stays quiet so the content can speak.
+It is never the ground a word is read on, and it is **never on chrome**. The
+top bar carries no line colour but its stripe: it is the sky's band and two
+registers of text. The frame stays quiet so the content can speak.
 
 **The mark carries its own metal.** The road in the rail's masthead is gold on
 the chrome, and it is not a line's pigment there: it is the mark's material,
@@ -224,9 +318,11 @@ Two Japanese faces, assigned by **job**, never by taste:
   beside its translation: a 番付 division is its name alone (Jonokuchi), the
   dictionary's readings head rings its kanji and names itself in words, and a
   kanji card's registers read « Lecture chinoise / japonaise ».
-- **Every name under it is set as a station prints its names**: the display
-  face, bold, one size a rank — `--fs-title` for a plate, a platform card, a
-  deck, a paper, a stop; `--fs-lead` for a row in a list.
+- **A place's name is serif too** (plan 368, `--font-name`): a plate, a
+  platform card, a deck, a paper, a stop at `--fs-title`, and the one filled
+  action, whose word is where it takes you. A row in a list, a caption, a
+  figure and every line of prose stay the display face, `--fs-lead` for a
+  row: the serif names, it never says.
 - **One caption**: `--fs-caption-xs`, 700, uppercase, `--tr-caption`, the
   secondary ink. A caption in another weight is drift.
 - **A bar's sub is not an instruction.** "Choose a level", "Pick a mode" under
@@ -364,23 +460,22 @@ what may not be split, `pretty` decides where the sentence would rather break.
 ### One card, everywhere
 
 ```css
-background: var(--surface);
+background: var(--sheet);        /* --surface where it must be one flat colour */
 border: 1px solid var(--surface-line);
 border-radius: var(--r-panel);   /* --r-card for a control inside one */
+box-shadow: var(--sheet-shade);
 ```
 
 That is the app's raised object — a platform card, a deck, a stats panel, an
 answer row. If a new surface differs from this, there must be a reason written
 next to it.
 
-**On sumi the panel is the chrome's ink** (墨, plan 174, the owner's pick S2
-of the canvas "Tsuji — harmony"): in the dark theme `--surface` is
-`--bg-panel` and its hairline the panel ink at 13%, so the HUD, the panels,
-the sheets and the tab bar are one material, sunk into the ground like a
-board set in a station wall, and the page is the one step lighter around
-them. Paper keeps the
-lifted card: a sumi panel there would need the panel's inks in every word it
-holds. A panel never takes a tint of its own to say a state; its edge, a
+**The chrome is the sky, the panels are paper** (plan 368). The HUD, the bars
+and the desk's rail are the band a printer wipes across the head of the sky
+and the ground at its foot (`--bar-head`, `--bar-foot`): indigo by day, ink by
+night, their words cream in both themes (`--text-on-panel`). The panels
+between them are sheets, washi or sumi, and never the chrome's colour. A
+panel never takes a tint of its own to say a state; its edge, a
 figure or a lamp does (the status sheet's drift, the HUD's goal and its line).
 
 ### Two panel idioms, chosen by content
@@ -408,28 +503,33 @@ real rather than leaving it bare.
 
 `--r-flat` (lattice, board rows) → `--r-plate` (the hanging plate) → `--r-card`
 (controls: a segment, a field, a tile) → `--r-panel` (every panel) →
-`--r-identity` (the card) → `--r-pill`.
+`--r-identity` (the card) → `--r-pill`. A print's corner is cut square, with
+only the knife's softness (`--r-print`): the study card's, and no other's.
 
 **一面** (plan 174): a panel — anything that holds a screen's content — is
 `--r-panel`, and a control inside one is `--r-card`. `src/harmony.css.test.js` reads the
 panels' list.
 
-**線** (same round): a line's edge is 3px wherever it is drawn (a plate's
-stripe, a row's rail), and a figure on a plate is printed, never boxed — the
+**線** (same round; 4px since plan 368, as thick as a printed band has to be
+to hold its colour beside a picture): a line's edge is 4px wherever it is
+drawn (a plate's stripe, a row's rail), and a figure on a plate is printed, never boxed — the
 count due on a Learn plate lost its border. **一戻**: the way back is bare,
 a word and its chevron (a bar's `‹ Learn`), or in a run's head the chevron
 alone (**両端**, below), never a button's box.
 
 ### Elevation is rationed
 
-Two shadows exist, and both mean **this object hangs**: `--elev-hang` for the
-station plate (and the gates' line plates, which are that plate), `--elev-board`
-for a sumi panel hung over the page (a sheet, the dictionary's dock, the
-guide's note, the offer). A third exists since the wall-map redesign and means something
-else: `--elev-action`, a faint gold glow spent on `.btn-depart` alone — "this
-is the thing to press". One object, by ruling; a fourth shadow needs the same
-argument this one had. Nothing else has a
-shadow. Separation comes from `--surface-line`.
+**A sheet throws what a sheet throws** (plan 368). Paper on a picture with no
+shadow under it reads as a hole cut in the print, so every material carries
+its own, in its token and never written by hand: `--sheet-shade` (a panel),
+`--slip-shade` (a line of text or a button on the view, shorter),
+`--print-shade` (the study card, the deepest), `--key-shade` (a key, whose
+shadow is its foot). Two more mean **this object hangs**: `--elev-hang` for
+the station plate, `--elev-board` for a panel over the page (a sheet that
+rises, the dictionary's dock, the guide's note, the offer); and
+`--elev-action`, a faint gold glow, is `.btn-depart`'s alone: "this is the
+thing to press". Inside a sheet nothing has a shadow: separation there comes
+from `--surface-line`.
 
 ### The spot and the note
 
@@ -459,7 +559,7 @@ visit has a layout problem, not a guide problem ("Say less").
 The dictionary opens an entry as **the catalogue plate at reading size**:
 reading over headword over its meaning in the learner's words, the stage word
 and the JLPT numeral in one corner, three ghost roundels (speak, add to a
-deck, close) in the other, and 辞書's gold as the 3px stripe along its bottom
+deck, close) in the other, and 辞書's gold as the 4px stripe along its bottom
 edge — the one colour on it. A kanji's readings are half of what its entry is
 for: they print at the lead rung in the primary ink, not as the quietest line
 on the plate.
@@ -752,8 +852,8 @@ An ordering does neither — it arranges the whole of what is left — so it is
 neither a chip nor a key in the field, and the Library's Newest / Most followed
 is the case the rule was written for. `.console__band` is the object: the
 console's full width, options divided by its own `--surface-line` hairline
-rather than set in a pill of their own, the chosen one **washed in the
-selection's gold** (`--sel-wash`, `--sel-ink`) — the segmented toggle's construction at console width, and the
+rather than set in a pill of their own, the chosen one **laid in the
+selection's gold leaf** (`--sel-leaf`) — the segmented toggle's construction at console width, and the
 same on state `.chip--on` wears. It sits **above row 1**, over everything it
 orders.
 
@@ -801,7 +901,7 @@ every section**. Everything beside it is a ghost: transparent, a
 `--surface-line` border, `--text-primary`.
 
 ```css
-background: var(--metal);            /* --gate-gold-lit → --gate-gold */
+background: var(--metal);            /* the gate's golds, a light along its head */
 background-color: var(--gate-gold);  /* what the contrast guard reads */
 color: var(--text-on-fill);          /* 6.9:1 */
 /* :hover is --metal-hover, the lift — lighter, not a brightness filter */
@@ -852,7 +952,7 @@ press it"; redrawn in plan 225 as the painted Practice gate drew its own,
 the owner's word being that every gate should be that one, its mark a card
 scanner — the pass's contactless arcs it carried read as a speaker's):
 
-- **A gold pill**, 66px on the 844px phone (56px under 800px of frame, 52px
+- **A gold pill**, ringed since plan 368 in the metal's own thin line, 66px on the 844px phone (56px under 800px of frame, 52px
   under 740px, 66px always on the desk), its fill lit from above — a ramp
   of 山吹 from the crest along its top edge (`--gate-gold-crest` →
   `--gate-gold-lit` → `--gate-gold`), a light line at the top and a shade
@@ -1129,7 +1229,7 @@ stage, not a new idiom:
   it.
   The scene opens on its place as a **station plate**: the name over its
   caption on the 駅名標's white in either theme (as the HUD's arrival
-  plate had it before plan 199's ring), the line's edge under it at 3px. The lines follow as rows,
+  plate had it before plan 199's ring), the line's edge under it at 4px. The lines follow as rows,
   each with who says it. The learner's own lines are named in the
   selection's gold, because they are what the learner will say. Then
   the note, and « À toi de jouer » on the gate. The ask is the cue, the task
@@ -1500,8 +1600,8 @@ two gates read as one design:
   the account (`user_profiles.learn_ride`, `POST /api/profile/ride`,
   `stores/learnRide.js`): a tier, a theme, a radical or the fast review
   is no ride, and no ride is no row.
-- **Every line folds to one row**: the roundel, the name, and under it
-  the stop the plate opens (the declared grade; on kana the first set not
+- **Every line folds to one row**: the roundel on the line's printed block
+  (和柄, plan 368), the name, and under it the stop the plate opens (the declared grade; on kana the first set not
   finished) in the line's ink with that stop's learned / total, what is
   due at the trailing edge, and the stripe painted to the stop's share.
   A line off the learner's route says so there instead. The basics, while
@@ -2228,7 +2328,9 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   the left edge that is the HUD and the tab bar in one column. The line
   is `hooks/useDesk.js`'s, and the phone never crosses it — below it
   every screen renders what it rendered before the desk existed. The desk shares every part with the phone but the frame.
-- **Both bars are sumi with the two panel inks and no line colour.** The
+- **Both bars are the sky's own dark, with the two panel inks and no line
+  colour** (plan 368: ink by night, indigo by day, one with the band over the
+  view). The
   pigment belongs to the screen's own bar (`.bar`): roundel, title, sub,
   aside, and a 2px stripe in the section's colour under it. A screen that
   is not a place on a line (the halls behind the pass) takes the
@@ -2609,7 +2711,7 @@ line here says otherwise.
   set or a JLPT level of vocab, kanji or grammar takes the window. The
   **line** runs across its top as a row of **doors** (plan 267, the
   owner's pick 2c of the canvas "Tsuji — the sources and the line,
-  redrawn"): joined cells under the line's 3px stripe, which is the
+  redrawn"): joined cells under the line's 4px stripe, which is the
   line, so no rail runs through them; each door its marker, code, name
   (cut short, never wrapped, where the page is narrow, whole in its
   tooltip) and figure on one line, its bar along its foot (learned in
