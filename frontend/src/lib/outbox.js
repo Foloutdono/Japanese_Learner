@@ -1,7 +1,7 @@
 import { apiJson } from './api'
 import { track } from './track'
 
-// ── 届く — a card's answer waits here until it lands (plan 365) ─────────
+// ── 届く — a card's answer waits here until it lands (plan 368) ─────────
 // The six study runs post an answer and move on: the card has left the
 // screen, and nobody waits on the reply. A post that failed (a tunnel, a
 // dropped 4G, the server restarting) used to lose the answer, its XP and

@@ -31,7 +31,7 @@ GROUP BY 1, 2 ORDER BY 3 DESC;
 -- display: bar
 -- size: 12x6
 -- viz: {"stackable.stack_type": "stacked"}
--- description: reviews_resent (plan 365) : les réponses aux cartes gardées sur l'appareil faute de réseau, puis renvoyées. « Déjà reçues » étaient arrivées, seule la confirmation s'était perdue ; « abandonnées » ont été refusées ou avaient plus de deux jours.
+-- description: reviews_resent (plan 368) : les réponses aux cartes gardées sur l'appareil faute de réseau, puis renvoyées. « Déjà reçues » étaient arrivées, seule la confirmation s'était perdue ; « abandonnées » ont été refusées ou avaient plus de deux jours.
 SELECT (at AT TIME ZONE 'Europe/Paris')::date AS "Jour",
        sum((props->>'n')::int - coalesce((props->>'already')::int, 0)) AS "Sauvées",
        sum(coalesce((props->>'already')::int, 0)) AS "Déjà reçues",

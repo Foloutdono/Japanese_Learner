@@ -35,6 +35,7 @@ def seeded():
             now = datetime.now(timezone.utc)
             rows = [(name, events.clean(name, props), now) for name, props in [
                 ("app_open", {"boot_ms": 800, "cold": False}),
+                ("boarding_done", {"level": "N5", "source": "assistant", "page": "kana"}),
                 ("offer_view", {"where": DOOR}),
                 ("offer_intent", {"where": DOOR, "ms": 3000}),
                 ("ride_done", {"skipped": True, "at": "digest-test-ride", "ms": 4000}),
@@ -100,6 +101,11 @@ def test_ride_and_guides_reads_the_skip_and_the_time():
     out = section(digest.ride_and_guides)
     row = next(line for line in out.splitlines() if "digest-test-ride" in line)
     assert row == "| ride_done | digest-test-ride | 1 | 1 | 100% | 4000 ms |"
+
+
+def test_arrivals_reads_the_source_beside_the_page():
+    out = section(digest.arrivals)
+    assert any(line.startswith("| assistant | kana | ") for line in out.splitlines())
 
 
 def test_use_splits_by_level_now_that_runs_carry_one():

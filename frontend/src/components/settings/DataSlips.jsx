@@ -76,7 +76,7 @@ export function DataSlips({ session }) {
     setResetting(true)
     setResetState(null)
     apiJson('/api/stats/reset', session, { method: 'DELETE' })
-      // The answers waiting here are part of what was erased (plan 365).
+      // The answers waiting here are part of what was erased (plan 368).
       .then(() => { setResetState('done'); forgetOutbox(session?.user?.id); resetCelebrated(); refreshSummary() })
       .catch(() => setResetState('failed'))
       .finally(() => { setResetting(false); setArming(false) })
@@ -90,7 +90,7 @@ export function DataSlips({ session }) {
       // The gate's note for this id goes with the rows: an erased
       // account is not one this device has "already let through".
       forgetOnboarded(session?.user?.id ?? null)
-      // Nor have the answers waiting here anywhere to go (plan 365).
+      // Nor have the answers waiting here anywhere to go (plan 368).
       forgetOutbox(session?.user?.id)
       await supabase.auth.signOut({ scope: 'local' })
     } catch {

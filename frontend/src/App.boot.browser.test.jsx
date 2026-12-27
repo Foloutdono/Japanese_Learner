@@ -87,7 +87,7 @@ describe('the boot gate', () => {
   })
   // An answer that never reached the server waits on the device
   // (lib/outbox.js) and goes once the learner is through the gate.
-  it('sends the card answers that waited, after the gate and once (plan 365)', async () => {
+  it('sends the card answers that waited, after the gate and once (plan 368)', async () => {
     apiJson.mockClear()
     const entry = park('user-boot', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
     const other = park('someone-else', '/api/vocab/review', { card_id: 'b', mode: 'm', quality: 4 })

@@ -49,7 +49,7 @@ export const EVENTS = {
   session_start: ['platform', 'vp', 'os', 'lang', 'theme', 'skin', 'input', 'standalone', 'reduced'],
   boarding_step: ['step', 'to', 'index', 'dir', 'ms'],
   boarding_done: ['motive', 'kana_known', 'level', 'pace', 'notifications', 'lines', 'ms', 'level_how', 'placed',
-    'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source', 'skin'],
+    'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source', 'page', 'skin'],
   account_claimed: ['from'],
   // A guest asked to keep the card (plan 366): where, and whether they
   // were shown it or left it.
@@ -155,7 +155,7 @@ export const EVENTS = {
   // ... and the slot given back when no model was paid (an outage).
   ai_refund: ['feature'],
   api_error: ['path', 'status'],
-  // Card answers that waited on the device and went later (plan 365):
+  // Card answers that waited on the device and went later (plan 368):
   // how many, how many the server already had, how many were let go,
   // and the oldest's wait in minutes.
   reviews_resent: ['n', 'already', 'dropped', 'mins'],
@@ -219,7 +219,8 @@ export const VALUES = {
     skin: ['station', 'dream'],
     placed: ['N5', 'N4', 'N3', 'N2', 'N1'],
     kept: ['google', 'apple', 'password', 'link', 'already', 'none'],
-    source: ['tiktok', 'instagram', 'youtube', 'reddit', 'search', 'store', 'other', 'direct', 'referral'],
+    source: ['tiktok', 'instagram', 'youtube', 'reddit', 'search', 'assistant', 'store', 'other', 'direct', 'referral'],
+    page: ['home', 'list', 'grammar', 'kanji', 'kana', 'app'],
   },
   run_start: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   run_complete: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },

@@ -336,6 +336,10 @@ reason it is written down. After any change here run
 leaves out is still asked: its card falls back a rung. (`choose` is not in the
 snapshot: a point's questions are read from the entry, which is cheap.)
 
+Run `python -m scripts.reference_bank` too: every point has a public page
+(plan 365, `frontend/reference/README.md`), and a new one needs its romaji
+and its address in `frontend/reference/points.json` first.
+
 ## Rich levels
 
 `RICH_LEVELS` in `content/grammar_points_data.py` names the levels whose

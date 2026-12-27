@@ -86,7 +86,7 @@ CREATE TABLE review_log (
     -- of the day's pace, and the level-fit watch reads the checks per
     -- stop (study/level_fit.py).
     assumed BOOLEAN NOT NULL DEFAULT FALSE,
-    -- The key the device gave the answer (plan 365): one whose reply was
+    -- The key the device gave the answer (plan 368): one whose reply was
     -- lost is posted again, and this says it is already written
     -- (core/answers.py). Null for an answer that came without one.
     client_key TEXT

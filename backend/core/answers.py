@@ -1,4 +1,4 @@
-"""A card's answer is counted once, however often it arrives (plan 365).
+"""A card's answer is counted once, however often it arrives (plan 368).
 
 The client keeps an answer on the device before it sends it
 (lib/outbox.js), and sends it again until something here says it is

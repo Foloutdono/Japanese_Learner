@@ -44,6 +44,19 @@ WHERE name = 'boarding_done' AND at >= now() - ({{days}} || ' days')::interval
 GROUP BY 1 ORDER BY 2 DESC;
 
 -- ==== question
+-- title: Embarqués par page d'arrivée
+-- display: table
+-- size: 12x6
+-- description: Sur quel genre de page du site s'est ouverte l'arrivée que la source nomme (plan 365) : home = la page d'accueil, list / grammar / kanji / kana = la référence publique, app = un lien droit vers l'application. Vide pour les stores et avant le plan 365. Jusqu'au plan 365, une arrivée directe gardée avec Google comptait en « search ».
+SELECT coalesce(props->>'page', '—') AS "Page",
+       coalesce(props->>'source', 'avant le plan 313') AS "Source",
+       count(DISTINCT user_id) AS "Apprenants"
+FROM event_log
+WHERE name = 'boarding_done' AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1, 2 ORDER BY 3 DESC;
+
+-- ==== question
 -- title: Embarquement, étape par étape
 -- display: bar
 -- size: 12x8

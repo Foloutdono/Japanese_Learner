@@ -22,7 +22,11 @@ export const PAGES = {
 // Each language by its own name, for the phone header's menu and the
 // footer's links to the others.
 export const LANG_NAMES = { fr: 'Français', en: 'English', es: 'Español' }
-export const DEFAULT_LANG = 'fr'
+// The page a visitor whose language is none of these is sent to by a
+// search engine (hreflang's x-default): English (plan 365), as the app
+// itself starts for them (src/lib/locale.js). It was French, for no
+// better reason than French being the page at `/`.
+export const DEFAULT_LANG = 'en'
 
 // The app's front door, now that `/` is this page: Se connecter leads
 // there (Embarquer to BOARD_ENTRY, below), and the page sends a

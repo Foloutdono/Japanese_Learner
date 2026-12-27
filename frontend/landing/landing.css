@@ -1172,7 +1172,7 @@ button.qcard:hover, button.qcard:focus-visible { border-color: var(--accent2); }
      tilt takes (a corner rising and one falling), never past the column,
      and never under 440px -- so a short window shrinks it to fit and a tall one fills
      its paper with it, and the desk (below) uses the same row. */
-  html { --foot-h: 120px; }
+  html { --foot-h: 146px; }
   .sec.way:not([hidden]) { min-height: calc(var(--stop-h) - var(--foot-h)); }
   .split--way { display: grid; grid-template-rows: auto minmax(var(--pass-row), 1fr) auto; min-height: calc(var(--stop-h) - var(--foot-h) - 3 * var(--sp-8) - 44px); --pass-row: calc(440px * 172 / 272 + 2 * var(--sp-5)); }
   .way__pass { container: way-pass / size; align-items: center; padding: 0; }

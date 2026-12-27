@@ -170,7 +170,7 @@ class Scheduler:
     def review(self, state: CardState, quality: int, now: datetime | None = None) -> CardState:
 
         # The instant the answer was given: now, unless it reached the
-        # server late (plan 365).
+        # server late (plan 368).
         now = now or datetime.now(timezone.utc)
 
         # The review payloads take quality as a plain int, and the two

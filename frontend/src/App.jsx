@@ -591,7 +591,7 @@ export default function App({ front = NO_FRONT }) {
   const rideStart = cardsRidden(session?.user?.id) ? '/ride/reading'
     : onboardingProfile?.kanaKnown === 'none' ? '/ride/intro' : '/ride/cards'
   // 届く — the card answers that never reached the server go again
-  // (plan 365, lib/outbox.js): whose they are is known as soon as the
+  // (plan 368, lib/outbox.js): whose they are is known as soon as the
   // learner is, and they leave once the gate has let the learner through,
   // so nothing gets ahead of the screen. Asks nothing when none waits.
   useEffect(() => { ownOutbox(gateUser) }, [gateUser])

@@ -119,6 +119,27 @@ def boarding(cur, days: int) -> str:
     return table(["step", "learners", "of those who started"], rows)
 
 
+def arrivals(cur, days: int) -> str:
+    """Where the learners who finished boarding came from, and the kind
+    of page they came in on (plans 313, 365): whether search brings any,
+    and which pages of the public reference do."""
+    cur.execute(
+        """
+        SELECT COALESCE(props->>'source', '—'), COALESCE(props->>'page', '—'),
+               COUNT(DISTINCT user_id)
+          FROM event_log
+         WHERE name = 'boarding_done' AND at > NOW() - (%s || ' days')::interval
+         GROUP BY 1, 2
+         ORDER BY 3 DESC, 1, 2
+        """,
+        (days,),
+    )
+    rows = cur.fetchall()
+    if not rows:
+        return "_Nothing yet._\n"
+    return table(["came from", "page", "boarded"], rows)
+
+
 def retention(cur, days: int) -> str:
     """Of the learners first seen in the window, how many came back.
 
@@ -602,6 +623,7 @@ def duels(cur, days: int) -> str:
 
 SECTIONS = [
     ("みどりの窓口 — where boarding is lost", boarding),
+    ("Where they came from", arrivals),
     ("Coming back", retention),
     ("Who is active", engagement),
     ("Sessions", sessions),

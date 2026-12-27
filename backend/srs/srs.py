@@ -454,7 +454,7 @@ class SRSEngine:
                     ADD COLUMN IF NOT EXISTS assumed BOOLEAN NOT NULL DEFAULT FALSE
                 """)
 
-                # The key the device gave the answer (plan 365): an answer
+                # The key the device gave the answer (plan 368): an answer
                 # whose reply was lost is posted again, minutes or a day
                 # later, and this is what says it is already written
                 # (core/answers.py). Null for one that came without a key.
@@ -816,7 +816,7 @@ class SRSEngine:
         """Schedule the card on the answer, log it, and say what moved.
 
         `key` is the device's name for this answer and `at` the instant it
-        was given, for one that reached the server late (plan 365,
+        was given, for one that reached the server late (plan 368,
         core/answers.py, which is what decides whether to call this at
         all). The card is scheduled from `at` and the row dated by it;
         without one, now."""

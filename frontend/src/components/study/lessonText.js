@@ -21,7 +21,7 @@
 // Anything that does not parse cleanly is printed as prose: a line is
 // never reshaped on a guess. Pure, so the node lane holds it.
 
-import { weld } from '../../locales/frenchSpacing'
+import { weld } from '../../locales/frenchSpacing.js'
 
 // Kana, kanji, the iteration mark, and the punctuation a Japanese form
 // carries inside it: the wave dash of 〜ている, the slash between

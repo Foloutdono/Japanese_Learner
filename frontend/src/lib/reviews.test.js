@@ -97,7 +97,7 @@ describe('postReview', () => {
   })
 })
 
-// ── 届く — an answer that waited (plan 365) ─────────────────────
+// ── 届く — an answer that waited (plan 368) ─────────────────────
 describe('the answers that wait on the device', () => {
   const SESSION = { access_token: 't', user: { id: 'u' } }
   const disk = new Map()

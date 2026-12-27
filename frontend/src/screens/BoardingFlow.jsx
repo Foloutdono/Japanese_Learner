@@ -34,7 +34,7 @@ import { failureOf } from '../lib/feedback'
 import { BoardBack } from '../components/boarding/boardBack'
 import { noteAskedToKeep } from '../lib/guest'
 import { noteClaimDoor } from '../lib/claimTrail'
-import { arrivalSource } from '../lib/arrival'
+import { arrivalPage, arrivalSource } from '../lib/arrival'
 import { isNative } from '../lib/platform'
 import { intlLocale } from '../lib/locale'
 import { currentSkin, previewSkin, rememberSkin } from '../stores/skin'
@@ -737,9 +737,11 @@ export default function BoardingFlow({
           edited_lines: edited.lines,
           named: answers.cardName.length > 0,
           kept: (by === 'guest' ? null : by) ?? keptBy ?? (guest ? (linkSent ? 'link' : 'none') : 'already'),
-          // The door the learner came in by, a closed class (plan 313,
-          // lib/arrival.js): never the page, never the link.
+          // The door the learner came in by, and the kind of page of
+          // ours it opened on (plans 313, 365, lib/arrival.js): two
+          // closed classes, never the link nor an address.
           source: arrivalSource({ native: isNative() }),
+          page: arrivalPage(),
           // The style they ride in (plan 360).
           skin: currentSkin(),
           // The same measure across the whole line.

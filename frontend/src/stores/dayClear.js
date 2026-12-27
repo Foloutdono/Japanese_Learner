@@ -98,7 +98,7 @@ export function requestClear(run, session) {
   set(key, LOADING)
   reviewsSettled()
     // An answer that waits on the device is a card the server still
-    // holds as due (plan 365): it goes first, or the day reads one card
+    // holds as due (plan 368): it goes first, or the day reads one card
     // short of done. Bounded: the day is asked for all the same.
     .then(() => Promise.race([flushOutbox(session), new Promise(resolve => setTimeout(resolve, FLUSH_WAIT_MS))]))
     .then(() => apiJson('/api/today/clear', session, { method: 'POST', body: '{}' }))

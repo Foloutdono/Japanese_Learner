@@ -51,7 +51,7 @@ describe('asking whether the day is cleared', () => {
     expect(api.apiJson).toHaveBeenCalledTimes(1)
   })
 
-  it('sends the answers kept on the device first, eight seconds at most (plan 365)', async () => {
+  it('sends the answers kept on the device first, eight seconds at most (plan 368)', async () => {
     let land
     outbox.flushOutbox.mockReturnValueOnce(new Promise(r => { land = r }))
     api.apiJson.mockResolvedValue(CLEAR_DAY)

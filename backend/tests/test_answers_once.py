@@ -1,4 +1,4 @@
-# ── A card's answer is counted once (plan 365) ───────────────
+# ── A card's answer is counted once (plan 368) ───────────────
 #
 # The client sends an answer again until it hears it is written
 # (frontend lib/outbox.js), and a first try whose reply was lost was

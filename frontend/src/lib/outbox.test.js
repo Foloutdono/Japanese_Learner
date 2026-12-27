@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 
-// ── 届く — an answer waits until it lands (plan 365) ─────────────────
+// ── 届く — an answer waits until it lands (plan 368) ─────────────────
 const { apiFetch, track } = vi.hoisted(() => ({ apiFetch: vi.fn(), track: vi.fn() }))
 vi.mock('./api', async () => {
   class ApiError extends Error {

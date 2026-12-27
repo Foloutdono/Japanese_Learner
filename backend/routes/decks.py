@@ -896,7 +896,7 @@ class ReviewPayload(BaseModel):
     # instead of looked up again here.
     prev_stage: str | None = None
     # How long ago the card was answered, in seconds, by the device's own
-    # clock, for an answer that waited there (plan 365, core/answers.py).
+    # clock, for an answer that waited there (plan 368, core/answers.py).
     late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 
@@ -2855,7 +2855,7 @@ def review_deck_card(
     card_id = f"{user_id}:{payload.card_id}"
 
     # Counted once, however often it arrives, and dated when it was
-    # given (plan 365, core/answers.py).
+    # given (plan 368, core/answers.py).
     def write(key, at):
         s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
         # The fare, charged only now that the scheduler has accepted the

@@ -7487,15 +7487,17 @@ Plan 312's readers, bringing the Indonesian up to plans 318–319, read the corr
 | 334e | **Main took plans 325–327 meanwhile** (the analyser's hairline frame, the card contents strip and panel): this plan's citations moved again, 325 to 328, the next free number to 329 | DONE |
 | 334f | **Main took plans 328–333 meanwhile** (the cards set aside, the register badge, the translation review, missions, referral, readings): this plan moved from 328 to 334, `LOCAL_REV` to 53 over main's 52, the next free number 335 | DONE |
 
-## Plans 365–367 — three plans from the survey of 2026-12-26
+## Plans 366–368 — three plans from the survey of 2026-12-26
 
-Written from a survey of the app at `872a032a` with the production figures read (aggregates only). Each file stands alone: `plans/365-answers-that-land.md`, `plans/366-guest-keeps-card.md`, `plans/367-stuck-cards.md` (untracked, like every plan file).
+Written from a survey of the app at `872a032a` with the production figures read (aggregates only). Each file stands alone: `plans/368-answers-that-land.md`, `plans/366-guest-keeps-card.md`, `plans/367-stuck-cards.md` (untracked, like every plan file).
 
-**Order**: 365 first, it is the only one that loses a learner's work. The three do not depend on each other. 366's steps 1-2 (the measuring) ship alone. 366 and 367 each stopped for the owner's pick of a drawing before anything on screen was built. Studying with no connection from the start, if it is ever wanted, needs 365 first.
+**Numbers**: the lost answers were plan 365 until the search plan merged first under that number (PR #714); the commits of this branch still say 365, the code says 368.
+
+**Order**: 368 first, it is the only one that loses a learner's work. The three do not depend on each other. 366's steps 1-2 (the measuring) ship alone. 366 and 367 each stopped for the owner's pick of a drawing before anything on screen was built. Studying with no connection from the start, if it is ever wanted, needs 368 first.
 
 | Phase | What | Status |
 |---|---|---|
-| 365 | **届く, an answer reaches the server**: the six runs post a card's answer once and forget it, so a dropped connection or a restart loses the review, its XP and its schedule in silence. The answer is kept on the device before it is sent, sent twice, then again when the connection is back; the server counts it once (`review_log.client_key`) and dates it when it was given | DONE |
+| 368 | **届く, an answer reaches the server**: the six runs post a card's answer once and forget it, so a dropped connection or a restart loses the review, its XP and its schedule in silence. The answer is kept on the device before it is sent, sent twice, then again when the connection is back; the server counts it once (`review_log.client_key`) and dates it when it was given | DONE |
 | 366 | **本乗車券, a guest keeps the card**: say who becomes an account and from which ask (`account_claimed` is declared and never sent), then offer it on the first cleared day, before most guests leave for good | DONE (the owner's pick A: the last row of the first finished day's board) |
 | 367 | **難所, a card missed again and again**: from its fourth miss, and until it is mastered, a word or kanji card missed opens its page before the run goes on (reading, meaning, sentence, kanji), once a day; it comes back that day over its sentence; no schedule changes | DONE (the owner's pick B, four misses, a one-kanji word its sentence alone); read its recall two months after it ships |
 

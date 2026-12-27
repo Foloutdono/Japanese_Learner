@@ -18,7 +18,7 @@ import { deliver, flushOutbox, hasWaiting, park } from './outbox'
 // Resolves to the response body; rejects only with the error, after the
 // sheet is up, so a caller may still `.catch(() => {})` as before.
 //
-// An answer that does not land is not lost (plan 365): it is kept on the
+// An answer that does not land is not lost (plan 368): it is kept on the
 // device before it is sent (lib/outbox.js), tried twice, and sent again
 // with the next sign of a connection (watchResends, below).
 
@@ -57,7 +57,7 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
   }
 }
 
-// ── 届く — the answers that waited (plan 365) ─────────────────────────
+// ── 届く — the answers that waited (plan 368) ─────────────────────────
 // Sent again quietly: the fare was already taken off the HUD when the
 // card was answered, so only the server's own figure is put back, and a
 // refusal raises no sheet over whatever the learner is doing now.
