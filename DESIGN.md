@@ -3430,6 +3430,16 @@ style is a **look and its sounds**, nothing else.
   question's choices, a game's kana and tiles. A line's pigment is its bead, its ring and
   its bar, as in the station. Glass and gel are gradients: a gloss is lightest
   at the top, and what is written stands off it.
+- **What is on is lit, one of two ways (plan 368).** A chip, a choice of a few
+  and a run's round switches are on as a lamp is: pale lime through and
+  through (`--dream-on`, its ink `--dream-on-ink`). A key that is on (a hint,
+  an answer taken) keeps its plastic and lights up from inside, its rim lime
+  (`--dream-lit`, `--sel-line`, `--sel-ink`). A wash (`--sel-wash`) is aqua by
+  night: lime laid thin over navy is olive, so lime is never a see-through fill.
+  Each ink is held to 4.5:1 on every stop of its light
+  (`contrast.browser.test.jsx`).
+- **A tube of light is a share.** One lit from end to end says done, so a line
+  with no share to tell (Practice's) carries none: its orb is its light.
 - **What is read stands on a lit screen**: the card, an exam's page, a
   subtitle, a conversation, a sheet of practice. One selector lists them (the
   one that opens on `:root[data-skin="dream"][data-theme="light"],`) and turns
@@ -3446,7 +3456,8 @@ style is a **look and its sounds**, nothing else.
   column on the desk, a boarding's body), never the card a smaller shadow.
 - **The faces.** M PLUS Rounded 1c for everything read, Zen Dots for the ten
   digits alone (`--font-figure`), DotGothic16 for the small captions a console
-  set in pixels (`--font-dot`). A specimen, the kana or the kanji being
+  set in pixels (`--font-dot`). A station's code in its orb is letters, so it
+  is set in the rounded face. A specimen, the kana or the kanji being
   learned, keeps the station's face (`--font-jp`): a shape is learned in it.
   They are fetched only by who wears the style (`skin/faces.js`).
 - **The places.** The lake behind Today and the Welcome: the platform with its

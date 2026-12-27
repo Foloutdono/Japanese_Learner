@@ -37332,7 +37332,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --gate-lamp: #c3fa4e;
   --foil-pale: #e6ffa6;
   --accent2: #c3fa4e;
-  --sel-wash: rgba(195, 250, 78, 0.2);
+  /* The wash is aqua, not the lime of its line: yellow light laid thin
+     over navy goes to mud, and what is chosen has to look lit. */
+  --sel-wash: rgba(52, 224, 190, 0.22);
   --sel-line: #b4ee3e;
   --sel-ink: #e6ffb4;
   --medal-gold: #ffd76a;
@@ -37418,7 +37420,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --dream-gel-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.08));
   --dream-aqua-ring: 0 0 0 1px #066a9c, inset 0 -6px 12px rgba(255, 255, 255, 0.5), inset 0 1px 0 #fff;
   --dream-chrome-ring: 0 0 0 1px #3d6596, inset 0 1px 0 #fff;
-  --dream-lit: linear-gradient(180deg, rgba(195, 250, 78, 0.38), rgba(150, 220, 20, 0.2));
+  /* A key that is on keeps its plastic and lights up from inside; a chip
+     or a choice of a few is on as a lamp is, lime through and through. */
+  --dream-lit: linear-gradient(180deg, #1f7a8c 0%, #136a81 46%, #0d5d78 52%, #1a7888 100%);
+  --dream-on: linear-gradient(180deg, #f6ffdc 0%, #d9f98f 48%, #c4f264 52%, #d4f884 100%);
+  --dream-on-ink: #1f3d00;
   --dream-aqua: linear-gradient(180deg, #e2fbff 0%, #96e8ff 20%, #35c6f6 50%, #12b0ea 53%, #8ceaff 100%);
   --dream-chrome: linear-gradient(180deg, #fff 0%, #dcecf8 34%, #9fbfdd 48%, #6d95c2 51%, #bcd9ef 76%, #f6fcff 100%);
   --dream-key: linear-gradient(180deg, #5a83cf 0%, #2f549f 46%, #22428a 52%, #2d55a4 100%);
@@ -37520,10 +37526,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --dream-glass-lip: inset 0 1px 0 #fff, inset 0 -12px 20px rgba(96, 184, 245, 0.24), 0 0 0 1px rgba(20, 110, 180, 0.12);
   --dream-gloss: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.1));
   --dream-lit: linear-gradient(180deg, #eaffb8, #c4f56a);
+  --dream-on: linear-gradient(180deg, #f1ffd0 0%, #d3f77f 48%, #bdee58 52%, #cff57a 100%);
   --dream-key: linear-gradient(180deg, #fff 0%, #f2faff 46%, #dceffb 52%, #edf8ff 100%);
   --dream-key-foot: #8fbfe0;
   --dream-key-ring: 0 0 0 1px #8dbcdc, inset 0 1px 0 #fff, inset 0 -5px 10px rgba(96, 184, 245, 0.3);
-  --dream-track: rgba(10, 60, 120, 0.18);
+  --dream-track: rgba(0, 106, 190, 0.18);
   --dream-well: inset 0 1px 3px rgba(10, 50, 110, 0.35), 0 1px 0 #fff;
   --dream-orb: radial-gradient(circle at 50% 18%, #fff 0%, #e8f6ff 38%, #c3e4fa 100%);
   --dream-orb-ink: var(--orb-color);
@@ -37745,15 +37752,15 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.3) 82%, rgba(255, 255, 255, 0)) 50% 10% / 70% 40% no-repeat, var(--dream-orb);
   box-shadow: 0 0 10px color-mix(in srgb, var(--orb-color) 45%, transparent), inset 0 -4px 8px color-mix(in srgb, var(--orb-color) 36%, transparent);
   color: var(--dream-orb-ink);
-  font-family: 'Zen Dots', var(--font-display);
-  font-size: var(--fs-caption-xs);
-  font-weight: 700;
+  font-family: var(--font-figure);
+  font-size: var(--fs-caption);
+  font-weight: 800;
   letter-spacing: 0;
   text-indent: 0;
 }
-:root[data-skin="dream"] .platform-card__no { --orb-color: var(--rail); font-size: var(--fs-sm); }
+:root[data-skin="dream"] .platform-card__no { --orb-color: var(--rail); font-size: var(--fs-body); }
 :root[data-skin="dream"] :is(.pf-line__roundel, .wmap-roundel)[lang="ja"] { font-size: var(--fs-body); }
-:root[data-skin="dream"] .wmap-roundel--sm { width: 26px; height: 26px; }
+:root[data-skin="dream"] .wmap-roundel--sm { width: 26px; height: 26px; font-size: var(--fs-caption-xs); }
 :root[data-skin="dream"] .bar__roundel { width: 32px; height: 32px; }
 /* A bar of progress: a tube of the line's light, set in the glass. */
 :root[data-skin="dream"] .plate__stripe { height: 6px; margin: 0 var(--sp-4) var(--sp-3); border-radius: var(--r-pill); background: var(--dream-track); box-shadow: var(--dream-well); }
@@ -37765,12 +37772,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 }
 :root[data-skin="dream"] .pf-line__track { height: 6px; background: var(--dream-track); box-shadow: var(--dream-well); }
 
-/* A practice line has no share to tell: its light runs the whole way, thin. */
-:root[data-skin="dream"] .prc-group .plate__stripe { height: 4px; background: transparent; box-shadow: none; }
+/* A practice line has no share to tell, and a tube lit from end to end
+   said it was done: its orb alone carries its light. */
+:root[data-skin="dream"] .prc-group .plate__stripe { display: none; }
 
 /* ── a gate's rows: Learn, Practice ── */
 :root[data-skin="dream"] .plate__head { grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--sp-4) var(--sp-4) var(--sp-3); }
-:root[data-skin="dream"] .plate__roundel { width: 44px; height: 44px; font-size: var(--fs-caption); }
+:root[data-skin="dream"] .prc-group .plate__head { padding-block: var(--sp-4); }
+:root[data-skin="dream"] .plate__roundel { width: 44px; height: 44px; font-size: var(--fs-sm); }
 :root[data-skin="dream"] .plate__title { font-size: var(--fs-lead); font-weight: 800; line-height: 1.3; }
 :root[data-skin="dream"] .plate__meta { font-size: var(--fs-sm); font-weight: 700; }
 :root[data-skin="dream"] .lrn-record__stop { color: var(--line-color, var(--accent2)); font-weight: 800; }
@@ -37782,6 +37791,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 @media (max-width: 768px) {
   :root[data-skin="dream"] .plate__due { flex-direction: column; align-items: flex-end; gap: 0; line-height: 1.3; }
   :root[data-skin="dream"] .prc-group .plate__title { font-size: var(--fs-body); }
+  /* This face runs wider than the station's: at its size the level a run
+     stopped in was the part cut off. */
+  :root[data-skin="dream"] .prc-resume__title { font-size: var(--fs-sm); }
   :root[data-skin="dream"] .bar__title { font-size: var(--fs-heading-fluid); }
   :root[data-skin="dream"] .pcf__meta { line-height: 1.25; text-wrap: balance; white-space: normal; }
 }
@@ -37881,7 +37893,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   background: color-mix(in srgb, var(--text-primary) 3%, transparent);
 }
 :root[data-skin="dream"] :is(.chip--on, .console__band-opt--on, .seg__opt--on, .study-assist__toggle--on, .study-assist__toggle--go) {
-  background: var(--dream-lit);
+  --sel-ink: var(--dream-on-ink);
+  background: var(--dream-on);
 }
 :root[data-skin="dream"] :is(.chip--on, .study-assist__toggle--on, .study-assist__toggle--go) {
   border-color: var(--sel-line);
@@ -38085,7 +38098,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-weight: 700;
 }
 :root[data-skin="dream"][data-theme="light"] .hint-key { border-color: #8dbcdc; background: linear-gradient(180deg, #fff, rgba(226, 244, 255, 0.92)); }
-:root[data-skin="dream"] .hint-key.hint-key--on { border-color: var(--sel-line); background: var(--dream-lit); }
+:root[data-skin="dream"] .hint-key.hint-key--on { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 14px color-mix(in srgb, var(--sel-line) 34%, transparent); }
 :root[data-skin="dream"] .fb-flag { border-color: transparent; color: var(--text-primary); }
 :root[data-skin="dream"] .hstrip--solo .ofr-wave { display: none; }
 :root[data-skin="dream"] .today-remaining {
@@ -38161,7 +38174,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* What docks on a phone's run with a card or its choices behind it: the
    ground rises under it, or the two are read through each other. */
 @media (max-width: 768px) {
-  :root[data-skin="dream"] .stage > :is(.stage__foot, .rating-bar--hints) { background: linear-gradient(180deg, transparent, var(--bg-main) var(--sp-3)); }
+  :root[data-skin="dream"] .stage > :is(.stage__foot, .rating-bar--hints) { --foot-mid: color-mix(in srgb, var(--bg-main) 64%, transparent); background: linear-gradient(180deg, var(--foot-mid), var(--bg-main) var(--sp-5)); }
+  /* It rises from above the strip, past its own box: begun inside it, the
+     ground came up in a dozen pixels and cut the ribbons in a line. */
+  :root[data-skin="dream"] .stage > :is(.stage__foot, .rating-bar--hints)::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: var(--sp-6);
+    background: linear-gradient(180deg, transparent, var(--foot-mid));
+    pointer-events: none;
+  }
 }
 :root[data-skin="dream"] .rating-bar__buttons {
   --key-face: var(--dream-key);
@@ -38225,6 +38248,15 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .run-floor__trip small { font-family: var(--font-dot); font-weight: 400; }
 
 /* ── the writing board: the lit paper, written on in the day's ink ── */
+/* The card round it is the handheld's glass, as the question's is above
+   it, and the board is its screen: a screen in a bezel in a screen stood
+   out past the card it answers. */
+:root[data-skin="dream"] .prompt-card.drawing-quiz__card {
+  border: 1px solid var(--dream-frame-line);
+  border-radius: var(--r-frame);
+  background: var(--dream-frame);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
+}
 :root[data-skin="dream"] :is(.canvas-board, .gt-board) { border: 1px solid #fff; background: var(--dream-screen); box-shadow: inset 0 0 0 1px rgba(20, 110, 180, 0.22), inset 0 6px 18px rgba(20, 80, 150, 0.2); }
 :root[data-skin="dream"] .canvas-grid { --grid-ink: rgba(20, 100, 170, 0.34); }
 /* Its line is handed down from the page around it, which by night is lit
@@ -38326,11 +38358,13 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* The strokes are drawn on a small lit screen. */
 :root[data-skin="dream"] .dict-form__sheet { background: var(--dream-screen); box-shadow: inset 0 6px 18px rgba(20, 80, 150, 0.18); }
 /* A dictionary entry is a sheet of the same glass, its head clear on it. */
-:root[data-skin="dream"] .dict-dock { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 82%, #7fb4ff) 0%, var(--surface) 84px); }
+:root[data-skin="dream"] .dict-record .records--entry { border-color: color-mix(in srgb, var(--dream-glass-line) 60%, transparent); background: var(--dream-track); box-shadow: var(--dream-well); }
+:root[data-skin="dream"] .dict-record .records--entry::before { content: none; }
+:root[data-skin="dream"] :is(.dict-dock, .dict-plate) { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, #7fb4ff) 0%, var(--surface) 132px); }
 
 /* The answers under the thumb are keys as the ratings are, on the bar's
    own plastic; a key taken, right or wrong keeps what says so. */
-:root[data-skin="dream"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read, .gms-end__foot) { background: var(--dream-bar); }
+:root[data-skin="dream"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read, .gms-end__foot) { background: var(--dream-bar); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
 :root[data-skin="dream"][data-theme="light"] :is(.exam-dock, .gl-dock, .gms-dock, .gms-read) {
   --bg-panel: #fff;
   --text-on-panel: #0a2250;
@@ -49226,6 +49260,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-rail__name { color: var(--text-on-panel); font-family: 'Zen Dots', var(--font-display); font-size: var(--fs-body); font-weight: 400; }
   :root[data-skin="dream"] .desk-rail__help { height: 38px; padding: 0 var(--sp-5) 0 var(--sp-2); color: var(--text-on-panel); letter-spacing: 0; text-transform: none; }
   :root[data-skin="dream"] .desk-kbd { border-radius: var(--r-plate); font-family: var(--font-figure); }
+  /* Practice's plates hold their exercise here: no tube under it, as on
+     a phone. */
+  :root[data-skin="dream"] .plate:has(> .plate__head > .plate__body) > .plate__stripe { display: none; }
 
   /* The pass at the rail's foot: the card itself, holographic, its band
      in the plan's own colour with the credits and the goal on it. The

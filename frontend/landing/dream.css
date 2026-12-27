@@ -50,7 +50,7 @@ html[data-skin=dream] { background: var(--bg-main); }
 [data-skin=dream] :is(.qcard__band, .lvl__track, .exam__track, .paper__bar, .mk-progress__bar) { border-radius: var(--r-pill); background: var(--dream-track); box-shadow: var(--dream-well); }
 
 [data-skin=dream] .chip { border-color: color-mix(in srgb, var(--text-primary) 24%, transparent); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); }
-[data-skin=dream] .chip--on { border-color: var(--sel-line); background: var(--dream-lit); box-shadow: inset 0 0 0 1px var(--sel-line), 0 0 14px color-mix(in srgb, var(--sel-line) 34%, transparent); color: var(--sel-ink); }
+[data-skin=dream] .chip--on { border-color: var(--sel-line); background: var(--dream-on); box-shadow: inset 0 0 0 1px var(--sel-line), 0 0 14px color-mix(in srgb, var(--sel-line) 34%, transparent); color: var(--dream-on-ink); }
 [data-skin=dream] .stops i { border-color: var(--c); background: transparent; box-shadow: 0 0 6px color-mix(in srgb, var(--c) 50%, transparent); }
 [data-skin=dream] .stops i.on { background: var(--c); }
 
@@ -59,7 +59,7 @@ html[data-skin=dream] { background: var(--bg-main); }
 [data-skin=dream] .seg { padding: var(--sp-1); border-color: transparent; border-radius: var(--r-panel); background: var(--dream-track); box-shadow: var(--dream-well); }
 [data-skin=dream] .seg > * { border: 0; border-radius: var(--r-card); color: var(--text-primary); min-height: 40px; }
 [data-skin=dream] .seg--still > * { min-height: 28px; }
-[data-skin=dream] .seg :is(.on, [aria-current]) { background: var(--dream-lit); box-shadow: inset 0 0 0 1.5px var(--sel-line), 0 0 14px color-mix(in srgb, var(--sel-line) 38%, transparent); color: var(--sel-ink); }
+[data-skin=dream] .seg :is(.on, [aria-current]) { background: var(--dream-on); box-shadow: inset 0 0 0 1.5px var(--sel-line), 0 0 14px color-mix(in srgb, var(--sel-line) 38%, transparent); color: var(--dream-on-ink); }
 /* The primary: a lime sweet, light gathered at its foot, a gloss on its
    upper half. */
 [data-skin=dream] :is(.gate::before, .top__board, .mock__gate, .mock__btn) { background: var(--metal); box-shadow: var(--dream-gel-ring); }

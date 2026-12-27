@@ -1537,6 +1537,30 @@ describe('Guard 4: contrast', () => {
     expect(violations, `\n\n${violations.length} contrast violation(s):\n\n  ${violations.join('\n\n  ')}\n\n`).toEqual([])
   })
 
+  // What is lit in Dream lake (plan 368) is a gradient, which the pairs
+  // above cannot say: its ink is held on every stop of it, so no part of a
+  // chip or of a key that is on is read through its own light.
+  it('holds the ink of what is lit in Dream lake on every stop of its light', async () => {
+    await render(<div />)
+    const low = []
+    document.documentElement.setAttribute('data-skin', 'dream')
+    for (const theme of THEMES) {
+      setTheme(theme)
+      for (const [ink, light] of [['--sel-ink', '--dream-lit'], ['--dream-on-ink', '--dream-on']]) {
+        const stops = getComputedStyle(document.documentElement).getPropertyValue(light).match(/#[0-9a-f]{3,8}\b/gi) || []
+        expect(stops.length, `${light} (${theme}) has no stop to read`).toBeGreaterThan(1)
+        for (const stop of stops) {
+          const bg = resolve(stop, '#ffffff')
+          const ratio = contrast(resolve(`var(${ink})`, hex(bg)), bg)
+          if (ratio < 4.5) low.push(`${ink} on ${light}'s ${stop} (${theme}): ${ratio.toFixed(2)}:1`)
+        }
+      }
+    }
+    setTheme('dark')
+    document.documentElement.removeAttribute('data-skin')
+    expect(low).toEqual([])
+  })
+
   it('holds at the real call sites, through real ancestors', async () => {
     const screen = await render(<Fixture />)
     const root = screen.container
