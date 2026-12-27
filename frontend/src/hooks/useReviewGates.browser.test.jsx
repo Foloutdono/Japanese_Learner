@@ -76,6 +76,20 @@ describe('useReviewGates', () => {
     expect(advance, 'a stuck gate must cost a skipped animation, not the session').toHaveBeenCalledTimes(1)
   }, 20000)
 
+  it('leaves the learner\'s own gate to the learner, however long they take', async () => {
+    // Four seconds into a writing drill the net advanced the queue under
+    // it: the board was wiped and asked for the next card's kanji
+    // (plan 367). A gate the screen opened is closed by its button.
+    const advance = vi.fn()
+    await render(<Probe advance={advance} sessionKey="a" />)
+    api.review({ ...XP, stage_down: 'learning' }, { cardKey: 'c1', quality: 1, hold: ['training'] })
+    await settle(4600)
+    expect(advance, 'the stamp was let go, the drill was not').not.toHaveBeenCalled()
+    api.release('training')
+    await settle(30)
+    expect(advance).toHaveBeenCalledTimes(1)
+  }, 20000)
+
   it('lets a level-up play over the next card', async () => {
     // The level-up's pass is clipped (plan 142) while the next card
     // is already in hand. Holding the queue for it was 2.9s of dead
