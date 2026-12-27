@@ -203,6 +203,7 @@ EXCLUDE_PATHS = [
     "/api/dictation/batch?level=N5",
     "/api/composition/batch?level=N5",
     "/api/speaking/batch?level=N5",
+    "/api/speaking/shadow/batch?level=N5",
 ]
 
 

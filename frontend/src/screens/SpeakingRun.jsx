@@ -3,15 +3,15 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { apiJson } from '../lib/api'
 import { useLang } from '../LangContext'
 import { useMuted, sentenceLength, speakSentence, stopSpeaking } from '../lib/audio'
-import { canRecord, openRecorder, stopRecording } from '../lib/audio/recorder'
+import { stopRecording } from '../lib/audio/recorder'
 import { isMuted } from '../lib/audio/settings'
 import { roomLevel, stillSpeaking, voiceIn } from '../lib/audio/onset'
 import { countUse } from '../lib/screenTrail'
 import { BASE, GRACE_MS, PACES, finishPayload, setFigures, standsFor } from '../domain/speaking'
 import { runSource } from '../domain/sentenceSource'
 import { startTally, countReview } from '../stores/runTally'
-import { setSpeakingMic, useSpeakingMic } from '../stores/speakingMic'
 import { usePracticeXp } from '../hooks/usePracticeXp'
+import { useRunMic } from '../hooks/useRunMic'
 import { useWakeLock } from '../hooks/useWakeLock'
 import { useDesk } from '../hooks/useDesk'
 import { useReducedMotion } from '../components/dayclear/useReducedMotion'
@@ -20,6 +20,7 @@ import { SentenceLead } from '../components/study/PracticeCard'
 import SessionError from '../components/study/SessionError'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { Dial, LiveBars } from '../components/speaking/Dial'
+import { MicAsk, MicSwitch } from '../components/speaking/Mic'
 import { SetReview, SetTimes } from '../components/speaking/SetResult'
 import { Loading } from '../components/ui/Loading'
 import { ArrowIcon, MicIcon, PlayIcon, SpeakerIcon } from '../components/ui/Icons'
@@ -68,8 +69,8 @@ function Session({ session, level }) {
   const desk = useDesk()
   const reduced = useReducedMotion()
   const muted = useMuted()
-  const choice = useSpeakingMic()
-  const mic = canRecord() ? choice : 'off'
+  const asked = useRunMic()
+  const { mic, recorder, hearing, opening, turnOn, letGo } = asked
   const fare = usePracticeXp()
   const { pay } = fare
 
@@ -78,10 +79,6 @@ function Session({ session, level }) {
   const [set, setSet] = useState(null) // { sentences, rounds }
   const [round, setRound] = useState(0)
   const [at, setAt] = useState(0)
-  // Why the microphone is not in use though it was asked for: 'refused'
-  // or 'missing'.
-  const [trouble, setTrouble] = useState(null)
-  const [opening, setOpening] = useState(false)
   // Said yes to a moment ago: not offered the way out on the next screen.
   const [justAsked, setJustAsked] = useState(false)
   // The set's end: what it came to, its rows in the log (null while they
@@ -91,11 +88,9 @@ function Session({ session, level }) {
   const [marks, setMarks] = useState([])
   const [listening, setListening] = useState(false)
 
-  const [hearing, setHearing] = useState(false)
   // How long the sentence being said stands.
   const [stands, setStands] = useState(0)
 
-  const recorder = useRef(null)
   const takes = useRef(freshTakes())
   const room = useRef(Infinity)
   const lengths = useRef(new Map())
@@ -106,12 +101,6 @@ function Session({ session, level }) {
   const sentences = set?.sentences
   const sentence = sentences?.[at]
   const count = sentences?.length ?? 0
-
-  const letGo = useCallback(() => {
-    recorder.current?.close()
-    recorder.current = null
-    setHearing(false)
-  }, [])
 
   // ── Five to say ──
   const deal = useCallback(() => {
@@ -143,7 +132,6 @@ function Session({ session, level }) {
     deal()
     return () => {
       live.current = false
-      letGo()
       stopSpeaking()
       stopRecording()
     }
@@ -163,33 +151,6 @@ function Session({ session, level }) {
   useEffect(() => { if (sentences) warm(sentences) }, [sentences, warm])
 
   // ── A round, begun ──
-  async function turnOn() {
-    setOpening(true)
-    let opened = null
-    try {
-      opened = await openRecorder()
-      setTrouble(null)
-      setSpeakingMic('on')
-      countUse('speaking', 'take')
-    } catch (err) {
-      setTrouble(err.reason ?? 'missing')
-      setSpeakingMic('off')
-    }
-    if (!live.current) { opened?.close(); return false }
-    recorder.current = opened
-    setHearing(Boolean(opened))
-    setOpening(false)
-    return Boolean(opened)
-  }
-
-  // Without it: this set, and the ones after, until it is asked for again.
-  function goWithout() {
-    countUse('speaking', 'leave')
-    letGo()
-    setTrouble(null)
-    setSpeakingMic('off')
-  }
-
   async function begin() {
     if (opening) return
     setJustAsked(false)
@@ -248,7 +209,7 @@ function Session({ session, level }) {
       clearInterval(grace)
       ending.current = null
     }
-  }, [phase, round, at, set])
+  }, [phase, round, at, set, recorder])
 
   // ── The sentence, said ──
   const next = () => {
@@ -319,7 +280,7 @@ function Session({ session, level }) {
     if (desk && phase === 'ready') ring.current?.focus({ preventScroll: true })
   }, [desk, phase, round])
 
-  const loudness = useCallback(() => recorder.current?.level() ?? 0, [])
+  const loudness = useCallback(() => recorder.current?.level() ?? 0, [recorder])
   const paces = useMemo(() => set?.rounds.map((s, i) => ({ s, name: t.paceName[PACES[i]] })), [set, t])
   const asking = phase === 'ready' && mic == null && round === 0 && at === 0
   const counted = !asking && (running || phase === 'ready')
@@ -329,11 +290,7 @@ function Session({ session, level }) {
   else if (phase === 'error') body = <SessionError error={error} onRetry={load} session={session} />
   else if (asking) {
     body = (
-      <MicAsk
-        opening={opening}
-        onUse={() => { setJustAsked(true); turnOn() }}
-        onSkip={() => { setJustAsked(true); goWithout() }}
-      />
+      <MicAsk asked={asked} onAnswer={() => setJustAsked(true)} />
     )
   } else if (phase === 'done') {
     const note = result.recorded && result.silent ? t.speakingSilent : null
@@ -392,14 +349,10 @@ function Session({ session, level }) {
               round={round}
               at={at}
               secs={secs}
-              trouble={trouble}
-              mic={mic}
+              asked={asked}
               // A set is begun with it or without: never changed in the
               // middle, where half its times would be missing.
-              canSwitch={round === 0 && at === 0 && !justAsked && canRecord()}
-              opening={opening}
-              onUse={turnOn}
-              onSkip={goWithout}
+              canSwitch={round === 0 && at === 0 && !justAsked}
             />
           )}
           {phase === 'say' && <p className="spk-prompt" lang={sentence.translation_lang}>{sentence.translation}</p>}
@@ -463,18 +416,12 @@ function Services({ paces, on }) {
 }
 
 /** What the round about to begin asks, and what became of the microphone. */
-function Ready({ round, at, secs, trouble, mic, canSwitch, opening, onUse, onSkip }) {
+function Ready({ round, at, secs, asked, canSwitch }) {
   const { t } = useLang()
-  const line = at > 0 ? t.speakingResume : round === 0 ? t.speakingFirst(secs) : t.speakingAgain(secs)
   return (
     <>
-      <p className="spk-ready">{line}</p>
-      {trouble && <p className="spk-note" role="status">{trouble === 'refused' ? t.speakingMicRefused : t.speakingMicMissing}</p>}
-      {(canSwitch || trouble) && (
-        <button type="button" className="btn-secondary spk-mic-on" disabled={opening} onClick={mic === 'on' ? onSkip : onUse}>
-          <MicIcon size={18} /> {mic === 'on' ? t.speakingMicSkip : t.speakingMicUse}
-        </button>
-      )}
+      <p className="spk-ready">{at > 0 ? t.speakingResume : round === 0 ? t.speakingFirst(secs) : t.speakingAgain(secs)}</p>
+      <MicSwitch asked={asked} canSwitch={canSwitch} />
     </>
   )
 }
@@ -487,22 +434,4 @@ function Countdown({ from }) {
     return () => clearInterval(timer)
   }, [])
   return <span className="spk-count" aria-hidden="true">{left}</span>
-}
-
-/** Asked once on a device, before its first round. */
-function MicAsk({ opening, onUse, onSkip }) {
-  const { t } = useLang()
-  return (
-    <>
-      <div className="spk-mic">
-        <span className="spk-mic__ring" aria-hidden="true"><MicIcon size={48} /></span>
-        <h2 className="spk-mic__title">{t.speakingMicTitle}</h2>
-        <p className="spk-mic__note">{t.speakingMicNote}</p>
-      </div>
-      <div className="stage__foot">
-        <button type="button" className="btn-primary spk-go" disabled={opening} onClick={onUse}>{t.speakingMicUse}</button>
-        <button type="button" className="btn-secondary spk-go" disabled={opening} onClick={onSkip}>{t.speakingMicSkip}</button>
-      </div>
-    </>
-  )
 }

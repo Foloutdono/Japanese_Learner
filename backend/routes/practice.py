@@ -82,9 +82,12 @@ QUERIES = {
     # 会話 (plan 217): a row is one graded turn of a scenario, so a turn
     # is one done, and `right` the turns that passed.
     "conversation": _SENTENCES.format(table="conversation_log"),
-    # 発話 (plan 366): a row is one sentence of a finished set. Its mark is
-    # the learner's to give or not, so the share is of the marked ones.
-    "speaking": _SENTENCES.format(table="speaking_log"),
+    # 発話: a row is one sentence of a finished set, of quick answer (plan
+    # 366) or of shadowing (plan 367), each a record of its own on the one
+    # plate. Quick answer's mark is the learner's to give or not, so its
+    # share is of the marked ones; shadowing marks nothing.
+    "speaking": _SENTENCES.format(table="(SELECT * FROM speaking_log WHERE exercise = 'quick') said"),
+    "shadowing": _SENTENCES.format(table="(SELECT * FROM speaking_log WHERE exercise = 'shadow') said"),
     # A paper's grade is the paper's, not the attempt's: the attempt
     # names its paper by (exam_id, revision), the key exam_papers is
     # stored under. A sitting is dated by when it was handed in.
@@ -99,19 +102,32 @@ QUERIES = {
 }
 
 
-# What Speaking is about, beside the count: the silence before the
-# learner spoke, over the last set they said at each grade, in
-# milliseconds. Absent where that set heard nothing (no microphone).
-_WAITS = """
-    SELECT level, AVG(last_ms)
+# What Speaking is about, beside the count, over the last set said at each
+# grade. Quick answer's `wait`: the silence before the learner spoke, in
+# milliseconds. Shadowing's `match`: how closely their best tries followed
+# Tsuji's melody, out of a hundred. Absent where that set measured nothing
+# (no microphone).
+_LAST_SET = """
+    SELECT level, AVG({figure})
     FROM (
-        SELECT level, last_ms, ROW_NUMBER() OVER (PARTITION BY level ORDER BY id DESC) AS n
+        SELECT level, {figure}, ROW_NUMBER() OVER (PARTITION BY level ORDER BY id DESC) AS n
         FROM speaking_log
-        WHERE user_id = %(user)s AND level = ANY(%(grades)s)
+        WHERE user_id = %(user)s AND level = ANY(%(grades)s) AND exercise = '{exercise}'
     ) latest
-    WHERE n <= %(set)s AND last_ms IS NOT NULL
+    WHERE n <= %(set)s AND {figure} IS NOT NULL
     GROUP BY level
 """
+SET_FIGURES = {
+    "speaking": ("wait", _LAST_SET.format(figure="last_ms", exercise="quick")),
+    "shadowing": ("match", _LAST_SET.format(figure="best_match", exercise="shadow")),
+}
+
+
+def _last_set(cur, platform: str, user_id: str, grades: list[str]) -> tuple[str, dict[str, int]]:
+    """(the figure's name, its value per grade that has one)."""
+    name, sql = SET_FIGURES[platform]
+    cur.execute(sql, {"user": user_id, "grades": grades, "set": speaking.SET})
+    return name, {level: round(value) for level, value in cur.fetchall()}
 
 
 def _figures(done, right, of, last) -> dict:
@@ -130,11 +146,13 @@ def practice_record(user_id: str = Depends(get_user_id)):
                     level: _figures(done, right, of, last)
                     for level, done, right, of, last in cur.fetchall()
                 }
-            cur.execute(_WAITS, {"user": user_id, "grades": GRADES, "set": speaking.SET})
-            for level, wait in cur.fetchall():
-                # A set finished between the two reads has its wait next time.
-                if level in record["speaking"]:
-                    record["speaking"][level]["wait"] = round(wait)
+            for platform in SET_FIGURES:
+                name, values = _last_set(cur, platform, user_id, GRADES)
+                for level, value in values.items():
+                    # A set finished between the two reads has its figure
+                    # next time.
+                    if level in record[platform]:
+                        record[platform][level][name] = value
     finally:
         conn.close()
     return record
@@ -166,7 +184,10 @@ def practice_record(user_id: str = Depends(get_user_id)):
 #
 # The page's other lists:
 #
-#   misses   reading, translation, dictation, speaking: the sentences the
+#   misses   shadowing: the lines whose best try stayed furthest from
+#            Tsuji's melody the last time they were said, `score` that try
+#            out of a hundred. reading, translation, dictation, speaking:
+#            the sentences the
 #            learner got wrong the LAST time they met them here -- a
 #            sentence missed and then got right has been learnt, and listing
 #            it would say otherwise. `sub` is the grammar the curated bank
@@ -189,7 +210,8 @@ STOP_TABLES = {
     "comprehension": "comprehension_log",
     "dictation": "dictation_log",
     "composition": "composition_log",
-    "speaking": "speaking_log",
+    "speaking": "(SELECT * FROM speaking_log WHERE exercise = 'quick') said",
+    "shadowing": "(SELECT * FROM speaking_log WHERE exercise = 'shadow') said",
 }
 # The two platforms whose runs start from a frequency tier or from the
 # learner's own cards as well as from a grade (reading.get_reading_batch).
@@ -223,6 +245,21 @@ _LATEST_MISSES = """
     ) latest
     WHERE NOT correct
     ORDER BY created_at DESC, id DESC
+    LIMIT %(limit)s
+"""
+# Shadowing's: under CLOSE only, since a line that met Tsuji's is not one
+# to come back to.
+CLOSE = 80
+_FURTHEST = """
+    SELECT phrase, best_match, created_at
+    FROM (
+        SELECT DISTINCT ON (phrase) id, phrase, best_match, created_at
+        FROM {table}
+        WHERE user_id = %(user)s AND {column} = %(value)s
+        ORDER BY phrase, id DESC
+    ) latest
+    WHERE best_match < %(close)s
+    ORDER BY best_match, id DESC
     LIMIT %(limit)s
 """
 _COMPOSITION_MISSES = """
@@ -327,15 +364,20 @@ def practice_stop(
             cur.execute(figures.format(table=table, column=column), params)
             done, right, of, last = cur.fetchone()
             record = _figures(done, right, of, last) if done else None
-            if record and platform == "speaking":
-                cur.execute(_WAITS, {"user": user_id, "grades": [key], "set": speaking.SET})
-                wait = cur.fetchone()
-                if wait:
-                    record["wait"] = round(wait[1])
+            if record and platform in SET_FIGURES:
+                name, values = _last_set(cur, platform, user_id, [key])
+                if key in values:
+                    record[name] = values[key]
 
             if platform == "comprehension":
                 cur.execute(_TEXTS.format(column=column), params)
                 misses = [_text_line(*row) for row in cur.fetchall()]
+            elif platform == "shadowing":
+                cur.execute(_FURTHEST.format(table=table, column=column), {**params, "close": CLOSE})
+                misses = [
+                    {"jp": phrase, "sub": None, "score": [int(match), 100], "at": at.isoformat()}
+                    for phrase, match, at in cur.fetchall()
+                ]
             elif platform == "composition":
                 cur.execute(_COMPOSITION_MISSES.format(column=column), params)
                 misses = [

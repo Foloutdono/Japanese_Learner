@@ -10,7 +10,7 @@ import { playAnnouncement } from '../lib/audio'
 import { Plate } from '../components/station/LinePlate'
 import { GateResume } from '../components/station/GateResume'
 import { PracticeSheet, RecordLine } from '../components/practice/PracticeSheet'
-import { UNIT, platformOf, runAt, lastRide } from '../domain/practiceGate'
+import { UNIT, platformOf, runAt, lastRide, lastExercise, platformFor } from '../domain/practiceGate'
 import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
 import { useDesk } from '../hooks/useDesk'
@@ -181,7 +181,7 @@ function Platforms({ platforms, grade, session, onDepart }) {
     .map(group => [group, platforms.filter(s => s.group === group)])
     .filter(([, list]) => list.length)
   const ride = records ? lastRide(records) : null
-  const rideSection = ride && platforms.find(s => platformOf(s.path) === ride.platform)
+  const rideSection = ride && platforms.find(s => platformOf(s.path) === platformFor(ride.platform))
 
   // A run is boarded from the gate as from a station; the sheet goes
   // down first, so the boarding is drawn over the gate and not over it.
@@ -200,7 +200,7 @@ function Platforms({ platforms, grade, session, onDepart }) {
       {rideSection && (
         <GateResume
           section={rideSection}
-          title={`${rideSection.title} · ${ride.grade}`}
+          title={`${ride.platform === 'shadowing' ? t.speakingShadow : rideSection.title} · ${ride.grade}`}
           at={ride.rec.last}
           facts={[t.practiceDone[UNIT[ride.platform]](ride.rec.done)]}
           onClick={() => boardRun(runAt(ride.platform, ride.grade))}
@@ -211,7 +211,7 @@ function Platforms({ platforms, grade, session, onDepart }) {
           <h2 className="prc-group__cap" id={`${uid}-${group}`}>{t.practiceGroups[group]}</h2>
           <div className="plates">
             {list.map(section => {
-              const platform = platformOf(section.path)
+              const platform = lastExercise(records, platformOf(section.path), grade)
               const first = section === platforms[0]
               const rec = grade && records ? records[platform]?.[grade] ?? null : undefined
               return (

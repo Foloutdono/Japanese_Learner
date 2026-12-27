@@ -1,6 +1,7 @@
 import { useLang } from '../../LangContext'
 import { ScenePlate } from '../study/GrammarTour'
 import { DrawnDial } from '../speaking/Dial'
+import { Melody } from '../speaking/Melody'
 
 // ── 見本 — the exercise as the run will ask it, drawn in the page (plan 159) ──
 // The Learn stations print, in a small well on each platform, the card
@@ -78,7 +79,8 @@ export function Audio({ listens = null }) {
 }
 
 /**
- * platform — reading | translation | comprehension | dictation | composition | speaking,
+ * platform — reading | translation | comprehension | dictation | composition | speaking |
+ *            shadowing (Speaking's second exercise),
  *            and on the gate exam and conversation
  * card     — the stop's card from the samples, or null while it is on its way
  *            (the exam's: its grade's 漢字読み item, samples' card.vocab)
@@ -145,6 +147,13 @@ function face(platform, card, words, note, t, compact) {
         <>
           <span className="prc-spec__prompt" lang={card.translation_lang}>{card.translation}</span>
           <DrawnDial />
+        </>
+      )
+    case 'shadowing':
+      return (
+        <>
+          <span className="prc-spec__jp" lang="ja">{card.jp}</span>
+          <Melody melody={card.melody} />
         </>
       )
     case 'dictation':

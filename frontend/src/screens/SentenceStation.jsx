@@ -9,6 +9,8 @@ import ModeSelector from '../components/selection/ModeSelector'
 import TierSelector from '../components/selection/TierSelector'
 import { DEFAULT_TIER_SIZE } from '../domain/tiers'
 import { sourcePaths } from '../domain/sentenceSource'
+import { EXERCISES, platformOf, runAt } from '../domain/practiceGate'
+import ExerciseSeg from '../components/practice/ExerciseSeg'
 import { useDesk } from '../hooks/useDesk'
 import PracticeStation from '../components/practice/PracticeStation'
 
@@ -77,9 +79,20 @@ export default function SentenceStation({ session, base, levelsOnly = false }) {
   // The only step for comprehension and dictation, the second one
   // for the other two.
   if (levelsPage || levelsOnly) {
-    const run = lvl => navigate(levelsOnly ? `${base}/${lvl}` : `${base}/level/${lvl}`)
+    // Speaking's two exercises share the station (plan 367), and a run
+    // left comes back to the one it was.
+    const platform = platformOf(base)
+    const exercise = EXERCISES[platform]?.find(key => key === sp.get('exercise')) ?? platform
+    const run = lvl => navigate(runAt(exercise, lvl))
     return (
       <SelectionScreen aside={levelsOnly ? leavePractice : leaveSources}>
+        {EXERCISES[platform] && (
+          <ExerciseSeg
+            platform={platform}
+            value={exercise}
+            onChange={key => setSp(key === platform ? {} : { exercise: key }, { replace: true })}
+          />
+        )}
         {/* The figures on these stops are the level's VOCABULARY: a
             sentence at N4 is built from N4 words (backend's
             reading._pick_words_level), so how many of them the learner

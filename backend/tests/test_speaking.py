@@ -1,6 +1,6 @@
 """発話, the Speaking platform's quick answer (plan 366): which sentences
-a set asks, what a set said keeps and pays, and that no route of it takes
-a sound."""
+a set asks, what a set said keeps and pays, and that no route of the
+platform takes a sound. Shadowing is tests/test_shadowing.py's."""
 import random
 import uuid
 
@@ -194,12 +194,18 @@ def test_no_route_of_it_takes_a_sound(client):
     """Figures and ids as JSON, never a file and never a free text: a
     learner's voice is theirs (CLAUDE.md, the Speaking rule)."""
     paths = {p: ops for p, ops in client.app.openapi()["paths"].items() if p.startswith("/api/speaking/")}
-    assert set(paths) == {"/api/speaking/batch", "/api/speaking/finish", "/api/speaking/mark"}
+    assert set(paths) == {
+        "/api/speaking/batch", "/api/speaking/finish", "/api/speaking/mark",
+        "/api/speaking/shadow/batch", "/api/speaking/shadow/finish",
+    }
     for path, ops in paths.items():
         for op in ops.values():
             assert set(op.get("requestBody", {}).get("content", {})) <= {"application/json"}, path
     text = {
-        name for model in (routes_speaking.Said, routes_speaking.FinishPayload, routes_speaking.MarkPayload)
+        name for model in (
+            routes_speaking.Said, routes_speaking.FinishPayload, routes_speaking.MarkPayload,
+            routes_speaking.Shadowed, routes_speaking.ShadowPayload,
+        )
         for name, field in model.model_fields.items() if field.annotation is str
     }
     assert text == {"id"}

@@ -259,11 +259,12 @@ function sections(t) {
     // for dictation's reason.
     { icon: '練習', title: t.drillTitle, desc: t.drillDesc, path: '/practice/drill', color: 'var(--line-kanji)', tab: 'practice', group: 'express' },
     // 発話 — Speaking (plan 366): one platform for every exercise said
-    // out loud. Its first is 即答, quick answer: a sentence in the
-    // learner's language to say in Japanese before a ring empties
-    // (screens/SpeakingRun.jsx). The next ones board from this same
-    // platform rather than hanging one each. No `clip`, for dictation's
-    // reason.
+    // out loud. 即答, quick answer, is a sentence in the learner's
+    // language to say in Japanese before a ring empties
+    // (screens/SpeakingRun.jsx); 復唱, shadowing, a line said after Tsuji
+    // until the two melodies meet (screens/ShadowRun.jsx, plan 367). They
+    // board from this one platform (domain/practiceGate.EXERCISES) rather
+    // than hanging one each. No `clip`, for dictation's reason.
     { icon: '発話', title: t.speakingTitle, desc: t.speakingDesc, path: '/practice/speaking', color: 'var(--line-hatsuwa)', tab: 'practice', group: 'express' },
     // ── test: the mock exam, last on both gates ──
     // Generated mock exams (vocab/grammar/reading/listening, built to

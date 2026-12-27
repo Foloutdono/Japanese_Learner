@@ -1,6 +1,7 @@
 """
-発話 — the Speaking platform's API (plan 366). Its first exercise is
-即答, quick answer: study/speaking.py says what it asks and why.
+発話 — the Speaking platform's API. Its first exercise is 即答, quick
+answer (plan 366), its second 復唱, shadowing (plan 367): study/speaking.py
+and study/shadowing.py say what each asks and why.
 
     GET  /api/speaking/batch   five sentences to say, and the seconds
                                each round gives them
@@ -8,6 +9,9 @@
                                paid
     POST /api/speaking/mark    the learner's own mark on one sentence,
                                given or taken back while they listen
+    GET  /api/speaking/shadow/batch   five lines to say after Tsuji, each
+                               with its melody (study/melody.py)
+    POST /api/speaking/shadow/finish  the same, for those five
 
 The learner's voice never comes here. It is recorded, measured and
 played back on the device (frontend/src/lib/audio/recorder.js) and is
@@ -30,7 +34,7 @@ from core.auth import EXCLUDE_MAX, get_user_id
 from core.db import db_conn
 from core.rls import enable_rls
 from core.srs_instance import srs
-from study import speaking
+from study import shadowing, speaking
 from translations import spoken
 
 logger = logging.getLogger(__name__)
@@ -45,13 +49,16 @@ MAX_WAIT_MS = 10_000
 
 
 # ── The log ──────────────────────────────────────────────────────────
-# One row per sentence of a finished set. `first_ms` and `last_ms` are
+# One row per sentence of a finished set, of either `exercise`: 'quick' or
+# 'shadow'. Quick answer's figures are `first_ms` and `last_ms`,
 # the silences before the learner spoke, in the first and in the last
 # round: NULL where nothing was heard, or where they said it without the
 # microphone. `correct` is the learner's own mark, NULL until they give
 # one (most never will: it is asked where they listen back, and never
 # required), so a reader counts COUNT(correct), not COUNT(*), under a
-# share.
+# share. Shadowing's are `first_match` and `best_match`: how closely the
+# first try followed Tsuji's melody and how closely the best one did, 0 to
+# 100, NULL where nothing was measured.
 def _init_db() -> None:
     conn = db_conn()
     try:
@@ -68,6 +75,8 @@ def _init_db() -> None:
                     first_ms INTEGER,
                     last_ms INTEGER,
                     correct BOOLEAN,
+                    first_match SMALLINT,
+                    best_match SMALLINT,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
                 """
@@ -89,9 +98,9 @@ except Exception:  # pragma: no cover - a missing DB must not stop import
 
 # ── Five to say ──────────────────────────────────────────────────────
 
-def _said(user_id: str, level: str) -> list[tuple]:
-    """The learner's latest row for each sentence of the level, the one
-    said longest ago first."""
+def _said(user_id: str, level: str, exercise: str) -> list[tuple]:
+    """The learner's latest row for each sentence of the level in this
+    exercise, the one said longest ago first."""
     conn = db_conn()
     try:
         with conn.cursor() as cur:
@@ -100,12 +109,12 @@ def _said(user_id: str, level: str) -> list[tuple]:
                 SELECT sentence_id, correct FROM (
                     SELECT DISTINCT ON (sentence_id) sentence_id, correct, id
                     FROM speaking_log
-                    WHERE user_id = %s AND level = %s
+                    WHERE user_id = %s AND level = %s AND exercise = %s
                     ORDER BY sentence_id, id DESC
                 ) latest
                 ORDER BY id
                 """,
-                (user_id, level),
+                (user_id, level, exercise),
             )
             return cur.fetchall()
     finally:
@@ -122,7 +131,7 @@ def speaking_batch(
 ):
     lang = spoken(lang)
     done = {part for part in exclude.split("|") if part}
-    ids = speaking.pick(level, speaking.SET, _said(user_id, level), done)
+    ids = speaking.pick(level, speaking.SET, _said(user_id, level, "quick"), done)
     return {
         "level": level,
         "rounds": list(speaking.ROUNDS),
@@ -153,32 +162,83 @@ def speaking_finish(payload: FinishPayload, user_id: str = Depends(get_user_id))
     sentence met with silence in all three rounds. The marks change
     nothing of it: they are given after, and a mark that paid would be a
     reason to give the better one."""
-    rows = speaking.bank()[payload.level]
-    ids = [s.id for s in payload.sentences]
-    if len(set(ids)) != len(ids) or any(sid not in rows for sid in ids):
+    return _keep(
+        user_id, payload.level, "quick", speaking.bank()[payload.level], payload.sentences,
+        ("first_ms", "last_ms"),
+    )
+
+
+def _keep(user_id: str, level: str, exercise: str, bank: dict, said: list, figures: tuple[str, str]) -> dict:
+    """A finished set of either exercise: a row a sentence, and one ledger
+    row for them all. `figures` names the two columns the exercise fills,
+    which are the names its request gives them: literals of this file."""
+    ids = [s.id for s in said]
+    if len(set(ids)) != len(ids) or any(sid not in bank for sid in ids):
         raise HTTPException(status_code=422, detail="speaking_set_invalid")
     log_ids = []
     conn = db_conn()
     try:
         with conn.cursor() as cur:
-            for said in payload.sentences:
+            for s in said:
                 cur.execute(
-                    """
+                    f"""
                     INSERT INTO speaking_log
-                        (user_id, level, exercise, sentence_id, phrase, first_ms, last_ms)
-                    VALUES (%s, %s, 'quick', %s, %s, %s, %s)
+                        (user_id, level, exercise, sentence_id, phrase, {figures[0]}, {figures[1]})
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     RETURNING id
                     """,
-                    (user_id, payload.level, said.id, rows[said.id]["jp"], said.first_ms, said.last_ms),
+                    (user_id, level, exercise, s.id, bank[s.id]["jp"], *(getattr(s, f) for f in figures)),
                 )
                 log_ids.append(cur.fetchone()[0])
         conn.commit()
     finally:
         conn.close()
-    fare = srs.award_practice(
-        user_id, "speaking", f"set:{log_ids[0]}", [4 if s.heard else 1 for s in payload.sentences],
-    )
+    fare = srs.award_practice(user_id, "speaking", f"set:{log_ids[0]}", [4 if s.heard else 1 for s in said])
     return {**fare, "rows": log_ids}
+
+
+# ── Shadowing (plan 367) ─────────────────────────────────────────────
+
+@router.get("/api/speaking/shadow/batch")
+def shadow_batch(
+    level: Level = Query(..., description="N5..N1"),
+    exclude: str = Query("", max_length=EXCLUDE_MAX),
+    lang: str = Query("en", max_length=8),
+    user_id: str = Depends(get_user_id),
+):
+    lang = spoken(lang)
+    done = {part for part in exclude.split("|") if part}
+    chosen = shadowing.pick(level, [sid for sid, _ in _said(user_id, level, "shadow")], done)
+    return {
+        "level": level,
+        "title": shadowing.title(chosen, lang),
+        "lines": [shadowing.payload(level, sid, lang) for sid in chosen["lines"]],
+    }
+
+
+class Shadowed(BaseModel):
+    id: str = Field(min_length=1, max_length=24)
+    # How closely the first try followed, and the best one: the device's
+    # own measure, 0 to 100. Neither moves the fare.
+    first_match: int | None = Field(default=None, ge=0, le=100)
+    best_match: int | None = Field(default=None, ge=0, le=100)
+    heard: bool = True
+
+
+class ShadowPayload(BaseModel):
+    level: Level
+    lines: list[Shadowed] = Field(min_length=1, max_length=shadowing.SET)
+
+
+@router.post("/api/speaking/shadow/finish")
+def shadow_finish(payload: ShadowPayload, user_id: str = Depends(get_user_id)):
+    """The five lines' rows, and their fare: quick answer's, one ledger row
+    for the set. How close they came pays nothing, or the easy line would
+    be the one worth saying."""
+    return _keep(
+        user_id, payload.level, "shadow", shadowing.bank()[payload.level]["lines"], payload.lines,
+        ("first_match", "best_match"),
+    )
 
 
 class MarkPayload(BaseModel):

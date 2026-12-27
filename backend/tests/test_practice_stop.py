@@ -106,6 +106,7 @@ class PracticeStopTests(unittest.TestCase):
             "dictation": ["mastery", "freq:vocab:3"],
             "composition": ["mastery"],
             "speaking": ["mastery", "freq:vocab:1"],
+            "shadowing": ["mastery", "freq:vocab:1"],
             "comprehension": ["freq:vocab:1"],
         }
         for platform, stops in bad.items():
@@ -114,7 +115,7 @@ class PracticeStopTests(unittest.TestCase):
                 self.assertEqual(res.status_code, 400, (platform, stop))
 
     def test_a_stop_with_nothing_logged_has_no_record(self) -> None:
-        for platform in ("reading", "translation", "comprehension", "dictation", "composition", "speaking"):
+        for platform in ("reading", "translation", "comprehension", "dictation", "composition", "speaking", "shadowing"):
             body = self.stop(platform, "N4")
             self.assertEqual(body["stop"], "N4")
             self.assertIsNone(body["record"])

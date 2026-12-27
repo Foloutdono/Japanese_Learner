@@ -1835,6 +1835,30 @@ The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji
 - The pigment is 海松色 (`--line-hatsuwa`), the sea pine's olive, which
   no other section wears; the code is HW.
 
+The second is 復唱, shadowing (plan 367), the owner's pick A of the canvas
+"Tsuji: shadowing (復唱), options", one line until it matches
+(`screens/ShadowRun.jsx`, `components/speaking/Melody.jsx`,
+`domain/shadowing.js`).
+
+- **A melody is a band, and the learner a line over it.** Tsuji's is wide
+  and in the section's pigment, so there is room to be near it; the
+  learner's is thin, in the text's ink, a dot on every kana that was heard.
+  The kana stand under the band, each under its own height: where it went
+  wrong is a place that can be read. A phone holds thirteen across, and a
+  longer line is cut in two rows at a breath.
+- **The first try stays**, dotted, once there is a better one, on the line
+  and at the end. What is shown is the way made, never a rank.
+- **One figure, and what it is of**: "90% of Tsuji's melody, from 32%". It
+  is never called good or bad, wears no colour, and gives way to a
+  sentence that says why where too little of the voice was heard.
+- **The ring is quick answer's**, twice: it empties while Tsuji speaks,
+  then waits for the learner, and a silence ends the turn, so hands are
+  free. Answered, it gives its place to Again and Next, the same width:
+  going on is always there, however far the line is.
+- **The two exercises share a station**: a switch over the grades, on the
+  desk, on the phone and on the sheet's page, turns the sample, the
+  records and the departure. The gate still has one plate.
+
 ### The solo games (遊び, plan 359)
 
 Six games the owner played as prototypes and kept: the crossword, the

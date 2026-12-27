@@ -66,6 +66,17 @@ export function stillSpeaking(take, room = Infinity) {
   return take.some(s => s.at > end - 250 && s.level >= voice.line)
 }
 
+/** How long it has been quiet since the last of a voice, and how long that
+ *  voice went on, in ms: what tells a line that is over from a breath in
+ *  the middle of one (ShadowRun). Null while no voice has been heard. */
+export function quietAfter(take, room = Infinity) {
+  const voice = voiceIn(take, room)
+  if (!voice) return null
+  let last = voice.at
+  for (const s of take) if (s.level >= voice.line) last = Math.max(last, s.at)
+  return { quiet: take[take.length - 1].at - last, spoke: last - voice.at }
+}
+
 /** A decoded recording as a take, to find where its voice begins and play
  *  it from there: { take, peak }. */
 export function takeOf(samples, sampleRate) {

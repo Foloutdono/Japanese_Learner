@@ -89,6 +89,7 @@ import ReadingRun from './screens/ReadingRun'
 import ComprehensionRun from './screens/ComprehensionRun'
 import DictationRun from './screens/DictationRun'
 import SpeakingRun from './screens/SpeakingRun'
+import ShadowRun from './screens/ShadowRun'
 import GameRun from './screens/GameRun'
 import DrillRun from './screens/DrillRun'
 import DrillStation from './screens/DrillStation'
@@ -897,6 +898,7 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={session} />} />
             <Route path="/practice/drill/run"                  element={<DrillRun session={session} />} />
             <Route path="/practice/speaking/:level"           element={<SpeakingRun session={session} />} />
+            <Route path="/practice/speaking/shadowing/:level" element={<ShadowRun session={session} />} />
             <Route path="/practice/games/:game/:level"        element={<GameRun session={session} />} />
             <Route path="/practice/translation/level/:level" element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/tier/:tier"   element={<TranslationRun session={session} />} />

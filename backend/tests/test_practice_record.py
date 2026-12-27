@@ -126,7 +126,8 @@ class PracticeRecordTests(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json(), {
             "reading": {}, "comprehension": {}, "translation": {},
-            "dictation": {}, "composition": {}, "conversation": {}, "speaking": {}, "exam": {},
+            "dictation": {}, "composition": {}, "conversation": {}, "speaking": {},
+            "shadowing": {}, "exam": {},
         })
 
     def test_each_platform_counts_its_own_log_by_grade(self) -> None:

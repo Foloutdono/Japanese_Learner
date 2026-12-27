@@ -11,6 +11,8 @@ import { usePracticeStop } from '../../stores/practiceStop'
 import { useStationSamples } from '../../stores/stationSamples'
 import { deckItems } from '../../domain/lineProgress'
 import { LEVELS, tierStop } from '../../domain/sentenceSource'
+import { EXERCISES, runAt } from '../../domain/practiceGate'
+import ExerciseSeg from './ExerciseSeg'
 import { DEFAULT_TIER_SIZE, TIER_SIZE_OPTIONS, tierAtSize } from '../../domain/tiers'
 import { Leave } from '../chrome/Bar'
 import { Seg } from '../chrome/Console'
@@ -62,9 +64,8 @@ const PLATFORMS = {
   '/practice/composition':   { key: 'composition',   unit: 'sentences', bank: 'points',    tag: 'point',    misses: 'practiceMissedPoints' },
   '/practice/speaking':      { key: 'speaking',      unit: 'sentences', bank: 'examples',  tag: 'sentence' },
 }
-
-// Where a grade departs to: the run's own path (App.jsx's stage routes).
-const runAt = (base, sourced, level) => (sourced ? `${base}/level/${level}` : `${base}/${level}`)
+// Speaking's second exercise, on the same station (?exercise=shadowing).
+const SHADOWING = { key: 'shadowing', unit: 'sentences', bank: 'echoes', tag: 'sentence', misses: 'shadowFar' }
 
 function pageOf(pathname, levelsOnly) {
   if (levelsOnly) return 'levels'
@@ -82,10 +83,13 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [sp] = useSearchParams()
-  const platform = PLATFORMS[base]
+  const exercises = EXERCISES[PLATFORMS[base].key]
+  const shadowing = Boolean(exercises) && sp.get('exercise') === 'shadowing'
+  const platform = shadowing ? SHADOWING : PLATFORMS[base]
   const page = pageOf(pathname, levelsOnly)
 
   const levelsPath = levelsOnly ? base : `${base}/levels`
+  const gradePath = (lvl, shadow = shadowing) => `${levelsPath}?${shadow ? 'exercise=shadowing&' : ''}level=${lvl}`
   const level = LEVELS.includes(sp.get('level')) ? sp.get('level') : null
   const jmdict = sp.get('domain') === 'jmdict'
   const domain = jmdict ? 'vocab_jmdict' : 'vocab'
@@ -99,7 +103,8 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
     : page === 'cards' ? 'mastery'
     : null
 
-  const samples = useStationSamples(platform.key)
+  // Both exercises of a station stand on its one set of samples.
+  const samples = useStationSamples(PLATFORMS[base].key)
   const records = usePracticeRecord().data?.[platform.key]
   const stop = usePracticeStop(platform.key, stopKey)
   const stats = useStats().data
@@ -118,16 +123,18 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
   // desk: it opens on the learner's grade (StationSplit's LevelRedirect),
   // the way the Learn stations and the exam do.
   if (page === 'root' || (page === 'levels' && !level)) {
-    return frame(<LevelRedirect to={lvl => `${levelsPath}?level=${lvl}`} />)
+    return frame(<LevelRedirect to={lvl => gradePath(lvl)} />)
   }
   if (page === 'tiers' && !tier) {
     return frame(<Navigate replace to={tiersPath(tierSize, jmdict, 1)} />)
   }
 
   const unit = platform.unit
-  // Speaking is timed rather than graded (plan 366): its share is the
-  // wait before the learner spoke, where the last set had one.
+  // Speaking is measured rather than graded: its share is the wait before
+  // the learner spoke (plan 366), or how much of the melody they followed
+  // (plan 367), where the last set had one.
   const went = rec => (rec.wait != null ? t.timerSeconds(rec.wait / 1000)
+    : rec.match != null ? t.shadowFollowed(rec.match)
     : pctOf(rec) == null ? null : t.practiceRight(pctOf(rec)))
   const note = rec => (rec
     ? [t.practiceDone[unit](rec.done), went(rec)].filter(Boolean).join(' · ')
@@ -153,18 +160,33 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
     />
   )
 
+  // A station of several exercises has them where the others have their
+  // sources: over the grades, whose records change with it.
+  const exercise = exercises && (
+    <ExerciseSeg
+      platform={PLATFORMS[base].key}
+      className="prc-sources"
+      value={platform.key}
+      onChange={key => {
+        playUi('click-mode-selection')
+        navigate(gradePath(level, key === 'shadowing'), { replace: true })
+      }}
+    />
+  )
+
   let list
   if (page === 'levels') {
     list = (
       <LevelSelector
         source="vocab"
-        sampleSource={platform.key}
+        sampleSource={PLATFORMS[base].key}
         selected={level}
-        linkTo={lvl => `${levelsPath}?level=${lvl}`}
+        linkTo={lvl => gradePath(lvl)}
         figured
         extra={lvl => ({
           // Comprehension's sample is its grade's texts, named apart.
           ...(platform.key === 'comprehension' ? { sample: samples?.[lvl]?.sample?.join(' · ') } : {}),
+          ...(shadowing ? { sample: samples?.[lvl]?.card?.shadow?.jp } : {}),
           note: records === undefined ? undefined : note(records?.[lvl]),
         })}
       />
@@ -214,6 +236,8 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
       ? { key: 'right', label: t.practiceFig.questions, value: rec ? rec.right : '—', unit: rec ? `/ ${rec.of}` : null, bar: pct == null ? null : { value: pct, of: 100 } }
       : platform.key === 'speaking'
       ? { key: 'wait', label: t.practiceFig.wait, value: rec?.wait == null ? '—' : t.timerSeconds(rec.wait / 1000) }
+      : shadowing
+      ? { key: 'match', label: t.practiceFig.match, value: rec?.match ?? '—', unit: rec?.match == null ? null : '%', bar: rec?.match == null ? null : { value: rec.match, of: 100 } }
       : { key: 'right', label: t.practiceFig.right, value: pct ?? '—', unit: pct == null ? null : '%', bar: pct == null ? null : { value: pct, of: 100 } },
     null,
     { key: 'last', label: t.practiceFig.last, value: capital(relativeDate(rec?.last, lang, t)) ?? '—' },
@@ -223,14 +247,16 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
     <PracticeLines
       title={t[platform.misses ?? 'practiceMisses']}
       fig={stop?.misses?.length ? stop.misses.length : null}
-      rows={stop ? missRows(stop.misses, t, lang) : null}
-      empty={platform.key === 'comprehension' ? t.practiceNoTexts : t.practiceNoMisses}
+      rows={stop ? missRows(stop.misses, t, lang, shadowing) : null}
+      empty={platform.key === 'comprehension' ? t.practiceNoTexts : shadowing ? t.shadowNoFar : t.practiceNoMisses}
     />
   )
 
   let pageBody
   if (page === 'levels') {
     const own = samples?.[level]
+    const card = shadowing ? own?.card?.shadow : own?.card
+    const size = shadowing ? card?.size : own?.size
     const { learned, total, started } = deckItems(stats, 'vocab', level)
     figures[2] = {
       key: 'words', label: t.practiceFig.words, value: learned, unit: `/ ${total}`,
@@ -243,9 +269,9 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
       <PracticePage
         label={level}
         title={`${level} · ${t[`levelHint${level}`] ?? level}`}
-        desc={[t.practiceHow[platform.key], own?.size ? t.practiceBank[platform.bank](own.size) : null].filter(Boolean).join(' ')}
-        onDepart={() => depart(runAt(base, platform.sourced, level))}
-        spec={<PracticeSpecimen platform={platform.key} card={own?.card ?? null} tag={t.practiceSpecTag[platform.tag]} />}
+        desc={[t.practiceHow[platform.key], size ? t.practiceBank[platform.bank](size) : null].filter(Boolean).join(' ')}
+        onDepart={() => depart(runAt(platform.key, level))}
+        spec={<PracticeSpecimen platform={platform.key} card={card ?? null} tag={t.practiceSpecTag[platform.tag]} />}
         figures={figures}
       >
         {misses}
@@ -313,7 +339,7 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
     <StationSplit
       className="desk-split--line desk-split--practice"
       label={platform.sourced ? t.selectStudySource : t.stationJlpt}
-      list={<>{switcher}{list}</>}
+      list={<>{switcher}{exercise}{list}</>}
     >
       {pageBody}
     </StationSplit>
@@ -321,16 +347,17 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
 }
 
 // A stop's newest misses as the panel's rows. A comprehension text is
-// a score rather than a miss: a mark when half or more went right.
-function missRows(misses, t, lang) {
+// a score rather than a miss: a mark when half or more went right. A line
+// shadowed is how much of its melody was followed, and neither.
+function missRows(misses, t, lang, followed = false) {
   return (misses ?? []).map((m, i) => {
     const score = Array.isArray(m.score) ? m.score : null
     return {
       key: `${m.at}-${i}`,
-      mark: score ? (score[0] * 2 >= score[1] ? 'hit' : 'miss') : 'miss',
+      mark: followed ? 'told' : score ? (score[0] * 2 >= score[1] ? 'hit' : 'miss') : 'miss',
       jp: m.jp,
       sub: m.sub,
-      fig: score ? `${score[0]} / ${score[1]}` : null,
+      fig: followed ? t.practicePct(score[0]) : score ? `${score[0]} / ${score[1]}` : null,
       when: capital(relativeDate(m.at, lang, t)),
     }
   })

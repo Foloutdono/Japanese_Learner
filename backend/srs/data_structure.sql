@@ -1004,12 +1004,14 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
--- 発話 (Speaking, plan 366): one row per sentence of a finished set.
+-- 発話 (Speaking, plans 366, 367): one row per sentence of a finished set,
+-- of quick answer (`exercise` quick) or of shadowing (shadow).
 -- Owned by routes/speaking.py. The learner's voice stays on their device:
 -- what is kept is the sentence the app dealt, the silence before they
 -- spoke in the first and in the last round (NULL where nothing was heard,
 -- or where they said it without the microphone) and the mark they gave
--- themselves, NULL where they gave none.
+-- themselves, NULL where they gave none. Shadowing keeps how closely the
+-- first try and the best one followed Tsuji, 0 to 100, NULL unmeasured.
 CREATE TABLE speaking_log (
     id          BIGSERIAL PRIMARY KEY,
     user_id     TEXT NOT NULL,
@@ -1020,6 +1022,8 @@ CREATE TABLE speaking_log (
     first_ms    INTEGER,
     last_ms     INTEGER,
     correct     BOOLEAN,
+    first_match SMALLINT,
+    best_match  SMALLINT,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ALTER TABLE speaking_log ENABLE ROW LEVEL SECURITY;

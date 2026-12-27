@@ -6,6 +6,7 @@ import { LangProvider } from '../LangContext'
 // font it is drawn in: CI's fallback (DejaVu Sans) sets « Entraînement
 // à la lecture » wider than Space Grotesk does.
 import '@fontsource/space-grotesk/latin-700.css'
+import CARDS from '../testing/practiceCards.json'
 import '../index.css'
 
 // ── 実践 — the gate's platforms, at 390px (plan 290) ──────────────
@@ -24,6 +25,9 @@ const RECORD = vi.hoisted(() => ({
   // A grade the learner is not at: nothing of it reaches their plate,
   // and it is the last ride a grade alone boards again.
   translation: { N3: { done: 5, right: 5, of: 5, last: '2026-10-11T08:00:00.123456+00:00' } },
+  // Speaking's two exercises, quick answer the later.
+  speaking: { N4: { done: 10, right: 0, of: 0, wait: 1900, last: '2026-10-09T08:00:00+00:00' } },
+  shadowing: { N4: { done: 5, right: 0, of: 0, match: 73, last: '2026-10-08T08:00:00+00:00' } },
 }))
 const EXAMS = vi.hoisted(() => ['vocab', 'grammar', 'reading', 'listening'].flatMap(kind => ['N5', 'N4'].map(level => ({
   id: `${level.toLowerCase()}-${kind}-01`, kind, level, title: `${level} ${kind}`, generated: true, revision: 3,
@@ -38,6 +42,7 @@ const SCENES = vi.hoisted(() => ({
   ],
   record: { 'post-office': { done: 6, right: 5, last: '2026-10-01T08:00:00+00:00' } },
 }))
+const SHADOW = CARDS.speaking.N4.card.shadow
 const feed = vi.hoisted(() => ({ record: true }))
 vi.mock('../lib/api', () => ({
   api: p => p,
@@ -45,6 +50,7 @@ vi.mock('../lib/api', () => ({
     const ok = body => ({ ok: true, status: 200, json: async () => body })
     if (path === '/api/practice/record') return feed.record ? ok(RECORD) : { ok: false, status: 500, json: async () => ({}) }
     if (path === '/api/exams') return ok(EXAMS)
+    if (path.startsWith('/api/station/speaking/')) return ok({ stops: { N4: { card: { jp: '雨が降りそうです。', translation: 'Il va pleuvoir.', translation_lang: 'fr', shadow: SHADOW } } } })
     if (path.startsWith('/api/station/')) return ok({ stops: { N4: { card: { jp: '雨が降りそうです。', text: '来週、山に登ります。', vocab: null } } } })
     return { ok: false, status: 500, json: async () => ({}) }
   }),
@@ -344,6 +350,18 @@ describe('the platform\'s sheet (plan 290)', () => {
     expect(tickets().map(tk => tk.querySelector('.prc-tk__name').textContent)).toEqual(['N5', 'N3', 'N2', 'N1'])
     ticket('N5').click()
     await vi.waitFor(() => expect(went.path).toBe('/practice/dictation/N5'))
+  })
+
+  it('holds Speaking\'s two exercises on one page, opened on the one done last (plan 367)', async () => {
+    await raise('/practice/speaking')
+    expect(page().querySelector('.spk-dial')).not.toBeNull()
+    const exercise = name => [...page().querySelectorAll('button, [role="radio"]')].find(b => b.textContent.trim() === name)
+    exercise(fr.speakingShadow).click()
+    await vi.waitFor(() => expect(page().querySelectorAll('.spk-mel__kana i')).toHaveLength(SHADOW.melody.sounds.length))
+    expect(page().querySelector('.prc-page__meta').textContent).toContain(fr.shadowFollowed(73))
+    expect(ticket('N5').querySelector('.prc-tk__value').textContent).toBe('—')
+    page().querySelector('.prc-page__go').click()
+    await vi.waitFor(() => expect(went.path).toBe('/practice/speaking/shadowing/N4'))
   })
 
   it('sits the exam\'s next paper, or any of the grade\'s four, or opens its station', async () => {

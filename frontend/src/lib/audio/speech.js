@@ -490,8 +490,7 @@ export function speakLine(text, who = 'reader') {
   countUse('speech', 'play')
   const mine = nextTurn()
   if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
-  const url = api(voicedUrl(`/api/grammar/audio?text=${encodeURIComponent(text)}&who=${who}`))
-  return getBuffer(url)
+  return getBuffer(lineUrl(text, who))
     .then(buffer => {
       // A turn gone by (a stop, another line) while this one was on its
       // way resolves as a line that could not be said.
@@ -509,4 +508,13 @@ export function speakLine(text, who = 'reader') {
       })
     })
     .catch(() => false)
+}
+
+const lineUrl = (text, who) => api(voicedUrl(`/api/grammar/audio?text=${encodeURIComponent(text)}&who=${who}`))
+
+/** The clip speakLine plays, to be looked at (plan 367): an AudioBuffer,
+ *  or null where there is none to be had. Asked for and kept, so a run
+ *  that knows its next line asks ahead. */
+export function lineClip(text, who = 'reader') {
+  return getBuffer(lineUrl(text, who)).catch(() => null)
 }

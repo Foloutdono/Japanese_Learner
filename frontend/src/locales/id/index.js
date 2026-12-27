@@ -3189,6 +3189,7 @@ const onboarding = {
     composition: 'Kamu diberi satu poin tata bahasa: tulis kalimat yang memakainya, lalu tutor membacanya.',
     conversation: 'Seseorang berbicara kepadamu dalam sebuah adegan: pilih balasanmu, tuliskan, atau jawab dengan bebas.',
     speaking: 'Ucapkan kalimatnya dalam bahasa Jepang sebelum cincinnya habis: dalam delapan detik, lalu lima, lalu tiga.',
+    shadowing: 'Tsuji mengucapkan satu kalimat dan kamu menirukannya. Melodimu digambar di atas melodi Tsuji: ulangi sampai keduanya bertemu.',
     drill: 'Satu sampai lima kanji, dipilih sendiri atau dipilihkan, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3200,6 +3201,7 @@ const onboarding = {
     clips: n => `${n} kalimat yang direkam untuk level ini.`,
     points: n => `${n} poin untuk dipakai.`,
     examples: n => `${n} kalimat pendek untuk diucapkan.`,
+    echoes: n => `${n} kalimat untuk ditirukan.`,
   },
   practiceSpecTag: {
     sentence: 'Kalimat dari level ini',
@@ -3220,6 +3222,7 @@ const onboarding = {
     tierWords: 'Kata tingkat ini yang ditemui',
     met: 'Kata yang ditemui',
     wait: 'Sebelum bicara',
+    match: 'Dari melodi Tsuji',
     last: 'Perjalanan terakhir',
   },
   practiceMisses: 'Kalimat yang salah kamu jawab',
@@ -4301,8 +4304,10 @@ const soloGames = {
 const speaking = {
   // 発話 (plan 366): Speaking, and its first exercise, 即答.
   speakingTitle: 'Berbicara',
-  speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nDelapan detik, lalu lima, lalu tiga\nDengarkan dirimu di samping Tsuji',
+  speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nTirukan cara Tsuji mengucapkannya\nDengarkan dirimu di samping Tsuji',
   speakingQuick: 'Jawab cepat',
+  speakingShadow: 'Menirukan',
+  speakingExercise: 'Latihan',
   speakingMicTitle: 'Tsuji merekammu supaya kamu bisa mendengar dirimu sendiri',
   speakingMicNote: 'Rekamanmu tetap di perangkat ini dan dihapus saat kamu keluar dari latihan.',
   speakingMicUse: 'Gunakan mikrofon',
@@ -4328,6 +4333,24 @@ const speaking = {
   speakingMissed: 'Meleset',
   speakingSilent: 'Kali ini tidak ada suara yang terdengar. Bicaralah lebih dekat ke mikrofon, atau lanjut tanpa merekam.',
   speakingNotSaved: 'Set ini tidak tersimpan.',
+  // 復唱 — shadowing (plan 367)
+  shadowReady: 'Tsuji mengucapkan satu kalimat. Tirukan dengan cara yang sama: melodimu digambar di atas melodi Tsuji.',
+  shadowUnmute: 'Nyalakan suara',
+  shadowListen: 'Dengarkan',
+  shadowTurn: 'Giliranmu',
+  shadowSkip: 'Langsung ke giliranku',
+  shadowFirst: 'Percobaan ke-1',
+  shadowMatch: 'dari melodi Tsuji',
+  shadowMatchFrom: pct => `dari melodi Tsuji, awalnya ${pct}%`,
+  shadowAgain: 'Ulangi',
+  shadowNext: 'Berikutnya',
+  shadowSaid: n => `${n} kalimat diucapkan.`,
+  shadowUnread: 'Kali ini melodimu tidak terbaca. Coba lagi sedikit lebih keras.',
+  shadowUnplayable: 'Perangkat ini tidak bisa memutar rekamannya.',
+  shadowFaint: 'Sebagian suaramu tidak terdengar. Dekatkan dirimu ke mikrofon agar angkanya lebih tepat.',
+  shadowFollowed: pct => `${pct}% dari melodi`,
+  shadowFar: 'Paling jauh dari Tsuji',
+  shadowNoFar: 'Kalimat yang paling jauh dari melodi Tsuji akan muncul di sini.',
 }
 
 const drill = {

@@ -729,7 +729,7 @@ runtime purpose.
   (`source = 'duel'`), dated when the run ended (`award_xp(at=)`) and
   capped that local day (`duels.XP_CAP`). Who reported whom is read with
   `scripts/read_reports`, never on a dashboard.
-- **A learner's voice stays on their device (plan 366).** Speaking
+- **A learner's voice stays on their device (plans 366, 367).** Speaking
   (`/practice/speaking`, `study/speaking.py`, `routes/speaking.py`)
   records the learner so they can hear themselves beside Tsuji.
   `lib/audio/recorder.js` is the one module that opens the microphone,
@@ -737,7 +737,8 @@ runtime purpose.
   kept in memory, never written to a disk and never sent, and no route
   takes a sound (`tests/test_speaking.py`). The server is told which
   sentences were said, the silence before each (`onset.js`, read after
-  the take, from the room's own noise) and the learner's own mark. Every
+  the take, from the room's own noise), how much of Tsuji's melody was
+  followed and the learner's own mark. Every
   exercise of it works without the microphone, said or refused: the learner
   is then taken at their word. An exercise that would send a voice to be
   heard is a new promise (`privacy.html`, `docs/release.md`'s store forms,
@@ -750,6 +751,21 @@ runtime purpose.
   credit, as the drill does, and pays practice XP once a set
   (`speaking_log`, a row a sentence). `speaking.sayable` is what may be
   asked: short enough to say in three seconds, and in one register.
+  Shadowing, the second (`study/shadowing.py`, `ShadowRun`, the owner's
+  pick A), is five lines, each said by Tsuji, then by the learner, whose
+  melody is drawn over Tsuji's until the two meet: a conversation's lines
+  in their order first, then quick answer's. How high the app's voice says
+  each kana, and when, is measured ahead (`content/melodies.json`,
+  `study/melody.py`); the learner's is read on their device
+  (`lib/audio/melody.js`, plain arithmetic, no model). It measures the
+  melody alone: it cannot hear whether the words were the right ones, so
+  no screen says a line was right or wrong, a figure is a share and never
+  a mark, and where too little was heard it says so in place of one. A line
+  the voice reads another way than the page prints it has no melody and is
+  not asked. A change to `melody.js` is held to a take of the same line
+  said well, said flat and said the wrong way (`melody.test.js`). A
+  platform of several exercises is one line of `domain/practiceGate.EXERCISES`,
+  each with a record and a run of its own.
 - **A solo game costs nothing, pays nothing, and is never thin (plan
   359).** `study/games.py` deals the six (crossword, mystery, karuta,
   shiritori, pieces, cross) from the course's own words and kanji, the
@@ -1396,12 +1412,15 @@ speakers A, a woman, 女声6, and B, a man, 男声1; 3 is the exam narrator,
 (`tests/test_kana_audio.py` holds them equal). A clip made before the current
 revision is never served; it is remade in place, under the name
 `dictation_log`/`exam_papers` already store. Then run `revoice_audio`
-(below) so nobody waits for it.
+(below) so nobody waits for it, and `build_melodies`, whose file says how
+high that voice says each line (`tests/test_melody.py` fails until it is
+made again).
 
 ```bash
 python -m scripts.audition_voices                 # every voice, as a sample file each
 python -m scripts.audition_voices --roles 女声6,女声6,男声1,女声1  # one exam item: reader,A,B,narrator
 python -m scripts.audition_voices --tempo 男声1   # one voice at four speeds, for VOICE_TEMPO
+python -m scripts.build_melodies                  # shadowing's melodies, on the engine: --check reports (plan 367)
 python -m scripts.build_kana_audio --check        # kana clips missing, stray, off-spec or unsourced
 python -m scripts.build_kana_audio --force        # remake frontend/public/sounds/kanas/ on the engine
 python -m scripts.build_kana_audio --from-bank datas/kana_source/ritsu/strong --pitch A3 --credit namine-ritsu --force

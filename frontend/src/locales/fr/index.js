@@ -3114,6 +3114,7 @@ const onboarding = {
     composition: 'Un point de grammaire est donné : écris une phrase qui l’emploie, un tuteur la relit.',
     conversation: 'On te parle dans une scène : choisis ta réponse, écris-la ou réponds librement.',
     speaking: 'Dis la phrase en japonais avant que l’anneau ne se vide : en huit secondes, puis cinq, puis trois.',
+    shadowing: 'Tsuji dit une phrase et tu la répètes. Ta mélodie se dessine sur la sienne : encore, jusqu’à ce qu’elles se rejoignent.',
     drill: 'De un à cinq kanji, choisis ou tirés, seize cases chacun : tracés deux fois, puis écrits de mémoire, et une feuille à partager.',
     // Sur sa plaque, au bureau (plans 165, 254) : la question que son
     // puits montre.
@@ -3125,6 +3126,7 @@ const onboarding = {
     clips: n => `${n} phrases enregistrées pour le grade.`,
     points: n => `${n} points à employer.`,
     examples: n => `${n} phrases courtes à dire.`,
+    echoes: n => `${n} phrases à répéter.`,
   },
   practiceSpecTag: {
     sentence: 'Une phrase du grade',
@@ -3145,6 +3147,7 @@ const onboarding = {
     tierWords: 'Mots vus du palier',
     met: 'Mots rencontrés',
     wait: 'Avant de parler',
+    match: 'De la mélodie de Tsuji',
     last: 'Dernier trajet',
   },
   practiceMisses: 'Tes phrases manquées',
@@ -4271,8 +4274,10 @@ const soloGames = {
 const speaking = {
   // 発話 (plan 366): Speaking, and its first exercise, 即答.
   speakingTitle: 'Expression orale',
-  speakingDesc: 'Dis-le en japonais avant que l’anneau ne se vide\nHuit secondes, puis cinq, puis trois\nRéécoute-toi à côté de Tsuji',
+  speakingDesc: 'Dis-le en japonais avant que l’anneau ne se vide\nRépète comme Tsuji le dit\nÉcoute-toi à côté de Tsuji',
   speakingQuick: 'Réponse éclair',
+  speakingShadow: 'En écho',
+  speakingExercise: 'Exercice',
   speakingMicTitle: 'Tsuji t’enregistre pour que tu puisses t’entendre',
   speakingMicNote: 'Tes enregistrements restent sur cet appareil et sont effacés quand tu quittes l’exercice.',
   speakingMicUse: 'Utiliser le micro',
@@ -4298,6 +4303,24 @@ const speaking = {
   speakingMissed: 'Manquée',
   speakingSilent: 'Rien n’a été entendu cette fois. Parle plus près du micro, ou continue sans enregistrer.',
   speakingNotSaved: 'Cette série n’a pas été enregistrée.',
+  // 復唱 — shadowing (plan 367)
+  shadowReady: 'Tsuji dit une phrase. Répète-la de la même façon : ta mélodie se dessine sur la sienne.',
+  shadowUnmute: 'Activer le son',
+  shadowListen: 'Écoute',
+  shadowTurn: 'À toi',
+  shadowSkip: 'Passer à mon tour',
+  shadowFirst: '1er essai',
+  shadowMatch: 'de la mélodie de Tsuji',
+  shadowMatchFrom: pct => `de la mélodie de Tsuji, contre ${pct}\u00a0% au départ`,
+  shadowAgain: 'Encore',
+  shadowNext: 'Suivante',
+  shadowSaid: n => `${n} phrases dites.`,
+  shadowUnread: 'Ta mélodie n’a pas pu être lue cette fois. Réessaie un peu plus fort.',
+  shadowUnplayable: 'Cet appareil n’a pas pu relire l’enregistrement.',
+  shadowFaint: 'Une partie de ta voix n’a pas été entendue. Rapproche-toi du micro pour un chiffre plus juste.',
+  shadowFollowed: pct => `${pct}\u00a0% de la mélodie`,
+  shadowFar: 'Les plus loin de Tsuji',
+  shadowNoFar: 'Les phrases les plus loin de la mélodie de Tsuji s’afficheront ici.',
 }
 
 const drill = {

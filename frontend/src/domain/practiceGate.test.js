@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { platformOf, runAt, shareRight, lastRide, nextPaper, nextScene } from './practiceGate'
+import { EXERCISES, lastExercise, platformFor, platformOf, runAt, shareRight, lastRide, nextPaper, nextScene } from './practiceGate'
 
 // ── 実践の改札 — the phone's Practice gate, as data (plan 290) ──────
 
@@ -36,6 +36,34 @@ describe('the last ride', () => {
   it('is none for a learner who has ridden nothing', () => {
     expect(lastRide({})).toBeNull()
     expect(lastRide(null)).toBeNull()
+  })
+})
+
+describe('a platform of several exercises (plan 367)', () => {
+  const at = last => ({ done: 5, right: 0, of: 0, last })
+  const records = {
+    speaking: { N5: at('2026-12-20T08:00:00+00:00'), N4: at('2026-12-26T08:00:00+00:00') },
+    shadowing: { N5: at('2026-12-24T08:00:00+00:00') },
+    reading: { N5: at('2026-12-01T08:00:00+00:00') },
+  }
+
+  it('stands on one platform, each with a run of its own', () => {
+    expect(EXERCISES.speaking.map(key => runAt(key, 'N4'))).toEqual(['/practice/speaking/N4', '/practice/speaking/shadowing/N4'])
+    expect(platformFor('shadowing')).toBe('speaking')
+    expect(platformFor('reading')).toBe('reading')
+  })
+
+  it('opens on the one done last, at a grade or at any', () => {
+    expect(lastExercise(records, 'speaking', 'N5')).toBe('shadowing')
+    expect(lastExercise(records, 'speaking')).toBe('speaking')
+    // Nothing done, or nothing known yet: the platform's first.
+    expect(lastExercise(records, 'speaking', 'N1')).toBe('speaking')
+    expect(lastExercise(null, 'speaking')).toBe('speaking')
+    expect(lastExercise(records, 'reading', 'N5')).toBe('reading')
+  })
+
+  it('is a ride to take up again like any other', () => {
+    expect(lastRide({ shadowing: records.shadowing, reading: records.reading })).toMatchObject({ platform: 'shadowing', grade: 'N5' })
   })
 })
 

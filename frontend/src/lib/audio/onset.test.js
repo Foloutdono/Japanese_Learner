@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SAMPLE_MS, roomLevel, stillSpeaking, takeOf, voiceIn } from './onset.js'
+import { SAMPLE_MS, quietAfter, roomLevel, stillSpeaking, takeOf, voiceIn } from './onset.js'
 
 /** A take as the recorder samples it: `parts` are [ms, level]. */
 function take(...parts) {
@@ -61,5 +61,25 @@ describe('a recording read back', () => {
     const { take: read, peak } = takeOf(samples, rate)
     expect(peak).toBeCloseTo(0.4, 2)
     expect(voiceIn(read).at).toBeCloseTo(1000, -1)
+  })
+})
+
+describe('quietAfter', () => {
+  it('says how long a voice went on, and how long it has been quiet since', () => {
+    const { quiet, spoke } = quietAfter(take([1000, 0.002], [900, 0.2], [600, 0.002]))
+    expect(spoke).toBeGreaterThan(800)
+    expect(spoke).toBeLessThan(1000)
+    expect(quiet).toBeGreaterThan(500)
+    expect(quiet).toBeLessThan(700)
+  })
+
+  it('counts from the last of the voice, over a pause in it', () => {
+    const { quiet, spoke } = quietAfter(take([1000, 0.002], [400, 0.2], [500, 0.002], [400, 0.2], [100, 0.002]))
+    expect(spoke).toBeGreaterThan(1200)
+    expect(quiet).toBeLessThan(200)
+  })
+
+  it('has nothing to say of a room', () => {
+    expect(quietAfter(take([2000, 0.002]))).toBeNull()
   })
 })

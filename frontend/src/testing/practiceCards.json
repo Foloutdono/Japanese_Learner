@@ -378,35 +378,105 @@
    "card": {
     "jp": "わたしは学生です。",
     "translation": "I am a student.",
-    "translation_lang": "en"
+    "translation_lang": "en",
+    "shadow": {
+     "jp": "はい、お願いします。",
+     "translation": "Yes, please.",
+     "translation_lang": "en",
+     "melody": {
+      "sounds": ["は", "い", "お", "ね", "が", "い", "し", "ま", "す"],
+      "cut": null,
+      "seconds": 1.643,
+      "vowel": [0.213, 0.352, 0.757, 0.885, 1.024, 1.099, 1.227, 1.312, 1.504],
+      "end": [0.352, 0.448, 0.832, 0.96, 1.099, 1.141, 1.259, 1.365, 1.536],
+      "pitch": [-0.8, -4.1, -3.1, -0.2, 2.8, 2.6, 2.0, 0.8, null]
+     },
+     "size": 550
+    }
    }
   },
   "N4": {
    "card": {
     "jp": "雨がふったら、家にいます。",
     "translation": "If it rains, I will stay at home.",
-    "translation_lang": "en"
+    "translation_lang": "en",
+    "shadow": {
+     "jp": "はい、どうぞ。",
+     "translation": "Yes, here you are.",
+     "translation_lang": "en",
+     "melody": {
+      "sounds": ["は", "い", "ど", "う", "ぞ"],
+      "cut": null,
+      "seconds": 1.259,
+      "vowel": [0.203, 0.341, 0.811, 0.885, 1.024],
+      "end": [0.341, 0.405, 0.885, 0.96, 1.152],
+      "pitch": [0.4, -2.9, 1.9, 4.0, -3.4]
+     },
+     "size": 525
+    }
    }
   },
   "N3": {
    "card": {
     "jp": "弟は毎日ゲームばかりしている。",
     "translation": "My brother does nothing but play games every day.",
-    "translation_lang": "en"
+    "translation_lang": "en",
+    "shadow": {
+     "jp": "ご予算はどのくらいですか。",
+     "translation": "And what's your budget?",
+     "translation_lang": "en",
+     "melody": {
+      "sounds": ["ご", "よ", "さ", "ん", "は", "ど", "の", "く", "ら", "い", "で", "す", "か"],
+      "cut": null,
+      "seconds": 1.824,
+      "vowel": [0.139, 0.288, 0.448, 0.533, 0.661, 0.789, 0.896, 1.035, 1.12, 1.216, 1.323, 1.493, 1.589],
+      "end": [0.203, 0.331, 0.533, 0.597, 0.715, 0.832, 0.96, 1.077, 1.216, 1.28, 1.387, 1.525, 1.728],
+      "pitch": [-0.6, 2.7, 3.4, 1.5, -1.7, -1.4, 5.3, 3.0, 0.1, -2.2, -3.6, null, -6.5]
+     },
+     "size": 395
+    }
    }
   },
   "N2": {
    "card": {
     "jp": "大雨にもかかわらず、試合は行われた。",
     "translation": "Despite the heavy rain, the match was held.",
-    "translation_lang": "en"
+    "translation_lang": "en",
+    "shadow": {
+     "jp": "いいよ。どうしたの？",
+     "translation": "Sure. What is it?",
+     "translation_lang": "en",
+     "melody": {
+      "sounds": ["い", "い", "よ", "ど", "う", "し", "た", "の"],
+      "cut": null,
+      "seconds": 1.749,
+      "vowel": [0.096, 0.203, 0.373, 0.939, 0.992, 1.163, 1.248, 1.376],
+      "end": [0.203, 0.299, 0.533, 0.992, 1.056, 1.195, 1.301, 1.653],
+      "pitch": [2.1, 2.1, -2.6, -0.8, 2.7, null, -3.7, 0.2]
+     },
+     "size": 260
+    }
    }
   },
   "N1": {
    "card": {
     "jp": "この壁に落書きするべからず。",
     "translation": "No graffiti on this wall.",
-    "translation_lang": "en"
+    "translation_lang": "en",
+    "shadow": {
+     "jp": "この先、立ち入るべからず。",
+     "translation": "No entry beyond this point.",
+     "translation_lang": "en",
+     "melody": {
+      "sounds": ["こ", "の", "さ", "き", "た", "ち", "い", "る", "べ", "か", "ら", "ず"],
+      "cut": null,
+      "seconds": 2.208,
+      "vowel": [0.171, 0.288, 0.437, 0.619, 1.109, 1.333, 1.376, 1.483, 1.579, 1.739, 1.824, 2.037],
+      "end": [0.224, 0.32, 0.512, 0.747, 1.184, 1.376, 1.44, 1.525, 1.664, 1.792, 1.909, 2.112],
+      "pitch": [-1.1, -0.2, -0.5, -1.7, -4.2, 3.0, 3.1, 2.7, 1.8, 1.7, 0.9, -5.3]
+     },
+     "size": 150
+    }
    }
   }
  }

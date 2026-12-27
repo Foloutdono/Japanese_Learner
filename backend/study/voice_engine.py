@@ -516,6 +516,65 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
     return _synthesize(query, style, sample_rate)
 
 
+# ── Where each sound of a clip falls (plan 367) ──────────────────
+# The shadowing exercise draws a line's melody over its kana and lays the
+# learner's own over it, so it has to know when each mora is said and how
+# high. The query the clip is made of says both, before anything is
+# synthesized. The engine cuts every length to whole frames, each phoneme
+# on its own (its _to_frame, rounding to even as Python's round does), so
+# the count here is the clip's own to the sample.
+FRAME_S = 256 / DIALOGUE_RATE
+# A question said with a rise (？) is given one more vowel at its end, of
+# this length and this much higher (its _apply_interrogative_upspeak).
+_UPSPEAK_S = 0.15
+_UPSPEAK_PITCH = 0.3
+_UPSPEAK_PITCH_MAX = 6.5
+
+
+@dataclass(frozen=True)
+class Mora:
+    """One sound of a clip: its katakana, when its vowel begins and when
+    it ends, in seconds, its pitch (the natural log of a frequency; 0
+    where it is whispered) and the accent phrase it is in."""
+
+    text: str
+    vowel: float
+    end: float
+    pitch: float
+    phrase: int
+
+
+def timeline(text: str, style: int, *, speed: float = 1.0) -> tuple[list[Mora], float]:
+    """The sounds of the clip say(text, style, speed=speed) makes, and how
+    long it lasts. Asks the engine for its reading and synthesizes
+    nothing."""
+    query = _query(text, style)
+
+    def frames(seconds: float | None) -> int:
+        return round((seconds or 0.0) / speed / FRAME_S)
+
+    at = frames(query["prePhonemeLength"])
+    out: list[Mora] = []
+    for i, phrase in enumerate(query.get("accent_phrases") or []):
+        moras = phrase.get("moras") or []
+        for k, mora in enumerate(moras):
+            vowel = at + frames(mora.get("consonant_length"))
+            at = vowel + frames(mora.get("vowel_length"))
+            pitch = mora.get("pitch") or 0.0
+            if k == len(moras) - 1 and phrase.get("is_interrogative") and pitch > 0:
+                rise = frames(_UPSPEAK_S)
+                # Heard as one sound with the vowel it lengthens, at the
+                # height it is held at the longest.
+                if rise >= at - vowel:
+                    pitch = min(pitch + _UPSPEAK_PITCH, _UPSPEAK_PITCH_MAX)
+                at += rise
+            out.append(Mora(mora["text"], vowel * FRAME_S, at * FRAME_S, pitch, i))
+        pause = phrase.get("pause_mora")
+        if pause:
+            at += frames(pause.get("vowel_length"))
+    return out, (at + frames(query["postPhonemeLength"])) * FRAME_S
+
+
 # 何 is なん before the copula, a quote, の and な, but Open JTalk's
 # dictionary says なに there: それは何ですか was "sore wa nani desu
 # ka" under furigana that says なん. Of the 21,762 lines the server

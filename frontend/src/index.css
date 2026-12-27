@@ -37181,7 +37181,64 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 .spk-retry { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--sel-ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 .spk-go { min-height: 50px; }
 
+/* ── 復唱 — shadowing (plan 367) ──
+   The owner's pick A of the canvas "Tsuji: shadowing (復唱), options".
+   Tsuji's melody is a wide band in the line's pigment, a height a sound;
+   the learner's a thin line in the text's ink over it. The drawing is a
+   unit wide a sound and stretches to its place (Melody.jsx), its strokes
+   do not. */
+.spk-say--shadow { gap: var(--sp-6); padding-inline: 0; }
+.spk-scene { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; color: var(--text-secondary); }
+.spk-cue { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; color: var(--text-secondary); }
+.spk-mel {
+  display: grid;
+  gap: var(--sp-5);
+  width: 100%;
+  max-width: calc(var(--spk-most, 13) * 44px);
+}
+.spk-mel__row { display: grid; gap: var(--sp-3); width: calc(100% * var(--spk-n, 1) / var(--spk-most, 1)); }
+.spk-mel__draw { display: block; width: 100%; height: 104px; padding-block: var(--sp-2); overflow: visible; }
+.spk-mel--two .spk-mel__draw { height: 72px; }
+.spk-mel path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.spk-mel__tsuji { stroke: color-mix(in srgb, var(--line-color) 62%, transparent); stroke-width: 14; }
+.spk-mel__me { stroke: var(--text-primary); stroke-width: 3; }
+.spk-mel__dots { stroke: var(--text-primary); stroke-width: 8; }
+.spk-mel--small { max-width: none; }
+.spk-mel--small .spk-mel__draw { height: 34px; padding-block: var(--sp-1); }
+.spk-mel--small .spk-mel__tsuji { stroke-width: 8; }
+.spk-mel--small .spk-mel__me { stroke-width: 2; }
+.spk-mel--small .spk-mel__dots { display: none; }
+.spk-mel__was { stroke: var(--text-secondary); stroke-width: 2.5; stroke-dasharray: 0.5 6; }
+.spk-mel--small .spk-mel__was { stroke-width: 2; stroke-dasharray: 0.5 4; }
+.spk-mel__kana { display: flex; font-family: var(--font-jp); font-weight: 500; line-height: 1.3; color: var(--text-secondary); }
+.spk-mel__kana i { flex: 1 1 0; display: grid; place-items: center; width: 0; font-style: normal; white-space: nowrap; }
+.spk-mel__kana .is-two { font-size: var(--fs-caption); }
+/* The learner's line runs in from its first sound to its last. */
+.spk-say .spk-mel__own { animation: spk-run-in 700ms ease-out both; }
+@keyframes spk-run-in {
+  from { clip-path: inset(-20% 100% -20% 0) view-box; }
+  to { clip-path: inset(-20% -20% -20% 0) view-box; }
+}
+@media (prefers-reduced-motion: reduce) { .spk-say .spk-mel__own { animation: none; } }
+.spk-key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-5); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
+.spk-key span { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.spk-key i { width: 22px; border-radius: var(--r-pill); }
+.spk-key__tsuji { height: 9px; background: color-mix(in srgb, var(--line-color) 62%, transparent); }
+.spk-key__me { height: 3px; background: var(--text-primary); }
+.spk-key__was { border-block-start: 2px dotted var(--text-secondary); }
+.spk-outcome { display: grid; justify-items: center; gap: var(--sp-5); }
+.spk-outcome .spk-row__plays { flex-wrap: nowrap; }
+.spk-big--line .spk-big__fig { font-size: var(--fs-display); }
+.spk-big--line .spk-big__unit { font-size: var(--fs-title); }
+.spk-trk__play { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.spk-trk__play .spk-trk__top { justify-content: start; }
+.spk-trk__play .spk-trk__secs { margin-inline-start: auto; }
+.spk-trk__go { display: grid; flex: none; align-self: center; color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+
 /* ── The specimen: the sheet's well, and the desk's plate ── */
+.prc-card--said .spk-mel__draw { height: 72px; }
+.prc-spec .spk-mel { margin-inline: auto; }
+.prc-spec .spk-mel__draw { height: 84px; }
 .prc-card--said { align-items: center; gap: var(--sp-5); padding-block: var(--sp-5); text-align: center; }
 
 /* A short screen keeps the ring under the thumb and gives up its size. */
@@ -37193,6 +37250,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .spk-big__unit { font-size: var(--fs-title); }
   .spk-trk { gap: var(--sp-3); padding-block: var(--sp-4); }
   .spk-trk__row { gap: var(--sp-1); }
+  .spk-say { gap: var(--sp-3); padding-block: var(--sp-3); }
+  .spk-mel--small .spk-mel__draw { height: 26px; }
+  .spk-mel--two { gap: var(--sp-3); }
+  /* The figure and what is listened to, side by side: under a line of two
+     rows, one over the other put the second under the buttons. */
+  .spk-outcome { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); }
+  .spk-say .spk-mel__draw { height: 72px; }
+  .spk-say .spk-mel--two .spk-mel__draw { height: 48px; }
 }
 
 /* ═══ 遊び — the solo games (plan 359) ═══════════════════════════

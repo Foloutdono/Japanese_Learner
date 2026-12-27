@@ -132,20 +132,26 @@ const LEAD_MS = 200
 let playing = null
 let asked = 0
 
+/** A recording as sound, or null where this device cannot read back what
+ *  it wrote. */
+export async function decoded(blob) {
+  const ctx = getAudioContext()
+  if (!ctx || !blob) return null
+  try {
+    return await ctx.decodeAudioData(await blob.arrayBuffer())
+  } catch {
+    return null
+  }
+}
+
 /** Play a recording from where its voice begins. Resolves to whether it
  *  could be played. */
 export async function playRecording(blob) {
   stopRecording()
   stopSpeaking()
   const mine = asked
-  const ctx = getAudioContext()
-  if (!ctx || !blob) return false
-  let buffer
-  try {
-    buffer = await ctx.decodeAudioData(await blob.arrayBuffer())
-  } catch {
-    return false
-  }
+  const buffer = await decoded(blob)
+  if (!buffer) return false
   if (mine !== asked) return true
   const { take, peak } = takeOf(buffer.getChannelData(0), buffer.sampleRate)
   const voice = voiceIn(take)
