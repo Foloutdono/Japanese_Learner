@@ -42,7 +42,8 @@ export function appShell(mode) {
 // opened the app at `/`, and `vite preview`, which falls back to an
 // index.html the build no longer writes, answered every app route with
 // a 404. So both read vercel.json's own table, as Vercel does: a file
-// that exists is served as it is; then the redirects, then the local
+// that exists is served as it is; then the redirects, then a folder's
+// own index.html (the reference's pages, plan 365), then the local
 // rewrites in order, each only where its destination is there to serve.
 // The proxied paths are left to the proxy, and on the dev server the
 // catch-all's app.html is not there, so Vite serves the source
@@ -84,6 +85,11 @@ export function routeLike(table, dir) {
       res.statusCode = moved.permanent === false ? 307 : 308
       res.setHeader('Location', moved.destination + tail)
       return res.end()
+    }
+    const index = `${path.replace(/\/$/, '')}/index.html`
+    if (path !== '/' && isFile(dir, index)) {
+      req.url = index + tail
+      return next()
     }
     const rewrite = rewrites.find(r => r.test(path) && isFile(dir, r.destination))
     if (rewrite) req.url = rewrite.destination + tail

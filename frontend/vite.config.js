@@ -11,6 +11,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { playwright } from '@vitest/browser-playwright';
 import { workbox } from './pwa.workbox.js';
 import { appShell, siteRoutes } from './appShell.js';
+import { reference } from './reference/plugin.mjs';
 
 // The deployment's routing table: the dev server and `vite preview`
 // route by it too, so `/` is the landing page there as in production.
@@ -143,6 +144,9 @@ export default defineConfig(({ mode }) => {
     // the landing page (plan 167): see appShell.js.
     appShell(mode),
     siteRoutes(VERCEL),
+    // The public reference (plan 365): its pages are written beside the
+    // app, and drawn on request by the dev server.
+    reference(mode),
     // ── 駅舎 — the installable app (plan 065) ──
     // The web build only: the native shell's WebView (custom scheme on
     // iOS) has no service worker and its assets ARE the bundle, and a

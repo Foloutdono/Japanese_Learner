@@ -59,7 +59,8 @@ describe('the service worker policy', () => {
       // Three are proxied to the backend by vercel.json, three are static
       // pages: a navigation to any of them is the browser fetching that
       // thing, and answering it with the app shell would be a lie.
-      for (const path of ['/api/today', '/kanjivg/04e00.svg', '/exam-audio/7.mp3', '/privacy', '/delete-account', '/landing/', '/landing/en/']) {
+      for (const path of ['/api/today', '/kanjivg/04e00.svg', '/exam-audio/7.mp3', '/privacy', '/delete-account', '/landing/', '/landing/en/',
+        '/en/grammar/te-wa-ikemasen', '/fr/jlpt/n5', '/es/kanji/99c5', '/id/hiragana']) {
         expect(matches(path), path).toBe(false)
       }
     })
@@ -110,6 +111,11 @@ describe('the service worker policy', () => {
     expect(rule.handler).toBe('CacheFirst')
     expect(rule.urlPattern(req('/skin/dream/5/disc.webp', { mode: 'no-cors' }))).toBe(true)
     expect(rule.urlPattern(req('/skin/dream/5/disc.webp', { mode: 'no-cors', sameOrigin: false }))).toBe(false)
+  })
+
+  // Plan 365: four thousand pages, which no learner asked for.
+  it('precaches nothing of the reference', () => {
+    expect(workbox.globIgnores).toEqual(expect.arrayContaining(['en/**', 'fr/**', 'es/**', 'id/**', 'reference/**', '404.html']))
   })
 
   it('keeps learner state off the worker, last so the rules above win', () => {

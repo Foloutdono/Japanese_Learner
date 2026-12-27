@@ -491,6 +491,13 @@ def test_a_full_boarding_done_keeps_every_key():
     assert events.clean("boarding_done", sent) == sent
 
 
+def test_an_arrival_is_two_classes_and_never_an_address():
+    # Plan 365: the kind of page, never which one; an assistant is a source.
+    assert events.clean("boarding_done", {"source": "assistant", "page": "grammar"}) == {
+        "source": "assistant", "page": "grammar"}
+    assert events.clean("boarding_done", {"source": "chatgpt.com", "page": "/en/kanji/5b66"}) == {}
+
+
 def test_every_enum_names_a_declared_key():
     for name, keys in events.VALUES.items():
         assert name in events.EVENTS, name

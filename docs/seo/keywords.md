@@ -1,7 +1,8 @@
 # Keywords for the landing page (plan 167)
 
 What the public page at `/` should rank for, and where each term goes on
-it. Researched 2026-09-29 for plan 167, the landing page.
+it. Researched 2026-09-29 for plan 167, the landing page. The rest of the
+site, the measures and what comes next are in `plan.md` (plan 365).
 
 ## Method, and what it cannot tell you
 
@@ -13,11 +14,12 @@ the commercial queries return. Before the page ships, confirm the tiers
 in Google Keyword Planner for FR, BE, CH and CA; after it ships, Search
 Console's queries report replaces this file's guesses with real ones.
 
-The market is **French first**. The app says so everywhere a crawler
-looks (`index.html` is `lang="fr"`, the manifest's name is "Tsuji —
-Apprendre le japonais", every vocabulary card carries a French gloss),
-so the page's default is French at `/`, with English at `/en/` and
-`hreflang` between them.
+The page at `/` is French, with English at `/en`, Spanish at `/es` and
+`hreflang` between them. That was chosen for a French-first market, which
+the learners have since disproved: of those who chose a language by hand,
+127 chose English and 113 French (December 2026). The address stays, since
+links and indexes hold it, and a reader of any other language is sent to
+the English page (`x-default`, plan 365).
 
 ## What one page can win
 
@@ -35,7 +37,7 @@ lists. So:
   French "meilleures applications pour apprendre le japonais" lists is
   worth more than any on-page change for that query.
 - **The informational heads** are won by pages the app already has the
-  content for (see "After the landing"), not by the homepage.
+  content for (the reference, `plan.md`), not by the homepage.
 
 ## The map (French, at `/`)
 
@@ -166,11 +168,6 @@ in Google too. The same map, cut to the stores' fields:
 ## After the landing: the pages that win the heads
 
 The informational heads above ("hiragana", "kanji JLPT N5", "grammaire
-japonaise", "dictionnaire japonais français") are where the volume is,
-and the app already holds the content that answers them: the kana deck
-with its audio, the vocabulary deck by JLPT level with French glosses,
-KANJIDIC2 with KanjiVG stroke order, and a grammar catalogue with a lesson
-per point in French and English. Static pages generated from `backend/content/`
-at build time (a kana chart, a list per JLPT level, a page per kanji and
-per grammar point), each ending on the store buttons, are the follow-up
-that turns the landing page into a site. That is its own plan.
+japonaise") are where the volume is. They are answered by the reference
+(plan 365, `frontend/reference/`), page by page; `plan.md` says which page
+answers which search, and what opens next.
