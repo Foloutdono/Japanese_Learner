@@ -34320,6 +34320,9 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tdy-next__ticket { font-size: var(--fs-sm); white-space: nowrap; }
 .tdy-next__n--gold { color: var(--gate-gold-lit); }
 .tdy-next__stub { justify-self: end; }
+/* A row that says a sentence and has no figure (KeepRow, plan 366): its
+   words take the figure's column too. */
+.tdy-next__said { grid-column: span 2; text-wrap: balance; }
 /* The 硬券, drawn small and punched on its row. */
 .tdy-mtk-wrap { position: relative; flex: none; }
 .tdy-mtk {

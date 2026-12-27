@@ -683,6 +683,76 @@ describe('TodayScreen — asking a guest to keep the card', () => {
     await screen.unmount()
   })
 
+  // Plan 366: the first day done offers it as the board's last row, which
+  // opens the same sheet. The row alone is not an ask.
+  describe('on the first day done', () => {
+    const DONE = {
+      total: 0, main_total: 0, lanes: [], next_due: null, day_clear: { done: true, preview: {} },
+      reviewed: { total: 10, by_line: { vocab: 10 } }, tomorrow: { cards: 30, minutes: 2 },
+    }
+    const row = () => document.querySelector('.tdy-board [data-action="keep-card"]')
+    const note = () => JSON.parse(localStorage.getItem('tsuji.keepAsked'))?.g1
+    const local = (d = 0) => { const at = new Date(); at.setDate(at.getDate() - d); return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}` }
+    const asked = (n, d = 0) => localStorage.setItem('tsuji.keepAsked', JSON.stringify({ g1: { n, at: local(d) } }))
+
+    beforeEach(() => { todayRef.current = DONE })
+
+    it('is the last row, opens the sheet, and « Continuer en invité » takes both away', async () => {
+      const asks = () => track.mock.calls.filter(([n]) => n === 'keep_ask').map(([, p]) => p)
+      track.mockClear()
+      localStorage.setItem('tsuji.guest', JSON.stringify({ id: 'g1', from: 'boarding' }))
+      asked(1)
+      const screen = await mountAs(guest)
+      await arrives(row)
+      expect(row()).toBe(document.querySelector('.tdy-board').lastElementChild)
+      expect(row().textContent).toBe('Ta carte ne vit que sur cet appareilLa garder')
+      // Standing there, it has asked nothing: tomorrow's sheet still comes.
+      expect(sheet()).toBeNull()
+      expect(asks()).toEqual([])
+      expect(note()).toEqual({ n: 1, at: local() })
+      row().click()
+      await arrives(sheet)
+      expect(asks()).toEqual([{ where: 'finish', act: 'shown' }])
+      expect(note()).toEqual({ n: 2, at: local() })
+      expect(JSON.parse(localStorage.getItem('tsuji.guest'))).toEqual({ id: 'g1', from: 'finish' })
+      sheet().querySelector('[data-action="account-guest"]').click()
+      await vi.waitFor(() => expect(sheet()).toBeNull())
+      expect(row()).toBeNull()
+      expect(asks()).toEqual([{ where: 'finish', act: 'shown' }, { where: 'finish', act: 'left' }])
+      await screen.unmount()
+    })
+
+    it('gives way to the sheet on the second day, never both', async () => {
+      asked(1, 1)
+      const screen = await mountAs(guest)
+      await arrives(sheet)
+      expect(row()).toBeNull()
+      sheet().querySelector('[data-action="account-guest"]').click()
+      await vi.waitFor(() => expect(sheet()).toBeNull())
+      expect(row()).toBeNull()
+      await screen.unmount()
+    })
+
+    it('is not on an open gate, on a day with nothing done, nor an account\'s', async () => {
+      asked(1)
+      todayRef.current = { ...DONE, total: 19, main_total: 19, lanes: LANES, day_clear: { done: false, preview: {} } }
+      let screen = await mountAs(guest)
+      await settle(200)
+      expect(row()).toBeNull()
+      await screen.unmount()
+      todayRef.current = { ...DONE, reviewed: { total: 0, by_line: {} } }
+      screen = await mountAs(guest)
+      await arrives(() => document.querySelector('.tdy-board'))
+      expect(row()).toBeNull()
+      await screen.unmount()
+      todayRef.current = DONE
+      screen = await mountAs({ access_token: 'tok', user: { id: 'g1', is_anonymous: false, email: 'a@b.c' } })
+      await arrives(() => document.querySelector('.tdy-board'))
+      expect(row()).toBeNull()
+      await screen.unmount()
+    })
+  })
+
   it('waits for the transfer offer and the early-access question, and never asks an account', async () => {
     summaryRef.current = { ...summaryRef.current, transferOffer: true }
     let screen = await mountAs(guest)

@@ -7496,7 +7496,7 @@ Written from a survey of the app at `872a032a` with the production figures read 
 | Phase | What | Status |
 |---|---|---|
 | 365 | **届く, an answer reaches the server**: the six runs post a card's answer once and forget it, so a dropped connection or a restart loses the review, its XP and its schedule in silence. The answer is kept on the device before it is sent, sent twice, then again when the connection is back; the server counts it once (`review_log.client_key`) and dates it when it was given | DONE |
-| 366 | **本乗車券, a guest keeps the card**: say who becomes an account and from which ask (`account_claimed` is declared and never sent), then offer it on the first cleared day, before most guests leave for good | Steps 1-2 DONE (who becomes an account, and from which ask); step 3 drawn, steps 4-5 wait for the pick |
+| 366 | **本乗車券, a guest keeps the card**: say who becomes an account and from which ask (`account_claimed` is declared and never sent), then offer it on the first cleared day, before most guests leave for good | DONE (the owner's pick A: the last row of the first finished day's board) |
 | 367 | **難所, a card missed again and again**: after six misses, and until it is mastered, a word or kanji card shows its sentence and its kanji once turned, from the strip plan 326 drew; no schedule changes | TODO (waits for a pick) |
 
 **Two findings of the survey corrected while planning**: the guest *is* asked again after the boarding, on Today, after 1, 2, 4, 7, 14 and 30 days (plan 270), and it works (13 of the 46 who came back became accounts); it comes too late for the 85 of 131 who did not. And the most-missed cards *are* listed, in Statistics; what is missing is anything that acts on them in a run.

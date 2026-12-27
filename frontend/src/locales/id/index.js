@@ -3734,6 +3734,9 @@ const reviewPlan = {
   todayHeld: 'Menunggu',
   todayHeldGo: 'Ulangi',
   todayBonus: 'Mode lain',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Kartumu hanya ada di perangkat ini',
+  keepRowGo: 'Simpan',
   settingsReviews: 'Pengulangan',
   rvRowNone: 'Tanpa batas',
   rvRowCap: n => `Maksimal ${n} per hari`,

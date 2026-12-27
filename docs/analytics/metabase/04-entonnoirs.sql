@@ -118,7 +118,7 @@ GROUP BY 1 ORDER BY 2 DESC;
 -- title: Invités : qui garde sa carte
 -- display: table
 -- size: 12x6
--- description: keep_ask et account_claimed (plan 366) : par demande, les invités qui l'ont vue, ceux qui ont choisi de rester invités, et ceux qui ont créé un compte juste après elle. « settings » est la fiche des Réglages, toujours ouverte : elle n'a ni vue ni refus.
+-- description: keep_ask et account_claimed (plan 366) : par demande, les invités qui l'ont vue, ceux qui ont choisi de rester invités, et ceux qui ont créé un compte juste après elle. « finish » est la dernière ligne du premier jour fini : elle compte comme vue quand l'invité l'ouvre, pas quand elle est affichée. « settings » est la fiche des Réglages, toujours ouverte : elle n'a ni vue ni refus.
 SELECT coalesce(props->>'where', props->>'from') AS "Demande",
        count(DISTINCT user_id) FILTER (WHERE name = 'keep_ask' AND props->>'act' = 'shown') AS "Vue",
        count(DISTINCT user_id) FILTER (WHERE name = 'keep_ask' AND props->>'act' = 'left') AS "Resté invité",

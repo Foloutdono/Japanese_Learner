@@ -3751,6 +3751,9 @@ const reviewPlan = {
   todayHeld: 'Waiting',
   todayHeldGo: 'Review',
   todayBonus: 'Other modes',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Your card lives on this device alone',
+  keepRowGo: 'Keep it',
   settingsReviews: 'Reviews',
   rvRowNone: 'No ceiling',
   rvRowCap: n => `${n} at most a day`,

@@ -3704,6 +3704,9 @@ const reviewPlan = {
   todayHeld: 'En attente',
   todayHeldGo: 'Réviser',
   todayBonus: 'Autres modes',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Ta carte ne vit que sur cet appareil',
+  keepRowGo: 'La garder',
   settingsReviews: 'Révisions',
   rvRowNone: 'Sans plafond',
   rvRowCap: n => `${n} au plus par jour`,
