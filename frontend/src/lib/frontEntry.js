@@ -45,10 +45,11 @@ export function takeEntry(win = typeof window === 'undefined' ? null : window) {
   return { entry, back: pageBehind(win.document?.referrer, url.origin) }
 }
 
-// The landing page's addresses are `/` and one per other language
-// (`/en`); anything else -- another site, an app route -- is no page to
-// go back to.
-const LANDING_PATH = /^\/([a-z]{2}\/?)?$/
+// The pages that carry a Board are the landing page's (`/`, and one per
+// other language, `/en`) and the reference's, each under its language
+// (`/en/grammar/…`, plan 365); anything else -- another site, an app
+// route -- is no page to go back to.
+const LANDING_PATH = /^\/([a-z]{2}\/?|(en|fr|es|id)\/[a-z0-9/-]+)?$/
 
 function pageBehind(referrer, origin) {
   try {

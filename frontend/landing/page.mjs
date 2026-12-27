@@ -16,11 +16,13 @@ import {
 } from './config.mjs'
 import { LEVELS, EXAM_N5, arrivals, spanOf, kanjiStrokes } from './content.mjs'
 import { STRINGS, CARDS, TOKENS, EXAM_OPTIONS } from './strings.mjs'
+import { CHARTS, paths } from '../reference/config.mjs'
+import { STRINGS as REFERENCE } from '../reference/strings.mjs'
 
 // ── Text ──
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c])
+export const esc = s => String(s).replace(/[&<>"']/g, c => ESC[c])
 
 /** The typography both languages share (the curly apostrophe) and the
  *  one French adds: a no-break space before : ; ? ! and inside « ». */
@@ -42,7 +44,7 @@ const holdJa = s => String(s).replace(/〜(?=[\u3040-\u30ff\u4e00-\u9fff])/g, '�
 const BAR_QUALITIES = [...RATING_SCALES.simple.qualities].reverse()
 const pigment = line => `var(--line-${line === 'today' ? 'jisho' : line})`
 
-function mark(size, cls = '') {
+export function mark(size, cls = '') {
   return `<svg class="mark ${cls}" width="${size}" height="${size}" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">`
     + `<path class="mark__road" d="${MARK_ROAD}"/><path d="${MARK_INK}" fill="currentColor"/></svg>`
 }
@@ -66,7 +68,7 @@ function badge(t, store) {
     : `<span class="badge badge--soon" role="img" aria-label="${esc(typo(t.lang, `${small} ${name}`))}">${inner}</span>`
 }
 
-const badges = t => `<div class="badges">${badge(t, 'appStore')}${badge(t, 'googlePlay')}</div>`
+export const badges = t => `<div class="badges">${badge(t, 'appStore')}${badge(t, 'googlePlay')}</div>`
 
 // Every Embarquer says what it costs under its word (the owner's pick D
 // of the canvas "Tsuji — la landing, gratuit"), so the fare is read where
@@ -98,7 +100,7 @@ const stopName = (t, key) => (key === 'way' ? t.terminus : t[key].kicker)
 const SPEAKER = '<svg class="top__sound-on" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4 4 0 0 1 0 6M18.2 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   + '<svg class="top__sound-off" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 
-const CHEVRON = '<svg class="lmenu__chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+export const CHEVRON = '<svg class="lmenu__chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const ONWARD = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 function stop(t, key) {
@@ -659,12 +661,17 @@ function footer(t) {
     ...Object.keys(PAGES).filter(code => code !== t.lang)
       .map(code => `<a href="${PAGES[code].path}" hreflang="${code}" lang="${code}">${esc(LANG_NAMES[code])}</a>`),
   ].join('')
+  // The reference (plan 365): the way a visitor and a search engine reach
+  // its pages from the one page other sites link to.
+  const { charts } = REFERENCE[t.lang]
+  const reference = [...LEVELS.map(l => [paths.level(t.lang, l), `JLPT ${l}`]), ...CHARTS.map(c => [paths.chart(t.lang, c), charts[c]])]
+    .map(([to, label]) => `<a href="${to}">${esc(label)}</a>`).join('')
   // The app's two styles (plan 360), worn by the page: shown by the
   // script, which alone can change them, and only the visitor's press does.
   const looks = `<div class="seg looks" role="group" aria-label="${esc(F.look)}" data-looks hidden>${Object.entries(F.looks)
     .map(([skin, name]) => `<button type="button" data-look="${skin}" aria-pressed="false">${esc(name)}</button>`).join('')}</div>`
   return `<footer class="foot"><div class="wrap foot__in"><div class="foot__start"><span class="foot__brand">${mark(28)}<span class="brand__name">Tsuji</span></span>${looks}</div>`
-    + `<div class="foot__end"><nav class="foot__links" aria-label="Tsuji">${links}</nav><p class="foot__credits">${esc(typo(t.lang, F.credits)).replace('KanjiVG', '<a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a>')}</p></div></div></footer>`
+    + `<div class="foot__end"><nav class="foot__links" aria-label="JLPT">${reference}</nav><nav class="foot__links" aria-label="Tsuji">${links}</nav><p class="foot__credits">${esc(typo(t.lang, F.credits)).replace('KanjiVG', '<a href="https://kanjivg.tagaini.net" rel="noopener">KanjiVG</a>')}</p></div></div></footer>`
 }
 
 // ── The data the client script reads ──
@@ -696,11 +703,11 @@ function clientData(t, facts, media) {
 
 // ── Search engines ──
 
-const url = path => `${SITE_ORIGIN}${path}`
+export const url = path => `${SITE_ORIGIN}${path}`
 
 function jsonLd(t, facts, media, live) {
   const page = PAGES[t.lang]
-  const org = { '@type': 'Organization', '@id': url('/#organization'), name: 'Tsuji', url: url(page.path), logo: url('/pwa-512x512.png') }
+  const org = { '@type': 'Organization', '@id': url('/#organization'), name: 'Tsuji', url: url('/'), logo: url('/pwa-512x512.png') }
   const site = { '@type': 'WebSite', '@id': url(`${page.path}#website`), name: 'Tsuji', url: url(page.path), inLanguage: t.lang, publisher: { '@id': org['@id'] } }
   const stores = [STORES.appStore, STORES.googlePlay].filter(Boolean)
   const app = {
@@ -743,25 +750,31 @@ function jsonLd(t, facts, media, live) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 }
 
-const safeJson = s => s.replace(/</g, '\\u003c')
+export const safeJson = s => s.replace(/</g, '\\u003c')
 
 // ── The stylesheet ──
 
 // What is a lit screen in Dream lake: a specimen, a card, a paper.
 const LIT = '.specimen,.qcard,.exam,.dict__form,.mk-card,.mk-field,.mk-strokes,.demo'
 
-export function styles() {
-  const css = ['./landing.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
-  const tokens = `:root{${block({ ...DARK, ...SCALE, ...FONTS })}}`
+/** The tokens as rules: the station's by night and by day, and Dream
+ *  lake's over them, `lit` the selector of what is a lit screen there.
+ *  The reference pages (frontend/reference/) read the same ones. */
+export function tokenSheet(lit) {
+  return `:root{${block({ ...DARK, ...SCALE, ...FONTS })}}`
     + `:root[data-theme=light]{${block(LIGHT)}}`
     + `@media (prefers-color-scheme:light){:root:not([data-theme]){${block(LIGHT)}}}`
     // Dream lake over them: its night, the day's inks on every lit screen
     // and on the whole page by day.
     + `:root{--chrome:${CHROME_COLOR.station.dark}}:root[data-theme=light]{--chrome:${CHROME_COLOR.station.light}}`
     + `:root[data-skin=dream]{--chrome:${CHROME_COLOR.dream.dark};${block({ ...DREAM_NIGHT, ...DREAM_FONTS })}}`
-    + `:root[data-skin=dream][data-theme=light],[data-skin=dream] :is(${LIT}){${block(DREAM_LIT)}}`
+    + `:root[data-skin=dream][data-theme=light],[data-skin=dream] :is(${lit}){${block(DREAM_LIT)}}`
     + `:root[data-skin=dream][data-theme=light]{--chrome:${CHROME_COLOR.dream.light};${block(DREAM_DAY)}}`
-  return (tokens + css)
+}
+
+/** A stylesheet without its comments and its spacing. */
+export function squeeze(css) {
+  return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/\s+/g, ' ')
     .replace(/\s*([{};,>])\s*/g, '$1')
@@ -770,13 +783,18 @@ export function styles() {
     .trim()
 }
 
+export function styles() {
+  const css = ['./landing.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
+  return squeeze(tokenSheet(LIT) + css)
+}
+
 // ── The page ──
 
 // Resolves the theme before first paint, as index.html does for the app
 // (the same 'jp-theme' key, so a learner's choice follows them here), and
 // the style: Dream lake, which the markup already says, or the station
 // where the device keeps the app in it (stores/skin.js's 'jp-skin').
-const THEME = `(function(){var d=document.documentElement;d.classList.add('js');try{var s=localStorage.getItem('jp-theme');var t=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.setAttribute('data-theme',t);var k=localStorage.getItem('jp-skin')==='station'?'station':'dream';d.setAttribute('data-skin',k);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',${JSON.stringify(CHROME_COLOR).replace(/"/g, "'")}[k][t])}catch(e){}})()`
+export const THEME = `(function(){var d=document.documentElement;d.classList.add('js');try{var s=localStorage.getItem('jp-theme');var t=(s==='light'||s==='dark')?s:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');d.setAttribute('data-theme',t);var k=localStorage.getItem('jp-skin')==='station'?'station':'dream';d.setAttribute('data-skin',k);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',${JSON.stringify(CHROME_COLOR).replace(/"/g, "'")}[k][t])}catch(e){}})()`
 
 // ── The door to the app (plan 167) ──
 // `/` is this page, so everything that used to open the app there is
@@ -830,16 +848,19 @@ export const DREAM_FACES = [
   ['Zen Dots', 'zen-dots-latin-400-normal.woff2', '400'],
 ]
 
+/** The Latin faces of the two styles, from public/landing/fonts/. */
+export const FACE_RULES = ['400', '500', '700'].map(w => `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${w};font-display:swap;src:url(/landing/fonts/space-grotesk-latin-${w}-normal.woff2) format('woff2')}`).join('')
+  + DREAM_FACES.map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
+
+// Dream lake's two weights ahead; the station's are asked for by its rules.
+export const FACE_PRELOADS = ['700', '800'].map(w => `<link rel="preload" href="/landing/fonts/m-plus-rounded-1c-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
+
 export function renderPage(lang, facts, media) {
   const t = STRINGS[lang](facts)
   const page = PAGES[lang]
   const live = Boolean(PRESENTATION.uploadDate)
   const alternates = Object.values(PAGES).map(p => `<link rel="alternate" hreflang="${p.lang}" href="${url(p.path)}">`).join('')
     + `<link rel="alternate" hreflang="x-default" href="${url(PAGES[DEFAULT_LANG].path)}">`
-  // Dream lake's two weights ahead; the station's are asked for by its rules.
-  const fonts = ['700', '800'].map(w => `<link rel="preload" href="/landing/fonts/m-plus-rounded-1c-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
-  const faces = ['400', '500', '700'].map(w => `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${w};font-display:swap;src:url(/landing/fonts/space-grotesk-latin-${w}-normal.woff2) format('woff2')}`).join('')
-    + DREAM_FACES.map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
   return `<!doctype html>
 <html lang="${lang}" data-skin="dream">
 <head>
@@ -849,6 +870,7 @@ export function renderPage(lang, facts, media) {
 <meta name="description" content="${esc(typo(lang, t.description))}">
 <link rel="canonical" href="${url(page.path)}">
 ${alternates}
+<meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="${CHROME_COLOR.dream.dark}">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
@@ -866,10 +888,10 @@ ${Object.values(PAGES).filter(p => p.lang !== lang).map(p => `<meta property="og
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/pwa-64x64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
-${fonts}
+${FACE_PRELOADS}
 <script>${arrivalScript()}</script><script>${forwardScript()}</script>
 <script>${THEME}</script>
-<style>${faces}${styles()}</style>
+<style>${FACE_RULES}${styles()}</style>
 <script type="application/ld+json">${safeJson(jsonLd(t, facts, media, live))}</script>
 <script type="module" src="/landing/landing.js"></script>
 </head>

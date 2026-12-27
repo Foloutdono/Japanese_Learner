@@ -28,6 +28,14 @@ describe('takeEntry', () => {
     expect(takeEntry(win).back).toBe('/en')
   })
 
+  // Plan 365: a visitor who boards from a grammar point's page and backs
+  // out is on that page again, not on the French landing.
+  it('goes back to the reference page it was pressed on', () => {
+    for (const path of ['/en/grammar/te-wa-ikemasen', '/id/jlpt/n5/kosakata', '/es/kanji/99c5', '/fr/hiragana']) {
+      expect(takeEntry(fakeWindow(`https://tsuji.app/app?${BOARD_PARAM}`, `https://tsuji.app${path}`)).back).toBe(path)
+    }
+  })
+
   it('goes back to `/` from anywhere that is not the landing page', () => {
     for (const referrer of ['', 'https://example.com/', 'https://tsuji.app/today', 'not a url']) {
       expect(takeEntry(fakeWindow(`https://tsuji.app/app?${BOARD_PARAM}`, referrer)).back).toBe('/')

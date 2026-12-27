@@ -41,7 +41,7 @@
       "destination": "/landing/es/index.html"
     },
     {
-      "source": "/((?!assets/).*)",
+      "source": "/((?!assets/|reference/|fr/|en/|es/|id/).*)",
       "destination": "/app.html"
     }
   ],
@@ -75,6 +75,26 @@
       "source": "/landing/es/",
       "destination": "/es",
       "permanent": true
+    },
+    {
+      "source": "/fr",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/fr/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/id",
+      "destination": "/id/jlpt",
+      "permanent": false
+    },
+    {
+      "source": "/id/",
+      "destination": "/id/jlpt",
+      "permanent": false
     }
   ],
   "headers": [
@@ -93,6 +113,15 @@
         {
           "key": "Cache-Control",
           "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/reference/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }
