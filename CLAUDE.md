@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **365** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes). `git ls-tree HEAD plans/` under-reports
+  The next free number is **368** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the answers that land: the device's outbox and the server's key, 366 the guest asked to keep the card, 367 the stuck cards). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -562,6 +562,21 @@ runtime purpose.
   those tables in the server (the stats reset, the account's deletion)
   calls `srs.forget_history(user_id)` after it commits. The cache is in
   process: the API runs one worker.
+- **An answer is kept until it lands, and counted once (plan 365).** A
+  card's answer is sent by `postReview` alone (`lib/reviews.js`): it is
+  written on the device first (`lib/outbox.js`, one localStorage item an
+  answer, under its learner's id), leaves when the server has said it
+  heard it or refused it, and otherwise goes again with the next answer
+  that lands, the connection's return or the minute's look
+  (`watchResends`), for two days (`KEEP_MS`, `core/answers.LATE_MAX_S`,
+  held equal). A route that writes an answer takes the `Idempotency-Key`
+  and `late_s` and does its writing inside `core/answers.answer_once`,
+  never around it: a key already in `review_log.client_key` answers
+  `{"already": true}` and writes nothing, as does an old answer to a card
+  answered since, and a late one is scheduled and dated from when it was
+  given. What asks the server for cards leaves out the ones whose answer
+  still waits (`parkedPairs`, in `useCardSession`), and what counts the
+  day sends them first (`stores/dayClear.js`).
 - **The gate counts the day's share (plan 217).** A learner's ceiling
   or catch-up (`core/review_plan.py`) cuts the due reviews to the day's
   share before the ration joins them (`review_plan.cut`, over

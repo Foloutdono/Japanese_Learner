@@ -54,13 +54,13 @@ from collections import OrderedDict, defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import NamedTuple
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
 import psycopg2.extras
 
 from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits, events, learner_modes, review_plan, rush
+from core import answers, credits, events, learner_modes, once, review_plan, rush
 from core.db import db_conn
 from core.lines import lines_or_all
 from core.pace import resolve_pace
@@ -1525,10 +1525,17 @@ class TodayReviewPayload(BaseModel):
     mode: str = Field(max_length=MODE_MAX)
     quality: int
     prev_stage: str | None = None
+    # How long ago the card was answered, in seconds, by the device's own
+    # clock, for an answer that waited there (plan 365, core/answers.py).
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 
 @router.post("/api/today/review")
-def post_today_review(payload: TodayReviewPayload, user_id: str = Depends(get_user_id)):
+def post_today_review(
+    payload: TodayReviewPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
     """
     Same contract as every section's review endpoint. It exists as its
     own route rather than dispatching to theirs because the queue is
@@ -1545,26 +1552,33 @@ def post_today_review(payload: TodayReviewPayload, user_id: str = Depends(get_us
         raise HTTPException(status_code=400, detail=f"Invalid mode: {payload.mode!r}")
 
     card_id = f"{user_id}:{payload.card_id}"
-    s = srs.review(card_id, payload.mode, payload.quality)
-    # The fare, charged only now that the scheduler has accepted the
-    # review (plan 069): a rejected review is not a ride. The plan's
-    # price for a card met or back (credits.card_fare) -- see
-    # _review_source, which is careful to price the CARD and not the
-    # mode key the client chose to send -- and nothing on a learning
-    # step's repeat.
-    fare = credits.spend_review(user_id, _review_source(payload.card_id, payload.mode), s, card_id)
-    if payload.prev_stage in (None, "new"):
-        _note_unit_done(user_id, payload.card_id)
-    return {
-        "card_id": payload.card_id,
-        "interval": s["interval"],
-        "next_review": s["next_review"],
-        "xp_earned": s["xp_earned"],
-        "leveled_up": s["leveled_up"],
-        "new_level": s["new_level"],
-        "stage": s["stage"],
-        "credits": fare,
-    }
+
+    # Counted once, however often it arrives, and dated when it was
+    # given (plan 365, core/answers.py).
+    def write(key, at):
+        s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
+        # The fare, charged only now that the scheduler has accepted the
+        # review (plan 069): a rejected review is not a ride. The plan's
+        # price for a card met or back (credits.card_fare) -- see
+        # _review_source, which is careful to price the CARD and not the
+        # mode key the client chose to send -- and nothing on a learning
+        # step's repeat.
+        fare = credits.spend_review(user_id, _review_source(payload.card_id, payload.mode), s, card_id)
+        if payload.prev_stage in (None, "new"):
+            _note_unit_done(user_id, payload.card_id)
+        return {
+            "card_id": payload.card_id,
+            "interval": s["interval"],
+            "next_review": s["next_review"],
+            "xp_earned": s["xp_earned"],
+            "leveled_up": s["leveled_up"],
+            "new_level": s["new_level"],
+            "stage": s["stage"],
+            "credits": fare,
+        }
+
+    answer = answers.answer_once(user_id, "/api/today/review", idempotency_key, card_id, payload.mode, payload.late_s, write)
+    return {"card_id": payload.card_id, **answer}
 
 
 # A saved queue is at most a couple of batches (MAX_BATCH each), so this

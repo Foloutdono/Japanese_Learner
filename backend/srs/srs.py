@@ -447,6 +447,30 @@ class SRSEngine:
                     ADD COLUMN IF NOT EXISTS assumed BOOLEAN NOT NULL DEFAULT FALSE
                 """)
 
+                # The key the device gave the answer (plan 365): an answer
+                # whose reply was lost is posted again, minutes or a day
+                # later, and this is what says it is already written
+                # (core/answers.py). Null for one that came without a key.
+                # The index is not unique: _save_state has moved the card
+                # by the time the row is written, so a violation there
+                # would lose the row and keep the move.
+                self._log_sql("add_review_log_client_key", """
+                    ALTER TABLE review_log
+                    ADD COLUMN IF NOT EXISTS client_key TEXT
+                """)
+                cur.execute("""
+                    ALTER TABLE review_log
+                    ADD COLUMN IF NOT EXISTS client_key TEXT
+                """)
+                self._log_sql("create_review_log_client_key_index", """
+                    CREATE INDEX IF NOT EXISTS idx_review_log_client_key
+                    ON review_log(client_key) WHERE client_key IS NOT NULL
+                """)
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_review_log_client_key
+                    ON review_log(client_key) WHERE client_key IS NOT NULL
+                """)
+
                 # XP that isn't a review. review_log.xp_earned used to
                 # *be* lifetime XP, so anything else worth rewarding had
                 # nowhere to live except a fake review row — which would
@@ -780,7 +804,15 @@ class SRSEngine:
             "last_quality": state.last_quality,
         }
 
-    def review(self, card_id: str, mode: str, quality: int) -> dict[str, Any]:
+    def review(self, card_id: str, mode: str, quality: int, *,
+               key: str | None = None, at: datetime | None = None) -> dict[str, Any]:
+        """Schedule the card on the answer, log it, and say what moved.
+
+        `key` is the device's name for this answer and `at` the instant it
+        was given, for one that reached the server late (plan 365,
+        core/answers.py, which is what decides whether to call this at
+        all). The card is scheduled from `at` and the row dated by it;
+        without one, now."""
         # Clamped before the card is touched, not inside the scheduler
         # alone: review_log.quality is a SMALLINT, so a grade past 32767
         # raised on the INSERT below — after _save_state had already
@@ -808,7 +840,7 @@ class SRSEngine:
         assumed = self.is_assumed(state)
         if assumed and quality < CHECK_PASS:
             state = CardState(card_id=card_id, mode=mode)
-        updated = self._schedule(state, quality)
+        updated = self._schedule(state, quality, at)
         if assumed and quality >= CHECK_PASS:
             # The check passed: the real answer takes the virtual one's
             # place (plan 300), so the row counts what was answered and a
@@ -825,7 +857,7 @@ class SRSEngine:
                 updated.total_reviews -= 1
                 updated.correct_reviews -= 1
         self._save_state(updated)
-        xp_info = self._log_review(card_id, mode, quality, assumed=assumed)
+        xp_info = self._log_review(card_id, mode, quality, assumed=assumed, key=key, at=at)
         result = self._to_dict(updated)
         result.update(xp_info)  # xp_earned, leveled_up, new_level
         # updated.total_reviews/interval_days are already in hand from
@@ -840,12 +872,12 @@ class SRSEngine:
         result["first"] = first
         return result
 
-    def _schedule(self, state: CardState, quality: int) -> CardState:
+    def _schedule(self, state: CardState, quality: int, now: datetime | None = None) -> CardState:
         """The row after a review: the grammar ladder walks its own steps
         (srs/ladder.py, plan 194), every other track the scheduler's."""
         if state.mode == ladder.LADDER_MODE:
-            return ladder.review(state, quality)
-        return self.scheduler.review(state, quality)
+            return ladder.review(state, quality, now)
+        return self.scheduler.review(state, quality, now)
 
     @staticmethod
     def is_repeat(total_reviews: int, is_learning: bool) -> bool:
@@ -933,7 +965,8 @@ class SRSEngine:
         work and reads what the stop's figure reads."""
         return self.whole_cards(self.get_bulk_progress(card_ids, mode).values())
 
-    def _log_review(self, card_id: str, mode: str, quality: int, assumed: bool = False) -> dict[str, Any]:
+    def _log_review(self, card_id: str, mode: str, quality: int, assumed: bool = False,
+                    key: str | None = None, at: datetime | None = None) -> dict[str, Any]:
         # card_id is always "{user_id}:{raw_id}" (see auth.prefixed) and
         # user_id itself is assumed colon-free everywhere else in this
         # codebase (e.g. _user_prefix_pattern's LIKE '{user_id}:%'), so
@@ -949,9 +982,13 @@ class SRSEngine:
         xp_earned = self._compute_review_xp(user_id, quality)
 
         with self.storage.cursor() as cur:
-            sql = "INSERT INTO review_log(card_id, mode, quality, xp_earned, assumed) VALUES (%s, %s, %s, %s, %s)"
-            self._log_sql("log_review", sql, (card_id, mode, quality, xp_earned, assumed))
-            cur.execute(sql, (card_id, mode, quality, xp_earned, assumed))
+            sql = (
+                "INSERT INTO review_log(card_id, mode, quality, xp_earned, assumed, client_key, reviewed_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, COALESCE(%s, NOW()))"
+            )
+            params = (card_id, mode, quality, xp_earned, assumed, key, at)
+            self._log_sql("log_review", sql, params)
+            cur.execute(sql, params)
         self._history_changed(user_id)
 
         prior_level = xp_math.level_from_xp(prior_xp)
@@ -962,6 +999,24 @@ class SRSEngine:
             "leveled_up": new_level != prior_level,
             "new_level": new_level,
         }
+
+    def answer_known(self, user_id: str, key: str) -> bool:
+        """Whether this learner's answer named `key` is already written."""
+        with self.storage.cursor() as cur:
+            sql = "SELECT 1 FROM review_log WHERE client_key = %s AND card_id LIKE %s LIMIT 1"
+            params = (key, self._user_prefix_pattern(user_id))
+            self._log_sql("answer_known", sql, params)
+            cur.execute(sql, params)
+            return cur.fetchone() is not None
+
+    def answered_since(self, card_id: str, mode: str, at: datetime) -> bool:
+        """Whether this card was answered in this mode after `at`."""
+        with self.storage.cursor() as cur:
+            sql = "SELECT 1 FROM review_log WHERE card_id = %s AND mode = %s AND reviewed_at > %s LIMIT 1"
+            params = (card_id, mode, at)
+            self._log_sql("answered_since", sql, params)
+            cur.execute(sql, params)
+            return cur.fetchone() is not None
 
     def get_reviews_today(self, user_id: str) -> int:
         pattern = self._user_prefix_pattern(user_id)

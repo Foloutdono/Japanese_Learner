@@ -1,9 +1,9 @@
 import logging
 import random
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from content.kana_data import KANA_SETS, kana_to_id, sound_of
 from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits
+from core import answers, credits, once
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -41,6 +41,9 @@ class ReviewPayload(BaseModel):
     # computed once per batch removes that whole extra call from the
     # critical path.
     prev_stage: str | None = None
+    # How long ago the card was answered, in seconds, by the device's own
+    # clock, for an answer that waited there (plan 365, core/answers.py).
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 # Card stage promotions worth a visual "stamp" on the frontend (see
 # CardStamp.jsx) — only the two forward crossings the SRS ladder can
@@ -322,7 +325,11 @@ def get_kana_review_cards(set_name: str, user_id: str = Depends(get_user_id)):
 
 
 @router.post("/api/kana/review")
-def post_kana_review(payload: ReviewPayload, user_id: str = Depends(get_user_id)):
+def post_kana_review(
+    payload: ReviewPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
     # Refused before the scheduler, as require_mode does on the card
     # endpoints: a key this section does not grade would otherwise
     # schedule, log and charge a review under a mode nothing reads.
@@ -331,29 +338,36 @@ def post_kana_review(payload: ReviewPayload, user_id: str = Depends(get_user_id)
     if payload.card_id not in KANA_CARD_IDS:
         raise HTTPException(status_code=400, detail=f"Not a kana card: {payload.card_id!r}")
     card_id = f"{user_id}:{payload.card_id}"
-    s = srs.review(card_id, payload.mode, payload.quality)
-    # 仮名 — a kana card is paid when it is met and its graduated reviews
-    # ride free, on every plan (core/credits.py, FREE_REVIEW_SOURCES, the
-    # owner's call of plan 342). Priced on this router's own constant,
-    # never the client's mode key -- a free review is not something a
-    # payload gets to ask for. A fare of nothing writes no ledger row and
-    # still answers with the balance, which is what the HUD reconciles
-    # against.
-    fare = credits.spend_review(user_id, KANA, s, card_id)
-    # No extra bulk-stats call needed at all now — review() returns
-    # the post-review stage directly (it already has the updated
-    # total_reviews/interval_days in hand from the save), and the
-    # pre-review stage comes from the client, which already had it on
-    # the card payload (see _select_cards). That's one full DB round
-    # trip removed from the critical path of every single review.
-    return {
-        "card_id": payload.card_id,
-        "interval": s["interval"],
-        "next_review": s["next_review"],
-        "xp_earned": s["xp_earned"],
-        "leveled_up": s["leveled_up"],
-        "new_level": s["new_level"],
-        "stage_up": _stage_promotion(payload.prev_stage, s["stage"]),
-        "stage_down": _stage_demotion(payload.prev_stage, s["stage"]),
-        "credits": fare,
-    }
+
+    # Counted once, however often it arrives, and dated when it was
+    # given (plan 365, core/answers.py).
+    def write(key, at):
+        s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
+        # 仮名 — a kana card is paid when it is met and its graduated reviews
+        # ride free, on every plan (core/credits.py, FREE_REVIEW_SOURCES, the
+        # owner's call of plan 342). Priced on this router's own constant,
+        # never the client's mode key -- a free review is not something a
+        # payload gets to ask for. A fare of nothing writes no ledger row and
+        # still answers with the balance, which is what the HUD reconciles
+        # against.
+        fare = credits.spend_review(user_id, KANA, s, card_id)
+        # No extra bulk-stats call needed at all now — review() returns
+        # the post-review stage directly (it already has the updated
+        # total_reviews/interval_days in hand from the save), and the
+        # pre-review stage comes from the client, which already had it on
+        # the card payload (see _select_cards). That's one full DB round
+        # trip removed from the critical path of every single review.
+        return {
+            "card_id": payload.card_id,
+            "interval": s["interval"],
+            "next_review": s["next_review"],
+            "xp_earned": s["xp_earned"],
+            "leveled_up": s["leveled_up"],
+            "new_level": s["new_level"],
+            "stage_up": _stage_promotion(payload.prev_stage, s["stage"]),
+            "stage_down": _stage_demotion(payload.prev_stage, s["stage"]),
+            "credits": fare,
+        }
+
+    answer = answers.answer_once(user_id, "/api/kana/review", idempotency_key, card_id, payload.mode, payload.late_s, write)
+    return {"card_id": payload.card_id, **answer}

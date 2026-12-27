@@ -1,8 +1,8 @@
 import logging
 import random
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from core.auth import EXCLUDE_MAX, CARD_ID_MAX, MODE_MAX, get_user_id, prefixed, unprefixed
-from core import credits, learner_study_prefs
+from core import answers, credits, learner_study_prefs, once
 from core.pace import new_card_limit, resolve_pace
 from core.srs_instance import srs
 from srs.batch_cache import key as batch_key, pick_ids
@@ -58,6 +58,9 @@ class ReviewPayload(BaseModel):
     # below) — sent back by the client instead of looked up again here.
     # Mirrors kana.py/vocab.py/kanji.py's own ReviewPayload.
     prev_stage: str | None = None
+    # How long ago the card was answered, in seconds, by the device's own
+    # clock, for an answer that waited there (plan 365, core/answers.py).
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 
 # Card stage promotions worth a visual "stamp" on the frontend (see
@@ -730,39 +733,49 @@ def check_grammar_build(body: BuildCheck, lang: str = "fr", user_id: str = Depen
 
 
 @router.post("/api/grammar/review")
-def post_grammar_review(payload: ReviewPayload,
-                        user_id: str = Depends(get_user_id)):
+def post_grammar_review(
+    payload: ReviewPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
     # Refused before the scheduler, as require_mode does on the card
     # endpoints: a key this section does not grade would otherwise
     # schedule, log and charge a review under a mode nothing reads.
     if resolve_for_source(GRAMMAR, payload.mode) is None:
         raise HTTPException(status_code=400, detail=f"Invalid mode: {payload.mode!r}")
     card_id = f"{user_id}:{payload.card_id}"
-    s = srs.review(card_id, payload.mode, payload.quality)
-    # The fare, charged only now that the scheduler has accepted the
-    # review (plan 069): a rejected review is not a ride. Priced by
-    # THIS router's source rather than by the client's mode key, so a
-    # `kana.*` posted here pays a graduated review too (core/credits.py,
-    # FREE_REVIEW_SOURCES); the plan's price for a card met or back, and
-    # nothing on a learning step's repeat (credits.card_fare, plan 342).
-    fare = credits.spend_review(user_id, GRAMMAR, s, card_id)
-    # xp_earned/leveled_up/new_level were already being computed by
-    # srs.review() (same engine kana/vocab/kanji use) but previously
-    # dropped on the floor here — grammar reviews were earning XP with
-    # no way for the frontend to ever surface it. stage_up is resolved
-    # the same way post_kana_review does, from the stage the client
-    # already had on the card payload.
-    return {
-        "card_id":     payload.card_id,
-        "interval":    s["interval"],
-        "next_review": s["next_review"],
-        "xp_earned":   s["xp_earned"],
-        "leveled_up":  s["leveled_up"],
-        "new_level":   s["new_level"],
-        "stage_up":    _stage_promotion(payload.prev_stage, s["stage"]),
-        "stage_down":  _stage_demotion(payload.prev_stage, s["stage"]),
-        "credits":     fare,
-    }
+
+    # Counted once, however often it arrives, and dated when it was
+    # given (plan 365, core/answers.py).
+    def write(key, at):
+        s = srs.review(card_id, payload.mode, payload.quality, key=key, at=at)
+        # The fare, charged only now that the scheduler has accepted the
+        # review (plan 069): a rejected review is not a ride. Priced by
+        # THIS router's source rather than by the client's mode key, so a
+        # `kana.*` posted here pays a graduated review too (core/credits.py,
+        # FREE_REVIEW_SOURCES); the plan's price for a card met or back, and
+        # nothing on a learning step's repeat (credits.card_fare, plan 342).
+        fare = credits.spend_review(user_id, GRAMMAR, s, card_id)
+        # xp_earned/leveled_up/new_level were already being computed by
+        # srs.review() (same engine kana/vocab/kanji use) but previously
+        # dropped on the floor here — grammar reviews were earning XP with
+        # no way for the frontend to ever surface it. stage_up is resolved
+        # the same way post_kana_review does, from the stage the client
+        # already had on the card payload.
+        return {
+            "card_id":     payload.card_id,
+            "interval":    s["interval"],
+            "next_review": s["next_review"],
+            "xp_earned":   s["xp_earned"],
+            "leveled_up":  s["leveled_up"],
+            "new_level":   s["new_level"],
+            "stage_up":    _stage_promotion(payload.prev_stage, s["stage"]),
+            "stage_down":  _stage_demotion(payload.prev_stage, s["stage"]),
+            "credits":     fare,
+        }
+
+    answer = answers.answer_once(user_id, "/api/grammar/review", idempotency_key, card_id, payload.mode, payload.late_s, write)
+    return {"card_id": payload.card_id, **answer}
 
 
 def _mode_bucket(level: str, mode: str, user_id: str) -> dict:
