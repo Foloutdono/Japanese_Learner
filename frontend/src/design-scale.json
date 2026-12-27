@@ -26,7 +26,10 @@
       "var(--r-pill)",
       "var(--surface-radius)",
       "var(--r-frame)",
-      "var(--r-screen)"
+      "var(--r-screen)",
+      "var(--r-print)",
+      "var(--r-pane)",
+      "var(--slip-r)"
     ],
     "gap": [
       "var(--sp-1)",
@@ -48,7 +51,8 @@
       "var(--sp-6)",
       "var(--sp-7)",
       "var(--sp-8)",
-      "var(--sp-9)"
+      "var(--sp-9)",
+      "var(--unit-pad)"
     ]
   },
   "allow": {
@@ -456,7 +460,7 @@
       "9px"
     ]
   },
-  "_knownUndefined": "Every name here is set inline by JS via style={{ '--x': value }} (CardStamp.jsx, StrengthLadder.jsx, Daruma.jsx, DarumaRitual.jsx) and referenced with no CSS fallback, same pattern as --ember-x elsewhere in this file. Verified live at plan 044 execution time -- not carried over from any earlier plan's prose. A name landing here that is NOT JS-set is the --text/--text-dim bug class this guard exists to catch. Plan 205 adds the print of the hour's: the --tpr-* geometry (and plan 208 its --tpr-zoom), room and inks usePrint.printVars sets on the gate, the train's --tpr-run (TodayPrint.jsx), each placed line's --at-x/--at-y (GateCard.jsx) and the dial's --dial-units/--dial-ring (TodayDial.jsx). The print's own markup sets short names (--a, --o, --r ...) inline too; those carry a fallback at rest in index.css instead, since a one-letter name listed here would excuse its typo anywhere.",
+  "_knownUndefined": "Every name here is set inline by JS via style={{ '--x': value }} (CardStamp.jsx, StrengthLadder.jsx, Daruma.jsx, DarumaRitual.jsx) and referenced with no CSS fallback, same pattern as --ember-x elsewhere in this file. Verified live at plan 044 execution time -- not carried over from any earlier plan's prose. A name landing here that is NOT JS-set is the --text/--text-dim bug class this guard exists to catch. Plan 205 adds the print of the hour's: the --tpr-* geometry (and plan 208 its --tpr-zoom), room and inks usePrint.printVars sets on the gate, the train's --tpr-run (TodayPrint.jsx), each placed line's --at-x/--at-y (GateCard.jsx) and the dial's --dial-units/--dial-ring (TodayDial.jsx). The print's own markup sets short names (--a, --o, --r ...) inline too; those carry a fallback at rest in index.css instead, since a one-letter name listed here would excuse its typo anywhere. Plan 368 adds the station's view: the --view-* pictures and --sky-* grounds StationView.jsx sets from skin/station.js.",
   "knownUndefined": [
     "--streak-angle",
     "--daruma-color",
@@ -489,7 +493,13 @@
     "--at-x",
     "--at-y",
     "--dial-units",
-    "--dial-ring"
+    "--dial-ring",
+    "--view-night",
+    "--view-day",
+    "--view-night-wide",
+    "--view-day-wide",
+    "--sky-night",
+    "--sky-day"
   ],
   "duplicateKeyframes": [
     "card-stamp-strike",
@@ -497,11 +507,11 @@
   ],
   "counts": {
     "font-size": 221,
-    "border-radius": 86,
+    "border-radius": 85,
     "gap": 133,
     "padding": 102,
-    "design-token": 66,
-    "custom-property-length": 8,
+    "design-token": 69,
+    "custom-property-length": 9,
     "js-inline-length": 15
   }
 }

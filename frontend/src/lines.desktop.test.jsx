@@ -244,8 +244,8 @@ describe('a practice run on three panels', () => {
           ...[...image.matchAll(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/g)].map(m => m.slice(1).map(v => Number(v) * 255)),
         ]
         expect(stops.length, theme ?? 'dark').toBeGreaterThan(1)
-        for (const stop of stops) expect(Math.max(...stop), theme ?? 'dark').toBeLessThan(56)
-        expect(getComputedStyle(miss).color).toBe('rgb(243, 236, 223)')
+        for (const stop of stops) expect(Math.max(...stop), theme ?? 'dark').toBeLessThan(80)
+        expect(getComputedStyle(miss).color).toBe('rgb(246, 238, 223)')
       }
     }
     document.documentElement.removeAttribute('data-theme')

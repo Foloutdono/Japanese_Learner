@@ -40,15 +40,17 @@ function ink(token) {
 const ratio = () => $('.card-band__fill').getBoundingClientRect().width / $('.card-band').getBoundingClientRect().width
 
 describe('the band along the card\'s foot', () => {
-  it('sits on the card\'s bottom edge, inside its border, filled to the card\'s progress', async () => {
+  it('sits on the card\'s bottom edge, inside its border and its print\'s margin, filled to the card\'s progress', async () => {
     await render(<Card stage="learning" progress={0.375} />)
     await settle()
     const card = $('.prompt-card').getBoundingClientRect()
     const band = $('.card-band').getBoundingClientRect()
-    expect(Math.abs(band.bottom - (card.bottom - 1))).toBeLessThan(1)
-    expect(Math.abs(band.left - (card.left + 1))).toBeLessThan(1)
-    expect(Math.abs(band.right - (card.right - 1))).toBeLessThan(1)
-    expect(band.height).toBe(4)
+    // The print's margin (plan 368), and the paper's own hairline.
+    const inset = 1 + parseFloat(getComputedStyle($('.prompt-card')).getPropertyValue('--card-rim'))
+    expect(Math.abs(band.bottom - (card.bottom - inset))).toBeLessThan(1)
+    expect(Math.abs(band.left - (card.left + inset))).toBeLessThan(1)
+    expect(Math.abs(band.right - (card.right - inset))).toBeLessThan(1)
+    expect(band.height).toBe(3)
     expect(ratio()).toBeCloseTo(0.375, 2)
     expect($('.card-band').getAttribute('aria-valuenow')).toBe('38')
     expect(getComputedStyle($('.card-band__fill')).backgroundColor).toBe(ink('--state-learning'))

@@ -103,7 +103,7 @@
   color: var(--text-secondary);
 }
 .exam-flag--on {
-  color: color-mix(in srgb, var(--warning) 60%, var(--text-primary));
+  color: color-mix(in srgb, var(--warning) 55%, var(--text-primary));
   border-color: color-mix(in srgb, var(--warning) 55%, transparent);
   background: color-mix(in srgb, var(--warning) 12%, transparent);
 }
@@ -1089,18 +1089,17 @@
 }
 .anl-uta__pick { width: 100%; }
 /* The song picked: its mark, its name over its length and kind, Changer
-   at its end. One step from its ground, as a field is (.field--page):
-   the surface on the desk's page, the page's own in a phone's sheet. */
+   at its end. A well in the page, as the field over it is
+   (.field--page), in a phone's sheet and on the desk's page alike. */
 .anl-uta__file {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
   min-width: 0;
   padding: var(--sp-3) var(--sp-1) var(--sp-3) var(--sp-4);
-  background: var(--sheet);
+  background: var(--well, var(--surface));
   border: 1px solid var(--surface-line);
   border-radius: var(--r-panel);
-  box-shadow: var(--sheet-shade);
 }
 .anl-sheet .anl-uta__file { background: var(--well, var(--bg-main)); }
 .anl-uta__mark {
@@ -2587,7 +2586,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   font-weight: 700;
   color: var(--text-secondary);
 }
-.onb-climb__rung--done { border-color: var(--accent2); background: var(--accent2); color: var(--text-on-fill); }
+.onb-climb__rung--done { border-color: var(--accent2); background: var(--leaf-fill); color: var(--text-on-fill); }
 .onb-climb__rung--at { border: 2.5px solid var(--accent2); color: var(--text-primary); }
 .onb-test__instructions { color: var(--text-secondary); font-size: 0.9rem; }
 .onb-test__escape {
@@ -2614,7 +2613,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   right: 12px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--accent2);
+  background: var(--leaf-fill);
   color: var(--text-on-fill);
   font-family: var(--font-display);
   font-size: 0.62rem;
@@ -2878,7 +2877,9 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --surface-radius: 8px;
   --paper-grain:    url('/skin/station/1/sumi.webp') 0 0 / 384px;
   --sheet-tone:     linear-gradient(180deg, #1b1f2d, #10121b);
-  --sheet:          var(--paper-grain), var(--sheet-tone);
+  /* ... over its own flat colour, which is what stands there if the
+     pictures never come, and what a guard or a forced palette reads. */
+  --sheet:          var(--paper-grain), var(--sheet-tone) var(--surface);
   --sheet-lip:      inset 0 1px 0 rgba(255, 240, 208, 0.1);
   --sheet-drop:     0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 28px -10px rgba(0, 0, 0, 0.62);
   --sheet-shade:    var(--sheet-lip), var(--sheet-drop);
@@ -3020,7 +3021,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   /* 金箔 — and where the choice is a small thing on a sheet, a chip or a
      segment, the gold is laid on whole, as leaf is on a screen (plan
      368): a wash of it was lost on dyed paper. */
-  --sel-leaf:       linear-gradient(180deg, rgba(255, 248, 220, 0.42), rgba(255, 248, 220, 0) 50%), linear-gradient(180deg, #eec974, #cb983a);
+  --sel-leaf:       linear-gradient(180deg, rgba(255, 248, 220, 0.42), rgba(255, 248, 220, 0) 50%), linear-gradient(180deg, #eec974, #cb983a) #dcb057;
   --sel-leaf-ink:   #20170a;
   --sel-leaf-edge:  inset 0 1px 0 #fff2c8, inset 0 0 0 1px rgba(110, 72, 8, 0.3), 0 3px 8px -3px rgba(0, 0, 0, 0.5);
 
@@ -3032,8 +3033,8 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --key-shade:      inset 0 1px 0 rgba(255, 240, 208, 0.2), inset 0 0 0 1px rgba(240, 224, 190, 0.13), 0 var(--key-foot) 0 var(--key-side), 0 12px 18px -6px rgba(0, 0, 0, 0.6);
   /* 天ぼかし — the bars are the band a printer wipes across the head of
      the sky, and the ground it comes back to at the foot (plan 368). */
-  --bar-head:       linear-gradient(180deg, #0a0c1b, #0d1024 70%, rgba(13, 16, 36, 0.92));
-  --bar-foot:       linear-gradient(180deg, #131a2c, #0a0d17);
+  --bar-head:       linear-gradient(180deg, #0a0c1b, #0d1024 70%) #0d1024;
+  --bar-foot:       linear-gradient(180deg, #131a2c, #0a0d17) #0f121d;
   --bar-line:       rgba(240, 210, 140, 0.22);
   /* What a docked foot stands on: the stage's own sky, come up under it,
      so a page scrolling past goes out behind it. */
@@ -3072,8 +3073,10 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   /* 摺 — a print: the sheet a card is. The line's pigment wiped down from
      its head, a lamp's warmth on the paper, and the margin a print keeps
      (--card-rim from its edge). */
-  --print-ground:   linear-gradient(180deg, #1a2133, #151a2a 60%, #111525);
+  --print-ground:   linear-gradient(180deg, #1a2133, #151a2a 60%, #111525) var(--bg-card);
   --print-glow:     radial-gradient(80% 46% at 50% 46%, rgba(255, 214, 140, 0.1), rgba(255, 214, 140, 0) 74%);
+  /* the lamp's warmth on the character itself, by night */
+  --specimen-glow:  0 0 34px rgba(255, 214, 140, 0.16);
   --print-shade:    inset 0 1px 0 rgba(255, 240, 208, 0.18), 0 2px 3px rgba(0, 0, 0, 0.5), 0 26px 44px -18px rgba(0, 0, 0, 0.8);
   --card-rim:       10px;
   --r-print:        6px;
@@ -3083,7 +3086,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
      panel round it. The paper, and a shade short enough for a button. */
   --slip:           var(--sheet);
   --slip-shade:     inset 0 1px 0 rgba(255, 240, 208, 0.1), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --door-ground:    linear-gradient(180deg, #1a1e2c, #10131d);
+  --door-ground:    linear-gradient(180deg, #1a1e2c, #10131d) #151824;
   --door-shade:     inset 0 1px 0 rgba(255, 240, 208, 0.12), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
   --paper-card:     var(--sheet);
   --well-line:      rgba(240, 224, 190, 0.14);
@@ -3091,6 +3094,31 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
      is written in. By day the sky is indigo up there, so it is cream. */
   --sky-ink:        #f4ecdc;
   --sky-ink-soft:   #bcb19c;
+  /* what the day's sky asks for and the night's does not: a share not yet
+     met on a bar over it, how much of a line's pigment its stripe keeps,
+     and the ink of a track written on it (its own part's by night) */
+  --sky-new:        #cbc0ab;
+  --stripe-k:       100%;
+  --track-ink:      initial;
+  /* What a state says on a bar, in words: the bars are dark in both
+     themes and the day's own states are inks for paper. */
+  --panel-ok:       var(--success);
+  --panel-warn:     var(--warning);
+  --panel-bad:      color-mix(in srgb, var(--danger) 48%, var(--text-on-panel));
+  --panel-medal:    color-mix(in srgb, var(--medal-gold) 70%, var(--text-on-panel));
+  /* gold a dark ink is read on: the day's --accent2 is an ink for paper */
+  --leaf-fill:      var(--accent2);
+  --leaf-fill-ink:  var(--text-on-fill);
+  /* how much of a line's pigment its cues keep on the board, which is the
+     bars' dark in both themes */
+  --board-k:        70%;
+  /* what is written on a pigment used as a fill: the ground's own dark by
+     night, paper by day; and on the danger's, which is deep in both */
+  --on-ink:         var(--bg-main);
+  --on-danger:      #fffaf0;
+  /* a caption written under a print's wipe, and a mark's number on a print */
+  --wipe-ink:       var(--text-primary);
+  --mark-bad:       color-mix(in srgb, var(--danger) 48%, var(--text-primary));
   --sky-line:       #3b3a3d;
   --well-shade:     inset 0 2px 5px rgba(0, 0, 0, 0.45);
 
@@ -3425,25 +3453,34 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --key-ink:        #1d1810;
   --key-side:       #cbb88d;
   --key-shade:      inset 0 1px 0 #fff, inset 0 0 0 1px rgba(120, 92, 40, 0.28), 0 var(--key-foot) 0 var(--key-side), 0 12px 16px -8px rgba(24, 44, 84, 0.45);
-  --bar-head:       linear-gradient(180deg, #14294f, #1c3669);
-  --bar-foot:       linear-gradient(180deg, #234777, #152b50);
+  --bar-head:       linear-gradient(180deg, #14294f, #1c3669) #1b3258;
+  --bar-foot:       linear-gradient(180deg, #234777, #152b50) #1b3258;
   --bar-line:       rgba(255, 231, 166, 0.3);
   --foot-ground:    linear-gradient(180deg, transparent, #f1e8d4 var(--sp-6));
   --print-margin:   rgba(120, 88, 34, 0.36);
-  --print-ground:   radial-gradient(110% 80% at 50% 40%, #fffbf1, #faf2e1 58%, #f1e6cd);
+  --print-ground:   radial-gradient(110% 80% at 50% 40%, #fffbf1, #faf2e1 58%, #f1e6cd) var(--bg-card);
   --print-glow:     linear-gradient(transparent, transparent);
+  --specimen-glow:  none;
   --print-shade:    0 1px 2px rgba(40, 50, 80, 0.2), 0 24px 40px -20px rgba(24, 44, 84, 0.55);
-  --line-grade:     24%;
+  --line-grade:     21%;
   --basics-ink:     #5c523f;
-  --plate-wash:     linear-gradient(180deg, color-mix(in srgb, var(--line-vocab) 40%, transparent), color-mix(in srgb, var(--line-vocab) 8%, transparent) 26%, transparent 46%);
+  --plate-wash:     linear-gradient(180deg, color-mix(in srgb, var(--line-vocab) 34%, transparent), color-mix(in srgb, var(--line-vocab) 8%, transparent) 26%, transparent 46%);
   --sheet-seam:     rgba(120, 92, 40, 0.25);
   --seal-k:         84%;
   --well:           #fffdf7;
   --slip-shade:     inset 0 1px 0 #fff, 0 2px 5px rgba(24, 44, 84, 0.2);
-  --door-ground:    linear-gradient(180deg, #1f3a66, #14264a);
+  --door-ground:    linear-gradient(180deg, #1f3a66, #14264a) #1a3058;
   --well-line:      rgba(120, 92, 40, 0.34);
   --sky-ink:        #fffaf0;
   --track-ink:      var(--sky-ink);
+  --panel-ok:       #a9cf90;
+  --panel-warn:     #e6c070;
+  --panel-bad:      #f0ab9c;
+  --panel-medal:    #e8c67a;
+  --leaf-fill:      #cf9c3d;
+  --board-k:        52%;
+  --on-ink:         #fffaf0;
+  --text-on-panel-soft: #c9bea7;
   --sky-new:        #e9e0cc;
   --sky-ink-soft:   #dfe6f0;
   --sky-line:       rgba(255, 250, 240, 0.34);
@@ -3561,7 +3598,6 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
    rule to mean what it says: with only 500 and 700 loaded, CSS font
    matching resolves an unstyled 400 up to 500 and every default string
    silently gains weight. */
-html { background: var(--bg-main); }
 html, body, #root {
   color: var(--text-primary);
   font-family: var(--font-display);
@@ -3604,8 +3640,6 @@ html, body { height: 100%; }
 }
 :root[data-theme="light"] .view__print { background-image: var(--view-day); }
 .view::after { content: ''; background: var(--view-wash); }
-:root[data-chrome="stage"] { --foot-ground: linear-gradient(180deg, transparent, #101a34 var(--sp-5)); }
-:root[data-theme="light"][data-chrome="stage"] { --foot-ground: linear-gradient(180deg, transparent, #dde2e4 var(--sp-5)); }
 @keyframes view-in { from { opacity: 0; } }
 /* A stage is for reading: the sky alone, held close, and washed. */
 :root[data-chrome="stage"] .view__print { background-position: 50% 0; background-size: auto 215%; }
@@ -3973,7 +4007,7 @@ button:focus-visible {
 .platform-card:hover .platform-card__no,
 .platform-card:focus-visible .platform-card__no {
   background: var(--rail);
-  color: var(--bg-main);
+  color: var(--on-ink);
 }
 .platform-card__service {
   font-family: var(--font-display);
@@ -4590,7 +4624,10 @@ textarea:focus-visible {
 }
 :root[data-chrome="stage"] {
   --dock-bottom: calc(var(--lvlbar-h) + var(--safe-bottom));
+  /* What rises under a foot that a page scrolls behind: the stage's sky. */
+  --foot-ground: linear-gradient(180deg, transparent, #101a34 var(--sp-5));
 }
+:root[data-theme="light"][data-chrome="stage"] { --foot-ground: linear-gradient(180deg, transparent, #dde2e4 var(--sp-5)); }
 
 /* ── the frame ── */
 .phone {
@@ -4724,9 +4761,9 @@ textarea:focus-visible {
   /* The state's ink is said on the bar, whose ground is sumi in both
      themes: washi's own green and amber are made for paper and read 3:1
      on it, so there they are lifted toward the panel's ink (below). */
-  --st-ok: var(--success);
-  --st-warn: var(--warning);
-  --st-bad: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel));
+  --st-ok: var(--panel-ok);
+  --st-warn: var(--panel-warn);
+  --st-bad: var(--panel-bad);
   --hud-gold: var(--gate-gold-lit);
   position: sticky;
   top: 0;
@@ -4743,10 +4780,6 @@ textarea:focus-visible {
    The goal at the start, on two lines of words; what the learner carries
    at the end, the balance and the level on its plate; and the bar's own
    foot, filled to the share done, which is the chrome's edge as well. */
-:root[data-theme="light"] .hud {
-  --st-ok: color-mix(in srgb, var(--success) 60%, var(--text-on-panel));
-  --st-warn: color-mix(in srgb, var(--warning) 70%, var(--text-on-panel));
-}
 .hud__st--ahead,
 .hud__st--onTime { --st-ink: var(--st-ok); }
 .hud__st--slightlyBehind { --st-ink: var(--st-warn); }
@@ -7384,11 +7417,9 @@ textarea:focus-visible {
   --surface-line: var(--sky-line);
   color: var(--text-primary);
 }
-/* and so is a deck's bar, its unlearned part in the cream */
-:root[data-theme="light"] .deck-progress__bar { --state-new: var(--sky-new); }
-/* and its line of pigment is lifted off the indigo it runs across */
-:root[data-theme="light"] .bar__stripe { --stripe-ink: color-mix(in srgb, var(--line-color) var(--stripe-k), var(--sky-ink)); }
+/* and a line of pigment is lifted off the indigo it runs across */
 .bar--register .bar__stripe { height: 1px; background: var(--surface-line); }
+:root[data-theme="light"] .bar__stripe { --stripe-ink: color-mix(in srgb, var(--line-color) var(--stripe-k), var(--sky-ink)); }
 
 /* ── 運賃表示 — the level bar on a run ──────────────────────
    components/chrome/LevelBar.jsx. The stage frame takes the HUD away,
@@ -7600,7 +7631,7 @@ textarea:focus-visible {
 .run-floor__bal b { font-size: var(--fs-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
 .run-floor__bal .ofr-wave { color: var(--text-on-panel-soft); }
 .run-floor__bal--low,
-.run-floor__bal--low .ofr-wave { color: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+.run-floor__bal--low .ofr-wave { color: var(--panel-bad); }
 /* The fare rises off the run's figure, as the bar's did off its XP. */
 .run-floor__fare { left: auto; right: 100%; margin-left: 0; margin-right: var(--sp-2); }
 @media (prefers-reduced-motion: reduce) {
@@ -9338,7 +9369,6 @@ textarea:focus-visible {
 /* The board's tabs (.bz__head): the segment with no box, no wash. */
 .bz__seg { border: 0; border-radius: 0; background: transparent; }
 .bz__seg .seg__opt { border-left: 0; }
-.bz__seg .seg__opt:not(.seg__opt--on) { background: transparent; }
 
 @media (max-width: 560px) {
   .seg { margin-left: 0; }
@@ -10801,7 +10831,7 @@ textarea:focus-visible {
   gap: 0;
   align-items: center;
   width: 100%;
-  padding: var(--sp-4) var(--sp-5) var(--sp-4) 9px;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-3);
   background: none;
   border: none;
   border-radius: 0;
@@ -10839,8 +10869,6 @@ textarea:focus-visible {
    unchanged. (The name's and the stripe's fades sit after their own
    rules, below.) */
 .plate--off .plate__roundel { opacity: 0.55; }
-.plate:has(.plate__head:hover) .plate__roundel,
-.plate:has(.plate__head:focus-visible) .plate__roundel { filter: brightness(1.12); }
 .plate .plate__roundel {
   justify-self: center;
   width: 44px;
@@ -10853,6 +10881,8 @@ textarea:focus-visible {
     0 0 0 4px rgba(255, 248, 230, 0.35),
     0 4px 10px rgba(0, 0, 0, 0.35);
 }
+.plate:has(.plate__head:hover) .plate__roundel,
+.plate:has(.plate__head:focus-visible) .plate__roundel { filter: brightness(1.12); }
 .plate__names { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-inline-start: 20px; }
 .plate__title {
   min-width: 0;
@@ -10888,7 +10918,6 @@ textarea:focus-visible {
    a plate that is already the door. The state's ink carries it. */
 .plate__due {
   display: grid;
-  align-items: baseline;
   gap: var(--sp-1);
   padding: 0;
   color: var(--sel-ink);
@@ -10898,7 +10927,7 @@ textarea:focus-visible {
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  justify-items: end;
+  place-items: baseline end;
 }
 .plate__due__unit {
   font-family: var(--font-display);
@@ -11021,7 +11050,6 @@ textarea:focus-visible {
   background: var(--slip);
   box-shadow: var(--slip-shade);
 }
-.bzp > .bzp__line { flex: none; align-self: center; }
 /* And a block of controls: a sheet of its own. */
 .settings .slip,
 .settings .stg-foot,
@@ -11314,10 +11342,6 @@ textarea:focus-visible {
   cursor: pointer;
   transition: color 0.15s ease;
 }
-.lrn-shelf__door:hover,
-.lrn-shelf__door:focus-visible,
-.lrn-page__door:hover,
-.lrn-page__door:focus-visible { color: var(--text-primary); filter: none; }
 /* On the view, a door is a slip of its own. */
 .lrn-shelf__door {
   padding: 0 var(--sp-5);
@@ -11327,6 +11351,10 @@ textarea:focus-visible {
   box-shadow: var(--sheet-shade);
   color: var(--text-primary);
 }
+.lrn-shelf__door:hover,
+.lrn-shelf__door:focus-visible,
+.lrn-page__door:hover,
+.lrn-page__door:focus-visible { color: var(--text-primary); filter: none; }
 
 /* ── 引き上げ — the line's sheet (plan 291) ──
    Every line a page, the one raised in view, the next a swipe away, on
@@ -11646,9 +11674,7 @@ textarea:focus-visible {
   flex-direction: column;
   gap: var(--sp-5);
   min-width: 0;
-}
-/* A unit's head and its lists stand on the view: one sheet for all of it. */
-.bsc-unit {
+  /* Its head and its lists stand on the view: one sheet for all of it. */
   padding: var(--unit-pad);
   border-radius: var(--r-panel);
   background: var(--slip);
@@ -12147,7 +12173,7 @@ textarea:focus-visible {
   color: var(--text-on-fill);
   box-shadow: var(--gate-drop);
   transition: transform 0.15s ease, color 270ms ease;
-  --gate-drop: 0 6px 14px rgba(90, 64, 20, 0.32), 0 1px 2px rgba(60, 40, 10, 0.3);
+  --gate-drop: 0 3px 0 #7c5613, 0 16px 24px -10px rgba(0, 0, 0, 0.65);
 }
 .btn-depart--gate::before {
   content: "";
@@ -12156,10 +12182,12 @@ textarea:focus-visible {
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(180deg, var(--gate-gold-crest) 0%, var(--gate-gold-lit) 45%, var(--gate-gold) 100%);
+  background: var(--metal);
+  /* Struck: a lit lip, the die's edge, and a thin ring of the metal inside. */
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 214, 0.55),
-    inset 0 -2px 3px rgba(120, 80, 20, 0.25);
+    inset 0 1px 0 #fff4cf,
+    inset 0 0 0 1px rgba(110, 72, 8, 0.4),
+    inset 0 0 0 4px rgba(255, 240, 190, 0.24);
   transition: opacity 270ms ease;
 }
 .btn-depart--gate .btn-depart__jp { grid-column: 2; text-align: center; }
@@ -12600,6 +12628,7 @@ button.cstrip__row {
    be one. */
 .char-display {
   font-family: var(--char-font, var(--font-jp));
+  text-shadow: var(--specimen-glow);
   /* --char-size is a CEILING, not a size. The rung sets ONE NOWRAP
      LINE, so this box's min-content width is the whole word -- and a
      flex item is sized to fit its content, not to its parent, so in a
@@ -12767,7 +12796,7 @@ button.cstrip__row {
 /* Graded. The ring fills — the same "this one is live" move a
    platform card's roundel makes on hover. */
 .mcq-row--correct { --mcq-color: var(--success); }
-.mcq-row--wrong   { --mcq-color: var(--danger); }
+.mcq-row--wrong   { --mcq-color: var(--danger); --on-ink: var(--on-danger); }
 .mcq-row--correct,
 .mcq-row--wrong {
   /* A meaning answered says all its glosses (MCQGrid's `glosses`). */
@@ -12781,7 +12810,7 @@ button.cstrip__row {
 .mcq-row--wrong .mcq-row__index {
   background: var(--mcq-color);
   border-color: var(--mcq-color);
-  color: var(--bg-main);
+  color: var(--on-ink);
 }
 .mcq-row--correct .mcq-row__text,
 .mcq-row--wrong .mcq-row__text { color: var(--mcq-color); }
@@ -12814,7 +12843,7 @@ button.cstrip__row {
 .mcq-row--selected .mcq-row__index {
   background: var(--mcq-color);
   border-color: var(--mcq-color);
-  color: var(--bg-main);
+  color: var(--on-ink);
 }
 .mcq-row--selected:not(:disabled):hover,
 .mcq-row--selected:not(:disabled):focus-visible {
@@ -13762,6 +13791,9 @@ button.cstrip__row {
   background: var(--surface-line);
 }
 
+/* By day it runs on the indigo of the sky: its unlearned part is cream. */
+:root[data-theme="light"] .deck-progress__bar { --state-new: var(--sky-new); }
+
 .deck-progress__segment { height: 100%; }
 
 .deck-progress__legend {
@@ -13817,7 +13849,6 @@ button.cstrip__row {
   border-radius: var(--r-panel);
   box-shadow: var(--sheet-shade);
 }
-.deck-identity__roundel { color: color-mix(in srgb, var(--line-color) 60%, var(--text-primary)); }
 /* --sp-1 between the name and its figures: at line-height 1.2 the
    caption sat on the serif's baseline and the two read as one
    wrapped line rather than as a name and its meta. */
@@ -14413,7 +14444,6 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
   color: var(--text-secondary);
   text-align: center;
 }
-:root[data-theme="light"] .stage > .timer > .timer__label { color: var(--sky-ink); }
 /* The reading pace's chip keeps its figures one width as it turns. */
 .pace-chip { font-variant-numeric: tabular-nums; }
 /* A clock carrying a control at its end (the reading pace's chip,
@@ -14430,6 +14460,8 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
    bar's end and the gap, neither of which takes a press. */
 .timer--aside { position: relative; }
 .timer--aside > .timer__label { padding-inline: calc(var(--sp-9) + var(--sp-3)); }
+/* On a run by day it stands on the indigo of the sky. */
+:root[data-theme="light"] .stage > .timer > .timer__label { color: var(--sky-ink); }
 .timer--aside > .pace-chip,
 .timer--aside > .roll-chip {
   position: absolute;
@@ -14640,7 +14672,7 @@ button.card-row__body:focus-visible { background: var(--bg-card-hover); filter: 
 .clip-player__play:hover:not(:disabled),
 .clip-player__play:focus-visible:not(:disabled) {
   background: var(--line-color, var(--accent));
-  color: var(--bg-main);
+  color: var(--on-ink);
 }
 .clip-player__body {
   display: flex;
@@ -15530,7 +15562,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   line-height: 1.2;
   letter-spacing: var(--tr-caption);
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--wipe-ink, var(--text-secondary));
 }
 .pcard-tag__jp {
   font-family: var(--font-jp);
@@ -15780,9 +15812,9 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   width: 16px;
   height: 16px;
   margin-inline-start: 2px;
-  border: 1px solid color-mix(in srgb, var(--danger) 60%, var(--text-primary));
+  border: 1px solid var(--mark-bad);
   border-radius: var(--r-pill);
-  color: color-mix(in srgb, var(--danger) 60%, var(--text-primary));
+  color: var(--mark-bad);
   font-family: var(--font-display);
   font-size: var(--fs-caption-xs);
   font-weight: 700;
@@ -16367,8 +16399,8 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
    competing with the card's own content for attention. */
 .reveal-actions {
   position: absolute;
-  top: 18px;
-  left: 18px;
+  top: 16px;
+  left: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -17091,7 +17123,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   white-space: nowrap;
   color: var(--key-ink);
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  --key-foot: 4px;
+  --key-foot: var(--sp-1);
   box-shadow: var(--key-shade);
 }
 .hint-key:hover { filter: none; }
@@ -19579,7 +19611,6 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
 /* The shelf's card (canvas Decks): the type's glyph in a roundel on
    the lead, today's due count in the warning ink, the count aside. */
 .deck-card__lead { width: 58px; padding-left: var(--sp-4); }
-.deck-card__glyph { color: color-mix(in srgb, var(--line-color) 60%, var(--text-primary)); }
 .deck-card__aside { min-width: 70px; }
 .deck-card__due { color: color-mix(in srgb, var(--warning) 55%, var(--text-primary)); font-weight: 700; }
 
@@ -20654,7 +20685,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   font-size: 14px;
   padding: 10px 20px;
 }
-.study-level-btn--active { background: var(--accent2); color: var(--text-on-fill); }
+.study-level-btn--active { background: var(--leaf-fill); color: var(--text-on-fill); }
 
 .study-drawing-toggle {
   background: var(--bg-card);
@@ -23545,6 +23576,7 @@ button.syllabary-cell:focus-visible {
   inherits: false;
 }
 html {
+  background: var(--bg-main);
   scrollbar-gutter: stable;
   /* The gutter's one cost: it is outside every fixed box, painted in
      the page's own ground, so no scene can reach it. The ticket gate
@@ -24292,12 +24324,12 @@ html {
    enji does not (2.6:1 raw), so its ink is the pigment mixed toward
    the panel ink — guard 4 holds all four. */
 .jour-st--onTime,
-.jour-st--ahead          { --jour-st: var(--success); --jour-st-ink: var(--success); }
-.jour-st--slightlyBehind { --jour-st: var(--warning); --jour-st-ink: var(--warning); }
+.jour-st--ahead          { --jour-st: var(--success); --jour-st-ink: var(--panel-ok); }
+.jour-st--slightlyBehind { --jour-st: var(--warning); --jour-st-ink: var(--panel-warn); }
 .jour-st--delayed,
 .jour-st--suspended {
   --jour-st: var(--danger);
-  --jour-st-ink: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel));
+  --jour-st-ink: var(--panel-bad);
 }
 
 /* ── The front's one-line footer ─────────────────────────────
@@ -25120,7 +25152,7 @@ form.stage__foot > .btn-primary {
 .bz-num { text-box: trim-both cap alphabetic; }
 /* The metal is the ring; the figure inside is the metal mixed toward
    the panel ink — bronze alone measured 2.83:1 on sumi in light theme. */
-.leaderboard-row__rank--gold { color: color-mix(in srgb, var(--medal-gold) 70%, var(--text-on-panel)); box-shadow: inset 0 0 0 1.5px var(--medal-gold); }
+.leaderboard-row__rank--gold { color: var(--panel-medal); box-shadow: inset 0 0 0 1.5px var(--medal-gold); }
 .leaderboard-row__rank--silver { color: color-mix(in srgb, var(--medal-silver) 70%, var(--text-on-panel)); box-shadow: inset 0 0 0 1.5px var(--medal-silver); }
 .leaderboard-row__rank--bronze { color: color-mix(in srgb, var(--medal-bronze) 55%, var(--text-on-panel)); box-shadow: inset 0 0 0 1.5px var(--medal-bronze); }
 .leaderboard-row__name {
@@ -25418,7 +25450,7 @@ form.stage__foot > .btn-primary {
   color: var(--text-primary);
   cursor: pointer;
 }
-.bzp__line { margin: 0; text-align: center; font-size: var(--fs-caption); color: var(--text-secondary); }
+.bzp__line { flex: none; align-self: center; margin: 0; text-align: center; font-size: var(--fs-caption); color: var(--text-secondary); }
 /* The foot as F2, the owner's pick of the canvas's "le pied du
    classement". The learner's card: their place in large figures, on the
    pass's rail, and what it takes -- under a division's list on the
@@ -25581,7 +25613,7 @@ form.stage__foot > .btn-primary {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.status-sheet__error { margin: 0; color: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+.status-sheet__error { margin: 0; color: var(--panel-bad); }
 
 /* ── 路線別 — the statistics, line by line (plans 085, 138) ──
    The strip — a hairline lattice of four figures, retention with its
@@ -25727,7 +25759,7 @@ form.stage__foot > .btn-primary {
   padding: var(--sp-4) var(--sp-5) var(--sp-5);
   background: var(--sheet);
   border: 1px solid var(--surface-line);
-  border-bottom: 3px solid var(--line-color);
+  border-bottom: 4px solid var(--line-color);
   border-radius: var(--r-panel);
   box-shadow: var(--sheet-shade);
 }
@@ -27250,12 +27282,15 @@ button.svc-row:focus-visible { filter: none; border-color: var(--surface-line); 
 /* A row's sample is the words that tell its language from the others
    (`languageSample`: Agregar beside Spain's Añadir, plan 303). The
    widest row, Español (Latinoamérica) and Agregar, needs about 286px, as
-   measured here: a 360px phone's row (318) holds it, a 320px phone's
-   (278) does not. The words never break onto a second line (nowrap,
-   above); below 300, a few percent over the measure so that a font set
-   a little wider never cuts a word short, they go, since the name
-   already says the language, and the name keeps its one line. */
+   measured here, and 278 with the row's own ends drawn in: a 360px
+   phone's row, on its sheet (294, plan 368), holds it so, a 320px phone's
+   (254) does not. The words never break onto a second line (nowrap,
+   above); below that they go, since the name already says the language,
+   and the name keeps its one line. */
 @container (max-width: 299px) {
+  .lang-pick { padding-inline: var(--sp-3); }
+}
+@container (max-width: 277px) {
   .lang-pick__sample { display: none; }
 }
 
@@ -28226,7 +28261,7 @@ button.brd-stn { cursor: pointer; }
   line-height: normal;
 }
 .brd-stn__ring--jp { font-family: var(--font-jp); font-size: var(--fs-lead); line-height: 1; }
-.brd-stn--known .brd-stn__ring { border-color: var(--accent2); background: var(--accent2); color: var(--text-on-fill); }
+.brd-stn--known .brd-stn__ring { border-color: var(--accent2); background: var(--leaf-fill); color: var(--text-on-fill); }
 .brd-stn--ride .brd-stn__ring { border-color: var(--accent2); }
 .brd-stn--on .brd-stn__ring {
   border: 4px solid var(--accent2);
@@ -28707,7 +28742,7 @@ button.brd-stn { cursor: pointer; }
   flex-direction: column;
   background: var(--sheet);
   border: 1px solid var(--surface-line);
-  border-bottom: 3px solid var(--line-color);
+  border-bottom: 4px solid var(--line-color);
   border-radius: var(--r-card);
   overflow: hidden;
   box-shadow: var(--sheet-shade);
@@ -29258,7 +29293,7 @@ button.brd-stn { cursor: pointer; }
   line-height: 1;
   color: var(--text-secondary);
 }
-.tour-guess--sel .tour-guess__key { background: var(--sel-ink); border-color: var(--sel-ink); color: var(--bg-main); }
+.tour-guess--sel .tour-guess__key { background: var(--sel-ink); border-color: var(--sel-ink); color: var(--on-ink); }
 .tour-guess--ok .tour-guess__key { border-color: var(--success); color: color-mix(in srgb, var(--success) 70%, var(--text-primary)); }
 .tour-guess--no .tour-guess__key { border-color: var(--rating-wrong); }
 .tour-guess__text { flex: 1; min-width: 0; text-wrap: pretty; }
@@ -29347,7 +29382,7 @@ button.brd-stn { cursor: pointer; }
   border-radius: var(--r-plate);
   background: var(--plate-white);
   color: var(--plate-ink);
-  border-bottom: 3px solid var(--line-color);
+  border-bottom: 4px solid var(--line-color);
 }
 .tour-plate__name { font-family: var(--font-jp); font-size: var(--fs-title); font-weight: 700; line-height: 1.6; }
 .tour-plate__name rt,
@@ -29921,7 +29956,7 @@ button.brd-stn { cursor: pointer; }
   padding-block: var(--sp-3);
 }
 .gt-board {
-  --gt-now: color-mix(in srgb, var(--line-color) 70%, var(--text-on-panel));
+  --gt-now: color-mix(in srgb, var(--line-color) var(--board-k), var(--text-on-panel));
   --gt-ground: var(--bg-panel);
   position: relative;
   width: min(100cqw, 100cqh, 360px);
@@ -30818,8 +30853,8 @@ button.brd-stn { cursor: pointer; }
   color: var(--text-on-panel);
 }
 .guide-callout__next {
-  background: var(--accent2);
-  color: var(--bg-panel);
+  background: var(--leaf-fill);
+  color: var(--leaf-fill-ink);
   border: 1px solid transparent;
 }
 .guide-callout__next:hover {
@@ -30892,7 +30927,7 @@ button.brd-stn { cursor: pointer; }
   /* The digit centred on its ink, not on the font's box: the display
      face's box sits it a hair low in a 22px roundel. */
   text-box: trim-both cap alphabetic;
-  color: var(--bg-main);
+  color: var(--on-ink);
 }
 .anl-part {
   padding: 0 var(--sp-2);
@@ -33396,7 +33431,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   color: var(--text-secondary);
 }
 .exam-miss__b--right { border: 2px solid var(--success); color: color-mix(in srgb, var(--success) 60%, var(--text-primary)); }
-.exam-miss__b--got { background: var(--success); border-color: var(--success); color: var(--bg-main); }
+.exam-miss__b--got { background: var(--success); border-color: var(--success); color: var(--on-ink); }
 .exam-miss__b--x { background: var(--danger); border-color: var(--danger); color: var(--text-on-panel); }
 .exam-miss__blank {
   margin-left: var(--sp-2);
@@ -35227,6 +35262,8 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   gap: var(--sp-3);
   padding: var(--sp-5) var(--sp-3);
   border-radius: var(--r-identity);
+  background: var(--slip);
+  box-shadow: var(--slip-shade);
 }
 .tkb-slot::before {
   content: "";
@@ -35248,7 +35285,6 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tkb-foot { flex: none; }
 .tkb-foot .btn-depart--gate { width: 100%; }
 .tkb-status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); text-align: center; color: var(--text-secondary); }
-.tkb-slot { background: var(--slip); box-shadow: var(--slip-shade); }
 
 /* ── 週報 · 月報 — the recap (plan 345) ──────────────────────────────
    Profile › Recap: one card holding the two switches (the period, the
@@ -35933,7 +35969,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-4);
   padding: var(--sp-5) var(--sp-6) var(--sp-4);
-  border-bottom: 3px solid var(--line-color);
+  border-bottom: 4px solid var(--line-color);
 }
 .kaiwa-ticket__place {
   font-family: var(--font-jp);
@@ -36028,7 +36064,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   gap: var(--sp-4);
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-plate) var(--r-plate) 0 0;
-  border-bottom: 3px solid var(--line-color);
+  border-bottom: 4px solid var(--line-color);
 }
 .kaiwa-route__place {
   flex: none;
@@ -36342,7 +36378,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .tdy-gaterow { display: flex; align-items: stretch; gap: var(--sp-3); }
 .tdy-gaterow > .btn-depart--gate { flex: 1 1 auto; min-width: 0; }
 .pvp-key {
-  --gate-drop: 0 6px 14px rgba(90, 64, 20, 0.32), 0 1px 2px rgba(60, 40, 10, 0.3);
+  --gate-drop: 0 3px 0 #7c5613, 0 16px 24px -10px rgba(0, 0, 0, 0.65);
   --pvp-key-face: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--bg-panel) 86%, var(--gate-gold-lit)) 0%, var(--bg-panel) 70%);
   --pvp-key-rim: linear-gradient(180deg, var(--gate-gold-crest) 0%, var(--gate-gold-lit) 45%, var(--gate-gold) 100%);
   position: relative;
@@ -37744,7 +37780,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --unit-pad: 0;
   --unit-shade: none;
   --slip-r: 0;
+  --specimen-glow: none;
   --track-ink: initial;
+  --panel-ok: var(--success);
+  --panel-warn: var(--warning);
+  --panel-bad: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel));
+  --panel-medal: color-mix(in srgb, var(--medal-gold) 70%, var(--text-on-panel));
+  --leaf-fill: var(--accent2);
+  --leaf-fill-ink: var(--bg-panel);
+  --board-k: 70%;
+  --on-ink: var(--bg-main);
+  --on-danger: var(--bg-main);
+  --wipe-ink: initial;
+  --mark-bad: color-mix(in srgb, var(--danger) 60%, var(--text-primary));
   --plate-white: #f3f2ef;
   --key-ink: var(--text-primary);
   --index-line: initial;
@@ -38139,7 +38187,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   box-shadow: 0 0 0 1px #5c9400, inset 0 1px 0 #fff, inset 0 -3px 5px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(120, 220, 10, 0.4);
   color: var(--text-on-fill);
 }
-:root[data-skin="dream"] .tab__due { top: 0; font-size: var(--fs-caption); line-height: 1.35; }
+:root[data-skin="dream"] .tab__due { top: 0; border: 1px solid transparent; font-size: var(--fs-caption); line-height: 1.35; }
 /* The two doors (plan 361): the goal's second line in dots, the level on
    a plate of the bar's own glass, by day of milk. */
 :root[data-skin="dream"] .psh { --psh-gold: var(--accent2); }
@@ -38615,7 +38663,6 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   font-size: var(--fs-sm);
   font-weight: 700;
 }
-:root[data-skin="dream"] .card-transition:has(.prompt-card--footed) ~ .stage-mark { top: calc(14px + var(--sp-3)); right: calc(12px + var(--sp-4)); }
 :root[data-skin="dream"] .card-transition:has(.prompt-card--footed) ~ .card-band {
   inset-inline: 18px;
   bottom: 11px;
@@ -38634,6 +38681,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   box-shadow: none;
   color: color-mix(in srgb, var(--stage-ink) 65%, var(--text-primary));
 }
+:root[data-skin="dream"] .card-transition:has(.prompt-card--footed) ~ .stage-mark { top: calc(14px + var(--sp-3)); right: calc(12px + var(--sp-4)); }
 :root[data-skin="dream"] .card-transition ~ .stage-mark--new { color: var(--text-secondary); }
 :root[data-skin="dream"] .flashcard__hint { font-size: var(--fs-body); letter-spacing: 0.04em; }
 :root[data-skin="dream"] .prompt-card--footed .reveal-actions { top: calc(14px + var(--sp-3)); left: calc(12px + var(--sp-3)); }
@@ -39541,6 +39589,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* The bars' shadows and the foot's, kept inside the screen: past its sides they
    were a second sheet each. */
 :root[data-skin="dream"][data-lake] .hud { clip-path: inset(0 0 -60px); }
+:root[data-skin="dream"] .tabbar { border-top-color: var(--chrome-edge); }
 :root[data-skin="dream"][data-lake] .tabbar { clip-path: inset(-60px 0 0); }
 :root[data-skin="dream"] .tdy--print .tdy__foot { clip-path: inset(-60px calc(-1 * var(--sp-5)) 0); }
 /* The halo is still, on the sheet of the disc over it; the light round it breathes. */
@@ -39730,10 +39779,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    share: the plate's block and its big figure, the graded stripe, the
    seals. Here they are what they were. */
 :root[data-skin="dream"] .prc-group__cap { line-height: inherit; }
-:root[data-skin="dream"] .tabbar { border-top-color: var(--chrome-edge); }
 :root[data-skin="dream"] :is(.lvlbar, .run-floor) { border-top: 0; }
 :root[data-skin="dream"] :is(.tab--on, .tab--on .tab__cap) { color: var(--text-on-panel); }
-:root[data-skin="dream"] .tab__due { border: 1px solid transparent; }
 :root[data-skin="dream"] .bar:not(.bar--register) > .bar__stripe { height: 2px; background: var(--line-color); }
 :root[data-skin="dream"] :is(.plate__names, .plate__aside) { padding-inline-start: 0; }
 :root[data-skin="dream"] .exam-st__glyph { border: 2px solid var(--line-exam); background: none; box-shadow: none; color: color-mix(in srgb, var(--line-exam) 65%, var(--text-primary)); }
@@ -39793,7 +39840,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      and the rail says the same thing (chrome.desktop.test compares
      them). */
   .desk-rail {
-    --chrome-edge: color-mix(in srgb, var(--text-on-panel) 22%, var(--burger-menu-border));
+    --chrome-edge: var(--bar-line);
     position: fixed;
     inset-block: 0;
     left: 0;
@@ -40034,9 +40081,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-gate__due {
     flex: none;
     padding: 0 var(--sp-2);
-    border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent);
+    border: 1px solid color-mix(in srgb, var(--panel-warn) 55%, transparent);
     border-radius: var(--r-pill);
-    color: var(--warning);
+    color: var(--panel-warn);
     font-size: var(--fs-caption-xs);
     letter-spacing: 0;
     line-height: 1.5;
@@ -40251,7 +40298,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 -5px 10px rgba(0, 0, 0, 0.4), 0 -1px 2px rgba(0, 0, 0, 0.5);
     color: var(--text-on-panel);
   }
-  .desk-holder--low .desk-holder__case { border-color: color-mix(in srgb, var(--warning) 70%, transparent); }
+  .desk-holder--low .desk-holder__case { border-color: color-mix(in srgb, var(--panel-warn) 70%, transparent); }
   .desk-holder--out .desk-holder__case { border-color: color-mix(in srgb, var(--danger) 70%, var(--text-on-panel)); }
   .desk-holder__lv,
   .desk-holder__cr,
@@ -40302,20 +40349,20 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     padding: var(--sp-2) var(--sp-3);
   }
   .desk-holder__st {
-    --st-ink: var(--success);
+    --st-ink: var(--panel-ok);
     border-left: 1px solid rgba(255, 255, 255, 0.07);
     border-bottom-right-radius: var(--r-identity);
   }
   .desk-holder__cr { position: relative; border-bottom-left-radius: var(--r-identity); }
-  .desk-holder__st--slightlyBehind { --st-ink: var(--warning); }
+  .desk-holder__st--slightlyBehind { --st-ink: var(--panel-warn); }
   .desk-holder__st--delayed,
   .desk-holder__st--suspended,
-  .desk-holder__st--offline { --st-ink: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+  .desk-holder__st--offline { --st-ink: var(--panel-bad); }
   .desk-holder__fig { display: inline-flex; align-items: baseline; gap: 1px; line-height: 1; color: var(--holder-ink); font-variant-numeric: tabular-nums; }
   .desk-holder__fig b { font-size: var(--fs-lead); font-weight: 700; }
   .desk-holder__fig small { font-size: var(--fs-caption); font-weight: 600; color: var(--text-on-panel-soft); }
   .desk-holder__fig--inf .pinf { width: 28px; height: 14px; }
-  .desk-holder--out .desk-holder__fig { color: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+  .desk-holder--out .desk-holder__fig { color: var(--panel-bad); }
   .desk-holder__cr em,
   .desk-holder__st em { font-size: var(--fs-caption); font-style: normal; font-weight: 600; white-space: nowrap; color: var(--text-on-panel-soft); }
   .desk-holder__st b { font-size: var(--fs-body); font-weight: 700; line-height: 1; white-space: nowrap; }
@@ -40618,8 +40665,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      row for flex to share out, so four that fit are never pushed to
      three by a rounding, and the paper grows twice as fast as a plate,
      so its edges stay on the columns above it. The rows share the
-     window, never below two thirds of a side column, the room a
-     specimen needs once its line is not drawn: a window too short for
+     window, never below two thirds of a side column and what the seal
+     stands over the name, the room a specimen needs once its line is
+     not drawn: a window too short for
      them scrolls, as the narrowest desk does by a row. */
   .phone--desk .phone__content:has(> .practice--gate) { max-width: none; }
   .practice > .plates {
@@ -40630,7 +40678,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .practice > .plates > .plate {
     flex: 1 1 max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4);
-    min-height: calc(var(--desk-side-w) * 2 / 3);
+    min-height: calc(var(--desk-side-w) * 2 / 3 + var(--sp-5));
   }
   /* Eight since the drill sheet (plan 353): with the paper two plates
      wide that is nine cells, a lattice of three alone, so the paper is
@@ -42691,7 +42739,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     background: var(--sheet);
     box-shadow: var(--sheet-shade);
     border: 1px solid var(--surface-line);
-    border-top: 3px solid var(--line-color);
+    border-top: 4px solid var(--line-color);
     border-radius: var(--r-panel);
   }
   .route.route--across {
@@ -43431,7 +43479,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     background: var(--sheet);
     box-shadow: var(--sheet-shade);
     border: 1px solid var(--surface-line);
-    border-top: 3px solid var(--line-color);
+    border-top: 4px solid var(--line-color);
     border-radius: var(--r-panel);
   }
   .desk-band__head {
@@ -44744,7 +44792,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-brd__stop--known .desk-brd__stop-ring {
     border-color: var(--text-primary);
     background: var(--text-primary);
-    color: var(--bg-main);
+    color: var(--on-ink);
   }
   .desk-brd__stop--ride .desk-brd__stop-ring { border-color: var(--accent2); }
   .desk-brd__stop--on .desk-brd__stop-ring {
@@ -45234,6 +45282,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex-direction: column;
     justify-content: center;
   }
+  /* The print's margin stands under the card's strip, so the strip gives
+     it back half of what it would have stood on: a run on a short window
+     has no line to spare for both. */
+  .desk-run--panels .prompt-card__foot { padding-block: calc(var(--sp-4) - var(--card-rim) / 2); }
   /* But not over a writing board: there the board grows. Sized off the
      window alone (52vh, to 440px), it stood the column 70px past a
      800px window and 200px past the owner's, Show the answer under the
@@ -48169,7 +48221,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .tour-ledger__head { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); text-align: center; }
   .tour-ledger__structure { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
   .tour-ledger__pattern { margin: 0; font-family: var(--font-jp); font-size: var(--fs-display); line-height: 1.2; overflow-wrap: anywhere; }
-  .tour-ledger__edge { height: 3px; border-radius: var(--r-pill); background: var(--line-color); }
+  .tour-ledger__edge { height: 4px; border-radius: var(--r-pill); background: var(--line-color); }
   .tour-ledger__lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .tour-ledger__line {
     display: grid;
@@ -48283,7 +48335,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .gl-tile__b { border-color: var(--text-secondary); color: var(--text-secondary); }
   .gl-tile__t rt { color: var(--text-secondary); }
   .gl-tile--on { background: var(--sel-wash); border-color: var(--sel-line); }
-  .gl-tile--on .gl-tile__b { background: var(--sel-ink); border-color: var(--sel-ink); color: var(--bg-main); }
+  .gl-tile--on .gl-tile__b { background: var(--sel-ink); border-color: var(--sel-ink); color: var(--on-ink); }
   .gl-tile--ok, .gl-tile--no { background: var(--surface); }
   .gl-tile--ok .gl-tile__b, .gl-tile--no .gl-tile__b { background: none; }
   .gl-tile--ok { border: 2px solid var(--success); }
@@ -49115,7 +49167,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-choice--on .desk-choice__o {
     background: var(--text-primary);
     border-color: var(--text-primary);
-    color: var(--bg-main);
+    color: var(--on-ink);
   }
   .desk-choice--right {
     border-color: var(--success);
@@ -49128,7 +49180,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-choice--right .desk-choice__o {
     background: var(--success);
     border-color: var(--success);
-    color: var(--bg-main);
+    color: var(--on-ink);
   }
   .desk-choice--wrong .desk-choice__o {
     background: var(--danger);
@@ -49436,12 +49488,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-oval--on {
     background: var(--text-primary);
     border-color: var(--text-primary);
-    color: var(--bg-main);
+    color: var(--on-ink);
   }
   .desk-oval--got {
     background: var(--success);
     border-color: var(--success);
-    color: var(--bg-main);
+    color: var(--on-ink);
   }
   .desk-oval--x {
     background: var(--danger);
@@ -49779,6 +49831,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      The rail is the phone's bars stood up: glass at night, milk by day,
      the gate you stand in the one chromed thing on it. */
   :root[data-skin="dream"] .desk-rail {
+    --chrome-edge: color-mix(in srgb, var(--text-on-panel) 22%, var(--burger-menu-border));
     background: var(--dream-bar);
     box-shadow: inset -1px 0 0 rgba(170, 226, 255, 0.35), 6px 0 18px rgba(2, 8, 48, 0.28);
   }

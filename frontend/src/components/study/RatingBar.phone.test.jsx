@@ -79,7 +79,7 @@ describe('the rating bar\'s keys on a phone', () => {
     expect(getComputedStyle(c.querySelector('.rating-bar__misses')).outlineStyle).toBe('none')
     for (const k of keys) {
       const s = getComputedStyle(k)
-      expect(s.borderTopLeftRadius).toBe('8px')
+      expect(s.borderTopLeftRadius).toBe('10px')
       // The foot: no blur, 3px down, the key's own material a shade under.
       expect(s.boxShadow).toMatch(/0px 3px 0px 0px/)
       expect(Math.round(k.getBoundingClientRect().height)).toBe(61)
@@ -87,19 +87,20 @@ describe('the rating bar\'s keys on a phone', () => {
     expect(Math.round(c.querySelector('.rating-bar__buttons').getBoundingClientRect().height)).toBe(64)
     // A miss: its own sumi, the panel ink on it, a lamp in its ink.
     expect(getComputedStyle(miss).backgroundImage).toContain('linear-gradient')
-    expect(getComputedStyle(miss).color).toBe('rgb(243, 236, 223)')
+    expect(getComputedStyle(miss).color).toBe('rgb(246, 238, 223)')
     const lamp = getComputedStyle(miss.querySelector('.rating-bar__btn-lamp'))
     expect(lamp.width).toBe('8px')
     expect(lamp.height).toBe('8px')
     expect(lamp.borderRadius).toBe('999px')
-    // Easy: moulded in its ink (新橋), the sumi type, no glow, wider than a miss.
-    expect(getComputedStyle(pass).backgroundImage).toContain('rgb(89, 185, 198)')
-    expect(getComputedStyle(pass).color).toBe('rgb(28, 24, 17)')
-    expect(blurs(getComputedStyle(pass).boxShadow)).toEqual(['0', '0'])
+    // Easy: moulded in its ink (新橋, a step deep), kinari on it, no glow, wider than a miss.
+    expect(getComputedStyle(pass).backgroundImage).toContain('rgb(66, 128, 189)')
+    expect(getComputedStyle(pass).color).toBe('rgb(255, 250, 240)')
+    // What it throws is what every key throws (plan 368), never a light of its own.
+    expect(blurs(getComputedStyle(pass).boxShadow)).toEqual(blurs(getComputedStyle(miss).boxShadow))
     expect(pass.getBoundingClientRect().width).toBeGreaterThan(miss.getBoundingClientRect().width * 1.15)
     // Correct on the four: the plain dark key, its check in the panel's ink.
     expect(getComputedStyle(correct).backgroundImage).toBe(getComputedStyle(miss).backgroundImage)
-    expect(getComputedStyle(correct).color).toBe('rgb(243, 236, 223)')
+    expect(getComputedStyle(correct).color).toBe('rgb(246, 238, 223)')
     expect(correct.querySelector('.rating-bar__btn-check')).not.toBeNull()
   })
 

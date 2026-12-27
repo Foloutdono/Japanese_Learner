@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render } from 'vitest-browser-react'
 import './index.css'
+import { groundsOf, skyBetween } from './testing/grounds'
 import baseline from './design-contrast.json'
 
 /* Guard 4: contrast.
@@ -1194,8 +1195,9 @@ const SITES = [
 
   // Plan 072 — the practice sessions on the stage, the exam on the stage
   // and its result under the bar.
-  ['.pr-streak', 'practice streak (warning ink mixed)'],
-  ['.pr-timer', 'practice timer label'],
+  // The third is where on the view it stands, in px down a phone's screen.
+  ['.pr-streak', 'practice streak (the sky\'s ink)', [12, 40]],
+  ['.pr-timer', 'practice timer label', [66, 92]],
   ['.pr-label', 'practice card tag caption'],
   ['.pr-romaji', 'practice card romaji'],
   ['.pr-ai', 'prose AI analysis'],
@@ -1466,19 +1468,22 @@ const SITES = [
   ['.hs-max-fig', 'HUD strip: ∞ in gold on platinum'],
 ]
 
-// Composite every non-transparent background from <html> down to the element.
-function effectiveGround(el) {
-  const stack = []
-  for (let n = el; n; n = n.parentElement) stack.push(getComputedStyle(n).backgroundColor)
-  ctx.clearRect(0, 0, 4, 4)
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(0, 0, 4, 4)
-  for (const c of stack.reverse()) {
-    if (!c || c === 'rgba(0, 0, 0, 0)' || c === 'transparent') continue
-    ctx.fillStyle = c
+// Every paint from <html> down to the element, gradients read at each of
+// their stops (testing/grounds.js), and of those grounds the one its ink
+// reads worst on.
+function effectiveGround(el, pseudo, sky) {
+  const inkOn = (bg) => {
+    ctx.fillStyle = hex(bg)
     ctx.fillRect(0, 0, 4, 4)
+    ctx.fillStyle = getComputedStyle(el, pseudo ? `::${pseudo}` : undefined).color
+    ctx.fillRect(0, 0, 4, 4)
+    return readPixel()
   }
-  return readPixel()
+  // What no element of the page paints: a run's head stands on the view.
+  return (sky ? skyBetween(...sky) : groundsOf(el))
+    .map(bg => ({ bg, fg: inkOn(bg) }))
+    .map(on => ({ ...on, ratio: contrast(on.fg, on.bg) }))
+    .reduce((a, b) => (b.ratio < a.ratio ? b : a))
 }
 
 /* WCAG's large-text exemption is deliberately NOT applied. Of 383 rules that
@@ -1569,18 +1574,11 @@ describe('Guard 4: contrast', () => {
 
     for (const theme of THEMES) {
       setTheme(theme)
-      for (const [selector, label] of SITES) {
+      for (const [selector, label, sky] of SITES) {
         const [host, pseudo] = selector.split('::')
         const el = root.querySelector(host)
         expect(el, `fixture is missing ${host} -- the markup drifted from the component`).toBeTruthy()
-        const bg = effectiveGround(el)
-        ctx.clearRect(0, 0, 4, 4)
-        ctx.fillStyle = hex(bg)
-        ctx.fillRect(0, 0, 4, 4)
-        ctx.fillStyle = getComputedStyle(el, pseudo ? `::${pseudo}` : undefined).color
-        ctx.fillRect(0, 0, 4, 4)
-        const fg = readPixel()
-        const ratio = contrast(fg, bg)
+        const { bg, fg, ratio } = effectiveGround(el, pseudo, sky)
         judge(
           violations, seen,
           `${theme}|@${selector}`,

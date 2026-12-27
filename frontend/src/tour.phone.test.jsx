@@ -286,8 +286,8 @@ describe('the tour in the day’s queue, on a phone', () => {
     expect(speak.offsetHeight).toBeGreaterThanOrEqual(44)
     // ... and its glyph at its own size, not squeezed by a button's padding.
     expect(tour().querySelector('.tour-line .tour-speak svg').getBoundingClientRect().width).toBeCloseTo(20, 2)
-    // The place's edge is the line's, at 3px.
-    expect(getComputedStyle(tour().querySelector('.tour-plate')).borderBottomWidth).toBe('3px')
+    // The place's edge is the line's, at 4px.
+    expect(getComputedStyle(tour().querySelector('.tour-plate')).borderBottomWidth).toBe('4px')
     const g = gate().getBoundingClientRect()
     expect(g.bottom).toBeLessThanOrEqual(window.innerHeight)
 

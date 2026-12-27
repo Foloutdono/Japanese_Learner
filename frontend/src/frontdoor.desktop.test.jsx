@@ -825,7 +825,7 @@ describe('the front door on the desk (P10, plans 140, 163)', () => {
     expect(document.querySelectorAll('.btn-depart')).toHaveLength(1)
     // No card on the paper; its fields the page's wells.
     expect(getComputedStyle(inBlock('.auth-card')).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-    expect(getComputedStyle(inBlock('input[type="email"]')).backgroundColor).toBe(paintOf('--surface'))
+    expect(getComputedStyle(inBlock('input[type="email"]')).backgroundColor).toBe(paintOf('--well'))
     // Enter is the form's: typing and Enter do not board.
     await userEvent.keyboard('aiko@example.com{Enter}')
     await settle()

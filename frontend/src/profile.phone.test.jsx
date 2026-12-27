@@ -244,9 +244,12 @@ describe('the settings at phone width', () => {
     const rail = getComputedStyle(strip, '::before')
     const railCy = strip.getBoundingClientRect().top + parseFloat(rail.top) + parseFloat(rail.height) / 2
     expect(Math.abs(railCy - cy(off))).toBeLessThan(1)
-    // Every action on a page is the same box, edge to edge.
+    // Every action on a page is the same box, across the sheet it is on
+    // (plan 368: a group is a sheet, with its own padding and hairline).
     const acts = [...screen.container.querySelectorAll('.slip__act')].map(a => a.getBoundingClientRect())
-    const slipW = screen.container.querySelector('.slip').getBoundingClientRect().width
+    const slip = screen.container.querySelector('.slip')
+    const slipCss = getComputedStyle(slip)
+    const slipW = slip.clientWidth - parseFloat(slipCss.paddingLeft) - parseFloat(slipCss.paddingRight)
     for (const a of acts) expect(Math.abs(a.width - slipW)).toBeLessThan(1)
     for (const stop of screen.container.querySelectorAll('.lvlstrip__stop')) {
       expect(stop.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)

@@ -6,6 +6,7 @@ import { LangProvider } from './LangContext'
 import { DESK_QUERY } from './hooks/useDesk'
 import { DESK_PLACE_IDS, getSections } from './config/tabs'
 import './index.css'
+import { contrast, groundsOf, over } from './testing/grounds'
 
 // ── 机 — the desk's chrome at its tightest (plan 113) ───────────
 // The `desktop` lane: 1100×800 from the first paint, the first width
@@ -371,6 +372,34 @@ describe('the rail', () => {
     goalLevel: 'N4', goalTargetDate: '2027-03-14', goalSetAt: '2026-09-01T00:00:00Z',
     plannedPerDay: 10, itemsTotal: 1000, itemsDone: 100, actual14: 14, days14: 14,
   }
+
+  // The rail is dark by day too (plan 368), and a day's inks are cut for
+  // paper: the due count and the journey's word stood on it at 2:1.
+  it.each(['dark', 'light'])('says what is due and how the journey stands in inks that read on it (%s)', async theme => {
+    document.documentElement.setAttribute('data-theme', theme)
+    journeyRef.current = CONTRACT
+    try {
+      await mountShell('/learn')
+      await settle()
+      const reads = (el, what) => {
+        for (const ground of groundsOf(el)) {
+          expect(contrast(over(getComputedStyle(el).color, ground), ground), what).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+      reads(rail().querySelector('.desk-gate__due'), 'due')
+      const stub = rail().querySelector('[data-guide="hud.status"]')
+      const word = stub.querySelector('em')
+      const was = stub.className
+      for (const status of ['onTime', 'slightlyBehind', 'behind', 'delayed', 'suspended', 'offline']) {
+        stub.className = `desk-holder__st desk-holder__st--${status}`
+        await settle(20)
+        reads(word, status)
+      }
+      stub.className = was
+    } finally {
+      document.documentElement.removeAttribute('data-theme')
+    }
+  })
 
   it.each(['fr', 'en'])('prints a journey with no drift -- its word alone -- whole on the case (%s)', async lang => {
     // Suspended (nothing done in 14 days) has no days to print, so the

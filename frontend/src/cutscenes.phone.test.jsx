@@ -267,11 +267,20 @@ describe('the gate stands up close and parts like the door (plan 253)', () => {
     expect(held.right).toBeLessThanOrEqual(scene.right)
   })
 
+  // By day the pigments are deep and carry kinari; by night they are lit
+  // (plan 368) and carry the dark ink the gold does.
   it('inks the name in kinari on the lines that carry it, and dark on gold', async () => {
+    document.documentElement.setAttribute('data-theme', 'light')
+    try {
+      await gate()
+    } finally {
+      document.documentElement.removeAttribute('data-theme')
+    }
     await gate()
     await gate({ color: 'var(--accent2)', icon: '本日', title: 'Today' })
-    const [vocab, today] = document.querySelectorAll('.gate')
-    expect(vocab.dataset.ink).toBe('panel')
+    const [day, night, today] = document.querySelectorAll('.gate')
+    expect(day.dataset.ink).toBe('panel')
+    expect(night.dataset.ink).toBe('fill')
     expect(today.dataset.ink).toBe('fill')
   })
 
