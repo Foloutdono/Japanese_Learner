@@ -364,6 +364,11 @@ EVENTS: dict[str, frozenset[str]] = {
     "install_prompt": frozenset({"outcome"}),
 
     # ── 対戦 — the duels (plan 279) ──────────────────────────────
+    # 届く — the card answers that waited on a device and were sent again
+    # (plan 365, frontend lib/outbox.js): `n` that landed, `already` of
+    # those the server had, `dropped` for the ones let go (refused, or
+    # past two days), `mins` the longest wait. Never which cards.
+    "reviews_resent": frozenset({"n", "already", "dropped", "mins"}),
     # Written server-side by routes/pvp.py. Never a username, never who
     # played whom: what was done, at which level, and how it ended.
     # `against` is how the opponent was found (a friend; a ranked run

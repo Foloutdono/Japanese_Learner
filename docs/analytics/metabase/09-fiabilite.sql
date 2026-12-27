@@ -27,6 +27,21 @@ WHERE name = 'api_error' AND at >= now() - ({{days}} || ' days')::interval
 GROUP BY 1, 2 ORDER BY 3 DESC;
 
 -- ==== question
+-- title: Réponses renvoyées par jour
+-- display: bar
+-- size: 12x6
+-- viz: {"stackable.stack_type": "stacked"}
+-- description: reviews_resent (plan 365) : les réponses aux cartes gardées sur l'appareil faute de réseau, puis renvoyées. « Déjà reçues » étaient arrivées, seule la confirmation s'était perdue ; « abandonnées » ont été refusées ou avaient plus de deux jours.
+SELECT (at AT TIME ZONE 'Europe/Paris')::date AS "Jour",
+       sum((props->>'n')::int - coalesce((props->>'already')::int, 0)) AS "Sauvées",
+       sum(coalesce((props->>'already')::int, 0)) AS "Déjà reçues",
+       sum(coalesce((props->>'dropped')::int, 0)) AS "Abandonnées"
+FROM event_log
+WHERE name = 'reviews_resent' AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1 ORDER BY 1;
+
+-- ==== question
 -- title: Démarrages réussis et ratés par jour
 -- display: line
 -- size: 12x6

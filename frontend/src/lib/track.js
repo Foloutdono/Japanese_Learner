@@ -155,6 +155,10 @@ export const EVENTS = {
   install_prompt: ['outcome'],
   // An uncaught error, by screen -- never its message or stack -- and
   // the page's own speed once per load (lib/clientErrors.js,
+  // Card answers that waited on the device and went later (plan 365):
+  // how many, how many the server already had, how many were let go,
+  // and the oldest's wait in minutes.
+  reviews_resent: ['n', 'already', 'dropped', 'mins'],
   // lib/vitals.js; plan 218).
   client_error: ['route', 'step', 'where'],
   vitals: ['route', 'lcp', 'inp', 'cls', 'ttfb'],
@@ -399,9 +403,10 @@ export function track(name, props) {
   const now = Date.now()
   const at = new Date(now).toISOString()
   let live = liveSession(now)
-  // A failed request is not the learner doing anything: it joins the
-  // visit that is running, and neither begins one nor keeps one alive.
-  if (name !== 'api_error') {
+  // A failed request is not the learner doing anything, nor is an answer
+  // sent again: it joins the visit that is running, and neither begins
+  // one nor keeps one alive.
+  if (name !== 'api_error' && name !== 'reviews_resent') {
     if (!live) {
       session = { id: eventId(), last: now }
       live = session

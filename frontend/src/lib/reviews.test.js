@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 
 // ── One helper for the fare (plan 069) ────────────────────────
 // The six review sites post through here: the balance drops before
@@ -17,7 +17,8 @@ vi.mock('./supabase', () => ({
 
 const { ApiError } = await import('./api')
 const credits = await import('../stores/credits')
-const { postReview, staleCards } = await import('./reviews')
+const outbox = await import('./outbox')
+const { postReview, reviewsSettled, staleCards, watchResends } = await import('./reviews')
 
 const FREE = { balance: 10, cap: 50, dailyRefill: 30, nextCreditAt: null, plan: 'free', unlimited: false, enforced: true }
 
@@ -66,9 +67,16 @@ describe('postReview', () => {
   })
 
   it('leaves the sheet down on any other failure', async () => {
-    apiJson.mockRejectedValue(new ApiError(500, { detail: 'boom' }, '/api/today/review'))
-    await expect(postReview('/api/today/review', {}, {})).rejects.toBeInstanceOf(ApiError)
-    expect(credits.peekRunOut()).toBe(null)
+    vi.useFakeTimers()
+    try {
+      apiJson.mockRejectedValue(new ApiError(500, { detail: 'boom' }, '/api/today/review'))
+      const refused = expect(postReview('/api/today/review', {}, {})).rejects.toBeInstanceOf(ApiError)
+      await vi.runAllTimersAsync()
+      await refused
+      expect(credits.peekRunOut()).toBe(null)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('reads the code off the refusal', () => {
@@ -86,6 +94,112 @@ describe('postReview', () => {
     expect(e.message).toBe('Subtitle file must be UTF-8 text')
     expect(new ApiError(422, { detail: { code: 'overlap', blocks: [] } }, '/x').code).toBe('overlap')
     expect(new ApiError(400, { detail: { code: 'Not A Code' } }, '/x').code).toBe(null)
+  })
+})
+
+// ── 届く — an answer that waited (plan 365) ─────────────────────
+describe('the answers that wait on the device', () => {
+  const SESSION = { access_token: 't', user: { id: 'u' } }
+  const disk = new Map()
+  const page = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  let stop = null
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    disk.clear()
+    page.visibilityState = 'visible'
+    vi.stubGlobal('localStorage', {
+      getItem: k => disk.get(k) ?? null, setItem: (k, v) => { disk.set(k, v) }, removeItem: k => { disk.delete(k) },
+      key: i => [...disk.keys()][i] ?? null, get length() { return disk.size },
+    })
+    vi.stubGlobal('document', page)
+    vi.stubGlobal('window', new EventTarget())
+    vi.stubGlobal('navigator', { onLine: true })
+    outbox.ownOutbox('u')
+  })
+  afterEach(() => {
+    stop?.()
+    stop = null
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  // The cards posted, in order (the stores ask for their own figures too).
+  const posted = () => apiJson.mock.calls.filter(([p]) => p.endsWith('/review')).map(c => JSON.parse(c[2].body).card_id)
+  const answer = async id => {
+    const done = postReview('/api/vocab/review', SESSION, { card_id: id, mode: 'm', quality: 4 }).catch(e => e)
+    await vi.runAllTimersAsync()
+    return done
+  }
+
+  it('takes the fare once, however many tries it is', async () => {
+    apiJson.mockRejectedValue(new TypeError('offline'))
+    await answer('a')
+    expect(credits.peekBalance()).toBe(9)
+    expect(disk.size).toBe(1)
+  })
+
+  it('go with the next answer that lands', async () => {
+    apiJson.mockRejectedValue(new TypeError('offline'))
+    await answer('a')
+    apiJson.mockReset()
+    apiJson.mockImplementation(async () => ({ credits: { balance: 8, unlimited: false } }))
+    await answer('b')
+    expect(posted()).toEqual(['b', 'a'])
+    expect(disk.size).toBe(0)
+    expect(credits.peekBalance()).toBe(8)
+  })
+
+  it('go when the connection is back, when the page is, and once a minute, never while nothing waits', async () => {
+    apiJson.mockResolvedValue({})
+    stop = watchResends(() => SESSION)
+    window.dispatchEvent(new Event('online'))
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(apiJson).not.toHaveBeenCalled()
+
+    for (const sign of [
+      () => window.dispatchEvent(new Event('online')),
+      () => page.dispatchEvent(new Event('visibilitychange')),
+      () => {},
+    ]) {
+      outbox.park('u', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
+      sign()
+      await vi.advanceTimersByTimeAsync(61_000)
+      expect(disk.size).toBe(0)
+    }
+    expect(posted()).toEqual(['a', 'a', 'a'])
+
+    // Hidden, or known to be offline: not now.
+    outbox.park('u', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
+    page.visibilityState = 'hidden'
+    page.dispatchEvent(new Event('visibilitychange'))
+    page.visibilityState = 'visible'
+    navigator.onLine = false
+    page.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(posted()).toHaveLength(3)
+  })
+
+  it('raise no sheet when one is refused later', async () => {
+    outbox.park('u', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
+    apiJson.mockRejectedValue(new ApiError(402, { detail: 'out_of_credits', balance: 0 }, '/api/vocab/review'))
+    stop = watchResends(() => SESSION)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(posted()).toEqual(['a'])
+    expect(credits.peekRunOut()).toBe(null)
+    expect(disk.size).toBe(0)
+  })
+
+  it('hold the finish through both tries', async () => {
+    apiJson.mockRejectedValueOnce(new TypeError('offline')).mockResolvedValue({})
+    const done = postReview('/api/vocab/review', SESSION, { card_id: 'a', mode: 'm', quality: 4 })
+    let settled = false
+    reviewsSettled().then(() => { settled = true })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(2000)
+    await done
+    expect(settled).toBe(true)
   })
 })
 

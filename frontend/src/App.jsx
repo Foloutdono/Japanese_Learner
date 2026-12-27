@@ -34,6 +34,8 @@ import { supabase } from './lib/supabase'
 import { authRedirectError } from './lib/authRedirect'
 import { forgetParkedGuest, isGuest, parkGuest, startGuest } from './lib/guest'
 import { inAppBrowser } from './lib/inAppBrowser'
+import { ownOutbox } from './lib/outbox'
+import { watchResends } from './lib/reviews'
 import { rememberOnboarded, wasOnboardedHere } from './stores/onboarded'
 import { holdGuide } from './stores/guide'
 import { forgetAccount } from './stores/account'
@@ -588,6 +590,15 @@ export default function App({ front = NO_FRONT }) {
   const rideStart = cardsRidden(session?.user?.id) ? '/ride/reading'
     : onboardingProfile?.kanaKnown === 'none' ? '/ride/intro' : '/ride/cards'
   // 案内 — no gate's guide may open under the 改札 cutscene (plan 100).
+  // 届く — the card answers that never reached the server go again
+  // (plan 365, lib/outbox.js): whose they are is known as soon as the
+  // learner is, and they leave once the gate has let the learner through,
+  // so nothing gets ahead of the screen. Asks nothing when none waits.
+  useEffect(() => { ownOutbox(gateUser) }, [gateUser])
+  useEffect(() => {
+    if (onboarding !== 'done' || !gateUser) return undefined
+    return watchResends(() => gateSession.current)
+  }, [onboarding, gateUser])
   useEffect(() => { holdGuide(onboarding === 'finishing') }, [onboarding])
   const rideDone = () => setGate(g => (
     g?.profile ? { ...g, profile: { ...g.profile, tutorialAt: new Date().toISOString() } } : g

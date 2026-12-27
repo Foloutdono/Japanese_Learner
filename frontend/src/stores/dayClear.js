@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { apiJson } from '../lib/api'
+import { flushOutbox } from '../lib/outbox'
 import { reviewsSettled } from '../lib/reviews'
 import { applyStreak, applyXpGain } from './profileSummary'
 import { refetchToday, refreshToday } from './today'
@@ -35,6 +36,9 @@ import { clearPaid } from '../domain/dayClear'
 //            ceremony plays the 進級 after its fare beat
 const IDLE = Object.freeze({ status: 'idle', result: null, levelUp: null, error: null })
 const LOADING = Object.freeze({ status: 'loading', result: null, levelUp: null, error: null })
+
+// The longest the ask waits on the answers kept on the device.
+const FLUSH_WAIT_MS = 8000
 
 const entries = new Map()
 const listeners = new Set()
@@ -93,6 +97,10 @@ export function requestClear(run, session) {
   noteAsked(key)
   set(key, LOADING)
   reviewsSettled()
+    // An answer that waits on the device is a card the server still
+    // holds as due (plan 365): it goes first, or the day reads one card
+    // short of done. Bounded: the day is asked for all the same.
+    .then(() => Promise.race([flushOutbox(session), new Promise(resolve => setTimeout(resolve, FLUSH_WAIT_MS))]))
     .then(() => apiJson('/api/today/clear', session, { method: 'POST', body: '{}' }))
     .then(result => {
       const cleared = Boolean(result?.cleared)
