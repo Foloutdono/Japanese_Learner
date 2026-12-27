@@ -12,14 +12,14 @@
    viewer is light, sumi when dark (the slides choose their own ground).
    Layout: the controls in a column beside the slides, stacked on a phone. */
 :root {
-  --bg: #f6f1e4;
-  --panel: #ebe2cc;
-  --line: #c9b994;
-  --ink: #221d15;
-  --ink2: #665c4a;
-  --gold: #a97a25;
-  --gold-lit: #e6bd62;
-  --gold-mid: #c99a3e;
+  --bg: #f7f0e0;
+  --panel: #ebe1c8;
+  --line: #d0c1a2;
+  --ink: #1d1810;
+  --ink2: #5c523f;
+  --gold: #9a6b16;
+  --gold-lit: #efc76c;
+  --gold-mid: #cf9c3d;
   --on-fill: #1c1811;
   --sel-wash: color-mix(in srgb, var(--gold) 15%, transparent);
   --sel-line: color-mix(in srgb, var(--gold) 60%, transparent);
@@ -31,14 +31,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #17151a; --panel: #100e13; --line: #2b2730; --ink: #ece5d8; --ink2: #a79c8c;
-    --gold: #c99a3e; --sel-ink: color-mix(in srgb, var(--gold) 65%, var(--ink)); --scrim: rgba(8, 7, 10, 0.8);
+    --bg: #0c1220; --panel: #171a25; --line: #3b3a3d; --ink: #f4ecdc; --ink2: #bcb19c;
+    --gold: #dbac52; --sel-ink: color-mix(in srgb, var(--gold) 65%, var(--ink)); --scrim: rgba(8, 7, 10, 0.8);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #17151a; --panel: #100e13; --line: #2b2730; --ink: #ece5d8; --ink2: #a79c8c;
-  --gold: #c99a3e; --sel-ink: color-mix(in srgb, var(--gold) 65%, var(--ink)); --scrim: rgba(8, 7, 10, 0.8);
+  --bg: #0c1220; --panel: #171a25; --line: #3b3a3d; --ink: #f4ecdc; --ink2: #bcb19c;
+  --gold: #dbac52; --sel-ink: color-mix(in srgb, var(--gold) 65%, var(--ink)); --scrim: rgba(8, 7, 10, 0.8);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }

@@ -129,8 +129,10 @@ export function palette(ground) {
   const onPanel = t['--text-on-panel']
   return {
     paper,
-    bg: t['--bg-main'],
-    card: t['--bg-card'],
+    // A slide is a sheet of the app's paper, washi or sumi, and not the sky
+    // the app hangs its sheets on (plan 368): what lies on it is one step off.
+    bg: paper ? t['--bg-card'] : t['--bg-main'],
+    card: paper ? mix(t['--text-primary'], t['--bg-card'], 0.05) : t['--bg-card'],
     panel: t['--bg-panel'],
     ink: t['--text-primary'],
     ink2: t['--text-secondary'],
@@ -140,8 +142,8 @@ export function palette(ground) {
     // Text on a line's band (a station plate's foot): the sumi theme's ink, light on every pigment.
     onLine: DARK['--text-primary'],
     // index.css's --surface and --surface-line, per theme
-    surface: paper ? mix(t['--text-primary'], t['--bg-card'], 0.04) : t['--bg-panel'],
-    surfaceLine: paper ? mix(t['--text-primary'], t['--border'], 0.15) : mix(onPanel, t['--bg-panel'], 0.13),
+    surface: t['--surface'],
+    surfaceLine: t['--surface-line'],
     panelLine: mix(onPanel, t['--bg-panel'], 0.13),
     gold: t['--accent2'],
     goldLit: t['--gate-gold-lit'],
@@ -159,6 +161,9 @@ export function palette(ground) {
     // --sel-ink: the gold toward the text, 65% on sumi, 50% on washi).
     selInk: mix(t['--accent2'], t['--text-primary'], paper ? 0.5 : 0.65),
     border: t['--border'],
+    learning: t['--state-learning'],
+    mastered: t['--state-mastered'],
+    stateNew: t['--state-new'],
     success: t['--success'],
     danger: t['--danger'],
     // A clock's ink (.timer__fill) and the grammar question's badge.
