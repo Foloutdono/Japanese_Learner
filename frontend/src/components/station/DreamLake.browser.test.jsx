@@ -228,6 +228,8 @@ describe('Dream lake behind the gate', () => {
   it('rests the ribbons behind it while it hides them', async () => {
     await render(<DreamFlow />)
     const strip = document.querySelector('.dream-flow__strip')
+    // A box round the drawing: an <svg> itself is moved on the main thread.
+    expect(strip).toBeInstanceOf(HTMLElement)
     expect(getComputedStyle(strip).animationName).toBe('dream-flow')
     expect(getComputedStyle(strip).animationPlayState).toBe('running')
     await lake('phone')

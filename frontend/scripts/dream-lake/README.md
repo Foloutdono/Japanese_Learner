@@ -137,9 +137,22 @@ perspective is drawn again as large as it is ever seen. So:
 - its file is as big as it is seen, and no bigger. `fit.py` makes those: a car,
   its people and what is behind them at three sizes (`-s`, `-m`, `-l`; the desk
   has them whole too), the clouds and the sky as far as they are seen, and the
-  light and the shade of the dial's disc, `glow-*` and `foil-shade`. Its `SIZES`,
+  light and the shade of the dial's disc, `glow-*` and `foil-shade`; and the
+  phone's place, part by part (`PLACE`), the still scenery being more of what is
+  held than the train is. Its `SIZES`,
   `DRIFT`, `DISCS` and `GLOWS` are `print/dreamLake.js`'s, held equal by
   `src/skin/art.test.js`.
+
+- **what turns or glides is a box, never an `<svg>`**: Chromium does not hand its
+  compositor a transform on an `<svg>` itself, and one mill turning had the main
+  thread hand over the whole page at every frame, the layers of it kept twice
+  meanwhile: the cars went without their sides for a second at a time. Put the
+  `<svg>` in a `<span>` and move that.
+
+Measure it with the train running, untouched: held still by its `currentTime`,
+the page asked for half of what it did running. The surest gauge is to film it
+under a cap (`--force-gpu-mem-available-mb`) and compare each frame with the
+same place filmed without one.
 
 `src/screens/TodayScreen.textures.phone.test.jsx` holds the whole of Today to it,
 by the layers Chromium says it has made; `DreamLake.browser.test.jsx` the lake,

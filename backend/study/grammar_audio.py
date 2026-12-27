@@ -28,6 +28,15 @@
 # out, from this store on every device since plan 358 (lib/audio/speech.js,
 # speakSentence; docs/adr/0024). Hand-written and finite, like the rest.
 #
+# And the sentences a point's questions say once they are answered, in the
+# reader's voice too (2026-12-26): Choisir's own, with the hole filled
+# (`choose`), and the ones the tour's quiz asks the meaning of. They were
+# left out, so each was a 404: said by whatever voice the phone had, or
+# by nothing. Construire asks a scene's lines as well, and a card's
+# sentence is asked of the reader: such a line is answered with the
+# scene's own clip (`voice_of`), which is made already, rather than with
+# a second one.
+#
 # And the Tatoeba sentences reading serves past the bank (a deck word's
 # examples, a pool word's): the reader says any sentence the French layer
 # holds (content/jmdict_fr.example, which also answers for a sentence the
@@ -47,6 +56,8 @@ from content import jmdict_fr, reading_sentences
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL
 from study import conversation
 from study import voice_engine as engine
+from study.grammar_choose import choose_items
+from study.grammar_examples import BLANK
 from study.exam_tts import (  # noqa: F401 -- TTSFailed: clip_for's contract
     FIXED_SLOTS, READER_SLOT, TTSFailed, audio_dir, content_key, is_current, write_clip,
 )
@@ -83,6 +94,7 @@ def catalog() -> dict[str, frozenset[str]]:
             for example in entry.get("examples", []):
                 if example.get("jp"):
                     said["reader"].add(example["jp"])
+            said["reader"].update(question_lines(entry))
             tour = entry.get("tour")
             if not tour:
                 continue
@@ -98,6 +110,17 @@ def catalog() -> dict[str, frozenset[str]]:
         said["me"].update(me)
     said["reader"].update(reading_lines())
     return {who: frozenset(lines) for who, lines in said.items()}
+
+
+def question_lines(entry: dict) -> list[str]:
+    """The sentences a point's own questions say: Choisir's, the right
+    filling in the hole, and the ones its tour's quiz asks the meaning
+    of. (The quiz's other kinds say nothing.)"""
+    quiz = (entry.get("tour") or {}).get("quiz") or []
+    return [
+        *(item["jp"].replace(BLANK, item["choices"][0], 1) for item in choose_items(entry)),
+        *(q["jp"] for q in quiz if q["kind"] == "meaning"),
+    ]
 
 
 def reading_lines(levels=None) -> list[str]:
@@ -127,12 +150,24 @@ def conversation_lines() -> list[tuple[list[str], list[str]]]:
     return out
 
 
-def speakable(text: str, who: str) -> bool:
+def voice_of(text: str, who: str) -> str | None:
+    """Who says `text` when `who` is asked for it, or None if nobody
+    does. A speaker says their own lines; the reader, asked for a line of
+    a scene (Construire's card), leaves it to the one who says it there."""
     if who not in SPEAKERS or not isinstance(text, str) or not text:
-        return False
-    if text in catalog()[who]:
-        return True
-    return who == "reader" and is_corpus_sentence(text)
+        return None
+    said = catalog()
+    if text in said[who]:
+        return who
+    if who != "reader":
+        return None
+    if is_corpus_sentence(text):
+        return who
+    return next((speaker for speaker in ("them", "me") if text in said[speaker]), None)
+
+
+def speakable(text: str, who: str) -> bool:
+    return voice_of(text, who) is not None
 
 
 def is_corpus_sentence(text: str) -> bool:
@@ -175,8 +210,10 @@ def clip_for(text: str, who: str, *, force: bool = False) -> str:
     """Path to the mp3 of `text` said by `who`, made if it is missing or
     an earlier voice made it. ValueError if the catalogue does not say
     it; TTSFailed if it cannot be made."""
-    if not speakable(text, who):
+    speaker = voice_of(text, who)
+    if speaker is None:
         raise ValueError(f"not a line the tours say: {who} {text!r}")
+    who = speaker
     directory = clip_dir()
     path = os.path.join(directory, clip_name(text, who))
     if not force and is_current(path):
@@ -192,4 +229,4 @@ def clip_for(text: str, who: str, *, force: bool = False) -> str:
     return path
 
 
-__all__ = ["SPEAKERS", "READER_SLOT", "TTSFailed", "catalog", "conversation_lines", "speakable", "is_corpus_sentence", "clip_for", "clip_dir", "clip_name"]
+__all__ = ["SPEAKERS", "READER_SLOT", "TTSFailed", "catalog", "conversation_lines", "question_lines", "voice_of", "speakable", "is_corpus_sentence", "clip_for", "clip_dir", "clip_name"]

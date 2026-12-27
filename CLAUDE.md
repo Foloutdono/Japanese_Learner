@@ -1206,7 +1206,12 @@ runtime purpose.
   its file is cut to the size it is seen at (`scripts/dream-lake/fit.py`).
   A layer hidden by an animated opacity still costs all it is: it is moved
   far aside while it is not wanted and back a second before it is
-  (`dreamTrain.js`, `AWAY`). What moves behind a
+  (`dreamTrain.js`, `AWAY`). What turns
+  or glides is a box, never an `<svg>`: Chromium moves an `<svg>` on the
+  main thread, and the lake's mills and gulls had the page handed over at
+  every frame, its layers kept twice (the train's cars lost their sides on
+  a phone, 2026-12-26). Measure with the train running, never held still.
+  What moves behind a
   screen moves by a transform or an opacity, never by a script's frame,
   stands still under reduced motion, and stops on a stage, where a card is
   being read.
@@ -1417,6 +1422,11 @@ B for the learner. `build_grammar_audio` makes them ahead of the first
 learner, as `build_dictation_audio` does for dictation; without it each
 line is made on the request that wants it. Without `--tours` it also
 voices every example sentence in the catalogue (~2,400 lines).
+A new sentence a card or a tour says out loud joins
+`grammar_audio.catalog()` and a part of `prewarm_all_audio` in the same
+change: one left out is a 404, said by whatever voice the device has or
+by nothing (2026-12-26: every Choisir question and Construire's scene
+lines were).
 
 `prewarm_word_audio` does the same for the `/api/tts` card readings (plan
 209): the first reading of every vocab and kanji entry at the levels asked

@@ -8,7 +8,7 @@ Make every clip the app can say, ahead of the learner (plan 235).
 -- What "everything" is ---------------------------------------
 Every line a route will voice is fixed by the content (ADR 0006): no
 endpoint says what a learner typed. So the clips that can ever exist are
-a finite list, and this walks all of it, in six parts, and a seventh
+a finite list, and this walks all of it, in seven parts, and an eighth
 when asked for by name:
 
   words         the card readings, /api/tts (study/word_tts.deck_words)
@@ -16,6 +16,9 @@ when asked for by name:
   examples      every grammar point's example sentences, in the reader's voice
   reading       the reading bank's sentences (content/reading_sentences.py),
                 in the reader's voice
+  questions     what a point's own questions say: Choisir's sentences with
+                the hole filled, and the ones the tour's quiz asks the
+                meaning of, in the reader's voice
   tours         each point's twists and scene (plan 187d)
   conversation  the 会話 bank (plan 217): the other person's lines in A's
                 voice, and every reply the learner can pick in B's
@@ -27,7 +30,7 @@ when asked for by name:
                 part of the default run. A pool word's sentences (the
                 frequency picker's JMdict tier) stay made on request.
 
-The last five are one store, /api/grammar/audio (study/grammar_audio).
+The last six are one store, /api/grammar/audio (study/grammar_audio).
 Exam papers are not here: their clips hang off stored papers, so they
 need the database; `scripts.revoice_audio --yes` makes those.
 
@@ -41,10 +44,11 @@ the one a learner is served.
 Two stores are capped and evict their oldest clips past the cap:
 word_tts at 100 MB and grammar_audio at 500 MB. The words, N5 to N1,
 come to about 70 MB and fit, and so does the whole grammar store
-(tatoeba, examples, reading, tours and conversation, about 250 MB). The
+(tatoeba, examples, reading, questions, tours and conversation, about
+300 MB). The
 report still gives an estimate for each store, and the run still makes the
-grammar store's parts in the order tatoeba, examples, reading, tours,
-conversation: if anything is evicted, it is the Tatoeba sentences first,
+grammar store's parts in the order tatoeba, examples, reading, questions,
+tours, conversation: if anything is evicted, it is the Tatoeba sentences first,
 which any request remakes, and never the conversation lines.
 
 -- Safe to stop, safe to run twice -----------------------------
@@ -98,7 +102,7 @@ logger = logging.getLogger("prewarm_all_audio")
 LEVELS = ("N5", "N4", "N3", "N2", "N1")
 # In the order they are made: within the grammar store, the most wanted
 # last, so the store's eviction (oldest first) reaches it last.
-PARTS = ("words", "dictation", "tatoeba", "examples", "reading", "tours", "conversation")
+PARTS = ("words", "dictation", "tatoeba", "examples", "reading", "questions", "tours", "conversation")
 # What a run makes without --part: everything but the Tatoeba sentences,
 # twelve hours on their own.
 DEFAULT_PARTS = tuple(part for part in PARTS if part != "tatoeba")
@@ -185,6 +189,12 @@ def _tatoeba(level: str) -> list[Clip]:
     return out
 
 
+def _questions(level: str) -> list[Clip]:
+    return [_line("questions", level, jp, "reader")
+            for entry in GRAMMAR_POINTS_BY_LEVEL.get(level, [])
+            for jp in grammar_audio.question_lines(entry)]
+
+
 def _tours(level: str) -> list[Clip]:
     out = []
     for entry in GRAMMAR_POINTS_BY_LEVEL.get(level, []):
@@ -219,6 +229,7 @@ BUILDERS = {
     "examples": _examples,
     "tatoeba": _tatoeba,
     "reading": _reading,
+    "questions": _questions,
     "tours": _tours,
     "conversation": _conversations,
 }
@@ -228,6 +239,7 @@ STORES = {
     "examples": ("grammar", grammar_audio._MAX_BYTES),
     "tatoeba": ("grammar", grammar_audio._MAX_BYTES),
     "reading": ("grammar", grammar_audio._MAX_BYTES),
+    "questions": ("grammar", grammar_audio._MAX_BYTES),
     "tours": ("grammar", grammar_audio._MAX_BYTES),
     "conversation": ("grammar", grammar_audio._MAX_BYTES),
 }

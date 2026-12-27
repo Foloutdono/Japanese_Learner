@@ -37443,7 +37443,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   /* A breath over the ground: a ribbon at its brightest took a quiet
      word set straight on it. */
   --dream-hush: rgba(8, 26, 92, 0.14);
-  --dream-ground: url('/skin/dream/4/ramp-night.webp');
+  --dream-ground: url('/skin/dream/5/ramp-night.webp');
   /* The lake's own top (print/dreamLake.js, `band`). */
   --dream-top: #0d2460;
   --flow-0: #57d7ff;
@@ -37564,7 +37564,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --dream-bezel: rgba(255, 255, 255, 0.75);
   --dream-bezel-line: rgba(20, 110, 180, 0.28);
   --dream-hush: rgba(226, 244, 255, 0.06);
-  --dream-ground: url('/skin/dream/4/ramp-day.webp');
+  --dream-ground: url('/skin/dream/5/ramp-day.webp');
   --dream-top: #4a90dc;
   --flow-0: #fff;
   --flow-1: #fff;
@@ -37608,7 +37608,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   transform-origin: 20% 50%;
 }
 :root[data-skin="dream"] .dream-flow__band--far { top: 42%; opacity: 0.5; scale: 1 -1; }
-:root[data-skin="dream"] .dream-flow__strip { display: block; width: 100%; height: 100%; fill: none; will-change: transform; animation: dream-flow 74s linear infinite; }
+:root[data-skin="dream"] .dream-flow__strip { display: block; width: 100%; height: 100%; will-change: transform; animation: dream-flow 74s linear infinite; }
+:root[data-skin="dream"] .dream-flow__strip svg { display: block; width: 100%; height: 100%; fill: none; }
 :root[data-skin="dream"] .dream-flow__band--far .dream-flow__strip { animation-duration: 118s; animation-direction: reverse; }
 :root[data-skin="dream"] .dream-flow path { vector-effect: non-scaling-stroke; }
 :root[data-skin="dream"] .dream-flow__line { stroke-width: 0.8; opacity: 0.4; }
@@ -38058,7 +38059,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .pcb :is(.pcb__issued, .pcb__class) { color: var(--card-foot); }
 :root[data-skin="dream"] .pcb--max .pcb__class { color: #f6cf73; }
 :root[data-skin="dream"] .pcb .pcb__fig--inf { color: #0a2250; }
-:root[data-skin="dream"] .pcf .pcf__seal { left: auto; right: var(--sp-2); top: 0; width: 136px; height: 136px; margin: 0; background: url('/skin/dream/4/mark.webp') center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(10, 34, 80, 0.22)); }
+:root[data-skin="dream"] .pcf .pcf__seal { left: auto; right: var(--sp-2); top: 0; width: 136px; height: 136px; margin: 0; background: url('/skin/dream/5/mark.webp') center / contain no-repeat; filter: drop-shadow(0 3px 4px rgba(10, 34, 80, 0.22)); }
 :root[data-skin="dream"] .pcf .pcf__seal > g { display: none; }
 :root[data-skin="dream"] .pcf :is(.ofr-corner, .pcf__brand .ofr-wave) { display: none; }
 :root[data-skin="dream"] .pcf__brand { font-size: var(--fs-sm); letter-spacing: 0; }
@@ -38477,7 +38478,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --line-kakitori: #63e08a;
   --line-exam: #e6c088;
   --line-sakubun: #e3a0ff;
-  background: url('/skin/dream/4/ground-night.webp') 50% 40% / cover no-repeat;
+  background: url('/skin/dream/5/ground-night.webp') 50% 40% / cover no-repeat;
 }
 :root[data-skin="dream"] .ofr__body {
   --bg-main: var(--surface);
@@ -38521,7 +38522,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   width: min(300px, 78vw, 34vh, calc(60vh - 170px));
   aspect-ratio: 1;
   margin-top: var(--sp-2);
-  background: url('/skin/dream/4/mark.webp') center / contain no-repeat;
+  background: url('/skin/dream/5/mark.webp') center / contain no-repeat;
   filter: drop-shadow(0 18px 26px rgba(1, 8, 50, 0.55));
 }
 :root[data-skin="dream"] .brd-lake__name {
@@ -38545,7 +38546,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* The form's own air: a card of glass holds its fields off its edge. */
 :root[data-skin="dream"] .auth-card { padding: var(--sp-4); border-radius: var(--r-panel); }
 /* The sign-in on it: the same mark, smaller, over a card of glass. */
-:root[data-skin="dream"] .brd-signin__map { height: 168px; background: url('/skin/dream/4/mark.webp') center / contain no-repeat; filter: drop-shadow(0 12px 18px rgba(1, 8, 50, 0.5)); }
+:root[data-skin="dream"] .brd-signin__map { height: 168px; background: url('/skin/dream/5/mark.webp') center / contain no-repeat; filter: drop-shadow(0 12px 18px rgba(1, 8, 50, 0.5)); }
 :root[data-skin="dream"] :is(.brd-signin__map > *, .brd-signin__road) { display: none; }
 
 /* ── a number in chrome ── */
@@ -38556,7 +38557,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   display: block;
   height: 1em;
   aspect-ratio: 3185 / 3600;
-  background: url('/skin/dream/4/figures.webp') calc(var(--d, 0) * 100% / 9) 0 / 1000% 100% no-repeat;
+  background: url('/skin/dream/5/figures.webp') calc(var(--d, 0) * 100% / 9) 0 / 1000% 100% no-repeat;
 }
 
 /* ── a level gained: the card tilted in a burst of light ──
@@ -38575,7 +38576,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   width: auto;
   margin: 0;
   overflow: hidden;
-  background: url('/skin/dream/4/ground-night.webp') center / cover no-repeat;
+  background: url('/skin/dream/5/ground-night.webp') center / cover no-repeat;
   pointer-events: auto;
   animation: levelup-in-scene 260ms ease-out both;
 }
@@ -38747,7 +38748,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('/skin/dream/4/ground-heat.webp') center / cover no-repeat;
+  background: url('/skin/dream/5/ground-heat.webp') center / cover no-repeat;
   animation: dream-heat 900ms ease-out;
 }
 @keyframes dream-heat { from { opacity: 0; } }
@@ -38833,8 +38834,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .pvp-train__body { padding-bottom: 4px; }
 :root[data-skin="dream"] .pvp-gapline { display: none; }
 /* The trains, moulded: the learner's banded in lime, the other's in coral. */
-:root[data-skin="dream"] .pvp-t1 { height: calc(var(--duel-train-w) * 0.2173); background: url('/skin/dream/4/train-rival.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(30, 0, 30, 0.45)); }
-:root[data-skin="dream"] .pvp-loco--me .pvp-t1 { background-image: url('/skin/dream/4/train.webp'); }
+:root[data-skin="dream"] .pvp-t1 { height: calc(var(--duel-train-w) * 0.2173); background: url('/skin/dream/5/train-rival.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(30, 0, 30, 0.45)); }
+:root[data-skin="dream"] .pvp-loco--me .pvp-t1 { background-image: url('/skin/dream/5/train.webp'); }
 :root[data-skin="dream"] .pvp-t1 > * { display: none; }
 /* The question: a warm lit screen in the console's glass, what it is
    worth going down in the tube over it. */
@@ -38940,14 +38941,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   top: 39.8%;
   width: 20.4%;
   height: 20.4%;
-  background: url('/skin/dream/4/foil-shade.webp') 0 0 / 100% 100% no-repeat;
+  background: url('/skin/dream/5/foil-shade.webp') 0 0 / 100% 100% no-repeat;
   scale: 8;
   will-change: transform;
 }
 :root[data-skin="dream"] .tdy-dial__foil i {
   position: absolute;
   inset: 0;
-  background: url('/skin/dream/4/disc.webp') center / 100% no-repeat;
+  background: url('/skin/dream/5/disc.webp') center / 100% no-repeat;
   animation: dream-spin 48s linear infinite;
 }
 @keyframes dream-spin { to { rotate: 1turn; } }
@@ -39048,7 +39049,6 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   position: absolute;
   width: calc(var(--gull, 1) * var(--lake-u));
   aspect-ratio: 32 / 14;
-  overflow: visible;
   transform-origin: 50% 62%;
   will-change: transform;
 }
@@ -39064,7 +39064,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* The mills far out on the water: their towers are the picture's, their
    rotors turn, a little edge on. */
 :root[data-skin="dream"] .tpr-lake__mill { position: absolute; transform: scaleX(0.905); }
-:root[data-skin="dream"] .tpr-lake__rotor { display: block; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+:root[data-skin="dream"] .tpr-lake__rotor { display: block; width: 100%; height: 100%; will-change: transform; }
+:root[data-skin="dream"] :is(.tpr-lake__rotor, .tpr-lake__gull) svg { display: block; width: 100%; height: 100%; overflow: visible; }
 :root[data-skin="dream"] .tpr-lake__beacon {
   position: absolute;
   inset: 43%;
@@ -49430,12 +49431,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      draws no track (Firefox) gets the ground's middle. A screen that never
      scrolls keeps no strip. */
   :root[data-skin="dream"] {
-    --dream-ground: url('/skin/dream/4/ramp-night-wide.webp');
+    --dream-ground: url('/skin/dream/5/ramp-night-wide.webp');
     --dream-edge: linear-gradient(180deg, #07213f 0%, #0c3960 20%, #194f7d 38%, #235d8a 46%, #1d6796 55%, #186d9c 65%, #1976a4 75%, #238bae 87%, #30a0b3 100%);
     background-color: #1a5f94;
   }
   :root[data-skin="dream"][data-theme="light"] {
-    --dream-ground: url('/skin/dream/4/ramp-day-wide.webp');
+    --dream-ground: url('/skin/dream/5/ramp-day-wide.webp');
     --dream-edge: linear-gradient(180deg, #93d1f7 0%, #a3d9f5 20%, #b3e3f5 38%, #c2eaf7 55%, #caecf6 75%, #d7f1f6 87%, #e5f5f4 100%);
     background-color: #c4ecf8;
   }
@@ -49475,7 +49476,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     width: var(--hub);
     height: var(--hub);
     border: 0;
-    background: url('/skin/dream/4/mark.webp') center / contain no-repeat;
+    background: url('/skin/dream/5/mark.webp') center / contain no-repeat;
     filter: drop-shadow(0 22px 32px rgba(1, 8, 50, 0.5));
   }
   :root[data-skin="dream"] .desk-front__hub > .mark { opacity: 0; }
