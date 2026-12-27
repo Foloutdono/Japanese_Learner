@@ -1,6 +1,8 @@
-/* The two system prompts the analyzer's photo intake raises, in English
+/* The system prompts the analyzer's photo intake and the speaking
+   exercises' microphone (plan 365) raise, in English
    (plan 215); fr.lproj has the French, es.lproj the Spanish. English is
    also what a device in any other language gets (CFBundleDevelopmentRegion,
    as lib/locale.js). Keep these equal to Info.plist's. */
 "NSCameraUsageDescription" = "Take a photo of Japanese text for the analyzer to read.";
+"NSMicrophoneUsageDescription" = "Record yourself in a speaking exercise and listen back. The recording stays on this device.";
 "NSPhotoLibraryUsageDescription" = "Choose a photo of Japanese text for the analyzer to read.";

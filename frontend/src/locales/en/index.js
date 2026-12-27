@@ -3180,6 +3180,7 @@ const onboarding = {
     dictation: 'Two listens, no more: write in rōmaji what you hear.',
     composition: 'You are given a grammar point: write a sentence that uses it, and a tutor reads it.',
     conversation: 'Someone speaks to you in a scene: choose your reply, write it, or answer freely.',
+    speaking: 'Say the sentence in Japanese before the ring empties: in eight seconds, then five, then three.',
     drill: 'One to five kanji, chosen or dealt, sixteen cells each: traced twice, then written from memory, and a sheet to share.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3190,6 +3191,7 @@ const onboarding = {
     texts: n => `${n} questions a text.`,
     clips: n => `${n} sentences recorded for the grade.`,
     points: n => `${n} points to use.`,
+    examples: n => `${n} short sentences to say.`,
   },
   practiceSpecTag: {
     sentence: 'A sentence of the grade',
@@ -3209,6 +3211,7 @@ const onboarding = {
     words: 'Words of the grade',
     tierWords: 'Words of the tier met',
     met: 'Words met',
+    wait: 'Before you speak',
     last: 'Last ride',
   },
   practiceMisses: 'Your missed sentences',
@@ -4312,6 +4315,38 @@ const soloGames = {
   },
 }
 
+const speaking = {
+  // 発話 (plan 365): Speaking, and its first exercise, 即答.
+  speakingTitle: 'Speaking',
+  speakingDesc: 'Say it in Japanese before the ring empties\nEight seconds, then five, then three\nListen back to yourself beside Tsuji',
+  speakingQuick: 'Quick answer',
+  speakingMicTitle: 'Tsuji records you so you can hear yourself',
+  speakingMicNote: 'Your recordings stay on this device and are erased when you leave the run.',
+  speakingMicUse: 'Use the microphone',
+  speakingMicSkip: 'Go on without recording',
+  speakingMicRefused: 'The microphone is blocked. Allow it for Tsuji in your browser’s or your phone’s settings. You can go on without it.',
+  speakingMicMissing: 'No microphone answered. You can go on without it.',
+  speakingRounds: 'The three rounds',
+  speakingStart: 'Start',
+  speakingDone: 'Done',
+  speakingGoOn: 'Next sentence',
+  speakingFirst: s => `Say each sentence in Japanese before the ring empties. You have ${s} seconds.`,
+  speakingAgain: s => `The same five, in ${s} seconds each.`,
+  speakingResume: 'Ready when you are.',
+  speakingWait: 'before you speak',
+  speakingWaitFrom: s => `before you speak, from ${s}`,
+  speakingListen: 'Listen back',
+  speakingTimes: 'Your times',
+  speakingNext: 'Next five',
+  speakingYou: 'You',
+  speakingCompare: 'Listen to both, and mark the ones you missed: they come back in a later five.',
+  speakingMark: 'Did you have it?',
+  speakingGot: 'I had it',
+  speakingMissed: 'I missed it',
+  speakingSilent: 'Nothing was heard this time. Speak closer to the microphone, or go on without recording.',
+  speakingNotSaved: 'This set was not saved.',
+}
+
 const drill = {
   // 練習帳 (plan 353): the kanji drill sheet.
   drillTitle:        'Kanji drill',
@@ -4413,5 +4448,6 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...speaking,
   ...soloGames,
 }

@@ -16,10 +16,10 @@ import '../index.css'
 // the desk's Practice gate hangs a plate per platform again, after the
 // painted platform of plan 244, each holding under its name the run's
 // own card in a well, at the learner's grade -- the one door to the
-// station. Seven since plan 254, 会話 among them, eight since plan 353's
-// drill: at the desk's tightest, 1100×800, two to a row and the exam's
-// paper beside the drill's, the gate taller than the window. A laptop's three across
-// is gates.wide.test.jsx, the short window's gates.short.test.jsx.
+// station. Nine since Speaking (plan 365): at the desk's tightest,
+// 1100×800, two to a row and the exam's paper a row of its own, the gate
+// taller than the window. A laptop's three across is gates.wide.test.jsx,
+// the short window's gates.short.test.jsx.
 
 // Every platform's card at every grade, as /api/station/{platform}/samples
 // serves it (testing/practiceCards.json is its `stops`, cards only).
@@ -69,6 +69,7 @@ const KEY = {
   '/practice/reading': 'reading', '/practice/comprehension': 'comprehension', '/practice/translation': 'translation',
   '/practice/dictation': 'dictation', '/practice/composition': 'composition', '/practice/exam': 'exam',
   '/practice/conversation': 'conversation', '/practice/drill': 'drill',
+  '/practice/speaking': 'speaking',
 }
 
 // The plates arrive staggered (index.css's `arrive`), and a well's face
@@ -100,16 +101,15 @@ const well = plate => plate.querySelector('.plate__head .plate__body .prc-spec--
 const nameOf = plate => plate.querySelector('.plate__title').textContent
 
 describe('every platform\'s specimen on the Practice gate (plans 165, 254)', () => {
-  // Eight since the drill sheet (plan 353): two to a row make four rows,
-  // the exam's paper one plate beside the drill's, as on a row of four;
-  // it is two plates wide only where a row holds three (gates.wide).
-  it('hangs the eight two to a row at the desk\'s tightest, the exam\'s paper beside the drill', async () => {
+  // Nine since Speaking (plan 365): a lattice of three wherever three
+  // fit (gates.wide), and here two to a row, the ninth across its own.
+  it('hangs the nine two to a row at the desk\'s tightest, the exam\'s paper across the last', async () => {
     await gate()
     await settle()
     expect(plates().map(nameOf)).toEqual(ORDER.map(s => s.title))
     const boxes = plates().map(box)
     const whole = box(document.querySelector('.practice > .plates'))
-    expect(boxes).toHaveLength(8)
+    expect(boxes).toHaveLength(9)
     for (let i = 0; i < 8; i += 2) {
       // A pair shares a row: one top, one height, one width, half the gate.
       expect(Math.abs(boxes[i].top - boxes[i + 1].top)).toBeLessThanOrEqual(1)
@@ -118,10 +118,10 @@ describe('every platform\'s specimen on the Practice gate (plans 165, 254)', () 
       expect(boxes[i].width).toBeLessThan(whole.width / 2)
       if (i > 0) expect(boxes[i].top).toBeGreaterThan(boxes[i - 2].bottom)
     }
-    // The paper is the last plate, in the second column, its edges on
-    // the columns above.
-    const paper = boxes[7]
-    expect(Math.abs(paper.left - boxes[1].left)).toBeLessThanOrEqual(1)
+    // The paper is the last plate, its edges the two columns' own.
+    const paper = boxes[8]
+    expect(paper.top).toBeGreaterThan(boxes[7].bottom)
+    expect(Math.abs(paper.left - boxes[0].left)).toBeLessThanOrEqual(1)
     expect(Math.abs(paper.right - boxes[1].right)).toBeLessThanOrEqual(1)
     // The rows keep the room a specimen needs, and the window scrolls
     // the one it cannot hold.
@@ -146,7 +146,7 @@ describe('every platform\'s specimen on the Practice gate (plans 165, 254)', () 
       expect(w.getAttribute('aria-hidden')).toBe('true')
     }
     // The registry's order, its three groups (plan 290), the paper last.
-    const [reading, comprehension, dictation, translation, composition, conversation, drill, exam] = plates().map(well)
+    const [reading, comprehension, dictation, translation, composition, conversation, drill, speaking, exam] = plates().map(well)
     // The drill's well is a kanji's row of cells; it asks for no sample.
     expect(drill.querySelectorAll('.drl-spec__cell').length).toBeGreaterThan(0)
     expect(apiFetch.mock.calls.some(([path]) => path.startsWith('/api/station/drill'))).toBe(false)
@@ -156,6 +156,9 @@ describe('every platform\'s specimen on the Practice gate (plans 165, 254)', () 
     expect(dictation.querySelector('.prc-spec__audio')).not.toBeNull()
     expect(composition.querySelector('.prc-spec__jp').textContent).toBe(CARDS.composition.N4.card.jp)
     expect(conversation.querySelector('.prc-spec__jp').textContent).toBe(CARDS.conversation.N4.card.opener)
+    // Speaking's: the sentence to say over the ring that times it.
+    expect(speaking.textContent).toBe(CARDS.speaking.N4.card.translation)
+    expect(box(speaking.querySelector('.spk-dial')).height).toBeGreaterThanOrEqual(72)
     // The exam's 漢字読み: its word underlined, the paper's four readings.
     const vocab = CARDS.exam.N4.card.vocab
     expect(exam.querySelector('.prc-spec__mark').textContent).toBe(vocab.word)

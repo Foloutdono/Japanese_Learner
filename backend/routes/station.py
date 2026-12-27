@@ -15,6 +15,7 @@ from content.radical_data import radical_for
 from content.vocab_data import VOCAB_BY_LEVEL
 from study import conversation
 from study import exam_kanji_choices
+from study import speaking
 from study.grammar_forms import choice_forms
 from study.grammar_ladder import build_specimen, write_payload
 from study.grammar_lesson import contrast_payload
@@ -55,6 +56,7 @@ SOURCES = (
     # The practice platforms (plan 159), below the Learn lines; 会話's
     # since the desk's gate hangs it as its seventh train (plan 244).
     "reading", "translation", "comprehension", "dictation", "composition", "exam", "conversation",
+    "speaking",
 )
 LEVELS = ("N5", "N4", "N3", "N2", "N1")
 LANGS = SPOKEN
@@ -440,6 +442,24 @@ def _conversation_line(lang: str) -> dict:
     return stops
 
 
+
+def _speaking_line(lang: str) -> dict:
+    """発話 (plan 365): the level's sentences to say (study/speaking), the
+    first of them as the run asks it: in the learner's language."""
+    stops = {}
+    for level, rows in speaking.bank().items():
+        if not rows:
+            continue
+        first = speaking.payload(level, next(iter(rows)), lang)
+        stops[level] = {
+            "sample": [first["jp"]],
+            "card": {k: first[k] for k in ("jp", "translation", "translation_lang")},
+            "points": [],
+            "size": len(rows),
+        }
+    return stops
+
+
 LINES = {
     "kana": _kana_line,
     "kanji": _kanji_line,
@@ -452,6 +472,7 @@ LINES = {
     "composition": _composition_line,
     "exam": _exam_line,
     "conversation": _conversation_line,
+    "speaking": _speaking_line,
 }
 
 

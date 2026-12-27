@@ -1004,6 +1004,29 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
+-- 発話 (Speaking, plan 365): one row per sentence of a finished set.
+-- Owned by routes/speaking.py. The learner's voice stays on their device:
+-- what is kept is the sentence the app dealt, the silence before they
+-- spoke in the first and in the last round (NULL where nothing was heard,
+-- or where they said it without the microphone) and the mark they gave
+-- themselves, NULL where they gave none.
+CREATE TABLE speaking_log (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    level       TEXT NOT NULL,
+    exercise    TEXT NOT NULL,
+    sentence_id TEXT NOT NULL,
+    phrase      TEXT NOT NULL,
+    first_ms    INTEGER,
+    last_ms     INTEGER,
+    correct     BOOLEAN,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE speaking_log ENABLE ROW LEVEL SECURITY;
+
+CREATE INDEX idx_speaking_log_user
+ON speaking_log(user_id, created_at);
+
 -- 練習帳 (the kanji drill sheet, plan 353): one row per sheet written.
 -- Owned by routes/drill.py. Figures and the kanji the app dealt, never a
 -- line the learner drew: those stay on the device, in the sheet. `redone`

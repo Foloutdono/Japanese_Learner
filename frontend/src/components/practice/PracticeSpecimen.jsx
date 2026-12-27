@@ -1,5 +1,6 @@
 import { useLang } from '../../LangContext'
 import { ScenePlate } from '../study/GrammarTour'
+import { DrawnDial } from '../speaking/Dial'
 
 // ── 見本 — the exercise as the run will ask it, drawn in the page (plan 159) ──
 // The Learn stations print, in a small well on each platform, the card
@@ -77,7 +78,7 @@ export function Audio({ listens = null }) {
 }
 
 /**
- * platform — reading | translation | comprehension | dictation | composition,
+ * platform — reading | translation | comprehension | dictation | composition | speaking,
  *            and on the gate exam and conversation
  * card     — the stop's card from the samples, or null while it is on its way
  *            (the exam's: its grade's 漢字読み item, samples' card.vocab)
@@ -137,6 +138,13 @@ function face(platform, card, words, note, t, compact) {
           <span className="prc-spec__prompt" lang={card.translation_lang ?? 'en'}>{card.translation ?? card.en}</span>
           <span className="prc-spec__to">↓</span>
           <Field platform={platform} />
+        </>
+      )
+    case 'speaking':
+      return (
+        <>
+          <span className="prc-spec__prompt" lang={card.translation_lang}>{card.translation}</span>
+          <DrawnDial />
         </>
       )
     case 'dictation':

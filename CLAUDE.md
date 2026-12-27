@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **365** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes). `git ls-tree HEAD plans/` under-reports
+  The next free number is **366** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 Speaking, and its first exercise, the quick answer). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -729,6 +729,27 @@ runtime purpose.
   (`source = 'duel'`), dated when the run ended (`award_xp(at=)`) and
   capped that local day (`duels.XP_CAP`). Who reported whom is read with
   `scripts/read_reports`, never on a dashboard.
+- **A learner's voice stays on their device (plan 365).** Speaking
+  (`/practice/speaking`, `study/speaking.py`, `routes/speaking.py`)
+  records the learner so they can hear themselves beside Tsuji.
+  `lib/audio/recorder.js` is the one module that opens the microphone,
+  asked for by the learner's tap and let go with the run; a recording is
+  kept in memory, never written to a disk and never sent, and no route
+  takes a sound (`tests/test_speaking.py`). The server is told which
+  sentences were said, the silence before each (`onset.js`, read after
+  the take, from the room's own noise) and the learner's own mark. Every
+  exercise of it works without the microphone, said or refused: the learner
+  is then taken at their word. An exercise that would send a voice to be
+  heard is a new promise (`privacy.html`, `docs/release.md`'s store forms,
+  the ask's own words, which say it stays here), so it is the owner's
+  call before it is a line of code. The browser's echo cancelling, noise
+  suppression and gain stay off (they are for calls, and eat what is
+  measured), so the app is silent while it records.
+  Quick answer, the first exercise, is five short sentences of the
+  reading bank in three rounds (`ROUNDS`: 8, 5, 3 seconds). It costs no
+  credit, as the drill does, and pays practice XP once a set
+  (`speaking_log`, a row a sentence). `speaking.sayable` is what may be
+  asked: short enough to say in three seconds, and in one register.
 - **A solo game costs nothing, pays nothing, and is never thin (plan
   359).** `study/games.py` deals the six (crossword, mystery, karuta,
   shiritori, pieces, cross) from the course's own words and kanji, the
@@ -1099,7 +1120,10 @@ runtime purpose.
   (1280×600, the `short` lane) is checked too. A phone bug fixed gets its own
   phone test.
 - **The store shells ask for what they use and name what they call.**
-  The Android manifest asks for the network and notifications alone: a
+  The Android manifest asks for the network, notifications and, for
+  Speaking (plan 365), the microphone, which no phone is refused the app
+  for lacking (`required="false"`) and iOS explains in the four languages
+  (`InfoPlist.strings`): a
   photo comes from the system photo picker (`PhotoChromeClient`), a shot
   from the camera app, a reminder is an inexact alarm
   (`isExactNotification: false`), and a permission a plugin brings that
@@ -2169,7 +2193,7 @@ Set `DEV_USER_ID` in `backend/.env` and every request is treated as that user wi
 
 ### Backend layout
 - `main.py` — FastAPI app setup: loads `backend/.env`, mounts routers, CORS (deployed frontend origin + `CORS_ORIGINS` env list), static mounts for `kanjivg` (stroke-order diagrams) and `datas/exam_audio` (generated TTS).
-- `routes/` — one file per feature area (kana, vocab, kanji, grammar, phrase, reading, translation, dictation, composition, practice, dictionary, decks, exams, today, stats, profile, frequency, theme_vocab, translations, onboarding, journey, tts, station, transfer, pvp, games). Thin FastAPI routers; business logic lives in `srs/` and `study/`.
+- `routes/` — one file per feature area (kana, vocab, kanji, grammar, phrase, reading, translation, dictation, composition, speaking, practice, dictionary, decks, exams, today, stats, profile, frequency, theme_vocab, translations, onboarding, journey, tts, station, transfer, pvp, games). Thin FastAPI routers; business logic lives in `srs/` and `study/`.
 - `core/` — cross-cutting singletons: `auth.py` (identity), `db.py` (raw psycopg2 connections), `srs_instance.py` / `frequency_store_instance.py` (module-level singletons constructed once at import time from `DATABASE_URL`, imported by routes needing SRS/frequency state).
 - `srs/` — the spaced-repetition engine (`srs.py` is the large one — scheduling, review submission, card state), `scheduler.py` (interval/difficulty math), `storage.py` (DB access), `models.py` (`CardState`/`ReviewResult` dataclasses), `xp.py` (XP curve), `batch_cache.py`, `frequency_store.py`.
 - `study/` — content-generation and evaluation logic that sits above the SRS layer: exam generation (`exam_blueprint.py`, `exam_*_gen.py` per section — vocab/kanji/grammar/reading/listening — `exam_validation.py`, `exam_scoring.py`, `exam_tts.py`), card selection/lookup (`card_index.py`, `card_lookup.py`, `daily_queue.py` for the "Today" queue), difficulty modeling (`difficulty.py`), grammar detection (`grammar_detect.py` — which catalogue points a sentence actually uses, over the tokenizer and the catalogue's own example sentences; `difficulty.points_in` is its name to the rest of the app), a point's own Choisir questions (`grammar_choose.py`, plan 201), Japanese text processing (`furigana.py`, `morphology.py`, `grammar_match.py`, `sound.py`, `romaji.py` — Hepburn conversion and the fold two romanizations are compared under), dictation (`dictation.py` — clip identity and the transcription measure), speech (`voice_engine.py` — the only client of the VOICEVOX Nemo engine; `exam_tts.py` — the clip store, content keys, the voice epoch and dialogue assembly; `word_tts.py` — the `/api/tts` card-reading clips), and study `modes.py`/`structures.py` defining the review-mode taxonomy per content type.

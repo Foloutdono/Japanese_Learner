@@ -107,7 +107,7 @@ describe('warmGates', () => {
     await flush()
     await answerAll()
     expect(calls).toContain('basics')
-    expect(calls.filter(c => c.startsWith('samples:'))).toHaveLength(7)
+    expect(calls.filter(c => c.startsWith('samples:'))).toHaveLength(8)
     expect(calls).toContain(`${GATE_PATHS.catalogue('en')} 0`)
   })
 

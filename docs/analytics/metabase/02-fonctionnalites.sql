@@ -114,6 +114,8 @@ WITH routes(route) AS (VALUES
     ('/practice/conversation/:scenario/:mode'),
     ('/practice/drill'),
     ('/practice/drill/run'),
+    ('/practice/speaking'),
+    ('/practice/speaking/:level'),
     ('/practice/games'),
     ('/practice/games/:game/:level'),
     ('/dictionary'),

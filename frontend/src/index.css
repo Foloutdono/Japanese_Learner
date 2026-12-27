@@ -3245,6 +3245,14 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
      (--rating-correct, 207°), is a pass key's fill at .73 -- a lit tile,
      never an edge or a ring at this lightness. */
   --line-kaiwa:     #2c8096;  /* 縹色     hanada-iro,  dayflower   */
+  /* 海松色 miru — 発話, the Speaking platform (plan 365), added when that
+     section was: a fifteenth section, a fifteenth pigment. The stretch
+     between 茶 (69°) and 松葉 (132°) is the widest left on the wheel, and
+     two inks that are no line stand in it: the metal (81°, and far
+     lighter) and 鶯, the video chips' (120°). This is between those two,
+     ~102°, at the family's lightness and strength: the olive of a sea
+     pine, browner than the pine and greener than the tea. */
+  --line-hatsuwa:   #7f7632;  /* 海松色   miru-iro,    sea pine    */
   /* 鶯色 uguisu — no longer a board line (plan 027 merged 動画 into
      解析). Kept, and reserved for exactly one thing: the timestamp
      chips on video Sentences, the only data that exists for that
@@ -3404,6 +3412,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --line-kakitori:  #226d4c;
   --line-sakubun:   #744c7e;
   --line-kaiwa:     #05697d;
+  --line-hatsuwa:   #685f1a;
   /* Retired as a board line by plan 027 — see the dark-theme value. */
   --line-douga:     #6a7a35;
   --pass-ink:       #4a4452;
@@ -10814,9 +10823,12 @@ textarea:focus-visible {
    its own sideways scroll rather than handing it on. */
 .prc-sheet,
 .lrn-sheet { gap: var(--sp-4); }
-.prc-sheet__strip { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+/* One row on every phone: nine platforms and their two rules are a few
+   points wider than a 360px sheet, and the rings give those up. */
+.prc-sheet__strip { display: flex; justify-content: center; gap: var(--sp-2); }
 .prc-sheet__stop {
   display: inline-flex;
+  min-width: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -10825,7 +10837,7 @@ textarea:focus-visible {
 }
 /* The strip's ring is the roundel's own (.pf-line__roundel), faded off
    the page in view. */
-.prc-sheet__ring { opacity: 0.45; }
+.prc-sheet__ring { opacity: 0.45; flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
 .prc-sheet__stop[aria-current] .prc-sheet__ring {
   opacity: 1;
   background: color-mix(in srgb, var(--line-color, var(--accent2)) 18%, transparent);
@@ -36915,6 +36927,274 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .drl-board .gt-stroke--given { animation-duration: 1ms; }
 }
 
+/* ═══ 発話 — Speaking, and its quick answer (plan 365) ══════════════
+   The owner's pick C of the canvas "Tsuji — Quick answer". One column:
+   the three rounds in a band, the sentence with all the room there is,
+   and the ring at the thumb, which is the clock and the only button. The
+   ring never moves between a sentence and its answer: what changes is
+   what stands inside it (the learner's voice, the app's), so the eye
+   stays on the sentence. */
+.spk-run {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+}
+.spk-serv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+.spk-serv__stop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.spk-serv__stop + .spk-serv__stop { border-inline-start: 1px solid var(--surface-line); }
+.spk-serv__secs { font-size: var(--fs-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.spk-serv__stop.is-on {
+  background: color-mix(in srgb, var(--line-color) 24%, transparent);
+  box-shadow: inset 0 -3px 0 var(--line-color);
+  color: var(--text-primary);
+}
+.spk-say {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-3);
+  text-align: center;
+}
+/* The bank's longest sentence is sixteen characters: a step under the
+   prompt's size, all but those stand on one line of a phone. */
+.spk-say .pcard-lead__jp { font-size: var(--fs-heading-fluid); }
+.spk-prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.spk-ready {
+  margin: 0;
+  max-width: 30ch;
+  font-size: var(--fs-title);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.spk-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+.spk-mic-on { padding-block: var(--sp-3); font-size: var(--fs-sm); }
+.spk-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-3) var(--sp-7);
+}
+
+/* ── The ring ── */
+.spk-dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 176px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.spk-dial--saying { color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+/* Drawn, it is as large as its place allows, and its bars with it. */
+.spk-dial--drawn { width: 148px; container-type: size; }
+.spk-dial:focus-visible { outline: 2px solid var(--line-color); outline-offset: 6px; }
+.spk-dial[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.spk-dial__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.spk-dial__track,
+.spk-dial__arc { fill: none; stroke-width: 6; }
+.spk-dial__track { stroke: var(--surface-line); }
+.spk-dial__arc { stroke: var(--line-color); stroke-dasharray: 100 100; }
+.spk-dial__arc--runs { animation: spk-drain var(--spk-ms, 8s) linear forwards; }
+@keyframes spk-drain { to { stroke-dashoffset: 100; } }
+/* A clock is not decoration: it still runs, a second at a time. */
+@media (prefers-reduced-motion: reduce) {
+  .spk-dial__arc--runs { animation-timing-function: steps(var(--spk-steps, 8)); }
+}
+.spk-dial__in { position: relative; display: grid; place-items: center; }
+.spk-bars { display: flex; align-items: center; gap: var(--sp-1); height: 48px; }
+.spk-bars i { width: var(--spk-bar, 3px); height: 100%; border-radius: var(--r-pill); background: currentcolor; }
+.spk-dial--drawn .spk-bars { justify-content: space-between; gap: 0; width: 78cqw; height: 32cqw; --spk-bar: 2cqw; }
+.spk-count { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ── The microphone, asked once ── */
+.spk-mic {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  padding-inline: var(--sp-4);
+  text-align: center;
+}
+.spk-mic__ring {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  aspect-ratio: 1;
+  margin-block-end: var(--sp-3);
+  border: 3px solid var(--line-color);
+  border-radius: var(--r-pill);
+  color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary));
+}
+.spk-mic__title { margin: 0; font-family: var(--font-display); font-size: var(--fs-heading); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.spk-mic__note { margin: 0; max-width: 34ch; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
+
+/* ── The end: the times ── */
+.spk-times,
+.spk-review {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+}
+.spk-times { justify-content: center; gap: var(--sp-6); }
+.spk-big { display: grid; justify-items: center; gap: var(--sp-1); margin: 0; font-family: var(--font-display); color: var(--text-secondary); text-align: center; }
+.spk-big__fig { font-size: var(--fs-specimen-word); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.spk-big__unit { font-size: var(--fs-heading); }
+.spk-trk {
+  display: grid;
+  gap: var(--sp-5);
+  margin: 0;
+  padding: var(--sp-5);
+  list-style: none;
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+}
+.spk-trk__row { display: grid; gap: var(--sp-2); }
+.spk-trk__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); }
+.spk-trk__jp { font-family: var(--font-jp); font-weight: 500; text-align: start; }
+.spk-trk__secs { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spk-axis { position: relative; height: 12px; margin-inline: 5px; }
+.spk-axis::before { content: ''; position: absolute; inset: 5px -5px; background: var(--surface-line); }
+.spk-axis em { position: absolute; inset-block: 5px; background: var(--line-color); }
+.spk-axis i {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  margin-inline-start: -5px;
+  border: 2px solid var(--line-color);
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+}
+.spk-axis .is-last { border-color: var(--text-primary); background: var(--text-primary); }
+
+/* ── The end: listened back to ── */
+.spk-review { gap: var(--sp-4); }
+.spk-review > .spk-note { align-self: center; text-align: center; }
+.spk-list { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.spk-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  text-align: start;
+}
+.spk-row__text { grid-column: 1 / -1; display: grid; gap: var(--sp-1); }
+.spk-row__jp { font-family: var(--font-jp); font-size: var(--fs-lead); font-weight: 500; line-height: 1.4; }
+.spk-row__tr { font-size: var(--fs-sm); color: var(--text-secondary); }
+.spk-row__plays { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.spk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.spk-chip svg { color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+.spk-chip--me svg { color: var(--sel-ink); }
+.spk-chip:disabled { opacity: 0.45; cursor: default; }
+.spk-chip:not(:disabled):hover { border-color: var(--line-color); }
+.spk-row__marks { display: flex; gap: var(--sp-2); }
+.spk-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.spk-mark:disabled { opacity: 0.45; cursor: default; }
+.spk-mark:not(:disabled):hover { border-color: var(--text-secondary); }
+.spk-mark--no { border-color: var(--rating-wrong); color: var(--rating-wrong); }
+.spk-mark--ok { border-color: transparent; background: var(--rating-correct); color: var(--text-on-fill); }
+.spk-dock { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.spk-retry { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--sel-ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.spk-go { min-height: 50px; }
+
+/* ── The specimen: the sheet's well, and the desk's plate ── */
+.prc-card--said { align-items: center; gap: var(--sp-5); padding-block: var(--sp-5); text-align: center; }
+
+/* A short screen keeps the ring under the thumb and gives up its size. */
+@media (max-height: 640px) {
+  .spk-dial:not(.spk-dial--drawn) { width: 132px; }
+  .spk-foot { padding-block-end: var(--sp-5); }
+  .spk-times { gap: var(--sp-4); }
+  .spk-big__fig { font-size: var(--fs-display); }
+  .spk-big__unit { font-size: var(--fs-title); }
+  .spk-trk { gap: var(--sp-3); padding-block: var(--sp-4); }
+  .spk-trk__row { gap: var(--sp-1); }
+}
+
 /* ═══ 遊び — the solo games (plan 359) ═══════════════════════════
    Practice's other side on a phone, the duels' hall on the desk, and the
    six games on the stage (components/games/, screens/GameRun.jsx).
@@ -37354,6 +37634,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --line-kakitori: #63e08a;
   --line-sakubun: #e3a0ff;
   --line-kaiwa: #5ad6f2;
+  --line-hatsuwa: #e0cd48;
   --line-douga: #cbe06a;
   --accent: #ff8465;
   --accent3: #b9a3ff;
@@ -37489,6 +37770,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --line-kakitori: #12772f;
   --line-sakubun: #8f33b4;
   --line-kaiwa: #04718c;
+  --line-hatsuwa: #6f650d;
   --line-douga: #5b6a00;
   --accent: #c43a14;
   --accent3: #6241d0;
@@ -38321,8 +38603,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* A practice sheet's sample is the run's card in small; its strip of
    lines stays one row. */
 :root[data-skin="dream"] .prc-card { border-color: #fff; background: var(--dream-screen); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.3), inset 0 6px 18px rgba(20, 80, 150, 0.18); color: var(--text-primary); }
-:root[data-skin="dream"] .prc-sheet__strip { flex-wrap: nowrap; justify-content: space-between; gap: var(--sp-1); }
-:root[data-skin="dream"] .prc-sheet__ring { width: 34px; height: 34px; }
+:root[data-skin="dream"] .prc-sheet__strip { justify-content: space-between; gap: var(--sp-1); }
+:root[data-skin="dream"] .prc-sheet__ring { width: 34px; }
 /* The strokes are drawn on a small lit screen. */
 :root[data-skin="dream"] .dict-form__sheet { background: var(--dream-screen); box-shadow: inset 0 6px 18px rgba(20, 80, 150, 0.18); }
 /* A dictionary entry is a sheet of the same glass, its head clear on it. */
@@ -40059,16 +40341,15 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      (`.practice--gate`), the exam's result being a main.practice too,
      which keeps the canvas.
 
-     The plates wrap: four to a row where four fit at a desk column's
-     least width each, three where they do not, two on the narrowest
-     desk, every row stretched to the gate's width. The exam's paper is
-     the last plate (PracticeScreen puts it there), two plates wide where
-     the row holds three, so it takes the two cells the drill's row
-     leaves (plan 353, below): no row is ever short (DESIGN.md, "A lattice's column count
-     must divide its content"). A plate's basis leaves a gutter of the
-     row for flex to share out, so four that fit are never pushed to
-     three by a rounding, and the paper grows twice as fast as a plate,
-     so its edges stay on the columns above it. The rows share the
+     The plates wrap, three to a row: nine since Speaking (plan 365), a
+     lattice of three at every width three fit at a desk column's least
+     width each, however wide the window, since four to a row would leave
+     the ninth alone (DESIGN.md, "A lattice's column count must divide
+     its content"). On the narrowest desk they go two by two and the
+     exam's paper, the last plate (PracticeScreen puts it there), takes a
+     row of its own. A plate's basis leaves a gutter of the row for flex
+     to share out, so three that fit are never pushed to two by a
+     rounding. The rows share the
      window, never below two thirds of a side column, the room a
      specimen needs once its line is not drawn: a window too short for
      them scrolls, as the narrowest desk does by a row. */
@@ -40077,25 +40358,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex: 1;
     flex-flow: row wrap;
     width: 100%;
-    container: prc-plates / inline-size;
   }
   .practice > .plates > .plate {
-    flex: 1 1 max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4);
+    flex: 1 1 max(var(--desk-run-col-min), (100% - 3 * var(--sp-4)) / 3);
     min-height: calc(var(--desk-side-w) * 2 / 3);
-  }
-  /* Eight since the drill sheet (plan 353): with the paper two plates
-     wide that is nine cells, a lattice of three alone, so the paper is
-     two wide only where the row holds three, and one plate where it
-     holds four or two (eight make two rows of four, four of two). The
-     container's widths are the plates' own floor: three fit from
-     3 × --desk-run-col-min + 2 × --sp-4 (924px), four from
-     4 × --desk-run-col-min + 3 × --sp-4 (1236px); a container query
-     cannot read a custom property, so the two are written out, and a
-     change to either token moves them. */
-  @container prc-plates (min-width: 924px) and (max-width: 1235.98px) {
-    .practice > .plates > .plate--paper {
-      flex: 2 1 calc(2 * max(var(--desk-run-col-min), (100% - 4 * var(--sp-4)) / 4) + var(--sp-4));
-    }
   }
   .practice > .plates > .plate > .plate__head {
     grid-template-rows: auto minmax(0, 1fr);
@@ -46809,6 +47075,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .prc-spec--plate .prc-spec__prompt { font-size: var(--fs-lead); }
   .prc-spec--plate .prc-spec__field { width: 100%; }
+  /* Speaking's ring takes the height its sentence leaves. */
+  .prc-spec--plate .spk-dial--drawn { flex: 0 1 148px; width: auto; min-height: 0; }
   .prc-spec--plate .prc-spec__text {
     flex: 0 1 auto;
     align-self: stretch;

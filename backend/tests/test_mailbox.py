@@ -54,7 +54,8 @@ def _declared_routes():
     app = (mailbox.PATH.parent.parent.parent / "frontend" / "src" / "App.jsx").read_text(encoding="utf-8")
     return [
         re.compile("^" + re.sub(r":[A-Za-z_]+", "[^/]+", path) + "$")
-        for path in re.findall(r'<Route path="([^"]+)"', app)
+        # The sentence stations are drawn from one list, by their base.
+        for path in re.findall(r'<Route path="([^"]+)"', app) + re.findall(r"\{ base: '([^']+)'", app)
     ]
 
 

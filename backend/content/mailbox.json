@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "speaking",
+      "kind": "update",
+      "date": "2026-12-27",
+      "title": {
+        "en": "Say it out loud",
+        "fr": "À voix haute",
+        "es": "En voz alta",
+        "id": "Ucapkan dengan lantang"
+      },
+      "lead": {
+        "en": "Practice has a Speaking mode. Its first exercise, Quick answer: a short sentence to say in Japanese before a ring empties.",
+        "fr": "Pratique a un mode Expression orale. Son premier exercice, Réponse éclair : une phrase courte à dire en japonais avant qu’un anneau ne se vide.",
+        "es": "Práctica tiene un modo de Expresión oral. Su primer ejercicio, Respuesta rápida: una frase corta para decir en japonés antes de que se vacíe un anillo.",
+        "id": "Latihan punya mode Berbicara. Latihan pertamanya, Jawab cepat: kalimat pendek untuk diucapkan dalam bahasa Jepang sebelum cincinnya habis."
+      },
+      "body": {
+        "en": "Five sentences, three times over: eight seconds each, then five, then three. At the end you see how long you waited before speaking, and you can listen to yourself beside Tsuji. Your recordings stay on your device and are erased when you leave.",
+        "fr": "Cinq phrases, trois fois de suite : huit secondes chacune, puis cinq, puis trois. À la fin, tu vois combien de temps tu as attendu avant de parler, et tu peux t’écouter à côté de Tsuji. Tes enregistrements restent sur ton appareil et sont effacés quand tu quittes l’exercice.",
+        "es": "Cinco frases, tres veces seguidas: ocho segundos cada una, luego cinco, luego tres. Al final ves cuánto esperaste antes de hablar y puedes escucharte junto a Tsuji. Tus grabaciones se quedan en tu dispositivo y se borran cuando sales.",
+        "id": "Lima kalimat, tiga kali: masing-masing delapan detik, lalu lima, lalu tiga. Di akhir, kamu melihat berapa lama kamu menunggu sebelum bicara, dan bisa mendengarkan dirimu di samping Tsuji. Rekamanmu tetap di perangkatmu dan dihapus saat kamu keluar."
+      },
+      "action": {
+        "to": "/practice/speaking",
+        "label": {
+          "en": "Try Quick answer",
+          "fr": "Essayer Réponse éclair",
+          "es": "Probar Respuesta rápida",
+          "id": "Coba Jawab cepat"
+        }
+      }
+    },
+    {
       "id": "grouped-grammar",
       "kind": "update",
       "date": "2026-12-25",

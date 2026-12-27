@@ -372,5 +372,42 @@
     "them": "Chef de projet du client"
    }
   }
+ },
+ "speaking": {
+  "N5": {
+   "card": {
+    "jp": "わたしは学生です。",
+    "translation": "I am a student.",
+    "translation_lang": "en"
+   }
+  },
+  "N4": {
+   "card": {
+    "jp": "雨がふったら、家にいます。",
+    "translation": "If it rains, I will stay at home.",
+    "translation_lang": "en"
+   }
+  },
+  "N3": {
+   "card": {
+    "jp": "弟は毎日ゲームばかりしている。",
+    "translation": "My brother does nothing but play games every day.",
+    "translation_lang": "en"
+   }
+  },
+  "N2": {
+   "card": {
+    "jp": "大雨にもかかわらず、試合は行われた。",
+    "translation": "Despite the heavy rain, the match was held.",
+    "translation_lang": "en"
+   }
+  },
+  "N1": {
+   "card": {
+    "jp": "この壁に落書きするべからず。",
+    "translation": "No graffiti on this wall.",
+    "translation_lang": "en"
+   }
+  }
  }
 }

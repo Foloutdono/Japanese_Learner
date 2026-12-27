@@ -91,11 +91,12 @@ const PLATFORM = {
   '/practice/exam':          'exam',
   '/practice/conversation':  'conversation',
   '/practice/drill':         'drill',
+  '/practice/speaking':      'speaking',
 }
 // The caption over a platform's card on the desk.
 const TAG = {
   reading: 'sentence', translation: 'sentence', comprehension: 'text', dictation: 'clip',
-  composition: 'point', exam: 'paper', conversation: 'scene',
+  composition: 'point', exam: 'paper', conversation: 'scene', speaking: 'sentence',
 }
 const EXAM = '/practice/exam'
 
@@ -257,7 +258,7 @@ function Specimens({ platforms, grade, onDepart }) {
         <Plate
           key={section.path}
           section={section}
-          className={section.path === EXAM ? 'plate--platform plate--paper' : 'plate--platform'}
+          className="plate--platform"
           guide={i === 0 ? 'practice.plate' : section.path === EXAM ? 'practice.exam' : undefined}
           onClick={() => onDepart(section)}
           describedBy={`${uid}-how-${i}`}

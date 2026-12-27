@@ -1,4 +1,6 @@
-/* The two system prompts the analyzer's photo intake raises, in French
+/* The system prompts the analyzer's photo intake and the speaking
+   exercises' microphone (plan 365) raise, in French
    (plan 215). The English ones are en.lproj's, the Spanish es.lproj's. */
 "NSCameraUsageDescription" = "Prends en photo un texte japonais pour que l’analyseur le lise.";
+"NSMicrophoneUsageDescription" = "Enregistre-toi dans un exercice d’expression orale et réécoute-toi. L’enregistrement reste sur cet appareil.";
 "NSPhotoLibraryUsageDescription" = "Choisis la photo d’un texte japonais pour que l’analyseur la lise.";

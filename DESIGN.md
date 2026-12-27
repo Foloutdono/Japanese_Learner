@@ -1557,7 +1557,8 @@ gate", improved).
   (*The solo games*).
 - **Three groups, one order** (plan 290). What a learner takes in
   (*Comprendre*: reading, comprehension, dictation), what they make
-  (*S'exprimer*: translation, composition, 会話, the kanji drill) and the paper that tests
+  (*S'exprimer*: translation, composition, 会話, the kanji drill,
+  Speaking) and the paper that tests
   both (*S'évaluer*: the mock exam). The registry carries the group on
   each section (`config/tabs.js`, `PRACTICE_GROUPS`) and is the order
   everywhere, the desk's rail and plates included. The phone captions
@@ -1600,16 +1601,14 @@ gate", improved).
   240px for it; under 300px tall or 340px wide the well takes its compact
   face and loses its caption (comprehension its question, 会話 its scene's
   name, its plate and line set closer).
-- **The plates wrap, and no row is short**: four to a row where four fit
-  at a desk column's least width (`--desk-run-col-min`), three where they
-  do not, two on the narrowest desk. The exam's paper is the last plate.
-  Eight plates since the drill (plan 353): with three to a row the paper
-  is two plates wide and takes the two cells the drill's row leaves; with
-  four or two it is one plate, and eight make whole rows. The container's
-  two widths are written out from the tokens (a container query reads no
-  custom property): a change to the column floor or `--sp-4` moves them.
-  A plate's basis leaves a gutter for flex to share out, and the paper
-  grows twice as fast, so its edges stay on the columns above it.
+- **The plates wrap, and no row is short**: nine since Speaking (plan
+  365), three to a row wherever three fit at a desk column's least width
+  (`--desk-run-col-min`), however wide the window, since four would leave
+  the ninth alone. On the narrowest desk they go two by two and the
+  exam's paper, the last plate, takes a row of its own. A tenth platform
+  is a new lattice to choose, not a plate to append. A plate's basis
+  leaves a gutter for flex to share out, so three are never pushed to two
+  by a rounding.
   The rows share the window, never below two thirds of a side column, the
   room a compact card needs: the short desk and the narrowest scroll by a
   row. The gate takes the window's width.
@@ -1799,6 +1798,42 @@ falls on 0:00 (`frontend/scripts/duel-music/README.md`). It plays on the
 ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
+
+### Speaking (発話, plan 365)
+
+One platform for what is said out loud, its exercises to come under it.
+The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji
+— Quick answer" (`screens/SpeakingRun.jsx`,
+`components/speaking/`, `domain/speaking.js`).
+
+- **The ring is the clock, the microphone and the button.** One circle at
+  the thumb (`Dial`) empties over the round's seconds, its bars moving
+  with the voice, so a learner who is looking for their words looks at one
+  thing. Tapped, it ends the sentence; between two rounds it is what
+  begins the next, so no round begins on a learner who is not ready. It
+  never turns red as it empties: nothing is lost there.
+- **The same five sentences, three times**, 8, 5 and 3 seconds, named as
+  the app names its paces (Local, Rapid, Express) on a band that says
+  which one this is. What is trained is the time it takes to begin, and
+  that shows only on sentences already met.
+- **The answer is shown and said each time**, the Japanese in the lead's
+  size with its furigana, the prompt under it, and Tsuji's voice; it moves
+  on by itself once the voice is done.
+- **The end is one figure**: the silence before the learner spoke, in the
+  last round, against the first. Under it each sentence is a line with
+  three stops on one axis, the last one filled: progress is a distance
+  closed, drawn, before it is read. There is no score, no colour of
+  success or failure, and no judgement of the Japanese: what was not
+  heard is a dash.
+- **Listen back** is the second page: Tsuji and the learner side by side,
+  and a mark the learner may give. Without the microphone it is the end
+  itself, with nothing to play of theirs.
+- **The microphone is asked for once, by a page that says what it is
+  for**, before the system asks, with the way on without it a button of
+  its own, never a small link. Where a set begins, the same switch stands under the
+  line.
+- The pigment is 海松色 (`--line-hatsuwa`), the sea pine's olive, which
+  no other section wears; the code is HW.
 
 ### The solo games (遊び, plan 359)
 

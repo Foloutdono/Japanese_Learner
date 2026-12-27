@@ -14,7 +14,7 @@ import './index.css'
 // its line, the figures under its stops cut at every foot: they come in
 // a rung and hold whole. Practice's plates (plans 165, 254) stand three
 // to a row, each at its row's floor -- the room a well needs for its
-// compact face -- and the window scrolls to the exam's paper: every
+// compact face -- and the window scrolls to the last: every
 // platform's card whole at every grade.
 
 const { default: CARDS } = await import('./testing/practiceCards.json')
@@ -101,11 +101,11 @@ describe('the gates on a short window', () => {
         await settle(400)
         await document.fonts.ready
         const plates = $$('.practice > .plates > .plate')
-        expect(plates).toHaveLength(8)
+        expect(plates).toHaveLength(9)
         const tops = plates.map(p => box(p).top).reduce((acc, t) => (acc.some(r => Math.abs(r - t) <= 1) ? acc : [...acc, t]), [])
         expect(tops, grade).toHaveLength(3)
         // A row never gives a well less than its compact face: the
-        // window scrolls the paper instead.
+        // window scrolls the last row instead.
         for (const plate of plates) expect(box(plate).height, grade).toBeGreaterThanOrEqual(240 - 1)
         expect(document.scrollingElement.scrollHeight).toBeGreaterThan(window.innerHeight)
         for (const plate of plates) {

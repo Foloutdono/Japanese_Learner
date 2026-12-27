@@ -60,6 +60,7 @@ const PLATFORMS = {
   '/practice/comprehension': { key: 'comprehension', unit: 'texts',     bank: 'texts',     tag: 'text',     misses: 'practiceTexts', points: 'practiceTextPoints' },
   '/practice/dictation':     { key: 'dictation',     unit: 'sentences', bank: 'clips',     tag: 'clip' },
   '/practice/composition':   { key: 'composition',   unit: 'sentences', bank: 'points',    tag: 'point',    misses: 'practiceMissedPoints' },
+  '/practice/speaking':      { key: 'speaking',      unit: 'sentences', bank: 'examples',  tag: 'sentence' },
 }
 
 // Where a grade departs to: the run's own path (App.jsx's stage routes).
@@ -124,8 +125,12 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
   }
 
   const unit = platform.unit
+  // Speaking is timed rather than graded (plan 365): its share is the
+  // wait before the learner spoke, where the last set had one.
+  const went = rec => (rec.wait != null ? t.timerSeconds(rec.wait / 1000)
+    : pctOf(rec) == null ? null : t.practiceRight(pctOf(rec)))
   const note = rec => (rec
-    ? [t.practiceDone[unit](rec.done), pctOf(rec) == null ? null : t.practiceRight(pctOf(rec))].filter(Boolean).join(' · ')
+    ? [t.practiceDone[unit](rec.done), went(rec)].filter(Boolean).join(' · ')
     : t.practiceNotYet)
 
   // ── The list ──
@@ -207,6 +212,8 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
     { key: 'done', label: t.practiceFig[unit], value: loaded ? (rec?.done ?? 0) : '—' },
     platform.key === 'comprehension'
       ? { key: 'right', label: t.practiceFig.questions, value: rec ? rec.right : '—', unit: rec ? `/ ${rec.of}` : null, bar: pct == null ? null : { value: pct, of: 100 } }
+      : platform.key === 'speaking'
+      ? { key: 'wait', label: t.practiceFig.wait, value: rec?.wait == null ? '—' : t.timerSeconds(rec.wait / 1000) }
       : { key: 'right', label: t.practiceFig.right, value: pct ?? '—', unit: pct == null ? null : '%', bar: pct == null ? null : { value: pct, of: 100 } },
     null,
     { key: 'last', label: t.practiceFig.last, value: capital(relativeDate(rec?.last, lang, t)) ?? '—' },

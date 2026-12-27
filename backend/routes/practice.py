@@ -17,6 +17,8 @@ the logs the platforms already keep, and nothing is stored here.
      "dictation":     {...},
      "composition":   {...},
      "conversation":  {...},   # done = graded turns (plan 217)
+     "speaking":      {...},   # done = sentences said, right/of = the ones
+                               # marked, and `wait` (plan 365)
      "exam":          {...}}   # done = papers sat, right/of = questions
 
 `right` over `of` is the figure's share, and `of` is not always `done`:
@@ -51,6 +53,7 @@ from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, grammar_to_id
 from core.auth import get_user_id
 from core.db import db_conn
 from routes.reading import _source_label
+from study import speaking
 
 router = APIRouter()
 
@@ -60,7 +63,7 @@ GRADES = ["N5", "N4", "N3", "N2", "N1"]
 # The table names are literals here rather than parameters: SQL cannot
 # bind an identifier, and nothing a request carries reaches this string.
 _SENTENCES = """
-    SELECT level, COUNT(*), COUNT(*) FILTER (WHERE correct), COUNT(*), MAX(created_at)
+    SELECT level, COUNT(*), COUNT(*) FILTER (WHERE correct), COUNT(correct), MAX(created_at)
     FROM {table}
     WHERE user_id = %(user)s AND level = ANY(%(grades)s)
     GROUP BY level
@@ -79,6 +82,9 @@ QUERIES = {
     # 会話 (plan 217): a row is one graded turn of a scenario, so a turn
     # is one done, and `right` the turns that passed.
     "conversation": _SENTENCES.format(table="conversation_log"),
+    # 発話 (plan 365): a row is one sentence of a finished set. Its mark is
+    # the learner's to give or not, so the share is of the marked ones.
+    "speaking": _SENTENCES.format(table="speaking_log"),
     # A paper's grade is the paper's, not the attempt's: the attempt
     # names its paper by (exam_id, revision), the key exam_papers is
     # stored under. A sitting is dated by when it was handed in.
@@ -91,6 +97,21 @@ QUERIES = {
         GROUP BY p.level
     """,
 }
+
+
+# What Speaking is about, beside the count: the silence before the
+# learner spoke, over the last set they said at each grade, in
+# milliseconds. Absent where that set heard nothing (no microphone).
+_WAITS = """
+    SELECT level, AVG(last_ms)
+    FROM (
+        SELECT level, last_ms, ROW_NUMBER() OVER (PARTITION BY level ORDER BY id DESC) AS n
+        FROM speaking_log
+        WHERE user_id = %(user)s AND level = ANY(%(grades)s)
+    ) latest
+    WHERE n <= %(set)s AND last_ms IS NOT NULL
+    GROUP BY level
+"""
 
 
 def _figures(done, right, of, last) -> dict:
@@ -109,6 +130,11 @@ def practice_record(user_id: str = Depends(get_user_id)):
                     level: _figures(done, right, of, last)
                     for level, done, right, of, last in cur.fetchall()
                 }
+            cur.execute(_WAITS, {"user": user_id, "grades": GRADES, "set": speaking.SET})
+            for level, wait in cur.fetchall():
+                # A set finished between the two reads has its wait next time.
+                if level in record["speaking"]:
+                    record["speaking"][level]["wait"] = round(wait)
     finally:
         conn.close()
     return record
@@ -140,10 +166,10 @@ def practice_record(user_id: str = Depends(get_user_id)):
 #
 # The page's other lists:
 #
-#   misses   reading, translation, dictation: the sentences the learner
-#            got wrong the LAST time they met them here -- a sentence
-#            missed and then got right has been learnt, and listing it
-#            would say otherwise. `sub` is the grammar the curated bank
+#   misses   reading, translation, dictation, speaking: the sentences the
+#            learner got wrong the LAST time they met them here -- a
+#            sentence missed and then got right has been learnt, and listing
+#            it would say otherwise. `sub` is the grammar the curated bank
 #            wrote the sentence for, when it is one of the bank's.
 #            composition: the points whose sentence the learner rated a
 #            miss, `sub` the sentence they wrote. comprehension: the
@@ -163,6 +189,7 @@ STOP_TABLES = {
     "comprehension": "comprehension_log",
     "dictation": "dictation_log",
     "composition": "composition_log",
+    "speaking": "speaking_log",
 }
 # The two platforms whose runs start from a frequency tier or from the
 # learner's own cards as well as from a grade (reading.get_reading_batch).
@@ -174,7 +201,7 @@ MISSES = 5
 # Each query reads (done, right, of, last) at one stop; {column} is
 # "level" or "phase", chosen by _parse_stop, never by the request.
 _STOP_SENTENCES = """
-    SELECT COUNT(*), COUNT(*) FILTER (WHERE correct), COUNT(*), MAX(created_at)
+    SELECT COUNT(*), COUNT(*) FILTER (WHERE correct), COUNT(correct), MAX(created_at)
     FROM {table}
     WHERE user_id = %(user)s AND {column} = %(value)s
 """
@@ -300,6 +327,11 @@ def practice_stop(
             cur.execute(figures.format(table=table, column=column), params)
             done, right, of, last = cur.fetchone()
             record = _figures(done, right, of, last) if done else None
+            if record and platform == "speaking":
+                cur.execute(_WAITS, {"user": user_id, "grades": [key], "set": speaking.SET})
+                wait = cur.fetchone()
+                if wait:
+                    record["wait"] = round(wait[1])
 
             if platform == "comprehension":
                 cur.execute(_TEXTS.format(column=column), params)

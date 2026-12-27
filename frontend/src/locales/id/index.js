@@ -3188,6 +3188,7 @@ const onboarding = {
     dictation: 'Dua kali dengar, tidak lebih: tulis dalam rōmaji apa yang kamu dengar.',
     composition: 'Kamu diberi satu poin tata bahasa: tulis kalimat yang memakainya, lalu tutor membacanya.',
     conversation: 'Seseorang berbicara kepadamu dalam sebuah adegan: pilih balasanmu, tuliskan, atau jawab dengan bebas.',
+    speaking: 'Ucapkan kalimatnya dalam bahasa Jepang sebelum cincinnya habis: dalam delapan detik, lalu lima, lalu tiga.',
     drill: 'Satu sampai lima kanji, dipilih sendiri atau dipilihkan, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3198,6 +3199,7 @@ const onboarding = {
     texts: n => `${n} pertanyaan per teks.`,
     clips: n => `${n} kalimat yang direkam untuk level ini.`,
     points: n => `${n} poin untuk dipakai.`,
+    examples: n => `${n} kalimat pendek untuk diucapkan.`,
   },
   practiceSpecTag: {
     sentence: 'Kalimat dari level ini',
@@ -3217,6 +3219,7 @@ const onboarding = {
     words: 'Kata level ini',
     tierWords: 'Kata tingkat ini yang ditemui',
     met: 'Kata yang ditemui',
+    wait: 'Sebelum bicara',
     last: 'Perjalanan terakhir',
   },
   practiceMisses: 'Kalimat yang salah kamu jawab',
@@ -4295,6 +4298,38 @@ const soloGames = {
   },
 }
 
+const speaking = {
+  // 発話 (plan 365): Speaking, and its first exercise, 即答.
+  speakingTitle: 'Berbicara',
+  speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nDelapan detik, lalu lima, lalu tiga\nDengarkan dirimu di samping Tsuji',
+  speakingQuick: 'Jawab cepat',
+  speakingMicTitle: 'Tsuji merekammu supaya kamu bisa mendengar dirimu sendiri',
+  speakingMicNote: 'Rekamanmu tetap di perangkat ini dan dihapus saat kamu keluar dari latihan.',
+  speakingMicUse: 'Gunakan mikrofon',
+  speakingMicSkip: 'Lanjut tanpa merekam',
+  speakingMicRefused: 'Mikrofon diblokir. Izinkan untuk Tsuji di pengaturan browser atau ponselmu. Kamu bisa lanjut tanpa mikrofon.',
+  speakingMicMissing: 'Tidak ada mikrofon yang merespons. Kamu bisa lanjut tanpa mikrofon.',
+  speakingRounds: 'Tiga putaran',
+  speakingStart: 'Mulai',
+  speakingDone: 'Sudah',
+  speakingGoOn: 'Kalimat berikutnya',
+  speakingFirst: s => `Ucapkan setiap kalimat dalam bahasa Jepang sebelum cincinnya habis. Waktumu ${s} detik.`,
+  speakingAgain: s => `Lima kalimat yang sama, masing-masing ${s} detik.`,
+  speakingResume: 'Lanjutkan kapan saja.',
+  speakingWait: 'sebelum kamu bicara',
+  speakingWaitFrom: s => `sebelum kamu bicara, dari ${s}`,
+  speakingListen: 'Dengarkan lagi',
+  speakingTimes: 'Waktumu',
+  speakingNext: 'Lima berikutnya',
+  speakingYou: 'Kamu',
+  speakingCompare: 'Dengarkan keduanya, lalu tandai yang meleset: kalimat itu akan muncul lagi.',
+  speakingMark: 'Kamu bisa?',
+  speakingGot: 'Aku bisa',
+  speakingMissed: 'Meleset',
+  speakingSilent: 'Kali ini tidak ada suara yang terdengar. Bicaralah lebih dekat ke mikrofon, atau lanjut tanpa merekam.',
+  speakingNotSaved: 'Set ini tidak tersimpan.',
+}
+
 const drill = {
   // 練習帳 (plan 353): buku latihan kanji.
   drillTitle:        'Latihan menulis kanji',
@@ -4396,5 +4431,6 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...speaking,
   ...soloGames,
 }
