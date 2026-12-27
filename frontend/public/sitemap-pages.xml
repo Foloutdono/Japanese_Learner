@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://tsuji.app/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tsuji.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tsuji.app/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tsuji.app/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tsuji.app/en"/>
+  </url>
+  <url>
+    <loc>https://tsuji.app/en</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tsuji.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tsuji.app/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tsuji.app/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tsuji.app/en"/>
+  </url>
+  <url>
+    <loc>https://tsuji.app/es</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tsuji.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tsuji.app/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tsuji.app/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tsuji.app/en"/>
+  </url>
+</urlset>

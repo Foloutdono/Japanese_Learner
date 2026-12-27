@@ -23,7 +23,7 @@ in. The page works without that script.
 | `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, for both styles. |
 | `station.css` | The station's look (plan 368): the paper, the indigo bar, the serif, the metal, each rule under `:not([data-skin=dream])`. Inlined between the two. |
 | `dream.css` | Dream lake over it, the page's own style (plan 360, "The two styles" below), inlined after it. |
-| `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` and `public/robots.txt`. |
+| `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` (an index: `sitemap-pages.xml` for these pages, and the reference's maps, plan 365) and `public/robots.txt`. |
 | `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.jpg`, `og-en.jpg`, `og-es.jpg`). |
 | `../public/landing/landing.js` | The client script. Not built; served as written. |
 | `footage/` | `npm run landing:footage`: films the feature clips (plan 283, "Footage" below); `npm run landing:stills`: photographs the same screens in Dream lake. |
@@ -35,6 +35,11 @@ The built pages are committed, as `public/privacy.html` is: Vite copies
 palette (`src/lib/audio/recipes.js` and the trims in `settings.js`), run
 `npm run landing`** and commit what it writes. `src/landing.test.js` fails
 until you do.
+
+The footer leads to the **reference** (`../reference/`, plan 365), the
+pages that answer what a learner searches for; `docs/seo/plan.md` has the
+site's search plan. Its renderer borrows this one's pieces (`page.mjs`'s
+exports: the mark, the badges, the tokens, the head scripts).
 
 ## The two styles
 

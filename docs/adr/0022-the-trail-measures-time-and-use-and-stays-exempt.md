@@ -117,6 +117,14 @@ SDK, an advertising id, any identifier that survives the account.
    trail with the app's own tables (reviews, practice logs, exams, credits),
    never with anything outside it. The practice logs' text columns are never
    selected.
+10. **How a learner arrived is two classes** (plans 313 and 365, the
+   owner's yes of 2026-12-27). `boarding_done` carries `source` (a network,
+   a search engine, an assistant, a store, a referral) and `page`, the kind
+   of our page that arrival opened on (home, list, grammar, kanji, kana,
+   app). The device notes the sending site's host and the kind the page
+   says of itself, never an address, the first arrival that names a source
+   and no history after it, and sends the two classes once, at the end of
+   the boarding (`lib/arrival.js`). A visitor who never boards sends nothing.
 
 ## Consequences
 

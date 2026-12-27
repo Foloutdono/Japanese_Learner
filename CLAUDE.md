@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **369** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 to 367 another branch's, 368 the first style's remaster and what it mends in Dream lake). `git ls-tree HEAD plans/` under-reports
+  The next free number is **369** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 and 367 other branches', 368 the first style's remaster and what it mends in Dream lake). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -1304,6 +1304,22 @@ runtime purpose.
   (`pwa.workbox.js`). A test that walks the boarding passes its first question
   with `testing/boardingStyle.pastStyle()`.
 
+- **A public address is a promise, and a public page has something to read
+  (plan 365).** The reference (`frontend/reference/`: a page per grammar
+  point and per N5-N4 kanji, the JLPT lists, the kana charts, in four
+  languages) is written by the web build from the content, never committed
+  and never typed by hand. A grammar point's slug in
+  `reference/points.json` never changes: a renamed pattern moves its line
+  and keeps its slug, a point or kanji that leaves the course leaves a
+  permanent redirect in `vercel.json`, and a new point brings its romaji
+  and its slug in the same change. A change to `content/grammar/*.json` or
+  the kanji deck reruns `python -m scripts.reference_bank`
+  (`tests/test_reference_bank.py`). No page is made to rank alone: a new
+  kind of page, or a new group of an old one, opens on the figures of
+  `docs/seo/plan.md`, "The waves", and one with nothing of ours on it is
+  not made. The app's own document is `noindex`, and an address under a
+  language with no page is a 404. `src/reference.test.js` reads every page
+  as a crawler does.
 - **The interface language is the account's, and only the learner moves it.**
   A choice made in Réglages › Affichage is kept in `user_profiles.ui_lang`
   (NULL = never chosen: French on a French device, Spanish on a Spanish one,
@@ -2029,6 +2045,15 @@ with `npm run landing:stills`. Its footage is uploaded to a
 public Supabase Storage bucket by file name and needs no rebuild;
 `frontend/landing/README.md` has the slots, the bucket and what changes
 when the page goes live.
+
+The **reference** (plan 365, `frontend/reference/`, its README) is what a
+search engine finds beside the landing page: about 4,000 static pages
+outside `src/`, written into the build by a Vite plugin
+(`reference/plugin.mjs`) and drawn on request by `npm run dev`
+(`/fr/jlpt`, `/en/grammar/te-wa-ikemasen`; restart it after a change
+there). It borrows the landing page's tokens, styles and pieces.
+`docs/seo/plan.md` is the search plan: the waves, the figures and the
+owner's own steps.
 
 The **carousel studio** (plans 229–229n, `frontend/carousel/`,
 its README) draws what the app teaches (a reading-bank sentence, its

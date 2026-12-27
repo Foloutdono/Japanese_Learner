@@ -15,10 +15,11 @@
 import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PAGES, SITE_ORIGIN, mediaBase } from './config.mjs'
+import { DEFAULT_LANG, PAGES, SITE_ORIGIN, mediaBase } from './config.mjs'
 import { readFacts } from './content.mjs'
 import { STATION_FACES, DREAM_FACES, renderPage } from './page.mjs'
 import { voicesBundle } from '../scripts/voices-bundle.mjs'
+import { SITEMAPS } from '../reference/config.mjs'
 
 const root = new URL('../', import.meta.url)
 const out = path => fileURLToPath(new URL(path, root))
@@ -36,8 +37,16 @@ export function landingFiles() {
   const files = {}
   for (const page of Object.values(PAGES)) files[page.out] = renderPage(page.lang, facts, media)
   const alternates = Object.values(PAGES)
-    .map(p => `    <xhtml:link rel="alternate" hreflang="${p.lang}" href="${SITE_ORIGIN}${p.path}"/>`).join('\n')
+    .map(p => `    <xhtml:link rel="alternate" hreflang="${p.lang}" href="${SITE_ORIGIN}${p.path}"/>`)
+    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${PAGES[DEFAULT_LANG].path}"/>`).join('\n')
+  // The site's map is an index: these pages', and the reference's, which
+  // the web build writes (reference/site.mjs), one a language and a kind.
   files['public/sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['/sitemap-pages.xml', ...SITEMAPS].map(path => `  <sitemap><loc>${SITE_ORIGIN}${path}</loc></sitemap>`).join('\n')}
+</sitemapindex>
+`
+  files['public/sitemap-pages.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${Object.values(PAGES).map(p => `  <url>
     <loc>${SITE_ORIGIN}${p.path}</loc>
@@ -47,6 +56,7 @@ ${alternates}
 `
   files['public/robots.txt'] = `User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: ${SITE_ORIGIN}/sitemap.xml
 `

@@ -24,6 +24,12 @@
          The pages that are documents (the landing page, privacy.html)
          keep their pinch. src/viewport.test.js holds both sides. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!-- The app's screens are not search results (plan 365): this one
+         document answers every app route, and any address that does not
+         exist, with the same empty page. What a search engine should
+         find is the landing page and the reference, which are documents
+         of their own (landing/, reference/). -->
+    <meta name="robots" content="noindex" />
     <title>辻 Tsuji — Apprendre le japonais</title>
     <!-- The landing page's own description (landing/strings.mjs). -->
     <meta name="description" content="L’application pour apprendre le japonais un peu chaque jour&nbsp;: kana, vocabulaire, kanji et grammaire revus au bon moment, dictées et examens blancs du JLPT." />
