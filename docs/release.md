@@ -183,7 +183,7 @@ this repository (`frontend/.gitignore` refuses `.jks`, `.keystore`, `.p8`,
   `npm run assets:native` for the shells, from the PNGs in `frontend/assets/`).
 - The **privacy policy** text (`frontend/public/privacy.html`, plan 066);
   its URL, `https://<web origin>/privacy.html`, goes in both listings.
-- The **microphone** (plan 365): both shells ask for it, for Speaking
+- The **microphone** (plan 366): both shells ask for it, for Speaking
   alone. Nothing recorded leaves the phone, so neither store counts it as
   data collected (Play's Data safety: audio *not collected*; Apple's
   labels: no audio data); the review notes say what it is for and that

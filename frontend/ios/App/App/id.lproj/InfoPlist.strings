@@ -1,5 +1,5 @@
 /* The system prompts the analyzer's photo intake and the speaking
-   exercises' microphone (plan 365) raise, in Indonesian
+   exercises' microphone (plan 366) raise, in Indonesian
    (plan 312); en.lproj has the English, fr.lproj the French, es.lproj the Spanish. */
 "NSCameraUsageDescription" = "Ambil foto teks bahasa Jepang agar penganalisis membacanya.";
 "NSMicrophoneUsageDescription" = "Rekam dirimu dalam latihan berbicara dan dengarkan kembali. Rekamannya tetap di perangkat ini.";

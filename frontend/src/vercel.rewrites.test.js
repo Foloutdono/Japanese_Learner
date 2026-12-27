@@ -75,6 +75,23 @@ describe('the vercel routing table', () => {
     }
   })
 
+  // The reference (plan 365) has a home a language and none at its bare
+  // code: French's is the landing at `/`, Indonesian's the reference's own
+  // until a landing is written in it. Not for good, so a browser that was
+  // sent there once asks again the day there is one.
+  it('sends a bare language code to that language\u2019s home, for now', () => {
+    const to = Object.fromEntries(config.redirects.map(r => [r.source, r]))
+    for (const [from, where] of [['/fr', '/'], ['/fr/', '/'], ['/id', '/id/jlpt'], ['/id/', '/id/jlpt']]) {
+      expect(to[from], from).toEqual({ source: from, destination: where, permanent: false })
+    }
+  })
+
+  // Named by their own content (reference/site.mjs), so kept for good.
+  it('lets the reference\u2019s stylesheet and script be kept a year', () => {
+    const rule = config.headers.find(h => h.source === '/reference/:path*')
+    expect(rule.headers).toEqual([{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }])
+  })
+
   describe('the SPA fallback', () => {
     const fallback = config.rewrites.find(r => r.destination === `/${APP_SHELL}`)
 
@@ -96,6 +113,14 @@ describe('the vercel routing table', () => {
 
     it('leaves /assets/ alone, so a retired bundle 404s instead of returning HTML', () => {
       for (const path of ['/assets/index-CvmBpgF-.js', '/assets/index-DXlHPQ_F.css']) {
+        expect(matches(path), path).toBe(false)
+      }
+    })
+
+    // Plan 365: answered with the app at HTTP 200, an address that is not
+    // there is a "soft 404", a thin page a search engine files under ours.
+    it('leaves the reference\u2019s addresses alone, so one that is not there is a 404', () => {
+      for (const path of ['/en/grammar/nope', '/fr/kanji/0000', '/es/x', '/id/jlpt/n6', '/reference/old.css']) {
         expect(matches(path), path).toBe(false)
       }
     })
@@ -166,6 +191,16 @@ describe('the dev server and preview, routed by the same table', () => {
     expect(route(buildDir, '/assets/index-abc.js')).toEqual({ url: '/assets/index-abc.js' })
     expect(route(buildDir, '/assets/index-gone.js')).toEqual({ url: '/assets/index-gone.js' })
     expect(route(buildDir, '/landing/landing.js')).toEqual({ url: '/landing/landing.js' })
+  })
+
+  // The reference's pages (plan 365): a folder's own index.html, at the
+  // folder's address, as Vercel serves it.
+  it('serves a folder\u2019s page at the folder\u2019s address', () => {
+    const dir = served([APP_SHELL, 'landing/index.html', 'fr/jlpt/n5/index.html'])
+    expect(route(dir, '/fr/jlpt/n5')).toEqual({ url: '/fr/jlpt/n5/index.html' })
+    expect(route(dir, '/fr/jlpt/n5/?src=tiktok')).toEqual({ url: '/fr/jlpt/n5/index.html?src=tiktok' })
+    expect(route(dir, '/fr/jlpt/n6')).toEqual({ url: '/fr/jlpt/n6' })
+    expect(route(dir, '/id')).toEqual({ status: 307, location: '/id/jlpt' })
   })
 
   it('leaves the proxied paths and anything but a read alone', () => {

@@ -15,7 +15,7 @@ import './index.css'
 
 // ── 机 — the Practice gate on a laptop (plans 165, 254) ──────────────
 // The `wide` lane: a laptop's 1440×900. The nine plates stand three to
-// a row, the exam's paper the last (plan 365), and the gate holds the
+// a row, the exam's paper the last (plan 366), and the gate holds the
 // window whole: every name on its plate (a long one in two lines) and
 // every platform's card whole in its well at every grade. At the desk's
 // tightest (screens/PracticeScreen.desktop.test.jsx) the rows go two

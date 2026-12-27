@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 /**
- * Keep the screen on while `active`. A round of quick answer (plan 365)
+ * Keep the screen on while `active`. A round of quick answer (plan 366)
  * is a minute of talking with no finger on the glass, and a phone locks
  * after thirty seconds of that. The browser drops the lock by itself when
  * the page is hidden; one that has no such lock keeps its own habits.

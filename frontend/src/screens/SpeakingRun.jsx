@@ -24,7 +24,7 @@ import { SetReview, SetTimes } from '../components/speaking/SetResult'
 import { Loading } from '../components/ui/Loading'
 import { ArrowIcon, MicIcon, PlayIcon, SpeakerIcon } from '../components/ui/Icons'
 
-// ── 即答 — quick answer, the Speaking platform's first exercise (plan 365) ──
+// ── 即答 — quick answer, the Speaking platform's first exercise (plan 366) ──
 // Route: /practice/speaking/:level, on the stage. The owner's pick C of
 // the canvas "Tsuji — Quick answer": five sentences in the learner's
 // language, each said in Japanese before the ring empties, three times

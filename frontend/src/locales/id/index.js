@@ -4299,7 +4299,7 @@ const soloGames = {
 }
 
 const speaking = {
-  // 発話 (plan 365): Speaking, and its first exercise, 即答.
+  // 発話 (plan 366): Speaking, and its first exercise, 即答.
   speakingTitle: 'Berbicara',
   speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nDelapan detik, lalu lima, lalu tiga\nDengarkan dirimu di samping Tsuji',
   speakingQuick: 'Jawab cepat',

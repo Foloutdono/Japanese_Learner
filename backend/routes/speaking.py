@@ -1,5 +1,5 @@
 """
-発話 — the Speaking platform's API (plan 365). Its first exercise is
+発話 — the Speaking platform's API (plan 366). Its first exercise is
 即答, quick answer: study/speaking.py says what it asks and why.
 
     GET  /api/speaking/batch   five sentences to say, and the seconds

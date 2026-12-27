@@ -125,7 +125,7 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
   }
 
   const unit = platform.unit
-  // Speaking is timed rather than graded (plan 365): its share is the
+  // Speaking is timed rather than graded (plan 366): its share is the
   // wait before the learner spoke, where the last set had one.
   const went = rec => (rec.wait != null ? t.timerSeconds(rec.wait / 1000)
     : pctOf(rec) == null ? null : t.practiceRight(pctOf(rec)))

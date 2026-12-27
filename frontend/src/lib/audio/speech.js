@@ -458,7 +458,7 @@ export function deviceText(segments) {
 /**
  * How long the server's clip of a sentence lasts, in milliseconds, or null
  * where there is none to be had. It asks for the clip and keeps it, so a
- * run that knows its next lines asks for them ahead (plan 365's quick
+ * run that knows its next lines asks for them ahead (plan 366's quick
  * answer, whose card is up for as long as its sentence is being said).
  */
 export function sentenceLength(text) {

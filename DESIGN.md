@@ -1602,7 +1602,7 @@ gate", improved).
   face and loses its caption (comprehension its question, 会話 its scene's
   name, its plate and line set closer).
 - **The plates wrap, and no row is short**: nine since Speaking (plan
-  365), three to a row wherever three fit at a desk column's least width
+  366), three to a row wherever three fit at a desk column's least width
   (`--desk-run-col-min`), however wide the window, since four would leave
   the ninth alone. On the narrowest desk they go two by two and the
   exam's paper, the last plate, takes a row of its own. A tenth platform
@@ -1799,7 +1799,7 @@ ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
 
-### Speaking (発話, plan 365)
+### Speaking (発話, plan 366)
 
 One platform for what is said out loud, its exercises to come under it.
 The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji

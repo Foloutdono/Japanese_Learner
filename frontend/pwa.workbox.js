@@ -41,9 +41,10 @@ import { APP_SHELL } from './appShell.js'
 // the precache.
 export const navigation = {
   // The listed paths are not app routes: three are proxied to the
-  // backend by vercel.json, three are static pages (the privacy policy,
-  // the account-deletion page Google Play asks for, plan 271, and the
-  // landing page, plan 167). A top-level navigation to any
+  // backend by vercel.json, the rest are static pages (the privacy
+  // policy, the account-deletion page Google Play asks for, plan 271, the
+  // landing page, plan 167, and the reference's, one folder a language,
+  // plan 365). A top-level navigation to any
   // of them is the browser fetching that thing, not the app booting, so
   // they are left alone -- and must be, or an offline hit on one would
   // be answered with the app shell. This is the list navigateFallback
@@ -53,7 +54,8 @@ export const navigation = {
   urlPattern: ({ request, url, sameOrigin }) =>
     sameOrigin &&
     request.mode === 'navigate' &&
-    !['/api/', '/kanjivg/', '/exam-audio/', '/privacy', '/delete-account', '/landing'].some(p => url.pathname.startsWith(p)),
+    !['/api/', '/kanjivg/', '/exam-audio/', '/privacy', '/delete-account', '/landing',
+      '/en/', '/fr/', '/es/', '/id/'].some(p => url.pathname.startsWith(p)),
   handler: 'NetworkOnly',
   // The app's document, which the web build names app.html so that `/`
   // can be the landing page (appShell.js, plan 167).
@@ -72,10 +74,11 @@ export const workbox = {
   globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
   // Nor the landing page (plan 167): a visitor who has not boarded yet
   // is not served by this worker, and a learner has no use for it cached.
+  // Nor the reference (plan 365): four thousand pages no learner asked for.
   // Nor Dream lake's faces and pictures (plan 360): the runtime rules
   // below keep them for who wears it, and nobody else fetches them.
   globIgnores: ['**/noto-*.woff2', '**/m-plus-rounded-*.woff2', '**/zen-dots-*.woff2', '**/dotgothic16-*.woff2',
-    'skin/**', 'landing/**'],
+    'skin/**', 'landing/**', 'en/**', 'fr/**', 'es/**', 'id/**', 'reference/**', '404.html'],
   maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
   // Off, deliberately: see the header. The plugin defaults it to
   // 'index.html', which registers a NavigationRoute served straight out

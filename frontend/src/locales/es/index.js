@@ -4316,7 +4316,7 @@ const soloGames = {
 }
 
 const speaking = {
-  // 発話 (plan 365): Speaking, and its first exercise, 即答.
+  // 発話 (plan 366): Speaking, and its first exercise, 即答.
   speakingTitle: 'Expresión oral',
   speakingDesc: 'Dilo en japonés antes de que se vacíe el anillo\nOcho segundos, luego cinco, luego tres\nEscúchate junto a Tsuji',
   speakingQuick: 'Respuesta rápida',

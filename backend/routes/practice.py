@@ -18,7 +18,7 @@ the logs the platforms already keep, and nothing is stored here.
      "composition":   {...},
      "conversation":  {...},   # done = graded turns (plan 217)
      "speaking":      {...},   # done = sentences said, right/of = the ones
-                               # marked, and `wait` (plan 365)
+                               # marked, and `wait` (plan 366)
      "exam":          {...}}   # done = papers sat, right/of = questions
 
 `right` over `of` is the figure's share, and `of` is not always `done`:
@@ -82,7 +82,7 @@ QUERIES = {
     # 会話 (plan 217): a row is one graded turn of a scenario, so a turn
     # is one done, and `right` the turns that passed.
     "conversation": _SENTENCES.format(table="conversation_log"),
-    # 発話 (plan 365): a row is one sentence of a finished set. Its mark is
+    # 発話 (plan 366): a row is one sentence of a finished set. Its mark is
     # the learner's to give or not, so the share is of the marked ones.
     "speaking": _SENTENCES.format(table="speaking_log"),
     # A paper's grade is the paper's, not the attempt's: the attempt

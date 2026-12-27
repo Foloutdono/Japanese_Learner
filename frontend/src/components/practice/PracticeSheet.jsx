@@ -168,7 +168,7 @@ function Go({ what, onClick }) {
 }
 
 /** How a record went: the share right, or, where the platform times its
- *  answers (Speaking, plan 365), the wait before the learner spoke. */
+ *  answers (Speaking, plan 366), the wait before the learner spoke. */
 function wentLine(t, rec) {
   if (!rec) return null
   if (rec.wait != null) return t.timerSeconds(rec.wait / 1000)

@@ -444,7 +444,7 @@ def _conversation_line(lang: str) -> dict:
 
 
 def _speaking_line(lang: str) -> dict:
-    """発話 (plan 365): the level's sentences to say (study/speaking), the
+    """発話 (plan 366): the level's sentences to say (study/speaking), the
     first of them as the run asks it: in the learner's language."""
     stops = {}
     for level, rows in speaking.bank().items():

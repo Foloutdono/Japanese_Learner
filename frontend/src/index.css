@@ -3245,7 +3245,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
      (--rating-correct, 207°), is a pass key's fill at .73 -- a lit tile,
      never an edge or a ring at this lightness. */
   --line-kaiwa:     #2c8096;  /* 縹色     hanada-iro,  dayflower   */
-  /* 海松色 miru — 発話, the Speaking platform (plan 365), added when that
+  /* 海松色 miru — 発話, the Speaking platform (plan 366), added when that
      section was: a fifteenth section, a fifteenth pigment. The stretch
      between 茶 (69°) and 松葉 (132°) is the widest left on the wheel, and
      two inks that are no line stand in it: the metal (81°, and far
@@ -36927,7 +36927,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .drl-board .gt-stroke--given { animation-duration: 1ms; }
 }
 
-/* ═══ 発話 — Speaking, and its quick answer (plan 365) ══════════════
+/* ═══ 発話 — Speaking, and its quick answer (plan 366) ══════════════
    The owner's pick C of the canvas "Tsuji — Quick answer". One column:
    the three rounds in a band, the sentence with all the room there is,
    and the ring at the thumb, which is the clock and the only button. The
@@ -40341,7 +40341,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      (`.practice--gate`), the exam's result being a main.practice too,
      which keeps the canvas.
 
-     The plates wrap, three to a row: nine since Speaking (plan 365), a
+     The plates wrap, three to a row: nine since Speaking (plan 366), a
      lattice of three at every width three fit at a desk column's least
      width each, however wide the window, since four to a row would leave
      the ninth alone (DESIGN.md, "A lattice's column count must divide

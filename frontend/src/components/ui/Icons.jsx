@@ -248,7 +248,7 @@ export function SpeakerOffIcon({ size = 18, className }) {
 // The same cone as SpeakerOffIcon with the waves in place of the cross,
 // so a mute toggle swapping one for the other moves nothing but the
 // right-hand half.
-// Quick answer's microphone (plan 365).
+// Quick answer's microphone (plan 366).
 export function MicIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>

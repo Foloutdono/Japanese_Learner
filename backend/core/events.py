@@ -97,7 +97,7 @@ EVENTS: dict[str, frozenset[str]] = {
     "boarding_done":  frozenset({"motive", "kana_known", "level", "pace", "notifications", "lines", "ms",
                                  "level_how", "placed",
                                  "edited_goal", "edited_rhythm", "edited_hour", "edited_lines",
-                                 "named", "kept", "source", "skin"}),
+                                 "named", "kept", "source", "page", "skin"}),
     # "Embarquer" mints an anonymous Supabase guest (lib/guest.js), so an
     # abandoned boarding leaves an auth user with no profile row. `from`
     # tells the two apart.
@@ -460,8 +460,12 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # The door the learner came in by (plan 313, lib/arrival.js): the
         # link's ?src=, else the class of the page that sent them, else
         # the store (the native app), else nothing known.
-        "source":    frozenset({"tiktok", "instagram", "youtube", "reddit", "search", "store", "other", "direct",
-                                "referral"}),
+        "source":    frozenset({"tiktok", "instagram", "youtube", "reddit", "search", "assistant", "store", "other",
+                                "direct", "referral"}),
+        # The kind of page that arrival opened on (plan 365): the landing
+        # page, or a list, a grammar point, a kanji or a kana chart of the
+        # public reference, or the app. Never which one.
+        "page":      frozenset({"home", "list", "grammar", "kanji", "kana", "app"}),
     },
     "run_start":    {"where": _RUN_DOORS},
     "run_complete": {"where": _RUN_DOORS},
@@ -491,7 +495,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # letter's own door taken.
         # new_cards (plan 362): the day's new cards left out of it, or
         # taken, from Today's hand of cards, the services or a day done.
-        # speaking (plan 365): the microphone taken for a run or left, and
+        # speaking (plan 366): the microphone taken for a run or left, and
         # a set's recordings opened to be listened back to.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",

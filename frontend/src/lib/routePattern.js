@@ -112,7 +112,7 @@ export const ROUTES = [
   // the query, never in the path).
   '/practice/drill',
   '/practice/drill/run',
-  // 発話 (plan 365): Speaking's station, and its quick answer at a grade.
+  // 発話 (plan 366): Speaking's station, and its quick answer at a grade.
   '/practice/speaking',
   '/practice/speaking/:level',
   // 遊び (plan 359): the gate's Play side, and a game on the stage.

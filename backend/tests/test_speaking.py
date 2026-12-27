@@ -1,4 +1,4 @@
-"""発話, the Speaking platform's quick answer (plan 365): which sentences
+"""発話, the Speaking platform's quick answer (plan 366): which sentences
 a set asks, what a set said keeps and pays, and that no route of it takes
 a sound."""
 import random
