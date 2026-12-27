@@ -751,7 +751,7 @@ const safeJson = s => s.replace(/</g, '\\u003c')
 const LIT = '.specimen,.qcard,.exam,.dict__form,.mk-card,.mk-field,.mk-strokes,.demo'
 
 export function styles() {
-  const css = ['./landing.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
+  const css = ['./landing.css', './station.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
   const tokens = `:root{${block({ ...DARK, ...SCALE, ...FONTS })}}`
     + `:root[data-theme=light]{${block(LIGHT)}}`
     + `@media (prefers-color-scheme:light){:root:not([data-theme]){${block(LIGHT)}}}`
@@ -821,6 +821,13 @@ export function forwardScript() {
     + `l.replace('${APP_ENTRY}'+l.search+l.hash)}catch(e){}})()`
 }
 
+// The station's serif, for the names (plan 368): its Latin letters, the
+// Japanese staying the system's. Fetched only by a page that sets a word in
+// it, the pass's name in either style.
+export const STATION_FACES = [
+  ['Noto Serif JP', 'noto-serif-jp-latin-700-normal.woff2', '700'],
+]
+
 // Dream lake's faces, each cut a step heavier than the weight it answers,
 // as in the app (src/skin/faces.js).
 export const DREAM_FACES = [
@@ -839,7 +846,7 @@ export function renderPage(lang, facts, media) {
   // Dream lake's two weights ahead; the station's are asked for by its rules.
   const fonts = ['700', '800'].map(w => `<link rel="preload" href="/landing/fonts/m-plus-rounded-1c-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
   const faces = ['400', '500', '700'].map(w => `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${w};font-display:swap;src:url(/landing/fonts/space-grotesk-latin-${w}-normal.woff2) format('woff2')}`).join('')
-    + DREAM_FACES.map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
+    + [...STATION_FACES, ...DREAM_FACES].map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
   return `<!doctype html>
 <html lang="${lang}" data-skin="dream">
 <head>

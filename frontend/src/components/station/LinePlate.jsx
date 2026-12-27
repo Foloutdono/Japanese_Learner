@@ -1,5 +1,6 @@
 import { useLang } from '../../LangContext'
 import { stationFor } from '../../config/stations'
+import { linePattern } from '../../config/tabs'
 import { deckItems, lineMarks, stopsTravelled } from '../../domain/lineProgress'
 import { useListWalk, WALK_KEYS } from '../../hooks/useListWalk'
 
@@ -50,7 +51,7 @@ import { useListWalk, WALK_KEYS } from '../../hooks/useListWalk'
 export function Plate({ section, aside = null, meta = null, foot = null, body = null, describedBy, fill = 1, onClick, className = '', guide, popup }) {
   const code = stationFor(section.path).code
   return (
-    <div className={`plate ${className}`.trim()} style={{ '--line-color': section.color }} data-guide={guide}>
+    <div className={`plate ${className}`.trim()} style={{ '--line-color': section.color, '--line-pattern': linePattern(section.path) }} data-guide={guide}>
       <button type="button" className="plate__head" onClick={onClick} aria-describedby={describedBy} aria-haspopup={popup}>
         <span className="pf-line__roundel plate__roundel" aria-hidden="true">{code}</span>
         <span className="plate__names">

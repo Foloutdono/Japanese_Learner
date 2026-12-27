@@ -18,18 +18,12 @@ import { nativePlatform, openPath } from './platform'
 import { DEPART_ACTION, LEGACY_NUDGE_ID, NUDGE_IDS, TRAIN_ACTIONS } from './ahead'
 import { AGENDA_IDS } from './agenda'
 import { OPENABLE_PATHS } from '../domain/agenda'
-import { chromeColor } from '../domain/skin'
+import { chromeColor, darkChrome } from '../domain/skin'
 
 // 発車案内 — the shells' own plugin (plan 156): it hands the widget its
 // figures (android/.../TsujiWidgetPlugin.java, ios/App/App/
 // TsujiWidgetPlugin.swift) and asks the OS to redraw it.
 const TsujiWidget = registerPlugin('TsujiWidget')
-
-// --bg-panel / --bg-main per theme, for the system bars (stores/theme.js
-// carries the same pair for the web's theme-color meta).
-const BAR_COLOR = { dark: '#100e13', light: '#f6f1e4' }
-// ... and Dream lake's (plan 360), its chrome's own ground.
-const barColor = (theme, skin) => (skin === 'dream' ? chromeColor(skin, theme) : BAR_COLOR[theme] ?? BAR_COLOR.dark)
 
 /** The splash stays up until the app has painted its own wait
  *  (screens/AppLoading.jsx): one wait, not two. */
@@ -37,12 +31,12 @@ export async function hideSplash() {
   try { await SplashScreen.hide() } catch { /* already hidden */ }
 }
 
-/** The status bar follows <html data-theme>: light glyphs on sumi, dark
- *  on paper. The background colour is Android's alone; iOS ignores it. */
+/** The status bar is the head's own (domain/skin.js): its colour, and
+ *  glyphs that read on it. The colour is Android's alone; iOS ignores it. */
 export async function setStatusBarTheme(theme, skin = null) {
   try {
-    await StatusBar.setStyle({ style: theme === 'light' ? Style.Light : Style.Dark })
-    await StatusBar.setBackgroundColor({ color: barColor(theme, skin) })
+    await StatusBar.setStyle({ style: darkChrome(skin, theme) ? Style.Dark : Style.Light })
+    await StatusBar.setBackgroundColor({ color: chromeColor(skin, theme) })
   } catch { /* not every platform has a bar to paint */ }
 }
 

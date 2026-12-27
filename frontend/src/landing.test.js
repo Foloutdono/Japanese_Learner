@@ -3,7 +3,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { DARK, LIGHT, SCALE, DREAM_NIGHT, DREAM_LIT, DREAM_DAY } from '../landing/tokens.mjs'
 import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS, DREAM_CLIPS, dreamClip } from '../landing/config.mjs'
 import { landingFiles, landingVoices } from '../landing/build.mjs'
-import { DREAM_FACES, forwardScript } from '../landing/page.mjs'
+import { STATION_FACES, DREAM_FACES, forwardScript } from '../landing/page.mjs'
 import { sessionKey, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY } from '../landing/config.mjs'
 import { STRINGS } from '../landing/strings.mjs'
 import { readFacts } from '../landing/content.mjs'
@@ -79,7 +79,7 @@ describe('the landing page', () => {
     it('carry their own fonts, scripts and share cards', () => {
       for (const path of ['public/landing/landing.js', 'public/landing/voices.js', ...Object.values(PAGES).map(p => `public${p.ogImage}`),
         ...['400', '500', '700'].map(w => `public/landing/fonts/space-grotesk-latin-${w}-normal.woff2`),
-        ...DREAM_FACES.map(([, file]) => `public/landing/fonts/${file}`)]) {
+        ...[...STATION_FACES, ...DREAM_FACES].map(([, file]) => `public/landing/fonts/${file}`)]) {
         expect(existsSync(new URL(`../${path}`, import.meta.url)), path).toBe(true)
       }
     })

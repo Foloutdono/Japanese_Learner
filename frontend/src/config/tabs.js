@@ -25,6 +25,7 @@
 // the section's announcement in public/sounds/announcements — the
 // clips predate the routes and keep their names.
 
+import { patternArt } from '../skin/art'
 import { identityFor } from './identity'
 
 export const TAB_IDS = ['learn', 'practice', 'today', 'dictionary', 'profile']
@@ -209,7 +210,7 @@ function sections(t) {
     // are the four lines' own, so it wears no line's pigment, and it is
     // on no gate's list nor the rail -- `tab: 'basics'` is no gate. The
     // Learn gate hangs its plate itself (screens/LearnScreen.jsx).
-    { icon: '基礎', title: t.basicsTitle,     desc: t.basicsDesc,     path: '/learn/basics',  color: 'var(--text-secondary)', tab: 'basics' },
+    { icon: '基礎', title: t.basicsTitle,     desc: t.basicsDesc,     path: '/learn/basics',  color: 'var(--basics-ink)', tab: 'basics' },
 
     // ── 実践 — the seven platforms, in three groups (plan 290) ──
     // The phone's gate hangs them under three captions (the owner's
@@ -289,11 +290,26 @@ function sections(t) {
   ]
 }
 
-/** The sections behind one gate, in order. */
 /** The practice gate's captions, in their order (plan 290): each
  *  practice section names its own in `group`. */
 export const PRACTICE_GROUPS = ['understand', 'express', 'test']
 
+// 和柄 — the pattern each line's pigment is printed in (plan 368): the block
+// its plate opens on (station/LinePlate), and nothing else about it. Told
+// apart by shape as well as by colour, so no two that hang together share one.
+const PATTERN = {
+  '/learn/basics': 'shippo', '/learn/kana': 'asanoha', '/learn/vocab': 'seigaiha', '/learn/kanji': 'kikko',
+  '/learn/grammar': 'yagasuri', '/learn/decks': 'uroko',
+  '/practice/reading': 'tatewaku', '/practice/comprehension': 'shippo', '/practice/dictation': 'seigaiha',
+  '/practice/translation': 'yagasuri', '/practice/composition': 'kagome', '/practice/conversation': 'asanoha',
+  '/practice/drill': 'kikko', '/practice/exam': 'ichimatsu',
+  // The solo games share one pigment, so their shapes do all the telling.
+  '/practice/games/crossword': 'ichimatsu', '/practice/games/mystery': 'kagome', '/practice/games/karuta': 'asanoha',
+  '/practice/games/shiritori': 'seigaiha', '/practice/games/pieces': 'kikko', '/practice/games/cross': 'shippo',
+}
+export const linePattern = path => patternArt(PATTERN[path] ?? 'uroko')
+
+/** The sections behind one gate, in order. */
 export function getSections(tabId, t) {
   return sections(t).filter(s => s.tab === tabId)
 }

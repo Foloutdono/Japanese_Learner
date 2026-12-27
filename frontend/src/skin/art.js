@@ -6,3 +6,13 @@
 export const DREAM_REV = 5
 
 export const dreamArt = name => `/skin/dream/${DREAM_REV}/${name}.webp`
+
+// 版画 — the station's own (plan 368): the views its gates stand on
+// (skin/station.js), the papers its panels are cut from and the patterns its
+// lines are printed in. Built by scripts/station-art/build.mjs into
+// public/skin/station/<REV>/, held equal to this and to index.css by the
+// same test.
+export const STATION_REV = 1
+
+/** A 和柄, white lines on nothing, as a background (config/tabs.js). */
+export const patternArt = name => `url("/skin/station/${STATION_REV}/${name}.svg")`

@@ -103,6 +103,7 @@ import TranslationRun from './screens/TranslationRun'
 import AppLoading from './screens/AppLoading'
 import { FeedbackHost } from './components/feedback/FeedbackSheet'
 import { SetAsideHost } from './components/study/SetAside'
+import { StationView } from './components/chrome/StationView'
 
 // Renders nothing — keeps <html lang> and document.title in step with
 // the current route and language. Beside <Routes/> rather than inside
@@ -640,6 +641,7 @@ export default function App({ front = NO_FRONT }) {
     return (
       <LangProvider>
         <BrowserRouter>
+          <StationView />
           <Routes>
             <Route path="/dev/rewards" element={<RewardsPreview />} />
             <Route path="/dev/onboarding" element={<OnboardingPreview />} />
@@ -761,6 +763,8 @@ export default function App({ front = NO_FRONT }) {
   return (
     <LangProvider>
       <BrowserRouter>
+        {/* 名所 — the print behind every page (plan 368). */}
+        <StationView />
         <Routes>
           {/* 車内 — the shell (plan 068): the HUD, the screen, the five
               gates — or, at 1100px and up, the desk's rail (plan 113). */}

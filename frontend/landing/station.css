@@ -1,0 +1,32 @@
+/* ── 版画 — the station's look on the landing page (plan 368) ──
+   Inlined between landing.css and dream.css: what the first style is made
+   of, as the app wears it. The page is a printed sheet: washi by day, sumi
+   by night, under an indigo bar, its names in the serif, its keys struck in
+   the metal and what is chosen a leaf of it. The app's own ground is a sky
+   with sheets hung on it; a page of words is the sheet itself, so the sky's
+   token is the paper's here. Every rule stands under :not([data-skin=dream])
+   and none reaches Dream lake. One rule kept from landing.css: never break
+   a value across lines. */
+
+html:not([data-skin=dream]) { background: var(--bg-card); }
+html:not([data-skin=dream]) body { --bg-main: var(--bg-card); background: url(/skin/station/1/sumi.webp) 0 0 / 384px var(--bg-card); }
+html:not([data-skin=dream])[data-theme=light] body { background-image: url(/skin/station/1/washi.webp); }
+
+/* Names in the serif, as every gate and stop is named in the app. */
+html:not([data-skin=dream]) :is(.h1, .h2, .h3, .brand__name) { font-family: var(--font-serif); }
+html:not([data-skin=dream]) .gate__word { font-family: var(--font-serif); }
+html:not([data-skin=dream]) .gate__sub { font-family: var(--font-display); }
+
+/* The bar is the app's head: indigo by day, ink by night, its words cream. */
+html:not([data-skin=dream]) .top { --text-primary: var(--text-on-panel); --text-secondary: var(--text-on-panel-soft); --accent2: var(--gate-lamp); --surface-line: color-mix(in srgb, var(--text-on-panel) 24%, transparent); border-color: transparent; background: var(--bg-panel); color: var(--text-on-panel); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not([data-skin=dream]) .top .lmenu__list { background: var(--bg-panel); }
+
+/* The metal, and a leaf of it. */
+html:not([data-skin=dream]) :is(.gate::before, .top__board) { background: var(--metal); }
+html:not([data-skin=dream]) .gate::before { background: var(--metal); box-shadow: inset 0 1px 0 rgba(255, 250, 230, .7), inset 0 0 0 1px rgba(90, 58, 8, .28); }
+html:not([data-skin=dream]) .seg .on, html:not([data-skin=dream]) .seg [aria-current] { --text-secondary: color-mix(in srgb, var(--sel-leaf-ink) 84%, #8a6420); --accent2: var(--sel-leaf-ink); background: var(--sel-leaf); color: var(--sel-leaf-ink); }
+
+/* A sheet over the sheet: lifted, its corner the panel's. */
+html:not([data-skin=dream]) :is(.card, .plate, .lattice) { border-radius: var(--r-panel); }
+html:not([data-skin=dream]) :is(.card, .lattice) { box-shadow: 0 6px 16px rgba(0, 0, 0, .1); }
+html:not([data-skin=dream]) .plate::after { height: 4px; }

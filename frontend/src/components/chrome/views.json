@@ -1,0 +1,13 @@
+{
+  "rev": 1,
+  "skies": {
+    "autumn-day": "linear-gradient(#1e3f7c 0.0%, #2f5694 8.9%, #6b93c3 25.3%, #a9c3dc 41.8%, #dfe7ea 54.4%, #f1efe4 63.3%, #1a2a22 63.3%)",
+    "autumn-night": "linear-gradient(#050a1a 0.0%, #0b162e 12.7%, #152548 31.6%, #22385f 47.5%, #2f4b74 56.9%, #3a5a82 63.3%, #070b14 63.3%)",
+    "spring-day": "linear-gradient(#2f5a98 0.0%, #3f6ba7 8.9%, #7c9fcb 25.3%, #b7cde2 41.8%, #e6ecef 54.4%, #f7f1ee 63.3%, #29462a 63.3%)",
+    "spring-night": "linear-gradient(#0d1230 0.0%, #161d40 12.7%, #212a54 31.6%, #313d6c 47.5%, #465284 56.9%, #566290 63.3%, #090c18 63.3%)",
+    "summer-day": "linear-gradient(#123a80 0.0%, #1c4a94 8.9%, #4a82c2 25.3%, #92b9df 41.8%, #cfe2f1 54.4%, #edf3f2 63.3%, #163c22 63.3%)",
+    "summer-night": "linear-gradient(#030915 0.0%, #071427 12.7%, #0d223d 31.6%, #163556 47.5%, #1f4468 56.9%, #284f74 63.3%, #050c0e 63.3%)",
+    "winter-day": "linear-gradient(#0f3876 0.0%, #1f4f92 8.9%, #5b8cc6 25.3%, #a7c7e6 41.8%, #e2edf5 54.4%, #f3f6f7 63.3%, #e6ebf2 63.3%)",
+    "winter-night": "linear-gradient(#030817 0.0%, #08132b 12.7%, #102347 31.6%, #1b3664 47.5%, #26467a 56.9%, #2f528a 63.3%, #5a6a8c 63.3%)"
+  }
+}
