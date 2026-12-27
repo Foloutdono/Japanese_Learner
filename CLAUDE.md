@@ -842,6 +842,24 @@ runtime purpose.
   run changes the choice in a panel over the card (`CardContentsSheet`,
   plan 327), never by leaving the queue, and the strip's sentence opens
   its breakdown only once the card is turned.
+- **A card missed four times has a page of its own (plan 367, the owner's
+  pick B).** The server says which: `stuck`, on a run's card alone
+  (`SRSEngine.attach_progress`), when the next miss would be the card's
+  fourth or a later one in that mode (`STUCK_MISSES`) and it is not
+  mastered; read off its row, never stored, and it moves no schedule.
+  Missed, a word or a kanji of Today's, the vocabulary's or the kanji's
+  run opens the page (`hooks/useMissPage`, `study/MissPage`) before the
+  next card comes, once a day a card (`stores/missedToday`, on the
+  device): the word, its reading and its meaning, its sentence and its
+  kanji, a one-kanji word its sentence alone, a kanji its words
+  (`card_extras.help_for`), and Continue. It never counts the misses nor
+  names them. That day the word comes back over its sentence, without its
+  translation; the next day it is asked bare. The page is asked for while
+  the card is in hand and never waited for. A gate a screen opens
+  (`useReviewGates`' `hold`: this page, the writing drill) is the
+  learner's to close, and no timer closes it. Whether it helps is
+  `06-seances-contenu.sql`'s question, read two months after it shipped:
+  if the recall after four misses has not moved, it goes.
 - **A card set aside is gone from every queue, and only from the
   queues (plan 328).** A learner sets a card aside from a run (the eye
   beside an answered card's flag, on a phone the run's ⋯) and takes it

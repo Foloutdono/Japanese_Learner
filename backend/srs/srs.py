@@ -51,6 +51,13 @@ PACE_PRIOR_RUNS = 3
 # counts below spell the same 21 out inline.
 MASTERED_DAYS = 21
 
+# How many misses, over a card's life in a mode, make it stuck there
+# until it is mastered (plan 367): recall a day later has fallen from
+# 97% to about 70% by then, and showing the same bare card sooner has
+# been tried that many times. Read off card_modes.lapses, which counts
+# every miss, in the learning steps too; never stored.
+STUCK_MISSES = 4
+
 # The grade an answer to the level rule's check must reach to keep the
 # card known (plan 224): the scheduler's pass, and the ladder's.
 CHECK_PASS = 3
@@ -922,6 +929,13 @@ class SRSEngine:
         return round(0.5 + 0.5 * math.log(days) / math.log(MASTERED_DAYS), 3)
 
     @staticmethod
+    def _stuck(misses: int, interval_days: int) -> bool:
+        """Whether a card missed `misses` times is stuck: it has been
+        missed STUCK_MISSES times and is not mastered. A mastered card
+        that slips keeps its interval, so it is not."""
+        return misses >= STUCK_MISSES and interval_days < MASTERED_DAYS
+
+    @staticmethod
     def whole_cards(progresses) -> int:
         """How many cards a set of progresses adds up to, as a figure to
         print (plan 184). A card in progress counts for how far it has
@@ -938,17 +952,23 @@ class SRSEngine:
         """_progress for each of `card_ids` in `mode`, 0.0 for a card
         with no row yet. Same shape and scope as get_bulk_stats, for the
         handful of cards a study batch serves."""
+        return self._progress_of(card_ids, self._progress_rows(card_ids, mode))
+
+    def _progress_rows(self, card_ids: list[str], mode: str) -> dict[str, Any]:
+        """The rows a card's bar and its stuckness are read off, by id."""
         if not card_ids:
             return {}
         with self.storage.cursor() as cur:
             sql = """
-                SELECT card_id, total_reviews, interval_days, is_learning, learning_step
+                SELECT card_id, total_reviews, interval_days, is_learning, learning_step, lapses
                 FROM card_modes
                 WHERE mode = %s AND card_id = ANY(%s)
             """
             self._log_sql("get_bulk_progress", sql, (mode, card_ids))
             cur.execute(sql, (mode, card_ids))
-            rows = {row['card_id']: row for row in cur.fetchall()}
+            return {row['card_id']: row for row in cur.fetchall()}
+
+    def _progress_of(self, card_ids: list[str], rows: dict[str, Any]) -> dict[str, float]:
         result: dict[str, float] = {}
         for card_id in card_ids:
             row = rows.get(card_id)
@@ -1324,16 +1344,25 @@ class SRSEngine:
         one get_bulk_progress per mode among them -- so the Today queue's
         mixed batch costs a query per mode, like its stages do. A card
         payload names itself by its raw `card_id` and its `mode`; one
-        without both is left as it is."""
+        without both is left as it is.
+
+        Off the same row, `stuck` on a card whose next miss would be its
+        fourth or a later one, short of mastered (plan 367): what opens
+        the page after the miss (frontend hooks/useMissPage). Absent
+        everywhere else."""
         by_mode: dict[str, list[dict]] = {}
         for card in cards:
             if card.get("card_id") and card.get("mode"):
                 by_mode.setdefault(card["mode"], []).append(card)
         for mode, group in by_mode.items():
             ids = [f"{user_id}:{c['card_id']}" for c in group]
-            found = self.get_bulk_progress(ids, mode)
+            rows = self._progress_rows(ids, mode)
+            found = self._progress_of(ids, rows)
             for card, card_id in zip(group, ids):
                 card["progress"] = found.get(card_id, 0.0)
+                row = rows.get(card_id)
+                if row and self._stuck(int(row['lapses'] or 0) + 1, int(row['interval_days'] or 0)):
+                    card["stuck"] = True
         return cards
 
     def _load_states_bulk(self, card_ids: list[str], mode: str) -> dict[str, CardState]:

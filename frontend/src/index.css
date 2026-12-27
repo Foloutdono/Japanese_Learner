@@ -12210,6 +12210,17 @@ button.cstrip__row {
 }
 .cstrip__chev { flex: none; color: var(--text-secondary); }
 
+/* ── 難所 — the page after a miss (plan 367) ─────────────────────────
+   components/study/MissPage.jsx, the owner's pick B of the canvas
+   "Tsuji — stuck cards": a sheet over the run holding the word with its
+   reading and its meaning, the strip's own rows, and Continue. */
+.miss-page { display: flex; flex-direction: column; gap: var(--sp-5); }
+.miss-page__head { display: flex; align-items: baseline; gap: var(--sp-5); }
+.miss-page__word { flex: none; max-width: 60%; font-family: var(--font-jp); font-size: var(--fs-heading); font-weight: 700; overflow-wrap: anywhere; }
+.miss-page__of { min-width: 0; display: flex; flex-direction: column; color: var(--text-secondary); }
+.miss-page__kana { font-family: var(--font-jp); }
+.miss-page__meaning { color: var(--text-primary); }
+
 /* A hand-written card has no distractors to offer, so it says why
    rather than showing a control that would do nothing. */
 .study-assist__na {

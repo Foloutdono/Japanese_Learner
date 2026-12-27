@@ -20,9 +20,11 @@ import { SessionPanel } from '../components/study/SessionPanel'
 import { CardPanel } from '../components/study/CardPanel'
 import { CardTransition } from '../components/study/CardTransition'
 import { useReviewGates } from '../hooks/useReviewGates'
+import { useMissPage } from '../hooks/useMissPage'
 import PromptCard from '../components/study/PromptCard'
 import HintBar from '../components/study/HintBar'
 import { CardStrip } from '../components/study/CardStrip'
+import { MissPage } from '../components/study/MissPage'
 import { useFuriganaDefault } from '../hooks/useFuriganaDefault'
 import { hasStrip, lineOf } from '../domain/cardContents'
 import SessionError from '../components/study/SessionError'
@@ -188,6 +190,7 @@ export default function VocabRun({ session }) {
   // Every screen's rating flow: the lock, the gates the celebrations
   // open, and the advance once they all close. See hooks/useReviewGates.
   const gates = useReviewGates({ advance, sessionKey: storageKey })
+  const missPage = useMissPage(card, session, () => gates.release('page'))
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- id-keyed reset in shape, but `showRating`/`answered` are also set mid-flow elsewhere in this screen; moving this into a key-remounted child would need that mid-flow logic threaded back down too.
@@ -241,9 +244,11 @@ export default function VocabRun({ session }) {
   function postReview(quality) {
     // The gates own the lock, so a review already in flight is refused
     // here rather than half-fired.
+    const opens = missPage.due(quality)
     if (!gates.review(card.review_preview?.[quality], {
-      cardKey: card.card_id, quality,
+      cardKey: card.card_id, quality, hold: opens ? ['page'] : [],
     })) return
+    if (opens) missPage.open()
 
     setShowRating(false)
     const gen = progressGen.current
@@ -495,12 +500,14 @@ export default function VocabRun({ session }) {
 
             {/* The strip the learner chose (plan 326): under the card,
                 the question's part before the card is turned. */}
-            <CardStrip card={card} revealed={showRating} session={session} />
+            <CardStrip card={card} revealed={showRating || missPage.page !== null} session={session} />
 
             <RatingBar active={showRating && !gates.locked} onRate={postReview}
                        hints={answered ? null : { available: availableHints, active: activeHints, onToggle: toggleHint, disabled: gates.locked }} />
           </>
         )}
+        {/* The page a stuck card opens when it is missed (plan 367). */}
+        {missPage.page && <MissPage {...missPage.page} session={session} onClose={missPage.close} />}
     </StudyStage>
   )
 }

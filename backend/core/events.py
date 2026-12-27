@@ -510,7 +510,7 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap", "mailbox", "new_cards"}),
+                              "rush", "recap", "mailbox", "new_cards", "miss_page"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose", "take", "leave"}),
