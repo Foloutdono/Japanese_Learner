@@ -1227,7 +1227,12 @@ stage, not a new idiom:
   « Question 3 sur 8 » over each -- **every one on a sentence the tour
   has not shown** (plan 195: not a look, a twist or a line of the scene,
   and none twice), so a point with too little new to ask has a shorter
-  quiz, or none; then **the results**: the point beside the score drawn
+  quiz, or none. Checked, a question answers each choice where it
+  stands (plan 375, the owner's pick A): a column of tiles from the
+  start, the right one's reason and the one taken's under them, the
+  third folded behind a chevron, and only the verdict at the card's head
+  (a question whose reasons are not written keeps the why at the card's
+  foot); then **the results**: the point beside the score drawn
   as a dial (one arc a question, the success ink for a right one and the
   miss's for a wrong, the figure inside it), every question again as a
   row -- the mark, its sentence with the right form in it, the kind at

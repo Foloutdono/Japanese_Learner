@@ -224,6 +224,18 @@ QUIZ_KINDS = {
     "use": frozenset({"kind", "ask", "choices", "why"}),
 }
 QUIZ_QUESTIONS = (4, 6)
+# Each answer's own reason (plan 375), said under the answer it is about:
+# `reasons`, one per choice in the choices' order. A level in REASONED has
+# them on every question; elsewhere a question without them says its `why`.
+# Short, since a phone shows two of them under two answers at once, and
+# never a name by place ("the second one"): the choices are shuffled.
+REASONED = frozenset({"N5"})
+MAX_REASON_CHARS = 100
+_BY_PLACE = re.compile(
+    r"\b(?:first|second|third|last) (?:one|answer|choice|option)\b|\b(?:answer|choice|option) [1-3A-C]\b"
+    r"|\b(?:première|deuxième|troisième|dernière) (?:réponse|option)\b|\bréponse [1-3A-C]\b"
+    r"|\b(?:primera|segunda|tercera|última) (?:respuesta|opción)\b|\brespuesta [1-3A-C]\b"
+    r"|\b(?:jawaban|pilihan) (?:pertama|kedua|ketiga|terakhir|[1-3A-C])\b", re.IGNORECASE)
 TOUR_CHOICES = 3
 MAX_LINE_CHARS = 60
 MAX_TOUR_CHARS = 220
@@ -443,7 +455,7 @@ def _quiz_problems(level: str, entry: dict, rich: bool) -> list[str]:
             out.append(f"{what} kind must be one of {sorted(QUIZ_KINDS)}")
             continue
         kind = q["kind"]
-        if set(q) != QUIZ_KINDS[kind]:
+        if set(q) - {"reasons"} != QUIZ_KINDS[kind]:
             out.append(f"{what} ({kind}) must be {{{', '.join(sorted(QUIZ_KINDS[kind]))}}}")
             continue
         out += _text_problems(f"{what} ask", q["ask"], rich, MAX_TOUR_CHARS)
@@ -452,6 +464,7 @@ def _quiz_problems(level: str, entry: dict, rich: bool) -> list[str]:
         if not isinstance(choices, list) or len(choices) != TOUR_CHOICES:
             out.append(f"{what} has {len(choices) if isinstance(choices, list) else '?'} choices, needs {TOUR_CHOICES} (the answer first)")
             continue
+        out += _reason_problems(what, level, q, rich)
         if kind == "meaning":
             out += _line_problems(f"{what} jp", q["jp"], level, pattern)
             out += _text_problems(f"{what} tr", q["tr"], rich, MAX_TOUR_CHARS)
@@ -497,6 +510,26 @@ def _quiz_problems(level: str, entry: dict, rich: bool) -> list[str]:
             # beside a rival that carries it).
             if can_find(pattern) and not any(_carries(line, pattern, level) for line in lines[1:]):
                 out.append(f"{what}: no wrong line writes the point, so finding it answers the question")
+    return out
+
+
+def _reason_problems(what: str, level: str, q: dict, rich: bool) -> list[str]:
+    """Each answer's own reason (plan 375), where the question has them,
+    and whether its level has to. What no check sees, a reviewer must:
+    that a reason is about its own answer, and true."""
+    if "reasons" not in q:
+        return [f"{what} has no reasons, one per choice"] if level in REASONED else []
+    reasons = q["reasons"]
+    if not isinstance(reasons, list) or len(reasons) != len(q["choices"]):
+        return [f"{what} has {len(reasons) if isinstance(reasons, list) else '?'} reasons for {len(q['choices'])} choices"]
+    out = []
+    for i, reason in enumerate(reasons):
+        out += _text_problems(f"{what} reason {i}", reason, rich, MAX_REASON_CHARS)
+    for lang in TEXT_LANGS:
+        texts = [r.get(lang) for r in reasons if isinstance(r, dict) and r.get(lang)]
+        if len(set(texts)) != len(texts):
+            out.append(f"{what} reasons repeat ({lang})")
+        out += [f"{what} reason {t!r} names a choice by its place" for t in texts if _BY_PLACE.search(t)]
     return out
 
 

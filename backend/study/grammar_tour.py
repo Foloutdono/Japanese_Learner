@@ -55,7 +55,7 @@ from study.grammar_match import contains_pattern, verifiable
 from study.morphology import tokenize
 
 # Bumped when the payload's shape or its seeding changes.
-TOUR_REV = 38  # 38: plan 364 -- a hundred new points join the levels (the fillers move), the vague glosses are said plainly, and a guess names no point by its own letters; 37: audits #674 #684 -- しかし's scene reads a composition aloud, けど is のに's twin and never its wrong choice, ば refuses a request only after an action, みたいだ concludes too; 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
+TOUR_REV = 39  # 39: plan 375 -- a quiz question's choices carry each its own reason where they are written; 38: plan 364 -- a hundred new points join the levels (the fillers move), the vague glosses are said plainly, and a guess names no point by its own letters; 37: audits #674 #684 -- しかし's scene reads a composition aloud, けど is のに's twin and never its wrong choice, ば refuses a request only after an action, みたいだ concludes too; 36: audits #670 #503 -- ないで's なくて twist and なくて's quiz end on what happened (買えません, しんぱい), ごろ's wrong reply is N5 (ちょうど), だけ needs no negative and can take が／を's place, ごろ／くらい after a clock time; 35: plan 350 -- 〜というと／〜といえば joins N3, so the fillers drawn from the level move, and わけない is lit; 34: audits #639 #643 -- ほうがいいです's quiz drops the N4 negative; きらい's scene among friends; これ／この's French names the degree
 # 32: feedback 33 -- 〜くて／〜で's reason twist says what happened (買えません), not a choice
 # 31: plan 346 -- the audit's tour fixes (a scene whose learner lectures, a twist's why)
 # 30: plan 334 -- what the corrected source still said
@@ -488,8 +488,11 @@ def _authored_questions(level: str, entry: dict, lang: str) -> list[dict]:
         rng = random.Random(f"{TOUR_REV}:{grammar_to_id(entry, level)}:quiz:{n}")
         kind = q["kind"]
         base = {"kind": kind, "ask": localise(q["ask"], lang), "why": localise(q["why"], lang)}
+        # Each answer's own reason, where the question has them written
+        # (plan 375): said under the answer it is about.
+        said = [{"why": localise(r, lang)} for r in q["reasons"]] if q.get("reasons") else [{}] * len(q["choices"])
         if kind == "meaning":
-            choices = [{"text": localise(c, lang), "correct": i == 0} for i, c in enumerate(q["choices"])]
+            choices = [{"text": localise(c, lang), "correct": i == 0, **said[i]} for i, c in enumerate(q["choices"])]
             rng.shuffle(choices)
             out.append({**base, "jp": q["jp"], "tr": localise(q["tr"], lang),
                         "furigana": _parts(q["jp"]), "choices": choices})
@@ -497,12 +500,12 @@ def _authored_questions(level: str, entry: dict, lang: str) -> list[dict]:
             right = q["choices"][0]
             at = q["jp"].index(BLANK)
             filled = q["jp"].replace(BLANK, right)
-            choices = [{"jp": c, "correct": i == 0} for i, c in enumerate(q["choices"])]
+            choices = [{"jp": c, "correct": i == 0, **said[i]} for i, c in enumerate(q["choices"])]
             rng.shuffle(choices)
             out.append({**base, "jp": filled, "tr": localise(q["tr"], lang),
                         "furigana": _blanked(filled, (at, at + len(right))), "choices": choices})
         else:
-            choices = [{"jp": jp, "furigana": _parts(jp), "correct": i == 0} for i, jp in enumerate(q["choices"])]
+            choices = [{"jp": jp, "furigana": _parts(jp), "correct": i == 0, **said[i]} for i, jp in enumerate(q["choices"])]
             rng.shuffle(choices)
             out.append({**base, "choices": choices})
     return out
