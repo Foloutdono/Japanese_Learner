@@ -55,6 +55,7 @@ const STATIONS = {
   '/practice/composition':  { code: 'SB', kana: 'さくぶん' },
   '/practice/conversation': { code: 'KW', kana: 'かいわ' },
   '/practice/drill':        { code: 'RS', kana: 'れんしゅう' },
+  '/practice/speaking':     { code: 'HW', kana: 'はつわ' },
   // 解析 — one station, three platforms (文字 / 写真 / 動画). Was two
   // entries, /phrase-analyzer and /video (DG どうが), until plan 027
   // merged them: both produced the same thing, a Passage of Sentences.

@@ -24,7 +24,8 @@ import { Wave } from '../offers/icons'
 // learner reads during a run is how much is left and how it goes.
 //
 //   trip     { done, of }: a run that has a length (Today's queue, a text's
-//            questions). The track is the share done.
+//            questions). The track is the share done. `marked: false` where
+//            nothing says an answer was right (Speaking): no share is said.
 //   stats    a deck's { new, learning, mastered, total }: a run that has no
 //            end. The track is the deck by its three stages, named.
 //   neither  a practice run: the track is the climb to the next level,
@@ -111,7 +112,7 @@ function RunTrack({ trip, stats, label }) {
         {minutes != null && <span className="desk-runhead__note">{t.runMinutesLeft(minutes)}</span>}
         <span className="desk-runhead__figs">
           {!trip && tally.reviewed > 0 && <span><b>{tally.reviewed}</b> {(label ?? t.selfReviews)(tally.reviewed)}</span>}
-          {right !== null && <span><b>{right}%</b> {t.runRight}</span>}
+          {right !== null && trip?.marked !== false && <span><b>{right}%</b> {t.runRight}</span>}
           <span className="desk-runhead__xp">
             {tally.xp > 0 && <><b>+{tally.xp}</b> XP</>}
             <FareFigure gain={gain} className="hud-fare desk-runhead__fare" onEnd={clear} />

@@ -112,6 +112,11 @@ export const ROUTES = [
   // the query, never in the path).
   '/practice/drill',
   '/practice/drill/run',
+  // 発話 (plan 371): Speaking's station, its quick answer at a grade, and its
+  // shadowing (plan 372).
+  '/practice/speaking',
+  '/practice/speaking/:level',
+  '/practice/speaking/shadowing/:level',
   // 遊び (plan 359): the gate's Play side, and a game on the stage.
   '/practice/games',
   '/practice/games/:game/:level',

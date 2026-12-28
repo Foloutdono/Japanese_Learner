@@ -62,7 +62,7 @@ export const GATE_PATHS = {
 
 // The practice platforms whose specimens the desk's gate draws
 // (PracticeScreen's PLATFORM).
-const SPECIMENS = ['reading', 'comprehension', 'translation', 'dictation', 'composition', 'exam', 'conversation']
+const SPECIMENS = ['reading', 'comprehension', 'translation', 'dictation', 'composition', 'exam', 'conversation', 'speaking']
 
 /** Today's gate, ahead of the first ride's end. */
 export function warmToday(desk) {

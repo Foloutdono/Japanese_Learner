@@ -29,20 +29,22 @@ function ownKey(el) {
 
 // Enter takes a screen's one filled action: the end of a run
 // (DoneMessage, Today's cleared screen), the gate card's departure.
-export function EnterKey({ onEnter, disabled = false }) {
+// `press` is another key, for a second action beside it (shadowing's
+// Again, on Space).
+export function EnterKey({ onEnter, disabled = false, press = 'Enter' }) {
   const desk = useDesk()
   useEffect(() => {
     if (!desk || disabled || !onEnter) return undefined
     trackPresses()
     const onKey = e => {
-      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      if (e.key !== press || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
       if (composing(e) || ownKey(e.target) || dialogOpen()) return
       e.preventDefault()
       onEnter()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [desk, disabled, onEnter])
+  }, [desk, disabled, onEnter, press])
   return null
 }
 

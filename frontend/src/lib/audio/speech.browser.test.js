@@ -21,11 +21,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./context', () => ({ getBuffer: mocks.getBuffer, whenUnlocked: mocks.whenUnlocked }))
 vi.mock('./mixer', () => ({ playBuffer: mocks.playBuffer, fadeOutAndStop: mocks.fadeOutAndStop }))
 
-const { VOICE_REV } = await import('./speech')
+const { SAID_REV } = await import('./speech')
 
 /** The clip URL for `text`: the voice revision rides on every one, so a
  *  new voice is a new URL for the caches in front of the server. */
-const clipFor = text => `/api/tts?text=${text}&v=${VOICE_REV}`
+const clipFor = text => `/api/tts?text=${text}&v=${SAID_REV}`
 
 const JA_VOICE = { name: 'Kyoko', lang: 'ja-JP', localService: true }
 
@@ -137,7 +137,7 @@ describe('spokenForm', () => {
 // The silence watchdog is one path for both (startUtterance), pinned
 // with speakJapanese.
 
-const lineFor = text => `/api/grammar/audio?text=${text}&who=reader&v=${VOICE_REV}`
+const lineFor = text => `/api/grammar/audio?text=${text}&who=reader&v=${SAID_REV}`
 
 describe('speakSentence', () => {
   it("asks the catalogue's reader for the whole sentence, not /api/tts", async () => {
@@ -232,7 +232,7 @@ describe('speakJapanese', () => {
 
     // 橋 and 箸 are both はし, on two pitches.
     speakJapanese('はし', { written: '橋' })
-    expect(clipRequest()).toBe(`/api/tts/word?text=はし&written=橋&v=${VOICE_REV}`)
+    expect(clipRequest()).toBe(`/api/tts/word?text=はし&written=橋&v=${SAID_REV}`)
     // Nothing to add: a word in kana, and a lone kana, which is named.
     speakJapanese('コーヒー', { written: 'コーヒー' })
     expect(clipRequest()).toBe(clipFor('コーヒー'))
@@ -636,8 +636,8 @@ describe('a lone kana', () => {
 describe('voicedUrl', () => {
   it('adds the voice revision to any clip URL', async () => {
     const { voicedUrl } = await loadSpeech()
-    expect(voicedUrl('/exam-audio/abc.mp3')).toBe(`/exam-audio/abc.mp3?v=${VOICE_REV}`)
-    expect(voicedUrl('/api/tts?text=x')).toBe(`/api/tts?text=x&v=${VOICE_REV}`)
+    expect(voicedUrl('/exam-audio/abc.mp3')).toBe(`/exam-audio/abc.mp3?v=${SAID_REV}`)
+    expect(voicedUrl('/api/tts?text=x')).toBe(`/api/tts?text=x&v=${SAID_REV}`)
     expect(voicedUrl('')).toBe('')
     expect(voicedUrl(null)).toBe(null)
     // The audio itself rather than a name for it: left exactly as it is.

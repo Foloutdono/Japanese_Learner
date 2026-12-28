@@ -66,6 +66,8 @@ PRACTICE = {
     "dictation_log":     ("dictation", "correct"),
     "composition_log":   ("composition", "correct"),
     "conversation_log":  ("conversation", "correct"),
+    # A sentence said with no mark given is one said, not one missed.
+    "speaking_log":      ("speaking", "COALESCE(correct, TRUE)"),
     "comprehension_log": ("comprehension", "score >= total * 0.6"),
 }
 

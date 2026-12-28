@@ -8,7 +8,7 @@ import './index.css'
 // Learn stands its four lines as the leaves of one folding screen (屏風,
 // plan 370: the owner's pick A of the canvas "Tsuji: the computer version,
 // redrawn"), the decks and the library one line under it. Practice stands
-// its eight platforms the same way (screens/PracticeScreen.desktop.test.jsx)
+// its nine platforms the same way (screens/PracticeScreen.desktop.test.jsx)
 // and Today is today.desktop.test.jsx.
 // The phone's own column (layout.phone.test, PracticeScreen.phone.test)
 // does not move.

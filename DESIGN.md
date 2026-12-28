@@ -1631,7 +1631,8 @@ gate", improved).
   (*The solo games*).
 - **Three groups, one order** (plan 290). What a learner takes in
   (*Comprendre*: reading, comprehension, dictation), what they make
-  (*S'exprimer*: translation, composition, 会話, the kanji drill) and the paper that tests
+  (*S'exprimer*: translation, composition, 会話, the kanji drill,
+  Speaking) and the paper that tests
   both (*S'évaluer*: the mock exam). The registry carries the group on
   each section (`config/tabs.js`, `PRACTICE_GROUPS`) and is the order
   everywhere, the desk's rail and plates included. The phone captions
@@ -1855,6 +1856,66 @@ falls on 0:00 (`frontend/scripts/duel-music/README.md`). It plays on the
 ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
+
+### Speaking (発話, plan 371)
+
+One platform for what is said out loud, its exercises to come under it.
+The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji
+— Quick answer" (`screens/SpeakingRun.jsx`,
+`components/speaking/`, `domain/speaking.js`).
+
+- **The ring is the clock, the microphone and the button.** One circle at
+  the thumb (`Dial`) empties over the round's seconds, its bars moving
+  with the voice, so a learner who is looking for their words looks at one
+  thing. Tapped, it ends the sentence; between two rounds it is what
+  begins the next, so no round begins on a learner who is not ready. It
+  never turns red as it empties: nothing is lost there.
+- **The same five sentences, three times**, 8, 5 and 3 seconds, named as
+  the app names its paces (Local, Rapid, Express) on a band that says
+  which one this is. What is trained is the time it takes to begin, and
+  that shows only on sentences already met.
+- **The answer is shown and said each time**, the Japanese in the lead's
+  size with its furigana, the prompt under it, and Tsuji's voice; it moves
+  on by itself once the voice is done.
+- **The end is one figure**: the silence before the learner spoke, in the
+  last round, against the first. Under it each sentence is a line with
+  three stops on one axis, the last one filled: progress is a distance
+  closed, drawn, before it is read. There is no score, no colour of
+  success or failure, and no judgement of the Japanese: what was not
+  heard is a dash.
+- **Listen back** is the second page: Tsuji and the learner side by side,
+  and a mark the learner may give. Without the microphone it is the end
+  itself, with nothing to play of theirs.
+- **The microphone is asked for once, by a page that says what it is
+  for**, before the system asks, with the way on without it a button of
+  its own, never a small link. Where a set begins, the same switch stands under the
+  line.
+- The pigment is 海松色 (`--line-hatsuwa`), the sea pine's olive, which
+  no other section wears; the code is HW.
+
+The second is 復唱, shadowing (plan 372), the owner's pick A of the canvas
+"Tsuji: shadowing (復唱), options", one line until it matches
+(`screens/ShadowRun.jsx`, `components/speaking/Melody.jsx`,
+`domain/shadowing.js`).
+
+- **A melody is a band, and the learner a line over it.** Tsuji's is wide
+  and in the section's pigment, so there is room to be near it; the
+  learner's is thin, in the text's ink, a dot on every kana that was heard.
+  The kana stand under the band, each under its own height: where it went
+  wrong is a place that can be read. A phone holds thirteen across, and a
+  longer line is cut in two rows at a breath.
+- **The first try stays**, dotted, once there is a better one, on the line
+  and at the end. What is shown is the way made, never a rank.
+- **One figure, and what it is of**: "90% of Tsuji's melody, from 32%". It
+  is never called good or bad, wears no colour, and gives way to a
+  sentence that says why where too little of the voice was heard.
+- **The ring is quick answer's**, twice: it empties while Tsuji speaks,
+  then waits for the learner, and a silence ends the turn, so hands are
+  free. Answered, it gives its place to Again and Next, the same width:
+  going on is always there, however far the line is.
+- **The two exercises share a station**: a switch over the grades, on the
+  desk, on the phone and on the sheet's page, turns the sample, the
+  records and the departure. The gate still has one plate.
 
 ### The solo games (遊び, plan 359)
 
@@ -2510,14 +2571,15 @@ folds, a book that opens, and a room they stand in.**
     what the day holds of that line. The basics are a leaf while ridden.
     Under the screen, one quiet line: the learner's decks with what each
     is due, and the library.
-  - *Practice* (`components/practice/PlatformLeaves.jsx`): eight leaves,
+  - *Practice* (`components/practice/PlatformLeaves.jsx`): nine leaves,
     one open, the last ride's. A closed leaf is its name; pressed, it
     opens where it stands and the other closes, over a picture that does
     not move. The open leaf is the phone's sheet (plan 290): what the run
     asks, the record at the grade, the run's own card on paper, the grade
     to ride it at as words, and one filled button that boards the run
-    itself; the station is the quiet link beside the grades. ←/→ walk the
-    leaves, Enter boards. The glide is a transform a leaf
+    itself; the station is the quiet link beside the grades. Speaking's
+    leaf holds two exercises, a switch under what the run asks (plan
+    372). ←/→ walk the leaves, Enter boards. The glide is a transform a leaf
     (`useLeafGlide`): the sheet slides and widens, its words only slide.
 - **冊, the spread: a page that opens** (plan 370). Whatever was a column
   of details beside a list, or a box of answers beside a card, is one

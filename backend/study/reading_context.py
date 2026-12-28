@@ -115,6 +115,9 @@ _H_COUNTERS = {
     "歩": ("ほ", "ぽ"),
     # (plan 272: 1包 いっぽう, a packet of medicine)
     "包": ("ほう", "ぽう"),
+    # (plan 373: 10票 じゅっぴょう, 何発 なんぱつ)
+    "票": ("ひょう", "びょう"),
+    "発": ("はつ", "ぱつ"),
 }
 # k/s/t-initial counters: the numeral geminates (いっかい, はっさい).
 # The value is the reading after 3/何 where it voices, else None.
@@ -126,7 +129,15 @@ _KST_COUNTERS = {
     "センチ": None, "回目": None, "種類": None,
     # (plan 272: 1滴 いってき, 10勝 じゅっしょう, 3投 さんとう)
     "滴": None, "勝": None, "投": None,
+    # (plan 373: 第一章 いっしょう, 10世紀 じゅっせいき, 50周年 ごじゅっしゅうねん,
+    # 全20巻 にじゅっかん, 200戸 にひゃっこ, 一か所 いっかしょ, 200キロカロリー)
+    "章": None, "世紀": None, "周年": None, "巻": None, "戸": None, "か所": None, "カ所": None, "ヶ所": None,
+    "ケ所": None, "ヵ所": None, "箇所": None, "個所": None, "キロカロリー": None, "キログラム": None,
+    "キロメートル": None,
 }
+# Counters borrowed whole, which only ten doubles: 十ページ じゅっぺーじ, but
+# 一ページ いちぺーじ, 百パーセント ひゃくぱーせんと (plan 373).
+_LOAN_COUNTERS = frozenset({"ページ", "ポイント", "パーセント", "トン", "ポンド", "ケース", "セット", "ピース", "パック"})
 # Gemination happens before a voiceless consonant only.
 _VOICELESS = set("かきくけこさしすせそたちつてとぱぴぷぺぽ")
 # A counter's own reading, for a token UniDic did not read as one.
@@ -139,7 +150,8 @@ _GEMINATING_K = {6, 100}          # before a k- or p- counter only
 
 # Counters that take the native ひと / ふた: 一切れ, 一口, 一言.
 _NATIVE_COUNTERS = {"切れ", "口", "言", "息", "晩", "組", "箱", "皿", "袋", "駅",   # (駅: 一駅 ひとえき, plan 272)
-                    "かけ"}                                                     # (生姜1かけ ひとかけ, plan 272)
+                    "かけ",                                                     # (生姜1かけ ひとかけ, plan 272)
+                    "通り", "桁"}                                               # (2通り ふたとおり, 二桁 ふたけた, plan 373)
 
 # 一つ ... 九つ.
 _TSU = {1: "ひと", 2: "ふた", 3: "みっ", 4: "よっ", 5: "いつ",
@@ -282,7 +294,7 @@ _KANA_COUNTERS = {"ぴき": "匹", "ひき": "匹", "びき": "匹", "ほん": "
                   "はい": "杯", "ぱい": "杯", "ばい": "杯", "かい": "回", "こ": "個", "さつ": "冊", "さい": "歳"}
 # Counters that take the Sino-Japanese number, never ひと or ふた (plan
 # 306): 一割 いちわり, 一度 いちど, 一番 いちばん.
-_SINO_NUMBER = frozenset({"割", "度", "番", "位", "枚", "台", "倍", "割引"})
+_SINO_NUMBER = frozenset({"羽", "割", "度", "番", "位", "枚", "台", "倍", "割引"})
 
 
 def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_pos,
@@ -336,6 +348,9 @@ def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_po
             return n_read, pushed
         return n_read, head
 
+    if ctr_surface in _LOAN_COUNTERS:
+        return (_geminate(n_read), c_read) if cls == 10 else None
+
     if ctr_surface in _KST_COUNTERS:
         voiced = _KST_COUNTERS[ctr_surface]
         head = _to_hira(c_read)[:1]
@@ -386,7 +401,7 @@ def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_po
         if not spelled:
             return n_read, "か"
         if value % 10 == 4:
-            return _swap_tail(n_read, "よん", "よっ"), "か"
+            return _swap_tail(_swap_tail(n_read, "よん", "よっ"), "し", "よっ"), "か"      # (七月四日, plan 373)
         if value <= 10 and (len(num_surface) == 1 or kana_digits):
             return _DAYS[value], "か"
         if value == 20 and whole:
@@ -400,7 +415,7 @@ def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_po
             return _swap_tail(_swap_tail(n_read, "よん", "よ"), "し", "よ"), c_read
         if cls == 9:
             return _swap_tail(n_read, "きゅう", "く"), c_read
-        if cls == 7 and ctr_surface == "時":
+        if cls == 7:                     # (七時間 しちじかん too, plan 373)
             return _swap_tail(n_read, "なな", "しち"), c_read
         return None
 
@@ -442,7 +457,7 @@ LATIN_UNITS = {
 # (numeral_furigana's callers): the ruby over 3日 is みっか, not さん over
 # 3 and か over 日.
 COUNTER_SURFACES = (set(_COUNTER_BASE) | set(_H_COUNTERS) | set(_KST_COUNTERS)
-                    | _NATIVE_COUNTERS | {"日", "日間", "つ", "分", "分間", "泊", "時間", "年間"})
+                    | _NATIVE_COUNTERS | _LOAN_COUNTERS | {"日", "日間", "つ", "分", "分間", "泊", "時間", "年間"})
 
 
 def numeral_furigana(numeral: str, counter: str = "", counter_reading: str = "",
@@ -537,11 +552,42 @@ _WHOLE = {
     # The day after tomorrow, as it is said: UniDic gives the formal
     # みょうごにち, which nobody says in a song or a conversation (plan 333).
     "明後日": ("みょうごにち", "あさって"),
+    # Words UniDic gives a reading nobody means (plan 373): a surname, a
+    # place, an old or a rare word written with the same kanji.
+    "高原": ("たかはら", "こうげん"),
+    "中腹": ("なかはら", "ちゅうふく"),
+    "北山": ("ほくざん", "きたやま"),
+    "小山": ("おやま", "こやま"),
+    "西田": ("にした", "にしだ"),
+    "土器": ("かわらけ", "どき"),
+    "黒色": ("くろいろ", "こくしょく"),
+    "前世": ("ぜんせい", "ぜんせ"),
+    "品番": ("しなばん", "ひんばん"),
+    "船便": ("せんびん", "ふなびん"),
+    "塵取り": ("ごみとり", "ちりとり"),
+    "三日月": ("みかつき", "みかづき"),
+    "時々": ("じじ", "ときどき"),
+    "年が": ("ねんが", "としが"),
+    "割る": ("われる", "わる"),
+    "科": ("とが", "か"),
+    "通": ("とおり", "つう"),
+    "偏": ("ぺん", "へん"),
+    "刺": ("さし", "とげ"),
+    "宴": ("えん", "うたげ"),
+    "灯": ("あかり", "ひ"),
+    "昼飯": ("ちゅうはん", "ひるめし"),
+    "腹痛": ("はらいた", "ふくつう"),
 }
 
 # A spelling UniDic's lighter dictionary gets wrong at the head of an
 # inflecting word: 丸い マリイ. (head of the surface, wrong, right)
-_HEADS = (("言", "ゆ", "い"), ("丸", "まり", "まる"), ("込", "ご", "こ"))
+# Since plan 373, adjectives whose old stem UniDic reads (緩い ゆりい,
+# 醜い みにきい, 煙い けみい, 決まり悪い きまりわりい), and 書き留める, which is
+# かきとめる.
+_HEADS = (("言", "ゆ", "い"), ("丸", "まり", "まる"), ("込", "ご", "こ"), ("真ん丸", "まんまり", "まんまる"),
+          ("緩", "ゆり", "ゆる"), ("醜", "みにき", "みにく"), ("煙", "けみ", "けむ"),
+          ("生温", "なまぬり", "なまぬる"), ("悪", "わり", "わる"), ("決まり悪", "きまりわり", "きまりわる"),
+          ("書き留", "かきとど", "かきと"))
 
 # 何 before one of these is なに: 何を, 何が, 何も, 何か, 何に, 何へ,
 # 何から, 何まで, 何より, 何や, 何やら, 何かしら, 何は (何はさておき,
@@ -903,6 +949,475 @@ def _chill(tokens: list[dict], j: int) -> bool:
     if k >= len(tokens) or tokens[k]["surface"] not in ("が", "を", "も", "に", "は"):
         return False
     return any(t.get("lemma") in _CHILL_VERBS for t in tokens[k + 1:k + 5])
+
+
+# ── A compound is read as the dictionary reads it (plan 373) ─────
+# UniDic cuts a compound into its words and reads each as it is read
+# alone: 水|道管 みず|どうかん, 無|愛想 む|あいそ, 腕|時計 うで|とけい,
+# イギリス|人 いぎりす|にん. The course's own word, or JMdict's, says how
+# the whole is said (すいどうかん, ぶあいそう, うでどけい), and its reading
+# is shared back out among the pieces. Measured over the 31,587 lines the
+# app says out loud: it changed 187 of them, and every one was read by
+# hand beside the voice's own reading.
+_COMPOUND_PARTS = 4
+_NOT_IN_A_COMPOUND = frozenset({"particle", "auxiliary", "symbol", "adverb", "adnominal", "conjunction",
+                                "interjection", "pronoun"})
+# Compounds neither the course nor JMdict writes.
+_COMPOUNDS_SAID = {
+    "朝食前": "ちょうしょくまえ", "昼食前": "ちゅうしょくまえ", "夕食前": "ゆうしょくまえ",
+    "差し出し人": "さしだしにん", "三味線": "しゃみせん",
+}
+_DECK_COMPOUNDS: dict[str, set[str]] | None = None
+_LONG_VOWEL = {**dict.fromkeys("あかさたなはまやらわがざだばぱぁゃゎ", "あ"),
+               **dict.fromkeys("いきしちにひみりぎじぢびぴぃ", "い"),
+               **dict.fromkeys("うくすつぬふむゆるぐずづぶぷぅゅゔ", "う"),
+               **dict.fromkeys("えけせてねへめれげぜでべぺぇ", "え"),
+               **dict.fromkeys("おこそとのほもよろをごぞどぼぽぉょ", "お")}
+
+
+def _drawn_out(reading: str) -> str:
+    """A reading with every ー spelled as the vowel it holds (かーど,
+    かあど), so two spellings of one reading compare equal."""
+    out = ""
+    for c in _to_hira(reading):
+        out += _LONG_VOWEL.get(out[-1:], c) if c == "ー" else c
+    return out
+
+
+@lru_cache(maxsize=8192)
+def _compound_readings(word: str) -> tuple[frozenset[str], str | None, bool]:
+    """Every reading the course and JMdict give `word`, the one it is read
+    by when the sentence's own is none of them, and whether that one is
+    the course's: the course's, or
+    JMdict's where the course has no such word -- None where that is two
+    readings (人気のない). The pool is the dictionary without the course's
+    words (scripts/prune_pool_overlap.py), so neither alone knows them
+    all: 図書館 is ずしょかん to the pool, 外出 そとで."""
+    global _DECK_COMPOUNDS
+    if _DECK_COMPOUNDS is None:
+        from content.vocab_data import VOCAB_BY_LEVEL
+
+        table: dict[str, set[str]] = {}
+        for entries in VOCAB_BY_LEVEL.values():
+            for e in entries:
+                kanji = e.get("kanji") or ""
+                if len(kanji) > 1:
+                    table.setdefault(kanji, set()).update(
+                        _drawn_out(r.strip()) for r in re.split(r"[;；/・、]", e.get("kana") or "") if r.strip())
+        _DECK_COMPOUNDS = table
+    from content import vocab_jmdict_data as jmdict
+
+    if word in _COMPOUNDS_SAID:
+        return frozenset({_COMPOUNDS_SAID[word]}), _COMPOUNDS_SAID[word], True
+    taught = _DECK_COMPOUNDS.get(word) or set()
+    listed = {_drawn_out(row["kana"]) for row in jmdict.by_kanji(word, limit=8) if row.get("kana")}
+    first = taught or listed
+    return frozenset(taught | listed), (next(iter(first)) if len(first) == 1 else None), bool(taught)
+
+
+@lru_cache(maxsize=4096)
+def _read_so_elsewhere(word: str, reading: str) -> bool:
+    """Whether JMdict has `word` read this way with some of its kanji in
+    kana: it files a word under one spelling, so 奴等 is only めら to it, and
+    やつら is 奴ら's. (案内書 is no spelling of 案内所.)"""
+    from content import vocab_jmdict_data as jmdict
+
+    return any(kanji[:1] == word[:1] and all(c in word for c in kanji if _is_kanji(c))
+               for row in jmdict.by_kana(_to_hira(reading), limit=8) for kanji in [row.get("kanji") or ""])
+
+
+def _apart(a: str, b: str) -> int:
+    """How far two readings are, a voiced or a doubled sound counting half
+    what another sound does."""
+    row = [2 * j for j in range(len(b) + 1)]
+    for i, x in enumerate(a, 1):
+        last, row[0] = row[0], 2 * i
+        for j, y in enumerate(b, 1):
+            same = 0 if x == y else 1 if _unvoiced(x) == _unvoiced(y) or y == "っ" else 2
+            last, row[j] = row[j], min(last + same, row[j] + 2, row[j - 1] + 2)
+    return row[-1]
+
+
+_VOICED = str.maketrans("がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ", "かきくけこさしすせそたちつてとはひふへほはひふへほ")
+
+
+def _unvoiced(c: str) -> str:
+    return c.translate(_VOICED)
+
+
+@lru_cache(maxsize=4096)
+def _readings_of_kanji(char: str) -> frozenset[str]:
+    """The readings of one kanji, the course's and KANJIDIC2's, okurigana
+    and voicing off: 朝 is あさ, ちょう."""
+    from content.kanji_data import KANJI_BY_LEVEL
+    from study.furigana import _pool_readings
+
+    taught = next((e.get("kana") for entries in KANJI_BY_LEVEL.values() for e in entries if e["kanji"] == char), None)
+    said = _to_hira(f"{taught or ''} {_pool_readings(char) or ''}")
+    return frozenset(_unvoiced(x) for x in re.split(r"[^ぁ-ゖー]+", said) if x)
+
+
+def _shared_out(whole: str, words: list[str], parts: list[str]) -> list[str]:
+    """`whole` cut into one reading per word, a lone kanji on a reading of
+    its own (ちょう over 朝 in 朝食前) and each as near as can be to the one
+    the word had: すいどうかん over 水, 道管 is すい, どうかん."""
+    if whole in _CUT_AT:
+        return [whole[:_CUT_AT[whole]], whole[_CUT_AT[whole]:]] if len(parts) == 2 else [whole]
+    cuts = [[]]
+    for left in range(len(parts), 0, -1):
+        cuts = [[*cut, whole[at:end]] for cut in cuts for at in [sum(map(len, cut))]
+                for end in ([len(whole)] if left == 1 else range(at + 1, len(whole) - left + 2))]
+    return min(cuts, key=lambda cut: (
+        sum(len(w) == 1 and _is_kanji(w) and _unvoiced(c) not in _readings_of_kanji(w) for w, c in zip(words, cut)),
+        sum(_apart(a, b) for a, b in zip(parts, cut)), -sum(a == b for a, b in zip(parts, cut))))
+
+
+# 一昨|昨日: a reading that divides at neither kanji.
+_CUT_AT = {"さきおととい": 2}
+
+
+def _read_compounds(tokens: list[dict], surf: list[str], out: list[str]) -> None:
+    n = len(tokens)
+    i = 0
+    while i < n:
+        for size in range(min(_COMPOUND_PARTS, n - i), 1, -1):
+            run = tokens[i:i + size]
+            # A number's words are its counter's (above), and what follows
+            # one is no word of its own: 一本|分, 三日|中.
+            if any(t.get("pos") in _NOT_IN_A_COMPOUND or _is_numeral(t["surface"])
+                   or all("ぁ" <= c <= "ゖ" for c in t["surface"]) for t in run) \
+                    or any(a.get("end") != b.get("start") for a, b in zip(run, run[1:])) \
+                    or (i > 0 and _numeral_class(surf[i - 1][:1]) is not None) \
+                    or (i > 1 and run[0].get("pos") == "suffix" and _numeral_class(surf[i - 2][-1:]) is not None) \
+                    or surf[i] == "御" or surf[i + size - 1] in ("行き", "様") or (surf[i + size - 1] == "中" and len(surf[i]) == 1) \
+                    or not any(_is_kanji(c) for c in "".join(surf[i:i + size])):
+                continue
+            known, said, taught = _compound_readings("".join(surf[i:i + size]))
+            if not known:
+                continue
+            now = [_drawn_out(r) for r in out[i:i + size]]
+            if said and "".join(now) != said and ("".join(now) not in known or taught) and len(said) >= size \
+                    and (taught or not _read_so_elsewhere("".join(surf[i:i + size]), "".join(out[i:i + size]))):
+                for k, r in enumerate(_shared_out(said, surf[i:i + size], now)):
+                    if r != now[k]:
+                        out[i + k] = r
+            i += size - 1
+            break
+        i += 1
+
+
+# ── Which word the kanji is, by what the sentence says (plan 373) ─
+# One kanji is two words, and UniDic reads the one it prefers whatever
+# stands beside it: 実 is じつ in オリーブの実から, 種 is しゅ in 種をまく, 金 is
+# かね in 金の時計. Each rule below names what tells the two apart, and
+# leaves UniDic's reading where nothing does. Both sides of each are
+# pinned in tests/test_furigana_context.py.
+_CASE = frozenset({"を", "が", "に", "は", "も", "の", "と", "で", "や", "へ", "から", "まで"})
+_SOWN = frozenset({"撒く", "蒔く", "播く", "まく", "植える", "育てる", "除く", "芽", "畑"})
+_SEED_OF = frozenset({"笑い", "心配", "悩み", "争い", "話", "議論", "不安", "喧嘩", "けんか", "飯", "頭痛", "苦労", "話題"})
+_OF_GOLD = frozenset({"時計", "折り紙", "指輪", "延べ棒", "メダル", "ネックレス", "鎖", "卵", "斧", "像", "冠", "糸", "杯", "扇"})
+_METALS = frozenset({"銀", "銅", "鉛", "鉄", "プラチナ", "ダイヤ", "ダイヤモンド"})
+_WON_AT = frozenset({"オリンピック", "五輪", "パラリンピック", "世界選手権", "選手権", "大会"})
+_FIGURES = frozenset({"三角", "三角形", "四角形", "五角形", "六角形", "多角形", "正方形", "長方形", "平行四辺", "平行四辺形",
+                      "図形", "直角"})
+_HORNED = frozenset({"牛", "鹿", "羊", "山羊", "ヤギ", "鬼", "サイ", "カタツムリ", "かたつむり", "カブトムシ", "トナカイ", "竜"})
+_PASSED_UNDER = frozenset({"門", "鳥居", "のれん", "暖簾", "トンネル", "アーチ", "ゲート", "ロープ", "戸"})
+_WOVEN = frozenset({"ウール", "麻", "絹", "シルク", "ポリエステル", "ナイロン", "素材", "シャツ", "Tシャツ", "生地", "布"})
+_EATEN = frozenset({"メニュー", "料理", "カレー", "味", "ラーメン", "ソース", "スープ", "唐辛子", "キムチ", "食べ物", "食べ", "食べる",
+                    "わさび", "カレーライス"})
+_WAYS = frozenset({"先頭", "道", "山道", "夜道", "先", "前", "後", "上手", "真ん中", "裏通り", "通り", "坂道"})
+_FOLDED_IN_THREE = frozenset({"折り", "折", "指", "編み", "巴", "葉", "角", "揃い", "子", "葉葵", "星"})
+_FLAVOURS = frozenset({"しょうゆ", "醤油", "塩", "しお", "みそ", "味噌", "バター", "だし", "ゆず", "梅", "抹茶"})
+_FRIGHTENED = frozenset({"猫", "犬", "人", "子供", "子ども", "妹", "弟", "友達", "私", "彼", "彼女", "僕", "俺", "鳥", "姉", "兄"})
+_PLACES_TO_FACE = frozenset({"デパート", "本屋", "駅", "店", "公園", "銀行", "郵便局", "学校", "病院", "ホテル", "コンビニ",
+                             "スーパー", "出口", "階段", "トイレ", "窓", "海", "山", "川"})
+_WORN_ON_FEET = frozenset({"靴", "くつ", "ブーツ", "靴下", "くつ下", "スリッパ", "サンダル", "スニーカー", "足袋", "ストッキング",
+                           "手袋", "下駄"})
+_TAKES_MINUTES = frozenset({"着く", "行く", "行ける", "出来る", "できる", "来る", "終わる", "終える", "遅れる", "後れる", "おくれる",
+                            "進む", "歩く", "帰る"})
+_BLESSED_AT = frozenset({"神社", "お寺", "寺", "神棚", "厄", "お守り", "護符", "祈祷", "巫女"})
+
+
+def _an_adverbial_noun(token: dict) -> bool:
+    """今日, 全部, 大体: a noun that stands before another without joining it."""
+    return (token.get("tags") or ("", "", ""))[2] == "副詞可能"
+
+
+def _joined(tokens: list[dict], i: int) -> bool:
+    """Whether the noun at `i` is the tail of a compound with the noun
+    before it: 会社 in 配送会社, never in 昨日会社に."""
+    if i == 0:
+        return False
+    before = tokens[i - 1]
+    return (before.get("pos") == "noun" and before.get("end") == tokens[i].get("start")
+            and not _is_numeral(before["surface"]) and not _an_adverbial_noun(before))
+
+
+def _read_by_sense(tokens: list[dict], surf: list[str], out: list[str]) -> None:
+    n = len(tokens)
+    lemmas = [t.get("lemma") or t["surface"] for t in tokens]
+    here = set(surf) | set(lemmas)
+
+    def at(k):
+        return surf[k] if 0 <= k < n else ""
+
+    def lemma(k):
+        return lemmas[k] if 0 <= k < n else ""
+
+    for i, t in enumerate(tokens):
+        s, r, pos = surf[i], out[i], t.get("pos")
+        prev, nxt = at(i - 1), at(i + 1)
+
+        # -- a noun that is two words --
+        if s == "実" and r == "じつ" and prev == "の" and tokens[i - 2].get("pos") == "noun" \
+                and nxt in ("から", "の", "は", "も", "や", "と"):
+            out[i] = "み"                                   # オリーブの実から, ヤシの実の殻
+        elif s == "種" and r == "しゅ" and pos == "noun" and nxt in _CASE and (
+                (prev == "の" and at(i - 2) in _SEED_OF) or here & _SOWN):
+            if prev not in ("この", "その", "あの", "どの", "ある", "各", "同", "両"):
+                out[i] = "たね"                              # 笑いの種, 種をまく; この種の昆虫
+        elif s == "柄" and r == "がら" and nxt in ("が", "の", "を", "は") \
+                and lemma(i + 2) in ("長い", "短い", "折れる", "取れる", "抜ける", "握る", "太い", "細い"):
+            out[i] = "え"                                   # 傘の柄が折れた; 柄が派手だ
+        elif s == "分" and r == "ぶん" and nxt in ("が", "の") and prev in ("に", "は", "", "、") \
+                and lemma(i + 2) in ("有る", "ある", "悪い"):
+            out[i] = "ぶ"                                   # 彼のほうに分がある
+        elif s == "上手" and nxt == "を" and at(i + 2).startswith("行"):
+            out[i] = "うわて"
+        elif s == "角" and r == "かど" and here & _FIGURES:
+            out[i] = "かく"                                  # 三角形の二つの角
+        elif s == "角" and r == "かど" and here & _HORNED:
+            out[i] = "つの"
+        elif s == "値" and r == "あたい" and nxt in ("を", "が", "も") and (
+                lemma(i - 1) in ("高い", "安い", "良い", "いい")
+                or lemma(i + 2) in ("付ける", "崩す", "上がる", "下がる", "張る", "吊り上げる")):
+            out[i] = "ね"                                   # 高い値をつける; xの値を求める
+        elif s == "分別" and r == "ぶんべつ" and nxt in ("が", "も", "の", "は") \
+                and lemma(i + 2) in ("有る", "ある", "無い", "ない", "足りる") and not here & {"ごみ", "ゴミ", "資源", "収集"}:
+            out[i] = "ふんべつ"
+        elif s == "金" and r == "かね" and pos == "noun" and prev != "お" and (
+                (nxt == "の" and at(i + 2) in _OF_GOLD)
+                or (nxt in ("や", "と", "か") and at(i + 2) in _METALS) or (prev in ("と", "や", "か") and at(i - 2) in _METALS)
+                or (nxt == "を" and lemma(i + 2) in ("取る", "獲る") and here & _WON_AT)
+                or "輝く" in here):
+            out[i] = "きん"                                  # 金の時計, 鉛と金; 金の切れ目, お金
+        elif s == "綿" and r == "わた" and here & _WOVEN:
+            out[i] = "めん"
+        elif s == "悪" and r == "わる" and pos == "noun" and nxt in _CASE | {"だ", "です"}:
+            out[i] = "あく"
+        elif s == "公" and r == "こう" and nxt in ("の", "に") and not _joined(tokens, i):
+            out[i] = "おおやけ"
+        elif s == "仏" and r == "ふつ" and (nxt in _CASE or nxt in ("だ", "です", "") or nxt in _PUNCT) and not _joined(tokens, i):
+            out[i] = "ほとけ"
+        elif s == "鉢" and r == "ばち" and not _joined(tokens, i):
+            out[i] = "はち"
+        elif s == "殿" and r == "との" and (
+                (nxt == "を" and lemma(i + 2) in ("務める", "勤める", "歩く", "走る", "引き受ける"))
+                or (prev == "の" and at(i - 2) in ("列", "隊列", "行列", "隊", "軍"))):
+            out[i] = "しんがり"
+        elif s == "利根" and r == "とね" and nxt != "川":
+            out[i] = "りこん"
+        elif s == "異" and r == "い" and nxt == "に" and lemma(i + 2) in ("為る", "する"):
+            out[i] = "こと"
+        elif s == "主" and r == "ぬし" and nxt == "と" and at(i + 2) == "し" and at(i + 3) == "て":
+            out[i] = "しゅ"                                  # 主として
+        elif s == "冠" and nxt == "たる":
+            out[i] = "かん"
+        elif s == "万" and r == "よろず" and nxt == "やむ":
+            out[i] = "ばん"
+        elif s == "他" and r == "た" and nxt == "に":
+            out[i] = "ほか"
+        elif s == "数" and r == "かず" and prev == "の" and at(i - 2) in ("正", "負"):
+            out[i] = "すう"
+        elif s == "人" and r in ("にん", "ひと") and i > 0 and (tokens[i - 1].get("tags") or ("",) * 3)[2] == "地名":
+            out[i] = "じん"                                  # カナダ人
+        elif s == "君" and r == "くん" and i > 0 and (tokens[i - 1].get("pos") == "adverb" or _an_adverbial_noun(tokens[i - 1])):
+            out[i] = "きみ"                                  # 大体君と同じ
+        elif s == "札" and r == "ふだ" and prev == "お" and not here & _BLESSED_AT:
+            out[i] = "さつ"                                  # お札の枚数
+
+        # -- where it stands --
+        elif s == "中" and r == "ちゅう" and nxt in _CASE and (i == 0 or prev in _PUNCT):
+            out[i] = "なか"
+        elif s == "中" and r in ("なか", "じゅう") and prev == "日" and _is_numeral(at(i - 2)):
+            alone = not _is_numeral(at(i - 3)) and _numeral_value(at(i - 2)) == 1
+            out[i] = "じゅう" if alone else "ちゅう"             # 一日中; 二、三日中に
+        elif s == "町中" and r == "まちなか" and (
+                nxt == "が" or (nxt == "に" and lemma(i + 2) in ("知る", "広まる", "知れ渡る", "響く"))
+                or (nxt == "の" and at(i + 2) in ("人", "人々"))):
+            out[i] = "まちじゅう"                              # 町中がお祝いした; 町中を歩く
+        elif s == "中気" and nxt == "温" and prev in ("年", "日"):
+            out[i] = "じゅうき"                               # 一年|中気|温: cut wrong, 一年中 気温
+        elif s == "上" and r == "じょう" and prev.endswith(("が", "は", "も", "の")) and nxt in _CASE:
+            out[i] = "うえ"
+        elif s == "下" and r in ("もと", "か") and prev in ("つ", "番"):
+            out[i] = "した"                                  # もう一つ下の階, 一番下
+        elif s == "下" and r == "した" and ((nxt == "の" and at(i + 2) == "下" and prev != "の")
+                                        or (prev == "の" and at(i - 2) == "下" and at(i - 3) != "の")):
+            out[i] = "げ"                                   # 下の下だ
+        elif s == "家" and r in ("や", "か") and nxt in _CASE and i >= 2 \
+                and prev in ("日", "度", "晩", "回", "人") and _is_numeral(at(i - 2)):
+            out[i] = "いえ"                                  # 一度家に帰る
+        elif s == "後" and r == "ご" and prev == "この" and nxt != "に":
+            out[i] = "あと"
+        elif s == "間" and r == "ま" and prev == "ない" and nxt in ("も", "は", "に"):
+            out[i] = "あいだ"                                 # 私がいない間も
+        elif s == "分間" and nxt == "に" and at(i + 2).startswith("合"):
+            out[i - 1], out[i] = read_numeral(at(i - 1)) or out[i - 1], "ぶんま"   # 十分|間に合う
+        elif s == "箱" and r == "ばこ" and i > 0 and _an_adverbial_noun(tokens[i - 1]):
+            out[i] = "はこ"
+        elif s == "口" and r == "くち" and prev == "出入り":
+            out[i] = "ぐち"
+        elif s == "輪" and r == "りん" and nxt == "に" and lemma(i + 2) in ("成る", "なる"):
+            out[i] = "わ"
+        elif s == "出" and r == "で" and prev == "お" and nxt.startswith(("で", "に")):
+            out[i] = "い"                                   # お出での節
+        elif s == "所" and at(i - 2) == "ほか" and prev == "ん":
+            out[i] = "じょ"                                  # ほかん所, 保管所 spelled in kana
+        elif s == "乾" and r == "から" and nxt == "しいたけ":
+            out[i] = "ほし"
+        elif s == "棟" and r == "むね" and (_is_numeral(prev) or prev.isascii() and prev.isalpha() or prev in ("第", "各", "全")):
+            out[i] = "とう"                                  # B棟, 三棟
+        elif s == "草の根" and prev == "ほうれん":
+            out[i] = "そうのね"
+        elif s == "巻" and r == "まき" and (_is_numeral(prev) or prev == "何"):
+            out[i] = "かん"
+        elif s == "足" and r == "あし" and _is_numeral(prev) and here & _WORN_ON_FEET:
+            out[i] = "そく"
+        elif s == "日ごろ" and prev == "何":
+            out[i] = "にちごろ"
+        elif s == "千秋" and prev == "日" and at(i - 2) == "一":
+            out[i - 1], out[i] = "じつ", "せんしゅう"
+        elif s == "酸化" and prev == "一":
+            out[i - 1] = "いっ"
+        elif s == "味" and r == "み" and i > 0 and (prev in _FLAVOURS or all("ァ" <= c <= "ー" for c in prev)):
+            out[i] = "あじ"
+        elif s == "長" and prev.endswith("部") and out[i - 1].endswith("べ"):
+            out[i - 1] = out[i - 1][:-1] + "ぶ"              # 堀部長 is 部長, and Mr or Ms 堀
+        elif s == "大なり" and at(i + 1) == "小":
+            out[i] = "だいなり"
+        elif s == "仰" and r == "あおぐ":
+            out[i] = "お"                                   # 仰っしゃいます
+        elif s == "軽々" and r == "けいけい" and nxt == "と":
+            out[i] = "かるがる"
+        elif s == "難し" and r == "がたし" and prev == "は":
+            out[i] = "かたし"
+        elif s == "暮らし向き" and prev in ("一人", "二人"):
+            out[i] = "ぐらしむき"
+
+        # -- minutes, or enough --
+        elif s == "十分" and r == "じゅうぶん" and (
+                prev == "時" or lemma(i + 1) in ("遅れる", "後れる", "おくれる")
+                or (nxt == "で" and lemma(i + 2) in _TAKES_MINUTES)):
+            out[i] = "じゅっぷん"                              # 九時十分, 十分で着く; 十分で足りる
+        elif s == "何分" and r == "なにぶん" and nxt in ("ごと", "おき", "ぐらい", "くらい", "ほど", "前", "後", "間", "か", "です", "かかる"):
+            out[i] = "なんぷん"
+
+        # -- a compound's voiced tail --
+        elif s in _TAILS and r == _TAILS[s][0] and _joined(tokens, i):
+            out[i] = _TAILS[s][1]
+        elif s == "川" and r == "かわ" and i > 0 and _joined(tokens, i) \
+                and (tokens[i - 1].get("tags") or ("", ""))[1] == "固有名詞":
+            out[i] = "がわ"                                  # セーヌ川
+        elif s == "頃" and r == "ころ" and i > 0 and tokens[i - 1].get("pos") in ("noun", "suffix"):
+            out[i] = "ごろ"
+        elif s == "付け" and r == "つけ" and prev in ("日", "月") and i > 1 and _is_numeral(at(i - 2)):
+            out[i] = "づけ"
+
+        # -- a verb or an adjective that is two --
+        elif s.startswith("行") and r.startswith("おこな") and (
+                (prev == "を" and at(i - 2) in _WAYS)
+                or (nxt == "て" and lemma(i + 2) == "居る" and lemma(i + 3) in ("間", "あいだ") and "を" not in surf[:i])):
+            out[i] = "い" + r[3:]                           # 先頭を行く; 注文を行う
+        elif s == "強い" and r == "しい" and nxt == "に" and lemma(i + 2) in ("為る", "する", "成る", "なる"):
+            out[i] = "つよい"                                 # 強いにする, the setting; 仕事を強いる
+        elif s == "得る" and r == "うる" and prev in ("を", "も", "が", "は"):
+            out[i] = "える"                                  # 名声を得る; あり得る
+        elif s.startswith("接") and lemmas[i] == "接ぐ" and r.startswith("は"):
+            out[i] = "つ" + r[1:]
+        elif s.startswith("深") and r.startswith("ぶか") and i > 0 and not _joined(tokens, i):
+            out[i] = "ふ" + r[1:]
+        elif s.startswith("辛") and r.startswith("つら") and here & _EATEN:
+            out[i] = "から" + r[2:]
+        elif s.startswith("潜") and r.startswith("もぐ") and prev == "を" and at(i - 2) in _PASSED_UNDER:
+            out[i] = "くぐ" + r[2:]
+        elif s.startswith("汚れ") and r.startswith("よご") and prev == "が" and at(i - 2) == "耳":
+            out[i] = "けが" + r[2:]
+        elif s.startswith("堪え") and r.startswith("こらえ") and prev == "に":
+            out[i] = "こた" + r[2:]
+        elif s.startswith("空か") and r.startswith("あか") and here & {"腹", "お腹", "おなか", "小腹"}:
+            out[i] = "す" + r[1:]
+        elif s.startswith("脅かし") and r.startswith("おびやか") and prev == "を" and at(i - 2) in _FRIGHTENED:
+            out[i] = "おど" + r[3:]
+        elif s.startswith("振り返") and r.startswith("ぶり"):
+            out[i] = "ふ" + r[1:]
+        elif s == "注し" and r == "ちゅうし" and here & {"酒", "お酒", "杯", "油", "目薬", "お茶", "水"}:
+            out[i] = "さし"
+        elif s == "方" and r == "かた" and ((prev == "の" and at(i - 2) in ("庭", "お庭"))
+                                        or (lemma(i - 1) == "有る" and prev == "ある" and at(i - 2) in ("が", "の")
+                                            and at(i - 3) in _PLACES_TO_FACE)):
+            out[i] = "ほう"                                  # デパートがある方; 心当たりのある方
+
+
+# What a noun's first sound does as the tail of a compound (_joined).
+_TAILS = {"会社": ("かいしゃ", "がいしゃ"), "係": ("かかり", "がかり"), "袋": ("ふくろ", "ぶくろ"),
+          "玉": ("たま", "だま"), "沿い": ("そい", "ぞい")}
+
+
+@lru_cache(maxsize=2048)
+def _tail_spelled_in_kana(head: str, tail: str) -> str | None:
+    """How the one kanji `tail` reads after `head`, a word's beginning a
+    page spells in kana: たんじょう日 び, しゅく日 じつ, きっさ店 てん, as the
+    course's own words (誕生日, 祝日, 喫茶店) read them."""
+    global _DECK_BY_TAIL
+    if _DECK_BY_TAIL is None:
+        from content.vocab_data import VOCAB_BY_LEVEL
+
+        table: dict[str, set[str]] = {}
+        for entries in VOCAB_BY_LEVEL.values():
+            for e in entries:
+                kanji = e.get("kanji") or ""
+                if len(kanji) > 1 and all(_is_kanji(c) for c in kanji):
+                    table.setdefault(kanji[-1], set()).update(
+                        _to_hira(r.strip()) for r in re.split(r"[;；/・、]", e.get("kana") or "") if r.strip())
+        _DECK_BY_TAIL = table
+    found = {r[len(head):] for r in _DECK_BY_TAIL.get(tail, ()) if r.startswith(head) and len(r) > len(head)}
+    found = {r for r in found if _unvoiced(r) in _readings_of_kanji(tail)}
+    return found.pop() if len(found) == 1 else None
+
+
+_DECK_BY_TAIL: dict[str, set[str]] | None = None
+
+
+def _read_after_numbers(tokens: list[dict], surf: list[str], out: list[str]) -> None:
+    """What a number does inside a word of its own, once its counters are
+    read (plan 373)."""
+    n = len(tokens)
+    for i, s in enumerate(surf):
+        prev, nxt = surf[i - 1] if i else "", surf[i + 1] if i + 1 < n else ""
+        if s == "二" and prev == "真っ" and nxt == "つ":
+            out[i] = "ぷた"
+        elif s == "六" and prev in ("明け", "暮れ") and nxt == "つ":
+            out[i] = "む"
+        elif s in ("三", "四", "六") and nxt == "つ" and i + 2 < n and surf[i + 2] in _FOLDED_IN_THREE:
+            out[i] = {"三": "み", "四": "よ", "六": "む"}[s]       # 三つ折り, 四つ角
+        elif s == "十" and surf[i + 1:i + 4] == ["中", "八", "九"]:
+            out[i:i + 4] = ["じっ", "ちゅう", "はっ", "く"]
+        elif s == "十" and nxt == "進" and not _is_numeral(prev):
+            out[i] = "じっ"
+        elif s == "四" and out[i] == "し" and nxt in _KST_COUNTERS | _H_COUNTERS:
+            out[i] = "よん"                                   # 週四回
+        elif s == "文字" and out[i] == "もじ" and prev == "十" and not (i > 1 and _is_numeral(surf[i - 2])):
+            out[i] = "もんじ"
+        elif s == "千" and out[i] == "せん" and prev in ("3", "３"):
+            out[i] = "ぜん"
+        elif s == "分" and surf[i - 1:i + 3] == ["五", "分", "五", "分"]:
+            out[i] = out[i + 2] = "ぶ"
+        elif len(s) == 1 and _is_kanji(s) and i and len(prev) > 1 and all("ぁ" <= c <= "ゖ" for c in prev) \
+                and tokens[i - 1].get("pos") in ("noun", "verb") and tokens[i - 1].get("end") == tokens[i].get("start"):
+            said = _tail_spelled_in_kana(prev, s)
+            if said:
+                out[i] = said
 
 
 def correct_readings(tokens: list[dict], word_reading=deck_word_reading) -> list[str]:
@@ -1486,6 +2001,9 @@ def correct_readings(tokens: list[dict], word_reading=deck_word_reading) -> list
             continue
         if _measures_a_span(tokens, i + 1):
             out[i - 1], out[i] = "ひと", "つき"
+    _read_by_sense(tokens, surf, out)
+    _read_after_numbers(tokens, surf, out)
+    _read_compounds(tokens, surf, out)
     return out
 
 

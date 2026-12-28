@@ -7504,3 +7504,14 @@ Written from a survey of the app at `872a032a` with the production figures read 
 **Two findings of the survey corrected while planning**: the guest *is* asked again after the boarding, on Today, after 1, 2, 4, 7, 14 and 30 days (plan 270), and it works (13 of the 46 who came back became accounts); it comes too late for the 85 of 131 who did not. And the most-missed cards *are* listed, in Statistics; what is missing is anything that acts on them in a run.
 
 **Considered and left out**: a row naming the word a stuck card is mixed up with (right for too few, wrong for some: 367, "Considered and left out"); resting a stuck card for two weeks; more asks of a guest, or louder ones.
+
+## Plans 371–373 — Speaking, and the voice held to the page
+
+**Numbers**: Speaking and its shadowing were plans 366 and 367 until the guest's card and the stuck cards merged first under those numbers (PR #715), then, with the readings, 369 to 371 until the station's remaster and the desk's redraw took 369 and 370 (PR #716); the commits of this branch still say so, the code says 371 to 373.
+
+| Phase | What | Status |
+|---|---|---|
+| 371 | **発話, Speaking, and 即答, the quick answer**: five short sentences said before a ring empties, three rounds (8, 5, 3 seconds); the recording never leaves the device | DONE (the owner's pick C) |
+| 372 | **復唱, shadowing**: a line said by Tsuji, then by the learner, whose melody is drawn over Tsuji's until the two meet | DONE (the owner's pick A) |
+| 373 | **読, one reading for the page and the voice**: 444 lines whose furigana was wrong, and some 1,240 of the 31,587 the engine read otherwise than the page | DONE |
+| next | 会話 out loud, 音読 reading aloud, 独話 a one-minute talk: chosen by the owner, each to be drawn first | OPEN |

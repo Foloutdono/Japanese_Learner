@@ -84,7 +84,13 @@
     </application>
 
     <!-- Permissions. INTERNET is the app, POST_NOTIFICATIONS the daily
-         nudge (@capacitor/local-notifications, plan 075). Nothing else:
+         nudge (@capacitor/local-notifications, plan 075), RECORD_AUDIO
+         the Speaking exercises (plan 371): the learner records themselves
+         to hear themselves back, on this phone alone (src/lib/audio/
+         recorder.js), and is asked by the system the first time they
+         choose to. MODIFY_AUDIO_SETTINGS goes with it: Capacitor asks for
+         the two together when a page opens the microphone, and refuses the
+         page if either is missing here. Nothing else:
          - No camera permission: the analyzer's Shoot (<input type=file
            capture>) hands the shot to the camera app, which needs none
            from us, and declaring it would only put a prompt before it.
@@ -99,7 +105,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+
+    <!-- A device with no microphone is still one the app runs on: naming
+         the permission alone would have the store hide it there. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- The camera app, made visible to Capacitor's chooser: since Android
          11 an app sees only the apps it names here, and without this the

@@ -26,7 +26,8 @@ def _wipe() -> None:
         with conn.cursor() as cur:
             for user in (DEV_USER_ID, OTHER):
                 for table in ("reading_log", "comprehension_log", "translation_log",
-                              "dictation_log", "composition_log", "conversation_log", "exam_attempts"):
+                              "dictation_log", "composition_log", "conversation_log", "speaking_log",
+                              "exam_attempts"):
                     cur.execute(f"DELETE FROM {table} WHERE user_id = %s", (user,))
             cur.execute("DELETE FROM exam_attempts WHERE exam_id = %s", (PAPER,))
             cur.execute("DELETE FROM exam_papers WHERE exam_id = %s", (PAPER,))
@@ -125,7 +126,8 @@ class PracticeRecordTests(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json(), {
             "reading": {}, "comprehension": {}, "translation": {},
-            "dictation": {}, "composition": {}, "conversation": {}, "exam": {},
+            "dictation": {}, "composition": {}, "conversation": {}, "speaking": {},
+            "shadowing": {}, "exam": {},
         })
 
     def test_each_platform_counts_its_own_log_by_grade(self) -> None:

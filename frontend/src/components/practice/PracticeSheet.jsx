@@ -14,7 +14,10 @@ import { MODES, runPath, stationPath } from '../../domain/conversation'
 import { SHEET, drillPath } from '../../domain/drill'
 import { useDrillCount } from '../../stores/drillCount'
 import { DrillSpecimen } from '../drill/DrillSpecimen'
-import { UNIT, platformOf, isSourced, runAt, shareRight, nextPaper, nextScene } from '../../domain/practiceGate'
+import { DrawnDial } from '../speaking/Dial'
+import ExerciseSeg from './ExerciseSeg'
+import { Melody } from '../speaking/Melody'
+import { EXERCISES, UNIT, lastExercise, platformOf, isSourced, runAt, shareRight, nextPaper, nextScene } from '../../domain/practiceGate'
 
 // ── 引き上げ — a platform raised as a sheet (plan 290) ──────────────
 // The phone's Practice gate hangs its platforms folded; a plate raises
@@ -59,12 +62,12 @@ export function RecordLine({ platform, grade, rec, guide }) {
   // The drill keeps no record at a grade (plan 353): its grade alone,
   // the one its Embarquer boards.
   if (!UNIT[platform]) return <span className="prc-record" data-guide={guide}><b className="prc-record__grade">{grade}</b></span>
-  const right = shareRight(rec)
+  const went = wentLine(t, rec)
   return (
     <span className="prc-record" data-guide={guide}>
       <b className="prc-record__grade">{grade}</b>
       {rec === undefined ? null : rec
-        ? <> · {t.practiceDone[UNIT[platform]](rec.done)}{right != null && <> · {t.practiceRight(right)}</>}</>
+        ? <> · {t.practiceDone[UNIT[platform]](rec.done)}{went && <> · {went}</>}</>
         : <> · {t.practiceNotYet}</>}
     </span>
   )
@@ -166,29 +169,49 @@ function Go({ what, onClick }) {
   )
 }
 
+/** How a record went: the share right, or, where the platform times its
+ *  answers (Speaking, plan 371), the wait before the learner spoke, or,
+ *  where it follows a voice (shadowing, plan 372), how closely. */
+function wentLine(t, rec) {
+  if (!rec) return null
+  if (rec.match != null) return t.shadowFollowed(rec.match)
+  if (rec.wait != null) return t.timerSeconds(rec.wait / 1000)
+  const right = shareRight(rec)
+  return right == null ? null : t.practiceRight(right)
+}
+
 /** What a grade's ticket says of it: what was done and the share right. */
 function brief(t, rec) {
   if (!rec) return '—'
+  if (rec.match != null) return `${rec.done} · ${t.practicePct(rec.match)}`
+  if (rec.wait != null) return `${rec.done} · ${t.timerSeconds(rec.wait / 1000)}`
   const right = shareRight(rec)
   return right == null ? String(rec.done) : `${rec.done} · ${t.practicePct(right)}`
 }
 
 // ── A sentence platform: reading, comprehension, dictation,
-//    translation, composition ──
+//    translation, composition, speaking ──
+//    One that holds several exercises (Speaking) opens on the one ridden
+//    last, a switch under its name over the rest: the card, the grades'
+//    records and Embarquer are the exercise's.
 function SentencePage({ section, platform, near, grade, records, onBoard, onStation }) {
   const { t } = useLang()
   const samples = useStationSamples(platform, near && !!grade)
-  const card = grade ? samples?.[grade]?.card ?? null : null
-  const recs = records?.[platform] ?? {}
+  const [picked, setPicked] = useState(null)
+  const run = picked ?? lastExercise(records, platform)
+  const own = grade ? samples?.[grade]?.card ?? null : null
+  const card = run === 'shadowing' ? own?.shadow ?? null : own
+  const recs = records?.[run] ?? {}
   const base = `/practice/${platform}`
   return (
     <>
-      <Head section={section} platform={platform} grade={grade} records={records} />
-      <SheetCard platform={platform} card={card} />
+      <Head section={section} platform={run} grade={grade} records={records} />
+      {EXERCISES[platform] && <ExerciseSeg platform={platform} value={run} onChange={setPicked} />}
+      <SheetCard platform={run} card={card} />
       {grade && (
         <div className="prc-page__row">
           {LEVELS.filter(g => g !== grade).map(g => (
-            <Ticket key={g} name={g} value={brief(t, recs[g])} onClick={() => onBoard(runAt(platform, g))} />
+            <Ticket key={g} name={g} value={brief(t, recs[g])} onClick={() => onBoard(runAt(run, g))} />
           ))}
           {isSourced(platform) && (
             <>
@@ -198,7 +221,7 @@ function SentencePage({ section, platform, near, grade, records, onBoard, onStat
           )}
         </div>
       )}
-      {grade && <Go what={grade} onClick={() => onBoard(runAt(platform, grade))} />}
+      {grade && <Go what={grade} onClick={() => onBoard(runAt(run, grade))} />}
     </>
   )
 }
@@ -351,7 +374,7 @@ const WAVE = [30, 55, 80, 45, 65, 95, 60, 35, 70, 50, 85, 40, 25, 55, 75, 45, 30
 function SheetCard({ platform, card }) {
   const { t } = useLang()
   return (
-    <span className="prc-card" aria-hidden="true">
+    <span className={platform === 'speaking' || platform === 'shadowing' ? 'prc-card prc-card--said' : 'prc-card'} aria-hidden="true">
       {card && face(platform, card, t)}
     </span>
   )
@@ -363,6 +386,20 @@ function face(platform, card, t) {
       return <span className="prc-card__jp" lang="ja">{card.jp}</span>
     case 'translation':
       return <span className="prc-card__prompt" lang={card.translation_lang ?? 'en'}>{card.translation ?? card.en}</span>
+    case 'speaking':
+      return (
+        <>
+          <span className="prc-card__prompt" lang={card.translation_lang}>{card.translation}</span>
+          <DrawnDial />
+        </>
+      )
+    case 'shadowing':
+      return (
+        <>
+          <span className="prc-card__jp" lang="ja">{card.jp}</span>
+          <Melody melody={card.melody} />
+        </>
+      )
     case 'comprehension':
       return <span className="prc-card__text" lang="ja">{card.text}</span>
     case 'dictation':

@@ -106,7 +106,7 @@ export function DeskCrumb({ leave, bare = false }) {
 
 // ── 机 — the gate's other stations (plan 370) ──
 // Kana, words, kanji and grammar from any page of theirs: a word each, the
-// open one underlined. Practice's eight platforms are more than a line
+// open one underlined. Practice's nine platforms are more than a line
 // holds beside a name, and are one click away on the lit gate; a place of
 // the rail's own (the library, the statistics) has none.
 const STATIONS_A_LINE = 5

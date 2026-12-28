@@ -171,7 +171,7 @@ def voice(cues_path: Path, cache: Path, out: Path) -> int:
     from study import voice_engine as engine
     cues = json.loads(cues_path.read_text(encoding="utf-8"))
     cache.mkdir(parents=True, exist_ok=True)
-    rev = engine.VOICE_REV
+    rev = engine.SAID_REV
     durs, marks, files, failed = {}, {}, {}, []
     unique = {cue_key(c): c for c in cues}
     todo = [c for c in unique.values() if not (cache / clip_name(c, rev)).exists()]
@@ -251,7 +251,7 @@ def mix(tl_path: Path, cache: Path, sfx: Path, out: Path) -> int:
     voice_track = np.zeros(n, dtype=np.float32)
     missing = 0
     for cue in tl["cues"]:
-        path = cache / clip_name(cue, engine.VOICE_REV)
+        path = cache / clip_name(cue, engine.SAID_REV)
         if not path.exists():
             missing += 1
             continue

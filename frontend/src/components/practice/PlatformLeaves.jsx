@@ -16,7 +16,9 @@ import { LEVELS } from '../../domain/sentenceSource'
 import { MODES, runPath } from '../../domain/conversation'
 import { drillPath } from '../../domain/drill'
 import { rewardText } from '../../domain/missions'
-import { UNIT, isSourced, lastRide, missionPlatform, nextPaper, nextScene, platformOf, runAt } from '../../domain/practiceGate'
+import {
+  EXERCISES, UNIT, isSourced, lastExercise, lastRide, missionPlatform, nextPaper, nextScene, platformFor, platformOf, runAt,
+} from '../../domain/practiceGate'
 import { DrillSpecimen } from '../drill/DrillSpecimen'
 import { EnterKey, KeyCap } from '../chrome/DeskKeys'
 import { Seg } from '../chrome/Console'
@@ -24,11 +26,12 @@ import { FoldingScreen, Leaf, LeafSlip } from '../station/FoldingScreen'
 import { leavesOf } from '../station/leaves'
 import { useLeafGlide } from '../station/useLeafGlide'
 import { ChevronIcon } from '../ui/Icons'
+import ExerciseSeg from './ExerciseSeg'
 import { PracticeSpecimen } from './PracticeSpecimen'
 import { RecordLine } from './PracticeSheet'
 
 // ── 屏風 — the Practice gate on the desk (plan 370) ──────────────
-// A folding screen of eight leaves, a leaf a platform, one of them open (the
+// A folding screen of nine leaves, a leaf a platform, one of them open (the
 // owner's pick A of the canvas "Tsuji: the computer version, redrawn"). A
 // closed leaf is its name; pressed, it opens in place, the others closing
 // over the same picture, and holds what the phone's sheet holds: what the
@@ -52,7 +55,7 @@ export function PlatformLeaves({ sections, grade, session, asked = null, onStati
   const records = usePracticeRecord().data
   const [chosen, setChosen] = useState(() => {
     const ride = records && lastRide(records)
-    return lastOpen ?? (ride ? `/practice/${ride.platform}` : sections[0].path)
+    return lastOpen ?? (ride ? `/practice/${platformFor(ride.platform)}` : sections[0].path)
   })
   const [heard, setHeard] = useState(asked)
   if (asked !== heard) {
@@ -133,26 +136,39 @@ function PlatformLeaf({ section, at, index, open, grade, records, session, onOpe
   )
 }
 
+// A platform that holds several exercises (Speaking, plan 372) opens on the
+// one ridden last, a switch under its name over the rest: what is asked, the
+// record, the card and Embarquer are the exercise's, as on the phone's sheet.
 function OpenLeaf({ id, section, platform, own, records, session, onStation }) {
   const { t } = useLang()
   const navigate = useNavigate()
   const [picked, setPicked] = useState(null)
+  const [turned, setTurned] = useState(null)
   const level = picked ?? own
-  const run = useNextRun(platform, level, session)
+  const exercise = turned ?? lastExercise(records, platform)
+  const run = useNextRun(exercise, level, session)
   const samples = useStationSamples(platform, platform !== 'drill')
   const [boxRef, size] = useBoxSize(true)
-  const rec = records ? records[platform]?.[level] ?? null : undefined
+  const rec = records ? records[exercise]?.[level] ?? null : undefined
+  const sample = level ? samples?.[level]?.card ?? null : null
   const { path, state } = run
   const go = useCallback(() => {
     playUi('click-screen-selection')
     board(() => navigate(path, { state: { from: '/practice', ...state } }))
   }, [navigate, path, state])
-  const stop = `${section.path}${isSourced(platform) ? '/levels' : ''}?level=${level}`
+  const stop = `${section.path}${isSourced(platform) ? '/levels' : ''}?${exercise === platform ? '' : `exercise=${exercise}&`}level=${level}`
   return (
     <div className="prc-leaf__in" id={id} ref={boxRef}>
-      <p className="prc-leaf__how">{t.practiceLeafSay[platform]}</p>
-      {UNIT[platform] && rec && <p className="prc-leaf__record"><RecordLine platform={platform} grade={level} rec={rec} /></p>}
-      <Paper platform={platform} card={level ? samples?.[level]?.card ?? null : null} scene={run.scene} tag={run.name} compact={(size?.height ?? Infinity) < TEXT_MIN} />
+      <p className="prc-leaf__how">{t.practiceLeafSay[exercise]}</p>
+      {UNIT[exercise] && rec && <p className="prc-leaf__record"><RecordLine platform={exercise} grade={level} rec={rec} /></p>}
+      {EXERCISES[platform] && <ExerciseSeg className="prc-leaf__turn" platform={platform} value={exercise} onChange={setTurned} />}
+      <Paper
+        platform={exercise}
+        card={exercise === 'shadowing' ? sample?.shadow ?? null : sample}
+        scene={run.scene}
+        tag={run.name}
+        compact={(size?.height ?? Infinity) < TEXT_MIN}
+      />
       <div className="prc-leaf__foot">
         <button type="button" className="btn-primary prc-leaf__go" onClick={go} disabled={!path} aria-keyshortcuts="Enter">
           {t.depart}

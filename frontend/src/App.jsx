@@ -91,6 +91,8 @@ import SentenceStation from './screens/SentenceStation'
 import ReadingRun from './screens/ReadingRun'
 import ComprehensionRun from './screens/ComprehensionRun'
 import DictationRun from './screens/DictationRun'
+import SpeakingRun from './screens/SpeakingRun'
+import ShadowRun from './screens/ShadowRun'
 import GameRun from './screens/GameRun'
 import DrillRun from './screens/DrillRun'
 import DrillStation from './screens/DrillStation'
@@ -215,12 +217,12 @@ const MOVED = [
 ]
 
 // ── 実践 — the sentence sections, and their station pages ──
-// Reading, comprehension, translation, dictation and composition are
-// each a station (the source, the grade, the tier — under the chrome)
+// Reading, comprehension, translation, dictation, composition and
+// speaking are each a station (the source, the grade, the tier — under the chrome)
 // and a run (the session — on the stage). One entry here draws that
 // station's pages; the run's own routes are spelled out below, since
 // each names the part of the choice it carries. Comprehension,
-// dictation and composition have one axis each, so their root IS the
+// dictation, composition and speaking have one axis each, so their root IS the
 // level list and none of them has a source or tier page.
 const SENTENCE_SECTIONS = [
   { base: '/practice/reading' },
@@ -228,6 +230,7 @@ const SENTENCE_SECTIONS = [
   { base: '/practice/comprehension', levelsOnly: true },
   { base: '/practice/dictation', levelsOnly: true },
   { base: '/practice/composition', levelsOnly: true },
+  { base: '/practice/speaking', levelsOnly: true },
 ]
 
 // How long the onboarding gate waits before asking again after a
@@ -914,6 +917,8 @@ export default function App({ front = NO_FRONT }) {
             <Route path="/practice/composition/:level"        element={<CompositionRun session={session} />} />
             <Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={session} />} />
             <Route path="/practice/drill/run"                  element={<DrillRun session={session} />} />
+            <Route path="/practice/speaking/:level"           element={<SpeakingRun session={session} />} />
+            <Route path="/practice/speaking/shadowing/:level" element={<ShadowRun session={session} />} />
             <Route path="/practice/games/:game/:level"        element={<GameRun session={session} />} />
             <Route path="/practice/translation/level/:level" element={<TranslationRun session={session} />} />
             <Route path="/practice/translation/tier/:tier"   element={<TranslationRun session={session} />} />

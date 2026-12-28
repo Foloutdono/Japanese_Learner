@@ -510,11 +510,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # letter's own door taken.
         # new_cards (plan 362): the day's new cards left out of it, or
         # taken, from Today's hand of cards, the services or a day done.
+        # speaking (plan 371): the microphone taken for a run or left, and
+        # a set's recordings opened to be listened back to.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap", "mailbox", "new_cards", "miss_page"}),
+                              "rush", "recap", "mailbox", "new_cards", "miss_page", "speaking"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose", "take", "leave"}),

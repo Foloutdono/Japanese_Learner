@@ -3165,6 +3165,7 @@ const onboarding = {
   practiceLeaf: {
     reading: 'Lectura', comprehension: 'Compren\u00ADsión', dictation: 'Dictado', translation: 'Traducción',
     composition: 'Redacción', conversation: 'Conver\u00ADsación', drill: 'Cuaderno', exam: 'Examen',
+    speaking: 'Oral',
   },
   practiceLeafSay: {
     reading: 'Una oración, leída antes de que el reloj la tape',
@@ -3175,6 +3176,8 @@ const onboarding = {
     conversation: 'Alguien te habla y tú respondes',
     drill: 'Un kanji trazado y luego escrito de memoria',
     exam: 'Una sección en el formato del JLPT',
+    speaking: 'Una oración para decir antes de que se vacíe el anillo',
+    shadowing: 'Una oración que dice Tsuji y luego dices tú',
   },
   // The phone's Learn gate (plan 291): the sheet a line raises, a page
   // a line -- the stop and the mode chosen before departing -- and the
@@ -3201,6 +3204,8 @@ const onboarding = {
     dictation: 'Dos escuchas, ni una más: escribe en rōmaji lo que oyes.',
     composition: 'Te dan un punto gramatical: escribe una frase que lo use y un tutor la revisa.',
     conversation: 'Alguien te habla en una escena: elige tu respuesta, escríbela o contesta libremente.',
+    speaking: 'Di la frase en japonés antes de que se vacíe el anillo: en ocho segundos, luego cinco, luego tres.',
+    shadowing: 'Tsuji dice una frase y tú la repites. Tu melodía se dibuja sobre la suya: otra vez, hasta que se encuentren.',
     drill: 'De uno a cinco kanji, elegidos o repartidos, dieciséis casillas cada uno: trazados dos veces, luego escritos de memoria, y una hoja para compartir.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3211,6 +3216,8 @@ const onboarding = {
     texts: n => `${n} preguntas por texto.`,
     clips: n => `${n} frases grabadas para el nivel.`,
     points: n => `${n} puntos para usar.`,
+    examples: n => `${n} frases cortas para decir.`,
+    echoes: n => `${n} frases para repetir.`,
   },
   practiceSpecTag: {
     sentence: 'Una frase del nivel',
@@ -3230,6 +3237,8 @@ const onboarding = {
     words: 'Palabras del nivel',
     tierWords: 'Palabras vistas del tramo',
     met: 'Palabras vistas',
+    wait: 'Antes de hablar',
+    match: 'De la melodía de Tsuji',
     last: 'Último trayecto',
   },
   practiceMisses: 'Tus frases falladas',
@@ -4335,6 +4344,58 @@ const soloGames = {
   },
 }
 
+const speaking = {
+  // 発話 (plan 371): Speaking, and its first exercise, 即答.
+  speakingTitle: 'Expresión oral',
+  speakingDesc: 'Dilo en japonés antes de que se vacíe el anillo\nRepítelo como lo dice Tsuji\nEscúchate junto a Tsuji',
+  speakingQuick: 'Respuesta rápida',
+  speakingShadow: 'En eco',
+  speakingExercise: 'Ejercicio',
+  speakingMicTitle: 'Tsuji te graba para que puedas oírte',
+  speakingMicNote: 'Tus grabaciones se quedan en este dispositivo y se borran cuando sales del ejercicio.',
+  speakingMicUse: 'Usar el micrófono',
+  speakingMicSkip: 'Seguir sin grabar',
+  speakingMicRefused: 'El micrófono está bloqueado. Permítelo para Tsuji en los ajustes de tu navegador o de tu teléfono. Puedes seguir sin él.',
+  speakingMicMissing: 'Ningún micrófono respondió. Puedes seguir sin él.',
+  speakingRounds: 'Las tres rondas',
+  speakingStart: 'Empezar',
+  speakingDone: 'Listo',
+  speakingGoOn: 'Frase siguiente',
+  speakingFirst: s => `Di cada frase en japonés antes de que se vacíe el anillo. Tienes ${s} segundos.`,
+  speakingAgain: s => `Las mismas cinco, en ${s} segundos cada una.`,
+  speakingResume: 'Cuando quieras.',
+  speakingWait: 'antes de hablar',
+  speakingWaitFrom: s => `antes de hablar, desde ${s}`,
+  speakingListen: 'Escucharte',
+  speakingTimes: 'Tus tiempos',
+  speakingNext: 'Otras cinco',
+  speakingYou: 'Tú',
+  speakingCompare: 'Escucha las dos y marca las que fallaste: volverán en otra serie.',
+  speakingMark: '¿La tenías?',
+  speakingGot: 'La tenía',
+  speakingMissed: 'La fallé',
+  speakingSilent: 'Esta vez no se oyó nada. Habla más cerca del micrófono, o sigue sin grabar.',
+  speakingNotSaved: 'Esta serie no se guardó.',
+  // 復唱 — shadowing (plan 372)
+  shadowReady: 'Tsuji dice una frase. Repítela de la misma manera: tu melodía se dibuja sobre la suya.',
+  shadowUnmute: 'Activar el sonido',
+  shadowListen: 'Escucha',
+  shadowTurn: 'Te toca',
+  shadowSkip: 'Pasar a mi turno',
+  shadowFirst: '1.er intento',
+  shadowMatch: 'de la melodía de Tsuji',
+  shadowMatchFrom: pct => `de la melodía de Tsuji, desde ${pct}%`,
+  shadowAgain: 'Otra vez',
+  shadowNext: 'Siguiente',
+  shadowSaid: n => `${n} frases dichas.`,
+  shadowUnread: 'Esta vez no se pudo leer tu melodía. Inténtalo un poco más fuerte.',
+  shadowUnplayable: 'Este dispositivo no pudo reproducir la grabación.',
+  shadowFaint: 'No se oyó una parte de tu voz. Acércate al micrófono para tener una cifra más precisa.',
+  shadowFollowed: pct => `${pct}% de la melodía`,
+  shadowFar: 'Las más lejos de Tsuji',
+  shadowNoFar: 'Aquí aparecerán las frases más lejos de la melodía de Tsuji.',
+}
+
 const drill = {
   // 練習帳 (plan 353): el cuaderno de kanji.
   drillTitle:        'Cuaderno de kanji',
@@ -4436,5 +4497,6 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...speaking,
   ...soloGames,
 }
