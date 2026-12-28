@@ -101,6 +101,10 @@ describe('the dictionary on the desk: two pages of one book (plan 370)', () => {
     await mount()
     expect(headword()).toBe('駅')
     const [a, b, book] = ['.desk-tome__a', '.desk-tome__b', '.desk-tome'].map(q => document.querySelector(q).getBoundingClientRect())
+    // The two pages go into the fold in one shade, so it is a hollow in one
+    // sheet and not an edge between two.
+    const shades = ['.desk-tome__a', '.desk-tome__b'].map(q => getComputedStyle(document.querySelector(q)).backgroundImage.match(/linear-gradient\((?:270|90)deg, (rgba?\([^)]*\))/)[1])
+    expect(shades[0]).toBe(shades[1])
     expect(Math.abs(b.left - a.right)).toBeLessThanOrEqual(1)
     expect(b.width).toBeGreaterThan(a.width)
     expect(a.top).toBe(b.top)

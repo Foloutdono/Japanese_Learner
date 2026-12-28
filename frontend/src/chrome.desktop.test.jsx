@@ -390,6 +390,7 @@ describe('the rail', () => {
     // The journey prints its drift, and says its word with it.
     expect(stub().classList.contains('desk-pass__st--delayed')).toBe(true)
     expect(stub().textContent).toMatch(/\d/)
+    expect(stub().querySelector('.desk-pass__of').textContent.length).toBeGreaterThan(0)
     expect(stub().getAttribute('aria-label').length).toBeGreaterThan(stub().textContent.length)
     // At the foot: under the last place, inside the window.
     const foot = rail().querySelector('.desk-rail__foot').getBoundingClientRect()
@@ -402,6 +403,9 @@ describe('the rail', () => {
     await mountShell()
     await settle()
     expect(purse().querySelector('.desk-pass__fig').textContent).toBe('34/50')
+    // On the holder too: the word under the figure, and how full the card is.
+    expect(purse().querySelector('.desk-pass__of').textContent).toBe('crédits')
+    expect(purse().querySelector('.desk-pass__left').style.getPropertyValue('--pass-left')).toBe('0.68')
     expect(purse().getAttribute('aria-label')).toMatch(/34 \/ 50 · crédits/)
     expect(purse().title).toBe(purse().getAttribute('aria-label'))
   })
@@ -432,6 +436,7 @@ describe('the rail', () => {
     expect(pass().classList.contains('desk-pass--max')).toBe(true)
     expect(purse().querySelector('.pinf')).not.toBeNull()
     expect(purse().querySelector('.desk-pass__fig')).toBeNull()
+    expect(purse().querySelector('.desk-pass__left')).toBeNull()
   })
 
   it('prints no figure before the balance arrives, nor a journey with no contract', async () => {

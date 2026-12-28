@@ -2812,7 +2812,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --desk-rail-w:    96px;
   /* ... its mark's size, and the learner's card's at its foot. */
   --desk-mark:      36px;
-  --desk-card-w:    64px;
+  --desk-card-w:    72px;
   /* 間 — the room the desk's screens stand in (plan 370): a quiet ground
      with a floor under it, behind the folding screens and the open book;
      the colour a print is veiled with where words lie on it; a hairline
@@ -39791,6 +39791,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
    context. Values are the :root tokens; the one new width is
    --desk-rail-w. docs/design/desk/README.md is the class map. */
 @media (min-width: 1100px) {
+  /* One paper on the desk by night: a panel is cut from the book's navy,
+     not from the phone's sumi beside it. */
+  :root { --sheet-tone: linear-gradient(180deg, #1e2540, #151b31 60%, #111628); }
   /* ── 名所 — the view (plan 369) ──
      The same places drawn for a screen wider than it is tall. A stage
      takes the phone's print instead, hung by its top: tall as that one is,
@@ -39847,6 +39850,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      the owner's pick A. Over a print it stands on a veil of the page's own
      colour, gone by its far edge. */
   .desk-rail {
+    --case: var(--desk-paper);
+    --case-line: var(--print-margin);
+    --case-lip: var(--sheet-lip);
     position: fixed;
     inset-block: 0;
     left: 0;
@@ -39900,16 +39906,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     border-top: 1px solid var(--desk-rule);
   }
   /* A gate: the pictogram over its word. The lit one is full ink, its
-     pictogram gold, a rule of the same gold on the window's edge. */
+     pictogram gold, a rule of the same gold on the window's edge. A
+     window of 800px gives the foot the few pixels a row can spare, and
+     50px more gives them back. */
   .desk-gate {
+    --row-give: clamp(-5px, calc((100vh - 850px) / 10), 0px);
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--sp-1);
-    min-height: 57px;
-    padding: var(--sp-2) var(--sp-1);
+    min-height: calc(57px + var(--row-give));
+    padding: var(--sp-1);
     color: var(--text-secondary);
     font-family: var(--font-display);
     font-size: var(--fs-sm);
@@ -39944,7 +39953,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .desk-gate__ico { position: relative; display: inline-flex; flex: none; }
   .desk-gate__label { max-width: 100%; white-space: nowrap; }
-  .desk-rail__places .desk-gate { min-height: 52px; font-size: var(--fs-caption); }
+  .desk-rail__places .desk-gate { min-height: calc(52px + var(--row-give)); font-size: var(--fs-caption); }
   /* What is owed, on the pictogram's corner: gold, the one fill in the
      rail. */
   .desk-gate__due {
@@ -39969,10 +39978,21 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     align-items: center;
     gap: var(--sp-3);
     margin-top: auto;
-    padding-bottom: calc(var(--sp-5) + var(--safe-bottom));
+    padding-bottom: calc(var(--sp-4) + var(--safe-bottom));
   }
-  .desk-rail__aids { display: flex; gap: var(--sp-2); }
-  .desk-aid > .desk-gate__due { left: calc(100% - var(--sp-5)); bottom: calc(100% - var(--sp-4)); padding: 0 var(--sp-1); line-height: 1.4; }
+  /* Two round keys as wide as the holder under them, one alone centred.
+     The count sits on its key's shoulder, clear of the pictogram. */
+  .desk-rail__aids { display: flex; justify-content: center; gap: var(--sp-3); }
+  .desk-aid > .desk-gate__due {
+    left: auto;
+    right: calc(-1 * var(--sp-2));
+    bottom: calc(100% - var(--sp-4));
+    min-width: var(--sp-5);
+    padding: 0 var(--sp-1);
+    box-shadow: 0 0 0 2px var(--desk-veil);
+    line-height: 1.5;
+    text-align: center;
+  }
   .desk-aid {
     position: relative;
     display: inline-flex;
@@ -39981,16 +40001,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 0;
+    border: 1px solid var(--case-line);
     border-radius: var(--r-pill);
-    background: none;
+    background: var(--case);
+    box-shadow: var(--case-lip);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: color 0.14s ease, background 0.14s ease;
+    transition: color 0.14s ease, border-color 0.14s ease;
   }
   .desk-aid:hover,
   .desk-aid:focus-visible,
-  .desk-aid--on { background: var(--overlay-hover); color: var(--text-primary); filter: none; }
+  .desk-aid--on { border-color: var(--accent2); color: var(--text-primary); filter: none; }
   /* The ? is the font's own outline, a shape (DeskRail's HELP_Q), at the
      height its ink has at this size: centred by geometry, never by a
      baseline the renderer snaps to the pixel grid. */
@@ -39998,16 +40019,27 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 
   /* 定期券 — the learner's card, a hand's breadth of it (plans 173, 370):
      its stuff, the level, and the struck 辻 filled to the share climbed,
-     over the balance it holds and the journey's lamp. */
-  .desk-pass { position: relative; display: flex; flex-direction: column; align-items: center; font-family: var(--font-display); }
+     in a holder with what it says: the balance and how far the journey is
+     from its day, each figure over the word it counts. */
+  .desk-pass {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: calc(var(--desk-card-w) + 2 * var(--sp-1) + 2px);
+    padding: var(--sp-1);
+    border: 1px solid var(--case-line);
+    border-radius: var(--r-panel);
+    background: var(--case);
+    box-shadow: var(--case-lip), 0 10px 22px -8px rgba(0, 0, 0, 0.5);
+    font-family: var(--font-display);
+  }
   .desk-pass__card {
     --pcard-kf: calc(var(--desk-card-w) / 272px);
-    --pcs-lift: 0 3px 8px rgba(0, 0, 0, 0.35);
+    --pcs-lift: 0 2px 5px rgba(0, 0, 0, 0.3);
     position: relative;
     display: block;
     width: var(--desk-card-w);
     aspect-ratio: 272 / 172;
-    margin-bottom: var(--sp-1);
     padding: 0;
     border: 0;
     border-radius: var(--r-plate);
@@ -40019,10 +40051,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .desk-pass__card:hover { transform: translateY(-2px); filter: none; }
   .desk-pass--pro .desk-pass__card { color: #e9d5a6; }
-  .desk-pass__level { position: absolute; top: var(--sp-1); left: var(--sp-2); font-size: var(--fs-sm); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .desk-pass__mark { position: absolute; right: 3px; bottom: 3px; width: 26px; height: 26px; }
-  .ofr-mark.desk-pass__mark:not(.ofr-mark--etched) .ofr-mark__ink { fill: rgba(30, 32, 36, 0.12); }
-  .ofr-mark.desk-pass__mark:not(.ofr-mark--etched) .ofr-mark__xp { fill: #fff; stroke: #1f4560; stroke-width: 22; }
+  /* The level and the mark share the face over the band (44 of the card's
+     172), each whole. */
+  .desk-pass__level { position: absolute; top: 0; bottom: 25.6%; left: var(--sp-2); display: flex; align-items: center; font-size: var(--fs-lead); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .desk-pass__mark { position: absolute; top: 3px; right: var(--sp-1); width: 29px; height: 29px; }
+  .ofr-mark.desk-pass__mark:not(.ofr-mark--etched) .ofr-mark__ink { fill: rgba(31, 69, 96, 0.2); }
+  .ofr-mark.desk-pass__mark:not(.ofr-mark--etched) .ofr-mark__xp { fill: #24557a; }
   .desk-pass--pro .ofr-mark.desk-pass__mark .ofr-mark__ink { fill: rgba(255, 255, 255, 0.12); }
   .desk-pass--pro .ofr-mark.desk-pass__mark .ofr-mark__xp { fill: #d2ae68; stroke: none; }
   .desk-pass__card--gain .desk-pass__mark { animation: mark-gain 700ms ease-out; }
@@ -40031,14 +40065,13 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-pass__cr,
   .desk-pass__st {
     position: relative;
-    display: inline-flex;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
-    max-width: 100%;
-    min-width: var(--desk-card-w);
+    width: 100%;
     min-height: 24px;
-    padding: 0 var(--sp-2);
+    padding: var(--sp-2) 0 var(--sp-1);
     border: 0;
     border-radius: var(--r-plate);
     background: none;
@@ -40054,15 +40087,25 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-pass__card:focus-visible,
   .desk-pass__cr:focus-visible,
   .desk-pass__st:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 1px; }
-  .desk-pass__fig { font-variant-numeric: tabular-nums; }
-  .desk-pass__fig b { font-size: var(--fs-sm); font-weight: 700; }
+  .desk-pass__fig { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .desk-pass__fig b { font-size: var(--fs-body); font-weight: 700; line-height: 1.1; }
   .desk-pass__fig small { color: var(--text-secondary); font-size: var(--fs-caption); }
+  .desk-pass__of { max-width: 100%; color: var(--text-secondary); font-size: var(--fs-caption); line-height: 1.2; text-transform: lowercase; }
+  /* How full the card is: a rail under the figure, no second number. */
+  .desk-pass__left { width: calc(100% - 2 * var(--sp-2)); height: 3px; margin-top: var(--sp-1); overflow: hidden; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text-primary) 16%, transparent); }
+  .desk-pass__left::before { content: ''; display: block; height: 100%; border-radius: inherit; background: var(--pass-ink-left, var(--accent2)); transform: scaleX(var(--pass-left, 0)); transform-origin: 0 50%; }
+  .desk-pass--low { --pass-ink-left: var(--warning); }
+  .desk-pass--out { --pass-ink-left: var(--danger); }
   .desk-pass__cr .pinf { width: 24px; height: 12px; }
   /* A state's pigment is cut for a fill: as a figure this size it stands
      nearer the ink. */
   .desk-pass--low .desk-pass__fig b { color: color-mix(in srgb, var(--warning) 65%, var(--text-primary)); }
   .desk-pass--out .desk-pass__fig b { color: color-mix(in srgb, var(--danger) 48%, var(--text-primary)); }
-  .desk-pass__st { --st-ink: var(--success); color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .desk-pass__st { --st-ink: var(--success); }
+  .desk-pass__st > .desk-pass__fig { align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); font-weight: 700; line-height: 1.1; }
+  /* A word with no days to print is the longest thing here: its lamp
+     stands over it, and it has the holder's width. */
+  .desk-pass__st > .desk-pass__fig:last-child { flex-direction: column; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0; }
   .desk-pass__st--slightlyBehind { --st-ink: var(--warning); }
   .desk-pass__st--delayed,
   .desk-pass__st--suspended,
@@ -41194,15 +41237,42 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      the column, the board under them. */
   .tdy-desk__col > .tdy-fit,
   .tdy-desk__col > .tdy-cb { min-height: var(--sp-8); }
+  /* The day's cards are the run's own (plan 370): its paper, and the frame
+     printed inside its edge. */
   .tdy-desk__panel {
     display: flex;
     flex-direction: column;
     gap: var(--sp-5);
     padding: var(--sp-5);
-    background: var(--sheet);
-    box-shadow: var(--sheet-shade);
-    border: 1px solid var(--surface-line);
+    border: 0;
     border-radius: var(--r-panel);
+    outline: 1px solid var(--print-margin);
+    outline-offset: calc(-1 * var(--sp-1));
+    background: var(--desk-paper);
+    box-shadow: var(--sheet-lip);
+  }
+  /* 半券 — a notice over it is a ticket of the same paper: a notch at the
+     head and the foot of its tear, and the tear in holes. */
+  .tdy-desk__col > .tdy-cb {
+    --bg-panel: var(--surface);
+    --text-on-panel: var(--text-primary);
+    --text-on-panel-soft: var(--text-secondary);
+    --tear: var(--sp-8);
+    border: 0;
+    border-radius: var(--r-panel);
+    background: var(--desk-paper);
+    box-shadow: var(--sheet-lip);
+    mask:
+      radial-gradient(circle at calc(100% - var(--tear)) 0, transparent 7px, #000 7.5px) 0 0 / 100% 51% no-repeat,
+      radial-gradient(circle at calc(100% - var(--tear)) 100%, transparent 7px, #000 7.5px) 0 100% / 100% 51% no-repeat;
+  }
+  .tdy-desk__col > .tdy-cb > .tdy-cb__hide { width: var(--tear); border-left: 0; }
+  .tdy-desk__col > .tdy-cb > .tdy-cb__hide::after {
+    content: '';
+    position: absolute;
+    inset: 13px auto 13px -1px;
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--tear-ink, color-mix(in srgb, var(--text-primary) 38%, transparent)) 0 3px, transparent 3px 8px);
   }
 
   /* ── 今宵 — the run's panel (plan 370, RunBoard) ──
@@ -41210,7 +41280,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      its lines, its two switches, its week. One rule between two rows and
      none beside another: the figures, the switches and the week's streak
      end on one edge, and a line's chevron hangs in the panel's margin. */
-  .desk-bd { gap: var(--sp-5); padding: var(--sp-6) var(--sp-7) var(--sp-5); }
+  .desk-bd { gap: var(--sp-5); padding: var(--sp-7) var(--sp-7) var(--sp-6); }
   .desk-bd__head,
   .desk-week__head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--sp-4); }
   .desk-bd__head h2 { margin: 0; font-family: var(--font-name); font-size: var(--fs-heading); font-weight: 600; line-height: 1.15; }
@@ -41316,9 +41386,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     min-height: var(--sp-1);
     flex: 0 1 auto;
     border-radius: var(--r-plate) var(--r-plate) 0 0;
-    background: color-mix(in srgb, var(--text-secondary) 45%, var(--surface));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent2) 52%, transparent), color-mix(in srgb, var(--accent2) 24%, transparent));
   }
-  .desk-week__day--today .desk-week__bar { background: var(--accent2); }
+  .desk-week__day--today .desk-week__bar { background: var(--metal); }
   .desk-week__d {
     font-size: var(--fs-caption);
     color: var(--text-secondary);
@@ -41867,6 +41937,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     grid-template-columns:
       minmax(0, 3fr) minmax(max-content, 1fr) minmax(max-content, 1fr) minmax(max-content, 2fr);
   }
+  .desk-stats .rep-strip__cell { background: var(--sheet); }
   .desk-stats .rep-strip__cell--line,
   .desk-stats .rep-strip__cell--ladder { grid-column: auto; }
   .desk-stats > .rep-plates {
@@ -44939,7 +45010,17 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     --leaf-b: #1c2340;
     --leaf-c: #0d1122;
     --leaf-cast: 0 34px 44px -14px rgba(0, 0, 0, 0.55);
-    --leaf-fold: 0, 0, 0;
+    --leaf-fold: 4, 6, 18;
+    --fold-deep: 0.4;
+  }
+  /* The fold: both pages go down into it alike, as deep where they meet,
+     so the join is a hollow in one sheet and never an edge or a line. */
+  .desk-run--panels,
+  .desk-run--panels > .stage,
+  .desk-tome {
+    --fold-shade: rgba(var(--leaf-fold), var(--fold-deep)), rgba(var(--leaf-fold), calc(var(--fold-deep) * 0.62)) 8px, rgba(var(--leaf-fold), calc(var(--fold-deep) * 0.3)) 22px, rgba(var(--leaf-fold), calc(var(--fold-deep) * 0.1)) 42px, rgba(var(--leaf-fold), 0) 68px;
+    --fold-a: linear-gradient(270deg, var(--fold-shade));
+    --fold-b: linear-gradient(90deg, var(--fold-shade));
   }
   :root[data-theme="light"] :is(.desk-run--panels, .desk-tome) {
     --leaf-a: #e9dec4;
@@ -44947,21 +45028,16 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     --leaf-c: #cdbf9f;
     --leaf-cast: 0 30px 40px -16px rgba(40, 28, 8, 0.5);
     --leaf-fold: 92, 62, 20;
+    --fold-deep: 0.26;
   }
   .desk-tome {
     --book-a: 37.5%;
-    --book-fold-a: linear-gradient(270deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 18px, rgba(0, 0, 0, 0) 46px);
-    --book-fold-b: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 5px), linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 40px);
     display: grid;
     grid-template-columns: var(--book-a) minmax(0, 1fr);
     min-height: 0;
     margin-bottom: var(--sp-4);
     border-radius: var(--r-plate);
     box-shadow: -10px 0 0 -7px var(--leaf-a), -13px 0 0 -7px var(--leaf-b), -16px 0 0 -7px var(--leaf-c), 10px 0 0 -7px var(--leaf-a), 13px 0 0 -7px var(--leaf-b), 16px 0 0 -7px var(--leaf-c), var(--leaf-cast);
-  }
-  :root[data-theme="light"] .desk-tome {
-    --book-fold-a: linear-gradient(270deg, rgba(var(--leaf-fold), 0.32), rgba(var(--leaf-fold), 0.1) 18px, rgba(var(--leaf-fold), 0) 46px);
-    --book-fold-b: linear-gradient(90deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 5px), linear-gradient(90deg, rgba(var(--leaf-fold), 0.14), rgba(var(--leaf-fold), 0) 40px);
   }
   .desk-tome__a,
   .desk-tome__b {
@@ -44974,12 +45050,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-tome__a {
     padding: var(--sp-5) var(--sp-7) var(--sp-6);
     border-radius: var(--r-plate) 0 0 var(--r-plate);
-    background: var(--book-fold-a), var(--desk-paper);
+    background: var(--fold-a), var(--desk-paper);
   }
   .desk-tome__b {
     padding: var(--sp-7) var(--sp-8) var(--sp-6);
     border-radius: 0 var(--r-plate) var(--r-plate) 0;
-    background: var(--book-fold-b), var(--desk-paper);
+    background: var(--fold-b), var(--desk-paper);
   }
   .desk-tome__b:focus-visible { outline: none; }
   /* One page across, where there is nothing to read beside it. */
@@ -45599,7 +45675,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     --col-side: 0px;
     --side-show: none;
     --page-in: desk-page-deal;
-    --page-fold: linear-gradient(270deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 26px);
+    --page-deep: 0.12;
+    --page-round: var(--r-plate);
     --page-rule: 1px solid var(--print-margin);
     --leaves-end: 10px 0 0 -7px var(--leaf-a), 13px 0 0 -7px var(--leaf-b), 16px 0 0 -7px var(--leaf-c);
     --leaves-start: 0 0 transparent;
@@ -45621,20 +45698,15 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     padding: 0;
     overflow: clip;
   }
-  :root[data-theme="light"] .desk-run--panels {
-    --page-fold: linear-gradient(270deg, rgba(var(--leaf-fold), 0.2), rgba(var(--leaf-fold), 0) 26px);
-  }
   .desk-run--panels:has(> .desk-run__side > *):not(:has(:is(.desk-run__side, .desk-run__side :not([hidden])) > .desk-sealed)) {
     --col-page: calc(var(--spread-w) * var(--page-share));
     --col-side: calc(var(--spread-w) * (1 - var(--page-share)));
     --side-show: flex;
     --page-in: desk-page-slide;
-    --page-fold: linear-gradient(270deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 18px, rgba(0, 0, 0, 0) 46px);
+    --page-deep: var(--fold-deep);
+    --page-round: var(--r-plate) 0 0 var(--r-plate);
     --page-rule: 0 solid transparent;
     --leaves-start: -10px 0 0 -7px var(--leaf-a), -13px 0 0 -7px var(--leaf-b), -16px 0 0 -7px var(--leaf-c);
-  }
-  :root[data-theme="light"] .desk-run--panels:has(> .desk-run__side > *):not(:has(:is(.desk-run__side, .desk-run__side :not([hidden])) > .desk-sealed)) {
-    --page-fold: linear-gradient(270deg, rgba(var(--leaf-fold), 0.32), rgba(var(--leaf-fold), 0.1) 18px, rgba(var(--leaf-fold), 0) 46px);
   }
   /* A sentence, a rule met for the first time, a text and its questions,
      a talk: two pages alike, and the window's height for them. */
@@ -45684,8 +45756,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     justify-content: flex-start;
     gap: var(--sp-5);
     padding: var(--page-pad);
-    border-radius: var(--r-plate);
-    background: var(--page-fold), var(--desk-paper);
+    border-radius: var(--page-round);
+    --fold-deep: var(--page-deep);
+    background: var(--fold-a), var(--desk-paper);
     box-shadow: var(--leaves-start), var(--leaves-end), var(--leaf-cast);
     outline: var(--page-rule);
     outline-offset: calc(-1 * var(--sp-4));
@@ -45701,14 +45774,16 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     padding: var(--sp-7) var(--sp-8) var(--sp-6);
     border: 0;
     border-radius: 0 var(--r-plate) var(--r-plate) 0;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 5px), linear-gradient(90deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0) 40px), var(--desk-paper);
+    background: var(--fold-b), var(--desk-paper);
     box-shadow: var(--leaves-end), var(--leaf-cast);
+    /* Its shadow falls on what the book lies on, never on the page beside. */
+    clip-path: inset(-100px -100px -100px 0);
+    /* A pixel over the page beside: their widths are shares of a window,
+       and between two fractions the picture showed as a hairline. */
+    margin-inline-start: -1px;
     text-align: left;
     transform-origin: 0 50%;
     animation: desk-page-turn 0.42s cubic-bezier(0.2, 0.8, 0.25, 1);
-  }
-  :root[data-theme="light"] .desk-run--panels > .desk-run__side {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 5px), linear-gradient(90deg, rgba(var(--leaf-fold), 0.14), rgba(var(--leaf-fold), 0) 40px), var(--desk-paper);
   }
   /* The card dealt, the page that opens and the one that makes room. */
   @keyframes desk-page-deal {
@@ -47575,7 +47650,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     .desk-rail__foot { gap: var(--sp-1); padding-bottom: calc(var(--sp-3) + var(--safe-bottom)); }
     .desk-aid { width: 32px; height: 32px; }
     .desk-pass__cr,
-    .desk-pass__st { min-height: 24px; }
+    .desk-pass__st { padding: var(--sp-1) 0; }
+    .desk-pass__of,
+    .desk-pass__left { display: none; }
     /* ── a run ──
        The head and the foot give a rung each, the specimen one, and the
        pages take what they leave. */
@@ -49493,16 +49570,31 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-kbd { border-radius: var(--r-plate); font-family: var(--font-figure); }
   /* The card at the rail's foot is this style's own, holographic, its
      mark the app's blue with the road in lime. */
-  :root[data-skin="dream"] .desk-pass__card { border-radius: var(--r-plate); color: #0a2250; }
+  :root[data-skin="dream"] .desk-rail { --case: var(--desk-paper); --case-line: var(--dream-glass-line); --case-lip: var(--dream-glass-lip); }
+  :root[data-skin="dream"] .desk-pass__card { border-radius: var(--r-card); color: #0a2250; }
   :root[data-skin="dream"] .desk-pass__mark { background: url('/skin/dream/5/mark.webp') center / contain no-repeat; }
   :root[data-skin="dream"] .desk-pass__mark > g { display: none; }
-  :root[data-skin="dream"] .desk-pass__level { font-family: var(--font-figure); font-weight: 400; }
-  :root[data-skin="dream"] :is(.desk-pass__fig b, .desk-pass__fig small, .desk-pass__st) { font-family: var(--font-figure); font-weight: 400; }
+  :root[data-skin="dream"] .desk-pass__level { font-family: var(--font-figure); font-size: var(--fs-body); font-weight: 400; }
+  /* A figure this small is read in the round face: the dial's wide one is
+     for the ones read from afar. */
+  :root[data-skin="dream"] :is(.desk-pass__fig b, .desk-pass__st > .desk-pass__fig) { font-weight: 800; }
   :root[data-skin="dream"] .desk-pass__lamp { box-shadow: 0 0 6px var(--st-ink); }
 
   /* ── the day, on one pane of glass ── its shadow is the column's
      (.tdy-desk__col's drop shadow): one of its own is cut at the scroller's edge */
-  :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); border-color: var(--dream-glass-line); border-radius: var(--r-identity); background: var(--dream-glass); box-shadow: var(--dream-glass-lip); }
+  /* A pane in the frame the gates' screens have (.byobu), its head lit. */
+  :root[data-skin="dream"] :is(.tdy-desk__panel, .tdy-desk__col > .tdy-cb) {
+    border: 2px solid transparent;
+    border-radius: var(--r-identity);
+    background:
+      radial-gradient(90% 130px at 24% 0, var(--pane-lit), transparent) padding-box,
+      linear-gradient(180deg, var(--pane-head), transparent 72px) padding-box,
+      var(--pane-foot) padding-box,
+      var(--pane-glass) padding-box,
+      var(--byobu-lacquer) border-box;
+    box-shadow: none;
+  }
+  :root[data-skin="dream"] .tdy-desk__panel { gap: var(--sp-4); padding: var(--sp-5); }
   :root[data-skin="dream"] .tdy-desk__panel .seg__opt-latin { font-weight: 800; }
   :root[data-skin="dream"] .tdy-desk__panel .seg__opt-fig { font-family: 'Zen Dots', var(--font-display); font-weight: 400; }
   :root[data-skin="dream"] .desk-bd { padding: var(--sp-6) var(--sp-7) var(--sp-5); }
@@ -49620,11 +49712,19 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      draws no track (Firefox) gets the ground's middle. A screen that never
      scrolls keeps no strip. */
   :root[data-skin="dream"] {
+    --pane-lit: rgba(150, 214, 255, 0.34);
+    --pane-head: rgba(255, 255, 255, 0.1);
+    --pane-foot: radial-gradient(80% 120px at 70% 100%, rgba(60, 190, 255, 0.22), transparent);
+    --pane-glass: linear-gradient(180deg, #1a429f, #0c2577 58%, #0a1e63);
     --dream-ground: url('/skin/dream/5/ramp-night-wide.webp');
     --dream-edge: linear-gradient(180deg, #07213f 0%, #0c3960 20%, #194f7d 38%, #235d8a 46%, #1d6796 55%, #186d9c 65%, #1976a4 75%, #238bae 87%, #30a0b3 100%);
     background-color: #1a5f94;
   }
   :root[data-skin="dream"][data-theme="light"] {
+    --pane-lit: #fff;
+    --pane-head: #fff;
+    --pane-foot: radial-gradient(80% 120px at 70% 100%, rgba(120, 206, 255, 0.36), transparent);
+    --pane-glass: linear-gradient(180deg, #fff, #eef8fe 58%, #dceffb);
     --dream-ground: url('/skin/dream/5/ramp-day-wide.webp');
     --dream-edge: linear-gradient(180deg, #93d1f7 0%, #a3d9f5 20%, #b3e3f5 38%, #c2eaf7 55%, #caecf6 75%, #d7f1f6 87%, #e5f5f4 100%);
     background-color: #c4ecf8;
@@ -49681,7 +49781,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     --leaf-b: #173a8f;
     --leaf-c: #0d2768;
     --leaf-cast: 0 34px 44px -14px rgba(1, 6, 40, 0.6);
-    --leaf-fold: 2, 10, 60;
+    --leaf-fold: 3, 12, 74;
   }
   :root[data-skin="dream"][data-theme="light"] :is(.desk-run--panels, .desk-tome) {
     --leaf-a: #d6edfb;
@@ -49697,7 +49797,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-tome__b .dict-form { background: none; box-shadow: none; }
   :root[data-skin="dream"] .desk-owncard > .stage-mark { font-family: inherit; }
   :root[data-skin="dream"] .desk-tome--chart .syllabary-cell--kana.syllabary-cell--selected { box-shadow: 0 0 0 2px var(--accent2), 0 0 14px color-mix(in srgb, var(--accent2) 60%, transparent); }
-  :root[data-skin="dream"] .screen.desk-run--panels > .stage--leaf { background: var(--page-fold), var(--dream-screen); }
+  /* The lit page is white by night too, and goes down to the fold in the
+     sky's blue: the night's own shade was grey on it. */
+  :root[data-skin="dream"] .screen.desk-run--panels > .stage--leaf { --leaf-fold: 20, 90, 170; background: var(--fold-a), var(--dream-screen); }
   :root[data-skin="dream"] .desk-run--panels .stage :is(.prompt-card, .prompt-card--footed, .prompt-card.drawing-quiz__card) {
     padding: 0;
     border: 0;

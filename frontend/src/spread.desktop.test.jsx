@@ -154,7 +154,17 @@ describe('the card, closed then open', () => {
     await landed()
     expect(open()).toBe(true)
     const [page, side] = [rect('.stage'), rect('.desk-run__side')]
-    expect(Math.abs(page.right - side.left)).toBeLessThanOrEqual(1)
+    // One sheet folded: a pixel over each other, never a hair apart (their
+    // widths are shares of the window, and the picture showed between two
+    // fractions), square where they are bound, shaded alike into the fold,
+    // and no shadow of one on the other.
+    expect(page.right - side.left).toBeGreaterThanOrEqual(0)
+    expect(page.right - side.left).toBeLessThanOrEqual(1.1)
+    const [p, s] = ['.stage', '.desk-run__side'].map(q => getComputedStyle($(q)))
+    expect([p.borderTopRightRadius, p.borderBottomRightRadius, s.borderTopLeftRadius, s.borderBottomLeftRadius]).toEqual(['0px', '0px', '0px', '0px'])
+    const shade = style => style.backgroundImage.match(/linear-gradient\((?:270|90)deg, (rgba?\([^)]*\))/)[1]
+    expect(shade(p)).toBe(shade(s))
+    expect(s.clipPath).toMatch(/ 0px\)$/)
     expect(Math.abs(page.top - side.top)).toBeLessThanOrEqual(1)
     expect(Math.abs(page.height - side.height)).toBeLessThanOrEqual(1)
     const room = rect('.screen')

@@ -190,7 +190,8 @@
       "8px",
       "8px 0 0 8px",
       "999px",
-      "calc(12 * var(--lu-u))"
+      "calc(12 * var(--lu-u))",
+      "var(--page-round)"
     ],
     "gap": [
       "10px",
@@ -468,6 +469,7 @@
       "64px",
       "68px",
       "6px",
+      "72px",
       "7px",
       "84px",
       "8px",
@@ -524,7 +526,7 @@
   ],
   "counts": {
     "font-size": 226,
-    "border-radius": 87,
+    "border-radius": 88,
     "gap": 135,
     "padding": 104,
     "design-token": 73,

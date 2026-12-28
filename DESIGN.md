@@ -2456,12 +2456,16 @@ folds, a book that opens, and a room they stand in.**
   gate behind its path is not, and Help, which plays a gate's guide, is
   not drawn there. On the short desk the places stand two by two as
   pictograms, each its word as its label and its title.
-- **The rail's foot is the learner's card, small, over what it holds**
-  (`components/chrome/DeskPass.jsx`; the holder of plan 173 is retired
-  with the wall it hung on): its own material and print, the level on it
-  and the struck 辻 filled to the climb, the profile's door, the fare
-  rising off it; the balance under it, the balance sheet's door; the
-  journey's lamp and drift, the status sheet's. The refill steps the card
+- **The rail's foot is one object: the learner's card in its holder**
+  (`components/chrome/DeskPass.jsx`). The card has its own material and
+  print, the level on it and the struck 辻 filled to the climb, both whole
+  over the band: the profile's door, the fare rising off it. Under it the
+  balance, the balance sheet's door, and the journey's lamp and drift, the
+  status sheet's. **A figure stands over the word it counts** (credits,
+  ahead, late), since two bare numbers said nothing; the balance has a
+  thin rail of how full the card is, and the short desk keeps the figures
+  alone. The mailbox and Help are two round keys of the holder's stuff,
+  as wide together as it is. The refill steps the card
   out beside the rail at the size its print is read at (*The refill*).
 - **Every page opens on its own name** (`components/chrome/DeskHead.jsx`,
   and `Bar` on the desk). The rail names the gate, never where in it one
@@ -2552,7 +2556,12 @@ folds, a book that opens, and a room they stand in.**
   switch is its row here. A cleared day's board and a finished run's
   stand at the head of the same panel, printed in the panel's inks, and a
   notice (a comeback, a level that fits, the recap) is a card over or
-  under it.
+  under it. **They are cut from the book's paper** (`--desk-paper`): the
+  panel with a frame printed inside its edge, a notice as a ticket notched
+  at its tear, the week's bars in the metal, today's lit and the rest
+  faded; in Dream lake a framed pane, lit from its head. Every panel of
+  the desk is that navy by night (`--sheet-tone`), so no page sets black
+  boxes beside the book.
 - **The dictionary is a book open at a word** (辞書, plan 370; the dock
   beside a catalogue, plans 114 to 235, before it). Over it the search,
   and its collections and levels as words. The **left page** is the list,
@@ -2566,7 +2575,10 @@ folds, a book that opens, and a room they stand in.**
   back), and the dictionary's own part under rules. Each page scrolls by
   itself, the book the window's height. A door in an entry opens on the
   right page, its way back at the head; ↑/↓ walk the list and ←/→ the
-  entries. The kana charts lie on the left page whole (three columns, a
+  entries. **The two pages go into the fold in one shade**, as deep on
+  either side of it and gone within a few lines' width: a hollow in one
+  sheet, never a line, a light edge or one page's shadow on the other
+  (the run's open card alike). The kana charts lie on the left page whole (three columns, a
   gold wash and foot mastered, a vermillion foot in progress, the
   secondary ink not yet met), the character on the right one; the radical
   index alone takes both pages.

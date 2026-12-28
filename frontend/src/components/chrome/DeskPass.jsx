@@ -29,13 +29,16 @@ import { intlLocale } from '../../lib/locale'
 //                level on it and the struck 辻 filled to the share of the
 //                level climbed; the fare rises off it. → the profile.
 //   the balance  the figure over the cap, ∞ on a plan without one, in the
-//                warning ink at five or fewer and the danger ink at none.
+//                warning ink at five or fewer and the danger ink at none,
+//                what it counts under it and how full the card is.
 //                → the balance sheet.
-//   the journey  its lamp and the drift in days, or the word where there is
-//                no drift to print. → the status sheet (showStatus).
+//   the journey  its lamp and the drift in days over what it is a drift
+//                of, or the word alone. → the status sheet (showStatus).
 //
-// What each figure means is said in full to a screen reader and under the
-// pointer, and on the sheet it opens. Desk only: the phone carries the same
+// The card and its two figures stand in one holder: loose on the page's
+// ground they were a stack of numbers that said nothing of themselves.
+// Each is said in full to a screen reader and under the pointer, and on
+// the sheet it opens. Desk only: the phone carries the same
 // doors on its HUD.
 //
 // On arrival with credits the refill landed (plan 278), the card steps out
@@ -111,6 +114,8 @@ export function DeskPass() {
         {landed > 0 && <i key={landed} className="desk-pass__landed" aria-hidden="true" />}
         {unlimited && <InfinitySign />}
         {balance != null && <span className="desk-pass__fig"><b>{balance}</b>{showsCap(balance, cap) && <small>/{cap}</small>}</span>}
+        <small className="desk-pass__of">{t.creditsUnit}</small>
+        {balance != null && <i className="desk-pass__left" aria-hidden="true" style={{ '--pass-left': Math.min(1, balance / cap) }} />}
       </button>
       {panel && (
         <button
@@ -121,7 +126,8 @@ export function DeskPass() {
           title={statusLabel}
           onClick={() => { playClick(); showStatus() }}
         >
-          <i className="desk-pass__lamp" aria-hidden="true" />{drift ?? word}
+          <span className="desk-pass__fig"><i className="desk-pass__lamp" aria-hidden="true" />{drift ?? word}</span>
+          {drift && <small className="desk-pass__of">{word}</small>}
         </button>
       )}
     </div>

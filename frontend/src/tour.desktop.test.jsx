@@ -114,8 +114,12 @@ describe('the tour on the desk’s two pages', () => {
     expect(right.querySelector('.tour-ledger__later')).toBeTruthy()
 
     // The two pages side by side, inside the window; the gate under them.
+    // The page slides to its place as the spread opens: measured once there,
+    // the right one lies a pixel over it.
+    await Promise.all(['.stage', '.desk-run__side'].flatMap(q => $(q).getAnimations()).map(a => a.finished))
     const [page, side] = ['.stage', '.desk-run__side'].map(s => $(s).getBoundingClientRect())
-    expect(Math.abs(page.right - side.left)).toBeLessThanOrEqual(1)
+    expect(page.right - side.left).toBeGreaterThanOrEqual(0)
+    expect(page.right - side.left).toBeLessThanOrEqual(1.1)
     expect(side.right).toBeLessThanOrEqual(window.innerWidth)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
     const gate = $('.desk-run__foot .btn-depart').getBoundingClientRect()
