@@ -58,6 +58,8 @@ async function take({ lang, theme, form }) {
       await page.screenshot({ path: join(OUT, `${lang}-${name}-FAILED.png`) }).catch(() => {})
       log(`${lang}/${name}: FAILED -- ${e.message.split('\n')[0]}`)
     }
+    // What it made to be photographed, put away (duels.mjs).
+    scene.done?.(page, h)
     await browser.close()
   }
 }

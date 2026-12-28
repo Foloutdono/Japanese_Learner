@@ -105,8 +105,12 @@ export const CLIPS = [
   { id: 'kanji', glyph: '漢', line: 'kanji', seconds: 12 },
   { id: 'grammaire', glyph: '文', line: 'grammar', seconds: 15 },
   { id: 'pratique', glyph: '読', line: 'reading', seconds: 15 },
+  { id: 'conversation', glyph: '会', line: 'kaiwa', seconds: 15 },
   { id: 'analyseur', glyph: '解', line: 'kaiseki', seconds: 15 },
+  { id: 'bibliotheque', glyph: '映', line: 'kaiseki', seconds: 12 },
   { id: 'examen', glyph: '模', line: 'exam', seconds: 12 },
+  { id: 'duels', glyph: '対', line: 'play', seconds: 15 },
+  { id: 'jeux', glyph: '遊', line: 'play', seconds: 15 },
 ]
 
 // The same features in Dream lake, the page's own style (plan 360): the

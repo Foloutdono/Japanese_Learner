@@ -237,8 +237,12 @@ looks for its still, and only a still that loads brings in a player.
 | Kanji | `kanji.mp4`, `kanji.jpg` |
 | Grammaire | `grammaire.mp4`, `grammaire.jpg` |
 | Lecture et dictée | `pratique.mp4`, `pratique.jpg` |
+| Conversation | `conversation.mp4`, `conversation.jpg` |
 | Analyseur | `analyseur.mp4`, `analyseur.jpg` |
+| Vidéothèque | `bibliotheque.mp4`, `bibliotheque.jpg` |
 | Examen blanc | `examen.mp4`, `examen.jpg` |
+| Duels | `duels.mp4`, `duels.jpg` |
+| Jeux | `jeux.mp4`, `jeux.jpg` |
 
 - **Phone clips:** portrait 1080×2340, 30 fps, muted, with no status bar.
   Each clip starts and ends on the same screen so the loop is seamless.
@@ -270,13 +274,14 @@ a screen they show changes.**
 
 `npm run landing:footage -- --dream` films the same scenes as the page
 shows them there: in each of its three languages, by night and by day, so a
-clip is always the photograph under it set moving. That is 96 clips
+clip is always the photograph under it set moving. That is 144 clips
 (`<id>-dream-<lang>-<night|day>[-desk].mp4` and `.jpg`, named by
 `dreamClip` in `config.mjs`); `--lang=es`, `--theme=light`, a scene,
 `--phone` or `--desk` take some of them. Two or three can film at once,
 each with its own copy of the database (`createdb -T tsuji_footage
-tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. All of them
-are in the bucket since 24 December 2026, and `DREAM_CLIPS` in `config.mjs`
+tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. The twelve
+features' phone clips are in the bucket since 28 December 2026; until its
+clip is up, a feature shows its photograph. `DREAM_CLIPS` in `config.mjs`
 is what plays them, a form at a time: a clip of a screen since redrawn is
 worse than its photograph, so a form is turned off until it is filmed and
 uploaded again (the computer's now, `-- --dream --desk`). A scene added to
@@ -284,14 +289,14 @@ uploaded again (the computer's now, `-- --dream --desk`). A scene added to
 
 ### Filming the feature clips (plan 283)
 
-The sixteen feature clips are filmed by a script, so a change to a
+The twenty-four feature clips are filmed by a script, so a change to a
 screen they show is one command away from footage that matches it:
 
 ```bash
 createdb -h localhost tsuji_footage                 # a local database of its own
 export FOOTAGE_DATABASE_URL=postgresql://postgres@localhost:5432/tsuji_footage
 cd backend && python -m scripts.footage_learner --seed --yes   # once: the learner
-cd ../frontend && npm run landing:footage           # all sixteen, into landing/footage/out/
+cd ../frontend && npm run landing:footage           # all of them, into landing/footage/out/
 npm run landing:footage -- kana --desk              # one scene, one format
 npm run landing:footage -- kana --look              # no film: screenshots, and what can be pressed
 ```
@@ -303,6 +308,12 @@ npm run landing:footage -- kana --look              # no film: screenshots, and 
   clip, moved on to the hour, so every clip starts from the same gate.
   The script refuses a database that is not local or holds anyone else:
   it rewrites every timestamp in it.
+- **Who else is there**: a duel wants somebody to race and the video
+  library videos others brought, so the same script writes five rivals
+  (their runs, their Elo) and a shelf of sample videos. Nothing on it is
+  anyone's: the ids are invented, the lines are ours, and
+  `scenes/bibliotheque.mjs` answers their pictures with the owner's
+  illustrations and the app's own views, never with YouTube's.
 - **The app** is built for the footage (`vite build --mode footage`: no
   Supabase project, so no sign-in, and no service worker), served by the
   script, which starts its own API on the learner (`DEV_USER_ID`). The

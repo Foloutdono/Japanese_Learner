@@ -43,6 +43,7 @@ html[data-skin=dream] { background: var(--bg-main); }
 [data-skin=dream][data-theme=light] :is(.plate, .fpanel, .bar) { --tube: linear-gradient(180deg, color-mix(in srgb, var(--c) 38%, #fff), color-mix(in srgb, var(--c) 78%, #fff)); }
 
 /* A line's mark: an orb ringed in its light, a gloss on its brow. */
+[data-skin=dream] { --line-play: var(--stamp-ink); }
 [data-skin=dream] :is(.ring, .promise__mark, .faq__stop, .stop__ring) { --orb-color: var(--c, var(--accent2)); border: 2px solid var(--orb-color); background: var(--bead), var(--dream-orb); box-shadow: 0 0 10px color-mix(in srgb, var(--orb-color) 45%, transparent), inset 0 -4px 8px color-mix(in srgb, var(--orb-color) 36%, transparent); color: var(--dream-orb-ink); }
 [data-skin=dream] .ring { font-weight: 800; }
 

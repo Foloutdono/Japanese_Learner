@@ -39,9 +39,11 @@ export function readFacts() {
   const kanjiDeck = json('datas/kanji/kanji_deck.json')
   const levels = {}
   let examples = 0
+  let scenes = 0
   for (const level of LEVELS) {
     const points = json(`content/grammar/${level}.json`)
     examples += points.reduce((n, p) => n + (p.examples?.length ?? 0), 0)
+    scenes += json(`content/conversation/${level}.json`).length
     levels[level] = {
       words: served.filter(id => id.split('_')[1] === level).length,
       kanji: kanjiDeck[level].length,
@@ -55,6 +57,7 @@ export function readFacts() {
     kanji: sum('kanji'),
     grammar: sum('grammar'),
     examples,
+    scenes,
     radicals: json('datas/kanji/radicals.json').length,
     kana: KANA_COUNT,
     exam: EXAM_N5,
