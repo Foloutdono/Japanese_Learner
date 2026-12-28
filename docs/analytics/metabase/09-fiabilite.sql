@@ -31,7 +31,7 @@ GROUP BY 1, 2 ORDER BY 3 DESC;
 -- display: bar
 -- size: 12x6
 -- viz: {"stackable.stack_type": "stacked"}
--- description: reviews_resent (plan 368) : les réponses aux cartes gardées sur l'appareil faute de réseau, puis renvoyées. « Déjà reçues » étaient arrivées, seule la confirmation s'était perdue ; « abandonnées » ont été refusées ou avaient plus de deux jours.
+-- description: reviews_resent (plan 368) : les réponses aux cartes gardées sur l'appareil faute de réseau, puis renvoyées. « Déjà reçues » étaient arrivées, seule la confirmation s'était perdue ; « abandonnées » ont été refusées ou avaient plus de quatorze jours.
 SELECT (at AT TIME ZONE 'Europe/Paris')::date AS "Jour",
        sum((props->>'n')::int - coalesce((props->>'already')::int, 0)) AS "Sauvées",
        sum(coalesce((props->>'already')::int, 0)) AS "Déjà reçues",
@@ -40,6 +40,22 @@ FROM event_log
 WHERE name = 'reviews_resent' AND at >= now() - ({{days}} || ' days')::interval
   AND user_id NOT IN {{snippet: internal_users}}
 GROUP BY 1 ORDER BY 1;
+
+-- ==== question
+-- title: Sans connexion, par jour
+-- display: table
+-- size: 12x6
+-- description: Plan 374 : les ouvertures faites sur ce que l'appareil garde, les apprenants qui en ont eu, et les journées finies sans connexion puis annoncées au serveur. Une ouverture hors ligne n'arrive qu'au retour de la connexion, à sa date.
+SELECT (at AT TIME ZONE 'Europe/Paris')::date AS "Jour",
+       count(*) FILTER (WHERE name = 'app_open') AS "Ouvertures hors ligne",
+       count(DISTINCT user_id) FILTER (WHERE name = 'app_open') AS "Apprenants",
+       coalesce(sum((props->>'days')::int) FILTER (WHERE name = 'reviews_resent'), 0) AS "Journées finies hors ligne"
+FROM event_log
+WHERE ((name = 'app_open' AND props->>'offline' = 'true')
+    OR (name = 'reviews_resent' AND coalesce((props->>'days')::int, 0) > 0))
+  AND at >= now() - ({{days}} || ' days')::interval
+  AND user_id NOT IN {{snippet: internal_users}}
+GROUP BY 1 ORDER BY 1 DESC;
 
 -- ==== question
 -- title: Démarrages réussis et ratés par jour

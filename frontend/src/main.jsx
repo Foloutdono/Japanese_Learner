@@ -35,6 +35,7 @@ import { isNative } from './lib/platform'
 import { takeEntry } from './lib/frontEntry'
 import { noteArrival, noteReferral } from './lib/arrival'
 import { loadSkinFaces } from './stores/skin'
+import { installOffline } from './lib/offline'
 
 // The dead-bundle guard in index.html sets this before reloading; that
 // this module is running at all is the proof it worked, and clearing it
@@ -44,6 +45,10 @@ try { sessionStorage.removeItem('jp-bundle-reload') } catch { /* private mode */
 // Before the first render: a page a translator or an extension rewrote
 // must not take the whole app down on the next change of text.
 guardDom()
+
+// With no connection the device answers for the server what it can (plan
+// 374), from the first request on.
+installOffline()
 
 // The style index.html put on before the first paint (plan 360) asks for
 // its faces now rather than when the first screen draws them.

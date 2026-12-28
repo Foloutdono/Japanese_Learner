@@ -106,7 +106,7 @@ export default function VocabScreen({ session }) {
         title={t.vocabulary}
         aside={<Leave to={'/learn'}>{t.tabLearn}</Leave>}
       >
-        <ModeSelector modes={SOURCES} onSelect={key => navigate(`${BASE}/${key}`)} />
+        <ModeSelector at={BASE} modes={SOURCES} onSelect={key => navigate(`${BASE}/${key}`)} />
       </SelectionScreen>
     )
   }
@@ -221,6 +221,7 @@ export default function VocabScreen({ session }) {
           line={<LevelSelector source="vocab" selected={level} linkTo={lvl => `${BASE}/${lvl}`} across />}
         >
           <LinePlatforms
+            at={pathname}
             source="vocab"
             deck={level}
             card={lineSamples?.[level]?.card}
@@ -248,7 +249,7 @@ export default function VocabScreen({ session }) {
           label={themeLabelFor(t, theme)}
           list={<ThemeLevelSelector session={session} theme={theme} selected={themeLevel} linkTo={lvl => `${BASE}/theme/${theme}/level/${lvl}`} />}
         >
-          <ModeSelector modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+          <ModeSelector at={pathname} modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
         </StationSplit>
       </SelectionScreen>
     )
@@ -292,7 +293,7 @@ export default function VocabScreen({ session }) {
             </>
           )}
         >
-          <ModeSelector modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+          <ModeSelector at={pathname} modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
         </StationSplit>
       </SelectionScreen>
     )
@@ -304,7 +305,7 @@ export default function VocabScreen({ session }) {
       sub={sub}
       aside={<Leave to={back}>{backLabel}</Leave>}
     >
-      <ModeSelector modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+      <ModeSelector at={pathname} modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
     </SelectionScreen>
   )
 }

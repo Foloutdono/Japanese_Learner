@@ -11,6 +11,7 @@ import GateCard from '../components/station/GateCard'
 import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
 import { useGuideHeld, wasShown } from '../stores/guide'
+import { useOnline } from '../hooks/useOnline'
 import Empty from '../components/ui/Empty'
 import { useDesk } from '../hooks/useDesk'
 import RestDayNotice from '../components/dayclear/RestDayNotice'
@@ -190,7 +191,10 @@ export default function TodayScreen({ session }) {
   // gate's guide has had its turn (stamped, or shown on this visit) and
   // while nothing holds the guides, so the two never meet.
   const [transferLeft, setTransferLeft] = useState(false)
-  const held = useGuideHeld()
+  // Nor with no connection (plan 374): an offer answered then would not be
+  // heard, and would come back.
+  const online = useOnline()
+  const held = useGuideHeld() || !online
   const showTransfer = Boolean(summary?.transferOffer) && !transferLeft && Boolean(today)
     && (summary.guided?.today || wasShown('today')) && !guide.open && !held && !showRest && !finishing
   const [rateLeft, setRateLeft] = useState(false)

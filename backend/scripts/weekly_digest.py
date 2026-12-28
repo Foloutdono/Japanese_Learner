@@ -287,6 +287,7 @@ def boot(cur, days: int) -> str:
           FROM event_log
          WHERE name = 'app_open'
            AND props->>'boot_ms' ~ '^[0-9]+$'
+           AND coalesce(props->>'offline', 'false') <> 'true'
            AND at > NOW() - (%s || ' days')::interval
         """,
         (days,),

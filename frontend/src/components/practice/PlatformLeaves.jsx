@@ -10,6 +10,7 @@ import { useMissions } from '../../stores/missions'
 import { useStationSamples } from '../../stores/stationSamples'
 import { useBoxSize } from '../../hooks/useBoxWidth'
 import { useListWalk } from '../../hooks/useListWalk'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { KIND_ORDER, kindMeta } from '../../exam/examKinds'
 import { welded } from '../../locales/frenchSpacing'
 import { LEVELS } from '../../domain/sentenceSource'
@@ -106,6 +107,7 @@ function PlatformLeaf({ section, at, index, open, grade, records, session, onOpe
   const { t } = useLang()
   const uid = useId()
   const platform = platformOf(section.path)
+  const shut = useDoors()(section.path)
   return (
     <Leaf
       at={at}
@@ -117,7 +119,7 @@ function PlatformLeaf({ section, at, index, open, grade, records, session, onOpe
     >
       <LeafSlip>{section.icon}</LeafSlip>
       <h2 className="prc-leaf__name" id={`${uid}-name`}>
-        <button type="button" className="prc-leaf__door" aria-expanded={open} aria-controls={open ? `${uid}-in` : undefined} onClick={onOpen}>
+        <button type="button" className="prc-leaf__door" aria-expanded={open} aria-controls={open ? `${uid}-in` : undefined} {...shutProps(shut, onOpen)}>
           {t.practiceLeaf[platform]}
         </button>
       </h2>
@@ -156,6 +158,10 @@ function OpenLeaf({ id, section, platform, own, records, session, onStation }) {
     playUi('click-screen-selection')
     board(() => navigate(path, { state: { from: '/practice', ...state } }))
   }, [navigate, path, state])
+  // With no connection the leaf stays open on what it asks, and its run
+  // says why it does not leave (plan 374).
+  const shut = useDoors()(section.path)
+  const leave = shutProps(shut, go)
   const stop = `${section.path}${isSourced(platform) ? '/levels' : ''}?${exercise === platform ? '' : `exercise=${exercise}&`}level=${level}`
   return (
     <div className="prc-leaf__in" id={id} ref={boxRef}>
@@ -170,11 +176,11 @@ function OpenLeaf({ id, section, platform, own, records, session, onStation }) {
         compact={(size?.height ?? Infinity) < TEXT_MIN}
       />
       <div className="prc-leaf__foot">
-        <button type="button" className="btn-primary prc-leaf__go" onClick={go} disabled={!path} aria-keyshortcuts="Enter">
+        <button type="button" className="btn-primary prc-leaf__go" disabled={!shut && !path} aria-keyshortcuts="Enter" {...leave}>
           {t.depart}
           <KeyCap>{t.keyEnter}</KeyCap>
         </button>
-        <EnterKey onEnter={go} disabled={!path} />
+        <EnterKey onEnter={leave.onClick} disabled={!shut && !path} />
         {level && (
           <Seg
             className="prc-leaf__grades"
@@ -184,7 +190,7 @@ function OpenLeaf({ id, section, platform, own, records, session, onStation }) {
             options={LEVELS.map(l => ({ key: l, label: l, current: l === own ? 'location' : undefined }))}
           />
         )}
-        <button type="button" className="gate-link prc-leaf__more" onClick={() => onStation(section, platform === 'drill' ? section.path : stop)}>
+        <button type="button" className="gate-link prc-leaf__more" {...shutProps(shut, () => onStation(section, platform === 'drill' ? section.path : stop))}>
           {MORE[platform] ? t[MORE[platform]] : t.practiceMore}<ChevronIcon direction="right" size={16} />
         </button>
       </div>
@@ -246,11 +252,13 @@ function useNextRun(platform, level, session) {
  *  the gate: pressed, it opens that leaf. */
 export function GateMission({ sections, onOpen }) {
   const { t } = useLang()
+  const doors = useDoors()
   const day = useMissions()?.day
   const mission = (day?.missions ?? []).find(m => !m.done && sections.some(s => platformOf(s.path) === missionPlatform(m)))
   if (!mission) return null
+  const to = `/practice/${missionPlatform(mission)}`
   return (
-    <button type="button" className="prc-mission" onClick={() => onOpen(`/practice/${missionPlatform(mission)}`)}>
+    <button type="button" className="prc-mission" {...shutProps(doors(to), () => onOpen(to))}>
       <span className="prc-mission__cap">{t.practiceMission}</span>
       <span className="prc-mission__what">{t.msnLabel[mission.kind]?.(mission)}</span>
       <b className="prc-mission__pays">{rewardText(mission)}</b>

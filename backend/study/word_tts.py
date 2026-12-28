@@ -291,13 +291,14 @@ def deck_words(levels) -> list[Word]:
     return list(words)
 
 
-def clip_for(text: str, written: str | None = None) -> str:
+def clip_for(text: str, written: str | None = None, *, made_only: bool = False) -> str:
     """Path to the mp3 for `text`, synthesizing it if this is the first
     time anyone asked -- or if the clip on disk was made by an earlier
     voice. `written` is the word it reads, for its accent; one that is
     not this app's word with that reading is left out, never refused.
     Raises TTSFailed if it cannot be made, and ValueError if the text is
-    not something this app says."""
+    not something this app says, or, `made_only`, if nobody has asked for
+    it yet: what a phone packs ahead (plan 374) never makes a clip."""
     form = speakable(text)
     if not form:
         raise ValueError(f"not a reading this app teaches: {text!r}")
@@ -307,6 +308,8 @@ def clip_for(text: str, written: str | None = None) -> str:
     path = clip_path(form, written)
     if is_current(path):
         return path
+    if made_only:
+        raise ValueError(f"no clip made yet: {text!r}")
 
     with engine.place_in_line(), _lock_for(path):
         if is_current(path):

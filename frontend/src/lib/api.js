@@ -27,8 +27,10 @@ import { supabase } from './supabase'
 // the name every backend caller imports.
 export { api } from './origin'
 import { api } from './origin'
+import { noAnswer } from './heldSession'
 import { reportApiFailure } from './apiFailure'
 import { releaseNotice } from '../stores/releaseNotice'
+import { markStoodIn, standIn } from './standIn'
 
 // ── 401 recovery ──────────────────────────────────────────────
 // A session the backend rejects used to be invisible: supabase-js
@@ -61,6 +63,10 @@ function recoverAuth() {
         return
       }
       const { data, error } = await supabase.auth.refreshSession()
+      // The line went between the refusal and this (plan 374): the
+      // session is not the broken part, and signing out over it would
+      // empty the device of the days it keeps.
+      if (noAnswer(error)) return
       if (error || !data?.session) {
         // 'local' on purpose: this device's session is the broken
         // one; the default 'global' would also revoke the user's
@@ -85,15 +91,24 @@ function isAbort(err) {
   return err?.name === 'AbortError'
 }
 
+// The web's proxy answering for a server that is not there: a restart, a
+// deploy, an outage.
+const isAway = response => response.status === 502 || response.status === 504
+
 async function send(path, init) {
   let response
   try {
     response = await fetch(api(path), init)
   } catch (err) {
-    if (!isAbort(err)) reportApiFailure(path, 0)
+    if (!isAbort(err)) {
+      reportApiFailure(path, 0)
+      standIn()?.unheard()
+    }
     throw err
   }
   if (response.status >= 500) reportApiFailure(path, response.status)
+  if (isAway(response)) standIn()?.unheard()
+  else standIn()?.heard()
   // 工事 — whether a release is announced rides on every answer (plan 265).
   releaseNotice.seen(response)
   return response
@@ -122,7 +137,7 @@ function wait(ms, signal) {
   })
 }
 
-export async function apiFetch(path, session, options = {}) {
+async function fetchFromServer(path, session, options) {
   const headers = {
     'Content-Type': 'application/json',
     ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
@@ -138,6 +153,45 @@ export async function apiFetch(path, session, options = {}) {
   // sessionless call is the endpoint doing its job.
   if (response.status === 401 && session) recoverAuth()
   return response
+}
+
+// ── 離線 — the device answers when the server does not (plan 374) ──
+// lib/offline.js registers what it can say (lib/standIn.js). Asked first
+// while the server is known to be out of reach, then whenever a request
+// it could answer came back with nothing, or has kept the learner waiting
+// this long. Everything else is the server's alone, as it always was.
+const PATIENCE_MS = 7000
+
+export async function apiFetch(path, session, options = {}) {
+  const device = standIn()
+  const method = (options.method ?? 'GET').toUpperCase()
+  if (!device?.covers(path, method)) return fetchFromServer(path, session, options)
+  const ready = await device.before(path, session, options)
+  if (ready) return ready
+  const asked = fetchFromServer(path, session, options)
+  let late = null
+  const patience = new Promise(resolve => { late = setTimeout(() => resolve(null), PATIENCE_MS) })
+  try {
+    const first = await Promise.race([asked, patience])
+    if (first && !isAway(first)) {
+      device.landed(path, session, method, first)
+      return first
+    }
+    const local = await device.instead(path, session, options)
+    if (!local) return first ?? await asked
+    // Still on its way: whoever asked has moved on. It says that the
+    // server is back when it lands, and is kept for the next time.
+    if (!first) device.unheard()
+    asked.then(answer => { if (!isAway(answer)) device.landed(path, session, method, answer) }, () => {})
+    return local
+  } catch (err) {
+    if (options.signal?.aborted) throw err
+    const local = await device.instead(path, session, options)
+    if (local) return local
+    throw err
+  } finally {
+    clearTimeout(late)
+  }
 }
 
 // ── Error-aware JSON fetch ────────────────────────────────────
@@ -181,7 +235,7 @@ export class ApiError extends Error {
 
 async function readJson(response) {
   try {
-    return await response.json()
+    return markStoodIn(response, await response.json())
   } catch {
     return null
   }

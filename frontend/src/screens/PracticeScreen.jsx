@@ -191,6 +191,7 @@ function Platforms({ platforms, grade, session, onDepart }) {
           title={`${ride.platform === 'shadowing' ? t.speakingShadow : rideSection.title} · ${ride.grade}`}
           at={ride.rec.last}
           facts={[t.practiceDone[UNIT[ride.platform]](ride.rec.done)]}
+          door={runAt(ride.platform, ride.grade)}
           onClick={() => boardRun(runAt(ride.platform, ride.grade))}
         />
       )}

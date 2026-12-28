@@ -28,7 +28,7 @@ import { carsFor, rungFor } from '../../domain/cars'
 // the foot, side by side.
 
 // Rendered only on the desk, by the screens that own a line.
-export function LinePlatforms({ source, deck, card, modes, onSelect, door = null }) {
+export function LinePlatforms({ source, deck, card, modes, at, onSelect, door = null }) {
   const [boxRef, width] = useBoxWidth(true)
   const cars = modes.filter(m => m.key !== FAST_REVIEW).map(m => ({
     ...m,
@@ -39,10 +39,10 @@ export function LinePlatforms({ source, deck, card, modes, onSelect, door = null
   const { cols, lead } = carsFor(cars.length, width)
   return (
     <div className="desk-platforms" ref={boxRef} style={{ '--cars': cols, '--lead': lead }}>
-      <ModeSelector modes={cars} onSelect={onSelect} />
+      <ModeSelector at={at} modes={cars} onSelect={onSelect} />
       {(review.length > 0 || door) && (
         <div className="desk-platforms__foot">
-          {review.length > 0 && <ModeSelector modes={review} onSelect={onSelect} />}
+          {review.length > 0 && <ModeSelector at={at} modes={review} onSelect={onSelect} />}
           {door}
         </div>
       )}

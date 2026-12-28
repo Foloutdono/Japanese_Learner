@@ -4495,7 +4495,8 @@ textarea:focus-visible {
   font-size: var(--fs-body);
 }
 
-/* ── 掲示 — the docked note: 運休 (offline) and ダイヤ改正 (update) ──
+/* ── 掲示 — the docked note: 運休 (a door that needs a connection) and
+   ダイヤ改正 (update) ──
    One object, drawn by components/ui/UpdateToast.jsx: a sumi strip on
    the bottom edge — above the level bar on a phone — with the panel
    inks, one line, and at most two quiet actions. It sits under the
@@ -4826,8 +4827,9 @@ textarea:focus-visible {
 .hud__st--onTime { --st-ink: var(--st-ok); }
 .hud__st--slightlyBehind { --st-ink: var(--st-warn); }
 .hud__st--delayed,
-.hud__st--suspended,
-.hud__st--offline { --st-ink: var(--st-bad); }
+.hud__st--suspended { --st-ink: var(--st-bad); }
+/* No connection is not a fault (plan 374): the bar's own ink, softer. */
+.hud__st--offline { --st-ink: color-mix(in srgb, var(--text-on-panel) 78%, transparent); }
 .hud__goal,
 .hud__pass {
   display: flex;
@@ -8851,8 +8853,8 @@ textarea:focus-visible {
 .pcb__track i { display: block; width: calc(var(--pcb-xp, 0) * 100%); height: 100%; border-radius: inherit; background: var(--pcb-fill); }
 .pcb__lamp { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border-radius: var(--r-pill); background: var(--pcb-ahead); vertical-align: 1px; }
 .pcb__lamp--slightlyBehind,
-.pcb__lamp--delayed,
-.pcb__lamp--offline { background: var(--pcb-late); }
+.pcb__lamp--delayed { background: var(--pcb-late); }
+.pcb__lamp--offline,
 .pcb__lamp--none,
 .pcb__lamp--suspended { background: var(--pcb-rule); }
 /* The journey's figure (plan 174): the drift in days, signed, in the
@@ -10903,6 +10905,10 @@ textarea:focus-visible {
 .plate__head > * { position: relative; }
 .plate__head:hover,
 .plate__head:focus-visible { filter: none; }
+/* What needs a connection while there is none (plan 374,
+   hooks/useDoors.js): dimmed where it stands and still pressed, since the
+   press says why. A plate dims as the off-route one does, below. */
+[data-shut]:not(.plate__head) { opacity: 0.5; }
 /* A line the learner chose not to ride (core/lines.py) hangs after the
    others, its name in the soft ink and its roundel and stripe faded,
    with "Off your route" under the name where the shelf prints its
@@ -40559,8 +40565,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-pass__st > .desk-pass__fig:last-child { flex-direction: column; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0; }
   .desk-pass__st--slightlyBehind { --st-ink: var(--warning); }
   .desk-pass__st--delayed,
-  .desk-pass__st--suspended,
-  .desk-pass__st--offline { --st-ink: var(--danger); }
+  .desk-pass__st--suspended { --st-ink: var(--danger); }
+  /* No connection is not a fault (plan 374): the page's own ink, softer. */
+  .desk-pass__st--offline { --st-ink: var(--text-secondary); }
   .desk-pass__lamp { flex: none; width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--st-ink); }
   /* What the card went back with: the balance glints once. */
   .desk-pass__landed {

@@ -28,7 +28,7 @@ vi.mock('./lib/api', async o => ({
   }),
 }))
 vi.mock('./lib/audio', async o => ({ ...(await o()), playClick: vi.fn(), playUi: vi.fn(), playCorrect: vi.fn(), playWrong: vi.fn(), playArrival: vi.fn(), playAnnouncement: vi.fn() }))
-vi.mock('./lib/audio/word', () => ({ loadWord: vi.fn(async () => null), playWord: vi.fn(async () => false) }))
+vi.mock('./lib/audio/word', async o => ({ ...(await o()), loadWord: vi.fn(async () => null), playWord: vi.fn(async () => false) }))
 vi.mock('./stores/duels', () => ({ useDuels: () => ({ data: null }), refreshDuels: vi.fn() }))
 let records = null
 vi.mock('./stores/gameRecords', () => ({ useGameRecords: () => records, forgetGameRecords: vi.fn() }))

@@ -22,6 +22,7 @@ import { Plate, DueChip } from '../components/station/LinePlate'
 import { GateResume } from '../components/station/GateResume'
 import { LineSheet, StopRecord } from '../components/learn/LineSheet'
 import { useDesk } from '../hooks/useDesk'
+import { shutProps, useDoors } from '../hooks/useDoors'
 import { Guide } from '../components/guide/Guide'
 import { DecksLine, LineLeaves } from '../components/learn/LineLeaves'
 import { DeskHead } from '../components/chrome/DeskHead'
@@ -207,6 +208,7 @@ export default function LearnScreen({ session }) {
           title={<>{rideSection.title} · <span lang={ride.line === 'kana' ? 'ja' : undefined}>{stopLabel(ride.line, ride.stop)}</span></>}
           at={profile.learnRide.at}
           facts={[modeLabel(t, ride.mode)]}
+          door={ride.path}
           onClick={() => boardRun(ride.path)}
         />
       )}
@@ -269,6 +271,7 @@ function Shelf({ section, decks, today, onDepart }) {
   const { t } = useLang()
   const uid = useId()
   const navigate = useNavigate()
+  const shut = useDoors()('/learn/decks')
   const due = dueByDeck(today)
   const shown = (decks ?? []).slice(0, SHELF)
   const more = (decks?.length ?? 0) > shown.length
@@ -290,10 +293,10 @@ function Shelf({ section, decks, today, onDepart }) {
         </div>
       )}
       <div className="lrn-shelf__doors">
-        <button type="button" className="lrn-shelf__door" onClick={() => navigate('/learn/decks', { state: { create: true } })}>
+        <button type="button" className="lrn-shelf__door" {...shutProps(shut, () => navigate('/learn/decks', { state: { create: true } }))}>
           ＋ {t.newDeck}
         </button>
-        <button type="button" className="lrn-shelf__door" onClick={() => onDepart(section, more ? '/learn/decks' : '/learn/decks/library')}>
+        <button type="button" className="lrn-shelf__door" {...shutProps(shut, () => onDepart(section, more ? '/learn/decks' : '/learn/decks/library'))}>
           {more ? t.learnAllDecks(decks.length) : t.library} ›
         </button>
       </div>
@@ -317,6 +320,7 @@ function BasicsPlate({ section, at, onDepart }) {
       className="plate--basics plate--fold"
       meta={<>{t.basicsUnit(at.unit, at.of)} · <span lang="ja">{at.jp}</span></>}
       fill={here?.total ? here.met / here.total : 0}
+      door={`/learn/basics/${at.id}`}
       onClick={() => onDepart(`/learn/basics/${at.id}`)}
     />
   )

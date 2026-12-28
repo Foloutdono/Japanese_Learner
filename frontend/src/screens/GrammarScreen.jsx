@@ -17,6 +17,7 @@ import { Loading } from '../components/ui/Loading'
 import { dialogOpen } from '../lib/dialogOpen'
 import { MODES as STUDY_MODES, FAST_REVIEW, modePickerEntries } from '../domain/studyModes'
 import { useDesk } from '../hooks/useDesk'
+import { shutProps, useDoors } from '../hooks/useDoors'
 import { StationSplit, LevelRedirect } from '../components/selection/StationSplit'
 import { LineStation } from '../components/selection/LineStation'
 import { LinePlatforms } from '../components/selection/LinePlatforms'
@@ -49,6 +50,7 @@ export default function GrammarScreen({ session }) {
   const [sp, setSp] = useSearchParams()
   const [index, setIndex] = useState(null)
   const desk = useDesk()
+  const doors = useDoors()
   const samples = useStationSamples('grammar', desk && Boolean(level))
 
   const MODES = modePickerEntries(t, 'grammar')
@@ -170,6 +172,7 @@ export default function GrammarScreen({ session }) {
           line={<LevelSelector source="grammar" selected={level} linkTo={lvl => `/learn/grammar/${lvl}`} across />}
         >
           <LinePlatforms
+            at={`/learn/grammar/${level}`}
             source="grammar"
             deck={level}
             card={samples?.[level]?.card}
@@ -230,9 +233,9 @@ export default function GrammarScreen({ session }) {
       {/* The station opens on the ladder (plan 194): the gate boards it,
           the other platforms stay under it, for practice of one's own. */}
       {offered.some(m => m.key === LADDER) && (
-        <GateButton label={t.glLadderBoard} onClick={() => board(() => run(LADDER))} data-action="ladder" />
+        <GateButton label={t.glLadderBoard} data-action="ladder" {...shutProps(doors(`/learn/grammar/${level}/${LADDER}`), () => board(() => run(LADDER)))} />
       )}
-      <ModeSelector modes={offered.filter(m => m.key !== LADDER)} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+      <ModeSelector at={`/learn/grammar/${level}`} modes={offered.filter(m => m.key !== LADDER)} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
       {sheet}
     </SelectionScreen>
   )

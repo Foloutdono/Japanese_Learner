@@ -36,8 +36,9 @@ _CACHE_FOREVER = "public, max-age=31536000, immutable"
 
 @router.get("/api/tts")
 def study_audio(text: str = Query(min_length=1, max_length=64),
-                v: str | None = Query(default=None, max_length=16)):  # noqa: ARG001 -- cache key only
-    return _clip(text)
+                v: str | None = Query(default=None, max_length=16),  # noqa: ARG001 -- cache key only
+                made: bool = False):
+    return _clip(text, made=made)
 
 
 # A word with its kanji (`written`), which its pitch accent is read from
@@ -49,13 +50,17 @@ def study_audio(text: str = Query(min_length=1, max_length=64),
 @router.get("/api/tts/word")
 def word_audio(text: str = Query(min_length=1, max_length=64),
                written: str = Query(min_length=1, max_length=64),
-               v: str | None = Query(default=None, max_length=16)):  # noqa: ARG001 -- cache key only
-    return _clip(text, written)
+               v: str | None = Query(default=None, max_length=16),  # noqa: ARG001 -- cache key only
+               made: bool = False):
+    return _clip(text, written, made=made)
 
 
-def _clip(text: str, written: str | None = None) -> FileResponse:
+# `made` asks for a clip only if somebody has already had it made: what a
+# phone packs for the days without a connection (plan 374) asks for a
+# week's words at once, and must not queue them all on the voice engine.
+def _clip(text: str, written: str | None = None, made: bool = False) -> FileResponse:
     try:
-        path = clip_for(text, written)
+        path = clip_for(text, written, made_only=made)
     except ValueError:
         # Not a reading this app teaches. 404 rather than 400: the
         # caller asked for a clip that does not exist, and the client
@@ -76,10 +81,11 @@ def _clip(text: str, written: str | None = None) -> FileResponse:
 @router.get("/api/grammar/audio")
 def grammar_audio(text: str = Query(min_length=1, max_length=120),  # a Tatoeba sentence runs to 103
                   who: str = Query(default="reader", pattern="^(reader|them|me)$"),
-                  v: str | None = Query(default=None, max_length=16)):  # noqa: ARG001 -- cache key only
+                  v: str | None = Query(default=None, max_length=16),  # noqa: ARG001 -- cache key only
+                  made: bool = False):
     from study import grammar_audio as lines
     try:
-        path = lines.clip_for(text, who)
+        path = lines.clip_for(text, who, made_only=made)
     except ValueError:
         raise HTTPException(status_code=404, detail="no such line in the tours")
     except TTSFailed as e:

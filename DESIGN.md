@@ -2512,6 +2512,17 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   width, its y in px), and a short frame draws it shorter (`--ys`) before
   anything scrolls. A pick is the pass's gold: its road, its ring, a wash
   under it with the gold a rung deeper as ink on it.
+- **With no connection nothing is added to a screen** (plan 374, the
+  owner's pick A, "the quiet one", of three drawn). The HUD's second line
+  says it in its own ink, with the days the device holds
+  (`Hors ligne · 7 jours`), the desk's pass the word alone: nothing is
+  wrong, so no danger ink, no strip and no icon. A door to what the device
+  has not got stands where it stood at half its strength (`[data-shut]`,
+  `hooks/useDoors.js`), and pressed it says why in the docked note
+  (`Shiritori revient avec la connexion.`); a plate keeps its slip of paper
+  and dims what is printed on it. A page reached all the same says that one
+  sentence and nothing else. The figures beside a dimmed door stay lit:
+  they are true.
 - The chrome's tokens: `--hud-h` (48px), `--tabbar-h` (50px),
   `--dock-bottom`, and the desk's `--desk-rail-w` (96px). The class map
   from the canvas to `index.css` is `docs/design/mobile/README.md`; the

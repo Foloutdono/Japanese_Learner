@@ -106,6 +106,7 @@ export default function KanaScreen() {
           line={<RouteStops stops={setStops()} here={here} selected={set} linkTo={slug => `/learn/kana/${slug}`} across />}
         >
           <LinePlatforms
+            at={`/learn/kana/${set}`}
             source="kana"
             deck={set}
             card={samples?.[set]?.card}
@@ -123,7 +124,7 @@ export default function KanaScreen() {
       sub={selectedSet.label}
       aside={<Leave to={'/learn/kana'}>{t.leaveSets}</Leave>}
     >
-      <ModeSelector modes={MODES} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+      <ModeSelector at={`/learn/kana/${set}`} modes={MODES} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
     </SelectionScreen>
   )
 }
