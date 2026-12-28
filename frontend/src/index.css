@@ -40069,7 +40069,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    /* The holder's whole width: a journey's word ("con adelanto") is
+       longer than the card is wide. */
+    width: calc(100% + 2 * var(--sp-1));
+    margin-inline: calc(-1 * var(--sp-1));
     min-height: 24px;
     padding: var(--sp-2) 0 var(--sp-1);
     border: 0;

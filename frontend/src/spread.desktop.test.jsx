@@ -341,9 +341,12 @@ describe('the card\'s details', () => {
     await settle(400)
     const figures = $$('.dict-entry__top .records > .record')
     expect(figures.map(f => f.querySelector('.record__label').textContent)).toEqual(['Précision', 'Révisions'])
-    // One row of two, across the panel.
-    const [a, b] = figures.map(f => f.getBoundingClientRect())
-    expect(b.top).toBeCloseTo(a.top, 0)
+    // One row of two, across the panel, once the page lies flat: while it
+    // turns in, its far edge stands higher than its near one.
+    await expect.poll(() => {
+      const [a, b] = figures.map(f => f.getBoundingClientRect().top)
+      return Math.abs(b - a)
+    }).toBeLessThan(0.5)
   })
 
   it('scroll the page rather than shrink the stroke sheet', async () => {

@@ -6,6 +6,13 @@ import { LangProvider } from './LangContext'
 import { DESK_QUERY } from './hooks/useDesk'
 import { DESK_PLACE_IDS } from './config/tabs'
 import './index.css'
+import '@fontsource/space-grotesk/latin-500.css'
+import '@fontsource/space-grotesk/latin-700.css'
+import '@fontsource/m-plus-rounded-1c/latin-800.css'
+import en from './locales/en'
+import es from './locales/es'
+import fr from './locales/fr'
+import id from './locales/id'
 import { contrast, groundsOf, over } from './testing/grounds'
 
 // ── 机 — the desk's chrome at its tightest (plan 113) ───────────
@@ -345,25 +352,42 @@ describe('the rail', () => {
     }
   })
 
-  it.each(['fr', 'en', 'es', 'id'])('prints a journey with no drift, its word alone, inside the rail (%s)', async lang => {
-    // Suspended (nothing done in 14 days) has no days to print, so the
-    // stub prints the word: the longest thing the foot holds.
+  it.each(['fr', 'en', 'es', 'id'].flatMap(lang => [[lang, 'alone'], [lang, 'under its days']]))('prints the journey\'s word inside the rail (%s, %s)', async (lang, where) => {
     localStorage.setItem('lang', lang)
     try {
-      journeyRef.current = { ...CONTRACT, actual14: 0 }
+      const alone = where === 'alone'
+      // Suspended (nothing done in 14 days) has no days to print, so the
+      // stub prints the word: the longest thing the foot holds.
+      journeyRef.current = alone ? { ...CONTRACT, actual14: 0 } : CONTRACT
       creditsRef.current = PURSE
       await mountShell()
       await settle()
-      expect(stub().classList.contains('desk-pass__st--suspended')).toBe(true)
+      expect(stub().classList.contains(`desk-pass__st--${alone ? 'suspended' : 'delayed'}`)).toBe(true)
       expect(stub().textContent.trim().length).toBeGreaterThan(0)
+      // In the faces a learner reads it in: without them the machine's own
+      // stands in, and DejaVu is 10px wider on "Suspendido" alone.
+      await Promise.all(['500 12px "Space Grotesk"', '700 12px "Space Grotesk"', '800 12px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f)))
+      const line = stub().querySelector(alone ? '.desk-pass__fig' : '.desk-pass__of').lastChild
+      const { hudStatus: { ahead, ...states }, hudOffline } = { en, es, fr, id }[lang]
+      // Ahead is told by its days, so its word never stands alone.
+      const words = alone ? [hudOffline, ...Object.values(states)] : [ahead, states.slightlyBehind, states.delayed]
+      expect(words).toContain(line.data)
       const r = rail().getBoundingClientRect()
-      for (const el of [stub(), purse(), card()]) {
-        const box = el.getBoundingClientRect()
-        expect.soft(el.scrollWidth, el.className).toBeLessThanOrEqual(el.clientWidth + 1)
-        expect.soft(box.left, el.className).toBeGreaterThanOrEqual(r.left)
-        expect.soft(box.right, el.className).toBeLessThanOrEqual(r.right)
+      for (const skin of ['station', 'dream']) {
+        if (skin === 'dream') document.documentElement.dataset.skin = skin
+        for (const word of words) {
+          line.data = word
+          for (const el of [stub(), purse(), card()]) {
+            const what = `${skin}, ${word}: ${el.className}`
+            const box = el.getBoundingClientRect()
+            expect.soft(el.scrollWidth, what).toBeLessThanOrEqual(el.clientWidth)
+            expect.soft(box.left, what).toBeGreaterThanOrEqual(r.left)
+            expect.soft(box.right, what).toBeLessThanOrEqual(r.right)
+          }
+        }
       }
     } finally {
+      delete document.documentElement.dataset.skin
       localStorage.removeItem('lang')
     }
   })
