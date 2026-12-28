@@ -47,7 +47,7 @@ try { sessionStorage.removeItem('jp-bundle-reload') } catch { /* private mode */
 guardDom()
 
 // With no connection the device answers for the server what it can (plan
-// 369), from the first request on.
+// 371), from the first request on.
 installOffline()
 
 // The style index.html put on before the first paint (plan 360) asks for

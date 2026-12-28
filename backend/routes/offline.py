@@ -1,7 +1,7 @@
 """離線 -- the coming days, made ahead for a phone with no connection
-(plan 369).
+(plan 371).
 
-Two requests, asked in the background while there is a connection:
+Three requests, asked in the background while there is a connection:
 
   GET  /api/offline/pack    what the coming days hold: every review due
                             over them with its scheduler state, and each
@@ -13,17 +13,21 @@ Two requests, asked in the background while there is a connection:
                             miss, Construire's right answers, the ladder's
                             next exercises). The device keeps them, so a
                             day later it asks only for the new ones.
+  GET  /api/offline/games   a few deals of the solo games that need no
+                            dictionary, at one level.
 
 Nothing is written here. The answers come back through the routes they
-always do, dated (core/answers.py), and a day finished through POST
-/api/today/clear.
+always do, dated (core/answers.py), a day finished through POST
+/api/today/clear, a game through its own /done.
 """
 import copy
 import logging
+import random
 from collections import OrderedDict, defaultdict
 from datetime import datetime, timedelta, timezone
+from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
 from core import learner_card_contents, learner_modes, review_plan
@@ -31,12 +35,13 @@ from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed
 from core.pace import resolve_pace
 from core.srs_instance import srs
 from core.user_level import resolve_level
+from routes import games as solo
 from routes import today
 from routes.grammar import _build_ladder_card
 from srs import ladder
 from srs import xp as xp_math
 from srs.models import CardState
-from study import card_index, daily_queue, grammar_ladder, offline_pack, review_cap
+from study import card_index, daily_queue, games, grammar_ladder, offline_pack, review_cap
 from study.card_extras import extras_for, help_for, lang_of
 from study.modes import GRAMMAR, MODES
 from translations import spoken
@@ -259,3 +264,23 @@ def post_cards(payload: PackCards, user_id: str = Depends(get_user_id)):
         "extras": extras_for(ids, chosen, lang_of(lang)) if any(chosen.values()) else {},
         "help": help_for(ids, lang_of(lang)),
     }
+
+
+# ── The games ─────────────────────────────────────────────────────────
+
+@router.get("/api/offline/games")
+def get_games(
+    level: Literal["N5", "N4", "N3", "N2", "N1"],
+    lang: str = Query("en", max_length=8),
+    user_id: str = Depends(get_user_id),
+):
+    """offline_pack.DEALS deals of each game a device plays by itself, at
+    one level: what /api/games/{game}/{level} deals, on the learner's own
+    words. No game is started by it, so none is counted."""
+    words, kanji = solo._met(user_id, "karuta", level), solo._met(user_id, "pieces", level)
+    rng = random.Random()
+    return {"games": {
+        game: [games.deal(game, level, spoken(lang), kanji if game == "pieces" else words, rng)
+               for _ in range(offline_pack.DEALS)]
+        for game in games.OFFLINE if level in games.OFFERED[game]
+    }}

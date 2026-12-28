@@ -43,7 +43,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # boot_ms is why render.yaml carries `plan: starter`; it is the
     # before/after of that line.
     # `offline`: opened on what the device keeps, the server out of reach
-    # (plan 369).
+    # (plan 371).
     "app_open":       frozenset({"boot_ms", "cold", "platform", "standalone", "offline"}),
     "boot_timeout":   frozenset({"waited_ms", "reason"}),
 
@@ -370,7 +370,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # (plan 368, frontend lib/outbox.js): `n` that landed, `already` of
     # those the server had, `dropped` for the ones let go (refused, or
     # past core/answers.LATE_MAX_S), `mins` the longest wait, `days` the
-    # days finished meanwhile (plan 369). Never which cards.
+    # days finished meanwhile (plan 371). Never which cards.
     "reviews_resent": frozenset({"n", "already", "dropped", "mins", "days"}),
     "install_prompt": frozenset({"outcome"}),
 

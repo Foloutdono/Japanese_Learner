@@ -1,4 +1,4 @@
-"""離線 — the days a device studies with no connection (plan 369).
+"""離線 — the days a device studies with no connection (plan 371).
 
 GET /api/offline/pack is what the coming days hold and POST
 /api/offline/cards the cards themselves; frontend domain/pack.js deals a
@@ -23,7 +23,7 @@ from routes import offline
 from routes.account import delete_user_rows
 from srs import ladder
 from srs import xp as xp_math
-from study import offline_pack
+from study import games, offline_pack
 
 F2B = "vocab.flashcard.f2b"
 WATER, TUESDAY = "vocab_N5_水_みず", "vocab_N5_火曜日_かようび"
@@ -248,3 +248,26 @@ def test_a_clip_nobody_made_is_not_made_for_a_pack(http, monkeypatch, path):
     from study import voice_engine
     monkeypatch.setattr(voice_engine, "synthesize", lambda *a, **k: pytest.fail("a pack asked for a voice"), raising=False)
     assert http.get(path).status_code in (400, 404)
+
+
+# ── The games ─────────────────────────────────────────────────
+
+@pytest.mark.parametrize("level", ["N5", "N3"])
+def test_the_games_a_device_plays_are_dealt_ahead(http, learner, level):
+    got = http.get(f"/api/offline/games?level={level}&lang=fr")
+    assert got.status_code == 200, got.text
+    dealt = got.json()["games"]
+    assert set(dealt) == {g for g in games.OFFLINE if level in games.OFFERED[g]}
+    for game, deals in dealt.items():
+        assert len(deals) == offline_pack.DEALS
+        assert set(deals[0]) == set(http.get(f"/api/games/{game}/{level}?lang=fr").json())
+        assert len({str(d) for d in deals}) == len(deals), f"{game}: the same deal twice"
+
+
+def test_dealing_ahead_starts_no_game(http, learner):
+    http.get("/api/offline/games?level=N5&lang=fr")
+    assert _sql("SELECT COUNT(*) FROM event_log WHERE user_id = %s AND name = 'game_start'", learner) == [(0,)]
+
+
+def test_a_level_the_course_has_not_is_refused(http, learner):
+    assert http.get("/api/offline/games?level=N6").status_code == 422

@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { gateBeside } from '../../config/tabs'
 import { useGateSwipe } from '../../hooks/useGateSwipe'
@@ -9,6 +9,7 @@ import { useDesk } from '../../hooks/useDesk'
 import { Hud } from './Hud'
 import { TabBar } from './TabBar'
 import { DeskRail } from './DeskRail'
+import { Reached } from './Reached'
 import { useChrome } from './useChrome'
 import { useChromeArriving, useChromeAwayState, useStaged } from '../../stores/stage'
 
@@ -110,7 +111,7 @@ export function Shell() {
           if (e.target === e.currentTarget) e.currentTarget.removeAttribute('data-pull')
         }}
       >
-        <Outlet />
+        <Reached />
       </div>
       {desk || staged ? null : <TabBar away={away} arrive={arriving} />}
     </div>
@@ -122,7 +123,7 @@ export function StageFrame() {
   return (
     <div className="phone phone--stage">
       <SkipLink />
-      <Outlet />
+      <Reached stage />
     </div>
   )
 }

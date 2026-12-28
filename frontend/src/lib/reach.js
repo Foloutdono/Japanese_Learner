@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { api } from './origin'
 
-// ── Is the server there? (plan 369) ─────────────────────────────────
+// ── Is the server there? (plan 371) ─────────────────────────────────
 // navigator.onLine says only that a route exists: a hotel's wifi, a
 // tunnel's dead 4G and a server restarting all read "online". So the
 // app's own requests say it (lib/api.js): one that got no answer puts the
@@ -25,6 +25,11 @@ const offline = () => typeof navigator !== 'undefined' && navigator.onLine === f
 
 /** The server cannot be reached, as far as this device knows. */
 export const isOut = () => silent || offline()
+
+// How many times the server has answered, so a page can tell whether it has
+// had anything since it was opened (components/chrome/Reached.jsx).
+let answers = 0
+export const heardTimes = () => answers
 
 let was = isOut()
 function moved() {
@@ -71,6 +76,7 @@ export async function ask() {
 
 /** The server answered. */
 export function heard() {
+  answers += 1
   silent = false
   lying = typeof navigator !== 'undefined' && navigator.onLine === false
   asks = 0

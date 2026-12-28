@@ -140,7 +140,7 @@ describe('an answer just given', () => {
     expect(parkedPairs().at(-1).card_id).toBe('last')
   })
 
-  it('waits at once when the server is known to be out of reach (plan 369)', async () => {
+  it('waits at once when the server is known to be out of reach (plan 371)', async () => {
     reach.out = true
     expect((await give('a')).e).toBeTruthy()
     expect(apiFetch).not.toHaveBeenCalled()
@@ -162,7 +162,7 @@ describe('the answers that wait', () => {
   it('go oldest first, each with its own key and its own age, and are counted', async () => {
     await offline()
     apiFetch.mockResolvedValueOnce(ok({ already: true })).mockResolvedValue(ok({ credits: { balance: 3 } }))
-    expect(await flushOutbox(AIKO)).toEqual({ sent: 3, already: 1, dropped: 0, days: 0, credits: { balance: 3 } })
+    expect(await flushOutbox(AIKO)).toEqual({ sent: 3, answers: 3, already: 1, dropped: 0, days: 0, credits: { balance: 3 } })
     const calls = [0, 1, 2].map(sent)
     expect(calls.map(c => c.body.card_id)).toEqual(['a', 'b', 'c'])
     expect(new Set(calls.map(c => c.key)).size).toBe(3)
@@ -182,7 +182,7 @@ describe('the answers that wait', () => {
     expect(track).not.toHaveBeenCalled()
   })
 
-  // Plan 369: a week of them goes up three at a time, and never out of an
+  // Plan 371: a week of them goes up three at a time, and never out of an
   // order that counts.
   it('leave a few at a time: a card in its own order, a finished day after every answer before it', async () => {
     await offline(AIKO, ['a', 'b', 'a', 'c'])
@@ -199,7 +199,7 @@ describe('the answers that wait', () => {
     })
     const done = await flushOutbox(AIKO)
     expect(together).toEqual([['a', 'b'], ['a', 'c'], ['/api/today/clear'], ['d']])
-    expect(done).toMatchObject({ sent: 6, days: 1 })
+    expect(done).toMatchObject({ sent: 6, answers: 5, days: 1 })
     expect(parkedPairs()).toEqual([])
   })
 

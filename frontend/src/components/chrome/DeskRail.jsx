@@ -12,6 +12,7 @@ import { useProfileSummary } from '../../stores/profileSummary'
 import { countUse } from '../../lib/screenTrail'
 import { DeskPass } from './DeskPass'
 import { DeskMast } from './DeskMast'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { dialogOpen } from '../../lib/dialogOpen'
 import { askGuide, guideAsked, guideHeld } from '../../stores/guide'
 import { GUIDES } from '../guide/guides'
@@ -96,6 +97,7 @@ export function DeskRail() {
   const due = mainLeft(useTodaySummary().data)
   const tabs = getDeskGates(t)
   const places = getDeskPlaces(t)
+  const doors = useDoors()
   const activeLabel = tabs.find(tab => tab.id === active)?.label ?? ''
 
   const guided = Boolean(active && GUIDES[active])
@@ -198,7 +200,7 @@ export function DeskRail() {
                             className={`desk-sec${lit ? ' desk-sec--on' : ''}`}
                             aria-current={lit ? 'page' : undefined}
                             data-guide={s.guide}
-                            onClick={() => playClick()}
+                            {...shutProps(doors(s.path), () => playClick())}
                           >
                             {s.title}
                           </Link>
@@ -227,7 +229,7 @@ export function DeskRail() {
                   // for the places' rows they stand as a row of pictograms.
                   title={p.title}
                   aria-label={p.title}
-                  onClick={() => playClick()}
+                  {...shutProps(doors(p.path), () => playClick())}
                 >
                   <span className="desk-gate__ico"><GateIcon id={p.id} size={GLYPH} /></span>
                   <span className="desk-gate__label">{p.title}</span>

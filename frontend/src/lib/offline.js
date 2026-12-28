@@ -1,16 +1,20 @@
-import { keepAnswer, lastAnswer, isKept, ownKept, sweepKept } from './device/kept'
+import { apiFetch } from './api'
+import { keepAnswer, lastAnswer, isKept, moveKept, ownKept, sweepKept } from './device/kept'
 import { hasBacklog, hasWaiting, park } from './outbox'
 import { heard, isOut, onReach, unheard } from './reach'
 import { resendReviews, reviewsSettled } from './reviews'
 import { localResponse, setStandIn } from './standIn'
+import { GATE_PATHS, STORE_PATHS } from './warm'
+import { returned, shutDoor } from '../stores/offlineWords'
 import {
-  dealCards, dealSection, isReady, noteClear, ownPack, packed, packedBuild, packedExtras, packIsOld, peekPack, syncPack,
+  dealCards, dealGame, dealSection, isReady, noteClear, ownPack, packed, packedBuild, packedExtras, packIsOld, peekPack, syncPack,
 } from '../stores/pack'
 import { clearFrom, gateFrom, staleIn, statsFrom } from '../domain/pack'
 import { checkBuild } from '../domain/buildCheck'
+import { finished } from '../domain/games'
 import { parseQuota } from '../domain/lanes'
 
-// ── 離線 — the app with no connection (plan 369) ─────────────────────
+// ── 離線 — the app with no connection (plan 371) ─────────────────────
 // With a connection nothing here changes what the app does: the server
 // answers, and the device keeps a copy. When the server cannot be
 // reached, the same requests are answered here, in the same shapes, so no
@@ -81,6 +85,29 @@ const CARD = {
     checkBuild(await packedBuild(body.raw_id, body.key), body.answers ?? [])),
 }
 
+// A solo game (stores/gameDeals.js): dealt from here when the server is
+// away, and its figure sent once it is back. Its best is moved meanwhile
+// where the plates read it.
+const GAME = /^\/api\/games\/([a-z]+)\/(N[1-5])(\/done)?(?:\?|$)/
+
+const gameIn = (path, method) => {
+  const [, game, level, done] = GAME.exec(path) ?? []
+  return game && Boolean(done) === (method === 'POST') ? { game, level, done: Boolean(done) } : null
+}
+
+async function fromGame({ game, level, done }, path, session, options) {
+  await packed()
+  if (!done) {
+    const deal = await dealGame(game, level)
+    return deal && localResponse(deal)
+  }
+  const body = JSON.parse(options.body)
+  park(session.user.id, path, body)
+  const { records, said } = finished((await last(session.user.id, STORE_PATHS.games))?.records, game, level, body.score)
+  moveKept(STORE_PATHS.games, { records })
+  return localResponse(said)
+}
+
 const nameOf = (path, method) => `${method} ${path.split('?')[0]}`
 
 async function fromPack(table, path, session, options, method) {
@@ -102,6 +129,8 @@ async function instead(path, session, options) {
   const method = methodOf(options)
   if (!session?.user?.id || isOutbox(options)) return null
   try {
+    const played = gameIn(path, method)
+    if (played) return await fromGame(played, path, session, options)
     const said = await fromPack({ ...DAY, ...CARD }, path, session, options, method)
     if (said) return said
     if (method !== 'GET' || !isKept(path)) return null
@@ -113,7 +142,8 @@ async function instead(path, session, options) {
 }
 
 const device = {
-  covers: (path, method) => (method === 'GET' && isKept(path)) || `${nameOf(path, method)}` in DAY || nameOf(path, method) in CARD,
+  covers: (path, method) => (
+    (method === 'GET' && isKept(path)) || nameOf(path, method) in DAY || nameOf(path, method) in CARD || Boolean(gameIn(path, method))),
   before(path, session, options) {
     if (isOut()) return instead(path, session, options)
     const method = methodOf(options)
@@ -145,11 +175,30 @@ const metered = () => {
   return Boolean(line?.saveData) || line?.type === 'cellular'
 }
 
+// What the gates and their pages open on, asked once a day so that one
+// never opened with a connection opens without: lib/warm.js asks a part of
+// these from Today, and any asked since is not asked again.
+const gatesFor = lang => [
+  STORE_PATHS.stats, '/api/stats/report', STORE_PATHS.games, STORE_PATHS.agenda, STORE_PATHS.record, STORE_PATHS.journey,
+  '/api/recap?period=week&back=0', '/api/recap?period=month&back=0',
+  GATE_PATHS.decks, GATE_PATHS.board, GATE_PATHS.week, GATE_PATHS.catalogue(lang), GATE_PATHS.radicals,
+]
+const GATE_KEEP_MS = 20 * 3_600_000
+
+const askGates = (session, lang) => async here => {
+  for (const path of gatesFor(lang)) {
+    if (!here()) return
+    if (Date.now() - ((await lastAnswer(session.user.id, path))?.at ?? 0) < GATE_KEEP_MS) continue
+    // One after the other, so the screen's own requests have the room.
+    await apiFetch(path, session).catch(() => {})
+  }
+}
+
 /** Make the coming days again now: what Réglages asks for. */
-export async function packNow(session, options) {
+export async function packNow(session, lang) {
   await reviewsSettled()
   if (isOut() || hasWaiting(session?.user?.id)) return false
-  return syncPack(session, options)
+  return syncPack(session, { gates: askGates(session, lang) })
 }
 
 /** Keep the coming days on the device for as long as the learner is here
@@ -172,7 +221,7 @@ export function watchOffline(sessionOf, langOf, { onBack } = {}) {
     if (!rested || !packIsOld(now, OLD_MS) || (askedAt && now - askedAt < SOON_MS) || hasWaiting(userId)) return
     askedAt = now
     await reviewsSettled()
-    if (live) syncPack(session, { files: !metered() })
+    if (live) syncPack(session, { files: !metered(), gates: askGates(session, langOf()) })
   }
   const first = setTimeout(async () => {
     const userId = (await sessionOf())?.user?.id
@@ -182,10 +231,15 @@ export function watchOffline(sessionOf, langOf, { onBack } = {}) {
   const timer = setInterval(look, LOOK_EVERY_MS)
   document.addEventListener('visibilitychange', look)
   const stop = onReach(async out => {
-    if (out || !live) return
+    if (!live) return
+    if (out) { returned.hush(); return }
+    shutDoor.hush()
     askedAt = 0
-    await resendReviews(await sessionOf())
-    if (live) { onBack?.(); look() }
+    const sent = await resendReviews(await sessionOf())
+    if (!live) return
+    if (sent > 0 && !isOut()) returned.say(sent)
+    onBack?.()
+    look()
   })
   return () => {
     live = false

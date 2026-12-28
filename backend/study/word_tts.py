@@ -298,7 +298,7 @@ def clip_for(text: str, written: str | None = None, *, made_only: bool = False) 
     not this app's word with that reading is left out, never refused.
     Raises TTSFailed if it cannot be made, and ValueError if the text is
     not something this app says, or, `made_only`, if nobody has asked for
-    it yet: what a phone packs ahead (plan 369) never makes a clip."""
+    it yet: what a phone packs ahead (plan 371) never makes a clip."""
     form = speakable(text)
     if not form:
         raise ValueError(f"not a reading this app teaches: {text!r}")

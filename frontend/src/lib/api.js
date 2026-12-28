@@ -63,7 +63,7 @@ function recoverAuth() {
         return
       }
       const { data, error } = await supabase.auth.refreshSession()
-      // The line went between the refusal and this (plan 369): the
+      // The line went between the refusal and this (plan 371): the
       // session is not the broken part, and signing out over it would
       // empty the device of the days it keeps.
       if (noAnswer(error)) return
@@ -155,7 +155,7 @@ async function fetchFromServer(path, session, options) {
   return response
 }
 
-// ── 離線 — the device answers when the server does not (plan 369) ──
+// ── 離線 — the device answers when the server does not (plan 371) ──
 // lib/offline.js registers what it can say (lib/standIn.js). Asked first
 // while the server is known to be out of reach, then whenever a request
 // it could answer came back with nothing, or has kept the learner waiting

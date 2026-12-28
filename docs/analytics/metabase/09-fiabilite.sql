@@ -45,7 +45,7 @@ GROUP BY 1 ORDER BY 1;
 -- title: Sans connexion, par jour
 -- display: table
 -- size: 12x6
--- description: Plan 369 : les ouvertures faites sur ce que l'appareil garde, les apprenants qui en ont eu, et les journées finies sans connexion puis annoncées au serveur. Une ouverture hors ligne n'arrive qu'au retour de la connexion, à sa date.
+-- description: Plan 371 : les ouvertures faites sur ce que l'appareil garde, les apprenants qui en ont eu, et les journées finies sans connexion puis annoncées au serveur. Une ouverture hors ligne n'arrive qu'au retour de la connexion, à sa date.
 SELECT (at AT TIME ZONE 'Europe/Paris')::date AS "Jour",
        count(*) FILTER (WHERE name = 'app_open') AS "Ouvertures hors ligne",
        count(DISTINCT user_id) FILTER (WHERE name = 'app_open') AS "Apprenants",

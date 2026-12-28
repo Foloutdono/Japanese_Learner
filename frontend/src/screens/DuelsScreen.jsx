@@ -14,6 +14,7 @@ import { FriendSheet } from '../components/pvp/FriendSheet'
 import { EloCurve, EloMove, Verdict } from '../components/pvp/parts'
 import { errorKey, hoursLeft, levelName, nameOf } from '../domain/duel'
 import { useDesk } from '../hooks/useDesk'
+import { shutProps, useDoors } from '../hooks/useDoors'
 import { SoloGames } from '../components/games/SoloGames'
 import { GAMES_PATH } from '../domain/games'
 
@@ -84,6 +85,7 @@ function Hall({ data, t, lang, go, error }) {
   const [view, setView] = useState('play')
   const fig = n => n.toLocaleString(intlLocale(lang))
   const { rating } = data
+  const shut = useDoors()('/duel/new')
   const play = [...data.live, ...data.toPlay]
   // A hall read before plan 315 has none.
   const waiting = view === 'play' ? (data.waiting ?? []) : []
@@ -92,12 +94,12 @@ function Hall({ data, t, lang, go, error }) {
     <>
       <EloHead rating={rating} t={t} lang={lang} go={go} />
       <div className="pvp-platforms">
-        <button type="button" className="pvp-platform" onClick={go.ranked}>
+        <button type="button" className="pvp-platform" {...shutProps(shut, go.ranked)}>
           <span className="pvp-platform__title">{t.pvpRanked}</span>
           <span className="pvp-platform__desc">{t.pvpRankedDesc}</span>
           <span className="pvp-platform__price">{data.prices.ranked ? t.pvpCredits(data.prices.ranked) : t.pvpIncluded}<ChevronIcon direction="right" size={14} /></span>
         </button>
-        <button type="button" className="pvp-platform" onClick={go.friend}>
+        <button type="button" className="pvp-platform" {...shutProps(shut, go.friend)}>
           <span className="pvp-platform__title">{t.pvpFriendDuel}</span>
           <span className="pvp-platform__desc">{t.pvpFriendDesc}</span>
           <span className="pvp-platform__price">{t.pvpFree}<ChevronIcon direction="right" size={14} /></span>
@@ -119,7 +121,7 @@ function Hall({ data, t, lang, go, error }) {
         {waiting.length > 0 && <p className="pvp-console__cap">{t.pvpWaitingCap}</p>}
         {waiting.map(d => <Waiting key={d.id} d={d} fig={fig} t={t} go={go} />)}
         {error && <p className="pvp-console__none pvp-error" role="alert">{t[error]}</p>}
-        <button type="button" className="pvp-console__door" onClick={go.friends}>
+        <button type="button" className="pvp-console__door" {...shutProps(shut, go.friends)}>
           <span className="pvp-console__door-name">{t.pvpFriendsTitle}</span>
           <span className="pvp-console__door-fig">{data.friends.count}{data.friends.requests > 0 && <> · <b className="pvp-console__door-req">{t.pvpRequestsN(data.friends.requests)}</b></>}</span>
           <ChevronIcon direction="right" size={15} />
@@ -138,6 +140,7 @@ function Hall({ data, t, lang, go, error }) {
 
 /** One duel in the console: who, what it stands at, the way in. */
 function Row({ d, view, fig, t, go }) {
+  const shut = useDoors()('/duel/new')
   const waitingRun = d.against === 'open' && d.who == null
   const who = waitingRun ? t.pvpRanked : nameOf(d.who, t)
   let what
@@ -162,12 +165,12 @@ function Row({ d, view, fig, t, go }) {
         <b className="pvp-console__who">{who}</b>
         <span className="pvp-console__what">{what}</span>
       </span>
-      {view === 'play' && <button type="button" className="btn-secondary pvp-console__go" onClick={() => go.duel(d.id)}>{d.mode === 'live' ? t.pvpEnter : t.pvpPlay}</button>}
+      {view === 'play' && <button type="button" className="btn-secondary pvp-console__go" {...shutProps(shut, () => go.duel(d.id))}>{d.mode === 'live' ? t.pvpEnter : t.pvpPlay}</button>}
       {view === 'running' && (d.running || d.status !== 'open') && (
-        <button type="button" className="btn-secondary pvp-console__go" onClick={() => go.duel(d.id)}>{d.running ? t.pvpResume : t.pvpOpen}</button>
+        <button type="button" className="btn-secondary pvp-console__go" {...shutProps(shut, () => go.duel(d.id))}>{d.running ? t.pvpResume : t.pvpOpen}</button>
       )}
       {view === 'done' && d.outcome && (
-        <button type="button" className="pvp-console__end" onClick={() => go.duel(d.id)}>
+        <button type="button" className="pvp-console__end" {...shutProps(shut, () => go.duel(d.id))}>
           <Verdict outcome={d.outcome} t={t} />
           <EloMove elo={d.elo} t={t} />
         </button>
@@ -179,6 +182,7 @@ function Row({ d, view, fig, t, go }) {
 /** A stranger's run waiting for an opponent (plan 315): who ran it,
  *  their Elo, how long it waits, and the seat. Never its score. */
 function Waiting({ d, fig, t, go }) {
+  const shut = useDoors()('/duel/new')
   const who = nameOf(d.who, t)
   return (
     <div className="pvp-console__row">
@@ -187,7 +191,7 @@ function Waiting({ d, fig, t, go }) {
         <b className="pvp-console__who">{who}</b>
         <span className="pvp-console__what">{t.pvpEloOf(fig(d.elo))} · {t.pvpHoursLeft(hoursLeft(d.expiresAt))}</span>
       </span>
-      <button type="button" className="btn-secondary pvp-console__go" onClick={() => go.take(d.id)}>{t.pvpPlay}</button>
+      <button type="button" className="btn-secondary pvp-console__go" {...shutProps(shut, () => go.take(d.id))}>{t.pvpPlay}</button>
     </div>
   )
 }
@@ -196,9 +200,10 @@ function Waiting({ d, fig, t, go }) {
  *  the last twenty ranked duels over the level's start. Before the first
  *  one, no curve: the level it starts from, and what moves it. */
 function EloHead({ rating, t, lang, go }) {
+  const shut = useDoors()('/duel/new')
   const fig = n => n.toLocaleString(intlLocale(lang))
   return (
-    <button type="button" className="pvp-curve" onClick={go.board} aria-label={`${t.pvpElo} ${fig(rating.elo)}, ${t.pvpEloBoard}`}>
+    <button type="button" className="pvp-curve" {...shutProps(shut, go.board)} aria-label={`${t.pvpElo} ${fig(rating.elo)}, ${t.pvpEloBoard}`}>
       <span className="pvp-curve__head">
         <span className="pvp-curve__cap">{t.pvpElo}</span>
         <span className="pvp-curve__rank">{rating.rank ? t.pvpRankOf(rating.rank, rating.of) : t.pvpNotRanked}<ChevronIcon direction="right" size={14} /></span>

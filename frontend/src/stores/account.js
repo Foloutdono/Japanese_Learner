@@ -50,7 +50,7 @@ import { forgetCardContents } from './cardContents'
 //   the answers   every path lib/cachedJson keeps for the learner
 //                 (the tiers met, a stop's figures, plan 211)
 //   the days kept the pack a run is dealt from with no connection, and
-//                 the last answers the gates open on then (plan 369),
+//                 the last answers the gates open on then (plan 371),
 //                 in the device's own database, emptied
 //   the day ahead the reminders scheduled on this phone and the
 //                 widget's figures (plan 156): both name the leaving

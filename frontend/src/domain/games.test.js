@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { OFFERED, accent, cellsOf, clock, dayKey, judge, karutaPoints, KARUTA_MS, layGrid, levelFor, shuffled, tailOf } from './games'
+import { OFFERED, accent, cellsOf, clock, dayKey, finished, judge, karutaPoints, KARUTA_MS, layGrid, levelFor, shuffled, tailOf } from './games'
 
 // ── 遊び — the solo games' rules (plan 359) ───────────────────────
 
@@ -71,5 +71,23 @@ describe('the figures', () => {
   })
   it('deal everything they were given', () => {
     expect(shuffled([1, 2, 3, 4]).sort()).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('a game ended with no connection', () => {
+  const played = { crossword: { N5: { best: 90, plays: 3 } }, karuta: { N5: { best: 700, plays: 1 } } }
+  it('moves the best as the server would, a grid the lower and a score the higher', () => {
+    expect(finished(played, 'crossword', 'N5', 80).said).toEqual({ best: 80, record: true })
+    expect(finished(played, 'crossword', 'N5', 120).said).toEqual({ best: 90, record: false })
+    expect(finished(played, 'karuta', 'N5', 900).said).toEqual({ best: 900, record: true })
+    expect(finished(played, 'karuta', 'N5', 700).said).toEqual({ best: 700, record: false })
+  })
+  it('counts one more, and leaves the rest as it was', () => {
+    const { records } = finished(played, 'crossword', 'N5', 0)   // left with the answers shown
+    expect(records).toEqual({ crossword: { N5: { best: 90, plays: 4 } }, karuta: played.karuta })
+    // A first game is a best and no record beaten.
+    expect(finished(undefined, 'pieces', 'N4', 12)).toEqual({
+      records: { pieces: { N4: { best: 12, plays: 1 } } }, said: { best: 12, record: false },
+    })
   })
 })

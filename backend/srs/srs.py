@@ -1011,7 +1011,7 @@ class SRSEngine:
             cur.execute(sql, params)
         self._history_changed(user_id)
         # A day gone by that turns out studied was not a missed one (plan
-        # 369): the rest ticket spent on it comes back, and the days missed
+        # 371): the rest ticket spent on it comes back, and the days missed
         # before it are bridged as they would have been that day.
         if at is not None and at.date() < datetime.now(timezone.utc).date():
             self.give_back_rest(user_id, at.date())
@@ -1060,7 +1060,7 @@ class SRSEngine:
 
     def get_reviews_before(self, user_id: str, at: datetime) -> int:
         """The reviews of `at`'s own UTC day given before it: what a late
-        answer's daily bonus counts from (plan 369), or a day brought
+        answer's daily bonus counts from (plan 371), or a day brought
         back from a phone would pay its every card the first card's
         bonus."""
         at = at.astimezone(timezone.utc)
@@ -1736,12 +1736,12 @@ class SRSEngine:
 
     def streak_on(self, user_id: str, day) -> int:
         """The streak as it stood on `day`, a day studied: what clearing
-        it late pays on (plan 369)."""
+        it late pays on (plan 371)."""
         studied = {d for d in self._studied_days(user_id) if d <= day}
         return streak_of(studied, self._rest_days(user_id), day)["current"]
 
     def give_back_rest(self, user_id: str, day) -> bool:
-        """運休 undone (plan 369): a rest ticket spent on `day` is the
+        """運休 undone (plan 371): a rest ticket spent on `day` is the
         learner's again when `day` turns out studied -- its answers were
         on a phone with no connection, and a visit on another device, or
         the first request of the return, had bridged it as missed. A
@@ -1805,7 +1805,7 @@ class SRSEngine:
         the days bridged now, oldest first.
 
         `on` is the day it is asked as, today by default: a day studied
-        offline that lands late (plan 369) keeps the streak over the days
+        offline that lands late (plan 371) keeps the streak over the days
         missed before it as it would have on the day itself."""
         today = on or datetime.now(timezone.utc).date()
         with self.storage.connection() as conn:

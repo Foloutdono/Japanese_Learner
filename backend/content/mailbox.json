@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "offline",
+      "kind": "update",
+      "date": "2026-12-28",
+      "title": {
+        "en": "Study with no connection",
+        "fr": "Étudier sans connexion",
+        "es": "Estudiar sin conexión",
+        "id": "Belajar tanpa koneksi"
+      },
+      "lead": {
+        "en": "On a train, on a plane or abroad, the app now opens with no connection, with your next seven days already in it.",
+        "fr": "Dans le train, en avion ou à l’étranger, l’app s’ouvre désormais sans connexion, avec tes sept prochains jours déjà dedans.",
+        "es": "En el tren, en el avión o en el extranjero, la app ahora se abre sin conexión, con tus próximos siete días ya adentro.",
+        "id": "Di kereta, di pesawat, atau di luar negeri, aplikasi kini terbuka tanpa koneksi, dengan tujuh harimu berikutnya sudah di dalamnya."
+      },
+      "body": {
+        "en": "Your cards, their sound and their stroke order prepare themselves while you are connected. Offline, you finish your day and your streak goes on, and you can play Crossword, Karuta, Kanji pieces and Kanji cross. What needs a connection is dimmed. Your answers are sent when it comes back, as long as you open the app within two weeks. Before you leave, Settings › Offline tells you how far ahead you are ready.",
+        "fr": "Tes cartes, leurs sons et leurs tracés se préparent tout seuls dès qu’il y a une connexion. Hors ligne, tu termines ta journée et ta série continue, et tu peux jouer aux Mots croisés, au Karuta, aux Kanji en pièces et à la Croix de kanji. Ce qui demande une connexion est grisé. Tes réponses partent quand elle revient, si tu rouvres l’app dans les deux semaines. Avant de partir, Réglages › Hors ligne te dit jusqu’à quand tout est prêt.",
+        "es": "Tus tarjetas, sus sonidos y sus trazos se preparan solos mientras tienes conexión. Sin ella, terminas tu día y tu racha sigue, y puedes jugar a Crucigrama, Karuta, Kanji en piezas y Cruz de kanji. Lo que necesita conexión aparece atenuado. Tus respuestas se envían cuando vuelve, si abres la app en las dos semanas siguientes. Antes de salir, Ajustes › Sin conexión te dice hasta cuándo está todo listo.",
+        "id": "Kartumu, suaranya, dan urutan goresannya disiapkan sendiri selama kamu terhubung. Saat luring, kamu tetap menyelesaikan harimu dan runtunanmu berlanjut, dan kamu bisa memainkan Teka-teki silang, Karuta, Kepingan kanji, dan Silang kanji. Yang membutuhkan koneksi tampil redup. Jawabanmu dikirim saat koneksi kembali, asalkan kamu membuka aplikasi dalam dua minggu. Sebelum berangkat, Pengaturan › Luring memberi tahu sampai kapan semuanya siap."
+      },
+      "action": {
+        "to": "/profile/settings/offline",
+        "label": {
+          "en": "Open Settings › Offline",
+          "fr": "Ouvrir Réglages › Hors ligne",
+          "es": "Abrir Ajustes › Sin conexión",
+          "id": "Buka Pengaturan › Luring"
+        }
+      }
+    },
+    {
       "id": "missed-cards",
       "kind": "update",
       "date": "2026-12-27",

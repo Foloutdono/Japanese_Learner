@@ -4,7 +4,7 @@ import {
 import { cardFare } from './credits'
 import { xpThreshold } from './xpCurve'
 
-// ── 離線 — a day, dealt from the pack (plan 369) ─────────────────────
+// ── 離線 — a day, dealt from the pack (plan 371) ─────────────────────
 // The pack is what the server made ahead (backend routes/offline.py):
 // every review due over the coming days with its scheduler state, each
 // day's new cards, and the figures a gate prints. Everything a day needs

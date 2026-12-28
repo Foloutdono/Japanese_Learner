@@ -1,4 +1,4 @@
-// ── 離線 — the scheduler, on the device (plan 369) ───────────────────
+// ── 離線 — the scheduler, on the device (plan 371) ───────────────────
 // With no connection a card missed must come back in minutes and a card
 // known must leave the day, so the device schedules an answer itself, by
 // the server's own rules: srs/scheduler.py, the grammar ladder's walk

@@ -56,7 +56,7 @@ def word_audio(text: str = Query(min_length=1, max_length=64),
 
 
 # `made` asks for a clip only if somebody has already had it made: what a
-# phone packs for the days without a connection (plan 369) asks for a
+# phone packs for the days without a connection (plan 371) asks for a
 # week's words at once, and must not queue them all on the voice engine.
 def _clip(text: str, written: str | None = None, made: bool = False) -> FileResponse:
     try:

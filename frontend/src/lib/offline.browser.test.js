@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-// ── 離線 — the server gone, and back (plan 369) ─────────────────────
+// ── 離線 — the server gone, and back (plan 371) ─────────────────────
 // The real layers over the device's real database: what lib/api.js sends,
 // what lib/offline.js answers for it, and what goes up on the return. Only
 // the network is played.
@@ -42,6 +42,13 @@ const routes = {
   'GET /api/offline/pack': pack,
   'POST /api/offline/cards': body => ({ cards: body.cards.map(c => card(c.card_id)), extras: { a: { x: 1 } }, help: { a: { h: 1 } } }),
   'GET /api/today': () => ({ total: 2, main_total: 2, seconds_per_review: 8, credits: { balance: 9 }, lanes: [] }),
+  'GET /api/offline/games': () => ({ games: {
+    crossword: [{ clues: ['1'] }, { clues: ['2'] }],
+    karuta: [{ cards: [{ kana: 'みず', kanji: '水' }], said: [0] }], pieces: [], cross: [],
+  } }),
+  'GET /api/games': () => ({ records: { crossword: { N5: { best: 90, plays: 3 } } } }),
+  'GET /api/stats': () => ({ kana: {} }),
+  'POST /api/games/crossword/N5/done': () => ({ best: 80, record: true }),
   'GET /api/profile': () => ({ xp: 100, onboardedAt: 'x' }),
   'POST /api/today/review': () => ({ xp_earned: 5 }),
   'POST /api/today/clear': () => ({ cleared: true, late: true }),
@@ -56,7 +63,8 @@ async function network(url, init = {}) {
   const answer = routes[`${method} ${pathname}`]
   return answer ? Response.json(answer(body)) : Response.json({ detail: 'no' }, { status: 404 })
 }
-const names = () => calls.map(c => c.name).filter(n => !n.includes('health') && !n.includes('/tts'))
+// What the day asks for: not what the gates read, nor the clips.
+const names = () => calls.map(c => c.name).filter(n => /\/api\/(today|offline)/.test(n) && !n.endsWith('/games'))
 
 beforeEach(async () => {
   up = true
@@ -86,12 +94,12 @@ describe('with a connection', () => {
   })
 
   it('the coming days are packed, their cards ten at a time', async () => {
-    expect(await packNow(AIKO, { files: false })).toBe(true)
+    expect(await packNow(AIKO, 'fr')).toBe(true)
     expect(packState()).toMatchObject({ days: 7, cards: 2, wanted: 2 })
     expect(names()).toEqual(['GET /api/offline/pack', 'POST /api/offline/cards'])
     // The day after, only what is new is asked for.
     calls = []
-    await packNow(AIKO, { files: false })
+    await packNow(AIKO, 'fr')
     expect(names()).toEqual(['GET /api/offline/pack'])
   })
 })
@@ -100,8 +108,8 @@ describe('with none', () => {
   beforeEach(async () => {
     await apiJson('/api/profile', AIKO)
     await apiJson('/api/today', AIKO)
-    await packNow(AIKO, { files: false })
-    await expect.poll(async () => (await valuesUnder('answers', 'aiko ')).length).toBe(2)
+    await packNow(AIKO, 'fr')
+    await expect.poll(async () => (await valuesUnder('answers', 'aiko ')).length).toBe(4)
     calls = []
     up = false
   })
@@ -178,7 +186,7 @@ describe('with none', () => {
     resetReach()
     try {
       routes['GET /api/offline/pack'] = () => ({ ...pack(), issued_at: new Date(real()).toISOString() })
-      expect(await packNow(AIKO, { files: false })).toBe(true)
+      expect(await packNow(AIKO, 'fr')).toBe(true)
       up = false
       await postReview('/api/today/review', AIKO, { card_id: 'a', mode: MODE, quality: 4 }).catch(() => {})
       await expect.poll(async () => (await apiJson('/api/today', AIKO)).total).toBe(1)
@@ -194,15 +202,40 @@ describe('with none', () => {
     expect(packState()).toBeNull()
     expect(await valuesUnder('answers', 'aiko')).toEqual([])
     expect(await valuesUnder('cards', 'aiko')).toEqual([])
-    expect(await valuesUnder('files', '')).toHaveLength(1)
+    expect((await valuesUnder('files', '')).filter(kept => kept instanceof Blob)).toHaveLength(1)
     await expect(apiJson('/api/today/cards?count=10', AIKO)).rejects.toThrow()
+  })
+
+  it('the games are played from the deals in hand, and their figure goes up after', async () => {
+    const deal = level => apiJson(`/api/games/crossword/${level}?lang=fr`, AIKO)
+    expect(await deal('N5')).toEqual({ clues: ['1'] })
+    expect(await deal('N5')).toEqual({ clues: ['2'] })
+    expect(await deal('N5')).toEqual({ clues: ['1'] })   // played out, they come round again
+    await expect(apiJson('/api/games/pieces/N5?lang=fr', AIKO)).rejects.toThrow('Failed to fetch')
+    await expect(apiJson('/api/games/mystery/N5?lang=fr', AIKO)).rejects.toThrow('Failed to fetch')
+    const done = score => apiJson('/api/games/crossword/N5/done', AIKO, { method: 'POST', body: JSON.stringify({ score }) })
+    expect(await done(80)).toEqual({ best: 80, record: true })
+    expect(await done(95)).toEqual({ best: 80, record: false })
+    // The plates read the best where they always do.
+    await expect.poll(async () => (await apiJson('/api/games', AIKO)).records.crossword.N5).toEqual({ best: 80, plays: 5 })
+    // A game is not a day: nothing here holds the server's word on it back.
+    up = true
+    resetReach()
+    calls = []
+    expect(await flushOutbox(AIKO)).toMatchObject({ sent: 2, answers: 0, days: 0 })
+    expect(calls.map(c => [c.name, c.body.score])).toEqual([['POST /api/games/crossword/N5/done', 80], ['POST /api/games/crossword/N5/done', 95]])
+  })
+
+  it('what the gates open on was asked for ahead', async () => {
+    expect(await apiJson('/api/stats', AIKO)).toMatchObject({ kana: {} })
+    expect((await apiJson('/api/games', AIKO)).records.crossword.N5.best).toBe(90)
   })
 
   it('the language read before goes once this one is here', async () => {
     up = true
     resetReach()
     await ownDevice('aiko', 'es')
-    await packNow(AIKO, { files: false })
+    await packNow(AIKO, 'fr')
     expect((await keysUnder('cards', 'aiko ')).map(k => k.split(' ')[1])).toEqual(['es', 'es'])
   })
 

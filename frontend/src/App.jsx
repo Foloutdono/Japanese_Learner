@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from '
 import { DepartureGate } from './components/station/DepartureGate'
 import { TrainDoor } from './components/station/TrainDoor'
 import { TicketGate } from './components/station/TicketGate'
-import { UpdateToast, ReleaseNote, OfflineNote } from './components/ui/UpdateToast'
+import { UpdateToast, ReleaseNote, ShutNote } from './components/ui/UpdateToast'
 import { BalanceSheet } from './components/credits/BalanceSheet'
 import { RunOutSheet } from './components/credits/RunOutSheet'
 import { RefillMoment } from './components/credits/RefillMoment'
@@ -521,7 +521,7 @@ export default function App({ front = NO_FRONT }) {
           platform: import.meta.env.MODE === 'native' ? 'native' : 'web',
           standalone: typeof window !== 'undefined'
             && window.matchMedia?.('(display-mode: standalone)').matches === true,
-          // The device answered for a server out of reach (plan 369).
+          // The device answered for a server out of reach (plan 371).
           offline: isStoodIn(p),
         })
         // The profile as it last stood says nothing new about what the
@@ -614,7 +614,7 @@ export default function App({ front = NO_FRONT }) {
   // learner is, and they leave once the gate has let the learner through,
   // so nothing gets ahead of the screen. Asks nothing when none waits.
   useEffect(() => { ownOutbox(gateUser) }, [gateUser])
-  // 離線 — and the days this device keeps for them (plan 369,
+  // 離線 — and the days this device keeps for them (plan 371,
   // lib/offline.js), in the language they read; made once the gate has
   // let them through, after the screen has what it asked for.
   useEffect(() => {
@@ -668,7 +668,7 @@ export default function App({ front = NO_FRONT }) {
     })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
       // The client's first word is "no session" for one whose token could
-      // not be renewed for want of a connection (plan 369), and signing
+      // not be renewed for want of a connection (plan 371), and signing
       // that learner out would empty the days their device keeps. Who is
       // here at launch is getSession's to say, above (lib/heldSession.js).
       if (event === 'INITIAL_SESSION' && !next) return
@@ -1008,7 +1008,7 @@ export default function App({ front = NO_FRONT }) {
             navigation that would unmount a screen. */}
         <UpdateToast />
         <ReleaseNote />
-        <OfflineNote />
+        <ShutNote />
 
         {/* 回数券 — the balance sheet off the HUD's pass, and the run-out
             sheet a 402 mid-run raises (plan 069). Beside <Routes/> like

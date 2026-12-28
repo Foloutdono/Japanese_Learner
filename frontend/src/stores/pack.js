@@ -5,10 +5,13 @@ import { keepFile, keptFiles, sweepFiles } from '../lib/device/files'
 import { hasBacklog, parkedSince } from '../lib/outbox'
 import { isOut } from '../lib/reach'
 import { api } from '../lib/origin'
-import { filesOfCard } from '../lib/packFiles'
+import { filesOfCard, filesOfKaruta } from '../lib/packFiles'
+import { levelFor } from '../domain/games'
+import { askDeals, dealtLevels, dropDeals, karutaOf, staleDeals, takeDeal } from './gameDeals'
+import { peekSummary } from './profileSummary'
 import { daysLeft, dealFrom, dressCard, openPack, sectionFrom, pairKey, takeAnswer, wantedCards } from '../domain/pack'
 
-// ── 離線 — the coming days, kept on the device (plan 369) ────────────
+// ── 離線 — the coming days, kept on the device (plan 371) ────────────
 // What domain/pack.js deals a day from, and where it is kept: the index
 // the server made (GET /api/offline/pack), a row for every answer given
 // since, and the cards themselves (POST /api/offline/cards), which stay
@@ -35,10 +38,13 @@ let pack = null
 let since = 0                     // when it was asked for, on this device's own clock
 let held = new Map()              // pair key -> when its card was fetched; negative, the server has none
 let taken = new Set()             // the answers already in the pack, by their key
+let dealt = new Map()             // level -> when its games' deals were fetched (stores/gameDeals.js)
+let known = true                  // whether what this learner has here has been read
 let moves = 0                     // answers taken, so an index made meanwhile is known for old
 let loading = Promise.resolve()
 let syncing = null
 let snapshot = null
+let holds = null
 const listeners = new Set()
 
 const cardKey = key => `${owner} ${lang} ${key}`
@@ -46,6 +52,7 @@ const heldKey = () => `${owner} cards ${lang}`
 
 function emit() {
   snapshot = null
+  holds = null
   listeners.forEach(fn => fn())
 }
 
@@ -71,14 +78,18 @@ export function ownPack(userId, language = lang) {
   pack = null
   held = new Map()
   taken = new Set()
+  dealt = new Map()
+  known = !owner
   emit()
   if (!owner) return (loading = Promise.resolve())
   const mine = `${owner} ${lang}`
   loading = (async () => {
-    const [kept, cards, journal] = await Promise.all([
-      get('pack', owner), get('pack', heldKey()), valuesUnder('journal', `${owner} `)])
+    const [kept, cards, journal, deals] = await Promise.all([
+      get('pack', owner), get('pack', heldKey()), valuesUnder('journal', `${owner} `), dealtLevels(owner, lang)])
     if (`${owner} ${lang}` !== mine) return
     held = new Map(cards?.at ?? [])
+    dealt = deals
+    known = true
     if (kept?.index) {
       pack = openPack(kept.index)
       since = kept.since
@@ -126,6 +137,25 @@ export const packDeals = mode => (
   packSpeaks() && (mode == null || Object.values(pack.index.lanes).some(l => l.mode === mode)))
 export const isReady = ready
 
+// ── What can be opened on it (hooks/useDoors.js) ─────────────────────
+
+/** { lanes, games }: the stops ridden in the modes the coming days hold,
+ *  "vocab N5 vocab.flashcard.f2b", and the levels with games to play.
+ *  Null until the device has been read. */
+export function packHolds() {
+  if (!known) return null
+  holds ??= {
+    lanes: new Set(Object.values(pack?.index.lanes ?? {})
+      .filter(l => l.kind === 'section').map(l => `${l.source} ${l.deck} ${l.mode}`)),
+    games: new Set(dealt.keys()),
+  }
+  return holds
+}
+export const usePackHolds = () => useSyncExternalStore(subscribe, packHolds, () => null)
+
+/** A game to play, dealt ahead; null when none is here. */
+export const dealGame = (game, level) => takeDeal(owner, lang, game, level, dealt)
+
 // ── The cards ─────────────────────────────────────────────────────────
 
 async function cardsOf(picked, now) {
@@ -144,8 +174,8 @@ export async function dealCards(now, asked) {
 
 /** A section's run, from the pack; null for one it cannot deal. */
 export async function dealSection(now, asked) {
-  const dealt = sectionFrom(pack, now, { ...asked, ready })
-  return dealt && { cards: await cardsOf(dealt.picked, now), pace: dealt.pace }
+  const run = sectionFrom(pack, now, { ...asked, ready })
+  return run && { cards: await cardsOf(run.picked, now), pace: run.pace }
 }
 
 /** What a card's strip, or the page after a miss, holds: { id: extras }. */
@@ -176,8 +206,9 @@ const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 /** Ask for the coming days again, then the cards and the files the device
  *  has not got. One at a time; resolves to whether a new index was taken.
- *  `files: false` leaves the clips out (a metered connection). */
-export function syncPack(session, { files = true } = {}) {
+ *  `files: false` leaves the clips out (a metered connection); `gates` is
+ *  asked before them (lib/offline.js), since they take the longest. */
+export function syncPack(session, { files = true, gates } = {}) {
   if (syncing) return syncing
   const mine = owner
   if (!mine || session?.user?.id !== mine) return Promise.resolve(false)
@@ -199,6 +230,8 @@ export function syncPack(session, { files = true } = {}) {
     taken = new Set()
     emit()
     await fetchCards(session, here)
+    await fetchDeals(session, here)
+    await gates?.(here)
     if (files) await fetchFiles(here)
     return true
   })().catch(() => false).finally(() => { syncing = null; emit() })
@@ -251,15 +284,30 @@ async function fetchCards(session, here) {
 async function forgetOtherLanguages() {
   const others = (await keysUnder('pack', `${owner} cards `)).filter(key => key !== heldKey())
   for (const key of others) {
-    await removeUnder('cards', `${owner} ${key.slice(`${owner} cards `.length)} `)
+    const other = key.slice(`${owner} cards `.length)
+    await removeUnder('cards', `${owner} ${other} `)
+    await dropDeals(owner, other)
     await remove('pack', key)
+  }
+}
+
+// The games' deals, the learner's own level first.
+async function fetchDeals(session, here) {
+  const own = peekSummary()?.jlptLevel
+  const levels = staleDeals(dealt, Date.now()).sort((a, b) => Number(b === own) - Number(a === own))
+  for (const level of levels) {
+    if (!here()) return
+    await askDeals(session, owner, lang, level, dealt)
+    emit()
+    await pause(BETWEEN_MS)
   }
 }
 
 const MISS = 'none:'
 
-// The clips and the strokes of those cards, one at a time. A file the
-// server has not made yet is not asked for again for a week.
+// The clips and the strokes of those cards, and the words karuta says at
+// the level it opens on, one at a time. A file the server has not made yet
+// is not asked for again for a week.
 async function fetchFiles(here) {
   const wanted = new Set()
   const keys = wantedCards(pack).map(({ id, mode }) => pairKey(id, mode)).filter(ready)
@@ -268,6 +316,8 @@ async function fetchFiles(here) {
       if (kept?.card) filesOfCard(kept.card).forEach(name => wanted.add(name))
     }
   }
+  const karuta = await karutaOf(owner, lang, levelFor('karuta', peekSummary()?.jlptLevel))
+  filesOfKaruta(karuta).forEach(name => wanted.add(name))
   if (!here()) return
   const since = await get('pack', `${owner} misses`)
   if (!(Date.now() - (since ?? 0) < FILES_MISSES_MS)) {
@@ -309,16 +359,35 @@ export function packState() {
   return snapshot
 }
 
+/** What these days weigh on the device, in bytes: the clips, the strokes
+ *  and the cards. Read a few at a time: it is some megabytes. */
+export async function packBytes() {
+  await loading
+  const names = [...await keptFiles()]
+  const cards = [...held.keys()].filter(ready).map(cardKey)
+  let total = 0
+  const add = async (shelf, keys, size) => {
+    for (let i = 0; i < keys.length; i += 50) {
+      for (const row of await getAll(shelf, keys.slice(i, i + 50))) total += row ? size(row) : 0
+    }
+  }
+  await add('files', names, row => row.body?.byteLength ?? 0)
+  await add('cards', cards, row => JSON.stringify(row).length)
+  return total
+}
+
 const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn) }
 export const usePackState = () => useSyncExternalStore(subscribe, packState, () => null)
 
 /** Whether there is something to ask the server for: no index yet, one
  *  answered on, another day's, one some hours old, or cards it holds that
- *  are not here (the app closed on them, the language changed). */
+ *  are not here (the app closed on them, the language changed), or games
+ *  played from since. */
 export function packIsOld(now, maxAgeMs) {
   if (!pack) return true
   return pack.answers.length > 0 || pack.cleared.size > 0 || daysLeft(pack, now) < pack.index.days.length
     || now - since > maxAgeMs || wantedCards(pack).some(({ id, mode }) => !held.has(pairKey(id, mode)))
+    || staleDeals(dealt, now).length > 0
 }
 
 /** What was kept of this learner's days and answers is no longer so: their
@@ -339,6 +408,8 @@ export function forgetPack() {
   pack = null
   held = new Map()
   taken = new Set()
+  dealt = new Map()
+  known = true
   moves += 1
   loading = Promise.resolve()
   emit()

@@ -191,7 +191,7 @@ export default function TodayScreen({ session }) {
   // gate's guide has had its turn (stamped, or shown on this visit) and
   // while nothing holds the guides, so the two never meet.
   const [transferLeft, setTransferLeft] = useState(false)
-  // Nor with no connection (plan 369): an offer answered then would not be
+  // Nor with no connection (plan 371): an offer answered then would not be
   // heard, and would come back.
   const online = useOnline()
   const held = useGuideHeld() || !online

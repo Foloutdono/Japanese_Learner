@@ -37,7 +37,7 @@ import { runHideHooks } from './pageHide'
 // this against name-for-name and key-for-key.
 export const EVENTS = {
   // `offline`: opened on what the device keeps, the server out of reach
-  // (plan 369).
+  // (plan 371).
   app_open: ['boot_ms', 'cold', 'platform', 'standalone', 'offline'],
   boot_timeout: ['waited_ms', 'reason'],
   screen_view: ['route', 'tab'],
@@ -160,7 +160,7 @@ export const EVENTS = {
   // Card answers that waited on the device and went later (plan 368):
   // how many, how many the server already had, how many were let go,
   // the oldest's wait in minutes, and how many days had been finished
-  // meanwhile (plan 369).
+  // meanwhile (plan 371).
   reviews_resent: ['n', 'already', 'dropped', 'mins', 'days'],
   install_prompt: ['outcome'],
   // An uncaught error, by screen -- never its message or stack -- and

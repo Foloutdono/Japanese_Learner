@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js'
 import { holdSession, noAnswer } from './heldSession'
 
-// ── The session stands while its renewal cannot be had (plan 369) ─────
+// ── The session stands while its renewal cannot be had (plan 371) ─────
 const NOW = Date.UTC(2026, 11, 28, 8)
 const session = left => ({ access_token: 'a', refresh_token: 'r', user: { id: 'aiko' }, expires_at: NOW / 1000 + left })
 const none = error => ({ data: { session: null }, error })

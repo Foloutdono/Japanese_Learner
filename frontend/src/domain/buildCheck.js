@@ -1,6 +1,6 @@
 import { typeLetter, waiting } from './kanaTyping'
 
-// ── Construire, judged on the device (plan 369) ──────────────────────
+// ── Construire, judged on the device (plan 371) ──────────────────────
 // With no connection a Construire is judged here, from the right forms
 // its card was packed with (backend grammar_ladder.build_answers): each
 // gap's, as written (`w`) and as read (`r`), the sentence's own first.

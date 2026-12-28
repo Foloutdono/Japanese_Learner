@@ -39,7 +39,7 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
   const met = first ?? body?.prev_stage === 'new'
   applySpend(cardFare(peekCredits(), body?.mode, { first: met }))
   const entry = park(session?.user?.id, path, body)
-  // The day kept on this device moves with it (plan 369), landed or not.
+  // The day kept on this device moves with it (plan 371), landed or not.
   noteAnswer(entry)
   const request = deliver(entry, session)
   inFlight.add(request)
@@ -66,12 +66,14 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
 // Sent again quietly: the fare was already taken off the HUD when the
 // card was answered, so only the server's own figure is put back, and a
 // refusal raises no sheet over whatever the learner is doing now.
+// Resolves to how many cards' answers went up.
 export async function resendReviews(session) {
-  const { sent, credits } = await flushOutbox(session)
-  if (!sent) return
+  const { sent, answers, credits } = await flushOutbox(session)
+  if (!sent) return 0
   reconcileCredits(credits)
   invalidateMine()
   refreshToday()
+  return answers
 }
 
 // A server that restarts says nothing when it is back, and a phone that

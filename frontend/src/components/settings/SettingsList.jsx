@@ -11,6 +11,7 @@ import { useProfileSummaryState } from '../../stores/profileSummary'
 import { useAgenda } from '../../stores/agenda'
 import { useTodaySummary } from '../../stores/today'
 import { useCardContents } from '../../stores/cardContents'
+import { usePackState } from '../../stores/pack'
 import { CARD_LINES } from '../../domain/cardContents'
 import { useStudyPrefs } from '../../stores/studyPrefs'
 import { presetOf } from '../../domain/studyPrefs'
@@ -22,7 +23,7 @@ import { SOURCES } from '../../domain/paywall'
 import {
   ChevronIcon, MonitorIcon, SpeakerIcon, BellIcon, StarIcon, HourglassIcon,
   InfoIcon, UserIcon, BooksIcon, CalendarIcon, CardIcon, MessageIcon, ImportIcon, SlidersIcon,
-  PageIcon, EyeOffIcon, CheckCircleIcon,
+  PageIcon, EyeOffIcon, CheckCircleIcon, DownloadIcon,
 } from '../ui/Icons'
 import { SettingsDoor } from './SettingsDoor'
 import { ThemeSwatch, SoundMeter, RatingDots, PaceLine } from './RowSpecimens'
@@ -43,7 +44,8 @@ import { intlLocale } from '../../lib/locale'
 //
 //   yours       Personalize, the presets and switches (plan 349),
 //               first so it is found first
-//   the app     display, sound, reminders (a shell's only)
+//   the app     display, the days kept offline (plan 371), sound,
+//               reminders (a shell's only)
 //   the study   the agenda, the reviews, the main modes (plan 273),
 //               the card contents, the cards set aside (plan 328),
 //               the rating bar, the reading pace, help
@@ -67,6 +69,7 @@ function useGroups(session) {
   const { blocks } = useAgenda()
   const review = useTodaySummary().data?.review
   const cards = useCardContents().data
+  const kept = usePackState()?.days
   const prefs = useStudyPrefs()
   const preset = presetOf(prefs)
 
@@ -89,6 +92,7 @@ function useGroups(session) {
     ],
     [
       { id: 'display', Icon: MonitorIcon, label: t.settingsEnvShort, value: themeLabel ? `${themeLabel} · ${langLabel}` : langLabel, spec: <ThemeSwatch theme={theme} /> },
+      { id: 'offline', Icon: DownloadIcon, label: t.hudOffline, value: kept ? t.offRowReady(kept) : t.offNone },
       { id: 'sound', Icon: SpeakerIcon, label: t.sound, value: soundValue, spec: <SoundMeter volumes={volumes} muted={muted} /> },
       ...(canNudge() ? [{
         id: 'notifications',

@@ -3,8 +3,9 @@ import { RENDER } from '../domain/studyModes'
 import { API_ORIGIN } from './origin'
 import { kanaClipPath, kanaSound } from './audio/playback'
 import { sentenceClipPath, spokenForm, voicedUrl, wordClipPath, writtenForm } from './audio/speech'
+import { clipName } from './audio/word'
 
-// ── The files a packed card says and draws (plan 369) ─────────────────
+// ── The files a packed card says and draws (plan 371) ─────────────────
 // Named as the card's own parts ask for them, so what is packed is what
 // is played: a word's clip, a grammar card's sentence at every step it
 // may be asked on this week, a kana's sound, and the strokes a writing
@@ -36,6 +37,16 @@ export function filesOfCard(card) {
         if (KANA_OR_KANJI.test(char)) names.add(`/kanjivg/${char.codePointAt(0).toString(16).padStart(5, '0')}.svg`)
       }
     }
+  }
+  return names
+}
+
+/** The clips a karuta's deals say (components/games/Karuta.jsx, asked for
+ *  as lib/audio/word.js asks). */
+export function filesOfKaruta(deals) {
+  const names = new Set()
+  for (const { cards, said } of deals) {
+    for (const i of said) names.add(clipName(cards[i]))
   }
   return names
 }

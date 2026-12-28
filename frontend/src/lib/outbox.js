@@ -25,7 +25,7 @@ export const TRY_TIMEOUT_MS = 15000
 // The longest an answer waits: core/answers.py's LATE_MAX_S, past which
 // the server would not take it. Held equal by outbox.test.js.
 export const KEEP_MS = 1_209_600_000
-// A week with no connection at the busiest learners' pace (plan 369); past
+// A week with no connection at the busiest learners' pace (plan 371); past
 // it the oldest go first. About a megabyte, of the five a browser gives.
 export const MAX_PARKED = 2500
 // An answer that has waited this long did not land when it was given.
@@ -33,6 +33,11 @@ const BACKLOG_MS = 20_000
 // How many go up at once when several wait: a week's answers one by one
 // took minutes. The server runs a learner's requests six at a time.
 const AT_ONCE = 3
+
+// Most of what waits is an answer to a card; the rest is a day's end and a
+// solo game's figure (plan 371), whose bodies name no card.
+const isDayEnd = entry => entry.path === '/api/today/clear'
+const isGame = entry => entry.path.startsWith('/api/games/')
 
 const prefixOf = userId => `${PREFIX}${userId}:`
 
@@ -144,7 +149,7 @@ async function send(entry, session) {
 
 /** Send an answer just given: two tries, then it waits. Resolves to the
  *  reply, rejects with the last try's error. With the server known to be
- *  out of reach (plan 369) it waits at once. */
+ *  out of reach (plan 371) it waits at once. */
 export async function deliver(entry, session) {
   if (isOut()) throw new Error('out of reach')
   inAir.add(entry.key)
@@ -176,7 +181,7 @@ export function parkedSince(userId, at) {
  *  behind the learner's until it has gone (lib/offline.js). */
 export function hasBacklog(userId) {
   const now = Date.now()
-  return waiting(userId).some(e => e.key && now - e.at > BACKLOG_MS && now - e.at <= KEEP_MS)
+  return waiting(userId).some(e => e.key && !isGame(e) && now - e.at > BACKLOG_MS && now - e.at <= KEEP_MS)
 }
 
 /** Whether an answer waits that is not on its way already. */
@@ -184,13 +189,13 @@ export function hasWaiting(userId) {
   return waiting(userId).some(e => !inAir.has(e.key))
 }
 
-const NOTHING = { sent: 0, already: 0, dropped: 0, days: 0, credits: null }
+const NOTHING = { sent: 0, answers: 0, already: 0, dropped: 0, days: 0, credits: null }
 let flushing = null
 
 /** Send what waits for this learner, oldest first, a few at a time, and
  *  stop at the first that does not land: the rest would not either.
- *  Resolves, never rejects: { sent, already, dropped, days, credits },
- *  `days` the days' ends among them. */
+ *  Resolves, never rejects: { sent, answers, already, dropped, days,
+ *  credits }, `answers` the cards' and `days` the days' ends among them. */
 export function flushOutbox(session) {
   const userId = session?.user?.id
   if (flushing) return flushing
@@ -201,7 +206,7 @@ export function flushOutbox(session) {
 }
 
 // The next few to go up together: answers to as many different cards. A
-// card's second answer waits for its first, and a day's clear (plan 369,
+// card's second answer waits for its first, and a day's clear (plan 371,
 // a body that names no card) for every answer before it.
 function nextFew(entries) {
   const few = []
@@ -225,7 +230,8 @@ async function resend(userId, session) {
     try {
       const res = await send(entry, session)
       done.sent += 1
-      if (!entry.body.card_id) done.days += 1
+      if (entry.body.card_id) done.answers += 1
+      if (isDayEnd(entry)) done.days += 1
       if (res.already) done.already += 1
       if (res.credits) done.credits = res.credits
       oldest = Math.max(oldest ?? 0, Date.now() - entry.at)

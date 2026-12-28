@@ -280,7 +280,7 @@ def root():
     return {"status": "ok"}
 
 
-# What an app that has lost the server asks to know it is back (plan 369,
+# What an app that has lost the server asks to know it is back (plan 371,
 # frontend lib/reach.js): under /api, since the web's proxy carries nothing
 # else, with no learner on it and nothing read.
 @app.get("/api/health")

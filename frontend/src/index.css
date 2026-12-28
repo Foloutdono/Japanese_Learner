@@ -4244,7 +4244,8 @@ textarea:focus-visible {
   font-size: var(--fs-body);
 }
 
-/* ── 掲示 — the docked note: 運休 (offline) and ダイヤ改正 (update) ──
+/* ── 掲示 — the docked note: 運休 (a door that needs a connection) and
+   ダイヤ改正 (update) ──
    One object, drawn by components/ui/UpdateToast.jsx: a sumi strip on
    the bottom edge — above the level bar on a phone — with the panel
    inks, one line, and at most two quiet actions. It sits under the
@@ -4576,8 +4577,9 @@ textarea:focus-visible {
 .hud__st--onTime { --st-ink: var(--st-ok); }
 .hud__st--slightlyBehind { --st-ink: var(--st-warn); }
 .hud__st--delayed,
-.hud__st--suspended,
-.hud__st--offline { --st-ink: var(--st-bad); }
+.hud__st--suspended { --st-ink: var(--st-bad); }
+/* No connection is not a fault (plan 371): the bar's own ink, softer. */
+.hud__st--offline { --st-ink: color-mix(in srgb, var(--text-on-panel) 78%, transparent); }
 .hud__goal,
 .hud__pass {
   display: flex;
@@ -8584,8 +8586,8 @@ textarea:focus-visible {
 .pcb__track i { display: block; width: calc(var(--pcb-xp, 0) * 100%); height: 100%; border-radius: inherit; background: var(--pcb-fill); }
 .pcb__lamp { display: inline-block; width: 8px; height: 8px; margin-right: var(--sp-1); border-radius: var(--r-pill); background: var(--pcb-ahead); vertical-align: 1px; }
 .pcb__lamp--slightlyBehind,
-.pcb__lamp--delayed,
-.pcb__lamp--offline { background: var(--pcb-late); }
+.pcb__lamp--delayed { background: var(--pcb-late); }
+.pcb__lamp--offline,
 .pcb__lamp--none,
 .pcb__lamp--suspended { background: var(--pcb-rule); }
 /* The journey's figure (plan 174): the drift in days, signed, in the
@@ -10609,6 +10611,10 @@ textarea:focus-visible {
 }
 .plate__head:hover,
 .plate__head:focus-visible { filter: none; }
+/* What needs a connection while there is none (plan 371,
+   hooks/useDoors.js): dimmed where it stands and still pressed, since the
+   press says why. A plate dims as the off-route one does, below. */
+[data-shut]:not(.plate__head) { opacity: 0.5; }
 /* A line the learner chose not to ride (core/lines.py) hangs after the
    others, its name in the soft ink and its roundel and stripe faded,
    with "Off your route" under the name where the shelf prints its
@@ -39775,8 +39781,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-holder__cr { position: relative; border-bottom-left-radius: var(--r-identity); }
   .desk-holder__st--slightlyBehind { --st-ink: var(--warning); }
   .desk-holder__st--delayed,
-  .desk-holder__st--suspended,
-  .desk-holder__st--offline { --st-ink: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+  .desk-holder__st--suspended { --st-ink: color-mix(in srgb, var(--danger) 55%, var(--text-on-panel)); }
+  .desk-holder__st--offline { --st-ink: color-mix(in srgb, var(--text-on-panel) 78%, transparent); }
   .desk-holder__fig { display: inline-flex; align-items: baseline; gap: 1px; line-height: 1; color: var(--holder-ink); font-variant-numeric: tabular-nums; }
   .desk-holder__fig b { font-size: var(--fs-lead); font-weight: 700; }
   .desk-holder__fig small { font-size: var(--fs-caption); font-weight: 600; color: var(--text-on-panel-soft); }
@@ -49285,6 +49291,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-holder :is(.desk-holder__cr em, .desk-holder__st em) { font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0; text-transform: none; }
   :root[data-skin="dream"] .desk-holder__lamp { background: #c6ff4f; box-shadow: 0 0 6px #c6ff4f; }
   :root[data-skin="dream"] .desk-holder--pro .desk-holder__lamp { background: #3f7d00; box-shadow: none; }
+  :root[data-skin="dream"] .desk-holder__st--offline .desk-holder__lamp { background: currentcolor; box-shadow: none; opacity: 0.6; }
   :root[data-skin="dream"] :is(.desk-holder__st--slightlyBehind, .desk-holder__st--behind) .desk-holder__lamp { background: #ffd35c; box-shadow: 0 0 6px #ffd35c; }
 
   /* ── the day, on one pane of glass ── its shadow is the column's

@@ -1,4 +1,4 @@
-"""What the device works out alone is held to the server's rules (plan 369)."""
+"""What the device works out alone is held to the server's rules (plan 371)."""
 import pytest
 
 from scripts import build_check_vectors, schedule_vectors

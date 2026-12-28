@@ -78,7 +78,7 @@ export function DataSlips({ session }) {
     setResetState(null)
     apiJson('/api/stats/reset', session, { method: 'DELETE' })
       // The answers waiting here are part of what was erased (plan 368), and
-      // so are the days this device had made from them (plan 369).
+      // so are the days this device had made from them (plan 371).
       .then(async () => {
         setResetState('done')
         forgetOutbox(session?.user?.id)

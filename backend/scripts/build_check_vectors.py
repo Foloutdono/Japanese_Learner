@@ -1,4 +1,4 @@
-"""Construire's verdicts, for the device's copy of the check (plan 369).
+"""Construire's verdicts, for the device's copy of the check (plan 371).
 
 A phone with no connection judges a Construire by itself
 (frontend/src/domain/buildCheck.js) from the right forms its card was

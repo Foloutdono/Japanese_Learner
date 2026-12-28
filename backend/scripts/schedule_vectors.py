@@ -1,4 +1,4 @@
-"""The scheduler's answers, for the device's copy of it (plan 369).
+"""The scheduler's answers, for the device's copy of it (plan 371).
 
 A phone with no connection schedules an answer by itself
 (frontend/src/domain/schedule.js), by the rules of srs/scheduler.py,

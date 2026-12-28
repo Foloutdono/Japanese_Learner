@@ -41,7 +41,7 @@ export const supabase = createClient(
   Object.keys(authOptions).length ? { auth: authOptions } : undefined,
 )
 
-// With no connection the session on this device stands (plan 369).
+// With no connection the session on this device stands (plan 371).
 if (!passingThrough) holdSession(supabase.auth, authStorage ?? { getItem: key => window.localStorage.getItem(key) })
 
 // A missing URL in `npm run dev` is nearly always the .env trap:

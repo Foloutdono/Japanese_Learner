@@ -4,7 +4,7 @@ import {
   wantedCards,
 } from './pack'
 
-// ── 離線 — a day dealt from the pack (plan 369) ──────────────────────
+// ── 離線 — a day dealt from the pack (plan 371) ──────────────────────
 const DAY = 86_400_000
 const T0 = Date.UTC(2026, 11, 28, 8)
 const VOCAB = 's~vocab~N5~vocab.flashcard.f2b'

@@ -1,6 +1,7 @@
 import { useLang } from '../../LangContext'
 import { serviceFor } from '../../config/stations'
 import { playUi } from '../../lib/audio'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 
 /**
  * ModeSelector — のりば案内
@@ -56,6 +57,8 @@ import { playUi } from '../../lib/audio'
  *       exam picker (where only papers you have already sat get a
  *       別の問題 link) is precisely that mix.
  *   onSelect(key) — called when a card is chosen
+ *   at       — the path the keys are pages of, where they are: with no
+ *     connection a card whose page needs one is dimmed (hooks/useDoors)
  *     aside  — optional node for a right-hand column behind a
  *       hairline. DESIGN.md's density contract: a card wider than
  *       ~440px must EARN its width with a right-hand column (meta, a
@@ -71,8 +74,9 @@ import { playUi } from '../../lib/audio'
  *       components/selection/LinePlatforms.jsx). Only the desk passes
  *       it.
  */
-export default function ModeSelector({ modes, onSelect }) {
+export default function ModeSelector({ modes, at, onSelect }) {
   const { t } = useLang()
+  const doors = useDoors()
   const anyAction = modes.some(m => m.action)
 
   return (
@@ -82,7 +86,7 @@ export default function ModeSelector({ modes, onSelect }) {
         const card = (
           <button
             type="button"
-            onClick={() => { playUi('click-mode-selection'); onSelect(m.key) }}
+            {...shutProps(at ? doors(`${at}/${m.key}`) : null, () => { playUi('click-mode-selection'); onSelect(m.key) })}
             className={`platform-card${service ? ` platform-card--${service.key}` : ''}`}
             style={m.color ? { '--row-color': m.color } : undefined}
             title={service ? t.serviceLabel?.[service.key] : undefined}

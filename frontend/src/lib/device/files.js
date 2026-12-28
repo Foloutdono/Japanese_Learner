@@ -1,7 +1,7 @@
 import { get, keysUnder, put, removeAll } from './db'
 import { API_ORIGIN } from '../origin'
 
-// ── The clips and the drawings a packed card needs (plan 369) ─────────
+// ── The clips and the drawings a packed card needs (plan 371) ─────────
 // A word's voice and a kanji's strokes are the app's own files, the same
 // for every learner and never changed behind their address (a new voice is
 // a new `v`): one kept is served from here first, with or without a

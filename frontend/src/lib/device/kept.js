@@ -1,6 +1,6 @@
 import { get, keysUnder, put, removeAll, valuesUnder } from './db'
 
-// ── The last answer of what a gate reads (plan 369) ──────────────────
+// ── The last answer of what a gate reads (plan 371) ──────────────────
 // Every gate opens on a few GETs (lib/warm.js). Their last answers are
 // kept here under the learner they were for, and stand for the server
 // when it gives none (lib/offline.js): the pass, the lines, the decks and

@@ -32,7 +32,7 @@ from core.srs_instance import srs
 LATE_FLOOR_S = 60
 # The longest an answer waits. The device lets go of one at the same age
 # (lib/outbox.js, KEEP_MS; its test holds the two equal). Two weeks (plan
-# 369): the seven days a phone holds with no connection (routes/offline.py)
+# 371): the seven days a phone holds with no connection (routes/offline.py)
 # and as many to come back. A client says its own `late_s`, so it can date
 # a day in that window it did not study; two days let it do as much for a
 # streak, each such day still costs its own answers, and a referral reads

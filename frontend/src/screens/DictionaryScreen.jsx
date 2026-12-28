@@ -59,6 +59,9 @@ import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
 import { isDesk, useDesk } from '../hooks/useDesk'
 import { useGridWalk } from '../hooks/useGridWalk'
+import { shutProps, useDoors } from '../hooks/useDoors'
+import { shutLine } from '../domain/doors'
+import { isOut, useOut } from '../lib/reach'
 import { Console, ConsoleTop, Chips, Chip, ConsoleIndex } from '../components/chrome/Console'
 import { stationFor } from '../config/stations'
 import { SOURCES } from '../components/analysis/sources'
@@ -166,6 +169,8 @@ export default function DictionaryScreen({ session }) {
 	const { t, lang } = useLang()
 	const navigate = useNavigate()
 	const analyzerStation = stationFor('/dictionary/analyzer')
+	const doors = useDoors()
+	const shutAnalyzer = doors('/dictionary/analyzer')
 
 	// The door, and its four intakes. `?intake=` is the analyzer's own
 	// deep link (screens/AnalyzerScreen.jsx reads it once, on mount):
@@ -216,6 +221,9 @@ export default function DictionaryScreen({ session }) {
 	const [loadingMore, setLoadingMore] = useState(false)
 	const [page, setPage]             = useState(0)
 	const [hasMore, setHasMore]       = useState(() => warmed?.has_more ?? true)
+	// The page asked for was not to be had, for want of a connection (plan
+	// 371): said in its place, and asked for again once there is one.
+	const [cut, setCut]               = useState(false)
 	const [total, setTotal]           = useState(() => warmed?.total ?? 0)
 	// The spelling the answer is actually for, when a query that found
 	// nothing was retried against the nearest word the catalogue holds.
@@ -439,6 +447,7 @@ export default function DictionaryScreen({ session }) {
 				// on every other request, which is all of them but a typo.
 				setCorrected(data.corrected || null)
 				setPage(p)
+				setCut(false)
 				setLoading(false)
 				setLoadingMore(false)
 				// This used to also carry an `autoSelectChar`: the three
@@ -471,6 +480,13 @@ export default function DictionaryScreen({ session }) {
 				if (seq !== pageSeq.current) return
 				setLoading(false)
 				setLoadingMore(false)
+				if (!isOut()) return
+				setCut(true)
+				setHasMore(false)
+				if (p === 0) {
+					setResults([])
+					setSelected(null)
+				}
 			})
 	}
 
@@ -712,6 +728,11 @@ export default function DictionaryScreen({ session }) {
 		onReview: reviewCard,
 	}
 
+	const out = useOut()
+	useEffect(() => {
+		if (cut && !out) fetchPage(0, query, category, selectedRadical, level)
+	}, [cut, out])
+
 	function loadMore() {
 		fetchPage(page + 1, query, category, selectedRadical)
 	}
@@ -763,7 +784,7 @@ export default function DictionaryScreen({ session }) {
 			    canvas draws on it stays out until a purchase flow exists
 			    (plan 069, HAS_STORE). */}
 			<div className="anl-door" data-guide="dict.analyzer">
-				<button type="button" className="anl-door__open" onClick={() => openAnalyzer()}>
+				<button type="button" className="anl-door__open" {...shutProps(shutAnalyzer, () => openAnalyzer())}>
 					<span className="wmap-roundel anl-door__roundel" style={{ '--line-color': ANALYZER_COLOR }} aria-hidden="true">{analyzerStation.code}</span>
 					<span className="anl-door__names">
 						<span className="anl-door__title">{t.analyzerTitle}</span>
@@ -786,7 +807,7 @@ export default function DictionaryScreen({ session }) {
 								className="anl-door__intake"
 								data-intake={source.key}
 								aria-label={t[source.label]}
-								onClick={() => openAnalyzer(source.key)}
+								{...shutProps(shutAnalyzer, () => openAnalyzer(source.key))}
 							>
 								<Glyph className="svg" />
 							</button>
@@ -1023,7 +1044,7 @@ export default function DictionaryScreen({ session }) {
 
 			{/* Results (search mode, or a radical's kanji) */}
 			{!showingRadicalGrid && (
-				isSyllabary ? (
+				isSyllabary && !cut ? (
 					<SyllabaryGrid
 						results={results}
 						loading={loading}
@@ -1044,6 +1065,7 @@ export default function DictionaryScreen({ session }) {
 						loading={loading}
 						loadingMore={loadingMore}
 						hasMore={hasMore}
+						cut={cut}
 						results={results}
 						total={total}
 						query={query}
@@ -1347,7 +1369,7 @@ function useScreenfulFirst(results, desk) {
 }
 
 function ResultsSection({
-	loading, loadingMore, hasMore, results, total, query,
+	loading, loadingMore, hasMore, cut, results, total, query,
 	selected, setSelected, sentinelRef, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onSentenceClick,
 	onKanaClick, onReview, mining, favorites, shelf = false, t,
 }) {
@@ -1380,7 +1402,7 @@ function ResultsSection({
 			    star — where an empty search names the word that found
 			    nothing (components/ui/Empty). */}
 			{!loading && results.length === 0 && (
-				shelf
+				cut ? <Empty icon={null} message={shutLine({ id: 'catalogue' }, t)} /> : shelf
 					? <Empty icon={<StarIcon size={28} filled={false} />} message={t.dictFavoritesEmpty} hint={t.dictFavoritesHint} />
 					: <Empty icon={null} message={`${t.noResults} « ${query} »`} action={analysable ? { label: t.dictAnalyseSentence, onClick: analyseQuery } : undefined} />
 			)}
@@ -1469,7 +1491,7 @@ function ResultsSection({
 							)}
 							{!hasMore && results.length > 0 && (
 								<div className="dict-sentinel__text">
-									{total} {displayedLabel(t, results)}
+									{cut ? shutLine({ id: 'catalogue' }, t) : `${total} ${displayedLabel(t, results)}`}
 								</div>
 							)}
 						</div>

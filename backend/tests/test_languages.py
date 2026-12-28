@@ -489,6 +489,7 @@ def stand_in(client):
     "/api/drill/candidates": "/api/drill/candidates?source=level&level=N5",
         "/api/games/word": "/api/games/word?kana=" + quote("さくら"),
         "/api/games/{game}/{level}": "/api/games/mystery/N5",
+        "/api/offline/games": "/api/offline/games?level=N5",
         "/api/dictionary/favorites": "/api/dictionary/favorites",
         "/api/mailbox": "/api/mailbox",
         "/api/frequency/{domain}/card": "/api/frequency/vocab/card?tier=1&mode=vocab.flashcard.f2b",

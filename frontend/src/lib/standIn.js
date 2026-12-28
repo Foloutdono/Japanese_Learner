@@ -1,4 +1,4 @@
-// ── Who answers when the server does not (plan 369) ─────────────────
+// ── Who answers when the server does not (plan 371) ─────────────────
 // lib/api.js asks here before it sends a request and after one got no
 // answer; lib/offline.js registers what the device can say for itself. A
 // module of its own, with nothing imported, for the reason

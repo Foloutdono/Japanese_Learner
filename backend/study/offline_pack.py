@@ -1,4 +1,4 @@
-"""離線 -- the days a phone carries (plan 369).
+"""離線 -- the days a phone carries (plan 371).
 
 Pure functions, no database and no HTTP, beside study/daily_queue.py:
 routes/offline.py reads what they need.
@@ -27,6 +27,9 @@ DAYS = 7
 # ten have fewer due over the week; the rest have more than a week's work
 # in these.
 MAX_REVIEWS = 600
+# The deals of each game at each level a device keeps to play on
+# (routes/offline.get_games): one a day or nearly, about 700 KB in all.
+DEALS = 5
 
 
 def rations_ahead(pools, budgets: list[int], allowances: list[int | None], deal) -> list["OrderedDict"]:

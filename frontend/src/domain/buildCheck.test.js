@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { checkBuild } from './buildCheck'
 
-// ── Construire, judged with no connection (plan 369) ─────────────────
+// ── Construire, judged with no connection (plan 371) ─────────────────
 // Held to what the server says of the same answers
 // (backend/scripts/build_check_vectors.py).
 const POINTS = JSON.parse(readFileSync(new URL('./buildCheck.vectors.json', import.meta.url), 'utf8'))

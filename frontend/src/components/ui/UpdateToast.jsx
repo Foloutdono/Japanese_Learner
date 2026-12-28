@@ -1,18 +1,21 @@
+import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { swUpdate, useSwUpdate } from '../../stores/swUpdate'
 import { useOnline } from '../../hooks/useOnline'
 import { releaseNotice, useReleaseNotice } from '../../stores/releaseNotice'
+import { shutDoor } from '../../stores/offlineWords'
+import { shutLine } from '../../domain/doors'
 import { refillClock } from '../../domain/credits'
 import { playClick } from '../../lib/audio'
 
 // ── 掲示 — the docked notes ──────────────────────────────────
 // One object (.dock-note in index.css) for the three things the shell
-// has to say on every screen: the network is gone, a release is coming,
+// has to say on every screen: why a door did not open, a release is coming,
 // or a new build is waiting. All mount beside <DocumentHead/> in App.jsx,
 // inside the router, so they survive navigation and can read the route.
-// They share one place on the screen, so one speaks at a time: no
-// connection first, then the release, then the new build (which the
+// They share one place on the screen, so one speaks at a time: the door
+// just pressed first, then the release, then the new build (which the
 // release itself usually brings, and which can wait for it to end).
 
 // ── ダイヤ改正 — a new build has arrived ──
@@ -25,7 +28,8 @@ export function UpdateToast() {
   const { t } = useLang()
   const ready = useSwUpdate()
   const release = useReleaseNotice()
-  if (!ready || release) return null
+  const shut = shutDoor.use()
+  if (!ready || release || shut) return null
   return (
     <div className="dock-note dock-note--update" role="status">
       <span className="dock-note__text">{t.pwaUpdateReady}</span>
@@ -64,19 +68,20 @@ export function ReleaseNote() {
   )
 }
 
-// ── 運休 — no connection ──
-// One line, no action: the request path keeps its own retry buttons,
-// this only says why they will fail. Not on the gate hall, whose
-// notice line already carries the same admission (HomeScreen's
-// HallNotice) — one place owning up per screen.
-export function OfflineNote() {
+// ── 運休 — a door that needs a connection (plan 371) ──
+// With no connection the app says so once, in the top bar's own word
+// (chrome/Hud.jsx), and dims what it cannot open. A dimmed door pressed
+// says why here, for a few seconds.
+export function ShutNote() {
   const { t } = useLang()
-  const online = useOnline()
   const { pathname } = useLocation()
-  if (online || pathname === '/') return null
+  const shut = shutDoor.use()
+  // Said of a door on this page, and gone with it.
+  useEffect(() => () => shutDoor.hush(), [pathname])
   return (
-    <div className="dock-note dock-note--offline" role="status">
-      <span className="dock-note__text">{t.offlineLine}</span>
+    // The live region stands before its words do, or they are not read out.
+    <div role="status">
+      {shut && <div className="dock-note"><span className="dock-note__text">{shutLine(shut.door, t)}</span></div>}
     </div>
   )
 }

@@ -159,7 +159,7 @@ const bufferCache = new Map()
 async function fetchAndDecode(path) {
   const context = getAudioContext()
   if (!context) return null
-  // One packed for the days without a connection is on the device (plan 369).
+  // One packed for the days without a connection is on the device (plan 371).
   const response = await fetchFile(path)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return context.decodeAudioData(await response.arrayBuffer())

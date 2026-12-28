@@ -7,6 +7,8 @@ import { track } from '../../lib/track'
 import { dueByDeck } from '../../domain/lanes'
 import { deckTypeOf } from './deckTypes'
 import { DueChip } from '../station/LinePlate'
+import { shutLine } from '../../domain/doors'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { Loading } from '../ui/Loading'
 import { ChevronIcon, PlusIcon, SearchIcon } from '../ui/Icons'
 
@@ -41,6 +43,7 @@ export function DeckRoundel({ type }) {
 export function DeckShelfPanel({ decks, today, guide }) {
   const { t } = useLang()
   const navigate = useNavigate()
+  const shut = useDoors()('/learn/decks')
   const due = dueByDeck(today)
   const cards = (decks ?? []).reduce((n, d) => n + (d.card_count ?? 0), 0)
   const total = today?.by_source?.personal ?? 0
@@ -67,7 +70,7 @@ export function DeckShelfPanel({ decks, today, guide }) {
               return (
                 <li key={deck.id} className="gate-rows__item">
                   <Link className="gate-row" to={`/learn/decks/${deck.id}`} state={{ deck }}
-                    onClick={() => playUi('click-mode-selection')}>
+                    {...shutProps(shut, () => playUi('click-mode-selection'))}>
                     <DeckRoundel type={deck.type} />
                     <span className="gate-row__names">
                       <span className="gate-row__name">{deck.name}</span>
@@ -89,10 +92,10 @@ export function DeckShelfPanel({ decks, today, guide }) {
       </div>
       <footer className="gate-panel__foot">
         <button type="button" className="gate-btn gate-btn--line"
-          onClick={() => { playUi('click-mode-selection'); navigate('/learn/decks', { state: { create: true } }) }}>
+          {...shutProps(shut, () => { playUi('click-mode-selection'); navigate('/learn/decks', { state: { create: true } }) })}>
           <PlusIcon size={16} />{t.newDeck}
         </button>
-        <Link className="gate-link" to="/learn/decks" onClick={() => playUi('click-mode-selection')}>
+        <Link className="gate-link" to="/learn/decks" {...shutProps(shut, () => playUi('click-mode-selection'))}>
           {t.librarySeeAll}<ChevronIcon direction="right" size={16} />
         </Link>
       </footer>
@@ -112,14 +115,16 @@ export function LibraryPanel({ session, onFollowed }) {
   const [open, setOpen] = useState(null)
   const [query, setQuery] = useState('')
   const [nonce, setNonce] = useState(0)
+  const shut = useDoors()('/learn/decks/library')
 
   useEffect(() => {
+    if (shut) return undefined
     let live = true
     apiJson(`/api/decks/library?sort=${sort}&limit=${SHOWN}`, session)
       .then(data => { if (live) setRows(data?.results ?? []) })
       .catch(() => { if (live) setRows([]) })
     return () => { live = false }
-  }, [sort, session, nonce])
+  }, [sort, session, nonce, shut])
 
   function followed() {
     setOpen(null)
@@ -160,14 +165,15 @@ export function LibraryPanel({ session, onFollowed }) {
         </span>
       </header>
       <div className="gate-panel__body">
-        {rows == null && <Loading />}
+        {shut && !rows && <p className="gate-panel__empty">{shutLine(shut, t)}</p>}
+        {rows == null && !shut && <Loading />}
         {rows?.length === 0 && <p className="gate-panel__empty">{t.libraryEmptyHint}</p>}
         {rows?.length > 0 && (
           <ul className="gate-rows">
             {rows.map(deck => (
               <li key={deck.id} className="gate-rows__item gate-row gate-row--lib">
                 <button type="button" className="gate-row__open"
-                  onClick={() => { playUi('click-mode-selection'); setOpen(deck) }}>
+                  {...shutProps(shut, () => { playUi('click-mode-selection'); setOpen(deck) })}>
                   <DeckRoundel type={deck.type} />
                   <span className="gate-row__names">
                     <span className="gate-row__name">{deck.name}</span>
@@ -189,7 +195,7 @@ export function LibraryPanel({ session, onFollowed }) {
           <input type="search" value={query} onChange={e => setQuery(e.target.value)}
             placeholder={t.decksSearchPlaceholder} aria-label={t.decksSearchPlaceholder} />
         </label>
-        <Link className="gate-link" to="/learn/decks/library" onClick={() => playUi('click-mode-selection')}>
+        <Link className="gate-link" to="/learn/decks/library" {...shutProps(shut, () => playUi('click-mode-selection'))}>
           {t.libraryBrowse}<ChevronIcon direction="right" size={16} />
         </Link>
       </form>
