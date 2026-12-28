@@ -73,17 +73,17 @@ export function DeckSamples({ cards, size = 3 }) {
  * the library's À la une has nothing to go back to.
  */
 export function DeckPreview({ deckId, listed, session, where, onBack, onFollowed }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const navigate = useNavigate()
   const [deck, setDeck] = useState(null)
 
   useEffect(() => {
     let live = true
-    apiJson(`/api/decks/library/${deckId}`, session)
+    apiJson(`/api/decks/library/${deckId}?lang=${lang}`, session)
       .then(data => { if (live) setDeck(data) })
       .catch(() => {})
     return () => { live = false }
-  }, [deckId, session])
+  }, [deckId, session, lang])
 
   const shown = deck ?? listed
   if (!shown) return <Loading />

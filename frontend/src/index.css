@@ -10125,7 +10125,7 @@ textarea:focus-visible {
 .tdy-board__way {
   display: inline-flex;
   align-items: center;
-  place-self: center end;
+  place-self: baseline end;
   gap: var(--sp-1);
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -36376,7 +36376,8 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 }
 /* The duels' row on a day done's board (plan 287, E): the board's own
    row, the duels' pictogram before its name. */
-.pvp-row__day { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.pvp-row__day { display: inline-flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+.pvp-row__day > svg { align-self: center; }
 
 /* ── 新しい — the duels announced, once, over Today (plan 287) ──
    To the learners who met Today before the key stood there: Today's
@@ -39643,6 +39644,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* What is said on the lake is read over clouds, wires and water: a
    breath of the sky behind the letters. */
 :root[data-skin="dream"] .tdy--print :is(.tdy-dial__line, .tdy-key, .tdy-rally__n) { text-shadow: 0 0 3px var(--dream-breath), 0 0 8px var(--dream-breath), 0 0 14px var(--dream-breath); }
+/* So is a day still open on the week's row: let through, a cloud took the
+   day written on it. */
+:root[data-skin="dream"] .tdy--print .tdy-rally :is(.clrk-slot--miss, .clrk-slot--wait)::before { background: color-mix(in srgb, var(--dream-breath) 60%, transparent); }
 /* The slip: a white plastic tag, its letters off a dot matrix. */
 :root[data-skin="dream"] .tpr-title {
   padding: var(--sp-4) var(--sp-2);
@@ -41712,6 +41716,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     border-block: 1px solid var(--surface-line);
   }
   .dk-cards:has(.card-row__tick) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) max-content; }
+  /* A deck whose cards carry no reading (a front and a back) has no column
+     for one: its two texts share the width. */
+  .dk-cards:not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .dk-cards:has(.card-row__tick):not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .dk-cards:not(:has(.dk-card__kana:not(:empty))) .dk-card__kana { display: none; }
   .dk-card {
     display: grid;
     grid-column: 1 / -1;
@@ -48062,14 +48071,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .gl-tiles, .gl-tiles--mid, .gl-tiles--long { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
   .gl-tiles--long .gl-tile__t { font-size: var(--fs-sm); line-height: 1.3; overflow-wrap: anywhere; }
 
-  /* Under 850px of window the answer sheet gives way once the answer is
-     in: the opened page says it, and keeps the point's walk whole. */
-  @media (max-height: 849px) {
-    .gl-dock--done { display: none; }
-  }
-
-  /* The short desk (plan 169): every piece a rung closer. */
+  /* The short desk (plan 169): every piece a rung closer, and the answer
+     sheet gives way once the answer is in: the opened page says it, and
+     keeps the point's walk whole. */
   @media (max-height: 799px) {
+    .gl-dock--done { display: none; }
     .gl-sent { line-height: 1.6; }
     .gl-front, .gl-back { padding-block: var(--sp-3); gap: var(--sp-3); }
     .gl-tiles { --gl-tile-h: calc(var(--sp-8) - var(--sp-3)); }

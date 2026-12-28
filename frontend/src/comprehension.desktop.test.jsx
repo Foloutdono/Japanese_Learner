@@ -114,8 +114,9 @@ describe('comprehension on the desk', () => {
     await toQuestions()
     const side = $('.desk-run__side')
     expect(side).not.toBeNull()
-    // The card's right page (plan 370): the text is all it holds.
-    expect(side.getBoundingClientRect().width).toBeGreaterThanOrEqual(300)
+    // The card's right page (plan 370): the text is all it holds. Its laid
+    // width, not its rect: the page may still be turning.
+    expect(side.offsetWidth).toBeGreaterThanOrEqual(300)
     const passage = side.querySelector('.prose__jp--passage')
     expect(passage.textContent).toBe(EXERCISE.text)
     const card = side.querySelector('.prompt-card')

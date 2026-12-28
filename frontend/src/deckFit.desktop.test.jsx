@@ -51,7 +51,7 @@ vi.mock('./lib/api', () => ({
     if (path === '/api/decks') return json({ decks: DECKS })
     if (path === '/api/decks/structures') return json({ structures: [{ key: 'vocab', fields: [{ key: 'front', required: true }] }] })
     if (path === '/api/decks/1') return json(DECKS[0])
-    if (path === '/api/decks/1/cards') return json({ cards: CARDS })
+    if (path.split('?')[0] === '/api/decks/1/cards') return json({ cards: CARDS })
     if (path === '/api/decks/1/modes') return json({ modes: ['vocab.flashcard.f2b', 'vocab.flashcard.b2f', 'vocab.word_reading'] })
     return json({})
   }),

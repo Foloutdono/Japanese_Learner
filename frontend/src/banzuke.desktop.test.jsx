@@ -63,7 +63,8 @@ describe('the whole board on the desk', () => {
     const list = $('.bzp__list').getBoundingClientRect()
     const side = ['.bzp__controls', '.bzp__mine', '.bzp__ladder', '.bzp__seen'].map(sel => [sel, $(sel).getBoundingClientRect()])
     for (const [sel, r] of side) expect(r.left, sel).toBeGreaterThan(list.right)
-    expect(list.width).toBeLessThanOrEqual(441)
+    // The list is the page's wide column (plan 370), the side a panel of it.
+    expect(list.width).toBeGreaterThan(side[0][1].width)
     // The list starts with the side, and the side stays packed: no row
     // of it is stretched by the list beside it.
     expect(side[0][1].top).toBeCloseTo(list.top, 0)

@@ -42,7 +42,7 @@ const deckAnswer = path => ({
   '/api/decks/1': DECK,
   '/api/decks/1/cards': { cards: [{ id: 11, origin: 'custom', front: '駅', back: 'gare', fields: {} }] },
   '/api/decks/1/modes': { modes: ['vocab.flashcard.f2b'] },
-}[path] ?? {})
+}[path.split('?')[0]] ?? {})
 const apiFetch = vi.hoisted(() => vi.fn())
 vi.mock('./lib/api', () => ({
   api: p => p,
