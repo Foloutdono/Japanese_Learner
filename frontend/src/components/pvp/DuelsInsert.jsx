@@ -3,6 +3,7 @@ import { useDuels } from '../../stores/duels'
 import { DUELS_PATH, DuelsDoor } from './DuelsDoor'
 import { Trend } from './parts'
 import { intlLocale } from '../../lib/locale'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 
 // ── 対戦 — the Elo, an insert in the holder (plan 279, L1) ─────────
 // The holder's inserts name themselves without a caption: this one is
@@ -13,11 +14,12 @@ import { intlLocale } from '../../lib/locale'
 // to draw: the door alone (E1).
 export function DuelsInsert({ t, lang, navigate }) {
   const { data } = useDuels()
+  const shut = useDoors()(DUELS_PATH)
   const rating = data?.rating
   if (!rating?.trend?.length) return <DuelsDoor t={t} lang={lang} navigate={navigate} />
   const waiting = (data?.toPlay?.length ?? 0) + (data?.live?.length ?? 0)
   return (
-    <button type="button" className="pvp-insert" onClick={() => navigate(DUELS_PATH)} style={{ '--line-color': 'var(--pass-ink)' }}>
+    <button type="button" className="pvp-insert" style={{ '--line-color': 'var(--pass-ink)' }} {...shutProps(shut, () => navigate(DUELS_PATH))}>
       <span className="pvp-insert__head">
         <span className="pf-line__roundel" aria-hidden="true" lang="ja">対</span>
         <span className="pf-line__names pvp-insert__names">

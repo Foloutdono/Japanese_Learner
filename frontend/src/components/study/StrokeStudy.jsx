@@ -8,6 +8,7 @@ import { glyphOfUrl, strokesOf } from '../../domain/kanjivg'
 import { useTraceRun } from '../../hooks/useTraceRun'
 import { StrokeOrderAnimation } from './StrokeOrderAnimation'
 import { TraceBoard } from './TraceBoard'
+import { fetchFile } from '../../lib/device/files'
 
 // ── 辻 — a character's strokes, big, and traced over (plan 268) ──
 // The stroke-order animation is small wherever it sits (the dictionary's
@@ -75,7 +76,7 @@ function Study({ src, glyph, line }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(src, { signal: controller.signal })
+    fetchFile(src, { signal: controller.signal })
       .then(r => (r.ok ? r.text() : Promise.reject(new Error('not ok'))))
       .then(setSvgText)
       .catch(err => { if (err.name !== 'AbortError') setFailed(true) })

@@ -18,8 +18,28 @@ export const OFFERED = {
 
 export const GAME_IDS = Object.keys(OFFERED)
 
+// The ones played with no connection (plan 374), from deals the device
+// keeps: the other two ask the dictionary about every word typed.
+// backend/study/games.OFFLINE, held equal by the same test.
+export const OFFLINE_GAMES = ['crossword', 'karuta', 'pieces', 'cross']
+// END OFFLINE
+
 // Best at its least: a grid's seconds, a word's tries.
 export const LOWER = ['crossword', 'mystery']
+
+/** The records (GET /api/games) with one more game in them, played with no
+ *  connection, and what its end says: routes/games.post_done's own answer. */
+export function finished(records, game, level, score) {
+  const lower = LOWER.includes(game)
+  const mine = lower && score === 0 ? null : score
+  const before = records?.[game]?.[level] ?? { best: null, plays: 0 }
+  const beaten = mine !== null && before.best !== null && (lower ? mine < before.best : mine > before.best)
+  const best = beaten || before.best === null ? mine : before.best
+  return {
+    records: { ...records, [game]: { ...records?.[game], [level]: { ...before, best, plays: before.plays + 1 } } },
+    said: { best, record: beaten },
+  }
+}
 
 // The words that take shiritori to its terminus.
 export const CHAIN = 8

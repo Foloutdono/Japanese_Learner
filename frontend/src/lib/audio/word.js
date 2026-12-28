@@ -11,11 +11,13 @@ import { spokenForm, stopSpeaking, voicedUrl, wordClipPath, writtenForm } from '
 // server's clip alone, awaited, and answers whether it plays. It is asked
 // for with its kanji, which its accent is read from (plan 358).
 
-/** The clip of a word: the one its card says, accent and all. */
-export function clipUrl({ kana, written }) {
+/** The clip of a word: the one its card says, accent and all. By its name,
+ *  which is what the device keeps it under (lib/packFiles.js), or whole. */
+export function clipName({ kana, written }) {
   const spoken = spokenForm(kana)
-  return api(voicedUrl(wordClipPath(spoken, writtenForm(written, spoken))))
+  return voicedUrl(wordClipPath(spoken, writtenForm(written, spoken)))
 }
+export const clipUrl = word => api(clipName(word))
 // How long a clip may take before the word is written instead.
 const PATIENCE_MS = 2500
 let playing = null

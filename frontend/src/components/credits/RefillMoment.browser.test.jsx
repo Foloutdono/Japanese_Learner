@@ -19,7 +19,8 @@ vi.mock('../../lib/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) } },
 }))
 const server = vi.hoisted(() => ({ balance: 20, pending: 12, posts: 0 }))
-vi.mock('../../lib/api', () => ({
+vi.mock('../../lib/api', async o => ({
+  ...(await o()),
   apiFetch: vi.fn(async (path, _session, opts = {}) => {
     const summary = () => ({
       balance: server.balance, pending: server.pending, cap: 50, dailyRefill: 30, refillEvery: 2880,

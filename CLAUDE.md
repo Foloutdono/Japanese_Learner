@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **374** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 the first style's remaster and what it mends in Dream lake (its commits say 368), 370 the desk redrawn: the folding screen, the spread and the slim rail, 371 Speaking, and its first exercise, the quick answer, 372 Speaking's shadowing: one line until it matches, 373 the page's readings by their sentence, and the voice held to them). `git ls-tree HEAD plans/` under-reports
+  The next free number is **375** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 the first style's remaster and what it mends in Dream lake (its commits say 368), 370 the desk redrawn: the folding screen, the spread and the slim rail, 371 Speaking, and its first exercise, the quick answer, 372 Speaking's shadowing: one line until it matches, 373 the page's readings by their sentence, and the voice held to them, 374 the offline days: the pack, the device's own schedule and the days brought back). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -574,8 +574,8 @@ runtime purpose.
   answer, under its learner's id), leaves when the server has said it
   heard it or refused it, and otherwise goes again with the next answer
   that lands, the connection's return or the minute's look
-  (`watchResends`), for two days (`KEEP_MS`, `core/answers.LATE_MAX_S`,
-  held equal). A route that writes an answer takes the `Idempotency-Key`
+  (`watchResends`), for two weeks (`KEEP_MS`, `core/answers.LATE_MAX_S`,
+  held equal: plan 374). A route that writes an answer takes the `Idempotency-Key`
   and `late_s` and does its writing inside `core/answers.answer_once`,
   never around it: a key already in `review_log.client_key` answers
   `{"already": true}` and writes nothing, as does an old answer to a card
@@ -583,6 +583,35 @@ runtime purpose.
   given. What asks the server for cards leaves out the ones whose answer
   still waits (`parkedPairs`, in `useCardSession`), and what counts the
   day sends them first (`stores/dayClear.js`).
+- **With no connection the device answers in the server's place, and a
+  page says which side it is on (plan 374, the owner's pick A, "the
+  quiet one").** `apiFetch` asks a stand-in (`lib/standIn.js`,
+  `lib/offline.js`) before the server while it is known to be out
+  (`lib/reach.js`, asked at `/api/health`, never `navigator.onLine`
+  alone), and after a request that got no answer: the day, its cards, its
+  end and a deck in a mode the days are in come from the pack
+  (`stores/pack.js`, `/api/offline/pack` and `/cards`: seven days), four
+  solo games from their deals (`stores/gameDeals.js`), what a gate reads
+  from its last copy (`lib/device/kept.js`). A screen knows nothing of it.
+  The device schedules by the server's own rules, copied
+  (`domain/schedule.js`, `domain/buildCheck.js`) and held to it by
+  vectors its functions write: a change to `srs/scheduler.py`, the
+  ladder, the ration or Construire's reading reruns
+  `python -m scripts.schedule_vectors` and `scripts.build_check_vectors`,
+  and moves the copy in the same change; a change to what the pack holds
+  bumps `offline_pack.REV`. While answers are still on their way up
+  (`hasBacklog`) the pack goes on speaking for the day. Nothing is added
+  to a screen: the top bar's word says it, in the bar's own ink, since
+  nothing is wrong, and a door to what the device has not got is dimmed
+  where it stands (`useDoors`, `shutProps`) and says why when pressed.
+  Every address is on one side in `domain/doors.js`, and
+  `domain/doors.test.js` fails on a new route that is on neither: a page
+  that needs the server is listed there with its name in the four locales
+  (`shutNames`), its doors take `shutProps`, and reached all the same it
+  says the one sentence (`chrome/Reached.jsx`) instead of an empty list.
+  A new request a gate opens on joins `kept.js` and `gatesFor`, a file a
+  card shows or says joins `lib/packFiles.js`, and what the device keeps
+  for a learner is under their id and goes with the sign-out.
 - **The gate counts the day's share (plan 217).** A learner's ceiling
   or catch-up (`core/review_plan.py`) cuts the due reviews to the day's
   share before the ration joins them (`review_plan.cut`, over

@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from '
 import { DepartureGate } from './components/station/DepartureGate'
 import { TrainDoor } from './components/station/TrainDoor'
 import { TicketGate } from './components/station/TicketGate'
-import { UpdateToast, ReleaseNote, OfflineNote } from './components/ui/UpdateToast'
+import { UpdateToast, ReleaseNote, ShutNote } from './components/ui/UpdateToast'
 import { BalanceSheet } from './components/credits/BalanceSheet'
 import { RunOutSheet } from './components/credits/RunOutSheet'
 import { RefillMoment } from './components/credits/RefillMoment'
@@ -36,6 +36,8 @@ import { forgetParkedGuest, isGuest, parkGuest, startGuest } from './lib/guest'
 import { inAppBrowser } from './lib/inAppBrowser'
 import { watchClaim } from './lib/claimTrail'
 import { ownOutbox } from './lib/outbox'
+import { ownDevice, watchOffline } from './lib/offline'
+import { isStoodIn } from './lib/standIn'
 import { watchResends } from './lib/reviews'
 import { rememberOnboarded, wasOnboardedHere } from './stores/onboarded'
 import { holdGuide } from './stores/guide'
@@ -48,7 +50,11 @@ import { watchClientErrors } from './lib/clientErrors'
 import { watchVitals } from './lib/vitals'
 import { enterScreen } from './lib/screenTrail'
 import { syncOptOut } from './stores/analyticsOptOut'
-import { syncLang } from './lib/langChoice'
+import { savedLang, subscribeLang, syncLang } from './lib/langChoice'
+import { contentLang, pickInitialLang } from './lib/locale'
+import { currentSession } from './lib/session'
+import { refreshSummary } from './stores/profileSummary'
+import { refreshToday } from './stores/today'
 import { syncSkin } from './stores/skin'
 import { useDesk } from './hooks/useDesk'
 import { LangProvider, useLang } from './LangContext'
@@ -109,6 +115,10 @@ import AppLoading from './screens/AppLoading'
 import { FeedbackHost } from './components/feedback/FeedbackSheet'
 import { SetAsideHost } from './components/study/SetAside'
 import { StationView } from './components/chrome/StationView'
+
+// The language the cards are read in, for what this component does above
+// the language's own provider (LangContext starts from the same two).
+const readingLang = () => contentLang(pickInitialLang(savedLang(), navigator.language))
 
 // Renders nothing — keeps <html lang> and document.title in step with
 // the current route and language. Beside <Routes/> rather than inside
@@ -515,7 +525,16 @@ export default function App({ front = NO_FRONT }) {
           platform: import.meta.env.MODE === 'native' ? 'native' : 'web',
           standalone: typeof window !== 'undefined'
             && window.matchMedia?.('(display-mode: standalone)').matches === true,
+          // The device answered for a server out of reach (plan 374).
+          offline: isStoodIn(p),
         })
+        // The profile as it last stood says nothing new about what the
+        // account chose: put over the device's own choices, it could undo
+        // one made since. The next launch with a connection settles them.
+        if (isStoodIn(p)) {
+          setGate({ userId, state: p.onboardedAt ? 'done' : 'needed', profile: p })
+          return
+        }
         // 足跡を残さない (plan 218): the account's switch onto this
         // device, or this device's older local switch up to the account.
         syncOptOut(p.analyticsOff, session)
@@ -599,9 +618,20 @@ export default function App({ front = NO_FRONT }) {
   // learner is, and they leave once the gate has let the learner through,
   // so nothing gets ahead of the screen. Asks nothing when none waits.
   useEffect(() => { ownOutbox(gateUser) }, [gateUser])
+  // 離線 — and the days this device keeps for them (plan 374,
+  // lib/offline.js), in the language they read; made once the gate has
+  // let them through, after the screen has what it asked for.
+  useEffect(() => {
+    ownDevice(gateUser, readingLang())
+    return subscribeLang(() => ownDevice(gateUser, readingLang()))
+  }, [gateUser])
   useEffect(() => {
     if (onboarding !== 'done' || !gateUser) return undefined
-    return watchResends(() => gateSession.current)
+    const stops = [
+      watchResends(currentSession),
+      watchOffline(currentSession, readingLang, { onBack: () => { refreshSummary(); refreshToday() } }),
+    ]
+    return () => stops.forEach(stop => stop())
   }, [onboarding, gateUser])
   // 案内 — no gate's guide may open under the 改札 cutscene (plan 100).
   useEffect(() => { holdGuide(onboarding === 'finishing') }, [onboarding])
@@ -620,29 +650,36 @@ export default function App({ front = NO_FRONT }) {
   // interaction.
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    // Nobody is here: signed out — from Settings, from the boarding's
+    // two exits, or by a 401 (lib/api.js) — or never signed in. The
+    // router is about to unmount, and the page it was on must not be
+    // where the NEXT account's router mounts: the signed-out continuum
+    // keeps the address as it found it, so without this the boarding
+    // hands a brand-new learner the last one's screen.
+    const nobody = () => {
+      setBoarding(false)
+      setBoardedHere(null)
+      returnToFrontDoor()
+      // And the last account's cached answers with it: the HUD, the
+      // pass, the day's queue and — the one that costs a lesson —
+      // the `guided` map the guide is decided on. See stores/account.
+      forgetAccount()
+    }
+    supabase.auth.getSession().catch(() => ({ data: { session: null } })).then(({ data: { session } }) => {
       watchClaim(session)
+      if (!session) nobody()
       setSession(session)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
-      // Signed out — from Settings, from the boarding's two exits, or
-      // by a 401 (lib/api.js). The router is about to unmount, and the
-      // page it was on must not be where the NEXT account's router
-      // mounts: the signed-out continuum keeps the address as it found
-      // it, so without this the boarding hands a brand-new learner the
-      // last one's screen. A token refresh carries a session and moves
-      // nothing.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      // The client's first word is "no session" for one whose token could
+      // not be renewed for want of a connection (plan 374), and signing
+      // that learner out would empty the days their device keeps. Who is
+      // here at launch is getSession's to say, above (lib/heldSession.js).
+      if (event === 'INITIAL_SESSION' && !next) return
+      // A token refresh carries a session and moves nothing.
       watchClaim(next)
       if (next) setPageBoard(false)
-      if (!next) {
-        setBoarding(false)
-        setBoardedHere(null)
-        returnToFrontDoor()
-        // And the last account's cached answers with it: the HUD, the
-        // pass, the day's queue and — the one that costs a lesson —
-        // the `guided` map the guide is decided on. See stores/account.
-        forgetAccount()
-      }
+      else nobody()
       setSession(next)
     })
     return () => subscription.unsubscribe()
@@ -980,7 +1017,7 @@ export default function App({ front = NO_FRONT }) {
             navigation that would unmount a screen. */}
         <UpdateToast />
         <ReleaseNote />
-        <OfflineNote />
+        <ShutNote />
 
         {/* 回数券 — the balance sheet off the HUD's pass, and the run-out
             sheet a 402 mid-run raises (plan 069). Beside <Routes/> like

@@ -5,6 +5,7 @@ import { Sheet } from '../chrome/Sheet'
 import { Chip } from '../chrome/Console'
 import { DueChip } from '../station/LinePlate'
 import { useSheetPager } from '../../hooks/useSheetPager'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { useStationSamples } from '../../stores/stationSamples'
 import { useLearnerModes } from '../../stores/learnerModes'
 import { cachedJson } from '../../lib/cachedJson'
@@ -154,6 +155,7 @@ function LinePage({ section, near, here, main, stats, today, session, onBoard, o
     ? specimenFor(mode.key, card) ?? specimenFor(`${source}.flashcard.f2b`, card)
     : null
   const share = stops.find(s => s.key === stop)?.score ?? 0
+  const doors = useDoors()
   const label = stop ? stopLabel(source, stop) : null
 
   return (
@@ -194,7 +196,7 @@ function LinePage({ section, near, here, main, stats, today, session, onBoard, o
       {SOURCES[section.path] && (
         <div className="lrn-page__doors">
           {SOURCES[section.path].map(([key, to]) => (
-            <button key={to} type="button" className="lrn-page__door" onClick={() => onStation(section, to)}>
+            <button key={to} type="button" className="lrn-page__door" {...shutProps(doors(to), () => onStation(section, to))}>
               {t[key]} ›
             </button>
           ))}
@@ -203,14 +205,14 @@ function LinePage({ section, near, here, main, stats, today, session, onBoard, o
       <span className="lrn-card" aria-hidden="true">{spec && <Face spec={spec} />}</span>
       <div className="lrn-page__modes" role="group" aria-label={t.learnMode}>
         {offered.map(m => (
-          <Chip key={m.key} className="lrn-page__mode" on={m.key === mode?.key} onClick={() => setChosen(m.key)}>{m.label}</Chip>
+          <Chip key={m.key} className="lrn-page__mode" on={m.key === mode?.key} {...shutProps(doors(`${section.path}/${stop}/${m.key}`), () => setChosen(m.key))}>{m.label}</Chip>
         ))}
       </div>
       {stop && mode && (
         <button
           type="button"
           className="btn-depart prc-page__go"
-          onClick={() => onBoard(`${section.path}/${stop}/${mode.key}`, mode.key === FAST_REVIEW)}
+          {...shutProps(doors(`${section.path}/${stop}/${mode.key}`), () => onBoard(`${section.path}/${stop}/${mode.key}`, mode.key === FAST_REVIEW))}
         >
           <span className="btn-depart__jp">{t.depart} · <span lang={source === 'kana' ? 'ja' : undefined}>{label}</span></span>
         </button>

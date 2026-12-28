@@ -1,6 +1,7 @@
 import { useLang } from '../../LangContext'
 import { stationFor } from '../../config/stations'
 import { linePattern } from '../../config/tabs'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 
 // ── 駅名標 — a line as its own station plate (plan 094) ──────────
 // The Learn and Practice gates hang one plate per section: the roundel
@@ -45,12 +46,17 @@ import { linePattern } from '../../config/tabs'
 // `popup` (plan 290, the phone's Practice gate) says the head opens a
 // sheet rather than a station: its aria-haspopup, so a screen reader
 // hears a dialog coming and not a page.
+//
+// `door` is where the plate leads, when it is not its section's own path:
+// with no connection a plate whose door needs one is dimmed as a line off
+// the learner's route is, and its head says why (plan 374).
 
-export function Plate({ section, aside = null, meta = null, foot = null, body = null, describedBy, fill = 1, onClick, className = '', guide, popup }) {
+export function Plate({ section, aside = null, meta = null, foot = null, body = null, describedBy, fill = 1, onClick, className = '', guide, popup, door = section.path }) {
   const code = stationFor(section.path).code
+  const shut = useDoors()(door)
   return (
-    <div className={`plate ${className}`.trim()} style={{ '--line-color': section.color, '--line-pattern': linePattern(section.path) }} data-guide={guide}>
-      <button type="button" className="plate__head" onClick={onClick} aria-describedby={describedBy} aria-haspopup={popup}>
+    <div className={`plate ${className}${shut ? ' plate--off' : ''}`.trim()} style={{ '--line-color': section.color, '--line-pattern': linePattern(section.path) }} data-guide={guide}>
+      <button type="button" className="plate__head" aria-describedby={describedBy} aria-haspopup={shut ? undefined : popup} {...shutProps(shut, onClick)}>
         <span className="pf-line__roundel plate__roundel" aria-hidden="true">{code}</span>
         <span className="plate__names">
           <span className="plate__title">{section.title}</span>

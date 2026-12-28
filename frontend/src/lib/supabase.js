@@ -6,6 +6,7 @@ import { authStorage } from './authStorage'
 // reads the same URL in its own initialize(). See lib/authRedirect.js.
 import './authRedirect'
 import { isNativeReturn } from './nativeReturn'
+import { holdSession } from './heldSession'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -39,6 +40,9 @@ export const supabase = createClient(
   SUPABASE_ANON_KEY || 'placeholder-anon-key',
   Object.keys(authOptions).length ? { auth: authOptions } : undefined,
 )
+
+// With no connection the session on this device stands (plan 374).
+if (!passingThrough) holdSession(supabase.auth, authStorage ?? { getItem: key => window.localStorage.getItem(key) })
 
 // A missing URL in `npm run dev` is nearly always the .env trap:
 // the real values live in the tracked .env.production, which Vite

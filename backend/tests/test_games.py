@@ -99,6 +99,8 @@ def test_the_client_offers_the_same_games_and_levels():
     assert int(re.search(r"export const CHAIN = (\d+)", text)[1]) == games.CHAIN
     lower = re.search(r"export const LOWER = \[([^\]]*)\]", text)[1]
     assert set(re.findall(r"\w+", lower)) == games.LOWER
+    offline = re.search(r"export const OFFLINE_GAMES = \[([^\]]*)\]", text)[1]
+    assert re.findall(r"\w+", offline) == list(games.OFFLINE)
 
 
 # ── The deals ────────────────────────────────────────────────────
