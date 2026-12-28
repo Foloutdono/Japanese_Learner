@@ -540,7 +540,7 @@ describe('the main flashcards alone', () => {
     for (const line of lines()) await userEvent.click(line.querySelector('.tdy-line__head'))
     await settle(400)
     expect(go.disabled).toBe(true)
-    expect(getComputedStyle(go, '::before').opacity).toBe('0')
+    await expect.poll(() => getComputedStyle(go, '::before').opacity).toBe('0')
     // The wake is caught as its pop starts: the class only lasts the
     // pop's 540ms, and on a loaded runner the click's round trip
     // outlasted it, so the class was already gone when it was read.

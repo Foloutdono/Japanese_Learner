@@ -1285,6 +1285,8 @@ function DetailDock({ entry, onClose, onRadicalClick, onKanjiClick, onVocabClick
 	// Where the entry is read, and which of its doors has the focus.
 	const remember = docked && !lookup ? {
 		onScroll: () => { back.current.scroll = dockRef.current.scrollTop },
+		// A press reads it again: the scroll event waits for a frame.
+		onClickCapture: () => { back.current.scroll = dockRef.current.scrollTop },
 		onFocus: e => { back.current.index = doorsIn(dockRef.current).indexOf(e.target) },
 	} : {}
 	return (

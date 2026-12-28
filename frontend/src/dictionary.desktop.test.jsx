@@ -314,6 +314,24 @@ describe('a door in the dock, and back', () => {
     expect(document.activeElement).toBe(dock.querySelector('.dict-word'))
     expect(dock.scrollTop).toBe(read)
   })
+
+  // The place is read as the door is pressed: noted on the scroll event
+  // alone, a door pressed before the next frame came back at the top.
+  it('keeps the place of a scroll the page has not drawn yet', async () => {
+    await mount()
+    ;[...document.querySelectorAll('.desk-word')].find(c => c.textContent.includes('電車')).click()
+    await settle()
+    const dock = document.querySelector('.desk-tome__b')
+    dock.style.maxHeight = '160px'
+    dock.scrollTop = 60
+    dock.querySelector('.dict-word').click()
+    await settle(250)
+    expect(headword()).toBe('電')
+    await userEvent.keyboard('{Escape}')
+    await settle()
+    expect(headword()).toBe('電車')
+    expect(dock.scrollTop).toBe(60)
+  })
 })
 
 
