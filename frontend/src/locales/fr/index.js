@@ -3710,6 +3710,9 @@ const reviewPlan = {
   todayHeld: 'En attente',
   todayHeldGo: 'Réviser',
   todayBonus: 'Autres modes',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Ta carte ne vit que sur cet appareil',
+  keepRowGo: 'La garder',
   settingsReviews: 'Révisions',
   rvRowNone: 'Sans plafond',
   rvRowCap: n => `${n} au plus par jour`,
@@ -4272,7 +4275,7 @@ const soloGames = {
 }
 
 const speaking = {
-  // 発話 (plan 366): Speaking, and its first exercise, 即答.
+  // 発話 (plan 369): Speaking, and its first exercise, 即答.
   speakingTitle: 'Expression orale',
   speakingDesc: 'Dis-le en japonais avant que l’anneau ne se vide\nRépète comme Tsuji le dit\nÉcoute-toi à côté de Tsuji',
   speakingQuick: 'Réponse éclair',
@@ -4303,7 +4306,7 @@ const speaking = {
   speakingMissed: 'Manquée',
   speakingSilent: 'Rien n’a été entendu cette fois. Parle plus près du micro, ou continue sans enregistrer.',
   speakingNotSaved: 'Cette série n’a pas été enregistrée.',
-  // 復唱 — shadowing (plan 367)
+  // 復唱 — shadowing (plan 370)
   shadowReady: 'Tsuji dit une phrase. Répète-la de la même façon : ta mélodie se dessine sur la sienne.',
   shadowUnmute: 'Activer le son',
   shadowListen: 'Écoute',

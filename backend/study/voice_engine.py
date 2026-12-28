@@ -525,7 +525,7 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
     return _synthesize(query, style, sample_rate)
 
 
-# ── Where each sound of a clip falls (plan 367) ──────────────────
+# ── Where each sound of a clip falls (plan 370) ──────────────────
 # The shadowing exercise draws a line's melody over its kana and lays the
 # learner's own over it, so it has to know when each mora is said and how
 # high. The query the clip is made of says both, before anything is

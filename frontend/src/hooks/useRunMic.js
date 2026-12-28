@@ -3,7 +3,7 @@ import { canRecord, openRecorder } from '../lib/audio/recorder'
 import { countUse } from '../lib/screenTrail'
 import { setSpeakingMic, useSpeakingMic } from '../stores/speakingMic'
 
-// ── The microphone, for a run of Speaking (plans 366, 367) ──────────
+// ── The microphone, for a run of Speaking (plans 369, 370) ──────────
 // One set of manners for every exercise: asked for once on a device, by
 // the learner's own tap; opened again by a tap where a set begins; let go
 // with the run; and an answer of no is an answer, kept until they change

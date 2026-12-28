@@ -191,10 +191,10 @@ def test_a_synthesis_failure_is_not_a_crash(client, store):
 
 
 def test_the_voice_revision_in_the_url_is_only_a_cache_key(client, store, fake_tts):
-    # lib/audio/speech.js adds v=<VOICE_REV> so a new voice is a new URL
+    # lib/audio/speech.js adds v=<SAID_REV> so a new voice is a new URL
     # for every cache in front of this route; the route itself ignores it.
     plain = client.get("/api/tts", params={"text": PACKED_VOCAB})
-    versioned = client.get("/api/tts", params={"text": PACKED_VOCAB, "v": engine.VOICE_REV})
+    versioned = client.get("/api/tts", params={"text": PACKED_VOCAB, "v": engine.SAID_REV})
     assert versioned.status_code == 200
     assert versioned.content == plain.content
     assert fake_tts.call_count == 1

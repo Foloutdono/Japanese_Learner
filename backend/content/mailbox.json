@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "missed-cards",
+      "kind": "update",
+      "date": "2026-12-27",
+      "title": {
+        "en": "A card that keeps slipping gets a page",
+        "fr": "Une carte qui t’échappe a sa page",
+        "es": "Una tarjeta que se te escapa tiene su página",
+        "id": "Kartu yang terus lolos punya halamannya"
+      },
+      "lead": {
+        "en": "Miss a word or a kanji for the fourth time, and the run stops on it: what it means, its sentence, and the kanji it is written with.",
+        "fr": "Quand tu rates un mot ou un kanji pour la quatrième fois, la session s’arrête dessus : son sens, sa phrase et les kanji qui l’écrivent.",
+        "es": "Cuando fallas una palabra o un kanji por cuarta vez, la sesión se detiene en él: qué significa, su oración y los kanji con que se escribe.",
+        "id": "Saat kamu meleset pada kata atau kanji untuk keempat kalinya, sesi berhenti sejenak di situ: artinya, kalimatnya, dan kanji yang menulisnya."
+      },
+      "body": {
+        "en": "The page opens once a day for a card, and Continue takes you on. If the word comes back later that day, its sentence is there under the card. The next day it is asked on its own again. A kanji shows the words it is in. The page goes away once you master the card, and nothing changes in when your cards come back.",
+        "fr": "La page s’ouvre une fois par jour pour une carte, et Continuer te fait repartir. Si le mot revient dans la journée, sa phrase l’attend sous la carte. Le lendemain, il est redemandé seul. Un kanji montre les mots où il se trouve. La page disparaît une fois la carte maîtrisée, et rien ne change dans le retour de tes cartes.",
+        "es": "La página se abre una vez al día por tarjeta, y Continuar te lleva adelante. Si la palabra vuelve ese mismo día, su oración aparece debajo de la tarjeta. Al día siguiente se pregunta sola otra vez. Un kanji muestra las palabras en las que está. La página desaparece cuando dominas la tarjeta, y nada cambia en cuándo vuelven tus tarjetas.",
+        "id": "Halaman itu terbuka sekali sehari untuk satu kartu, dan Lanjut membawamu ke kartu berikutnya. Kalau kata itu muncul lagi di hari yang sama, kalimatnya tampil di bawah kartu. Besoknya kata itu ditanyakan sendiri lagi. Sebuah kanji menampilkan kata-kata yang memuatnya. Halaman itu hilang setelah kamu menguasai kartunya, dan jadwal kartumu tidak berubah."
+      },
+      "action": {
+        "to": "/today",
+        "label": {
+          "en": "Open Today",
+          "fr": "Ouvrir Aujourd’hui",
+          "es": "Abrir Hoy",
+          "id": "Buka Hari Ini"
+        }
+      }
+    },
+    {
       "id": "speaking",
       "kind": "update",
       "date": "2026-12-27",

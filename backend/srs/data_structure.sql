@@ -85,12 +85,21 @@ CREATE TABLE review_log (
     -- a check, not a first sighting. A check passed spends no new card
     -- of the day's pace, and the level-fit watch reads the checks per
     -- stop (study/level_fit.py).
-    assumed BOOLEAN NOT NULL DEFAULT FALSE
+    assumed BOOLEAN NOT NULL DEFAULT FALSE,
+    -- The key the device gave the answer (plan 368): one whose reply was
+    -- lost is posted again, and this says it is already written
+    -- (core/answers.py). Null for an answer that came without one.
+    client_key TEXT
 );
 ALTER TABLE review_log ENABLE ROW LEVEL SECURITY;
 
 CREATE INDEX idx_review_log_card_id
 ON review_log(card_id, reviewed_at);
+
+-- Not unique: the card has moved by the time its row is written, so a
+-- violation here would lose the row and keep the move.
+CREATE INDEX idx_review_log_client_key
+ON review_log(client_key) WHERE client_key IS NOT NULL;
 
 -- Every per-user read of review_log and card_modes is
 -- `card_id LIKE 'uuid:%'` — the id namespacing in core/auth.py is the
@@ -1004,7 +1013,7 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
--- 発話 (Speaking, plans 366, 367): one row per sentence of a finished set,
+-- 発話 (Speaking, plans 369, 370): one row per sentence of a finished set,
 -- of quick answer (`exercise` quick) or of shadowing (shadow).
 -- Owned by routes/speaking.py. The learner's voice stays on their device:
 -- what is kept is the sentence the app dealt, the silence before they

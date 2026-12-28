@@ -1,4 +1,4 @@
-// ── 復唱 — shadowing, as data (plan 367) ─────────────────────────────
+// ── 復唱 — shadowing, as data (plan 370) ─────────────────────────────
 // Five lines, each said by Tsuji and then by the learner until the two
 // melodies meet: where the band and the line go, how long a turn lasts and
 // what a set came to, with no microphone and no React. The measuring is

@@ -1,5 +1,5 @@
 """
-節 — a line's melody, sound by sound (plan 367): when each of its sounds is
+節 — a line's melody, sound by sound (plan 370): when each of its sounds is
 said in the app's own clip, and how high.
 
 Shadowing (study/shadowing.py) draws it as a wide band over the line's

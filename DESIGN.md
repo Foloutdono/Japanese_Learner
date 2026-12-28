@@ -929,6 +929,13 @@ met Today before the key stood there is told of it once, over Today
 (`DuelsNewsSheet`, the profile's `duelsNews`); a learner new to Today meets
 it as a stop of the gate's guide.
 
+**A guest's card is offered as the board's last row** (`KeepRow`, plan 366,
+the owner's pick A), on the first day done and once its finish has ended:
+under what the day has left, never over the stamp. It is a sentence and its
+way on, with no figure, so its words take the figure's column. It has no ✕,
+since it asks for nothing: it opens the account's sheet, and is gone the
+next day, when the sheet asks by itself.
+
 **The day's new cards are a hand of cards at Today's free corner** (手札,
 plan 362, the owner's pick of the canvas "Tsuji — the day's new cards, a
 choice", lit). A learner may ride a day on its reviews alone, and says so
@@ -1602,7 +1609,7 @@ gate", improved).
   face and loses its caption (comprehension its question, 会話 its scene's
   name, its plate and line set closer).
 - **The plates wrap, and no row is short**: nine since Speaking (plan
-  366), three to a row wherever three fit at a desk column's least width
+  369), three to a row wherever three fit at a desk column's least width
   (`--desk-run-col-min`), however wide the window, since four would leave
   the ninth alone. On the narrowest desk they go two by two and the
   exam's paper, the last plate, takes a row of its own. A tenth platform
@@ -1799,7 +1806,7 @@ ambiance's slider. The race's sounds are a taiko's and the result's are
 the club's, both on the effects' slider. A result sounds only right after
 its run: a result opened again from the hall is silent.
 
-### Speaking (発話, plan 366)
+### Speaking (発話, plan 369)
 
 One platform for what is said out loud, its exercises to come under it.
 The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji
@@ -1835,7 +1842,7 @@ The first is 即答, quick answer, the owner's pick C of the canvas "Tsuji
 - The pigment is 海松色 (`--line-hatsuwa`), the sea pine's olive, which
   no other section wears; the code is HW.
 
-The second is 復唱, shadowing (plan 367), the owner's pick A of the canvas
+The second is 復唱, shadowing (plan 370), the owner's pick A of the canvas
 "Tsuji: shadowing (復唱), options", one line until it matches
 (`screens/ShadowRun.jsx`, `components/speaking/Melody.jsx`,
 `domain/shadowing.js`).

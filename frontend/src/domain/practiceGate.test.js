@@ -39,7 +39,7 @@ describe('the last ride', () => {
   })
 })
 
-describe('a platform of several exercises (plan 367)', () => {
+describe('a platform of several exercises (plan 370)', () => {
   const at = last => ({ done: 5, right: 0, of: 0, last })
   const records = {
     speaking: { N5: at('2026-12-20T08:00:00+00:00'), N4: at('2026-12-26T08:00:00+00:00') },

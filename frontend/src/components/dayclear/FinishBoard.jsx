@@ -62,6 +62,19 @@ export function ShareRow({ onShare }) {
   )
 }
 
+/** A guest's card, kept or not (plan 366, the owner's pick A): the last
+ *  row of the first finished day's board. It has no figure, so its words
+ *  take that column too, and it opens the account's sheet. */
+export function KeepRow({ onKeep }) {
+  const { t } = useLang()
+  return (
+    <button type="button" className="tdy-next tdy-board__go" data-action="keep-card" onClick={onKeep}>
+      <span className="tdy-next__day tdy-next__said">{t.keepRow}</span>
+      <span className="tdy-board__way">{t.keepRowGo}<ChevronIcon direction="right" size={16} /></span>
+    </button>
+  )
+}
+
 /**
  * The month's gold ticket (B3·b), risen out of the lanterns' light and
  * settled under the moon: the kit's foil 記念乗車券 at the print's

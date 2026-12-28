@@ -1,4 +1,4 @@
-// ── 間 — how long the learner was silent before they spoke (plan 366) ──
+// ── 間 — how long the learner was silent before they spoke (plan 369) ──
 // Quick answer's one figure. The recorder (./recorder.js) samples how loud
 // the microphone is, every SAMPLE_MS from the moment the sentence was put
 // up; this reads, once the sentence is over, when a voice began in it.

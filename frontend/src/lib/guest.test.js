@@ -20,7 +20,7 @@ vi.mock('./supabase', () => ({ supabase: { auth } }))
 vi.mock('./oauth', () => ({ emailRedirectTarget: () => 'https://app.test/' }))
 
 const {
-  isGuest, startGuest, claimAccount, parkGuest, forgetParkedGuest, shouldAskToKeep, noteAskedToKeep,
+  isGuest, startGuest, claimAccount, parkGuest, forgetParkedGuest, shouldAskToKeep, shouldOfferToKeep, noteAskedToKeep,
 } = await import('./guest')
 
 // The node lane has no localStorage: a Map stands in for it.
@@ -237,6 +237,34 @@ describe('asking a guest to keep the card', () => {
     expect(shouldAskToKeep({ user: { id: 'a1', is_anonymous: false, email: 'a@b.c' } }, day(1))).toBe(false)
     expect(shouldAskToKeep({ user: { ...guest.user, new_email: 'a@b.c' } }, day(1))).toBe(false)
     expect(shouldAskToKeep(null, day(1))).toBe(false)
+  })
+
+  // Plan 366: the first finished day's board offers it, as a row.
+  it('is offered on the board the day of the first ask, and not where a sheet asks', () => {
+    // Never asked: the sheet's to ask, not the row's.
+    expect(shouldOfferToKeep(guest, day(1))).toBe(false)
+    noteAskedToKeep('g1', day(1, 8))
+    expect(shouldOfferToKeep(guest, day(1, 9))).toBe(true)
+    // The second day the sheet asks by itself.
+    expect(shouldAskToKeep(guest, day(2))).toBe(true)
+    expect(shouldOfferToKeep(guest, day(2))).toBe(false)
+    noteAskedToKeep('g1', day(2))
+    expect(shouldOfferToKeep(guest, day(2, 20))).toBe(false)
+  })
+
+  it('counts an offer opened as one more ask, two days before the next', () => {
+    noteAskedToKeep('g1', day(1, 8))
+    noteAskedToKeep('g1', day(1, 20), { again: true })
+    expect(shouldOfferToKeep(guest, day(1, 21))).toBe(false)
+    expect(shouldAskToKeep(guest, day(2))).toBe(false)
+    expect(shouldAskToKeep(guest, day(3))).toBe(true)
+  })
+
+  it('never offers it to an account, or to a guest whose address is on its way', () => {
+    noteAskedToKeep('g1', day(1))
+    expect(shouldOfferToKeep({ user: { ...guest.user, new_email: 'a@b.c' } }, day(1))).toBe(false)
+    expect(shouldOfferToKeep({ user: { id: 'g1', is_anonymous: false, email: 'a@b.c' } }, day(1))).toBe(false)
+    expect(shouldOfferToKeep(null, day(1))).toBe(false)
   })
 
   it('reads an unreadable note as none', () => {

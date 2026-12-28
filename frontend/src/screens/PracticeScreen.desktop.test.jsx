@@ -16,7 +16,7 @@ import '../index.css'
 // the desk's Practice gate hangs a plate per platform again, after the
 // painted platform of plan 244, each holding under its name the run's
 // own card in a well, at the learner's grade -- the one door to the
-// station. Nine since Speaking (plan 366): at the desk's tightest,
+// station. Nine since Speaking (plan 369): at the desk's tightest,
 // 1100×800, two to a row and the exam's paper a row of its own, the gate
 // taller than the window. A laptop's three across is gates.wide.test.jsx,
 // the short window's gates.short.test.jsx.
@@ -101,7 +101,7 @@ const well = plate => plate.querySelector('.plate__head .plate__body .prc-spec--
 const nameOf = plate => plate.querySelector('.plate__title').textContent
 
 describe('every platform\'s specimen on the Practice gate (plans 165, 254)', () => {
-  // Nine since Speaking (plan 366): a lattice of three wherever three
+  // Nine since Speaking (plan 369): a lattice of three wherever three
   // fit (gates.wide), and here two to a row, the ninth across its own.
   it('hangs the nine two to a row at the desk\'s tightest, the exam\'s paper across the last', async () => {
     await gate()

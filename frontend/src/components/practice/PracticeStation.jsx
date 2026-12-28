@@ -131,8 +131,8 @@ export default function PracticeStation({ session, base, levelsOnly = false }) {
 
   const unit = platform.unit
   // Speaking is measured rather than graded: its share is the wait before
-  // the learner spoke (plan 366), or how much of the melody they followed
-  // (plan 367), where the last set had one.
+  // the learner spoke (plan 369), or how much of the melody they followed
+  // (plan 370), where the last set had one.
   const went = rec => (rec.wait != null ? t.timerSeconds(rec.wait / 1000)
     : rec.match != null ? t.shadowFollowed(rec.match)
     : pctOf(rec) == null ? null : t.practiceRight(pctOf(rec)))

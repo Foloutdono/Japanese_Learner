@@ -5,7 +5,7 @@ import { playRecording, stopRecording } from '../../lib/audio/recorder'
 import { axisOf } from '../../domain/speaking'
 import { CheckIcon, CrossIcon, PlayIcon } from '../ui/Icons'
 
-// ── A set's end (plan 366, the owner's pick C) ──────────────────────
+// ── A set's end (plan 369, the owner's pick C) ──────────────────────
 // The times first, since they are what the three rounds were for; then,
 // a tap away, the five sentences to listen back to beside the app's
 // voice, each with the learner's own mark. A set said without the

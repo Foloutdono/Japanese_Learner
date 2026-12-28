@@ -42,6 +42,8 @@ vi.mock('./lib/supabase', () => ({
 globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) })
 
 const { default: App } = await import('./App')
+const { apiJson } = await import('./lib/api')
+const { park } = await import('./lib/outbox')
 
 const named = name => track.mock.calls.filter(([n]) => n === name)
 
@@ -82,5 +84,28 @@ describe('the boot gate', () => {
     await vi.waitFor(() => expect(named('app_open')).toHaveLength(1), { timeout: 10000 })
     expect(named('boot_timeout')).toHaveLength(1)
     expect(named('boot_timeout')[0][1]).toMatchObject({ reason: 'network' })
+  })
+  // An answer that never reached the server waits on the device
+  // (lib/outbox.js) and goes once the learner is through the gate.
+  it('sends the card answers that waited, after the gate and once (plan 368)', async () => {
+    apiJson.mockClear()
+    const entry = park('user-boot', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
+    const other = park('someone-else', '/api/vocab/review', { card_id: 'b', mode: 'm', quality: 4 })
+    const posted = () => apiJson.mock.calls.filter(([path]) => path === '/api/vocab/review')
+    let open
+    apiJsonWithTimeout.mockImplementation(() => new Promise(resolve => { open = () => resolve({
+      username: 'Tester', onboardedAt: '2026-08-28T09:00:00Z', jlptLevel: 'N4',
+      tutorialAt: '2026-08-28T09:05:00Z', guided: { today: true },
+    }) }))
+    await render(<App />)
+    await vi.waitFor(() => expect(open).toBeTruthy())
+    expect(posted()).toHaveLength(0)
+    open()
+    await vi.waitFor(() => expect(posted()).toHaveLength(1), { timeout: 10000 })
+    expect(posted()[0][2].headers).toEqual({ 'Idempotency-Key': entry.key })
+    await vi.waitFor(() => expect(localStorage.getItem(entry.item)).toBe(null))
+    expect(localStorage.getItem(other.item)).not.toBe(null)
+    localStorage.removeItem(other.item)
+    expect(posted()).toHaveLength(1)
   })
 })

@@ -3,7 +3,7 @@ import { playBuffer, fadeOutAndStop } from './mixer'
 import { stopSpeaking } from './speech'
 import { SAMPLE_MS, takeOf, voiceIn } from './onset'
 
-// ── 録音 — the learner's own voice, on their own device (plan 366) ──
+// ── 録音 — the learner's own voice, on their own device (plan 369) ──
 // The one module that opens the microphone. What it records is kept in
 // memory as long as the run that asked for it holds it, is played back
 // from there, and is gone with it: nothing here writes to a disk and

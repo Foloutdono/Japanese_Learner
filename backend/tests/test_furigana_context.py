@@ -1048,6 +1048,12 @@ class WordsTheSentenceTellsApartTests(unittest.TestCase):
                 self.assertEqual(_ruby(sentence), furigana)
                 self.assertEqual(_ruby(lookalike), left)
 
+    def test_a_word_the_dictionary_files_under_another_spelling_keeps_its_own(self) -> None:
+        # JMdict's 奴等 is めら alone, since やつら is under 奴ら.
+        self.assertEqual(_ruby("俺を奴等と一緒にするな。"), "俺[おれ] 奴[やつ] 等[ら] 一[いっ]緒[しょ]")
+        # ...where あんないしょ is another word's, 案内書.
+        self.assertEqual(_ruby("案内所はどこですか。"), "案[あん]内[ない] 所[じょ]")
+
     def test_a_compounds_reading_is_shared_out_among_its_words(self) -> None:
         # 水 + 道管, 朝 + 食 + 前: each kanji on a reading of its own.
         self.assertEqual(rc._shared_out("すいどうかん", ["水", "道管"], ["みず", "どうかん"]), ["すい", "どうかん"])

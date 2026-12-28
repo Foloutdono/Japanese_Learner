@@ -3336,7 +3336,7 @@ describe('the practice features, recorded in the app (plan 270)', () => {
 
   it('films every feature of the Practice tab, in its order, named as the app names it', () => {
     const tabs = read('src/config/tabs.js')
-    // The kanji drill (plan 353) and Speaking (plan 366) have no film
+    // The kanji drill (plan 353) and Speaking (plan 369) have no film
     // yet: one's run is drawn by hand on a board and the other's is said
     // out loud, and long/record.mjs can play neither. Their scripts are
     // a follow-up, and until then they are the platforms left out.

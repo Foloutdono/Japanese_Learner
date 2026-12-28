@@ -1,5 +1,5 @@
 """
-Write down the melody of every line shadowing can ask (plan 367): when each
+Write down the melody of every line shadowing can ask (plan 370): when each
 of its sounds is said in the app's own clip, and how high, into
 content/melodies.json.
 

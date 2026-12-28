@@ -51,6 +51,9 @@ export const EVENTS = {
   boarding_done: ['motive', 'kana_known', 'level', 'pace', 'notifications', 'lines', 'ms', 'level_how', 'placed',
     'edited_goal', 'edited_rhythm', 'edited_hour', 'edited_lines', 'named', 'kept', 'source', 'page', 'skin'],
   account_claimed: ['from'],
+  // A guest asked to keep the card (plan 366): where, and whether they
+  // were shown it or left it.
+  keep_ask: ['where', 'act'],
   // The first ride (plan 097): the two lessons after the boarding and
   // the guide over each gate. Step and stop names are the app's own,
   // never anything typed.
@@ -152,6 +155,10 @@ export const EVENTS = {
   // ... and the slot given back when no model was paid (an outage).
   ai_refund: ['feature'],
   api_error: ['path', 'status'],
+  // Card answers that waited on the device and went later (plan 368):
+  // how many, how many the server already had, how many were let go,
+  // and the oldest's wait in minutes.
+  reviews_resent: ['n', 'already', 'dropped', 'mins'],
   install_prompt: ['outcome'],
   // An uncaught error, by screen -- never its message or stack -- and
   // the page's own speed once per load (lib/clientErrors.js,
@@ -175,6 +182,8 @@ export const EVENTS = {
 // (one name per key, single-quoted strings) and keep the end marker.
 // A value outside its list is dropped here and again on the server.
 export const VALUES = {
+  account_claimed: { from: ['boarding', 'today', 'finish', 'settings'] },
+  keep_ask: { where: ['boarding', 'today', 'finish'], act: ['shown', 'left'] },
   recap_share: {
     period: ['week', 'month'],
     theme: ['light', 'dark'],
@@ -217,7 +226,7 @@ export const VALUES = {
   run_complete: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   run_abandon: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   feature_use: {
-    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap', 'mailbox', 'new_cards', 'speaking'],
+    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap', 'mailbox', 'new_cards', 'miss_page', 'speaking'],
     action: ['play', 'text', 'photo', 'video', 'song', 'scan', 'send', 'open', 'search', 'progress', 'move', 'stay', 'hide', 'notice', 'share', 'choose', 'take', 'leave'],
   },
   mission_done: { scope: ['day', 'week', 'bonus', 'discovery', 'achievement'], kind: ['due', 'new', 'practice', 'accuracy', 'write', 'duel', 'explain', 'analyze', 'comprehension', 'dictation', 'read', 'conversation', 'message', 'translation', 'composition', 'exam', 'in_out', 'ask', 'days5', 'volume', 'new_mode', 'exam_section', 'duels5', 'write10', 'all3', 'first_dictation', 'first_photo', 'first_conversation', 'first_exam', 'first_deck', 'first_friend', 'first_duel', 'arrival_date', 'first_import', 'first_video', 'kana_done', 'words_100', 'words_500', 'words_1000', 'grammar_n5', 'days_7', 'days_30', 'days_100', 'exam_passed', 'ranked_win'] },
@@ -400,9 +409,10 @@ export function track(name, props) {
   const now = Date.now()
   const at = new Date(now).toISOString()
   let live = liveSession(now)
-  // A failed request is not the learner doing anything: it joins the
-  // visit that is running, and neither begins one nor keeps one alive.
-  if (name !== 'api_error') {
+  // A failed request is not the learner doing anything, nor is an answer
+  // sent again: it joins the visit that is running, and neither begins
+  // one nor keeps one alive.
+  if (name !== 'api_error' && name !== 'reviews_resent') {
     if (!live) {
       session = { id: eventId(), last: now }
       live = session

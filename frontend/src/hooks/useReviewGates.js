@@ -25,11 +25,17 @@ import { peekEntry } from '../stores/deskEntry'
 // `hold`/`release` — the writing drill is one).
 
 // How long a gate may stay open before the queue forces itself
-// through. Every gate is closed by an animation ending or a component
+// through. Such a gate is closed by an animation ending or a component
 // unmounting, and if one of those never happens the learner is stuck
 // on a card they have already answered with nothing to tap. Four
 // seconds is longer than any celebration here and short enough to read
 // as a hiccup rather than a hang.
+//
+// A gate the SCREEN opened (`hold`: the writing drill, the page after a
+// miss) is closed by the learner, on a button of its own, and takes as
+// long as they take: the net never closes it. It used to, and four
+// seconds into a drill the board was wiped and asked for the next
+// card's kanji (plan 367).
 const SAFETY_MS = 4000
 
 /**
@@ -118,7 +124,8 @@ export function useReviewGates({ advance, sessionKey }) {
    *   key the screen gives its CardTransition. TodayScreen's is
    *   `id:mode:nonce`, everyone else's is the bare card id, and a
    *   mismatch is what once made every stamped review hang.
-   * @param hold     gates the screen opens itself, e.g. a writing drill.
+   * @param hold     gates the screen opens itself, e.g. a writing drill:
+   *   the learner's to close (`release`), and never the safety net's.
    * @param face     the card as the day cleared's ceremony draws it
    *   (domain/dayClear's cardFace, plan 191), kept on the run's tally.
    * @returns false if a review is already in flight, so the caller can
@@ -180,10 +187,10 @@ export function useReviewGates({ advance, sessionKey }) {
         console.error('XP toast setup failed', err)
       }
 
-      if (gates.size > 0) {
+      if ([...gates].some(name => !hold.includes(name))) {
         safetyRef.current = setTimeout(() => {
           safetyRef.current = null
-          gates.clear()
+          for (const name of [...gates]) if (!hold.includes(name)) gates.delete(name)
           checkAdvance()
         }, SAFETY_MS)
       }

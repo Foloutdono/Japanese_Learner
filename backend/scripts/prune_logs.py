@@ -28,7 +28,7 @@ from a guess about what looks old:
                      on a table every graded turn posts a row to.
   speaking_log       the station's record is a sum over it, and the next
                      five sentences are chosen on each one's latest row
-                     (plan 366): a bound, past every sentence a level
+                     (plan 369): a bound, past every sentence a level
                      has, not a reader's ceiling.
   phrase_history     /api/phrase/history, ceiling 200, ordered
                      `kept DESC, created_at DESC`. KEPT rows are the

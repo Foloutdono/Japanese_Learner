@@ -1,5 +1,5 @@
 """
-復唱 — shadowing: the sets of lines a learner says after Tsuji (plan 367, the
+復唱 — shadowing: the sets of lines a learner says after Tsuji (plan 370, the
 second exercise of 発話, the Speaking platform; the owner's pick A of the
 canvas "Tsuji: shadowing (復唱), options").
 

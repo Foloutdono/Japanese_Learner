@@ -1015,6 +1015,17 @@ def _compound_readings(word: str) -> tuple[frozenset[str], str | None, bool]:
     return frozenset(taught | listed), (next(iter(first)) if len(first) == 1 else None), bool(taught)
 
 
+@lru_cache(maxsize=4096)
+def _read_so_elsewhere(word: str, reading: str) -> bool:
+    """Whether JMdict has `word` read this way with some of its kanji in
+    kana: it files a word under one spelling, so 奴等 is only めら to it, and
+    やつら is 奴ら's. (案内書 is no spelling of 案内所.)"""
+    from content import vocab_jmdict_data as jmdict
+
+    return any(kanji[:1] == word[:1] and all(c in word for c in kanji if _is_kanji(c))
+               for row in jmdict.by_kana(_to_hira(reading), limit=8) for kanji in [row.get("kanji") or ""])
+
+
 def _apart(a: str, b: str) -> int:
     """How far two readings are, a voiced or a doubled sound counting half
     what another sound does."""
@@ -1085,7 +1096,8 @@ def _read_compounds(tokens: list[dict], surf: list[str], out: list[str]) -> None
             if not known:
                 continue
             now = [_drawn_out(r) for r in out[i:i + size]]
-            if said and "".join(now) != said and ("".join(now) not in known or taught) and len(said) >= size:
+            if said and "".join(now) != said and ("".join(now) not in known or taught) and len(said) >= size \
+                    and (taught or not _read_so_elsewhere("".join(surf[i:i + size]), "".join(out[i:i + size]))):
                 for k, r in enumerate(_shared_out(said, surf[i:i + size], now)):
                     if r != now[k]:
                         out[i + k] = r

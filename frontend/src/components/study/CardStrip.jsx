@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useLang } from '../../LangContext'
 import { deviceText, playClick, speakSentence } from '../../lib/audio'
 import { contentLang } from '../../lib/locale'
-import { useCardExtras } from '../../lib/cardExtras'
+import { useCardExtras, useCardHelp } from '../../lib/cardExtras'
 import { useCardContents } from '../../stores/cardContents'
+import { useMissedToday } from '../../stores/missedToday'
 import { choseAny, fieldsFor, hasStrip } from '../../domain/cardContents'
 import { DictionaryLookupSheet, SpeakIcon } from '../dictionary/DictionaryDetail'
 import { ChevronIcon, TextLinesIcon } from '../ui/Icons'
@@ -22,6 +23,11 @@ import { BreakdownSheet } from './BreakdownSheet'
 // once the card is turned (plan 327), its breakdown: never over the
 // question, where the breakdown's gloss of the word would answer it.
 // A learner who chose nothing sees nothing, and asks for nothing.
+//
+// One card in it was not chosen (plan 367): a word whose page was opened
+// today (components/study/MissPage: missed, and not for the first time)
+// comes back over its own sentence, without the translation until it is
+// turned. The next day it is asked bare again.
 
 function Sentence({ example }) {
   const parts = example.segments?.length ? example.segments : [{ text: example.jp, highlight: false }]
@@ -43,7 +49,7 @@ function Row({ onOpen, label, children }) {
 }
 
 export function CardStrip({ card, revealed, session, next = [] }) {
-  const { t, lang } = useLang()
+  const { lang } = useLang()
   const content = contentLang(lang)
   const { data: chosen } = useCardContents()
   const strip = hasStrip(card)
@@ -52,11 +58,30 @@ export function CardStrip({ card, revealed, session, next = [] }) {
   const answer = wanted ? fieldsFor(card, chosen, 'answer') : []
   const asks = wanted && (question.length > 0 || answer.length > 0)
   const extras = useCardExtras(card?.card_id, content, session, asks, next)
+  // Only where the word is the prompt: its sentence answers any other
+  // card (domain/cardContents.js's rule).
+  const missed = useMissedToday(card?.card_id, session)
+  const again = missed && card.mode === 'vocab.flashcard.f2b'
+  const help = useCardHelp(card?.card_id, content, session, again)
+
+  const chosenFields = extras ? (revealed ? answer : question.filter(f => f === 'sentence')) : []
+  const fields = new Set(chosenFields)
+  if (again && help?.example) fields.add(revealed ? 'example' : 'sentence')
+  if (fields.size === 0) return null
+  return (
+    <CardRows
+      card={card} fields={fields} revealed={revealed} session={session}
+      extras={{ ...extras, example: extras?.example ?? help?.example }}
+    />
+  )
+}
+
+/** The rows themselves: the strip's, and the page's after a miss
+ *  (`onSheet`: they stand on a sheet, so what they open goes over it). */
+export function CardRows({ card, extras, fields, revealed, session, onSheet = false }) {
+  const { t } = useLang()
   const [entry, setEntry] = useState(null)
   const [brokenDown, setBrokenDown] = useState(false)
-
-  if (!asks || !extras) return null
-  const fields = new Set(revealed ? answer : question.filter(f => f === 'sentence'))
   const example = extras.example
   const showSentence = example && (fields.has('example') || fields.has('sentence'))
   const rows = []
@@ -165,16 +190,16 @@ export function CardStrip({ card, revealed, session, next = [] }) {
 
   return (
     <>
-      <div className="cstrip" data-guide="card.strip">{rows}</div>
+      <div className="cstrip" data-guide={onSheet ? undefined : 'card.strip'}>{rows}</div>
       {brokenDown && revealed && example && (
         <BreakdownSheet
-          sentence={example.jp} translation={example.tr || null} session={session}
+          sentence={example.jp} translation={example.tr || null} session={session} over={onSheet}
           onClose={e => { e?.stopPropagation?.(); setBrokenDown(false) }}
         />
       )}
       {entry && (
         <DictionaryLookupSheet
-          term={entry.term} kana={entry.kana} category={entry.category} session={session}
+          term={entry.term} kana={entry.kana} category={entry.category} session={session} onSheet={onSheet}
           onClose={e => { e?.stopPropagation?.(); setEntry(null) }}
         />
       )}

@@ -1,7 +1,7 @@
 import { useLang } from '../../LangContext'
 import { curveOf, pointsOf, reachOf, rowsOf } from '../../domain/shadowing'
 
-// ── A sentence's melody (plan 367) ──────────────────────────────────
+// ── A sentence's melody (plan 370) ──────────────────────────────────
 // Tsuji's is a wide band in the line's pigment, a height a sound; the
 // learner's a thin line in the text's ink over it, a dot on every sound
 // that was read; their first try, once there is a better one, dotted. The

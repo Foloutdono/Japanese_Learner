@@ -3740,6 +3740,9 @@ const reviewPlan = {
   todayHeld: 'Menunggu',
   todayHeldGo: 'Ulangi',
   todayBonus: 'Mode lain',
+  // A guest's card, on the first finished day's board (plan 366).
+  keepRow: 'Kartumu hanya ada di perangkat ini',
+  keepRowGo: 'Simpan',
   settingsReviews: 'Pengulangan',
   rvRowNone: 'Tanpa batas',
   rvRowCap: n => `Maksimal ${n} per hari`,
@@ -4302,7 +4305,7 @@ const soloGames = {
 }
 
 const speaking = {
-  // 発話 (plan 366): Speaking, and its first exercise, 即答.
+  // 発話 (plan 369): Speaking, and its first exercise, 即答.
   speakingTitle: 'Berbicara',
   speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nTirukan cara Tsuji mengucapkannya\nDengarkan dirimu di samping Tsuji',
   speakingQuick: 'Jawab cepat',
@@ -4333,7 +4336,7 @@ const speaking = {
   speakingMissed: 'Meleset',
   speakingSilent: 'Kali ini tidak ada suara yang terdengar. Bicaralah lebih dekat ke mikrofon, atau lanjut tanpa merekam.',
   speakingNotSaved: 'Set ini tidak tersimpan.',
-  // 復唱 — shadowing (plan 367)
+  // 復唱 — shadowing (plan 370)
   shadowReady: 'Tsuji mengucapkan satu kalimat. Tirukan dengan cara yang sama: melodimu digambar di atas melodi Tsuji.',
   shadowUnmute: 'Nyalakan suara',
   shadowListen: 'Dengarkan',

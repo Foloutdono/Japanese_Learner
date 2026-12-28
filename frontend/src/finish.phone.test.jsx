@@ -86,15 +86,15 @@ function Where() {
   return <output className="where">{useLocation().pathname}</output>
 }
 
-function mount(state) {
+function mount(state, session = SESSION) {
   return render(
     <LangProvider>
       <MemoryRouter initialEntries={[{ pathname: '/today/clear', state }]}>
         <Where />
         <Routes>
           <Route element={<Shell />}>
-            <Route path="/today" element={<TodayScreen session={SESSION} />} />
-            <Route path="/today/clear" element={<TodayScreen session={SESSION} />} />
+            <Route path="/today" element={<TodayScreen session={session} />} />
+            <Route path="/today/clear" element={<TodayScreen session={session} />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -153,6 +153,28 @@ describe('/today/clear on a phone', () => {
     expect($('.tdy--fin')).not.toBeNull()
     expect(sounds.playStamp).toHaveBeenCalledTimes(1)
     expect(sounds.playDayClear).toHaveBeenCalledTimes(1)
+  })
+
+  // Plan 366: a guest's card is offered under the day, not over its finish.
+  it('offers a guest to keep the card once the finish has ended', async () => {
+    const at = new Date()
+    const today = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`
+    localStorage.setItem('tsuji.keepAsked', JSON.stringify({ g1: { n: 1, at: today } }))
+    api.next = () => Promise.resolve(CLEAR_DAY)
+    day.today = todayCleared(RUN_DAY)
+    await mount({ run: RUN_DAY }, { access_token: 't', user: { id: 'g1', is_anonymous: true } })
+    const row = () => $('[data-action="keep-card"]')
+    // The board is up and the finish still plays.
+    expect(await until(() => $('.tdy-board'))).toBeTruthy()
+    expect(text('.where')).toBe('/today/clear')
+    expect(row()).toBeNull()
+    expect(await until(row)).toBeTruthy()
+    expect(await until(() => text('.where') === '/today')).toBe(true)
+    // Inside the board and over the shut gate, its words whole.
+    const words = row().querySelector('.tdy-next__said')
+    expect(words.scrollWidth).toBeLessThanOrEqual(words.clientWidth)
+    expect(row().getBoundingClientRect().bottom).toBeLessThanOrEqual($('.btn-depart--gate').getBoundingClientRect().top)
+    localStorage.removeItem('tsuji.keepAsked')
   })
 
   it('skips to the rest on a tap, and plays no sound', async () => {

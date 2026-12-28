@@ -185,6 +185,7 @@ def test_card_extras_ids_are_bounded():
     assert client.get("/api/card-extras", params={"ids": "x" * 3001}).status_code == 422
     assert client.get("/api/card-extras", params={"ids": "vocab_N4_届ける_とどける"}).status_code == 200
     assert client.get("/api/card-extras", params={"ids": "a", "lang": "x" * 9}).status_code == 422
+    assert client.get("/api/card-extras", params={"ids": "a", "help": "everything"}).status_code == 422
 
 
 # plan 211: a card batch's `exclude` (the ids a run holds or has just

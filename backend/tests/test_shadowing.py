@@ -1,4 +1,4 @@
-"""復唱, shadowing (plan 367): which five lines a set asks, and what a set said
+"""復唱, shadowing (plan 370): which five lines a set asks, and what a set said
 keeps and pays."""
 import random
 import uuid

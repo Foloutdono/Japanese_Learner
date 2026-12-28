@@ -29,7 +29,7 @@ import { SetMelodies } from '../components/speaking/SetMelodies'
 import { Loading } from '../components/ui/Loading'
 import { CheckIcon, MicIcon, PlayIcon, SpeakerIcon, SpeakerOffIcon } from '../components/ui/Icons'
 
-// ── 復唱 — shadowing, Speaking's second exercise (plan 367) ──────────
+// ── 復唱 — shadowing, Speaking's second exercise (plan 370) ──────────
 // Route: /practice/speaking/shadowing/:level, on the stage. The owner's
 // pick A of the canvas "Tsuji: shadowing (復唱), options", one line until it
 // matches: Tsuji says a line, the learner says it back, and their voice is

@@ -216,13 +216,29 @@ export function shouldAskToKeep(session, now = new Date()) {
   return daysBetween(note.at, localDay(now)) >= KEEP_ASK_GAPS[note.n - 1]
 }
 
-/** Note that `userId` was asked today: one more ask, the gap restarts. */
-export function noteAskedToKeep(userId, now = new Date()) {
+/**
+ * Whether the board of a finished day may offer it (plan 366, the
+ * owner's pick A): a guest asked once, today, whom no sheet asks on this
+ * visit. Most guests who leave for good do so before the second day's
+ * ask, so the first day done says it, quietly, as its last row. The row
+ * standing there is not an ask: a guest who passes it by still meets the
+ * next day's sheet. One who opens it was asked again (`again`, below),
+ * and the next sheet is two days away, so nobody is asked twice running.
+ */
+export function shouldOfferToKeep(session, now = new Date()) {
+  const user = session?.user
+  if (!isGuest(session) || !user?.id || user.new_email) return false
+  return askedOf(user.id)?.n === 1 && !shouldAskToKeep(session, now)
+}
+
+/** Note that `userId` was asked today: one more ask, the gap restarts.
+ *  `again`: a second ask of the same day counts as one more. */
+export function noteAskedToKeep(userId, now = new Date(), { again = false } = {}) {
   if (!userId) return
   const today = localDay(now)
   const note = askedOf(userId)
   // Asked twice in a day (the boarding, then Today) counts once.
-  const n = note && note.at === today ? note.n : (note?.n ?? 0) + 1
+  const n = note && note.at === today && !again ? note.n : (note?.n ?? 0) + 1
   const kept = Object.entries(readAsked()).filter(([id]) => id !== userId).slice(-(ASKED_KEEP - 1))
   try {
     localStorage.setItem(ASKED_KEY, JSON.stringify(Object.fromEntries([...kept, [userId, { n, at: today }]])))

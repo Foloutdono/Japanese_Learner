@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLang } from '../../LangContext'
 import { supabase } from '../../lib/supabase'
 import { authRedirectError, authRedirectMessage } from '../../lib/authRedirect'
 import { API_ORIGIN } from '../../lib/origin'
 import { isNative, openExternal } from '../../lib/platform'
 import { isGuest } from '../../lib/guest'
+import { noteClaimDoor } from '../../lib/claimTrail'
 import { hasProvider, providersHere } from '../../lib/oauth'
 import { useClaim } from '../../hooks/useClaim'
 import { ClaimFields } from '../account/ClaimAccount'
@@ -27,6 +28,7 @@ import { DataSlips } from './DataSlips'
 function ClaimSlip() {
   const { t } = useLang()
   const claim = useClaim()
+  useEffect(() => { noteClaimDoor('settings') }, [])
   // 改札 — linking from here leaves the page on the web and comes back
   // to the app's ROOT, so a refusal arrives on the URL (read by
   // lib/authRedirect.js) rather than through onError, and it lands the

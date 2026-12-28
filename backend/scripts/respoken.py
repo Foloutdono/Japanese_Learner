@@ -15,7 +15,8 @@ a year. Run this against a voice engine (VOICEVOX_URL) after such a change:
     first reads it, its sounds in katakana and ' where the voice drops;
   - --write puts the clips of the lines that moved under the current
     spoken.READING_REV in the file's `clips`, and the server makes each of
-    them again the next time it is asked for (exam_tts.is_current). A
+    them again the next time it is asked for (exam_tts.is_current), or
+    ahead of that with scripts/prewarm_all_audio and revoice_audio. A
     revision the server has already stamped keeps its date, so bump
     READING_REV first, and SAID_REV in lib/audio/speech.js with it.
 

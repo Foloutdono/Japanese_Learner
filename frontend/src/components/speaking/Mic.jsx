@@ -2,7 +2,7 @@ import { canRecord } from '../../lib/audio/recorder'
 import { useLang } from '../../LangContext'
 import { MicIcon } from '../ui/Icons'
 
-// ── The microphone, asked for (plan 366) ────────────────────────────
+// ── The microphone, asked for (plan 369) ────────────────────────────
 // `asked` is hooks/useRunMic's answer, whole.
 
 /** Asked once on a device, before its first set. `onAnswer` is told that

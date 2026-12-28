@@ -13,7 +13,7 @@ import pytest
 from content.vocab_data import VOCAB_BY_LEVEL
 from content.vocab_extras import get_vocab_extras
 from study import card_contents
-from study.card_extras import extras_for, pairs, parse_id
+from study.card_extras import HELP, extras_for, help_for, pairs, parse_id
 
 ALL = {
     "vocab": list(card_contents.FIELDS["vocab"]["question"] + card_contents.FIELDS["vocab"]["answer"]),
@@ -126,6 +126,44 @@ def test_nothing_where_the_content_has_nothing():
     kana_word = next(e for e in VOCAB_BY_LEVEL["N5"] if e["kanji"] == e["kana"] or not e["kanji"])
     kid = f"vocab_N5_{kana_word['kanji']}_{kana_word['kana']}"
     assert "kanji" not in extras_for([kid], {"vocab": ["kanji"], "kanji": []}, "en").get(kid, {})
+
+
+# ── the page after a miss (plan 367) ──
+
+def test_the_page_holds_a_words_sentence_and_its_kanji():
+    x = help_for(["vocab_N5_雑誌_ざっし"], "fr")["vocab_N5_雑誌_ざっし"]
+    assert set(x) == {"example", "kanji"}
+    assert x["example"]["tr"] == "Où peut-on acheter ce magazine ?"
+    assert [k["char"] for k in x["kanji"]] == ["雑", "誌"]
+
+
+def test_a_kanjis_meaning_is_cut_to_its_first_two():
+    x = help_for(["vocab_N5_郵便局_ゆうびんきょく"], "fr")["vocab_N5_郵便局_ゆうびんきょく"]
+    assert [k["meaning"] for k in x["kanji"]] == ["courrier, relais de poste", "commodité, courrier", "local, pièce"]
+
+
+@pytest.mark.parametrize("card_id", ["vocab_N5_誰_だれ", "vocab_N5_渡す_わたす"])
+def test_a_word_of_one_kanji_has_its_sentence_alone(card_id):
+    # Its kanji's meaning is the word's: the row said the answer again.
+    # Nor its pair: the owner's word was "the sentence alone".
+    assert set(help_for([card_id], "en")[card_id]) == {"example"}
+
+
+def test_a_kanji_has_its_words_and_other_cards_no_page():
+    assert set(help_for(["kanji_N5_生"], "es")["kanji_N5_生"]) == {"words"}
+    assert help_for(["deck_12_3", "vocab_N9_x_y", ""], "en") == {}
+
+
+def test_the_page_is_made_of_the_strips_own_fields():
+    for line, fields in HELP.items():
+        assert fields <= set(card_contents.FIELDS[line]["answer"])
+
+
+def test_the_page_is_served_to_a_learner_who_chose_nothing(client):
+    params = {"ids": "vocab_N5_雑誌_ざっし", "lang": "fr"}
+    assert client.get("/api/card-extras", params=params).json()["extras"] == {}
+    x = client.get("/api/card-extras", params={**params, "help": 1}).json()
+    assert set(x["extras"]["vocab_N5_雑誌_ざっし"]) == {"example", "kanji"}
 
 
 # ── the account ──

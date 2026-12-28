@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { track } from '../lib/track'
 import { runFigures, runWhere } from '../lib/runTrail'
+import { parkedPairs } from '../lib/outbox'
 import { reviewsSettled } from '../lib/reviews'
 import { onCardSetAside } from '../stores/setAside'
 
@@ -348,6 +349,14 @@ export function useCardSession({
       .then(() => answeredRef.current.delete(key))
   }, [])
 
+  // The cards whose answer has not reached the server, by cardKey (plan
+  // 365): it waits on the device, past any ceiling, and until it lands
+  // the server still deals its card. A run of one mode keys its cards by
+  // id alone, so another mode's answer to the same card is no reason.
+  const parkedKeys = useCallback(() => (
+    parkedPairs().filter(p => mode == null || p.mode === mode).map(p => cardKeyRef.current(p))
+  ), [mode])
+
   // 足跡 — one run, from the first card to whatever ended it.
   //
   // Here rather than in the seven run screens because they all share
@@ -526,6 +535,7 @@ export function useCardSession({
       const answered = new Set(answeredRef.current)
       // `answered` and the screen's own list are oldest first.
       const excludeIds = excludeFor(queued.map(cardKey), [
+        ...parkedKeys(),
         ...answered,
         ...(extraExcludeIds ? extraExcludeIds() : []),
       ])
@@ -548,7 +558,7 @@ export function useCardSession({
           // refill raced a key change.
           // A card answered while this batch was out is no fresher
           // for it.
-          const seen = new Set([...q.map(cardKey), ...answeredRef.current])
+          const seen = new Set([...q.map(cardKey), ...answeredRef.current, ...parkedKeys()])
           // Nor is a card set aside while it was out (plan 328).
           const merged = [...q, ...fresh.filter(c => !seen.has(cardKey(c)) && !setAsideRef.current.has(c?.card_id))]
           saveCache(storageKey, merged)
@@ -586,7 +596,7 @@ export function useCardSession({
         setFetching(false)
       }
     }
-  }, [storageKey, fetchBatch, batchSize, extraExcludeIds, cardKey, fetchTimeoutMs, clearRetry])
+  }, [storageKey, fetchBatch, batchSize, extraExcludeIds, cardKey, fetchTimeoutMs, clearRetry, parkedKeys])
 
   useEffect(() => {
     // Not while a resumed queue is held back: a batch fetched now would

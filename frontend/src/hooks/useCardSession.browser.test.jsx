@@ -12,6 +12,7 @@ import { render } from 'vitest-browser-react'
 vi.mock('../lib/track', () => ({ track: vi.fn() }))
 
 const { useCardSession, sessionKey } = await import('./useCardSession')
+const { park } = await import('../lib/outbox')
 const { track } = await import('../lib/track')
 
 const settle = ms => new Promise(r => setTimeout(r, ms))
@@ -48,6 +49,8 @@ function save(key, cards) {
 function saved(key) {
   return JSON.parse(window.localStorage.getItem(key) ?? '[]').map(c => c.card_id)
 }
+
+const byMode = c => `${c.card_id}|${c.mode}`
 
 // Never resolves: these tests are about the saved queue, not the refill.
 const pendingBatch = () => new Promise(() => {})
@@ -173,6 +176,28 @@ describe('useCardSession and the cards just answered', () => {
     expect([...answered].sort()).toEqual(['a', 'b'])
     expect(api.queueLength, 'nothing handed back').toBe(4)
     expect(saved(key)).toEqual(['c', 'd', 'e', 'f'])
+  })
+
+  // An answer that never reached the server waits on the device (plan
+  // 365): the server still deals its card, in this run or the next.
+  it('keeps out the cards whose answer waits on the device, in their own mode', async () => {
+    park('learner', '/api/vocab/review', { card_id: 'a', mode: 'm', quality: 4 })
+    park('learner', '/api/vocab/review', { card_id: 'b', mode: 'other', quality: 4 })
+    // A backend that hears neither the answer nor the exclusion.
+    const fetchBatch = vi.fn(async () => ['a', 'b', 'c'].map(id => card(id)))
+    await render(<Probe storageKey={freshKey()} fetchBatch={fetchBatch} batchSize={4} mode="m" />)
+    await vi.waitFor(() => expect(api.queueLength).toBe(2))
+    expect(fetchBatch.mock.calls[0][1]).toEqual(['a'])
+    expect(api.current.card_id).toBe('b')
+  })
+
+  it('tells two modes of one card apart in a run of several', async () => {
+    park('learner', '/api/today/review', { card_id: 'a', mode: 'm', quality: 4 })
+    const fetchBatch = vi.fn(async () => [card('a'), card('a', 'other')])
+    await render(<Probe storageKey={freshKey()} fetchBatch={fetchBatch} batchSize={4} cardKey={byMode} />)
+    await vi.waitFor(() => expect(api.queueLength).toBe(1))
+    expect(fetchBatch.mock.calls[0][1]).toEqual(['a|m'])
+    expect(api.current.mode).toBe('other')
   })
 })
 

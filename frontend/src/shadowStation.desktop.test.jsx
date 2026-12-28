@@ -6,7 +6,7 @@ import CARDS from './testing/practiceCards.json'
 import SET from './testing/shadowSet.json'
 import './index.css'
 
-// ── 復唱 at the desk (plan 367) ──────────────────────────────────────
+// ── 復唱 at the desk (plan 370) ──────────────────────────────────────
 // Speaking's station holds two exercises: the switch over its grades turns
 // the page, its records and its departure to the one chosen, and the
 // address keeps it. In the run, Space says the line again and Enter goes

@@ -1,4 +1,4 @@
-// ── 即答 — quick answer, as data (plan 366) ─────────────────────────
+// ── 即答 — quick answer, as data (plan 369) ─────────────────────────
 // Five sentences, three rounds, a figure a sentence: what the run counts
 // and what its end says, with no microphone and no React. The rounds'
 // seconds come with the batch (backend/study/speaking.ROUNDS); their

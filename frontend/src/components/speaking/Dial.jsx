@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// ── The ring (plan 366) ──
+// ── The ring (plan 369) ──
 // The clock a sentence is said against, and the button that ends it: the
 // arc empties over the round's seconds, and what stands inside says what
 // the phone is doing (hearing the learner, or saying the sentence). One

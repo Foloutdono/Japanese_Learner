@@ -7486,3 +7486,32 @@ Plan 312's readers, bringing the Indonesian up to plans 318–319, read the corr
 | 334d | **Main merged again** (plans 321–324): its new N3 point 〜はしない／〜もしない written in Indonesian (gloss, formation, lesson, tour and Choisir's own questions, 67 texts), its French and Spanish given no sex for the learner (« J'étais si occupé », «Estaba tan ocupado») nor the speaker (« Il ne m'a même pas regardé »); the screen strings of the video library (plan 322) and Sign in with Apple (plan 321) in Indonesian; the stand-in language's routes without the `/card` routes main dropped, and `/api/today/ahead` asked at an instant it still answers; the landing page and the carousel bank rebuilt (546 points) | DONE |
 | 334e | **Main took plans 325–327 meanwhile** (the analyser's hairline frame, the card contents strip and panel): this plan's citations moved again, 325 to 328, the next free number to 329 | DONE |
 | 334f | **Main took plans 328–333 meanwhile** (the cards set aside, the register badge, the translation review, missions, referral, readings): this plan moved from 328 to 334, `LOCAL_REV` to 53 over main's 52, the next free number 335 | DONE |
+
+## Plans 366–368 — three plans from the survey of 2026-12-26
+
+Written from a survey of the app at `872a032a` with the production figures read (aggregates only). Each file stands alone: `plans/368-answers-that-land.md`, `plans/366-guest-keeps-card.md`, `plans/367-stuck-cards.md` (untracked, like every plan file).
+
+**Numbers**: the lost answers were plan 365 until the search plan merged first under that number (PR #714); the commits of this branch still say 365, the code says 368.
+
+**Order**: 368 first, it is the only one that loses a learner's work. The three do not depend on each other. 366's steps 1-2 (the measuring) ship alone. 366 and 367 each stopped for the owner's pick of a drawing before anything on screen was built. Studying with no connection from the start, if it is ever wanted, needs 368 first.
+
+| Phase | What | Status |
+|---|---|---|
+| 368 | **届く, an answer reaches the server**: the six runs post a card's answer once and forget it, so a dropped connection or a restart loses the review, its XP and its schedule in silence. The answer is kept on the device before it is sent, sent twice, then again when the connection is back; the server counts it once (`review_log.client_key`) and dates it when it was given | DONE |
+| 366 | **本乗車券, a guest keeps the card**: say who becomes an account and from which ask (`account_claimed` is declared and never sent), then offer it on the first cleared day, before most guests leave for good | DONE (the owner's pick A: the last row of the first finished day's board) |
+| 367 | **難所, a card missed again and again**: from its fourth miss, and until it is mastered, a word or kanji card missed opens its page before the run goes on (reading, meaning, sentence, kanji), once a day; it comes back that day over its sentence; no schedule changes | DONE (the owner's pick B, four misses, a one-kanji word its sentence alone); read its recall two months after it ships |
+
+**Two findings of the survey corrected while planning**: the guest *is* asked again after the boarding, on Today, after 1, 2, 4, 7, 14 and 30 days (plan 270), and it works (13 of the 46 who came back became accounts); it comes too late for the 85 of 131 who did not. And the most-missed cards *are* listed, in Statistics; what is missing is anything that acts on them in a run.
+
+**Considered and left out**: a row naming the word a stuck card is mixed up with (right for too few, wrong for some: 367, "Considered and left out"); resting a stuck card for two weeks; more asks of a guest, or louder ones.
+
+## Plans 369–371 — Speaking, and the voice held to the page
+
+**Numbers**: Speaking and its shadowing were plans 366 and 367 until the guest's card and the stuck cards merged first under those numbers (PR #715); two commits of this branch still say 366 and 367, the code says 369 and 370.
+
+| Phase | What | Status |
+|---|---|---|
+| 369 | **発話, Speaking, and 即答, the quick answer**: five short sentences said before a ring empties, three rounds (8, 5, 3 seconds); the recording never leaves the device | DONE (the owner's pick C) |
+| 370 | **復唱, shadowing**: a line said by Tsuji, then by the learner, whose melody is drawn over Tsuji's until the two meet | DONE (the owner's pick A) |
+| 371 | **読, one reading for the page and the voice**: 444 lines whose furigana was wrong, and some 1,240 of the 31,587 the engine read otherwise than the page | DONE |
+| next | 会話 out loud, 音読 reading aloud, 独話 a one-minute talk: chosen by the owner, each to be drawn first | OPEN |

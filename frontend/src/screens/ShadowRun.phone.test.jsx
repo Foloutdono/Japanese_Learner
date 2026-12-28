@@ -9,7 +9,7 @@ import { StageFrame } from '../components/chrome/Shell'
 import SET from '../testing/shadowSet.json'
 import '../index.css'
 
-// ── 復唱 — shadowing on the phone (plan 367) ─────────────────────────
+// ── 復唱 — shadowing on the phone (plan 370) ─────────────────────────
 // What the run is for: Tsuji says a line, the learner says it back, their
 // melody is drawn over Tsuji's, again until it is close, then the next. The
 // microphone, the clip and the measuring are stand-ins here (the measuring
