@@ -1,8 +1,9 @@
 import { canRecord } from '../../lib/audio/recorder'
 import { useLang } from '../../LangContext'
+import { RunFoot } from '../study/RunFoot'
 import { MicIcon } from '../ui/Icons'
 
-// ── The microphone, asked for (plan 369) ────────────────────────────
+// ── The microphone, asked for (plan 371) ────────────────────────────
 // `asked` is hooks/useRunMic's answer, whole.
 
 /** Asked once on a device, before its first set. `onAnswer` is told that
@@ -17,10 +18,10 @@ export function MicAsk({ asked, onAnswer }) {
         <h2 className="spk-mic__title">{t.speakingMicTitle}</h2>
         <p className="spk-mic__note">{t.speakingMicNote}</p>
       </div>
-      <div className="stage__foot">
+      <RunFoot>
         <button type="button" className="btn-primary spk-go" disabled={opening} onClick={() => { onAnswer(); turnOn() }}>{t.speakingMicUse}</button>
         <button type="button" className="btn-secondary spk-go" disabled={opening} onClick={() => { onAnswer(); goWithout() }}>{t.speakingMicSkip}</button>
-      </div>
+      </RunFoot>
     </>
   )
 }

@@ -18,6 +18,7 @@ import { useWakeLock } from '../hooks/useWakeLock'
 import { useDesk } from '../hooks/useDesk'
 import { useReducedMotion } from '../components/dayclear/useReducedMotion'
 import { StudyStage } from '../components/study/StudyStage'
+import { RunFoot } from '../components/study/RunFoot'
 import { SentenceLead } from '../components/study/PracticeCard'
 import SessionError from '../components/study/SessionError'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
@@ -29,7 +30,7 @@ import { SetMelodies } from '../components/speaking/SetMelodies'
 import { Loading } from '../components/ui/Loading'
 import { CheckIcon, MicIcon, PlayIcon, SpeakerIcon, SpeakerOffIcon } from '../components/ui/Icons'
 
-// ── 復唱 — shadowing, Speaking's second exercise (plan 370) ──────────
+// ── 復唱 — shadowing, Speaking's second exercise (plan 372) ──────────
 // Route: /practice/speaking/shadowing/:level, on the stage. The owner's
 // pick A of the canvas "Tsuji: shadowing (復唱), options", one line until it
 // matches: Tsuji says a line, the learner says it back, and their voice is
@@ -344,7 +345,7 @@ function Session({ session, level }) {
     body = (
       <>
         <SetMelodies lines={lines} figures={result} onPlay={play} />
-        <div className="stage__foot">
+        <RunFoot>
           {saved === false && (
             <p className="spk-note" role="alert">
               {t.speakingNotSaved} <button type="button" className="spk-retry" onClick={() => save(result.payload)}>{t.retry}</button>
@@ -358,7 +359,7 @@ function Session({ session, level }) {
             </button>
           </div>
           <EnterKey onEnter={load} />
-        </div>
+        </RunFoot>
       </>
     )
   } else if (phase === 'result') {
@@ -396,7 +397,7 @@ function Session({ session, level }) {
             {note && <p className="spk-note" role="status">{note}</p>}
           </div>
         </div>
-        <div className="stage__foot">
+        <RunFoot>
           <div className="spk-dock">
             <button type="button" className="btn-secondary spk-go" disabled={opening} onClick={() => begin()}>
               {t.shadowAgain}
@@ -409,7 +410,7 @@ function Session({ session, level }) {
           </div>
           <EnterKey onEnter={next} />
           <EnterKey press=" " onEnter={() => begin()} />
-        </div>
+        </RunFoot>
       </>
     )
   } else {
@@ -466,6 +467,7 @@ function Session({ session, level }) {
       where={t.speakingShadow}
       sub={level}
       remaining={lines && !asking && (running || phase === 'ready' || phase === 'result') ? `${at + 1} / ${lines.length}` : undefined}
+      trip={lines ? { done: phase === 'done' ? lines.length : at, of: lines.length, marked: false } : null}
       pass={false}
       toast={fare.toast}
       onToastDone={fare.toastDone}

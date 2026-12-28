@@ -115,7 +115,7 @@ _H_COUNTERS = {
     "歩": ("ほ", "ぽ"),
     # (plan 272: 1包 いっぽう, a packet of medicine)
     "包": ("ほう", "ぽう"),
-    # (plan 371: 10票 じゅっぴょう, 何発 なんぱつ)
+    # (plan 373: 10票 じゅっぴょう, 何発 なんぱつ)
     "票": ("ひょう", "びょう"),
     "発": ("はつ", "ぱつ"),
 }
@@ -129,14 +129,14 @@ _KST_COUNTERS = {
     "センチ": None, "回目": None, "種類": None,
     # (plan 272: 1滴 いってき, 10勝 じゅっしょう, 3投 さんとう)
     "滴": None, "勝": None, "投": None,
-    # (plan 371: 第一章 いっしょう, 10世紀 じゅっせいき, 50周年 ごじゅっしゅうねん,
+    # (plan 373: 第一章 いっしょう, 10世紀 じゅっせいき, 50周年 ごじゅっしゅうねん,
     # 全20巻 にじゅっかん, 200戸 にひゃっこ, 一か所 いっかしょ, 200キロカロリー)
     "章": None, "世紀": None, "周年": None, "巻": None, "戸": None, "か所": None, "カ所": None, "ヶ所": None,
     "ケ所": None, "ヵ所": None, "箇所": None, "個所": None, "キロカロリー": None, "キログラム": None,
     "キロメートル": None,
 }
 # Counters borrowed whole, which only ten doubles: 十ページ じゅっぺーじ, but
-# 一ページ いちぺーじ, 百パーセント ひゃくぱーせんと (plan 371).
+# 一ページ いちぺーじ, 百パーセント ひゃくぱーせんと (plan 373).
 _LOAN_COUNTERS = frozenset({"ページ", "ポイント", "パーセント", "トン", "ポンド", "ケース", "セット", "ピース", "パック"})
 # Gemination happens before a voiceless consonant only.
 _VOICELESS = set("かきくけこさしすせそたちつてとぱぴぷぺぽ")
@@ -151,7 +151,7 @@ _GEMINATING_K = {6, 100}          # before a k- or p- counter only
 # Counters that take the native ひと / ふた: 一切れ, 一口, 一言.
 _NATIVE_COUNTERS = {"切れ", "口", "言", "息", "晩", "組", "箱", "皿", "袋", "駅",   # (駅: 一駅 ひとえき, plan 272)
                     "かけ",                                                     # (生姜1かけ ひとかけ, plan 272)
-                    "通り", "桁"}                                               # (2通り ふたとおり, 二桁 ふたけた, plan 371)
+                    "通り", "桁"}                                               # (2通り ふたとおり, 二桁 ふたけた, plan 373)
 
 # 一つ ... 九つ.
 _TSU = {1: "ひと", 2: "ふた", 3: "みっ", 4: "よっ", 5: "いつ",
@@ -401,7 +401,7 @@ def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_po
         if not spelled:
             return n_read, "か"
         if value % 10 == 4:
-            return _swap_tail(_swap_tail(n_read, "よん", "よっ"), "し", "よっ"), "か"      # (七月四日, plan 371)
+            return _swap_tail(_swap_tail(n_read, "よん", "よっ"), "し", "よっ"), "か"      # (七月四日, plan 373)
         if value <= 10 and (len(num_surface) == 1 or kana_digits):
             return _DAYS[value], "か"
         if value == 20 and whole:
@@ -415,7 +415,7 @@ def _counter_readings(num_surface, num_reading, ctr_surface, ctr_reading, ctr_po
             return _swap_tail(_swap_tail(n_read, "よん", "よ"), "し", "よ"), c_read
         if cls == 9:
             return _swap_tail(n_read, "きゅう", "く"), c_read
-        if cls == 7:                     # (七時間 しちじかん too, plan 371)
+        if cls == 7:                     # (七時間 しちじかん too, plan 373)
             return _swap_tail(n_read, "なな", "しち"), c_read
         return None
 
@@ -552,7 +552,7 @@ _WHOLE = {
     # The day after tomorrow, as it is said: UniDic gives the formal
     # みょうごにち, which nobody says in a song or a conversation (plan 333).
     "明後日": ("みょうごにち", "あさって"),
-    # Words UniDic gives a reading nobody means (plan 371): a surname, a
+    # Words UniDic gives a reading nobody means (plan 373): a surname, a
     # place, an old or a rare word written with the same kanji.
     "高原": ("たかはら", "こうげん"),
     "中腹": ("なかはら", "ちゅうふく"),
@@ -581,7 +581,7 @@ _WHOLE = {
 
 # A spelling UniDic's lighter dictionary gets wrong at the head of an
 # inflecting word: 丸い マリイ. (head of the surface, wrong, right)
-# Since plan 371, adjectives whose old stem UniDic reads (緩い ゆりい,
+# Since plan 373, adjectives whose old stem UniDic reads (緩い ゆりい,
 # 醜い みにきい, 煙い けみい, 決まり悪い きまりわりい), and 書き留める, which is
 # かきとめる.
 _HEADS = (("言", "ゆ", "い"), ("丸", "まり", "まる"), ("込", "ご", "こ"), ("真ん丸", "まんまり", "まんまる"),
@@ -951,7 +951,7 @@ def _chill(tokens: list[dict], j: int) -> bool:
     return any(t.get("lemma") in _CHILL_VERBS for t in tokens[k + 1:k + 5])
 
 
-# ── A compound is read as the dictionary reads it (plan 371) ─────
+# ── A compound is read as the dictionary reads it (plan 373) ─────
 # UniDic cuts a compound into its words and reads each as it is read
 # alone: 水|道管 みず|どうかん, 無|愛想 む|あいそ, 腕|時計 うで|とけい,
 # イギリス|人 いぎりす|にん. The course's own word, or JMdict's, says how
@@ -1106,7 +1106,7 @@ def _read_compounds(tokens: list[dict], surf: list[str], out: list[str]) -> None
         i += 1
 
 
-# ── Which word the kanji is, by what the sentence says (plan 371) ─
+# ── Which word the kanji is, by what the sentence says (plan 373) ─
 # One kanji is two words, and UniDic reads the one it prefers whatever
 # stands beside it: 実 is じつ in オリーブの実から, 種 is しゅ in 種をまく, 金 is
 # かね in 金の時計. Each rule below names what tells the two apart, and
@@ -1391,7 +1391,7 @@ _DECK_BY_TAIL: dict[str, set[str]] | None = None
 
 def _read_after_numbers(tokens: list[dict], surf: list[str], out: list[str]) -> None:
     """What a number does inside a word of its own, once its counters are
-    read (plan 371)."""
+    read (plan 373)."""
     n = len(tokens)
     for i, s in enumerate(surf):
         prev, nxt = surf[i - 1] if i else "", surf[i + 1] if i + 1 < n else ""

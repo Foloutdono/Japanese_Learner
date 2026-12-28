@@ -2822,7 +2822,7 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # are read as one with its parts under it (んですけど, ていただけませんか), 76
 # single points more are found (すると, 〜てくれ, むしろ, 〜べくして), and a
 # conjunction with a lesson carries its point beside its card.
-# 62 (plan 371): the readings UniDic gives out of their sentence are put
+# 62 (plan 373): the readings UniDic gives out of their sentence are put
 # right over a line's words too (カナダ人 じん, 船便 ふなびん, 種をまく たね,
 # 二十ページ にじゅっ): reading_context.correct_readings.
 LOCAL_REV = 62

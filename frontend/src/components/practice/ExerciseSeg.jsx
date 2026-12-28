@@ -3,7 +3,7 @@ import { Seg } from '../chrome/Console'
 import { EXERCISES } from '../../domain/practiceGate'
 
 /** Which exercise of a platform that holds several (Speaking: quick answer
- *  or shadowing, plan 370): over the grades of its station, on the desk and
+ *  or shadowing, plan 372): over the grades of its station, on the desk and
  *  on a phone, and over its page in the phone's sheet. */
 export default function ExerciseSeg({ platform, value, onChange, className }) {
   const { t } = useLang()

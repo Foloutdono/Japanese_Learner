@@ -2,13 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { LangProvider } from './LangContext'
-// The shipped face (main.jsx), so the ink is measured in the font drawn.
-import '@fontsource/space-grotesk/latin-700.css'
 import './index.css'
 
 // ── 机 — Help on the rail (the owner's ask, 2026-09-30) ─────────────
-// A pill of ? and its word at the masthead's end plays the lit gate's guide again on
-// demand, whatever its stamp says: in place on the gate's own screen,
+// A round key at the rail's foot, beside the mailbox's (plan 370; a pill at
+// the masthead's end before the rail went slim), plays the lit gate's guide
+// again on demand, whatever its stamp says: in place on the gate's own screen,
 // after walking to the gate from a station behind it, and from the "?"
 // key -- never from a field. The profile here has seen every guide, so
 // nothing opens by itself.
@@ -61,7 +60,7 @@ const { useGuide } = await import('./hooks/useGuide')
 const { default: fr } = await import('./locales/fr/index.js')
 
 const settle = (ms = 120) => new Promise(r => setTimeout(r, ms))
-const help = () => document.querySelector('.desk-rail__help')
+const help = () => document.querySelector('.desk-rail [data-action="guide"]')
 const note = () => document.querySelector('.guide-callout--live')
 const where = () => document.querySelector('[data-testid="where"]').textContent
 
@@ -98,68 +97,31 @@ function mount(path) {
 
 beforeEach(() => { apiJson.mockClear() })
 
-// Where a text's ink stands: its baseline, from the canvas metrics of
-// its computed font, and its capitals' top and foot.
-function ink(el) {
-  const cs = getComputedStyle(el)
-  const c = document.createElement('canvas').getContext('2d')
-  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-  const m = c.measureText(el.textContent.toUpperCase())
-  const range = document.createRange()
-  range.selectNodeContents(el)
-  const r = range.getBoundingClientRect()
-  const baseline = r.top + (r.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent
-  return { baseline, middle: baseline - m.actualBoundingBoxAscent / 2 }
-}
-
 describe('Help on the rail', () => {
-  it("stands at the masthead's end, naming the lit gate's tour", async () => {
+  it("stands over the learner's card, naming the lit gate's tour", async () => {
     await mount('/learn')
     await settle()
     const btn = help()
     expect(btn).toBeTruthy()
-    expect(btn.closest('.desk-rail__head').querySelector('.desk-rail__mast')).toBeTruthy()
     const gate = document.querySelector('[data-tab="learn"] .desk-gate__label').textContent
     expect(btn.getAttribute('aria-label')).toBe(`${fr.guideHelp} — ${fr.guideHelpTour(gate)}`)
+    expect(btn.title).toBe(fr.guideHelpTour(gate))
     expect(btn.getAttribute('aria-keyshortcuts')).toBe('?')
-    // A pill: the ? in its roundel, then the word, printed whole --
-    // the accessible name opens with the word the learner reads.
-    const mark = btn.querySelector('.desk-rail__help-mark')
-    const label = btn.querySelector('.desk-rail__help-label')
-    // The ? is the font's outline, a shape the renderer cannot snap.
-    expect(mark.querySelector('svg path').getAttribute('d')).toBeTruthy()
-    expect(label.textContent).toBe(fr.guideHelp)
-    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
-    const m = mark.getBoundingClientRect()
-    expect(Math.round(m.width)).toBe(Math.round(m.height))
-    expect(m.right).toBeLessThanOrEqual(label.getBoundingClientRect().left)
-    // Inside the rail, its right edge on the card holder's below, and
-    // clear of the masthead's name.
-    const r = btn.getBoundingClientRect()
-    const pass = document.querySelector('.desk-holder__case').getBoundingClientRect()
-    expect(r.right).toBeCloseTo(pass.right, 0)
-    expect(r.left).toBeGreaterThan(document.querySelector('.desk-rail__name').getBoundingClientRect().right)
+    // A roundel, the ? the font's outline: a shape the renderer cannot
+    // snap, in its middle by geometry.
+    const box = btn.getBoundingClientRect()
+    expect(Math.round(box.width)).toBe(Math.round(box.height))
+    expect(btn.querySelector('svg path').getAttribute('d')).toBeTruthy()
+    const q = btn.querySelector('svg').getBoundingClientRect()
+    expect(Math.abs((q.top + q.bottom) / 2 - (box.top + box.bottom) / 2)).toBeLessThan(0.5)
+    expect(Math.abs((q.left + q.right) / 2 - (box.left + box.right) / 2)).toBeLessThan(0.5)
+    // One row with the mailbox's key, over the card.
+    const mail = document.querySelector('.desk-aid--mail').getBoundingClientRect()
+    expect(Math.round(mail.top)).toBe(Math.round(box.top))
+    expect(mail.right).toBeLessThanOrEqual(box.left)
+    expect(box.bottom).toBeLessThanOrEqual(document.querySelector('.desk-pass').getBoundingClientRect().top)
     // A stamped gate opens nothing by itself.
     expect(note()).toBeNull()
-  })
-
-  it("sets its word on TSUJI's line, the ? and the word in the pill's middle", async () => {
-    await mount('/learn')
-    await document.fonts.ready
-    await settle()
-    const name = ink(document.querySelector('.desk-rail__name'))
-    const mark = document.querySelector('.desk-rail__help-mark')
-    const word = ink(document.querySelector('.desk-rail__help-label'))
-    // The word at the name's size, on the name's baseline.
-    expect(getComputedStyle(document.querySelector('.desk-rail__help-label')).fontSize)
-      .toBe(getComputedStyle(document.querySelector('.desk-rail__name')).fontSize)
-    expect(Math.abs(word.baseline - name.baseline)).toBeLessThan(1)
-    // The ? in its roundel's middle by geometry, the roundel in the
-    // pill's, and the word within a pixel of the pill's middle.
-    const box = el => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2 }
-    expect(Math.abs(box(mark.querySelector('svg')) - box(mark))).toBeLessThan(0.25)
-    expect(Math.abs(box(mark) - box(help()))).toBeLessThan(0.5)
-    expect(Math.abs(word.middle - box(help()))).toBeLessThan(1)
   })
 
   it("plays the gate's guide again in place, and posts no second stamp", async () => {

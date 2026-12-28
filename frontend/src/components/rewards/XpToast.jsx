@@ -44,12 +44,9 @@ import { DreamLevelUp } from './DreamLevelUp'
 // card rated straight after it; a fare, though, always replaces the
 // previous fare, since two figures in the same place read as noise.
 //
-// `dock` is where the card stands on the desk: the top of a run's
-// column (StudyStage hands it the left column on three panels, the
-// side otherwise), where it docks in the column's flow and the column
-// steps down under it (the 机 section of index.css). Without one it is
-// portalled to the body: hung at the top of a phone, over the run,
-// floating at the right of a wider screen.
+// The card is portalled to the body: hung at the top of a phone, over the
+// run, floating at the right of a wider screen (plan 370: the desk's run
+// has no column left to dock it in).
 const FARE_MS  = 900
 // The leave: 0.8s after the new figure has landed (2.95s), the timing
 // the owner asked for on the canvas -- the card had stayed too long.
@@ -70,7 +67,7 @@ const SPARKS = [
   [40, 95, 0, 0.05, 0, 1], [110, 80, 0, 0.07, 0, 0], [-60, 65, 0, 0.03, 0, 0],
 ]
 
-export function XpToast({ toast, onDone, dock = null }) {
+export function XpToast({ toast, onDone }) {
   const [seen, setSeen] = useState(null)
   const [scenes, setScenes] = useState([])
 
@@ -92,7 +89,7 @@ export function XpToast({ toast, onDone, dock = null }) {
   }
 
   return scenes.map(scene => (
-    <RewardScene key={scene.id} toast={scene} dock={dock} onDone={() => finish(scene.id)} />
+    <RewardScene key={scene.id} toast={scene} onDone={() => finish(scene.id)} />
   ))
 }
 
@@ -105,7 +102,7 @@ function newShare(summary) {
   return xpClimb(summary).share
 }
 
-function RewardScene({ toast, dock, onDone }) {
+function RewardScene({ toast, onDone }) {
   const { t } = useLang()
   const summary = useProfileSummary()
   const credits = useCredits()
@@ -194,8 +191,7 @@ function RewardScene({ toast, dock, onDone }) {
   }
   // onDone only ever fires on the real animationend of the exit, never
   // on a timer guessing how long the CSS will take. Every exit's name
-  // carries `levelup-out` (the phone's, the reduced one, the desk's
-  // dock); the pieces inside animate under other names and bubble here.
+  // carries `levelup-out` (the phone's, the reduced one); the pieces inside animate under other names and bubble here.
   const onExitEnd = e => {
     if (e.target === e.currentTarget && e.animationName.includes('levelup-out')) onDone?.()
   }
@@ -206,16 +202,16 @@ function RewardScene({ toast, dock, onDone }) {
   if (dream) {
     return createPortal(
       <div
-        className={`levelup levelup--${material} levelup--dream${dock ? '' : ' levelup--scene'}${leaving ? ' levelup--leaving' : ''}`}
+        className={`levelup levelup--${material} levelup--dream levelup--scene${leaving ? ' levelup--leaving' : ''}`}
         aria-live="polite"
         onAnimationStart={onStart}
         onAnimationEnd={onExitEnd}
-        onPointerDown={dock ? undefined : () => setLeaving(true)}
+        onPointerDown={() => setLeaving(true)}
       >
         <span className="sr-only">{`${t.levelUp} ${t.level} ${level}`}</span>
-        <DreamLevelUp level={level} name={holderName(summary)} docked={Boolean(dock)} />
+        <DreamLevelUp level={level} name={holderName(summary)} />
       </div>,
-      dock ?? document.body,
+      document.body,
     )
   }
 
@@ -256,6 +252,6 @@ function RewardScene({ toast, dock, onDone }) {
         </CardFace>
       </div>
     </div>,
-    dock ?? document.body,
+    document.body,
   )
 }

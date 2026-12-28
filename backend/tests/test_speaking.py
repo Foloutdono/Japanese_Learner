@@ -1,4 +1,4 @@
-"""発話, the Speaking platform's quick answer (plan 369): which sentences
+"""発話, the Speaking platform's quick answer (plan 371): which sentences
 a set asks, what a set said keeps and pays, and that no route of the
 platform takes a sound. Shadowing is tests/test_shadowing.py's."""
 import random

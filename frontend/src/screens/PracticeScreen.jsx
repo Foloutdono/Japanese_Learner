@@ -14,10 +14,8 @@ import { UNIT, platformOf, runAt, lastRide, lastExercise, platformFor } from '..
 import { Guide } from '../components/guide/Guide'
 import { useGuide } from '../hooks/useGuide'
 import { useDesk } from '../hooks/useDesk'
-import { useBoxSize } from '../hooks/useBoxWidth'
-import { useStationSamples } from '../stores/stationSamples'
-import { PracticeSpecimen } from '../components/practice/PracticeSpecimen'
-import { DrillSpecimen } from '../components/drill/DrillSpecimen'
+import { DeskHead } from '../components/chrome/DeskHead'
+import { GateMission, PlatformLeaves } from '../components/practice/PlatformLeaves'
 import { LEVELS } from '../domain/sentenceSource'
 import { Console, ConsoleBand } from '../components/chrome/Console'
 import { DuelsInsert } from '../components/pvp/DuelsInsert'
@@ -69,35 +67,13 @@ import { GAMES_PATH } from '../domain/games'
 // (components/games/SoloGames). The desk keeps the games in the duels'
 // hall, which its rail has a gate for, and sends this path there.
 //
-// ── On the desk, every platform's specimen (A, plan 165) ──
-// Each plate holds, under its name, a line saying what the run asks
-// and the run's own card in a well (components/practice/PracticeSpecimen),
-// drawn from the learner's grade (/api/station/{platform}/samples, the
-// same stop's card the station's page prints). The plate is one door:
-// the well stands inside its head, and the whole plate departs to the
-// station, which opens on the learner's grade with Embarquer one key
-// away. Seven since plan 254, 会話 among them: four across at a wide
-// window, the exam's paper across two at the end of the second row,
-// and three across on a laptop, the paper the whole last row. The
-// paper is last in the DOM as well as on the screen, since only the
-// last plate can take what a row leaves (index.css, the desk's
-// "見本" section).
-const PLATFORM = {
-  '/practice/reading':       'reading',
-  '/practice/comprehension': 'comprehension',
-  '/practice/translation':   'translation',
-  '/practice/dictation':     'dictation',
-  '/practice/composition':   'composition',
-  '/practice/exam':          'exam',
-  '/practice/conversation':  'conversation',
-  '/practice/drill':         'drill',
-  '/practice/speaking':      'speaking',
-}
-// The caption over a platform's card on the desk.
-const TAG = {
-  reading: 'sentence', translation: 'sentence', comprehension: 'text', dictation: 'clip',
-  composition: 'point', exam: 'paper', conversation: 'scene', speaking: 'sentence',
-}
+// ── On the desk, a folding screen (plan 370) ──
+// Each platform is a leaf of one screen and one of them is open, holding
+// what the phone's sheet holds and boarding the run itself
+// (components/practice/PlatformLeaves, the owner's pick A of the canvas
+// "Tsuji: the computer version, redrawn"). It takes the place of eight
+// plates each with its specimen (plan 165), which were eight boxes of the
+// same weight and one door each, to a station that asked for the run again.
 const EXAM = '/practice/exam'
 
 export default function PracticeScreen({ session = null, side = 'practice' }) {
@@ -123,15 +99,27 @@ export default function PracticeScreen({ session = null, side = 'practice' }) {
   // once (plan 100).
   const guide = useGuide('practice', side === 'practice')
 
+  // The leaf the day's mission asks for, once pressed (the desk's head).
+  const [asked, setAsked] = useState(null)
+
+  if (desk && side !== 'games') {
+    return (
+      <main id="main-content" className="practice practice--desk">
+        <DeskHead title={t.tabPractice} note={t.practiceHeadNote}>
+          <GateMission sections={platforms} onOpen={open => setAsked({ open })} />
+        </DeskHead>
+        {guide.open && <Guide gate="practice" onEnd={guide.onEnd} />}
+        <PlatformLeaves sections={platforms} grade={grade} session={session} asked={asked} onStation={depart} />
+      </main>
+    )
+  }
   if (side === 'games') return desk ? <Navigate to={DESK_DUELS_PATH} replace /> : <Games />
 
   return (
     <main id="main-content" className="practice practice--gate">
       <h1 className="sr-only">{t.tabPractice}</h1>
       {guide.open && <Guide gate="practice" onEnd={guide.onEnd} />}
-      {desk
-        ? <Specimens platforms={platforms} grade={grade} onDepart={depart} />
-        : <Platforms platforms={platforms} grade={grade} session={session} onDepart={depart} />}
+      <Platforms platforms={platforms} grade={grade} session={session} onDepart={depart} />
     </main>
   )
 }
@@ -245,91 +233,5 @@ function Platforms({ platforms, grade, session, onDepart }) {
         />
       )}
     </>
-  )
-}
-
-/** The desk's plates (plan 165, A): each platform's run, in a well. */
-function Specimens({ platforms, grade, onDepart }) {
-  const uid = useId()
-  const ordered = [...platforms.filter(s => s.path !== EXAM), ...platforms.filter(s => s.path === EXAM)]
-  return (
-    <div className="plates">
-      {ordered.map((section, i) => (
-        <Plate
-          key={section.path}
-          section={section}
-          className="plate--platform"
-          guide={i === 0 ? 'practice.plate' : section.path === EXAM ? 'practice.exam' : undefined}
-          onClick={() => onDepart(section)}
-          describedBy={`${uid}-how-${i}`}
-          body={<PlatformSpecimen platform={PLATFORM[section.path]} grade={grade} howId={`${uid}-how-${i}`} />}
-        />
-      ))}
-    </div>
-  )
-}
-
-/**
- * A platform's body on the desk (plan 165): what the run asks, in one
- * line, over the run's card in a well, at the learner's grade. The line
- * is the plate's description to a screen reader (`howId`, the head's
- * aria-describedby) and hidden from its content, so the button's name
- * stays the platform's; the well is a picture of what the plate opens
- * and says nothing a screen reader has not been told.
- *
- * Measured, as a station's wells are (plan 137's rule): a plate's body
- * under HOW_MIN tall gives the line's room to the well -- the line is
- * still the button's description, only not drawn -- and under TEXT_MIN
- * tall, or FACE_W wide, the well takes its compact face and loses its
- * caption: comprehension holds its text alone, fading out at its foot,
- * since a question and four choices of a sentence each, two by two on
- * a line apiece, need the room of a roomier plate. The plates of a row
- * share one height and one width, so every plate on it makes the same
- * choice.
- */
-const HOW_MIN = 240
-const TEXT_MIN = 300
-const FACE_W = 340
-function PlatformSpecimen({ platform, grade, howId }) {
-  if (platform === 'drill') return <DrillPlate howId={howId} />
-  return <SentenceSpecimen platform={platform} grade={grade} howId={howId} />
-}
-
-/** 練習帳's body on the desk (plan 353): what the run asks, over a
- *  kanji's row of cells. It reads nothing: the sheet's kanji are the
- *  learner's own, chosen at its station. */
-function DrillPlate({ howId }) {
-  const { t } = useLang()
-  const [boxRef, size] = useBoxSize(true)
-  const room = size?.height ?? Infinity
-  const compact = room < TEXT_MIN || (size?.width ?? Infinity) < FACE_W
-  return (
-    <span className="plate__fill" ref={boxRef}>
-      <span className="plate__how" id={howId} aria-hidden="true" hidden={room < HOW_MIN}>{t.practiceHow.drill}</span>
-      <span className={`prc-spec prc-spec--plate${compact ? ' prc-spec--compact' : ''}`} aria-hidden="true">
-        <DrillSpecimen compact={compact} />
-      </span>
-    </span>
-  )
-}
-
-function SentenceSpecimen({ platform, grade, howId }) {
-  const { t } = useLang()
-  const samples = useStationSamples(platform)
-  const [boxRef, size] = useBoxSize(true)
-  const card = grade ? samples?.[grade]?.card ?? null : null
-  const room = size?.height ?? Infinity
-  const compact = room < TEXT_MIN || (size?.width ?? Infinity) < FACE_W
-  return (
-    <span className="plate__fill" ref={boxRef}>
-      <span className="plate__how" id={howId} aria-hidden="true" hidden={room < HOW_MIN}>{t.practiceHow[platform]}</span>
-      <PracticeSpecimen
-        platform={platform}
-        card={platform === 'exam' ? card?.vocab ?? null : card}
-        plate
-        compact={compact}
-        tag={compact ? undefined : t.practiceSpecTag[TAG[platform]]}
-      />
-    </span>
   )
 }

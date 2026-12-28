@@ -1,5 +1,5 @@
 """
-読 — the voice reads what the page prints (study/spoken.py, plan 371).
+読 — the voice reads what the page prints (study/spoken.py, plan 373).
 
 Against what the engine said, written down here: each line is asked for as
 the app asks for it, and answered with the accent phrases VOICEVOX Nemo gave

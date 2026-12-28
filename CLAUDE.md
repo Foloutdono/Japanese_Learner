@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **372** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 Speaking, and its first exercise, the quick answer, 370 Speaking's shadowing: one line until it matches, 371 the page's readings by their sentence, and the voice held to them). `git ls-tree HEAD plans/` under-reports
+  The next free number is **374** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 the first style's remaster and what it mends in Dream lake (its commits say 368), 370 the desk redrawn: the folding screen, the spread and the slim rail, 371 Speaking, and its first exercise, the quick answer, 372 Speaking's shadowing: one line until it matches, 373 the page's readings by their sentence, and the voice held to them). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -77,7 +77,7 @@ runtime purpose.
   breakdown), the `phrase_analysis_cache` version (the deep tier),
   `TOUR_REV` in `study/grammar_tour.py`, `VOICE_REV` and `KANA_REV` (audio),
   `READING_REV` in `study/spoken.py` (what the voice makes of a line, plan
-  371; `SAID_REV` in `lib/audio/speech.js` is held equal),
+  373; `SAID_REV` in `lib/audio/speech.js` is held equal),
   `REV` in `frontend/scripts/today-print/build.py` (Today's print, plan 205),
   `REV` in `frontend/scripts/ambiance/build.py` (the ambiance, plan 219),
   `REV` in `frontend/scripts/sceneries/build.py` (the reading challenge's
@@ -90,7 +90,11 @@ runtime purpose.
   sounds, plan 285),
   `REV` in `frontend/scripts/dream-lake/build.mjs` (Dream lake's pictures,
   plan 360; `DREAM_REV` in `src/skin/art.js` and the paths in `index.css`
-  are held equal).
+  are held equal),
+  `REV` in `frontend/scripts/station-art/build.mjs` (the station's views,
+  papers and patterns, plan 369; `STATION_REV` in `src/skin/art.js`, the
+  paths in `index.css` and `components/chrome/views.json` are held equal by
+  `src/skin/station.test.js`).
   An exam id's `generator_version` (`study/exam_catalogue.py`) is one too: a bump
   retires the papers it made without deleting them (plan 257 bumped `vocab-gen`).
   A change to what any of them produces bumps it, or learners keep the old.
@@ -247,7 +251,7 @@ runtime purpose.
   of the asking: `explain` on `/api/ask` answers it in parts
   (`explain_fix`, `AskDetail`: what happened, the forms, examples, a line
   to remember), counted, refunded and language-checked as any question is,
-  on the desk in the lines panel's thread and on a phone in the asking's
+  on the desk in the asking's thread on the right page and on a phone in the asking's
   page, which the button raises (`AskEntry`'s `control`); the asking opens
   once the review is in, since the reference already stands on the card.
 - **Every part of a breakdown says what it is (plan 266).** A word row
@@ -501,8 +505,8 @@ runtime purpose.
   (`domain/ask.grammarCardAsk`, key `card:<id>`, sealed until the answer is in
   because before it the sentence is the key), asked as mode `grammar_card`
   (`routes/ask.py`, its own wording: an exercise answered, not the tour's first
-  meeting). The desk has no panel for it: the left column's walk stands whole
-  (plan 198) and the right one holds the docked entry, so the door is a 問 in
+  meeting). The desk has no place of its own for it: the point's walk lies along the
+  card's foot and the right page holds the entry (plan 370), so the door is a 問 in
   the card's corner (`RevealActions`' `onAsk`) and the page a centred reading
   column, where a phone has the button in the card. A card that says no
   sentence (a flip card of a rule) has nothing to ask about. A new run that
@@ -605,8 +609,8 @@ runtime purpose.
   line, never a promise.
 - **The day's new cards are the learner's choice, for the day (plan 362,
   the owner's pick: a hand of cards, lit).** A day starts with its ration
-  in it; Today's corner, the services' switch or a day done's board leaves
-  it out or takes it back (`POST /api/today/new`,
+  in it; Today's corner, the services' switch (on the desk, the run's panel's)
+  or a day done's board leaves it out or takes it back (`POST /api/today/new`,
   `user_profiles.new_declined_on`: the queue's own UTC day, so tomorrow
   starts with its own and nothing carries over or is owed). What serves or
   counts a day's new cards leaves them out on a plan's pause and on the
@@ -746,7 +750,7 @@ runtime purpose.
   (`source = 'duel'`), dated when the run ended (`award_xp(at=)`) and
   capped that local day (`duels.XP_CAP`). Who reported whom is read with
   `scripts/read_reports`, never on a dashboard.
-- **A line has one reading, the page's, and the voice says it (plan 371).**
+- **A line has one reading, the page's, and the voice says it (plan 373).**
   The furigana is what a line is read as: the hand's where a bank writes the
   kana (会話, 書取), `reading_context.correct_readings` everywhere else, which
   reads a compound as the dictionary does (水道管 すいどうかん) and a word by
@@ -764,7 +768,7 @@ runtime purpose.
   `python -m scripts.respoken --write` names the clips it moved in
   `datas/voice/respoken.json`, and only those are made again; `VOICE_REV` is
   for a change of voice, which retires all of them.
-- **A learner's voice stays on their device (plans 369, 370).** Speaking
+- **A learner's voice stays on their device (plans 371, 372).** Speaking
   (`/practice/speaking`, `study/speaking.py`, `routes/speaking.py`)
   records the learner so they can hear themselves beside Tsuji.
   `lib/audio/recorder.js` is the one module that opens the microphone,
@@ -1190,7 +1194,7 @@ runtime purpose.
   phone test.
 - **The store shells ask for what they use and name what they call.**
   The Android manifest asks for the network, notifications and, for
-  Speaking (plan 369), the microphone, which no phone is refused the app
+  Speaking (plan 371), the microphone, which no phone is refused the app
   for lacking (`required="false"`) and iOS explains in the four languages
   (`InfoPlist.strings`): a
   photo comes from the system photo picker (`PhotoChromeClient`), a shot
@@ -1273,7 +1277,7 @@ runtime purpose.
   away (`TodayPrint`). A page of cards taller than the screen leaves
   the ones below the fold unlaid (`content-visibility: auto`), each
   standing in at its own content height written from its tokens (the
-  Dictionary's `.dict-entry-card`), so nothing moves when one is drawn;
+  Dictionary's `.dict-entry-card`, the desk's `.desk-word`), so nothing moves when one is drawn;
   and React draws a screenful of them first, the rest a frame later as
   unseen places of the same size (`useScreenfulFirst`).
   Measure a switch on the production build at phone width with the
@@ -1473,8 +1477,8 @@ made again).
 python -m scripts.audition_voices                 # every voice, as a sample file each
 python -m scripts.audition_voices --roles 女声6,女声6,男声1,女声1  # one exam item: reader,A,B,narrator
 python -m scripts.audition_voices --tempo 男声1   # one voice at four speeds, for VOICE_TEMPO
-python -m scripts.build_melodies                  # shadowing's melodies, on the engine: --check reports (plan 370)
-python -m scripts.respoken                        # the lines whose reading aloud moved, on the engine: --write names their clips (plan 371)
+python -m scripts.build_melodies                  # shadowing's melodies, on the engine: --check reports (plan 372)
+python -m scripts.respoken                        # the lines whose reading aloud moved, on the engine: --write names their clips (plan 373)
 python -m scripts.build_kana_audio --check        # kana clips missing, stray, off-spec or unsourced
 python -m scripts.build_kana_audio --force        # remake frontend/public/sounds/kanas/ on the engine
 python -m scripts.build_kana_audio --from-bank datas/kana_source/ritsu/strong --pitch A3 --credit namine-ritsu --force
@@ -2091,6 +2095,7 @@ python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; num
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
 python3 scripts/sceneries/build.py    # the reading challenge's sceneries (plan 309)
 node scripts/duel-music/build.mjs     # a duel's music and sounds (plan 285; Chromium, ffmpeg)
+node scripts/station-art/build.mjs    # the station's views, papers and patterns (plan 369; Chromium, sharp, numpy, scipy, Pillow)
 node scripts/dream-lake/build.mjs     # Dream lake's pictures (plan 360; g++, Blender's bpy, numpy, scipy, Pillow, Chromium, and what sources.py fetches)
 ```
 
@@ -2131,7 +2136,7 @@ deck it counts, or to the sound palette (`src/lib/audio/recipes.js`, the
 trims in `settings.js`), run `npm run landing`**: the same test fails on a
 committed page, or demos' `voices.js`, that differs from what the build
 writes. It opens in Dream lake (plan 360, `landing/dream.css`), the station
-in its footer's switch, and shows the app in photographs
+(plan 369, `landing/station.css`) in its footer's switch, and shows the app in photographs
 (`public/landing/app/`): after a change to a screen they show, retake them
 with `npm run landing:stills`. Its footage is uploaded to a
 public Supabase Storage bucket by file name and needs no rebuild;

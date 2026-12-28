@@ -1,18 +1,21 @@
 // 解析: a sentence typed into the analyser and read part by part: a
 // word's entry, the grammar it found, a particle's point; back to the
 // dictionary, so the loop closes where it opened.
+// The way in: the dictionary's door on the phone, its place on the desk's rail.
+const door = (page, h) => h.desk ? page.locator('a.desk-gate[href$="/dictionary/analyzer"]') : page.locator('button.anl-door__open')
+
 export default {
   id: 'analyseur',
   start: '/dictionary',
   async still(page, h) {
-    await h.press(page.locator('button.anl-door__open'), { after: 1300 })
+    await h.press(door(page, h), { after: 1300 })
     await h.press(page.locator('textarea.anl-entry__field, textarea.anl-slip__field'), { after: 300 })
     await page.keyboard.insertText('駅で友達を待っています。')
     await h.press(page.locator('button.anl-action'), { after: 3000 })
   },
   async run(page, h) {
     await h.beat(1400)
-    await h.press(page.locator('button.anl-door__open'), { after: 1300 })
+    await h.press(door(page, h), { after: 1300 })
     await h.press(page.locator('textarea.anl-entry__field, textarea.anl-slip__field'), { pause: 300, after: 400 })
     // A word at a time, as an IME commits them.
     for (const chunk of ['駅で', '友達を', '待っています。']) {

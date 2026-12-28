@@ -205,7 +205,7 @@ class ContextRuleTests(unittest.TestCase):
         self.assertEqual(_read(_tok("日曜", "にちよう"), _tok("日", "ひ"))[1], "び")
         self.assertEqual(_read(_tok("何よう", "なによう"), _tok("日", "ひ"))[1], "び")
         # 日 after anything else keeps UniDic's reading, but in a word the
-        # course reads whole (毎日, plan 371).
+        # course reads whole (毎日, plan 373).
         self.assertEqual(_read(_tok("寒い", "さむい", pos="adjective"), _tok("日", "ひ"))[1], "ひ")
         self.assertEqual(_read(_tok("毎", "まい"), _tok("日", "ひ"))[1], "にち")
 
@@ -948,7 +948,7 @@ class WordsUniDicReadsOtherwiseTests(unittest.TestCase):
 
 @NEEDS_TOKENIZER
 class WordsTheSentenceTellsApartTests(unittest.TestCase):
-    """Plan 371: what the page printed over a line and the voice did not say.
+    """Plan 373: what the page printed over a line and the voice did not say.
     Each rule on a sentence it must read, beside the lookalike it must
     leave alone; the voice then says what is printed (study/spoken.py)."""
 

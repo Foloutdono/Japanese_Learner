@@ -3,7 +3,7 @@ import { PlayIcon } from '../ui/Icons'
 import { Melody, MelodyKey } from './Melody'
 import { Percent } from './Percent'
 
-// ── Shadowing's end (plan 370) ──────────────────────────────────────
+// ── Shadowing's end (plan 372) ──────────────────────────────────────
 // What the five came to: the average of their best tries, from that of the
 // first ones, over each line's own melody and figure. Said without the
 // microphone, the five lines to hear again and no figure.

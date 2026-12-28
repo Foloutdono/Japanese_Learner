@@ -352,7 +352,7 @@ describe('the platform\'s sheet (plan 290)', () => {
     await vi.waitFor(() => expect(went.path).toBe('/practice/dictation/N5'))
   })
 
-  it('holds Speaking\'s two exercises on one page, opened on the one done last (plan 370)', async () => {
+  it('holds Speaking\'s two exercises on one page, opened on the one done last (plan 372)', async () => {
     await raise('/practice/speaking')
     expect(page().querySelector('.spk-dial')).not.toBeNull()
     const exercise = name => [...page().querySelectorAll('button, [role="radio"]')].find(b => b.textContent.trim() === name)

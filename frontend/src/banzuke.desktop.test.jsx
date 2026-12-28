@@ -41,8 +41,6 @@ vi.mock('./stores/profileSummary', async o => ({
 globalThis.fetch = vi.fn().mockRejectedValue(new Error('no backend'))
 
 const { default: BanzukeScreen } = await import('./screens/BanzukeScreen')
-const { Banzuke } = await import('./components/profile/Banzuke')
-const { default: t } = await import('./locales/en/index.js')
 
 const settle = (ms = 200) => new Promise(r => setTimeout(r, ms))
 const $ = sel => document.querySelector(sel)
@@ -65,7 +63,8 @@ describe('the whole board on the desk', () => {
     const list = $('.bzp__list').getBoundingClientRect()
     const side = ['.bzp__controls', '.bzp__mine', '.bzp__ladder', '.bzp__seen'].map(sel => [sel, $(sel).getBoundingClientRect()])
     for (const [sel, r] of side) expect(r.left, sel).toBeGreaterThan(list.right)
-    expect(list.width).toBeLessThanOrEqual(441)
+    // The list is the page's wide column (plan 370), the side a panel of it.
+    expect(list.width).toBeGreaterThan(side[0][1].width)
     // The list starts with the side, and the side stays packed: no row
     // of it is stretched by the list beside it.
     expect(side[0][1].top).toBeCloseTo(list.top, 0)
@@ -91,65 +90,5 @@ describe('the whole board on the desk', () => {
     expect(rungs[2].getAttribute('aria-current')).toBe('true')
     expect(rungs[2].querySelector('.bzp__rung-n').textContent).toBe('30 apprenants')
     for (const r of rungs) expect(r.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
-  })
-})
-
-describe('the profile’s one board with neighbours', () => {
-  it('lines the ranks up with a ⋯ where they jump, its foot inside', async () => {
-    document.body.innerHTML = ''
-    const week = { entries: [1, 2, 3, 4, 5].map(n => (n === 2 ? row(n, { username: 'Me' }) : row(n))), me: { ...row(2), username: 'Me' } }
-    const all = {
-      entries: [1, 2, 3, 4, 5].map(n => row(n)),
-      me: { ...row(40), username: 'Me', gap: { xp: 5, username: 'L39' } },
-      near: [row(39), { ...row(40), username: 'Me' }, row(41)],
-    }
-    week.me.gap = { xp: 3, username: 'L1' }
-    await render(
-      <LangProvider>
-        <MemoryRouter>
-          <div style={{ width: '560px', display: 'flex', flexDirection: 'column', height: '600px' }}>
-            <Banzuke all={all} week={week} t={t} lang="en" both />
-          </div>
-        </MemoryRouter>
-      </LangProvider>
-    )
-    await settle()
-    const rows = $$('.desk-bz__row')
-    expect(rows.map(r => r.querySelector('.desk-bz__rank').textContent)).toEqual(['1', '2', '3', '4', '5', '39', '40', '41'])
-    expect($('.desk-bz__gap').nextElementSibling).toBe(rows[5])
-    const board = $('.desk-bz').getBoundingClientRect()
-    const foot = $('.desk-bz__foot').getBoundingClientRect()
-    expect(foot.bottom).toBeLessThanOrEqual(board.bottom + 0.5)
-    expect(foot.top).toBeGreaterThanOrEqual(rows.at(-1).getBoundingClientRect().bottom - 0.5)
-    expect($('.desk-bz__foot .bz__gap-to [aria-hidden]').textContent).toBe('+3 XP → L1')
-    expect($('.desk-bz__foot .bz__gap-to .sr-only').textContent).toBe('3 XP to pass L1')
-    // The skipped places: a dashed hairline in place of the row's own.
-    expect(getComputedStyle($('.desk-bz__gap')).borderTopStyle).toBe('dashed')
-    expect(getComputedStyle(rows[4]).borderBottomWidth).toBe('0px')
-    // Every row as tall as its neighbours: they share the board's height.
-    const heights = rows.map(r => Math.round(r.getBoundingClientRect().height))
-    for (const h of heights) expect(h).toBe(heights[0])
-  })
-
-  it('reads each side at the ranks only the other shows, so neither leaves a learner blank', async () => {
-    document.body.innerHTML = ''
-    const me = { ...row(8), username: 'Me', gap: { xp: 108, username: 'L7' } }
-    const week = { total: 12, entries: [1, 2, 3, 4, 5].map(n => row(n)), me, near: [row(7), { ...row(8), username: 'Me' }, row(9)] }
-    const all = { total: 40, entries: [{ ...row(1), username: 'Me' }, ...[2, 3, 4, 5].map(n => row(n))], me: { ...row(1), username: 'Me' }, near: [] }
-    await render(
-      <LangProvider>
-        <MemoryRouter>
-          <div style={{ width: '560px', display: 'flex', flexDirection: 'column', height: '600px' }}>
-            <Banzuke all={all} week={week} t={t} lang="en" both session={{ user: { id: 'me' } }} />
-          </div>
-        </MemoryRouter>
-      </LangProvider>
-    )
-    await settle()
-    const rows = $$('.desk-bz__row')
-    expect(rows.map(r => r.querySelector('.desk-bz__rank').textContent)).toEqual(['1', '2', '3', '4', '5', '7', '8', '9'])
-    const names = rows.map(r => [...r.querySelectorAll('.desk-bz__cell')].map(c => c.querySelector('.leaderboard-row__name')?.textContent ?? ''))
-    expect(names.map(n => n[0])).toEqual(['L1', 'L2', 'L3', 'L4', 'L5', 'L7', 'Me', 'L9'])
-    expect(names.map(n => n[1])).toEqual(['Me', 'L2', 'L3', 'L4', 'L5', 'A7', 'A8', 'A9'])
   })
 })

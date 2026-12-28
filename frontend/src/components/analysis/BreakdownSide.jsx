@@ -24,7 +24,7 @@ import { SealedPanel } from '../study/SessionPanel'
 export function BreakdownSide({ graded, analysis, loading, lookup = null, onExitLookup, session, ...rows }) {
   const { t } = useLang()
   const panels = useContext(RunPanelsContext)
-  if (!graded) return panels ? <SealedPanel label={t.deskBreakdownWait} /> : <p className="desk-run__note">{t.deskBreakdownWait}</p>
+  if (!graded) return panels ? <SealedPanel /> : <p className="desk-run__note">{t.deskBreakdownWait}</p>
   if (!analysis) {
     return (
       <DeskPane>

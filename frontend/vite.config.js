@@ -182,7 +182,7 @@ export default defineConfig(({ mode }) => {
         start_url: '/app',
         scope: '/',
         display: 'standalone',
-        theme_color: '#100e13',       // --bg-panel, dark: the sumi chrome
+        theme_color: '#0a0c1b',       // the head's own, dark (domain/skin.js)
         background_color: '#17151a',  // --bg-main, dark
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

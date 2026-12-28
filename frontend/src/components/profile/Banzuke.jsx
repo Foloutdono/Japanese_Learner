@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Seg } from '../chrome/Console'
+import { Way, Ways } from '../station/Ways'
+import { useDesk } from '../../hooks/useDesk'
 import { ChevronIcon } from '../ui/Icons'
-import { apiJson } from '../../lib/api'
-import { besidePages, boardRows, bothRows, moveOf } from '../../domain/banzuke'
+import { boardRows, moveOf } from '../../domain/banzuke'
 import { LearnerSheet } from './LearnerSheet'
 import { intlLocale } from '../../lib/locale'
 
@@ -84,29 +85,15 @@ function WholeDoor({ t }) {
   )
 }
 
-// `both` is the desk's (plan 115): the profile's record column has room
-// for the two boards at once, so neither hides behind a toggle. Since
-// plan 248 (the owner's pick A of the canvas "Tsuji — the profile on the
-// desk") they are one board, the ranks down its middle: this week to
-// their left, all time to their right, each name beside its rank and
-// its XP at the board's edge. Side by side, the two boards were two
-// heights whenever the learner's own row closed one and not the other,
-// and stacked they ran the page past a laptop's window.
-export function Banzuke({ all, week, t, lang, both = false, session = null }) {
+// On the desk (plan 370) the head is the ranking's name with the two
+// periods as words at its end, on the open page of the learner's spread; it
+// was one board of both periods, their ranks down its middle (plan 248).
+export function Banzuke({ all, week, t, lang, session = null }) {
+  const desk = useDesk()
   const [scope, setScope] = useState(week ? 'week' : 'all')
   const [picked, setPicked] = useState(null)
   const onPick = session ? setPicked : undefined
   const sheet = picked && <LearnerSheet username={picked} session={session} onClose={() => setPicked(null)} />
-  const [besideWeek, besideAll] = useBeside(both && session ? week : null, both && session ? all : null, session)
-
-  if (both && week && all) {
-    return (
-      <>
-        <BothBoard week={besideWeek ?? week} all={besideAll ?? all} t={t} lang={lang} onPick={onPick} />
-        {sheet}
-      </>
-    )
-  }
 
   const board = scope === 'week' && week ? week : all
   if (!board) return null
@@ -119,111 +106,27 @@ export function Banzuke({ all, week, t, lang, both = false, session = null }) {
   return (
     <>
       <Board board={board} guide="profile.board" lang={lang} t={t} onPick={onPick}>
-        {/* The label is the board's accessible name; the tabs show it. */}
-        <Seg
-          full
-          className="bz__seg"
-          label={t.ranking}
-          value={scope}
-          onChange={setScope}
-          options={options}
-        />
+        {desk ? (
+          <>
+            <h2 className="desk-self__name">{t.ranking}</h2>
+            <Ways label={t.ranking}>
+              {options.map(o => <Way key={o.key} on={o.key === scope} onClick={() => setScope(o.key)}>{o.label}</Way>)}
+            </Ways>
+          </>
+        ) : (
+          // The label is the board's accessible name; the tabs show it.
+          <Seg
+            full
+            className="bz__seg"
+            label={t.ranking}
+            value={scope}
+            onChange={setScope}
+            options={options}
+          />
+        )}
       </Board>
       {sheet}
     </>
-  )
-}
-
-// Each period's rows at the ranks only the other one shows, so the
-// desk's board has no blank where a period has a learner: the lifetime's
-// 7th to 9th beside a week whose learner is 8th. Read once both boards
-// are in, a page per run of ranks (domain/banzuke.besidePages); a page
-// that fails leaves its ranks blank, as they were.
-function useBeside(week, all, session) {
-  const [got, setGot] = useState(null)
-  useEffect(() => {
-    if (!week || !all) return
-    let live = true
-    const periods = ['week', 'all']
-    const pages = besidePages(week, all)
-    Promise.all(pages.map((runs, side) => Promise.all(runs.map(({ offset, limit }) => (
-      apiJson(`/api/leaderboard?period=${periods[side]}&offset=${offset}&limit=${limit}`, session)
-        .then(b => b.entries ?? [])
-        .catch(() => [])
-    ))).then(got => got.flat())))
-      .then(([w, a]) => {
-        if (!live || (!w.length && !a.length)) return
-        setGot({ week, all, boards: [w.length ? { ...week, beside: w } : null, a.length ? { ...all, beside: a } : null] })
-      })
-    return () => { live = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [week, all])
-  // Only the pages read for the boards on screen: new boards wait for theirs.
-  return got && got.week === week && got.all === all ? got.boards : [null, null]
-}
-
-// ── 東西 — both periods on one board (plan 248) ──────────────────
-// A table, so a screen reader reads each row as a rank with its two
-// names under their period's heading; the ranks are the rows' headers.
-// The ranks either side shows (domain/banzuke.bothRows), a ⋯ wherever
-// two are not next to each other; the rows share the board's height,
-// the head, the ⋯ and the foot keep their own (--bz-rows). A board of a
-// few ranks keeps its rows a row's height, and leaves the rest under them.
-const SHARE_FROM = 6
-const ROW_MAX = '3.5rem'
-function BothBoard({ week, all, t, lang, onPick }) {
-  const { lines, sides } = bothRows(week, all)
-  const mes = [week.me ?? null, all.me ?? null]
-  const short = lines.filter(l => !l.gap).length < SHARE_FROM
-  const style = {
-    '--bz-rows': ['auto', ...lines.map(l => (l.gap ? 'auto' : `minmax(min-content, ${short ? ROW_MAX : '1fr'})`)), ...(short ? ['1fr'] : []), 'auto'].join(' '),
-  }
-  return (
-    <section
-      className="banzuke desk-bz"
-      role="table"
-      aria-label={t.ranking}
-      data-guide="profile.board"
-      style={style}
-    >
-      <div className="desk-bz__head" role="row">
-        <span className="desk-bz__period" role="columnheader">{t.periodWeek}</span>
-        <span className="desk-bz__period" role="columnheader"><span className="sr-only">{t.rankColumn}</span></span>
-        <span className="desk-bz__period" role="columnheader">{t.periodAll}</span>
-      </div>
-      {lines.map((line, i) => {
-        if (line.gap) return <div key={`gap${i}`} className="desk-bz__gap" aria-hidden="true" />
-        const { rank } = line
-        const medal = MEDAL[rank]
-        return (
-          <div key={rank} className="desk-bz__row" role="row">
-            <SideCell e={sides[0].get(rank)} me={mes[0]} lang={lang} t={t} onPick={onPick} west />
-            <span className="desk-bz__rank" role="rowheader">
-              <span className={`leaderboard-row__rank${medal ? ` leaderboard-row__rank--${medal}` : ''}`}><span className="bz-num">{rank}</span></span>
-            </span>
-            <SideCell e={sides[1].get(rank)} me={mes[1]} lang={lang} t={t} onPick={onPick} />
-          </div>
-        )
-      })}
-      <div className="desk-bz__foot">
-        <GapTo me={week.me} t={t} lang={lang} />
-        <WholeDoor t={t} />
-      </div>
-    </section>
-  )
-}
-
-// One period's place in a row: the name beside the rank and the XP at
-// the board's edge, so the week's side reads from its edge in. Empty
-// where that period has no one at the rank.
-function SideCell({ e, me, lang, t, onPick, west = false }) {
-  const isMe = e != null && me != null && e.username === me.username
-  return (
-    <span className={`desk-bz__cell${west ? ' desk-bz__cell--west' : ''}${isMe ? ' desk-bz__cell--me' : ''}`} role="cell">
-      {e && <Name e={e} t={t} onPick={onPick} />}
-      {e && <Move e={e} t={t} />}
-      {e && <span className="leaderboard-row__xp">{e.xp.toLocaleString(intlLocale(lang))} XP</span>}
-    </span>
   )
 }
 

@@ -1,6 +1,6 @@
 """
 発話 — the Speaking platform's API. Its first exercise is 即答, quick
-answer (plan 369), its second 復唱, shadowing (plan 370): study/speaking.py
+answer (plan 371), its second 復唱, shadowing (plan 372): study/speaking.py
 and study/shadowing.py say what each asks and why.
 
     GET  /api/speaking/batch   five sentences to say, and the seconds
@@ -197,7 +197,7 @@ def _keep(user_id: str, level: str, exercise: str, bank: dict, said: list, figur
     return {**fare, "rows": log_ids}
 
 
-# ── Shadowing (plan 370) ─────────────────────────────────────────────
+# ── Shadowing (plan 372) ─────────────────────────────────────────────
 
 @router.get("/api/speaking/shadow/batch")
 def shadow_batch(

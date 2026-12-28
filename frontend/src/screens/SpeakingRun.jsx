@@ -16,6 +16,7 @@ import { useWakeLock } from '../hooks/useWakeLock'
 import { useDesk } from '../hooks/useDesk'
 import { useReducedMotion } from '../components/dayclear/useReducedMotion'
 import { StudyStage } from '../components/study/StudyStage'
+import { RunFoot } from '../components/study/RunFoot'
 import { SentenceLead } from '../components/study/PracticeCard'
 import SessionError from '../components/study/SessionError'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
@@ -25,7 +26,7 @@ import { SetReview, SetTimes } from '../components/speaking/SetResult'
 import { Loading } from '../components/ui/Loading'
 import { ArrowIcon, MicIcon, PlayIcon, SpeakerIcon } from '../components/ui/Icons'
 
-// ── 即答 — quick answer, the Speaking platform's first exercise (plan 369) ──
+// ── 即答 — quick answer, the Speaking platform's first exercise (plan 371) ──
 // Route: /practice/speaking/:level, on the stage. The owner's pick C of
 // the canvas "Tsuji — Quick answer": five sentences in the learner's
 // language, each said in Japanese before the ring empties, three times
@@ -101,6 +102,7 @@ function Session({ session, level }) {
   const sentences = set?.sentences
   const sentence = sentences?.[at]
   const count = sentences?.length ?? 0
+  const steps = count * (set?.rounds.length ?? 0)
 
   // ── Five to say ──
   const deal = useCallback(() => {
@@ -308,7 +310,7 @@ function Session({ session, level }) {
             />
           )
           : <SetTimes sentences={sentences} figures={result} />}
-        <div className="stage__foot">
+        <RunFoot>
           {rows === false && (
             <p className="spk-note" role="alert">
               {t.speakingNotSaved} <button type="button" className="spk-retry" onClick={() => save(result.payload)}>{t.retry}</button>
@@ -335,7 +337,7 @@ function Session({ session, level }) {
             </button>
           </div>
           <EnterKey onEnter={load} />
-        </div>
+        </RunFoot>
       </>
     )
   } else {
@@ -391,6 +393,7 @@ function Session({ session, level }) {
       where={t.speakingQuick}
       sub={level}
       remaining={counted && count ? `${at + 1} / ${count}` : undefined}
+      trip={count ? { done: phase === 'done' ? steps : round * count + at, of: steps, marked: false } : null}
       pass={false}
       toast={fare.toast}
       onToastDone={fare.toastDone}

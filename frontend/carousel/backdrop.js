@@ -440,7 +440,7 @@ export function backdrop(ctx, P, T, { dark = 0.5, hour = 'day', wash = 1, plan =
   const { alpha: washed, laid } = washAt({ hour, wash, read: dial.read, cover: opened, seg, into, end })
   // Darkened, its sun or moon is laid over the darkening, in its own light.
   const at = P ? printAt(ctx, P, { lit, opened, laid, dial, seg, into, p, disc: discDrawn(plan, P), apart: !paper }) : null
-  if (!P) { ctx.fillStyle = paper ? PAPER.card : '#17151a'; ctx.fillRect(0, 0, FMT.w, FMT.h) }
+  if (!P) { ctx.fillStyle = paper ? PAPER.card : palette('sumi').bg; ctx.fillRect(0, 0, FMT.w, FMT.h) }
   if (paper) {
     if (washed > 0) {
       ctx.fillStyle = alpha(PAPER.bg, washed)

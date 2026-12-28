@@ -111,7 +111,8 @@ export const BELOW = { time: 28, keys: 54, week: 64, under: 86 }
 
 /**
  * Which print the frame takes and where it stands: `u` pixels to the
- * print's unit, and the print's corner (`x`, `y`) in the frame. The
+ * print's unit, the print's corner (`x`, `y`) in the frame, and the
+ * frame's height (`h`). The
  * print fills the frame's width, centred on the anchor (the frame's
  * middle in the phone's layout, the gate's column on the desk, so the
  * dial stands over the gate) as far as the frame's height lets it grow
@@ -136,9 +137,9 @@ export function usePrintFrame(layout, anchorRef = null) {
       const centred = Math.max(hx / frame.cx, (r.width - hx) / (frame.w - frame.cx))
       const u = Math.max(r.width / frame.w, Math.min(centred, r.height / (frame.h - LIFT[print])))
       const x = Math.min(0, Math.max(r.width - frame.w * u, hx - frame.cx * u))
-      const next = { print, u, x, y: Math.max(r.height - frame.h * u, -LIFT[print] * u) }
+      const next = { print, u, x, y: Math.max(r.height - frame.h * u, -LIFT[print] * u), h: r.height }
       setBox(prev => (prev && prev.print === next.print && Math.abs(prev.u - next.u) < 1e-4
-        && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 ? prev : next))
+        && Math.abs(prev.x - next.x) < 0.5 && Math.abs(prev.y - next.y) < 0.5 && Math.abs(prev.h - next.h) < 0.5 ? prev : next))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)

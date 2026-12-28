@@ -79,7 +79,7 @@ export default function SentenceStation({ session, base, levelsOnly = false }) {
   // The only step for comprehension and dictation, the second one
   // for the other two.
   if (levelsPage || levelsOnly) {
-    // Speaking's two exercises share the station (plan 370), and a run
+    // Speaking's two exercises share the station (plan 372), and a run
     // left comes back to the one it was.
     const platform = platformOf(base)
     const exercise = EXERCISES[platform]?.find(key => key === sp.get('exercise')) ?? platform

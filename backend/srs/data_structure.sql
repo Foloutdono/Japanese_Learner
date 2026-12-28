@@ -1013,7 +1013,7 @@ ALTER TABLE dictation_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_dictation_log_user
 ON dictation_log(user_id, created_at);
 
--- 発話 (Speaking, plans 369, 370): one row per sentence of a finished set,
+-- 発話 (Speaking, plans 371, 372): one row per sentence of a finished set,
 -- of quick answer (`exercise` quick) or of shadowing (shadow).
 -- Owned by routes/speaking.py. The learner's voice stays on their device:
 -- what is kept is the sentence the app dealt, the silence before they

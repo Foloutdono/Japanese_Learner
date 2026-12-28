@@ -85,3 +85,16 @@ export function nextPaper(papers) {
 export function nextScene(scenes, record) {
   return scenes.find(s => !record?.[s.id]) ?? scenes[0] ?? null
 }
+
+// The day's missions a platform of this gate answers (study/missions.py's
+// DAY_PLATFORM, said here for the gate's own line). An older row names its
+// platform itself.
+const MISSION_PLATFORM = {
+  comprehension: 'comprehension', dictation: 'dictation', read: 'reading', conversation: 'conversation',
+  translation: 'translation', composition: 'composition', exam: 'exam',
+}
+
+/** The platform a mission asks for, or null for one that is not practice. */
+export function missionPlatform(mission) {
+  return MISSION_PLATFORM[mission.kind] ?? (mission.kind === 'practice' ? mission.platform : null) ?? null
+}

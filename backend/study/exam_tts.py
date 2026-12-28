@@ -125,7 +125,7 @@ def audio_dir() -> str:
 # is stored in dictation_log and inside exam_papers, so it cannot move.
 #
 # What the voice makes of a line can change too (study/spoken.py, plan
-# 371), and then only the clips of the lines it reads otherwise are old:
+# 373), and then only the clips of the lines it reads otherwise are old:
 # RESPOKEN names them, by the revision of the reading that moved them, and
 # each such revision has an epoch of its own, which only those clips are
 # held to. The rest of the store stays as it is.

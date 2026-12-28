@@ -454,10 +454,10 @@ def _shadow_card(level: str, lang: str) -> dict:
 
 
 def _speaking_line(lang: str) -> dict:
-    """発話: the level's sentences to say (study/speaking, plan 369), the
+    """発話: the level's sentences to say (study/speaking, plan 371), the
     first of them as the run asks it, in the learner's language; and, for
     its other exercise, the level's first line to shadow with its melody
-    and how many there are (study/shadowing, plan 370)."""
+    and how many there are (study/shadowing, plan 372)."""
     stops = {}
     for level, rows in speaking.bank().items():
         if not rows:

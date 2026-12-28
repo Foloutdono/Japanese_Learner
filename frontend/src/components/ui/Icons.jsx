@@ -248,7 +248,7 @@ export function SpeakerOffIcon({ size = 18, className }) {
 // The same cone as SpeakerOffIcon with the waves in place of the cross,
 // so a mute toggle swapping one for the other moves nothing but the
 // right-hand half.
-// Quick answer's microphone (plan 369).
+// Quick answer's microphone (plan 371).
 export function MicIcon({ size = 18, className }) {
   return (
     <svg {...base} width={size} height={size} className={className}>
@@ -611,9 +611,7 @@ export function ReplayIcon({ size = 16, className }) {
   )
 }
 
-// What a rating does to a ladder point (plan 198, CardPanel's walk): ask
-// it again -- a turn, clockwise, the way a clock goes back to its start --
-// or go down the line to the next stop, or back up it to the relapse.
+// Once more: a turn, clockwise, the way a clock goes back to its start.
 export function RetryIcon({ size = 16, className }) {
   return (
     <svg {...base} width={size} height={size} className={className} strokeWidth={2.4}>

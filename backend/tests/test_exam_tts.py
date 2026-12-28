@@ -383,7 +383,7 @@ def test_a_clip_an_earlier_voice_made_is_made_again(audio_dir, fake_tts):
 
 def test_a_line_read_otherwise_now_is_made_again_and_no_other(audio_dir, fake_tts, monkeypatch):
     # A change to what the voice makes of a line (study/spoken.py, plan
-    # 371) retires the clips of the lines it moved, by name, and leaves the
+    # 373) retires the clips of the lines it moved, by name, and leaves the
     # rest of the store.
     moved, other = tts.synthesize_dialogue(TURNS), tts.synthesize_dialogue(TURNS[:1])
     paths = [os.path.join(audio_dir, url.rsplit("/", 1)[-1]) for url in (moved, other)]

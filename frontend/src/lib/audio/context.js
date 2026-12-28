@@ -98,7 +98,7 @@ function setSession(type) {
 }
 
 /**
- * The microphone is open (plan 369), or let go. 'playback' is a session
+ * The microphone is open (plan 371), or let go. 'playback' is a session
  * that cannot hear: iOS ends a page's microphone under it, so a run that
  * records changes the session for as long as it does, and no longer.
  */

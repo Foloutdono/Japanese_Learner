@@ -20,8 +20,10 @@ in. The page works without that script.
 | `content.mjs` | The figures, counted from the decks the app serves. |
 | `tokens.mjs` | The app's tokens, copied. `src/landing.test.js` holds them equal to `index.css`. |
 | `page.mjs` | The renderer: the sections, the SEO head, the JSON-LD. |
-| `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, and the station's look. |
+| `landing.css` | The stylesheet, phone first, inlined at build: where everything stands, for both styles. |
+| `station.css` | The station's look (plan 369): the paper, the indigo bar, the serif, the metal, each rule under `:not([data-skin=dream])`. Inlined between the two. |
 | `dream.css` | Dream lake over it, the page's own style (plan 360, "The two styles" below), inlined after it. |
+| `fonts/cut.py` | Cuts Dream lake's rounded Japanese to the glyphs the three pages print (15 KB for 94 of them), and writes `fonts/glyphs.mjs`, the face's `unicode-range`. Run it when a page prints a new one: the test says which. |
 | `build.mjs` | `npm run landing`: writes `public/landing/` (the demos' `voices.js` too), `public/sitemap.xml` (an index: `sitemap-pages.xml` for these pages, and the reference's maps, plan 365) and `public/robots.txt`. |
 | `og.mjs` | `npm run landing:og`: renders the three share cards (`og-fr.jpg`, `og-en.jpg`, `og-es.jpg`). |
 | `../public/landing/landing.js` | The client script. Not built; served as written. |
@@ -63,16 +65,39 @@ learner past the boarding who never chose keeps the station.
 - **The front** is a picture of the lake built with the app's own
   (`scripts/dream-lake`, `front-night`, `front-day`; a phone's is
   Today's). The words stand in its sky and nothing covers the train.
-- **The four lines** turn round a disc as the app's dial does, in place
-  of the station's four plates on a map.
+- **The seven lines** stand round a disc as the app's dial has them, in
+  place of the station's map. Each name stands on the outside of the ring,
+  the last at its foot, so none is drawn over the disc or the picture.
 - **What the app shows** in the frame is a photograph of the app itself,
   in the page's language and theme (`public/landing/app/`), and over it
   the clip of the same screen, in the same language at the same hour, from
   the bucket ("Filming it in Dream lake", below). Reduced motion keeps the
   still and a play button; a clip that is missing leaves the photograph.
+  `DREAM_CLIPS` in `config.mjs` says which clips are played: the
+  computer's wait to be filmed again since the desk was redrawn (plan
+  370), so its photographs stand alone.
 - **The demos sound** in the voices of the style the page wears.
 - The share cards (`og.mjs`) are its front by night, whatever the
   visitor's theme.
+
+## On a phone
+
+Most visitors come from a link in another app, whose own browser leaves
+a short window, so under 560px (`landing.css`, "A phone"):
+
+- **Board stands whole in the first window**, with room under it, from
+  320×500 up: in Dream lake the picture is raised by what a short window
+  lacks (`--lift`) and the crossroads takes what the words leave of the
+  sky; in the station the way in comes before the stores, and a short
+  window drops the rows of demos. The tagline, then the line over the
+  title, leave the shortest.
+- **The four lines are four tiles, two by two**, each its specimen, its
+  name, its count and one line (`count` and `short` in `strings.mjs`). So
+  the hero's figures, which say the same counts, are the wider windows'.
+- **What is tried comes before what is told**: the trial's card stands
+  right under "try it", the day's ticket after it.
+- A stop is as tall as what it holds; the analysed sentence keeps to one
+  line; the fare lists what it is valid on three by three.
 
 ## Motion
 
@@ -252,7 +277,10 @@ clip is always the photograph under it set moving. That is 96 clips
 each with its own copy of the database (`createdb -T tsuji_footage
 tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. All of them
 are in the bucket since 24 December 2026, and `DREAM_CLIPS` in `config.mjs`
-is what plays them: a scene added to `CLIPS` needs its twelve there too.
+is what plays them, a form at a time: a clip of a screen since redrawn is
+worse than its photograph, so a form is turned off until it is filmed and
+uploaded again (the computer's now, `-- --dream --desk`). A scene added to
+`CLIPS` needs its twelve there too.
 
 ### Filming the feature clips (plan 283)
 

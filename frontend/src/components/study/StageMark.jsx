@@ -57,3 +57,17 @@ export function CardBand({ stage, progress }) {
     </span>
   )
 }
+
+// The same bar on the desk's opened card (plan 370): along the page's foot,
+// between the two words it runs from and to.
+export function CardWay({ stage, progress }) {
+  const { t } = useLang()
+  if (!LABEL_KEY[stage] || cardProgress(stage, progress) == null) return null
+  return (
+    <span className="desk-way">
+      <span aria-hidden="true">{t.progressNew}</span>
+      <CardBand stage={stage} progress={progress} />
+      <span aria-hidden="true">{t.progressMastered}</span>
+    </span>
+  )
+}

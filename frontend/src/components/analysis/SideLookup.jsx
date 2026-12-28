@@ -24,6 +24,14 @@ import { holdEsc } from '../../stores/escHold'
 // back. The entry takes the focus on the way in (its section, so the
 // next Tab is its plate's first control), and the row that opened it
 // has it again on the way out, the breakdown scrolled where it was.
+/** What scrolls the breakdown: the side, or, where the run's asking stands
+ *  at its foot (index.css, 冊), the part of it over the asking. */
+function scrollerOf(root) {
+  const side = root?.closest('.desk-run__side')
+  if (!side?.querySelector(':scope > .desk-ask')) return side
+  return root.closest('.desk-pane') ?? root.querySelector(':scope > .desk-lookup__body')
+}
+
 export function SideLookup({ lookup, onExit, session, head, children }) {
   const { t } = useLang()
   const ref = useRef(null)
@@ -39,10 +47,11 @@ export function SideLookup({ lookup, onExit, session, head, children }) {
   // A layout effect, so the listener is gone before the hidden
   // breakdown's shorter column clamps the scroll to zero.
   useLayoutEffect(() => {
-    const column = ref.current?.closest('.desk-run__side')
+    const column = scrollerOf(ref.current)
     if (!column) return undefined
     if (open) {
       column.scrollTop = 0
+      if (entry.current) entry.current.scrollTop = 0
       return undefined
     }
     column.scrollTop = saved.current

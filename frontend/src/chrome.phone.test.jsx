@@ -178,9 +178,9 @@ describe('the HUD', () => {
     // ── The chrome's edge, at both ends of the screen ──
     // The HUD and the tab bar are the same object: a panel the page
     // passes under. The bar's edge is one line in a cast of the panel's
-    // own ink, the HUD's is its foot, drawn with no journey to fill it,
-    // and each throws a shadow at the content: down from the HUD, up
-    // from the bar.
+    // own ink, the HUD's is its foot, drawn with no journey to fill it.
+    // The bar throws a shadow up at the content; the HUD throws none, since
+    // it is the head of the sky the view is wiped with (plan 369).
     const bar = document.querySelector('.tabbar')
     expect(getComputedStyle(bar).borderTopWidth).toBe('1px')
     const foot = hud.querySelector('.hud__line')
@@ -188,7 +188,7 @@ describe('the HUD', () => {
     expect(Math.round(foot.getBoundingClientRect().bottom)).toBe(Math.round(hud.getBoundingClientRect().bottom))
     expect(foot.children).toHaveLength(0)
     const off = cs => cs.boxShadow.match(/(-?\d+)px (-?\d+)px/)?.[2]
-    expect(off(getComputedStyle(hud))).toBe('10')
+    expect(getComputedStyle(hud).boxShadow).toBe('none')
     expect(off(getComputedStyle(bar))).toBe('-10')
     expect(getComputedStyle(hud).paddingTop).toBe('0px') // --safe-top is 0 in chromium
     expect(getComputedStyle(hud).position).toBe('sticky')
@@ -297,7 +297,9 @@ describe('the tab bar', () => {
     const on = bar.querySelector('.tab--on')
     expect(on.getAttribute('aria-current')).toBe('page')
     expect(on.dataset.tab).toBe('learn')
-    expect(getComputedStyle(on).color).toBe(getComputedStyle(bar).color)
+    // Lit, in the metal's own light (plan 369).
+    bar.style.setProperty('caret-color', 'var(--gate-gold-lit)')
+    expect(getComputedStyle(on).color).toBe(getComputedStyle(bar).caretColor)
     expect(getComputedStyle(on, '::before').height).toBe('2px')
     const off = tabs[1]
     expect(getComputedStyle(off).color).not.toBe(getComputedStyle(bar).color)
@@ -440,8 +442,11 @@ describe('the bar', () => {
     expect(plate.querySelector('.bar__roundel').textContent).toBe('KJ')
     expect(plate.querySelector('h1.bar__title').textContent).toBe('Kanji')
     const stripe = getComputedStyle(plate.querySelector('.bar__stripe'))
-    expect(stripe.height).toBe('2px')
-    expect(stripe.backgroundColor).toBe(getComputedStyle(plate.querySelector('.bar__roundel')).borderTopColor)
+    expect(stripe.height).toBe('3px')
+    // From the line's colour, gone by the far end (plan 369).
+    plate.style.setProperty('caret-color', 'var(--line-kanji)')
+    expect(stripe.backgroundImage).toMatch(/^linear-gradient\(90deg/)
+    expect(stripe.backgroundImage).toContain(getComputedStyle(plate).caretColor)
     expect(register.querySelector('.bar__roundel')).toBeNull()
     expect(getComputedStyle(register.querySelector('.bar__stripe')).height).toBe('1px')
   })

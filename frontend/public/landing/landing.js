@@ -704,7 +704,7 @@ async function loadClip() {
     shot.src = `${data.app}/${f.id}${form}-${hour}.webp`
     screen.append(shot)
     features.classList.add('is-filmed')
-    if (!data.dreamClips) return
+    if (!data.dreamClips[device === 'desk' ? 'desk' : 'phone']) return
   }
   const base = `${data.media}/${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}`
   // Another tab, device, hour or style asked for meanwhile: that one's.

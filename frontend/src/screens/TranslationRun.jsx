@@ -33,6 +33,7 @@ import { useAskPage } from '../hooks/useAskPage'
 import { MAX_QUESTION } from '../domain/ask'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
+import { RunFoot } from '../components/study/RunFoot'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
@@ -543,7 +544,7 @@ function SessionView({
       // On the desk the score is the run panel's figures (plan 129).
       remaining={desk ? undefined : `${score.correct} / ${score.total}`}
       pass={false}
-      aside={<><PointHintToggle /><SpeakToggle variant="head" /></>}
+      aside={<><PointHintToggle /><SpeakToggle /></>}
       menu={{ speaks: true }}
       toast={fare.toast}
       onToastDone={fare.toastDone}
@@ -753,7 +754,7 @@ function SessionView({
                line it draws between playCorrect and playWrong. */
             <RatingBar active onRate={q => gradeAnswer(q >= 3, q)} />
           ) : (
-            <div className="stage__foot">
+            <RunFoot>
               {unsaved && <p className="hint" role="status">{t.resultNotSaved}</p>}
               <button type="button" onClick={next} className="btn-primary" aria-keyshortcuts={desk ? 'Enter' : undefined}>
                 {t.nextPhrase}
@@ -762,7 +763,7 @@ function SessionView({
               {/* 机 (plan 123): Enter takes the next sentence, so a run
                   is type, Enter, a digit, Enter -- as comprehension's is. */}
               <EnterKey onEnter={next} />
-            </div>
+            </RunFoot>
           )}
         </>
       )}

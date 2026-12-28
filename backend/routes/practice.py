@@ -18,7 +18,7 @@ the logs the platforms already keep, and nothing is stored here.
      "composition":   {...},
      "conversation":  {...},   # done = graded turns (plan 217)
      "speaking":      {...},   # done = sentences said, right/of = the ones
-                               # marked, and `wait` (plan 369)
+                               # marked, and `wait` (plan 371)
      "exam":          {...}}   # done = papers sat, right/of = questions
 
 `right` over `of` is the figure's share, and `of` is not always `done`:
@@ -83,7 +83,7 @@ QUERIES = {
     # is one done, and `right` the turns that passed.
     "conversation": _SENTENCES.format(table="conversation_log"),
     # 発話: a row is one sentence of a finished set, of quick answer (plan
-    # 369) or of shadowing (plan 370), each a record of its own on the one
+    # 371) or of shadowing (plan 372), each a record of its own on the one
     # plate. Quick answer's mark is the learner's to give or not, so its
     # share is of the marked ones; shadowing marks nothing.
     "speaking": _SENTENCES.format(table="(SELECT * FROM speaking_log WHERE exercise = 'quick') said"),

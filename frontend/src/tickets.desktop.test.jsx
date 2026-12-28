@@ -53,7 +53,7 @@ describe('the tickets on the desk', () => {
     await settle(500)
     expect($('.phone--desk .desk-rail')).not.toBeNull()
     expect($('.phone__content > main.tkb')).not.toBeNull()
-    const head = box('.tkb-head')
+    const head = box('.tkb > .desk-head')
     const hero = box('.tkb-hero')
     const book = box('.tkb-book')
     const gate = box('.tkb-foot .btn-depart--gate')

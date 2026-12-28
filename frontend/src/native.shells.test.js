@@ -143,7 +143,7 @@ describe('the iOS shell', () => {
       const strings = read(`ios/App/App/${lang}.lproj/InfoPlist.strings`)
       expect(strings, lang).toContain('"NSCameraUsageDescription"')
       expect(strings, lang).toContain('"NSPhotoLibraryUsageDescription"')
-      // The speaking exercises' microphone (plan 369): without it iOS
+      // The speaking exercises' microphone (plan 371): without it iOS
       // ends the app the moment a page asks.
       expect(strings, lang).toContain('"NSMicrophoneUsageDescription"')
       expect(project, lang).toContain(`path = ${lang}.lproj/InfoPlist.strings;`)

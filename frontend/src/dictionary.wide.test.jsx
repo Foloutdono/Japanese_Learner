@@ -6,15 +6,10 @@ import POINTS from './testing/grammarPoints.json'
 import KANA from './testing/kanaRows.json'
 import './index.css'
 
-// ── 机 — the grammar page on a laptop's width (plan 128) ─────────────
-// At 1440 the grammar page's entry has room for its lesson in two
-// columns, each at least a desk column's least width: the rule, its
-// uses and its trap down the left, the sentences over the rivals down
-// the right, each column opening under the stripe (plan 146; they were
-// one flow balanced across CSS columns, which opened the sentences at
-// the left column's foot). A typical point (は: three steps, four
-// sentences, two rivals) reads whole with no scroll. On the narrow desk
-// the lesson is one column (dictionary.desktop).
+// ── 机 — the dictionary's book on a laptop's width (plans 128, 370) ──
+// At 1440 the book is as wide as the page allows, its entry on a page
+// wide enough to be read without the eye losing its line, and every kana
+// of a chart is in the window.
 
 vi.mock('./lib/api', () => ({
   api: p => p,
@@ -47,29 +42,19 @@ async function mount(category = 'grammar') {
   await settle()
 }
 
-describe('the grammar page on a wide desk (plan 128)', () => {
-  it('sets the lesson in two columns, and reads a typical point whole', async () => {
+describe('a grammar point on a wide desk (plan 370)', () => {
+  it('gives the entry the wider page, its lines short enough to read', async () => {
     await mount()
-    const dock = document.querySelector('.dict-dock')
-    expect(dock.querySelector('.dict-plate__word').textContent).toBe('は')
-    // The list at the side column's width, here where there is room.
-    const side = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk-side-w'))
-    expect(Math.round(document.querySelector('.desk-dict__main').getBoundingClientRect().width)).toBe(side)
-    const body = dock.querySelector('.gl-cols').getBoundingClientRect()
-    const middle = body.left + body.width / 2
-    const boxes = sel => [...dock.querySelectorAll(sel)].map(p => p.getBoundingClientRect())
-    // The lesson's sections down the left, the sentences over the
-    // rivals down the right (plan 146, set in sections by plan 235).
-    const [lesson, sentences, rivals] = ['.gl-col:first-child > .gl-sec', '.dict-ex', '.gl-door'].map(boxes)
-    expect(lesson.length * sentences.length * rivals.length).toBeGreaterThan(0)
-    expect(lesson.every(p => p.right <= middle + 1)).toBe(true)
-    expect([...sentences, ...rivals].every(p => p.left >= middle - 1)).toBe(true)
-    // Both columns open at the body's top, the rivals under the sentences.
-    const [left, right] = boxes('.gl-col')
-    expect(Math.abs(right.top - left.top)).toBeLessThanOrEqual(1)
-    expect(Math.min(...rivals.map(p => p.top))).toBeGreaterThan(Math.max(...sentences.map(p => p.bottom)))
-    expect(dock.scrollHeight).toBeLessThanOrEqual(dock.clientHeight)
-    expect(dock.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
+    const page = document.querySelector('.desk-tome__b')
+    expect(page.querySelector('.desk-lemma__word').textContent).toBe('は')
+    expect(page.getBoundingClientRect().width).toBeGreaterThan(document.querySelector('.desk-tome__a').getBoundingClientRect().width)
+    expect(document.querySelector('.desk-tome').getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
+    // Eighty characters of the text's own size, at most.
+    for (const p of page.querySelectorAll('.gl-sec p')) {
+      expect(p.getBoundingClientRect().width).toBeLessThanOrEqual(48 * parseFloat(getComputedStyle(p).fontSize))
+    }
+    // The record, the rule and the first use are read before any scroll.
+    expect(page.querySelector('.gl-sec--rule').getBoundingClientRect().bottom).toBeLessThanOrEqual(page.getBoundingClientRect().bottom)
   })
 })
 

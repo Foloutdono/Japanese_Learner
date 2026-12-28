@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { useDesk } from '../hooks/useDesk'
 import { apiJson } from '../lib/api'
 import { Loading } from '../components/ui/Loading'
+import { DeskHead } from '../components/chrome/DeskHead'
 import { EnterKey } from '../components/chrome/DeskKeys'
 import { useProfileSummaryState } from '../stores/profileSummary'
 import { Ticket, GateButton, ClearHeader, useBeats } from '../components/dayclear/kit'
@@ -151,9 +152,6 @@ export default function TicketsScreen({ session, profile: profileProp, stats: st
   }
 
   const gateArrive = !reduced && !(skipped && skipT >= T_GATE)
-  const back = desk
-    ? <Link to="/profile" className="tkb-back" aria-label={t.tkbBack} onClick={e => e.stopPropagation()}><BackGlyph /></Link>
-    : <button type="button" className="tkb-back" aria-label={t.tkbBack} onClick={e => { e.stopPropagation(); navigate('/profile') }}><BackGlyph /></button>
 
   return (
     <main
@@ -161,10 +159,12 @@ export default function TicketsScreen({ session, profile: profileProp, stats: st
       className={cls('tkb', skipped && 'clrk--skip', reduced && 'clrk--reduced')}
       onClick={onSkip}
     >
-      <div className={cls('tkb-head', reduced ? 'clrk-fade' : ent('clrk-fade', 0))}>
-        <ClearHeader center cap="記念切符" title={t.tkbTitle} />
-        {back}
-      </div>
+      {desk ? <DeskHead title={t.tkbTitle} /> : (
+        <div className={cls('tkb-head', reduced ? 'clrk-fade' : ent('clrk-fade', 0))}>
+          <ClearHeader center cap="記念切符" title={t.tkbTitle} />
+          <button type="button" className="tkb-back" aria-label={t.tkbBack} onClick={e => { e.stopPropagation(); navigate('/profile') }}><BackGlyph /></button>
+        </div>
+      )}
 
       {!profile && <Loading />}
 

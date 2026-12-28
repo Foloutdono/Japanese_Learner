@@ -122,35 +122,35 @@ describe('a browse on the desk', () => {
     expect($('.review-deck__counter').textContent).toBe('1 / 2')
   })
 
-  it('stands the entry\'s column on the right edge, the card centred beside it, and no tally', async () => {
+  it('is one closed card in the middle, with no tally', async () => {
     await render(<Browse at="/learn/vocab/N5/fast_review" />)
-    await settle(300)
+    await settle(500)
     expect($('.review-deck__counter')?.textContent, `no browse — page: ${document.body.textContent.slice(0, 200)}`).toBe('1 / 2')
     expect($('.screen').classList.contains('desk-run')).toBe(true)
-    const side = $('.desk-run__side').getBoundingClientRect()
-    expect(side.width).toBe(360)
-    expect(Math.abs(side.right - $('.screen').getBoundingClientRect().right)).toBeLessThan(1)
-    const card = $('.flashcard').getBoundingClientRect()
-    expect(card.right).toBeLessThanOrEqual(side.left)
-    expect(Math.abs((card.left + card.right) / 2 - side.left / 2)).toBeLessThan(12)
-    // Named for what it holds: the dictionary, not "this run".
+    const [page, screen] = [$('.stage'), $('.screen')].map(el => el.getBoundingClientRect())
+    expect(Math.abs((page.left + page.right) - (screen.left + screen.right))).toBeLessThan(3)
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
+    // Named for what it will hold: the dictionary, not "this run".
     expect(['Dictionary', 'Dictionnaire']).toContain($('.desk-run__side').getAttribute('aria-label'))
-    // A browse rates nothing, so it counts nothing.
-    expect($('.desk-tally')).toBeNull()
-    expect($('.desk-run__side .record')).toBeNull()
+    // A browse rates nothing, so its head counts nothing.
+    expect($('.desk-runhead__run')).toBeNull()
   })
 
   it('docks the entry after the reveal, never before, and clears it with the next card', async () => {
     await render(<Browse at="/learn/vocab/N5/fast_review" />)
     await settle(300)
     expect($('.desk-entry')).toBeNull()
-    expect($('.desk-run__side .desk-run__note')).not.toBeNull()
+    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
     expect(lookups()).toEqual([])
 
     press(' ')
-    await settle(300)
-    expect($('.desk-run__side .desk-run__note')).toBeNull()
+    await settle(700)
+    expect($('.desk-run__side .desk-sealed')).toBeNull()
     expect($('.desk-entry')).not.toBeNull()
+    // The card opens: its answer page on its question page's right edge.
+    const [page, side] = [$('.stage'), $('.desk-run__side')].map(el => el.getBoundingClientRect())
+    expect(Math.abs(side.left - page.right)).toBeLessThanOrEqual(1)
+    expect(side.width).toBeGreaterThan(page.width)
     expect($('.desk-entry').textContent).toMatch(/station/i)
     // The card's reading travels with its surface: the lookup lands on
     // the word in hand, never a homograph.
@@ -164,7 +164,7 @@ describe('a browse on the desk', () => {
     await settle(300)
     expect($('.review-deck__counter').textContent).toBe('2 / 2')
     expect($('.desk-entry')).toBeNull()
-    expect($('.desk-run__side .desk-run__note')).not.toBeNull()
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
   })
 
   it.each([
@@ -174,7 +174,6 @@ describe('a browse on the desk', () => {
     await render(<Browse at={at} />)
     await settle(300)
     expect($('.desk-run__side')).not.toBeNull()
-    expect($('.desk-tally')).toBeNull()
     expect($('.desk-entry')).toBeNull()
     press(' ')
     await settle(300)
@@ -189,15 +188,14 @@ describe('a browse on the desk', () => {
     await settle(300)
     expect($('main.stage')).not.toBeNull()
     expect($('.review-deck__counter')).toBeNull()
-    expect($('.screen').className).toBe('screen')
     expect($('.desk-run__side')).toBeNull()
   })
 
-  it('fits a laptop: the head at the top, the way through above the level bar', async () => {
+  it('fits a laptop: the head at the top, the way through under the card, in the window', async () => {
     await render(<Browse at="/learn/kanji/N5/fast_review" />)
     await settle(300)
-    expect($('.stage__head').getBoundingClientRect().top).toBeLessThan(80)
-    const floor = $('.lvlbar').getBoundingClientRect().top
-    expect($('.browse-nav').getBoundingClientRect().bottom).toBeLessThanOrEqual(floor)
+    expect($('.desk-runhead').getBoundingClientRect().top).toBeLessThan(80)
+    const nav = $('.browse-nav').getBoundingClientRect()
+    expect(nav.bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 })

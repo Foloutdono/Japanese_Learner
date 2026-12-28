@@ -7,7 +7,7 @@ import { runSource } from '../domain/sentenceSource'
 import { StudyStage } from '../components/study/StudyStage'
 import { usePracticeXp } from '../hooks/usePracticeXp'
 import PromptCard from '../components/study/PromptCard'
-import { QuestionTypeBadge } from '../components/study/QuizComponents'
+import { QuestionTypeBadge, RunHairline } from '../components/study/QuizComponents'
 import { PassageBreakdown } from '../components/analysis/PassageBreakdown'
 import { GrammarChips } from '../components/analysis/GrammarChips'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
@@ -22,6 +22,7 @@ import { startTally, countReview } from '../stores/runTally'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
+import { RunFoot } from '../components/study/RunFoot'
 import { askTarget } from '../domain/ask'
 import { useDesk } from '../hooks/useDesk'
 import { dialogOpen } from '../lib/dialogOpen'
@@ -519,6 +520,7 @@ export default function ComprehensionRun({ session }) {
       // empty through the questions: it keeps its own count (plan 174).
       meter={false}
       recordsLabel={t.deskQuestionsRated}
+      trip={total ? { done: answers.length, of: total } : null}
       panel={(
         <RunLines
           keys={stage === 'results' ? [
@@ -528,7 +530,6 @@ export default function ComprehensionRun({ session }) {
             [t.keyEnter, t.deskKeyNext],
             [t.keyEscape, t.deskKeyLeave],
           ]}
-          rhythm={[{ label: t.deskAnswered, value: `${answers.length} / ${total}` }]}
           ask={(
             <AskPanel key={target.key} ask={asking} askKey={target.key} context={target.context} open={target.open} text />
           )}
@@ -626,12 +627,12 @@ export default function ComprehensionRun({ session }) {
             <Passage className="prompt-card--passage" text={exercise.text} level={level} t={t} />
           )}
 
-          <div className="stage__foot btn-row">
+          <RunFoot className="stage__foot btn-row">
             <button type="button" className="btn-primary" onClick={finishReading} aria-keyshortcuts={desk ? 'Enter' : undefined}>
               {rereading ? t.compBackToQuestions : t.doneReading}
               <KeyCap>{t.keyEnter}</KeyCap>
             </button>
-          </div>
+          </RunFoot>
         </>
       )}
 
@@ -639,11 +640,7 @@ export default function ComprehensionRun({ session }) {
         const q = exercise.questions[currentQ]
         return (
           <>
-            <div className="deck-progress" aria-hidden="true">
-              <div className="deck-progress__bar">
-                <div className="deck-progress__segment" style={{ width: `${((currentQ + 1) / total) * 100}%`, background: RIKAI_COLOR }} />
-              </div>
-            </div>
+            <RunHairline pct={((currentQ + 1) / total) * 100} color={RIKAI_COLOR} />
 
             {/* The questions are written in the learner's language
                 (reading.py's comprehension prompt), so the card is a
@@ -670,7 +667,7 @@ export default function ComprehensionRun({ session }) {
               ))}
             </div>
 
-            <div className="stage__foot btn-row">
+            <RunFoot className="stage__foot btn-row">
               {/* The text stands beside the questions on the desk. */}
               {!desk && (
                 <button type="button" className="btn-secondary" onClick={reread}>
@@ -687,7 +684,7 @@ export default function ComprehensionRun({ session }) {
                 {currentQ + 1 < total ? t.reviewNext : t.submit}
                 <KeyCap>{t.keyEnter}</KeyCap>
               </button>
-            </div>
+            </RunFoot>
           </>
         )
       })()}
@@ -799,14 +796,14 @@ export default function ComprehensionRun({ session }) {
             </PromptCard>
           )}
 
-          <div className="stage__foot btn-row">
+          <RunFoot className="stage__foot btn-row">
             <button type="button" className="btn-secondary" onClick={leave}>
               {t.changeLevel}
             </button>
             <button type="button" className="btn-primary" onClick={() => startSession(level)}>
               {t.tryAgain}
             </button>
-          </div>
+          </RunFoot>
         </>
       )}
 

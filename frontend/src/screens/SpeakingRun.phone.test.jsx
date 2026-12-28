@@ -6,7 +6,7 @@ import { LangProvider } from '../LangContext'
 import { StageFrame } from '../components/chrome/Shell'
 import '../index.css'
 
-// ── 即答 — quick answer on the phone (plan 369) ──────────────────────
+// ── 即答 — quick answer on the phone (plan 371) ──────────────────────
 // What the run is for: a sentence, a ring that empties, the Japanese, the
 // next one, three rounds over, and what it came to. The microphone is a
 // stand-in that hears a voice at a moment the test chooses; the clocks

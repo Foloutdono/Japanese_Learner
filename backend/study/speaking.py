@@ -1,6 +1,6 @@
 """
 即答 — quick answer: the sentences a learner says against the clock
-(plan 369, the first exercise of 発話, the Speaking platform; the owner's
+(plan 371, the first exercise of 発話, the Speaking platform; the owner's
 pick C of the canvas "Tsuji — Quick answer").
 
 Five sentences in the learner's language, each said in Japanese before

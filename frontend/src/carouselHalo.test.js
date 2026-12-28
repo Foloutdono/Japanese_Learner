@@ -82,7 +82,7 @@ describe('the paper round the scroll’s words (plan 309)', () => {
       expect(laid.at(-1)).toMatchObject({ args: [strip, 0, 0], alpha: 1 })
       // Then all of it the page's paper, a little of the print through it.
       expect(rim.calls.at(-1)).toMatchObject({ op: 'fillRect', args: [0, 0, strip.width, strip.height], ink: RIM_INK, mode: 'source-in' })
-      expect(RIM_INK).toBe('rgba(246,241,228,0.7)')
+      expect(RIM_INK).toBe('rgba(247,240,224,0.7)')
       // Laid under the ink on the strip itself, and the strip's own mode given back.
       expect(strip.calls).toEqual([{ op: 'drawImage', args: [rim, 0, 0], ink: '#000', alpha: 1, mode: 'destination-over' }])
       expect(strip.getContext().globalCompositeOperation).toBe('source-over')
@@ -101,13 +101,13 @@ describe('the paper round the scroll’s words (plan 309)', () => {
     // By day, at dawn and at dusk, as it was first laid; at night, quieter.
     expect(RIM_AT).toEqual({ dawn: 0.7, day: 0.7, dusk: 0.7, night: 0.45 })
     for (const hour of ['dawn', 'day', 'dusk']) expect(inkAt(hour), hour).toBe(RIM_INK)
-    expect(inkAt('night')).toBe('rgba(246,241,228,0.45)')
+    expect(inkAt('night')).toBe('rgba(247,240,224,0.45)')
     expect(rimInk('night')).toBe(inkAt('night'))
     // An hour it does not know, or none, is the day's.
     expect(inkAt(undefined)).toBe(RIM_INK)
     expect(inkAt('noon')).toBe(RIM_INK)
     // The paper itself every hour, only its strength told apart.
-    for (const hour of Object.keys(RIM_AT)) expect(rimInk(hour)).toBe(`rgba(246,241,228,${RIM_AT[hour]})`)
+    for (const hour of Object.keys(RIM_AT)) expect(rimInk(hour)).toBe(`rgba(247,240,224,${RIM_AT[hour]})`)
   })
 
   it('grows it on the scroll’s strip, after it, and writes the strip again when its rim or its readings change', () => withPath2D(() => canvases(made => {
@@ -149,10 +149,10 @@ describe('the paper round the scroll’s words (plan 309)', () => {
     expect(made).toHaveLength(6)
     // Another ink for the readings: written again, the readings in it.
     const inksOn = c => new Set(c.calls.filter(x => x.op === 'fillText').map(x => x.ink))
-    expect(inksOn(made[3])).toEqual(new Set(['#221d15', '#665c4a']))
+    expect(inksOn(made[3])).toEqual(new Set(['#1d1810', '#5c523f']))
     frame(pl({ 'challenge.halo': 0, 'challenge.ruby': 0.9 }), at)
     expect(made).toHaveLength(7)
-    expect(inksOn(made[6])).toEqual(new Set(['#221d15', '#29231a']))
+    expect(inksOn(made[6])).toEqual(new Set(['#1d1810', '#231e15']))
     frame(pl({ 'challenge.halo': 0, 'challenge.ruby': 0.9 }), at + 1)
     expect(made).toHaveLength(7)
 

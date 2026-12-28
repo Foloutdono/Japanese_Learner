@@ -302,7 +302,7 @@ def test_a_line_is_asked_of_the_engine_with_nan(fake):
 
 def test_a_line_is_said_as_the_page_reads_it(fake):
     # The furigana over 日本 is にほん; the engine says ニッポン until it is
-    # spelled out (study/spoken.py, plan 371, tests/test_spoken.py).
+    # spelled out (study/spoken.py, plan 373, tests/test_spoken.py).
     fake.phrases_of = {"日本です。": _said("ニッポンデス", 3), "ニホンです。": _said("ニホンデス", 2)}
     engine.say("日本です。", 10005)
     assert [params["text"] for path, params, _ in fake.calls if path == "/audio_query"] == ["日本です。", "ニホンです。"]

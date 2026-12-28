@@ -14,8 +14,8 @@ import { intlLocale } from '../../lib/locale'
 // one, every day ridden inked in the eki stamp's lacquer, a missed day
 // dashed, today pressed harder, the days ahead faint. Under it, the
 // three figures in one row of three: the streak, the longest, the
-// days stamped. On the desk (plan 248) the three join the records in
-// one lattice of six (Records' `book`) and the sheet prints none.
+// days stamped. On the desk (plan 370) the streak is a headline beside the
+// card, so the sheet prints the days stamped alone, at the end of its head.
 //
 // The sheet names itself by its month (plan 143): the month is the
 // title and the year sits in the margin, where "Stamp book" over
@@ -39,7 +39,7 @@ function localIso(d) {
 // The sheet's five weeks, a slot a day from the Monday four weeks before
 // this one, against the local midnight `today` -- and how many of the
 // days so far were stamped: what the sheet draws and what its figures
-// count, the desk's records lattice included (plan 248).
+// count.
 function bookDays(calendar, today) {
   // A day is stamped for a review or, since plan 178, a graded practice
   // answer: the streak counts both, so the book has to.
@@ -85,7 +85,8 @@ function localToday() {
   return today
 }
 
-export function StampBook({ calendar, streak, longest, t, lang = 'en', figures = true }) {
+export function StampBook({ calendar, streak, longest, t, lang = 'en' }) {
+  const desk = useDesk()
   const today = localToday()
   const { cells, elapsed, stamped } = bookDays(calendar, today)
 
@@ -103,7 +104,7 @@ export function StampBook({ calendar, streak, longest, t, lang = 'en', figures =
     <section className="sbook" aria-label={`${t.currentStreak}: ${streak ?? 0}`} data-guide="profile.stamps">
       <div className="sbook__month">
         <span className="sbook__title">{title}</span>
-        <span className="fig__l">{today.getFullYear()}</span>
+        <span className="fig__l">{desk ? `${t.daysStamped} ${stamped} / ${elapsed}` : today.getFullYear()}</span>
       </div>
       <div className="sbook__dows" aria-hidden="true">
         {dows.map((d, i) => <span key={i} className="sbook__dow">{d}</span>)}
@@ -126,7 +127,7 @@ export function StampBook({ calendar, streak, longest, t, lang = 'en', figures =
         ))}
       </div>
 
-      {figures && (
+      {!desk && (
         <div className="sbook__side">
           <div className="sbook__figs">
             <Figure value={streak ?? 0} unit={t.daysUnit(streak ?? 0)} label={t.streak} lang={lang} />
@@ -161,21 +162,8 @@ function Figure({ value, unit, label, lang }) {
 // three across, so the count divides its content at every width
 // (DESIGN.md, Surfaces). A figure with nothing to count yet prints a
 // dash rather than leaving the lattice a bare slab.
-//
-// `book` is the desk's (plan 248): the stamp book's three figures -- the
-// streak, the longest, the days stamped -- open the lattice, three by
-// two, so the holder's figures are one record at the head of its column
-// and the sheet beside the card is the stamps alone.
-export function Records({ profile, t, lang, book = false }) {
-  const { elapsed, stamped } = book ? bookDays(profile.calendar ?? profile.week, localToday()) : {}
-  const streak = profile.streak ?? 0
-  const longest = profile.streakLongest ?? 0
+export function Records({ profile, t, lang }) {
   const figures = [
-    ...(book ? [
-      { key: 'streak',  value: streak,  unit: t.daysUnit(streak),  label: t.streak },
-      { key: 'longest', value: longest, unit: t.daysUnit(longest), label: t.longestStreak },
-      { key: 'stamped', value: stamped, unit: `/ ${elapsed}`,      label: t.daysStamped },
-    ] : []),
     { key: 'reviews',   value: profile.totalReviews, label: t.totalReviews },
     {
       key: 'retention',
@@ -350,20 +338,5 @@ function AgendaCell({ t, navigate, blocks }) {
       {total > 0 && <span className="record__value record__value--door">{t.agdDuration(h, m)}</span>}
       <ChevronIcon direction="right" size={15} className="record__chev" />
     </SplitRow>
-  )
-}
-
-// ── 机 — the holder's two doors, under the card (plan 248) ──────────
-// The tickets' and the agenda's doors as one lattice of two slim rows,
-// straight under the card: places rather than figures, so they stand
-// apart from the records, and the stamp book under them is the stamps
-// alone. The phone keeps a lattice each under its stamp book.
-export function HolderDoors({ t, navigate, count = 0, blocks }) {
-  return (
-    <div className="records records--one desk-doors">
-      <TicketsCell t={t} navigate={navigate} count={count} />
-      <RecapCell t={t} navigate={navigate} />
-      <AgendaCell t={t} navigate={navigate} blocks={blocks} />
-    </div>
   )
 }

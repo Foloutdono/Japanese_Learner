@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from '../LangContext'
 import { StageFrame } from '../components/chrome/Shell'
 import '../index.css'
+import { contrast, over, skyBetween } from '../testing/grounds'
 
 // ── 練習帳 — a kanji written on the owner's phone (360×725) ───────────
 // The board is what the screen is for, so it stands whole on it as the
@@ -68,16 +69,6 @@ const linesOf = el => {
   one.remove()
   return Math.round(el.getBoundingClientRect().height / h)
 }
-const canvas = document.createElement('canvas')
-canvas.width = canvas.height = 1
-const ctx = canvas.getContext('2d', { willReadFrequently: true })
-const luminance = css => {
-  ctx.fillStyle = css
-  ctx.fillRect(0, 0, 1, 1)
-  const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
 describe('the drill on a phone', () => {
   describe.each(LOOKS.filter(([, theme]) => theme === 'light'))('%s', (...look) => {
     it.each([
@@ -100,14 +91,16 @@ describe('the drill on a phone', () => {
     })
   })
 
-  // The clock stands on the page itself, and wore the ink of a dark panel:
-  // by day, cream on cream.
+  // The clock stands in the run's head, on the view itself, and wore the ink
+  // of a dark panel where the page was cream: it is read on what is there.
   it.each(LOOKS)('reads the clock on the page (%s, %s)', async (...look) => {
     await open('上', look)
-    const page = document.createElement('i')
-    page.style.color = 'var(--bg-main)'
-    $('.drl-clock').after(page)
-    const [hi, lo] = [luminance(getComputedStyle($('.drl-clock')).color), luminance(getComputedStyle(page).color)].sort((a, b) => b - a)
-    expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThan(7)
+    const clock = $('.drl-clock')
+    const { top, bottom } = clock.getBoundingClientRect()
+    // Dream lake has no view behind a run: its page is one colour.
+    const page = over(getComputedStyle(document.documentElement).getPropertyValue('--bg-main').trim(), [255, 255, 255])
+    for (const sky of look[0] === 'dream' ? [page] : skyBetween(top, bottom)) {
+      expect(contrast(over(getComputedStyle(clock).color, sky), sky)).toBeGreaterThan(7)
+    }
   })
 })

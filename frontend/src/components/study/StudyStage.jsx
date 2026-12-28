@@ -4,10 +4,10 @@ import { LevelBar } from '../chrome/LevelBar'
 import { XpToast } from '../rewards/XpToast'
 import { openBalance } from '../../stores/credits'
 import { useDesk } from '../../hooks/useDesk'
-import { useLang } from '../../LangContext'
 import { EntryDockContext } from './entryDock'
-import { RunPanelsContext, RunConsoleContext } from './runPanels'
-import { RunPanel } from './RunPanel'
+import { RunCardContext, RunConsoleContext, RunFootContext, RunPanelsContext } from './runPanels'
+import { RunHead } from './RunHead'
+import { CardKeys } from './CardKeys'
 import { RunFloor } from './RunConsole'
 import { CardFlag } from '../feedback/FeedbackSheet'
 import { CardSetAside } from './SetAside'
@@ -28,33 +28,32 @@ import { RunMenu } from './RunMenu'
 // component the head's words and the toast. Kana/Vocab/Kanji/Grammar/
 // Study leave to their mode picker; Today leaves to the gate.
 //
-// `side` is the desk's column beside the card (plan 114): the session
-// panel on a card run (components/study/SessionPanel.jsx), the sentence
-// breakdown on a graded practice run. Drawn only on the desk, where the
-// stage makes room for it on the right (index.css, the 机 block); a
-// phone never renders it, and a run that passes none gets the phone's
-// single column centred on the desk as before. Inside a stage with a
-// side, a revealed card docks its dictionary entry there (entryDock).
+// ── 見開き — the desk's frame (plan 370) ──
+// The owner's pick A of the canvas "Tsuji: the computer version, redrawn":
+// a run is one card in the middle of the window, closed, and its answer
+// opens it. A head across the window (RunHead), the page in the middle
+// (this <main>: whatever the screen puts on a phone's stage stands on it),
+// the page beside it (`side`, then `panel` at its foot), and the foot under
+// both (`.desk-run__foot`), where the turn, the hints and the rating keys
+// portal themselves (RunFootContext).
 //
-// `records` says the run rates and keeps a tally (stores/runTally): on
-// the desk, with a side, the run then stands on three panels (plan 126,
-// `.desk-run--panels`): at the left the session panel (RunPanel — this
-// run's figures, the level bar as a row of it, the deck's composition
-// from `progress`, the remaining count, which leaves the head) over the
-// run's own `panel` (the card panel, components/study/CardPanel.jsx);
-// the card in the middle with its tiles framed under it; the card's
-// details at the right (`side`). The elements under it print no key
-// caps (RunPanelsContext — the card panel lists the keys), and no level
-// strip docks on the floor. The six card runs pass it, and since plan
-// 129 the five practice runs do too (reading, translation, dictation,
-// composition, comprehension): their `panel` is the run's lines
-// (components/study/RunLines.jsx), their `side` the sentence's
-// breakdown, the lesson or the text, and `recordsLabel` names what the
-// figures count. A browse and the rides pass none, and keep the side
-// alone. A phone reads nothing of it. A run whose batch failed stands an empty column
-// (side={null}, plan 123) and no panels beside its error; `done` is the
-// run's end, and one that rated nothing keeps no three zeros either
-// (RunRecords).
+// Which of the two it is, closed or open, is the side's own: until there
+// is something to read beside the card its content is a SealedPanel or
+// nothing, and the sheet of styles keeps the page alone in the middle
+// (index.css, `.desk-run--panels`, 三面's successor). So no run says it.
+//
+//   side     what is read beside the card once it is answered: its entry
+//            (SessionPanel), a sentence's breakdown, a lesson, a text. Null
+//            where a batch failed, undefined where there is none. Inside a
+//            stage with a side a revealed card docks its entry there
+//            (entryDock).
+//   panel    the asking under it (RunLines, the tour's), a practice run's.
+//   card     the card in hand (RunCardContext): what each rating would do
+//            stands on its key, and its meaning heads the page beside it.
+//   keys     what its keyboard does (CardKeys), listed behind the head's ?.
+//   trip     { done, of }, progress, recordsLabel: what the head counts
+//            (RunHead says which it draws).
+//   records  the run rates and keeps a tally (stores/runTally).
 //
 // Below the desk a run with `records` wears the console instead (plan
 // 174, components/study/RunConsole.jsx): the level on the floor in place
@@ -67,87 +66,92 @@ import { RunMenu } from './RunMenu'
 // stands under the head (the conversation's route and stub, plan 237),
 // null for nothing there yet; the floor stays the console's.
 // `report` (plan 222, door B): `{ card }` once a card is answered, and
-// the head draws the card's flag after the screen's own aside
-// (components/feedback/FeedbackSheet.jsx, CardFlag); null before the
-// answer and after the rating, so the flag is there only while the
-// card's answer is. Its sheet is App's (FeedbackHost). Beside it the
-// eye that sets the card aside (plan 328, ./SetAside.jsx), whose sheet
-// is App's too (SetAsideHost).
+// the head draws the card's flag (components/feedback/FeedbackSheet.jsx,
+// CardFlag); null before the answer and after the rating, so the flag is
+// there only while the card's answer is. Its sheet is App's
+// (FeedbackHost). Beside it the eye that sets the card aside (plan 328,
+// ./SetAside.jsx), whose sheet is App's too (SetAsideHost).
 // `aside` is for what the learner presses (StageHead, 両端).
-// `menu` (plan 361): below the desk the head is one row, and what was
-// pressed in it, the report's two and the aside's switches, stands
-// behind its three dots (./RunMenu.jsx, whose props these are). A run
-// that passes one keeps its `aside` for the desk; one that passes none
-// (a drill's clock) draws its aside on both. `keepSub` is StageHead's.
+// `menu` (plan 361): what else can be pressed in a run's head, behind one
+// button (./RunMenu.jsx, whose props these are): on a phone always, on the
+// desk where it opens Personalize, so a head there holds one button for
+// how the run goes and not three. A run that passes none, or none of the
+// personalizing, draws its aside. `keepSub` is StageHead's.
 export function StudyStage({
   color, onLeave, leaveLabel, leaveWord, where, sub, keepSub = false, remaining, pass = true, aside,
-  toast, onToastDone, className = '', levelBar = true, side, sideLabel, records = false, done = false,
-  panel = null, progress = null, recordsLabel = null, meter = true, report = null, menu = null, children,
+  toast, onToastDone, className = '', levelBar = true, side, sideLabel, records = false,
+  panel = null, card = null, keys = 'card', trip = null, progress = null, recordsLabel = null, meter = true, report = null, menu = null, children,
 }) {
   const desk = useDesk()
-  const { t } = useLang()
-  const split = desk && side !== undefined
-  const panels = split && records && side !== null
-  const runConsole = !desk && records && meter !== false
   const classes = ['container', 'stage', className].filter(Boolean).join(' ')
-  // 進級 (plans 142, 173): on the desk the level-up's card docks at the
-  // top of a run's column rather than floating over it -- the left column
-  // on three panels, whose level bar row it just topped off, else the
-  // side. Held as state from the column's ref so the card is portalled
-  // into the element that is actually standing.
-  const [dock, setDock] = useState(null)
+  // Held as state from its ref, so what is portalled there goes into the
+  // element that is actually standing.
+  const [foot, setFoot] = useState(null)
+  if (desk) {
+    const tuned = Boolean(menu?.session)
+    return (
+      <RunPanelsContext.Provider value>
+      <RunCardContext.Provider value={card}>
+      <RunFootContext.Provider value={foot}>
+      <EntryDockContext.Provider value={side !== undefined}>
+        <div className="screen desk-run desk-run--panels" style={color ? { '--line-color': color } : undefined}>
+          {toast !== undefined && <XpToast toast={toast} onDone={onToastDone} />}
+          <RunHead
+            onLeave={onLeave} leaveLabel={leaveLabel} leaveWord={leaveWord} where={where} sub={sub}
+            records={records} trip={trip} stats={progress} label={recordsLabel} onPass={pass ? openBalance : null}
+          >
+            {report && <><CardSetAside card={report.card} /><CardFlag card={report.card} /></>}
+            {tuned ? <RunMenu {...menu} /> : aside}
+          </RunHead>
+          <main id="main-content" className={`${classes} stage--leaf`} style={color ? { '--line-color': color } : undefined}>{children}</main>
+          {card && <CardKeys keys={keys} />}
+          {side != null && <RunSide label={sideLabel} color={color}>{side}{panel}</RunSide>}
+          <div className="desk-run__foot" ref={setFoot} />
+        </div>
+      </EntryDockContext.Provider>
+      </RunFootContext.Provider>
+      </RunCardContext.Provider>
+      </RunPanelsContext.Provider>
+    )
+  }
+  const runConsole = records && meter !== false
   return (
-    <RunPanelsContext.Provider value={panels}>
     <RunConsoleContext.Provider value={runConsole}>
-    <div className={split ? `screen desk-run${panels ? ' desk-run--panels' : ''}` : 'screen'}>
-      {toast !== undefined && <XpToast toast={toast} onDone={onToastDone} dock={split ? dock : null} />}
-      {panels && (
-        <aside className="desk-run__left" aria-label={t.deskRunLabel} ref={setDock}>
-          <RunPanel remaining={remaining} progress={progress} done={done} label={recordsLabel} />
-          {panel}
-        </aside>
-      )}
+    <div className="screen">
+      {toast !== undefined && <XpToast toast={toast} onDone={onToastDone} />}
       <main id="main-content" className={classes} style={color ? { '--line-color': color } : undefined}>
-        <EntryDockContext.Provider value={split}>
-          <StageHead
-            onLeave={onLeave} leaveLabel={leaveLabel} leaveWord={leaveWord}
-            where={where} sub={sub} keepSub={keepSub} remaining={panels ? undefined : remaining}
-            pass={pass} onPass={openBalance} keys={!panels} help={panels}
-            aside={!desk ? (menu ? null : aside)
-              : report ? <>{aside}<CardSetAside card={report.card} /><CardFlag card={report.card} /></> : aside}
-            menu={!desk && (menu || report) ? <RunMenu card={report?.card ?? null} {...menu} /> : null}
-          />
-          {runConsole && meter !== true && meter}
-          {children}
-        </EntryDockContext.Provider>
+        <StageHead
+          onLeave={onLeave} leaveLabel={leaveLabel} leaveWord={leaveWord}
+          where={where} sub={sub} keepSub={keepSub} remaining={remaining}
+          aside={menu ? null : aside}
+          menu={menu || report ? <RunMenu card={report?.card ?? null} {...menu} /> : null}
+        />
+        {runConsole && meter !== true && meter}
+        {children}
       </main>
       {/* The level bar, docked under whatever the stage docks (the
           rating bar, the field): the fare's home on a run, since the
           stage frame took the HUD away. See components/chrome/LevelBar.jsx.
           `levelBar={false}` is for the one phase that is bounded to the
-          screen and can pay nothing — the comprehension passage. On the
-          desk's panels the session panel draws it instead. */}
-      {levelBar && !panels && (runConsole || (!desk && pass)
+          screen and can pay nothing — the comprehension passage. */}
+      {levelBar && (runConsole || pass
         ? <RunFloor onPass={pass ? openBalance : null} trip={runConsole} />
         : <LevelBar />)}
-      {split && <RunSide label={sideLabel} color={color} ref={panels ? undefined : setDock}>{side}</RunSide>}
     </div>
     </RunConsoleContext.Provider>
-    </RunPanelsContext.Provider>
   )
 }
 
-// The run's side column, and the line it is on (plan 115). It is the
-// stage's sibling, not its child, so it does not inherit the stage's
-// --line-color: what it holds (a breakdown's open rail, a word's
-// underline) fell back to --accent, which is kana's vermillion, on
-// every other line. It wears the run's colour itself; a docked
-// dictionary entry keeps the dictionary's gold (.desk-entry). Exported
-// for a run that is not a StudyStage — the exam runner draws its own.
-// `ref` is the column's, for the level-up's pass to dock in (plan 142).
+// The run's side, and the line it is on (plan 115). It is the stage's
+// sibling, not its child, so it does not inherit the stage's --line-color:
+// what it holds (a breakdown's open rail, a word's underline) fell back to
+// --accent, which is kana's vermillion, on every other line. It wears the
+// run's colour itself; a docked dictionary entry keeps the dictionary's
+// gold (.desk-entry). Exported for a run that is not a StudyStage — the
+// exam runner draws its own.
 export function RunSide({ label, color, children, ref }) {
   return (
-    <aside ref={ref} className="desk-run__side" aria-label={label} style={color ? { '--line-color': color } : undefined} data-guide="run.side">
+    <aside ref={ref} className="desk-run__side" aria-label={label} style={color ? { '--line-color': color } : undefined}>
       {children}
     </aside>
   )

@@ -42,7 +42,7 @@ const deckAnswer = path => ({
   '/api/decks/1': DECK,
   '/api/decks/1/cards': { cards: [{ id: 11, origin: 'custom', front: '駅', back: 'gare', fields: {} }] },
   '/api/decks/1/modes': { modes: ['vocab.flashcard.f2b'] },
-}[path] ?? {})
+}[path.split('?')[0]] ?? {})
 const apiFetch = vi.hoisted(() => vi.fn())
 vi.mock('./lib/api', () => ({
   api: p => p,
@@ -607,7 +607,7 @@ describe('the keys and the boards (plan 115, P8)', () => {
       <LangProvider>
         <MemoryRouter>
           <RouteStops stops={[{ key: 'N5', code: 'N5', name: 'a' }, { key: 'N4', code: 'N4', name: 'b' }]} onSelect={() => {}} />
-          <Banzuke all={board} week={board} t={t} both={false} />
+          <Banzuke all={board} week={board} t={t} />
         </MemoryRouter>
       </LangProvider>
     )
@@ -1635,17 +1635,16 @@ describe('the console (plans 124, 174)', () => {
   })
 })
 
-// ── plan 126 — the three panels a phone does without ──
-// On the desk a card run stands on three panels: this run and the card
-// panel at the left, the card's details sealed at the right, the tiles
-// unlit before the reveal. A phone draws none of it: no left column, no
-// sealed panel, the tap hint under the glyph, the idle bar unseen and
-// its buttons not disabled, the level strip on the floor.
-describe('the three panels (plan 126)', () => {
-  it('draws neither column, keeps the tap hint and the idle bar unseen', async () => {
+// ── plans 126, 370 — the card that opens, which a phone does without ──
+// On the desk a card run is a card in the middle whose answer page opens
+// beside it, with a head over it and its keys under it. A phone draws none
+// of it: no page beside, no head of the run's, no foot, the tap hint under
+// the glyph, the idle bar unseen and its buttons not disabled, the level
+// strip on the floor.
+describe('the card that opens (plans 126, 370)', () => {
+  it('draws no page beside the card, keeps the tap hint and the idle bar unseen', async () => {
     const { MemoryRouter } = await import('react-router-dom')
     const { StudyStage } = await import('./components/study/StudyStage')
-    const { CardPanel } = await import('./components/study/CardPanel')
     const { Flashcard } = await import('./components/study/QuizComponents')
     const { default: RatingBar } = await import('./components/study/RatingBar')
     const { SessionPanel } = await import('./components/study/SessionPanel')
@@ -1653,7 +1652,7 @@ describe('the three panels (plan 126)', () => {
     await render(
       <LangProvider>
         <MemoryRouter>
-          <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false} records side={<SessionPanel />} panel={<CardPanel card={card} />} progress={{ total: 3, new: 1, learning: 1, mastered: 1 }} remaining={3}>
+          <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false} records side={<SessionPanel />} card={card} progress={{ total: 3, new: 1, learning: 1, mastered: 1 }} remaining={3}>
             <Flashcard t={{ tapToReveal: 'Touche pour révéler' }} resetKey="k" front={<span>駅</span>} back={<span>station</span>} />
             <RatingBar active={false} onRate={() => {}} />
           </StudyStage>
@@ -1661,7 +1660,7 @@ describe('the three panels (plan 126)', () => {
       </LangProvider>
     )
     await settle(500)
-    expect(document.querySelector('.desk-run--panels, .desk-run__left, .desk-session, .desk-card, .desk-sealed, .desk-run__side')).toBeNull()
+    expect(document.querySelector('[class*="desk-run"], .desk-sealed, .desk-flip, .desk-kbd')).toBeNull()
     expect(document.querySelector('.flashcard__hint').textContent).toBe('Touche pour révéler')
     const bar = document.querySelector('.rating-bar')
     expect(bar.classList.contains('rating-bar--idle')).toBe(true)

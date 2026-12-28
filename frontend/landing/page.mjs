@@ -17,6 +17,7 @@ import {
 } from './config.mjs'
 import { LEVELS, EXAM_N5, arrivals, spanOf, kanjiStrokes } from './content.mjs'
 import { STRINGS, CARDS, TOKENS, EXAM_OPTIONS } from './strings.mjs'
+import { PAGE_GLYPHS } from './fonts/glyphs.mjs'
 import { CHARTS, paths } from '../reference/config.mjs'
 import { STRINGS as REFERENCE } from '../reference/strings.mjs'
 
@@ -163,12 +164,15 @@ function crossroads(t) {
 // ── The orbit (Dream lake's crossroads) ──
 // The same seven lines as orbs round 辻, which stands in chrome in the
 // ring of a disc (dream.css): beside the words on the desk, over them on
-// a phone. Hidden in the station, whose map is the one above.
+// a phone. Three down the right, three up the left and one at the foot, so
+// every name stands outside the ring and none runs over the disc. Hidden in
+// the station, whose map is the one above.
 function orbit(t) {
   const stops = ROADS.map((r, k) => {
-    const a = (k / ROADS.length) * 2 * Math.PI - Math.PI / 2
+    const a = ((k + 0.5) / ROADS.length) * 2 * Math.PI - Math.PI / 2
     const at = f => `${+(50 + 44 * f(a)).toFixed(2)}%`
-    return `<span class="orbit__stop" style="--x:${at(Math.cos)};--y:${at(Math.sin)};--k:${k}">${ring(r.glyph, r.line)}<span class="orbit__name">${esc(typo(t.lang, t.hero.stations[r.line]))}</span></span>`
+    const side = k < 3 ? 'right' : k > 3 ? 'left' : 'foot'
+    return `<span class="orbit__stop orbit__stop--${side}" style="--x:${at(Math.cos)};--y:${at(Math.sin)};--k:${k}">${ring(r.glyph, r.line)}<span class="orbit__name">${esc(typo(t.lang, t.hero.stations[r.line]))}</span></span>`
   }).join('')
   return `<div class="orbit" aria-hidden="true"><span class="orbit__track"></span><span class="orbit__disc"></span><span class="orbit__mark"></span>${stops}</div>`
 }
@@ -266,7 +270,9 @@ function lines(t) {
   const chips = list => list.map(c => `<span class="chip">${esc(typo(t.lang, c))}</span>`).join('')
   const stops = `<span class="stops" role="img" aria-label="${esc(typo(t.lang, P.vocab.stops))}" style="--c:${pigment('vocab')}">${LEVELS.map((_, k) => `${k ? '<b></b>' : ''}<i${k ? '' : ' class="on"'}></i>`).join('')}</span>`
   const plate = (line, glyph, p, spec, foot) => `<article class="plate" style="--c:${pigment(line)}">`
-    + `<div class="plate__head">${ring(glyph, line, 'plate__ring')}<div><p class="plate__reading" lang="ja">${p.reading}</p><h3 class="h3">${esc(typo(t.lang, p.h3))}</h3></div></div>`
+    + `<div class="plate__head">${ring(glyph, line, 'plate__ring')}<div><p class="plate__reading" lang="ja">${p.reading}</p><h3 class="h3"><span class="plate__full">${esc(typo(t.lang, p.h3))}</span><span class="plate__tile" aria-hidden="true">${esc(typo(t.lang, t.hero.stations[line]))}</span></h3></div></div>`
+    // A phone's plate is a tile: its name, its count and one line.
+    + `<p class="plate__short"><b><span class="fig">${esc(p.count[0])}</span> ${esc(typo(t.lang, p.count[1]))}</b>${esc(typo(t.lang, p.short))}</p>`
     + `<p class="body plate__body">${esc(typo(t.lang, p.body))}</p>`
     + `<div class="plate__foot">${foot}</div>`
     + `<div class="specimen plate__spec">${spec}</div></article>`
@@ -277,7 +283,7 @@ function lines(t) {
     + '<div class="plates" data-stagger>'
     + plate('kana', 'あ', P.kana, `${stage('learning', k.learning)}<span class="spec__glyph" lang="ja">あ</span><span class="spec__gloss">${esc(P.kana.gloss)}</span>`, chips(P.kana.chips))
     + plate('vocab', '語', P.vocab, `${stage('new', k.new)}<span class="spec__reading" lang="ja">でんしゃ</span><span class="spec__word" lang="ja">電車</span><span class="spec__gloss">${esc(P.vocab.gloss)}</span>`, stops)
-    + plate('kanji', '漢', P.kanji, `${stage('mastered', k.mastered)}<span class="spec__word spec__word--kanji serif" lang="ja">駅</span><span class="spec__line"><span class="spec__reading spec__reading--flat" lang="ja">${esc(typo(t.lang, P.kanji.strokes))}</span><span class="spec__gloss">${esc(P.kanji.gloss)}</span></span>`, chips(P.kanji.chips))
+    + plate('kanji', '漢', P.kanji, `${stage('mastered', k.mastered)}<span class="spec__word spec__word--kanji serif" lang="ja">駅</span><span class="spec__line"><span class="spec__reading spec__reading--flat">${holdJa(esc(typo(t.lang, P.kanji.strokes)))}</span><span class="spec__gloss">${esc(P.kanji.gloss)}</span></span>`, chips(P.kanji.chips))
     + plate('grammar', '文', P.grammar, `<span class="spec__pattern" lang="ja">〜ている</span><span class="spec__sentence" lang="ja">雨が降っている。</span><span class="spec__trans">${esc(typo(t.lang, P.grammar.gloss))}</span>`, chips(P.grammar.chips))
     + '</div></div></section>'
 }
@@ -785,7 +791,7 @@ export function squeeze(css) {
 }
 
 export function styles() {
-  const css = ['./landing.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
+  const css = ['./landing.css', './station.css', './dream.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
   return squeeze(tokenSheet(LIT) + css)
 }
 
@@ -843,6 +849,13 @@ export function forwardScript() {
     + `l.replace('${APP_ENTRY}'+l.search+l.hash)}catch(e){}})()`
 }
 
+// The station's serif, for the names (plan 369): its Latin letters, the
+// Japanese staying the system's. Fetched only by a page that sets a word in
+// it, the pass's name in either style.
+export const STATION_FACES = [
+  ['Noto Serif JP', 'noto-serif-jp-latin-700-normal.woff2', '700'],
+]
+
 // Dream lake's faces, each cut a step heavier than the weight it answers,
 // as in the app (src/skin/faces.js).
 export const DREAM_FACES = [
@@ -852,9 +865,15 @@ export const DREAM_FACES = [
   ['Zen Dots', 'zen-dots-latin-400-normal.woff2', '400'],
 ]
 
+// The rounded face's Japanese, cut to what this page prints (fonts/cut.py):
+// the page's alone, since a reference page prints any kanji and half a word
+// in it would read worse than the system's face whole.
+const codes = [...PAGE_GLYPHS].map(g => `U+${g.codePointAt(0).toString(16)}`).join(',')
+const PAGE_FACE = `@font-face{font-family:'Tsuji Rounded';font-style:normal;font-weight:400 900;font-display:swap;src:url(/landing/fonts/m-plus-rounded-1c-page-700-normal.woff2) format('woff2');unicode-range:${codes}}`
+
 /** The Latin faces of the two styles, from public/landing/fonts/. */
 export const FACE_RULES = ['400', '500', '700'].map(w => `@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:${w};font-display:swap;src:url(/landing/fonts/space-grotesk-latin-${w}-normal.woff2) format('woff2')}`).join('')
-  + DREAM_FACES.map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
+  + [...STATION_FACES, ...DREAM_FACES].map(([family, file, weight]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(/landing/fonts/${file}) format('woff2')}`).join('')
 
 // Dream lake's two weights ahead; the station's are asked for by its rules.
 export const FACE_PRELOADS = ['700', '800'].map(w => `<link rel="preload" href="/landing/fonts/m-plus-rounded-1c-latin-${w}-normal.woff2" as="font" type="font/woff2" crossorigin>`).join('')
@@ -895,7 +914,7 @@ ${Object.values(PAGES).filter(p => p.lang !== lang).map(p => `<meta property="og
 ${FACE_PRELOADS}
 <script>${arrivalScript('home')}</script><script>${forwardScript()}</script>
 <script>${THEME}</script>
-<style>${FACE_RULES}${styles()}</style>
+<style>${FACE_RULES}${PAGE_FACE}${styles()}</style>
 <script type="application/ld+json">${safeJson(jsonLd(t, facts, media, live))}</script>
 <script type="module" src="/landing/landing.js"></script>
 </head>

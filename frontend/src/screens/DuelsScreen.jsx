@@ -72,7 +72,7 @@ export default function DuelsScreen({ session }) {
 
   return (
     <main id="main-content" className="pvp" style={{ '--line-color': 'var(--pass-ink)' }}>
-      <Bar code={STATION.code} title={t.pvpTitle} color="var(--pass-ink)" aside={fromGames ? <Leave to={GAMES_PATH}>{t.games.title}</Leave> : <Leave to="/profile">{t.profileTitle}</Leave>} />
+      <Bar code={STATION.code} title={desk ? t.games.title : t.pvpTitle} color="var(--pass-ink)" aside={fromGames ? <Leave to={GAMES_PATH}>{t.games.title}</Leave> : <Leave to="/profile">{t.profileTitle}</Leave>} />
       {data ? <Hall data={data} t={t} lang={lang} go={go} error={error} /> : failed ? <p className="pvp-run__fail">{t.pvpErrFailed}</p> : <Loading />}
       {desk && <SoloGames />}
       <FriendSheet open={sheet} onClose={() => setSheet(false)} session={session} />

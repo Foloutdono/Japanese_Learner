@@ -1,4 +1,4 @@
-// ── 節 — a learner's melody, beside the app's (plan 370) ─────────────
+// ── 節 — a learner's melody, beside the app's (plan 372) ─────────────
 // Shadowing draws the learner's voice over Tsuji's, sound by sound. This
 // is everything that listens for it: a recording and the app's own clip of
 // the line go in as samples, and a height per sound comes out, with how

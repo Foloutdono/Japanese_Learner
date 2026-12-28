@@ -9,9 +9,8 @@ import './index.css'
 // leave. On the desk Enter departs from the gate card and takes a run's
 // last filled action, Esc leaves a run (never over a dialog, never when
 // a docked entry has taken the key), C shows the choices, and a
-// station's stops are walked with ↑/↓. A Learn plate's legs are doors
-// to their stops; the profile shows both rankings; a guide note stands
-// beside an anchor in the rail, in the desk's own words. The phone's
+// station's stops are walked with ↑/↓. A guide note stands beside an
+// anchor in the rail, in the desk's own words. The phone's
 // side is deskfree.phone.
 
 vi.mock('./lib/audio', async o => ({
@@ -38,9 +37,7 @@ const { default: GateCard } = await import('./components/station/GateCard')
 const { StudyStage } = await import('./components/study/StudyStage')
 const { DoneMessage } = await import('./components/study/QuizComponents')
 const { default: HintBar } = await import('./components/study/HintBar')
-const { LineFoot } = await import('./components/station/LinePlate')
 const { RouteStops } = await import('./components/selection/RouteStops')
-const { Banzuke } = await import('./components/profile/Banzuke')
 const { Guide } = await import('./components/guide/Guide')
 
 const settle = (ms = 120) => new Promise(r => setTimeout(r, ms))
@@ -85,8 +82,10 @@ describe('Enter and Esc on the desk', () => {
       </StudyStage>
     )
     await settle()
-    expect($('.stage__head .stage__leave').getAttribute('aria-keyshortcuts')).toBe('Escape')
-    expect($('.stage__head .stage__leave .desk-kbd')).not.toBeNull()
+    // The way out is a round button of the head: its key is in its title
+    // and in Help, not printed on it (plan 370).
+    expect($('.desk-runhead .stage__leave').getAttribute('aria-keyshortcuts')).toBe('Escape')
+    expect($('.desk-runhead .stage__leave').title).toMatch(/Esc|Échap/)
 
     // A docked entry closing on Esc prevents the default: that Esc is spent.
     const spend = e => { if (e.key === 'Escape') e.preventDefault() }
@@ -122,9 +121,13 @@ describe('Enter and Esc on the desk', () => {
 
   it('shows the choices on C, never on Ctrl+C', async () => {
     const onToggle = vi.fn()
-    await wrap(<HintBar available={['indice_1']} active={[]} onToggle={onToggle} />)
+    await wrap(
+      <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false}>
+        <HintBar available={['indice_1']} active={[]} onToggle={onToggle} />
+      </StudyStage>
+    )
     await settle()
-    expect($('.study-assist__toggle .desk-kbd').textContent).toBe('C')
+    expect($('.desk-run__foot .study-assist__toggle .desk-kbd').textContent).toBe('C')
     press('c', { ctrlKey: true })
     press('c')
     await settle()
@@ -134,23 +137,6 @@ describe('Enter and Esc on the desk', () => {
 })
 
 describe('the gates\' last doors', () => {
-  const stops = [
-    { key: 'N5', label: 'N5', score: 1 },
-    { key: 'N4', label: 'N4', score: 0.4 },
-    { key: 'N3', label: 'N3', score: 0 },
-  ]
-
-  it('makes each leg of a Learn plate\'s line a door to its stop', async () => {
-    const onStop = vi.fn()
-    await wrap(<div className="plate"><LineFoot stops={stops} stats={null} source="vocab" onStop={onStop} /></div>)
-    await settle()
-    const legs = $$('.desk-line__leg')
-    expect(legs.every(l => l.tagName === 'BUTTON')).toBe(true)
-    expect($$('.desk-line__leg[aria-current="location"]')).toHaveLength(1)
-    legs[2].click()
-    expect(onStop).toHaveBeenCalledWith('N3')
-  })
-
   it('walks a station\'s stops with ↑/↓, Home and End, one tab stop among them', async () => {
     const route = [{ key: 'N5', code: 'N5', name: 'a' }, { key: 'N4', code: 'N4', name: 'b' }, { key: 'N3', code: 'N3', name: 'c' }]
     const seen = { path: null, type: null }
@@ -189,23 +175,11 @@ describe('the gates\' last doors', () => {
     expect(seen.type).toBe('REPLACE')
   })
 
-  it('shows both rankings at once, on one board (plan 248)', async () => {
-    const board = n => ({ entries: [{ rank: 1, username: `a${n}`, xp: 100 }, { rank: 2, username: 'me', xp: 50 }], me: { rank: 2, username: 'me', xp: 50 } })
-    const { default: t } = await import('./locales/en/index.js')
-    await wrap(<div style={{ width: '560px' }}><Banzuke all={board(1)} week={board(2)} t={t} both /></div>)
-    await settle()
-    expect($$('.banzuke')).toHaveLength(1)
-    expect($('.bz__seg')).toBeNull()
-    // A rank's row holds both periods: this week's name, then all time's.
-    const first = $$('.desk-bz__row')[0]
-    expect([...first.querySelectorAll('.leaderboard-row__name')].map(n => n.textContent)).toEqual(['a2', 'a1'])
-  })
-
   it('stands a guide note beside an anchor in the rail, in the desk\'s words', async () => {
     const onEnd = vi.fn()
     await wrap(
       <>
-        <aside className="desk-rail" style={{ position: 'fixed', left: 0, top: 0, width: '256px', height: '100vh' }}>
+        <aside className="desk-rail" style={{ position: 'fixed', left: 0, top: 0, width: '96px', height: '100vh' }}>
           <nav data-guide="tabbar" style={{ height: '200px' }}>gates</nav>
         </aside>
         <Guide gate="today" onEnd={onEnd} />

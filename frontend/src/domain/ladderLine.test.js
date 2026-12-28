@@ -1,88 +1,40 @@
 import { describe, it, expect } from 'vitest'
-import { moveOf, outcomesOf } from './ladderLine'
-import { ratingButtons } from './ratingScales'
-import cards from '../testing/grammarLadder.json'
-import fr from '../locales/fr'
+import { lineOf, mapOf } from './ladderLine'
+import en from '../locales/en'
 
-// ── 梯子 — what each rating does to the point (plan 198) ─────────────
-// The card panel's walk groups the verdicts by outcome: two verdicts
-// that move the point the same way and bring it back after the same wait
-// are one row. The fixtures are the cards the backend serves for
-// 〜てください at Choisir 2, Construire 2 and mastered, their forecasts
-// carrying where each rating leaves the point (srs.preview_reviews_bulk).
-
+// ── 梯子 — a point's line and its walk, off the step the server served ──
 const pos = (group, at, of, relapse = false) => ({ group, at, of, relapse })
+const walk = step => mapOf(step, en).map(r => [r.name, r.state])
 
-const verdictsOf = scale => ratingButtons(scale, fr).map((b, i) => ({ ...b, digit: i + 1 })).reverse()
-const rowsOf = (card, scale = 'simple') => outcomesOf(card, verdictsOf(scale), fr)
-// A forecast as the server served it before the landings.
-const withoutLandings = p => Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'step' && k !== 'passed'))
-const summary = rows => rows.map(r => [
-  r.move, r.passed, `${r.figure.value} ${r.figure.unit}`, r.verdicts.map(v => `${v.digit}:${v.label}`),
-])
-
-describe('where a rating moves the point', () => {
-  it('stays on the step a miss asks again and a mastered point keeps', () => {
-    expect(moveOf(pos('choose', 2, 3), pos('choose', 2, 3))).toBe('stay')
-    expect(moveOf(pos('mastered', 1, 1), pos('mastered', 1, 1))).toBe('stay')
-    expect(moveOf(pos('choose', 1, 1, true), pos('choose', 1, 1, true))).toBe('stay')
+describe('the point\'s line at the card\'s head (plan 194)', () => {
+  it('fills Choisir\'s three, then Construire\'s four, then the star', () => {
+    expect(lineOf(pos('choose', 2, 3))).toMatchObject({ choose: ['on', 'now', ''], build: ['', '', '', ''], star: false })
+    expect(lineOf(pos('build', 3, 4))).toMatchObject({ choose: ['on', 'on', 'on'], build: ['on', 'on', 'now', ''], star: false })
+    expect(lineOf(pos('mastered', 1, 1))).toMatchObject({ build: ['on', 'on', 'on', 'on'], star: true })
   })
 
-  it('goes on to the next stop on a pass, up to mastered and through a relapse', () => {
-    expect(moveOf(pos('choose', 2, 3), pos('choose', 3, 3))).toBe('next')
-    expect(moveOf(pos('choose', 3, 3), pos('build', 1, 4))).toBe('next')
-    expect(moveOf(pos('build', 4, 4), pos('mastered', 1, 1))).toBe('next')
-    expect(moveOf(pos('choose', 1, 1, true), pos('build', 1, 1, true))).toBe('next')
-    expect(moveOf(pos('build', 1, 1, true), pos('mastered', 1, 1))).toBe('next')
-  })
-
-  it('goes back only from mastered, to the relapse', () => {
-    expect(moveOf(pos('mastered', 1, 1), pos('choose', 1, 1, true))).toBe('back')
+  it('is one of each in the relapse, and nothing off the ladder', () => {
+    expect(lineOf(pos('build', 1, 1, true))).toMatchObject({ relapse: true, choose: ['on'], build: ['now'], star: false })
+    expect(lineOf(null)).toBeNull()
   })
 })
 
-describe('what each verdict does, grouped by outcome', () => {
-  it('is two outcomes on Choisir: a miss asks it again, a pass climbs', () => {
-    expect(summary(rowsOf(cards.choose))).toEqual([
-      ['stay', false, '10 min', ['4:Raté', '3:Presque']],
-      ['next', true, '1 h', ['2:Correct', '1:Facile']],
+describe('the walk, stop by stop (LadderMap)', () => {
+  it('says the stops done, the one asked and what is ahead of it', () => {
+    const rows = walk(pos('build', 2, 4))
+    expect(rows).toHaveLength(9)
+    expect(rows.map(([, state]) => state)).toEqual(['done', 'done', 'done', 'done', 'done', 'now', 'ahead', 'ahead', 'ahead'])
+    expect(rows[5][0]).toBe(`${en.lineBuild} 2`)
+  })
+
+  it('ends on the star, asked once the point is mastered', () => {
+    expect(walk(pos('mastered', 1, 1)).at(-1)).toEqual([en.lineMastered, 'now'])
+  })
+
+  it('is short in the relapse', () => {
+    expect(walk(pos('choose', 1, 1, true))).toEqual([
+      [en.mapTutorial, 'done'], [en.lineChoose, 'now'], [en.lineBuild, 'ahead'], [en.lineMastered, 'ahead'],
     ])
-  })
-
-  it('is two on Construire, with the wait the next step has', () => {
-    expect(summary(rowsOf(cards.build))).toEqual([
-      ['stay', false, '10 min', ['4:Raté', '3:Presque']],
-      ['next', true, '4 jours', ['2:Correct', '1:Facile']],
-    ])
-  })
-
-  it('sends a miss once mastered back to the relapse, and keeps it on a pass', () => {
-    expect(summary(rowsOf(cards.mastered))).toEqual([
-      ['back', false, '10 min', ['4:Raté', '3:Presque']],
-      ['stay', true, '5 sem.', ['2:Correct', '1:Facile']],
-    ])
-  })
-
-  it('keeps the learner\'s own scale: the six buttons, the two', () => {
-    expect(rowsOf(cards.mastered, 'full').map(r => r.verdicts.map(v => v.digit))).toEqual([[6, 5, 4], [3], [2, 1]])
-    expect(summary(rowsOf(cards.choose, 'binary'))).toEqual([
-      ['stay', false, '10 min', ['2:Raté']],
-      ['next', true, '1 h', ['1:Correct']],
-    ])
-  })
-
-  it('reads worst to best, and merges only neighbours that do the same', () => {
-    const rows = rowsOf(cards.choose, 'full')
-    expect(rows.map(r => r.verdicts.map(v => v.q))).toEqual([[0, 1, 2], [3, 4, 5]])
-    expect(rows.map(r => r.due)).toEqual([600, 3600])
-  })
-
-  it('says nothing where the card cannot: off the ladder, without a forecast, or served before the landings', () => {
-    const verdicts = verdictsOf('simple')
-    expect(outcomesOf(null, verdicts, fr)).toBeNull()
-    expect(outcomesOf({ review_preview: cards.choose.review_preview }, verdicts, fr)).toBeNull()
-    expect(outcomesOf({ step: cards.choose.step }, verdicts, fr)).toBeNull()
-    const old = Object.fromEntries(Object.entries(cards.choose.review_preview).map(([q, p]) => [q, withoutLandings(p)]))
-    expect(outcomesOf({ ...cards.choose, review_preview: old }, verdicts, fr)).toBeNull()
+    expect(mapOf(null, en)).toEqual([])
   })
 })

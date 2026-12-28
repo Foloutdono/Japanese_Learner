@@ -61,7 +61,7 @@ beforeEach(() => {
     const u = String(url)
     if (u.startsWith('/api/decks/library?')) return { results: LISTED, total: LISTED.length, has_more: false, types: ['vocab', 'kanji'] }
     if (u === '/api/decks/library/home') return HOME
-    const m = u.match(/^\/api\/decks\/library\/(\d+)$/)
+    const m = u.match(/^\/api\/decks\/library\/(\d+)\?lang=\w+$/)
     if (m) {
       if (Number(m[1]) === slowDeck) await wait(600)
       return full(LISTED.find(d => d.id === Number(m[1])))
@@ -239,7 +239,7 @@ function deckApi(cards) {
     const p = String(path)
     if (p === '/api/decks/structures') return ok({ structures: [{ key: 'vocab', fields: [] }] })
     if (p === '/api/decks/5') return ok({ ...DECK, card_count: cards.length })
-    if (p === '/api/decks/5/cards') return ok({ cards })
+    if (p.split('?')[0] === '/api/decks/5/cards') return ok({ cards })
     if (p === '/api/decks/5/modes') return ok({ modes: cards.length ? ['vocab.flashcard.f2b'] : [] })
     if (p.startsWith('/api/decks/5/browse')) return ok({ results: [{ raw_id: 'vocab_N5_水_みず', source: 'vocab', level: 'N5', front: '水', kana: 'みず', meaning: 'water', in_deck: false }] })
     return ok({})

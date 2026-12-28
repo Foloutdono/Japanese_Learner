@@ -84,9 +84,10 @@ describe('the entry\'s floor on the desk', () => {
     expect(Math.abs(field.top - check.top)).toBeLessThan(1)
     expect(Math.abs(field.height - check.height)).toBeLessThan(1)
     // The field from the floor's leading edge to Check, one gap between.
-    expect(Math.round(field.left)).toBe(Math.round(box.left + 1 + parseFloat(pad.paddingLeft)))
+    const line = parseFloat(pad.borderLeftWidth)
+    expect(field.left).toBeCloseTo(box.left + line + parseFloat(pad.paddingLeft), 0)
     expect(check.left - field.right).toBeGreaterThan(0)
     expect(check.left - field.right).toBeLessThanOrEqual(parseFloat(pad.columnGap) + 0.5)
-    expect(Math.round(check.right)).toBe(Math.round(box.right - 1 - parseFloat(pad.paddingRight)))
+    expect(check.right).toBeCloseTo(box.right - line - parseFloat(pad.paddingRight), 0)
   })
 })

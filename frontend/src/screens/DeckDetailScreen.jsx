@@ -591,7 +591,8 @@ export default function DeckDetailScreen({ session, deckId, pane = false, onCoun
 
   function fetchCards() {
     const id = deck_id
-    apiFetch(`/api/decks/${id}/cards`, session)
+    // In the learner's language: an app card's gloss is served, not stored.
+    apiFetch(`/api/decks/${id}/cards?lang=${lang}`, session)
       .then(r => r.json())
       .then(data => {
         if (String(openDeck.current) !== String(id)) return

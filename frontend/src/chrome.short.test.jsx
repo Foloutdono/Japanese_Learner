@@ -5,11 +5,12 @@ import { LangProvider } from './LangContext'
 import './index.css'
 
 // ── 低 — the rail on a laptop's short window (plan 169) ─────────────
-// Five gates, the lit gate's stations and the pass at the foot were
-// 676px on a 600px window: the gates' list scrolled with Dictionary and
+// The gates' list once scrolled on a 600px window with Dictionary and
 // Profile under the pass, where a learner on a laptop never found them.
-// The masthead and the pass come a rung closer and a station's row
-// down to 28px, so the rail holds whole down to this window.
+// Since plan 370 the rail is six gates over four places: here the gates
+// come a rung closer and the places stand two by two as pictograms, so
+// the rail holds whole down to this window, the pass's two figures and
+// the drift on it.
 
 const apiFetch = vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) }))
 vi.mock('./lib/api', () => ({
@@ -79,14 +80,25 @@ function mountShell(path) {
 }
 
 describe('the rail on a short window', () => {
-  it.each(['/learn/kana', '/practice'])('holds every gate and every station of %s above the pass', async path => {
+  it.each(['/learn/kana', '/practice'])('holds every gate and every place above the pass on %s', async path => {
+    creditsRef.current = { balance: 34, cap: 120, dailyRefill: 90, nextCreditAt: null, unlimited: false, plan: 'free' }
+    journeyRef.current = {
+      goalLevel: 'N4', goalTargetDate: '2027-03-14', goalSetAt: '2026-09-01T00:00:00Z',
+      plannedPerDay: 10, itemsTotal: 1000, itemsDone: 100, actual14: 14, days14: 14,
+    }
     await mountShell(path)
     await settle()
     const gates = document.querySelector('.desk-rail__gates')
     expect(gates.scrollHeight).toBeLessThanOrEqual(gates.clientHeight + 1)
     const foot = document.querySelector('.desk-rail__foot').getBoundingClientRect()
     const last = [...document.querySelectorAll('.desk-gate')].at(-1).getBoundingClientRect()
-    expect(last.bottom).toBeLessThanOrEqual(foot.top)
+    expect(last.bottom).toBeLessThanOrEqual(foot.top + 1)
+    // The places keep their words for a screen reader and the pointer.
+    for (const p of document.querySelectorAll('[data-place]')) {
+      expect(p.getAttribute('aria-label').length).toBeGreaterThan(0)
+      expect(p.title).toBe(p.getAttribute('aria-label'))
+      expect(getComputedStyle(p.querySelector('.desk-gate__label')).display).toBe('none')
+    }
     expect(foot.bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 })

@@ -9,13 +9,10 @@ import '@fontsource/noto-sans-jp/400.css'
 import '@fontsource/noto-sans-jp/700.css'
 import './index.css'
 
-// ── 低 — the gates on a laptop's short window (plan 169) ────────────
-// At 1280×600 each of Learn's four line plates was 19px shorter than
-// its line, the figures under its stops cut at every foot: they come in
-// a rung and hold whole. Practice's plates (plans 165, 254) stand three
-// to a row, each at its row's floor -- the room a well needs for its
-// compact face -- and the window scrolls to the last: every
-// platform's card whole at every grade.
+// ── 低 — the gates on a laptop's short window (plans 169, 370) ──────
+// At 1280×600 the two folding screens stand whole in the window: each of
+// Learn's four leaves holds its line's five levels and its foot, and
+// Practice's open leaf its card, at every grade.
 
 const { default: CARDS } = await import('./testing/practiceCards.json')
 vi.mock('./lib/api', () => ({
@@ -49,8 +46,8 @@ vi.mock('./stores/profileSummary', async (o) => ({
   useProfileSummaryState: () => ({ summary: { jlptLevel: learner.grade }, failed: false }),
 }))
 vi.mock('./stores/departure', async (o) => ({ ...(await o()), beginDeparture: vi.fn() }))
-// The distance on each line (plan 130's upright foot): kana finished,
-// vocab N5 met but not yet learned.
+// The distance on each line: kana finished, vocab N5 met but not yet
+// learned.
 const STATS = {
   items: {
     kana: Object.fromEntries(['hiragana_basic', 'hiragana_combos', 'katakana_basic', 'katakana_combos'].map(k => [k, { total: 40, learned: 40, started: 40, score: 1 }])),
@@ -84,42 +81,44 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 const box = el => el.getBoundingClientRect()
 
 describe('the gates on a short window', () => {
-  it('holds each of Learn\'s line plates whole, its figures in the window', async () => {
+  it('holds each of Learn\'s leaves whole, its rows and its foot in the window', async () => {
     await framed('/learn', <LearnScreen session={{ access_token: 'tok' }} />)
     await settle()
-    const plates = $$('.learn-desk .plate--line')
-    expect(plates).toHaveLength(4)
-    for (const plate of plates) expect(plate.scrollHeight).toBeLessThanOrEqual(plate.clientHeight + 1)
-    expect(box(plates.at(-1)).bottom).toBeLessThanOrEqual(window.innerHeight)
+    const leaves = $$('.lrn-screen > .byobu__leaf')
+    expect(leaves).toHaveLength(4)
+    for (const leaf of leaves) {
+      const b = box(leaf)
+      const name = box(leaf.querySelector('.lrn-leaf__name'))
+      expect(name.top).toBeGreaterThanOrEqual(b.top)
+      expect(box(leaf.querySelector('.lrn-leaf__go')).bottom).toBeLessThanOrEqual(b.bottom)
+    }
+    expect(box(document.querySelector('.lrn-decks')).bottom).toBeLessThanOrEqual(window.innerHeight + 1)
+    expect(document.scrollingElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight + 1)
   })
 
-  it('stands Practice\'s plates three to a row at their floor, every card whole at every grade', async () => {
+  it('stands Practice\'s screen in the window, the open leaf\'s card whole at every grade', async () => {
     try {
       for (const grade of ['N5', 'N4', 'N3', 'N2', 'N1']) {
         learner.grade = grade
         const screen = await framed('/practice', <PracticeScreen />)
         await settle(400)
         await document.fonts.ready
-        const plates = $$('.practice > .plates > .plate')
-        expect(plates).toHaveLength(9)
-        const tops = plates.map(p => box(p).top).reduce((acc, t) => (acc.some(r => Math.abs(r - t) <= 1) ? acc : [...acc, t]), [])
-        expect(tops, grade).toHaveLength(3)
-        // A row never gives a well less than its compact face: the
-        // window scrolls the last row instead.
-        for (const plate of plates) expect(box(plate).height, grade).toBeGreaterThanOrEqual(240 - 1)
-        expect(document.scrollingElement.scrollHeight).toBeGreaterThan(window.innerHeight)
-        for (const plate of plates) {
-          const well = plate.querySelector('.prc-spec--plate')
-          const what = `${grade} ${plate.querySelector('.plate__title').textContent}`
-          expect(well.classList.contains('prc-spec--compact'), what).toBe(true)
-          expect(well.textContent, what).not.toBe('')
-          expect(well.scrollHeight, what).toBeLessThanOrEqual(well.clientHeight + 1)
-          expect(well.scrollWidth, what).toBeLessThanOrEqual(well.clientWidth + 1)
+        expect(document.scrollingElement.scrollHeight, grade).toBeLessThanOrEqual(window.innerHeight + 1)
+        for (const door of $$('.prc-leaf__door')) {
+          door.click()
+          await settle(120)
+          const leaf = door.closest('.byobu__leaf')
+          const paper = leaf.querySelector('.prc-spec')
+          const what = `${grade} ${door.textContent}`
+          expect(paper.textContent, what).not.toBe('')
+          expect(paper.scrollHeight, what).toBeLessThanOrEqual(paper.clientHeight + 1)
+          expect(paper.scrollWidth, what).toBeLessThanOrEqual(paper.clientWidth + 1)
+          expect(box(leaf.querySelector('.prc-leaf__foot')).bottom, what).toBeLessThanOrEqual(box(leaf).bottom)
         }
         await screen.unmount()
       }
     } finally {
       learner.grade = 'N4'
     }
-  })
+  }, 40000)
 })

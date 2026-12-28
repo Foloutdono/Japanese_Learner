@@ -85,7 +85,7 @@
 
     <!-- Permissions. INTERNET is the app, POST_NOTIFICATIONS the daily
          nudge (@capacitor/local-notifications, plan 075), RECORD_AUDIO
-         the Speaking exercises (plan 369): the learner records themselves
+         the Speaking exercises (plan 371): the learner records themselves
          to hear themselves back, on this phone alone (src/lib/audio/
          recorder.js), and is asked by the system the first time they
          choose to. MODIFY_AUDIO_SETTINGS goes with it: Capacitor asks for

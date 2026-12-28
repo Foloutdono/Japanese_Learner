@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { hear, follow, spanOf } from './melody'
 
-// ── The learner's melody on the app's (plan 370) ─────────────────────
+// ── The learner's melody on the app's (plan 372) ─────────────────────
 // A synthetic speaker: vowels made of harmonics under two formants, a
 // height a sound. The app's clip is one voice at its pace, the learner
 // another, lower, slower, in a noisy room. What is held is what the screen

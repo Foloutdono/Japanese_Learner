@@ -25,6 +25,7 @@
 // the section's announcement in public/sounds/announcements — the
 // clips predate the routes and keep their names.
 
+import { patternArt } from '../skin/art'
 import { identityFor } from './identity'
 
 export const TAB_IDS = ['learn', 'practice', 'today', 'dictionary', 'profile']
@@ -120,11 +121,11 @@ export function deskPlaceFor(pathname, t = {}) {
 }
 
 /**
- * What the rail lists under a lit gate: its sections, minus the one the
- * gate row already is (Today's queue, the dictionary itself) and minus
- * the places (above), which the rail lists on their own. Titles only:
- * the rail is chrome, and a section's pigment never goes on chrome
- * (DESIGN.md, "Colour is an edge, a ring, or a numeral").
+ * What a gate has behind it on the desk: its sections, minus the one the
+ * gate itself is (Today's queue, the dictionary) and minus the places
+ * (above), which the rail lists on their own. A station's page prints
+ * them beside its name (components/chrome/Bar.jsx, plan 370); until then
+ * they stood under the lit gate in the rail.
  */
 export function getDeskSections(tabId, t) {
   const root = `/${tabId}`
@@ -136,12 +137,13 @@ export function getDeskSections(tabId, t) {
 
 /**
  * Whether the desk's rail already has a door to `path` (plan 114): a
- * gate (the duels' among them), one of any gate's stations, or a place.
- * A screen's ‹ way out to one of those is a second door to the same
- * place on the desk, and the Bar drops it (components/chrome/Bar.jsx).
+ * gate (the duels' among them) or a place. A screen's ‹ way out to one
+ * of those is a second door to the same place on the desk, and the Bar
+ * drops it (components/chrome/Bar.jsx). A gate's station is not one since
+ * plan 370: the way back up to it is the crumb over the page's name.
  */
 export function onDeskRail(path) {
-  return DESK_TAB_IDS.some(id => path === `/${id}` || getDeskSections(id, {}).some(s => s.path === path))
+  return DESK_TAB_IDS.some(id => path === `/${id}`)
     || path === DESK_DUELS_PATH
     || getDeskPlaces({}).some(p => p.path === path)
 }
@@ -209,7 +211,7 @@ function sections(t) {
     // are the four lines' own, so it wears no line's pigment, and it is
     // on no gate's list nor the rail -- `tab: 'basics'` is no gate. The
     // Learn gate hangs its plate itself (screens/LearnScreen.jsx).
-    { icon: '基礎', title: t.basicsTitle,     desc: t.basicsDesc,     path: '/learn/basics',  color: 'var(--text-secondary)', tab: 'basics' },
+    { icon: '基礎', title: t.basicsTitle,     desc: t.basicsDesc,     path: '/learn/basics',  color: 'var(--basics-ink)', tab: 'basics' },
 
     // ── 実践 — the seven platforms, in three groups (plan 290) ──
     // The phone's gate hangs them under three captions (the owner's
@@ -258,11 +260,11 @@ function sections(t) {
     // the kanji's source alone (screens/DrillStation.jsx); no `clip`,
     // for dictation's reason.
     { icon: '練習', title: t.drillTitle, desc: t.drillDesc, path: '/practice/drill', color: 'var(--line-kanji)', tab: 'practice', group: 'express' },
-    // 発話 — Speaking (plan 369): one platform for every exercise said
+    // 発話 — Speaking (plan 371): one platform for every exercise said
     // out loud. 即答, quick answer, is a sentence in the learner's
     // language to say in Japanese before a ring empties
     // (screens/SpeakingRun.jsx); 復唱, shadowing, a line said after Tsuji
-    // until the two melodies meet (screens/ShadowRun.jsx, plan 370). They
+    // until the two melodies meet (screens/ShadowRun.jsx, plan 372). They
     // board from this one platform (domain/practiceGate.EXERCISES) rather
     // than hanging one each. No `clip`, for dictation's reason.
     { icon: '発話', title: t.speakingTitle, desc: t.speakingDesc, path: '/practice/speaking', color: 'var(--line-hatsuwa)', tab: 'practice', group: 'express' },
@@ -297,11 +299,26 @@ function sections(t) {
   ]
 }
 
-/** The sections behind one gate, in order. */
 /** The practice gate's captions, in their order (plan 290): each
  *  practice section names its own in `group`. */
 export const PRACTICE_GROUPS = ['understand', 'express', 'test']
 
+// 和柄 — the pattern each line's pigment is printed in (plan 369): the block
+// its plate opens on (station/LinePlate), and nothing else about it. Told
+// apart by shape as well as by colour, so no two that hang together share one.
+const PATTERN = {
+  '/learn/basics': 'shippo', '/learn/kana': 'asanoha', '/learn/vocab': 'seigaiha', '/learn/kanji': 'kikko',
+  '/learn/grammar': 'yagasuri', '/learn/decks': 'uroko',
+  '/practice/reading': 'tatewaku', '/practice/comprehension': 'shippo', '/practice/dictation': 'seigaiha',
+  '/practice/translation': 'yagasuri', '/practice/composition': 'kagome', '/practice/conversation': 'asanoha',
+  '/practice/drill': 'kikko', '/practice/exam': 'ichimatsu',
+  // The solo games share one pigment, so their shapes do all the telling.
+  '/practice/games/crossword': 'ichimatsu', '/practice/games/mystery': 'kagome', '/practice/games/karuta': 'asanoha',
+  '/practice/games/shiritori': 'seigaiha', '/practice/games/pieces': 'kikko', '/practice/games/cross': 'shippo',
+}
+export const linePattern = path => patternArt(PATTERN[path] ?? 'uroko')
+
+/** The sections behind one gate, in order. */
 export function getSections(tabId, t) {
   return sections(t).filter(s => s.tab === tabId)
 }

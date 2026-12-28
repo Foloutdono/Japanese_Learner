@@ -38,7 +38,7 @@
          toggle (components/ui/NavControls.jsx), so the status bar follows
          jp-theme and not just the OS. The manifest link is injected at
          build time by vite-plugin-pwa (vite.config.js). -->
-    <meta name="theme-color" content="#17151a" />
+    <meta name="theme-color" content="#0a0c1b" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -71,7 +71,7 @@
           var meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', dream
             ? (theme === 'light' ? '#f1faff' : '#0a1e60')
-            : (theme === 'light' ? '#f6f1e4' : '#17151a'))
+            : (theme === 'light' ? '#14294f' : '#0a0c1b'))
         } catch (e) {
           /* localStorage can throw in private-mode/blocked-cookie contexts.
              Falling through leaves the :root default (dark) in place, which
@@ -105,7 +105,7 @@
             'margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;' +
             'padding:24px;text-align:center;line-height:1.6;' +
             'font-family:system-ui,-apple-system,sans-serif;' +
-            'background:' + (light ? '#f6f1e4' : '#17151a') + ';' +
+            'background:' + (light ? '#cfdce6' : '#0c1220') + ';' +
             'color:' + (light ? '#17151a' : '#f6f1e4'))
           document.body.innerHTML =
             '<div style="max-width:34rem">' +

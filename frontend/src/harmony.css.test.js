@@ -10,8 +10,9 @@ import { readFileSync } from 'node:fs'
 //
 //   一面  a panel's corner is --r-panel, a control's --r-card
 //   一金  every primary action is the metal (--metal)
-//   一選  what is chosen is lit in the selection's gold (--sel-*)
-//   線    a line's edge is 3px; a figure on a plate is not boxed
+//   一選  what is chosen is a leaf of the metal, lit (--sel-leaf, plan
+//         369; Dream lake has its own, so the wash stands behind it)
+//   線    a line's edge is 4px, its pattern's band (plan 369); a figure on a plate is not boxed
 //   一戻  the way back is bare
 //   状態  the rating's best tile is not gold
 //   正解  a pass is a key in its verdict's ink, not the metal (plan 180)
@@ -38,6 +39,14 @@ function block(open) {
 }
 const DARK = block('\n:root {')
 const LIGHT = block(':root[data-theme="light"] {')
+
+// The hue of a #rrggbb, in degrees.
+function hue(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b)
+  const h = max === r ? (g - b) / d : max === g ? 2 + (b - r) / d : 4 + (r - g) / d
+  return (h * 60 + 360) % 360
+}
 
 // OKLCH lightness and chroma of a #rrggbb.
 function oklch(hex) {
@@ -67,19 +76,19 @@ describe('調和 — the harmony rules (plan 174)', () => {
     expect(decl(rule('.btn-primary'), 'color')).toBe('var(--text-on-fill)')
   })
 
-  it('一選: a chosen chip, segment, band and key are lit in the selection\'s gold', () => {
+  it('一選: a chosen chip, segment, band and key are a leaf of the metal', () => {
     for (const s of ['.chip--on', '.console__band-opt--on', '.stroke-rail__key--on']) {
       const body = rule(s)
-      expect(decl(body, 'background'), s).toBe('var(--sel-wash)')
-      expect(decl(body, 'color'), s).toBe('var(--sel-ink)')
+      expect(decl(body, 'background'), s).toBe('var(--sel-leaf, var(--sel-wash))')
+      expect(decl(body, 'color'), s).toBe('var(--sel-leaf-ink, var(--sel-ink))')
     }
-    expect(rule('.seg__opt--on')).toContain('var(--sel-wash)')
+    expect(rule('.seg__opt--on')).toContain('var(--sel-leaf, var(--sel-wash))')
     // Where you are is not a choice: it keeps the line's pigment.
     expect(rule('.chip--here')).toContain('var(--line-color)')
   })
 
-  it('線 and 一戻: an edge of 3px, a count unboxed, a bare way back', () => {
-    expect(decl(rule('.plate__stripe'), 'height')).toBe('3px')
+  it('線 and 一戻: an edge of 4px, a count unboxed, a bare way back', () => {
+    expect(decl(rule('.plate__stripe'), 'height')).toBe('4px')
     expect(decl(rule('.plate__due'), 'border')).toBeUndefined()
     expect(decl(rule('.stage__leave'), 'border')).toBe('0')
   })
@@ -90,10 +99,16 @@ describe('調和 — the harmony rules (plan 174)', () => {
 
   it('正解: a pass is a key in its verdict\'s own ink, not the metal (plan 180)', () => {
     const key = rule('.rating-bar__btn.rating-bar__btn--key')
-    expect(decl(key, 'background')).toContain('var(--rating-color)')
+    // The verdict's own face (plan 369): a blue key, a green one, never gold.
+    expect(decl(key, 'background')).toBe('var(--key-best)')
     expect(key).not.toContain('--metal')
     expect(key).not.toContain('--accent2')
-    expect(decl(key, 'color')).toBe('var(--text-on-fill)')
+    expect(decl(key, 'color')).toBe('var(--key-best-ink)')
+    for (const [name, face] of [['key-best', 210], ['key-perfect', 130]]) {
+      const hues = DARK[name].match(/#[0-9a-f]{6}/g).map(hue)
+      expect(hues.length, name).toBe(2)
+      for (const h of hues) expect(Math.abs(h - face), `${name} ${h}`).toBeLessThan(40)
+    }
     expect(rule('.rating-bar__btn--q4')).toContain('var(--rating-correct)')
     expect(rule('.rating-bar__btn--q5')).toContain('var(--rating-perfect)')
     // On the four, Easy is the blue key and Correct a plain one.
@@ -104,12 +119,12 @@ describe('調和 — the harmony rules (plan 174)', () => {
 
   it('一族: the line pigments are one lightness in each theme', () => {
     // 山吹 is the metal and stays it; 鶯 is no longer a line.
-    const lines = Object.keys(DARK).filter(k => k.startsWith('line-') && !['line-jisho', 'line-douga'].includes(k))
+    const lines = Object.keys(DARK).filter(k => k.startsWith('line-') && !['line-jisho', 'line-douga', 'line-grade', 'line-block'].includes(k))
     expect(lines.length).toBe(14)
     for (const k of lines) {
       const d = oklch(DARK[k])
       const l = oklch(LIGHT[k])
-      expect(Math.abs(d.L - 0.56), `${k} dark ${DARK[k]}`).toBeLessThan(0.015)
+      expect(Math.abs(d.L - 0.68), `${k} dark ${DARK[k]}`).toBeLessThan(0.015)
       expect(Math.abs(l.L - 0.48), `${k} light ${LIGHT[k]}`).toBeLessThan(0.015)
       expect(d.C, k).toBeLessThan(0.15)
     }

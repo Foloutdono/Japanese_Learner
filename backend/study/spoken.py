@@ -1,5 +1,5 @@
 """
-読 — the voice reads what the page prints (plan 371).
+読 — the voice reads what the page prints (plan 373).
 
 A line has one reading, the page's: its furigana, which is the hand's where
 a bank writes the kana itself (会話, 書取) and the app's own reader's

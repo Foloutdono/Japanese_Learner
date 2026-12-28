@@ -100,7 +100,9 @@ describe('the rail', () => {
 
   it('counts a place as a door the rail already has', () => {
     for (const p of getDeskPlaces(t)) expect(onDeskRail(p.path), p.path).toBe(true)
-    expect(onDeskRail('/learn/vocab')).toBe(true)
+    // A gate's station stood under it in the rail until plan 370.
+    expect(onDeskRail('/learn')).toBe(true)
+    expect(onDeskRail('/learn/vocab')).toBe(false)
     expect(onDeskRail('/learn/vocab/themes')).toBe(false)
     // The duels' hall is a gate on the desk (plan 279); its pages are not.
     expect(onDeskRail('/profile/duels')).toBe(true)

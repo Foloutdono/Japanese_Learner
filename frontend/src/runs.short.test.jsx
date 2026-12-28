@@ -4,16 +4,13 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import './index.css'
 
-// ── 低 — a run on a laptop's short window (plan 169) ───────────────
+// ── 低 — a run on a laptop's short window (plans 169, 370) ─────────
 // The short lane is 1280×600: a 720p laptop panel less the browser's
-// tabs and address bar. On three panels (plan 126) the card gave down
-// to what the choices and the tiles left, which on this window was
-// nothing -- a 37px strip with its word printed over the first three
-// choices -- and the reading an answer opens ran over the rows under it
-// even at 800. The choices are an answer sheet two by two now, the card
-// holds its content, the rhythm closes a rung, and the tiles hold the
-// column's floor over choices. The drills set their card beside them.
-// The mock exam's booklet page (plan 200) keeps its foot above the bar.
+// tabs and address bar. The card's page is as tall as the window less the
+// head and the foot, and what is on it is whole: the choices an answer
+// sheet two by two, a drill's boxes or its board beside the prompt, the
+// ratings under the page in the window. The mock exam's booklet page
+// (plan 200) keeps its foot above the bar.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()),
@@ -34,7 +31,6 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { StudyStage } = await import('./components/study/StudyStage')
 const { SessionPanel } = await import('./components/study/SessionPanel')
-const { CardPanel } = await import('./components/study/CardPanel')
 const { MCQGrid, CharDisplay, InlineReveal } = await import('./components/study/QuizComponents')
 const { CardTransition } = await import('./components/study/CardTransition')
 const { default: PromptCard } = await import('./components/study/PromptCard')
@@ -64,14 +60,14 @@ beforeEach(() => {
   startTally('kanji:N5:f2b')
 })
 
-function Stage({ panel = <CardPanel card={CARD} remaining={19} />, children }) {
+function Stage({ keys, children }) {
   return (
     <LangProvider>
       <MemoryRouter>
         <StudyStage
           where="Kanji N5" onLeave={() => {}} leaveLabel="Kanji" pass={false}
           records side={<SessionPanel />} sideLabel="La fiche"
-          panel={panel} progress={{ total: 24, new: 20, learning: 3, mastered: 1 }} remaining={19}
+          card={CARD} keys={keys} progress={{ total: 24, new: 20, learning: 3, mastered: 1 }} remaining={19}
         >
           {children}
         </StudyStage>
@@ -99,7 +95,7 @@ function McqRun({ answered = false }) {
 }
 
 describe('a card run\'s choices on a short window', () => {
-  it('stands the four choices two by two, the card whole over them and the tiles in the window', async () => {
+  it('stands the four choices two by two, the card whole over them, all on one page in the window', async () => {
     await render(<McqRun />)
     await settle()
     const rows = $$('.mcq-row').map(r => r.getBoundingClientRect())
@@ -112,12 +108,15 @@ describe('a card run\'s choices on a short window', () => {
     const card = $('.quiz-card-stage .prompt-card')
     expect(card.scrollHeight).toBeLessThanOrEqual(card.clientHeight + 1)
     expect(box('.quiz-card-stage').bottom).toBeLessThanOrEqual(box('.mcq-list').top)
-    expect(box('.mcq-list').bottom).toBeLessThanOrEqual(box('.rating-bar').top)
-    // Everything in the column, the column not scrolled.
+    // Nothing to rate yet, so no key.
+    expect($('.rating-bar')).toBeNull()
+    // Everything on the page, the page not scrolled.
     const stage = $('.stage')
     expect(stage.scrollHeight).toBeLessThanOrEqual(stage.clientHeight + 1)
-    expect(box('.stage__head').top).toBeGreaterThanOrEqual(0)
-    expect(box('.rating-bar').bottom).toBeLessThanOrEqual(window.innerHeight)
+    expect(box('.mcq-list').bottom).toBeLessThanOrEqual(box('.stage').bottom)
+    expect(box('.desk-runhead').top).toBeGreaterThanOrEqual(0)
+    expect(box('.desk-runhead').bottom).toBeLessThanOrEqual(box('.stage').top + 1)
+    expect(box('.desk-run__foot').bottom).toBeLessThanOrEqual(window.innerHeight + 1)
   })
 
   it('keeps the card off the choices when the answer opens its readings', async () => {
@@ -129,27 +128,26 @@ describe('a card run\'s choices on a short window', () => {
     // The two unused cells keep their place, unseen.
     expect($$('.mcq-row--filler')).toHaveLength(2)
     expect(getComputedStyle($('.mcq-row--filler')).visibility).toBe('hidden')
-    // The tiles stand in the window whatever the column holds.
-    const tiles = box('.rating-bar')
+    // The keys stand under the page, in the window, whatever it holds.
+    const tiles = box('.desk-run__foot .rating-bar')
     expect(tiles.bottom).toBeLessThanOrEqual(window.innerHeight)
-    expect(tiles.top).toBeGreaterThanOrEqual(box('.stage').top)
+    expect(tiles.top).toBeGreaterThanOrEqual(box('.stage').bottom)
   })
 
-  it('holds the run\'s figures and the card panel whole in the left column', async () => {
+  it('says the run in one line of its head, nothing cut', async () => {
     await render(<McqRun />)
     await settle()
-    const left = $('.desk-run__left')
-    expect(left.scrollHeight).toBeLessThanOrEqual(left.clientHeight + 1)
-    // The rhythm's sumi foot is on screen.
-    expect(box('.desk-rhythm').bottom).toBeLessThanOrEqual(window.innerHeight)
+    const head = $('.desk-runhead__run')
+    expect(head.scrollWidth).toBeLessThanOrEqual(head.clientWidth + 1)
+    expect($('.desk-runhead__line').textContent).toMatch(/20.*3.*1/)
   })
 })
 
 describe('a drill on a short window', () => {
-  it('sets the readings drill\'s boxes beside its kanji, Valider and the tiles in the window', async () => {
+  it('sets the readings drill\'s boxes beside its kanji, Valider on the page', async () => {
     const READINGS = { on: [{ reading: 'シュ', display: 'シュ' }], kun: [{ reading: 'ぬし', display: 'ぬし' }] }
     await render(
-      <Stage panel={<CardPanel card={CARD} remaining={19} keys="readings" />}>
+      <Stage keys="readings">
         <CardTransition className="specimen-card-stage" cardKey="k">
           <PromptCard foot={{ left: 'N4 漢字', right: 'Lectures' }}><CharDisplay char="主" size={100} /></PromptCard>
         </CardTransition>
@@ -162,7 +160,7 @@ describe('a drill on a short window', () => {
     const drill = box('.readings-input')
     expect(drill.left).toBeGreaterThanOrEqual(card.right)
     expect(Math.round(drill.top)).toBe(Math.round(card.top))
-    expect(box('.readings-input__submit').bottom).toBeLessThanOrEqual(box('.rating-bar').top)
+    expect(box('.readings-input__submit').bottom).toBeLessThanOrEqual(box('.stage').bottom)
     const stage = $('.stage')
     expect(stage.scrollHeight).toBeLessThanOrEqual(stage.clientHeight + 1)
   })
@@ -182,7 +180,7 @@ describe('a drill on a short window', () => {
     const board = box('.drawing-quiz')
     expect(board.left).toBeGreaterThanOrEqual(prompt.right)
     expect(box('canvas').height).toBeGreaterThanOrEqual(160)
-    expect(box('.drawing-quiz').bottom).toBeLessThanOrEqual(box('.rating-bar').top)
+    expect(box('.drawing-quiz').bottom).toBeLessThanOrEqual(box('.stage').bottom)
     const stage = $('.stage')
     expect(stage.scrollHeight).toBeLessThanOrEqual(stage.clientHeight + 1)
   })

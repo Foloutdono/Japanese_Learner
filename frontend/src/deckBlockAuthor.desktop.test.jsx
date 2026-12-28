@@ -21,7 +21,7 @@ vi.mock('./lib/api', () => ({
   apiFetch: vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) })),
   apiJson: vi.fn(async (path, _s, opts = {}) => {
     if (opts.method) posts.push([opts.method, path, opts.body])
-    if (path === '/api/decks/library/7') return DECK
+    if (path.split('?')[0] === '/api/decks/library/7') return DECK
     return { status: 'blocked' }
   }),
   apiJsonWithTimeout: vi.fn(async () => ({})),

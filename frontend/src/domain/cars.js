@@ -7,8 +7,11 @@
 
 // A car's narrowest: under it, a row takes one car fewer. The cars'
 // gap is the grid's (--sp-5). Two to a row at the least, so even the
-// desk's narrowest page keeps a train.
-const CAR_MIN = 200
+// desk's narrowest page keeps a train. Under this a question of the gap
+// drill with two rivals ran past its well at the smallest rung (plan 370:
+// the slim rail widened the page, and seven cars stood four to a row on a
+// laptop).
+const CAR_MIN = 262
 const CAR_GAP = 16
 
 /**

@@ -7,31 +7,21 @@ import { useDeskEntry } from '../../stores/deskEntry'
 import { DictionaryLookupBody } from '../dictionary/DictionaryDetail'
 import { RunPanelsContext } from './runPanels'
 
-// ── 机 — the card's details, beside the card (plans 114, 126) ────────
-// The right of a run on the desk's panels (plan 126) is the card's
-// details, and before the reveal there are none to show: the entry is
-// the answer. So the column is sealed — one panel with a ? and nothing
-// else — until the reveal docks the revealed card's dictionary entry
-// (stores/deskEntry), which then stands in its band layout
-// (DictionaryLookupBody's `band`): the top panel the card and the
-// learner's own figures, the bottom the dictionary alone, the stroke
-// sheet growing into what the senses and the words leave. Its doors
-// open into the same column (the lookup's own stack), and the next card
-// seals it again.
+// ── 机 — the page beside the card (plans 114, 126, 370) ──────────────
+// What is read once a card is answered: its dictionary entry, docked by the
+// reveal (stores/deskEntry). Before that there is nothing to show, since
+// the entry is the answer, and the page is sealed: the frame keeps the card
+// alone in the middle of the window (StudyStage) and opens the two when the
+// entry comes. It opens on the answer in the card's own words, printed on
+// the frame the card turns and never waited for, and the entry follows
+// under it (DictionaryLookupBody's `head`). Its doors open in the same page
+// (the lookup's own stack), and the next card seals it again.
 //
-// At the run's end (`done`) no card is coming: the column lists the
-// cards that went badly (stores/runTally's tallyMisses, the last rating
-// of each below good), as chips, each opening its entry here, as plan
-// 115 drew it. Today passes `misses={false}`: its lanes are other
-// sections' decks, and its column is not the place to reopen them.
-//
-// This run's figures and the deck's composition are the left column's
-// (components/study/RunPanel.jsx) since plan 126; they stood here
-// until plan 124 moved them to the floor. A browse (components/study/
-// ReviewDeck.jsx) and the first ride rate nothing and stand no panels
-// (RunPanelsContext): their column is the entry alone, in the plate's
-// own layout, and before the reveal the note that says the entry will
-// open there.
+// At the run's end (`done`) no card is coming: the page lists the cards
+// that went badly (stores/runTally's tallyMisses, the last rating of each
+// below good), as chips, each opening its entry here, as plan 115 drew it.
+// Today passes `misses={false}`: its lanes are other sections' decks, and
+// its page is not the place to reopen them.
 //
 // Rendered by a run as StudyStage's `side`, which draws it only on the
 // desk; a phone never mounts it and never fetches for it.
@@ -43,9 +33,6 @@ export function SessionPanel({ done = false, misses = true }) {
   const missed = done && misses ? tallyMisses(tally) : []
   const [openKey, setOpenKey] = useState(null)
   const opened = missed.find(m => m.key === openKey) ?? null
-  // The run's panels stand the entry in its band; the browse, which
-  // passes no records and so stands no panels, keeps the plate's own
-  // layout in its 360px column.
   const entry = done ? opened : docked
 
   // Esc closes an open miss before it leaves the run (plan 123).
@@ -96,10 +83,11 @@ export function SessionPanel({ done = false, misses = true }) {
             exact
             escBack
             band={panels && !done}
+            head={done ? null : entry.head}
           />
         </section>
       ) : done ? null : panels ? (
-        <SealedPanel label={t.deskSealed} />
+        <SealedPanel />
       ) : (
         <p className="desk-run__note">{t.deskEntryWait}</p>
       )}
@@ -107,13 +95,10 @@ export function SessionPanel({ done = false, misses = true }) {
   )
 }
 
-// The details, sealed (plan 126): one panel, a ?, nothing else -- what
-// would stand here is the answer. The practice runs seal their
+// Sealed (plans 126, 370): what would stand here is the answer, so the page
+// is not there: this is the mark the frame's styles read to keep the card
+// alone and closed (index.css, 見開き). The practice runs seal their
 // breakdown the same way until the grade (plan 129, BreakdownSide).
-export function SealedPanel({ label }) {
-  return (
-    <section className="desk-sealed" aria-label={label}>
-      <span className="desk-sealed__mark" aria-hidden="true">?</span>
-    </section>
-  )
+export function SealedPanel() {
+  return <div className="desk-sealed" hidden />
 }

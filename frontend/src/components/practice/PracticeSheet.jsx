@@ -170,8 +170,8 @@ function Go({ what, onClick }) {
 }
 
 /** How a record went: the share right, or, where the platform times its
- *  answers (Speaking, plan 369), the wait before the learner spoke, or,
- *  where it follows a voice (shadowing, plan 370), how closely. */
+ *  answers (Speaking, plan 371), the wait before the learner spoke, or,
+ *  where it follows a voice (shadowing, plan 372), how closely. */
 function wentLine(t, rec) {
   if (!rec) return null
   if (rec.match != null) return t.shadowFollowed(rec.match)

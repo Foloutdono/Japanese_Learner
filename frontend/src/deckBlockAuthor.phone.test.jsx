@@ -35,12 +35,12 @@ vi.mock('./lib/api', () => ({
     if (opts.method) posts.push([opts.method, path, opts.body])
     if (path === '/api/decks/structures') return json({ structures: STRUCTURES })
     if (path === '/api/decks/7') return json(followed)
-    if (path === '/api/decks/7/cards') return json({ cards: PREVIEW.map(c => ({ ...c, origin: 'custom', state: 'new', fields: { front: c.front, back: c.back } })) })
+    if (path.split('?')[0] === '/api/decks/7/cards') return json({ cards: PREVIEW.map(c => ({ ...c, origin: 'custom', state: 'new', fields: { front: c.front, back: c.back } })) })
     return json({})
   }),
   apiJson: vi.fn(async (path, _s, opts = {}) => {
     if (opts.method) posts.push([opts.method, path, opts.body])
-    if (path === '/api/decks/library/7') return deck
+    if (path.split('?')[0] === '/api/decks/library/7') return deck
     if (path === '/api/pvp/blocks') return blockAnswer()
     return {}
   }),

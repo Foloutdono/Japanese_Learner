@@ -41,9 +41,9 @@ describe('the wide lane', () => {
 
 describe('the screen column on a laptop', () => {
   // The desk's canvas is --desk-board-w (1240, plan 114), where the
-  // phone's column stopped at --board-w (1040): at 1440 the rail leaves
-  // less than that, so the screen takes all of it.
-  it('takes what the rail leaves, up to --desk-board-w', async () => {
+  // phone's column stopped at --board-w (1040). The slim rail (plan 370)
+  // leaves more than that at 1440, so the page stands in the middle of it.
+  it('is --desk-board-w at most, in the middle of what the rail leaves', async () => {
     await render(
       <LangProvider>
         <MemoryRouter initialEntries={['/learn']}>
@@ -66,8 +66,7 @@ describe('the screen column on a laptop', () => {
     // frame's, not the window's.
     const right = document.querySelector('.phone').getBoundingClientRect().right - content.right
     expect(Math.abs(left - right)).toBeLessThanOrEqual(1)
-    // Under the cap, so no margin at all: rail to frame edge.
-    expect(content.width).toBeGreaterThan(1040)
-    expect(left).toBeLessThanOrEqual(1)
+    expect(content.width).toBe(1240)
+    expect(left).toBeGreaterThan(0)
   })
 })

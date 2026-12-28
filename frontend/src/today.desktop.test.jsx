@@ -7,11 +7,11 @@ import { contentBox } from './testing/contentBox'
 import './index.css'
 
 // ── 机 — Today on a laptop (plan 199) ────────────────────────────
-// The owner's pick A2 of the canvas "Tsuji — Today at a glance": the
-// dial on a panel that takes the width, and beside it a column of what
-// the services sheet holds on a phone, open, over the day's figures.
-// Plan 114 stood the pass's strip and its back there; the rail's pass
-// is the journey's on the desk, and its stub opens the status sheet.
+// The print across the whole window, the dial on it over the gate, and
+// beside them one panel (plan 370, the owner's pick A of the canvas "Tsuji:
+// the computer version, redrawn"): what the services sheet holds on a
+// phone, its lines the dial's own legend, over the days ahead. The rail's
+// pass is the journey's on the desk, and opens the status sheet.
 // The wide desk is today.wide.test.jsx's, and a phone keeps its own
 // gate (deskfree.phone.test.jsx).
 
@@ -121,79 +121,31 @@ describe('Today on a laptop', () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
   })
 
-  // The lines' key, named, at the desk's tightest: four lines across
-  // left the fourth alone on a second row. Two across, every line paired
-  // and inside the panel.
-  it('keys four lines two across inside the dial\'s panel, none alone on a row', async () => {
-    const lanes = TODAY.lanes
-    TODAY.lanes = [
-      lane('kana', 'hiragana_basic', 'kana.flashcard.f2b', 8),
-      lane('vocab', 'N5', 'vocab.flashcard.f2b', 158),
-      lane('kanji', 'N5', 'kanji.flashcard.f2b', 86),
-      lane('grammar', 'N5', 'grammar.ladder', 14),
-    ]
-    try {
-      await mount()
-      await settle()
-      const hero = document.querySelector('.tdy-desk__hero').getBoundingClientRect()
-      const keys = [...document.querySelectorAll('.tdy-desk__keys .tdy-key--lines .tdy-key__item')]
-      expect(keys).toHaveLength(4)
-      const rows = new Map()
-      for (const k of keys) {
-        const r = k.getBoundingClientRect()
-        expect(r.left).toBeGreaterThanOrEqual(hero.left)
-        expect(r.right).toBeLessThanOrEqual(hero.right)
-        const top = Math.round(r.top)
-        rows.set(top, (rows.get(top) ?? 0) + 1)
-      }
-      expect([...rows.values()]).toEqual([2, 2])
-    } finally {
-      TODAY.lanes = lanes
-    }
+  // The panel's lines are the dial's legend (plan 370): nothing under the
+  // dial says them again, in words or in colour.
+  it('keys no line under the dial', async () => {
+    await mount()
+    await settle()
+    expect(document.querySelector('.tdy-desk__keys .tdy-key--lines')).toBeNull()
+    expect(document.querySelectorAll('.tdy-desk .tdy-line')).toHaveLength(2)
   })
 
-  // The missions' pill had a place of its own on the print, and a legend
-  // of taller rows (Dream lake's) or of three of them (a fifth line) ran
-  // into it: it follows the legend, in its column.
-  it.each(['station', 'dream'])('keeps the missions\' pill clear of a legend of three rows, and the slip clear of the board (%s, plan 360)', async skin => {
-    const lanes = TODAY.lanes
-    TODAY.lanes = [
-      lane('kana', 'hiragana_basic', 'kana.flashcard.f2b', 8),
-      lane('vocab', 'N5', 'vocab.flashcard.f2b', 158),
-      lane('kanji', 'N5', 'kanji.flashcard.f2b', 86),
-      lane('grammar', 'N5', 'grammar.ladder', 14),
-      { ...lane('personal', '3', 'vocab.flashcard.f2b', 11), kind: 'personal', deck_id: 3, deck_name: 'Mots du bureau' },
-    ]
+  // The missions' pill follows the minutes in one column over the gate, and
+  // the day's slip hangs clear of the panel, in either style.
+  it.each(['station', 'dream'])('keeps the missions\' pill between the dial and the gate, and the slip clear of the panel (%s, plan 360)', async skin => {
     seedMissions(missionsFixture())
     if (skin === 'dream') document.documentElement.dataset.skin = 'dream'
     try {
       await mount()
       await settle()
-      const legend = document.querySelector('.tdy-desk__keys .tdy-key--lines').getBoundingClientRect()
-      const pill = document.querySelector('.tdy-desk .msn-pill').getBoundingClientRect()
-      expect(document.querySelectorAll('.tdy-desk__keys .tdy-key--lines .tdy-key__item')).toHaveLength(5)
-      expect(pill.top - legend.bottom).toBeGreaterThanOrEqual(8)
-      expect(pill.bottom).toBeLessThan(document.querySelector('.tdy-desk__go .btn-depart').getBoundingClientRect().top)
-      const slip = document.querySelector('.tpr-title').getBoundingClientRect()
-      expect(slip.right).toBeLessThan(document.querySelector('.tdy-desk__panel').getBoundingClientRect().left)
+      const box = sel => document.querySelector(sel).getBoundingClientRect()
+      const pill = box('.tdy-desk .msn-pill')
+      expect(pill.top).toBeGreaterThan(box('.tdy-desk .tdy-dial__gate').bottom)
+      expect(pill.bottom).toBeLessThan(box('.tdy-desk__go .btn-depart').top)
+      expect(box('.tpr-title').right).toBeLessThan(box('.tdy-desk__panel').left)
     } finally {
-      TODAY.lanes = lanes
       forgetMissions()
       delete document.documentElement.dataset.skin
-    }
-  })
-
-  it('keys a lone line on the panel\'s axis', async () => {
-    const lanes = TODAY.lanes
-    TODAY.lanes = [lane('vocab', 'N5', 'vocab.flashcard.f2b', 30)]
-    try {
-      await mount()
-      await settle()
-      const hero = document.querySelector('.tdy-desk__hero').getBoundingClientRect()
-      const key = document.querySelector('.tdy-desk__keys .tdy-key--lines .tdy-key__item').getBoundingClientRect()
-      expect(Math.abs(key.left + key.width / 2 - (hero.left + hero.width / 2))).toBeLessThan(2)
-    } finally {
-      TODAY.lanes = lanes
     }
   })
 
@@ -204,6 +156,7 @@ describe('Today on a laptop', () => {
     const lanes = TODAY.lanes
     TODAY.lanes = ['N5', 'N4', 'N3', 'N2'].flatMap(d => [
       lane('vocab', d, 'vocab.flashcard.f2b', 5), lane('kanji', d, 'kanji.flashcard.f2b', 5),
+      lane('vocab', d, 'vocab.word_reading', 5), lane('kanji', d, 'kanji.readings', 5),
     ])
     await page.viewport(1100, 650)
     try {
@@ -214,7 +167,7 @@ describe('Today on a laptop', () => {
       expect(document.querySelector('.tdy-desk .tdy-dial__gate').getBoundingClientRect().bottom).toBeLessThanOrEqual(go.top)
       // The modes closed, the column fits; opened, it scrolls on its own.
       const col = document.querySelector('.tdy-desk__col')
-      expect(col.scrollHeight).toBeLessThanOrEqual(col.clientHeight)
+      expect(col.scrollHeight).toBeLessThanOrEqual(col.clientHeight + 1)
       for (const more of document.querySelectorAll('.tdy-desk .tdy-line__more')) more.click()
       await settle(60)
       expect(col.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight)
@@ -269,48 +222,39 @@ describe('Today\'s journey, called and finished', () => {
   })
 })
 
-// ── 時間割 (plan 181) — what is next on the agenda, in the day ──
-describe('the agenda in the day\'s figures', () => {
+// ── 時間割 (plan 181) — what is next on the agenda, under the week ──
+// One line of what else the day holds (DayNotes, plan 370): the agenda's
+// next block is a door in it.
+describe('the agenda under the week', () => {
   afterEach(() => { agenda.blocks = []; vi.useRealTimers() })
-
-  it('stands the block under way as a door to the agenda, inside the column', async () => {
+  const note = () => document.querySelector('.desk-bd__notes a')
+  const at = async (...when) => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 9, 7, 10, 0))
+    vi.setSystemTime(new Date(...when))
     agenda.blocks = WEEK
     await mount()
     await settle()
-    const cell = document.querySelector('.tdy-desk__day .tdy-day__cell--door')
-    expect(cell).not.toBeNull()
-    expect(cell.getAttribute('href')).toMatch(/agenda/)
-    expect(cell.querySelector('.tdy-day__fig').textContent).toBe('En cours')
-    expect(cell.querySelector('.tdy-day__what').textContent).toMatch(/Kanji/)
-    // The cell stays inside the column.
+  }
+
+  it('stands the block under way as a door to the agenda, inside the panel', async () => {
+    await at(2026, 9, 7, 10, 0)
+    expect(note().getAttribute('href')).toMatch(/agenda/)
+    expect(note().textContent).toMatch(/En cours/)
+    expect(note().textContent).toMatch(/Kanji/)
     const s = contentBox(document.querySelector('.tdy-desk__col'))
-    const c = cell.getBoundingClientRect()
+    const c = note().getBoundingClientRect()
     expect(c.left).toBeGreaterThanOrEqual(s.left)
     expect(c.right).toBeLessThanOrEqual(s.right)
   })
 
-  // The strip's cells are narrow at a laptop's column: a block on
-  // another day says the day as its figure, the hour beside the subject.
-  it('says a block tomorrow by its day, the hour beside its subject', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 9, 7, 20, 0))
-    agenda.blocks = WEEK
-    await mount()
-    await settle()
-    const cell = document.querySelector('.tdy-desk__day .tdy-day__cell--door')
-    expect(cell.querySelector('.tdy-day__fig').textContent).toBe('Demain')
-    expect(cell.querySelector('.tdy-day__what').textContent).toBe('Kanji · 9:00')
-    expect(cell.getAttribute('title')).toBe('Demain · 9:00 · Kanji')
-    for (const el of cell.querySelectorAll('.tdy-day__fig, .tdy-day__what')) {
-      expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth + 1)
-    }
+  it('says a block tomorrow by its day, its hour and its subject', async () => {
+    await at(2026, 9, 7, 20, 0)
+    expect(note().textContent.replace(/\s+/g, ' ').trim()).toBe('Demain 9:00 Kanji')
   })
 
-  it('stands nothing for a learner with no agenda', async () => {
+  it('stands nothing for a learner with nothing else in the day', async () => {
     await mount()
     await settle()
-    expect(document.querySelector('.tdy-day__cell--door')).toBeNull()
+    expect(document.querySelector('.desk-bd__notes')).toBeNull()
   })
 })

@@ -50,7 +50,7 @@ import { api } from '../origin'
 // clips thirty days. Must equal backend/study/voice_engine.VOICE_REV
 // (backend/tests/test_kana_audio.py holds the two together).
 export const VOICE_REV = 'nemo4'
-// And what the voice makes of a line (plan 371): 日本 was said ニッポン
+// And what the voice makes of a line (plan 373): 日本 was said ニッポン
 // under にほん, and a browser keeps that clip for a year. Must equal
 // backend/study/voice_engine.SAID_REV, held by the same test.
 export const SAID_REV = `${VOICE_REV}.yomi1`
@@ -462,7 +462,7 @@ export function deviceText(segments) {
 /**
  * How long the server's clip of a sentence lasts, in milliseconds, or null
  * where there is none to be had. It asks for the clip and keeps it, so a
- * run that knows its next lines asks for them ahead (plan 369's quick
+ * run that knows its next lines asks for them ahead (plan 371's quick
  * answer, whose card is up for as long as its sentence is being said).
  */
 export function sentenceLength(text) {
@@ -516,7 +516,7 @@ export function speakLine(text, who = 'reader') {
 
 const lineUrl = (text, who) => api(voicedUrl(`/api/grammar/audio?text=${encodeURIComponent(text)}&who=${who}`))
 
-/** The clip speakLine plays, to be looked at (plan 370): an AudioBuffer,
+/** The clip speakLine plays, to be looked at (plan 372): an AudioBuffer,
  *  or null where there is none to be had. Asked for and kept, so a run
  *  that knows its next line asks ahead. */
 export function lineClip(text, who = 'reader') {

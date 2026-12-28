@@ -7505,13 +7505,13 @@ Written from a survey of the app at `872a032a` with the production figures read 
 
 **Considered and left out**: a row naming the word a stuck card is mixed up with (right for too few, wrong for some: 367, "Considered and left out"); resting a stuck card for two weeks; more asks of a guest, or louder ones.
 
-## Plans 369–371 — Speaking, and the voice held to the page
+## Plans 371–373 — Speaking, and the voice held to the page
 
-**Numbers**: Speaking and its shadowing were plans 366 and 367 until the guest's card and the stuck cards merged first under those numbers (PR #715); two commits of this branch still say 366 and 367, the code says 369 and 370.
+**Numbers**: Speaking and its shadowing were plans 366 and 367 until the guest's card and the stuck cards merged first under those numbers (PR #715), then, with the readings, 369 to 371 until the station's remaster and the desk's redraw took 369 and 370 (PR #716); the commits of this branch still say so, the code says 371 to 373.
 
 | Phase | What | Status |
 |---|---|---|
-| 369 | **発話, Speaking, and 即答, the quick answer**: five short sentences said before a ring empties, three rounds (8, 5, 3 seconds); the recording never leaves the device | DONE (the owner's pick C) |
-| 370 | **復唱, shadowing**: a line said by Tsuji, then by the learner, whose melody is drawn over Tsuji's until the two meet | DONE (the owner's pick A) |
-| 371 | **読, one reading for the page and the voice**: 444 lines whose furigana was wrong, and some 1,240 of the 31,587 the engine read otherwise than the page | DONE |
+| 371 | **発話, Speaking, and 即答, the quick answer**: five short sentences said before a ring empties, three rounds (8, 5, 3 seconds); the recording never leaves the device | DONE (the owner's pick C) |
+| 372 | **復唱, shadowing**: a line said by Tsuji, then by the learner, whose melody is drawn over Tsuji's until the two meet | DONE (the owner's pick A) |
+| 373 | **読, one reading for the page and the voice**: 444 lines whose furigana was wrong, and some 1,240 of the 31,587 the engine read otherwise than the page | DONE |
 | next | 会話 out loud, 音読 reading aloud, 独話 a one-minute talk: chosen by the owner, each to be drawn first | OPEN |

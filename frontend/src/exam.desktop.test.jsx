@@ -310,7 +310,9 @@ async function mark(answers, search = '?attempt=9') {
   await render(
     <LangProvider>
       <MemoryRouter initialEntries={[{ pathname: '/practice/exam/e1/results', search, state: { summary: summaryFor(answers), exam: PAPER } }]}>
-        <Routes><Route path="/practice/exam/:examId/results" element={<ExamResult session={{}} />} /></Routes>
+        <div className="phone phone--desk"><div className="phone__content">
+          <Routes><Route path="/practice/exam/:examId/results" element={<ExamResult session={{}} />} /></Routes>
+        </div></div>
         <Probe />
       </MemoryRouter>
     </LangProvider>
@@ -338,9 +340,9 @@ describe('the exam result on the desk', () => {
     const open = $('.desk-book--res')
     expect(open.querySelector('.desk-choice--right').textContent).toContain('七時')
     expect(open.querySelector('.desk-choice--wrong').textContent).toContain('六時')
-    // No title drawn: the rail names the place.
-    expect($('.bar')).toBeNull()
-    expect($('h1.sr-only')).not.toBeNull()
+    // The page's head names the exam and the paper (plan 370).
+    expect($('.desk-head > h1.desk-head__name').textContent.length).toBeGreaterThan(0)
+    expect($('.desk-head__note').textContent.length).toBeGreaterThan(0)
   })
 
   it('walks the misses with ←/→ and a click, in place', async () => {

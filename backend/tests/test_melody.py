@@ -1,4 +1,4 @@
-"""節: the melodies shadowing draws (plan 370). The file is whole, made in the
+"""節: the melodies shadowing draws (plan 372). The file is whole, made in the
 voice the app speaks with now, and says of each kana what the voice does
 there."""
 import base64

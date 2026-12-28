@@ -1,5 +1,5 @@
 """
-節 — a line's melody, sound by sound (plan 370): when each of its sounds is
+節 — a line's melody, sound by sound (plan 372): when each of its sounds is
 said in the app's own clip, and how high.
 
 Shadowing (study/shadowing.py) draws it as a wide band over the line's
@@ -21,7 +21,7 @@ engine's. Where the two are not the same sounds, one by one (a kanji the
 engine reads another way), the learner would be shown a height under the
 wrong kana, and heard a reading the furigana denies: the line has no
 melody, and shadowing does not ask it. `build_melodies` lists them: few,
-since the voice reads what the page prints (study/spoken.py, plan 371).
+since the voice reads what the page prints (study/spoken.py, plan 373).
 """
 import json
 import math

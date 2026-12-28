@@ -1,6 +1,6 @@
 """
 The lines the voice reads otherwise than the engine would, and the clips
-that has to make again (plan 371).
+that has to make again (plan 373).
 
     python -m scripts.respoken           # what moved since the file was written
     python -m scripts.respoken --write   # and write it: datas/voice/respoken.json
