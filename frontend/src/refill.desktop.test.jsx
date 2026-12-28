@@ -90,35 +90,35 @@ beforeEach(() => {
 })
 
 describe('the refill on the desk', () => {
-  it('stands the card up out of its holder, clear of the case, and sinks it back', async () => {
+  it('steps the card out beside the rail, charges it there and takes it back', async () => {
     await mount()
     await settle(80)
     expect(document.documentElement.dataset.chrome).toBe('shell')
-    const holder = document.querySelector('.desk-holder')
-    expect(holder.classList.contains('desk-holder--refill')).toBe(true)
+    const pass = document.querySelector('.desk-pass')
+    const out = () => pass.querySelector('.desk-pass__refill')
+    expect(out()).toBeTruthy()
     // No sheet, no scrim, no strip to hang from.
     expect(document.querySelector('.sheet')).toBeNull()
     expect(document.querySelector('.refill-hang')).toBeNull()
 
-    // Standing: the whole card above the case, inside the rail, charged.
+    // Standing: the whole card inside the window, taking no pointer.
     await settle(1300)
-    const cardBox = holder.querySelector('.desk-holder__card > .pcard').getBoundingClientRect()
-    const caseBox = holder.querySelector('.desk-holder__case').getBoundingClientRect()
-    const rail = document.querySelector('.desk-rail').getBoundingClientRect()
-    expect(cardBox.bottom).toBeLessThanOrEqual(caseBox.top)
-    expect(cardBox.bottom).toBeGreaterThan(caseBox.top - px('--sp-3'))
-    expect(cardBox.left).toBeGreaterThanOrEqual(rail.left)
-    expect(cardBox.right).toBeLessThanOrEqual(rail.right)
-    expect(holder.querySelector('.refill-print__fig b').textContent).toBe('32')
-    // The case still says what it held until the card is back.
-    expect(holder.querySelector('.desk-holder__fig b').textContent).toBe('20')
+    const card = out().querySelector('.pcard').getBoundingClientRect()
+    expect(card.width).toBeGreaterThan(px('--desk-rail-w'))
+    expect(card.left).toBeGreaterThanOrEqual(0)
+    expect(card.right).toBeLessThanOrEqual(window.innerWidth)
+    expect(card.top).toBeGreaterThanOrEqual(0)
+    expect(card.bottom).toBeLessThanOrEqual(window.innerHeight)
+    expect(getComputedStyle(out()).pointerEvents).toBe('none')
+    expect(out().querySelector('.refill-print__fig b').textContent).toBe('32')
+    // The rail still says what it held until the card is back.
+    expect(pass.querySelector('.desk-pass__fig b').textContent).toBe('20')
 
-    // Back in the mouth: claimed, the case's figure moved, with a glint.
+    // Back: claimed, the figure moved, with a glint.
     await settle(REFILL_MS - 1380 + 250)
-    expect(holder.classList.contains('desk-holder--refill')).toBe(false)
-    expect(holder.querySelector('.refill-print')).toBeNull()
-    expect(holder.querySelector('.desk-holder__fig b').textContent).toBe('32')
-    expect(holder.querySelector('.desk-holder__landed')).toBeTruthy()
+    expect(out()).toBeNull()
+    expect(pass.querySelector('.desk-pass__fig b').textContent).toBe('32')
+    expect(pass.querySelector('.desk-pass__landed')).toBeTruthy()
     expect(credits.peekBalance()).toBe(32)
   })
 
@@ -126,7 +126,7 @@ describe('the refill on the desk', () => {
     server.pending = 0
     await mount()
     await settle()
-    expect(document.querySelector('.desk-holder--refill')).toBeNull()
+    expect(document.querySelector('.desk-pass__refill')).toBeNull()
     credits.openBalance()
     await settle()
     const box = document.querySelector('.sheet').getBoundingClientRect()

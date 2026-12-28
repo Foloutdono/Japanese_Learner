@@ -183,6 +183,19 @@ export function lineTotals(stats, source) {
 }
 
 /**
+ * How far into one JLPT level the learner is, in whole percent: the items
+ * the vocabulary, kanji and grammar stops of that level print, added up.
+ * Null while nobody is placed or nothing has arrived. What the desk's Learn
+ * gate says beside its name (plan 370).
+ */
+export function levelShare(stats, level) {
+  if (!level) return null
+  const decks = ['vocab', 'kanji', 'grammar'].map(source => deckItems(stats, source, level))
+  const total = decks.reduce((n, d) => n + d.total, 0)
+  return total > 0 ? Math.floor((decks.reduce((n, d) => n + d.learned, 0) / total) * 100) : null
+}
+
+/**
  * The stop you have reached, the one behind it and the one ahead —
  * what a station plate prints at its foot (plan 094,
  * components/station/LinePlate.jsx). Read off the same marks the map

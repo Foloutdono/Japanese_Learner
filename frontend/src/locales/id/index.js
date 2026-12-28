@@ -141,12 +141,14 @@ const nav = {
   gateBalance:       'kredit',
   laneWaits:         at => `menunggu hingga ${at}`,
   weekAhead:         'Tujuh hari ke depan',
+  weekTitle:         'Minggu ini',
   weekLeft:          'Sisa untuk besok',
   gateRidesFree:     'naik · gratis',
   // 一目 — Today at a glance (plan 199)
   gateModesMainName: 'Kartu utama',
   gateModesAllName:  'Semua mode',
   // 手札 — kartu baru hari ini, diambil atau dilewati (plan 362).
+  newCardsName:      'Kartu baru',
   newCardsLabel:     n => `Kartu baru hari ini: ${n}`,
   newCardsWord:      () => 'baru',
   newCardsLeave:     'Lewati untuk hari ini',
@@ -186,9 +188,7 @@ const nav = {
   gateOpensIn:       when => `Buka ${when}`,
   todayDayLabel:     'Harimu',
   todayStreakDays:   n => (n === 1 ? 'hari' : 'hari beruntun'),
-  todayStreakShort:  'beruntun',
   todayNewToday:     'baru hari ini',
-  todayNewShort:     'baru',
   todayLesson:       'bab',
   todayReviewed:     n => `${n} kartu hari ini`,
   // The same, its figure set apart on the print (plan 206).
@@ -232,7 +232,6 @@ const nav = {
   cardLevelTo:        (a, b) => `Level ${a} → ${b}`,
   cardJourney:        'Perjalanan',
   cardIssued:         (when) => `Terbit ${when}`,
-  cardOnPage:         'Di halaman',
   cardPerExercise:    '1 per latihan',
   cardNoCredit:       'Latihan tanpa kredit',
   cardNoCreditShort:  'tanpa kredit',
@@ -531,8 +530,6 @@ const quiz = {
   // The run on three panels (plan 126): the session panel, the card panel
   // (what each verdict decides, the rhythm, the keys), and the details
   // sealed before the reveal.
-  deskRemaining:       'Sisa',
-  deskCardPanel:       'Kartu ini',
   forecastIn:          span => `dalam ${span}`,
   forecastTomorrow:    'besok',
   forecastMinutes:     n => `${n} menit`,
@@ -550,25 +547,18 @@ const quiz = {
   deskKeyLeave:        'keluar dari perjalanan',
   deskKeyAddReading:   'menambah cara baca',
   deskKeyCheck:        'memeriksa',
-  deskRhythm:          'Ritme',
-  deskElapsed:         'Durasi',
-  deskPerMinute:       'Kartu / menit',
-  deskToFinish:        'Sampai selesai',
-  deskSealed:          'Entri muncul saat kartu dibuka.',
   keyEnter:            'Enter',
   keyEscape:           'Esc',
   // A percentage (the HUD's status, an exam's score, the report): French
   // sets a no-break space before the sign, English none.
   percent:             n => `${n}%`,
   deskWayUp:           'Naik satu tingkat',
+  deskStations:        'Stasiun di jalur ini',
   deskBreakdownWait:   'Rincian kalimat muncul di sini setelah kamu menilai jawabanmu.',
   // An exercise on three panels (plan 129): the run's sentences, each with
   // the grade it got, and an exercise's keys.
-  deskLinesLabel:      'Kalimat dalam perjalanan ini',
-  deskLinesRated:      'Kalimat',
-  deskQuestionsRated:  'Soal',
-  deskPerMinuteLines:  'Kalimat / menit',
-  deskAnswered:        'Dijawab',
+  deskLinesRated:      () => 'kalimat',
+  deskQuestionsRated:  () => 'soal',
   deskKeyCheckNext:    'memeriksa, lalu lanjut',
   deskKeyRate:         'menilai jawabanmu',
   deskKeyListen:       'memutar kalimat',
@@ -748,6 +738,12 @@ const quiz = {
   runMoreCard:       'Kartu ini',
   runMoreReport:     'Laporkan kesalahan',
   runMoreWriting:    'Tulis kanji yang salah',
+  // The desk's run (plan 370): its head's figures, the turn, a card's record.
+  runOf:             n => `dari ${n}`,
+  runRight:          'benar',
+  runMinutesLeft:    n => `kira-kira ${n} menit lagi`,
+  runTurn:           'Balik kartunya',
+  runSeen:           (n, right) => `Sudah ${n} kali, ${right} benar`,
   // The translation's hint key: shows the grammar point to use.
   hintPoint:         'Petunjuk',
   yourDrawing:       'Gambarmu',
@@ -786,6 +782,7 @@ const stats = {
   statistics:        'Statistik',
   // ── 本日の運行 — the daily queue (screens/TodayScreen) ──────
   todayTitle:         'Perjalanan hari ini',
+  tonightTitle:       'Perjalanan malam ini',
   todayDesc:          'Semua yang perlu diulang, dari setiap bagian, dalam satu antrean.',
   todayBoard:         'Hari Ini',
   todayPickHint:      'Pilih yang akan diulang',
@@ -1064,7 +1061,6 @@ const stats = {
     ltd:     'Kilat',
     review:  'Pengulangan',
   },
-  decksRowMeta:       (decks, cards) => `${decks} dek · ${cards} kartu`,
   deckMore:           'Lainnya',
   deleteDeck:         'Hapus dek',
   cardsCount:         n => `${n} kartu`,
@@ -1752,7 +1748,7 @@ const conversationMode = {
   cvsClearSearch:      'Hapus pencarian',
   cvsRecordAria:       (right, done) => `${right} dari ${done} jawaban benar`,
   cvsLeave:            'Adegan',
-  cvsRepliesRated:     'Jawaban',
+  cvsRepliesRated:     () => 'jawaban',
   cvsStart:            'Mulai',
   cvsGoal:             'Misimu',
   cvsRouteAria:        (place, n, total) => `${place}, jawaban ${n} dari ${total}`,
@@ -1908,10 +1904,6 @@ const dictionary = {
   mapNow: 'sekarang',
   mapDone: 'selesai',
   mapAfter: days => `+${days} hr`,
-  // 198 — what each rating does to the point, on the walk (CardPanel)
-  mapOutsAria: 'Efek tiap penilaian',
-  mapOutMove: move => ({ stay: 'coba lagi', next: 'anak tangga berikutnya', back: 'kambuh', hold: 'tetap dikuasai' })[move],
-  mapOutRow: (verdicts, move, when) => `${verdicts}: ${move}, ${when}`,
   mapSealed: 'namanya terungkap bersama jawaban',
   tourUsageHead: 'Masih ada lagi!',
   tourQuizCount: (n, total) => `Soal ${n} dari ${total}`,
@@ -2153,10 +2145,15 @@ const profile = {
   // ── 定期入れ — the pass-holder profile ──
   retention:         'Retensi',
   daysStamped:       'Dicap',
+  // 机 — the learner's page on the desk (plan 370)
+  selfStreak:        () => 'hari beruntun',
+  selfReviews:       () => 'pengulangan',
+  selfKept:          'diingat',
+  selfLines:         'Sejauh ini kamu melaju',
+  selfRecap:         'Bagikan rekapku',
   ranking:           'Peringkat',
   periodWeek:        'Minggu ini',
   periodAll:         'Sepanjang masa',
-  rankColumn:        'Peringkat',
   // ── 番付 — the whole board (plan 262) ──
   periodDivision:    'Divisi',
   // The whole board's three tabs, short enough for a phone's width.
@@ -2336,7 +2333,7 @@ const decks = {
   createDeck:        'Buat dek',
   deckNamePlaceholder: 'Nama dek…',
   noDecks:           'Belum ada dek.',
-  createFirstDeck:   'Buat dek pertamamu di atas.',
+  createFirstDeck:   'Buat dek pertamamu.',
   // The shelf's own index — a search field and a row of type filters
   // (DecksScreen.jsx), modelled on the dictionary's console. `{n}` is
   // the count that survived both filters, following the same
@@ -2516,9 +2513,6 @@ const decks = {
   libraryBy:             name => `oleh ${name}`,
   // The shelf and the library beside the lines on the desk, and the
   // library's three sections (plan 132).
-  gateShelfEmpty:        'Tidak ada dek di rakmu.',
-  gateShelfEmptyHint:    'Buat dekmu sendiri atau ikuti satu dari pustaka: kartunya diulang bersama yang lain.',
-  gateDeckPublished:     'diterbitkan',
   librarySeeCards:       n => (n === 1 ? 'Lihat kartunya' : `Lihat ${n} kartu`),
   libraryFeatured:       'Unggulan',
   libraryFeaturedWhen:   'minggu ini',
@@ -3094,7 +3088,7 @@ const guide = {
   guidePracticePlateDesk: 'Mode latihan, dan apa yang dimintanya darimu di levelmu. Klik untuk membukanya.',
   guideDictEntryDesk: 'Entri, terbuka di samping daftar. ← dan → untuk menelusuri daftar.',
   // 机 (plan 248): on the desk the stamp book's figures open the profile's record.
-  guideProfileRecordsDesk: 'Angka-angkamu: runtunanmu dan yang terpanjang, hari yang berstempel, total pengulangan, yang kamu ingat, rekor jawaban benar beruntun.',
+  guideProfileRecordsDesk: 'Angka-angkamu: runtunanmu, total pengulangan, yang kamu ingat, rekor jawaban benar beruntun.',
   // Settings, the two ways back.
   settingsFirstRide: 'Perjalanan pertama',
   settingsRideAgain: 'Ulangi perjalanan uji coba',
@@ -3168,6 +3162,26 @@ const onboarding = {
   practicePct: pct => `${pct}%`,
   practiceAllPapers: 'Semua paket soal',
   practiceAllScenes: 'Semua adegan',
+  // The desk's gate (plan 370): its head, the open leaf's way to its station.
+  practiceHeadNote: 'Pakai apa yang sudah kamu pelajari',
+  practiceMore: 'Pilihan lain',
+  practiceMission: 'Misi hari ini',
+  // A platform's name on its leaf, one word where it can be: a closed leaf
+  // is a hundred pixels wide.
+  practiceLeaf: {
+    reading: 'Membaca', comprehension: 'Pemahaman', dictation: 'Dikte', translation: 'Terjemahan',
+    composition: 'Karangan', conversation: 'Percakapan', drill: 'Menulis', exam: 'Tryout',
+  },
+  practiceLeafSay: {
+    reading: 'Satu kalimat, dibaca sebelum tertutup waktu',
+    comprehension: 'Teks pendek, lalu pertanyaannya',
+    dictation: 'Dengar dua kali, lalu tulis yang kamu dengar',
+    translation: 'Satu kalimat untuk diucapkan dalam bahasa Jepang',
+    composition: 'Satu pola tata bahasa untuk dipakai dalam kalimat',
+    conversation: 'Seseorang bicara kepadamu, dan kamu menjawab',
+    drill: 'Satu kanji dijiplak, lalu ditulis dari ingatan',
+    exam: 'Satu bagian ujian dalam format JLPT',
+  },
   // The phone's Learn gate (plan 291): the sheet a line raises, a page
   // a line -- the stop and the mode chosen before departing -- and the
   // shelf of decks under the lines.
@@ -3175,6 +3189,11 @@ const onboarding = {
   learnStop: 'Perhentian',
   learnMode: 'Mode',
   learnAllDecks: n => `Semua dekku (${n})`,
+  // The Learn gate on the desk (plan 370).
+  learnHeadAt: (level, share) => `${level}, ${share} perjalanan`,
+  learnNoDecks: 'Belum ada',
+  learnLibrarySay: 'Dek yang dibagikan pelajar lain',
+  learnSearch: 'Cari kata atau kanji',
   // ── A practice station, on the desk (plan 159) ────────────────
   // The source as a switch at the list's head (the JLPT grades, word
   // frequency, your own cards), then the open stop's page: what the
@@ -3730,7 +3749,6 @@ const reviewPlan = {
   cbHide: 'Sembunyikan untuk hari ini',
   todayCatchupDay: 'hari pemulihan',
   todayCatchupGentle: 'per hari untuk pemulihan',
-  todayCatchupShort: 'pemulihan',
   todayHeld: 'Menunggu',
   todayHeldGo: 'Ulangi',
   todayBonus: 'Mode lain',

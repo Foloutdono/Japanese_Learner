@@ -5,10 +5,11 @@ import { LangProvider } from './LangContext'
 import './index.css'
 
 // ── 机 — the gates laid out for the width (plan 113) ────────────
-// At the desk's tightest (1100, the rail taking 256 of it) Learn stands
-// its four lines in one column beside the shelf (plan 132), and Today
-// sets the strip beside the fare gate. Practice stands its painted
-// platform since plan 244 (screens/PracticeScreen.desktop.test.jsx).
+// Learn stands its four lines as the leaves of one folding screen (屏風,
+// plan 370: the owner's pick A of the canvas "Tsuji: the computer version,
+// redrawn"), the decks and the library one line under it. Practice stands
+// its eight platforms the same way (screens/PracticeScreen.desktop.test.jsx)
+// and Today is today.desktop.test.jsx.
 // The phone's own column (layout.phone.test, PracticeScreen.phone.test)
 // does not move.
 
@@ -37,9 +38,10 @@ vi.mock('./stores/profileSummary', async (o) => ({
   useProfileSummary: () => ({ jlptLevel: 'N4' }),
   useProfileSummaryState: () => ({ summary: { jlptLevel: 'N4' }, failed: false }),
 }))
-vi.mock('./stores/departure', async (o) => ({ ...(await o()), beginDeparture: vi.fn() }))
-// The distance on each line (plan 130's upright foot): kana finished,
-// vocab N5 met but not yet learned.
+const beginDeparture = vi.hoisted(() => vi.fn())
+vi.mock('./stores/departure', async (o) => ({ ...(await o()), beginDeparture }))
+// The distance on each line: kana finished, vocab N5 met and a tenth of
+// it learned.
 const STATS = {
   items: {
     kana: Object.fromEntries(['hiragana_basic', 'hiragana_combos', 'katakana_basic', 'katakana_combos'].map(k => [k, { total: 40, learned: 40, started: 40, score: 1 }])),
@@ -51,10 +53,8 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { default: LearnScreen } = await import('./screens/LearnScreen')
 
-// The plates arrive staggered (index.css's `arrive`); a slow runner can
-// still be finishing the last of them when the timer fires, and a plate
-// a fraction of a pixel short of its place reads as a row out of line.
-// So the wait is for the arrivals themselves, once the timer is up.
+// Past the timer, what still arrives (index.css's `arrive`) is waited
+// for by its own end: a slow runner can be finishing it.
 const settle = async (ms = 620) => {
   await new Promise(r => setTimeout(r, ms))
   await Promise.all(document.getAnimations()
@@ -79,82 +79,86 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
 const box = el => el.getBoundingClientRect()
 const press = (key, el = document.activeElement) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
 
-describe('the plated gates on the desk', () => {
-  it("stands Learn's four lines in one column beside the shelf over the library (plan 132)", async () => {
+const leaves = () => $$('.lrn-screen > .byobu__leaf')
+const leafOf = source => document.getElementById(`leaf-${source}`).closest('.byobu__leaf')
+
+describe('Learn on the desk, one folding screen (plan 370)', () => {
+  it('stands the four lines as four leaves side by side, edge to edge, over the decks', async () => {
     await framed('/learn', <LearnScreen />)
     await settle()
-    const lines = $$('.learn-desk > .plates > .plate--line').map(box)
-    expect(lines).toHaveLength(4)
-    // One column: the plates share a left edge and a width, stacked.
-    expect(new Set(lines.map(b => Math.round(b.left))).size).toBe(1)
-    expect(new Set(lines.map(b => Math.round(b.width))).size).toBe(1)
-    lines.slice(1).forEach((b, i) => expect(b.top).toBeGreaterThan(lines[i].bottom))
-    // The side beside them, at a station's side on the tightest desk (it
-    // grows to the entry's width on a wider one): the shelf over the library.
-    const side = document.querySelector('.learn-desk__side')
-    expect(Math.round(box(side).width)).toBe(360)
-    expect(box(side).left).toBeGreaterThan(lines[0].right)
-    const [shelf, library] = [...side.children]
-    expect(shelf.classList.contains('gate-panel--shelf')).toBe(true)
-    expect(library.classList.contains('gate-panel--library')).toBe(true)
-    expect(box(library).top).toBeGreaterThan(box(shelf).bottom)
-    // The phone's fifth plate is not drawn on the desk.
-    expect(document.querySelector('.plate--shelf')).toBeNull()
-  })
-})
-
-// Today's layout on the desk is today.desktop.test.jsx (plan 114), on the
-// real screen.
-
-// ── plan 130 — the gates take the window ────────────────────────
-// The plates stood a third of the way down the window with the rest of
-// it empty. They fill it now, their rows sharing the room, and the room
-// goes to each plate's body: the line upright on Learn. (Practice's
-// plates did the same with the grades' rows and then, plan 165, each
-// platform's specimen, until plan 244 painted the gate.)
-//
-// The page does not scroll, and the last plate stands a gutter from
-// the window's floor: the plates took the room rather than leaving it.
-describe('the gates take the window (plan 130)', () => {
-  it('draws each Learn line across its plate, the four filling the window (plan 132)', async () => {
-    await framed('/learn', <LearnScreen />)
-    await settle()
-    const gutter = parseFloat(getComputedStyle(document.querySelector('.learn')).paddingBottom)
+    const screen = box(document.querySelector('.lrn-screen'))
+    const at = leaves().map(box)
+    expect(at).toHaveLength(4)
+    expect(Math.abs(at[0].left - screen.left)).toBeLessThanOrEqual(1)
+    expect(Math.abs(at[3].right - screen.right)).toBeLessThanOrEqual(1)
+    at.slice(1).forEach((b, i) => expect(Math.abs(b.left - at[i].right)).toBeLessThanOrEqual(1))
+    expect(Math.max(...at.map(b => b.width)) - Math.min(...at.map(b => b.width))).toBeLessThanOrEqual(1)
+    // Tall leaves: the screen takes the window, the decks the line under it.
+    for (const b of at) expect(b.height).toBeGreaterThan(b.width)
+    const decks = box(document.querySelector('.lrn-decks'))
+    expect(decks.top).toBeGreaterThanOrEqual(screen.bottom)
+    expect(decks.bottom).toBeLessThanOrEqual(window.innerHeight + 1)
     expect(document.scrollingElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight + 1)
-    const column = document.querySelector('.learn-desk > .plates')
-    expect(Math.abs(box(column).bottom - (window.innerHeight - gutter))).toBeLessThanOrEqual(2)
-    const lines = $$('.learn-desk > .plates > .plate--line')
-    const heights = lines.map(p => Math.round(box(p).height))
-    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
-    for (const plate of lines) {
-      const stops = $$('.desk-line > *', plate).map(box)
-      // The novice's stop and a column per stop, side by side, one width each.
-      stops.slice(1).forEach((b, i) => expect(b.left).toBeGreaterThanOrEqual(stops[i].right - 1))
-      expect(new Set(stops.map(b => Math.round(b.width))).size).toBe(1)
-      // The rings on one rail.
-      const rings = $$('.desk-line__ring', plate).map(r => Math.round(box(r).top + box(r).height / 2))
-      expect(Math.max(...rings) - Math.min(...rings)).toBeLessThanOrEqual(1)
-      expect($$('.desk-line__bar', plate).every(b => getComputedStyle(b).display === 'none')).toBe(true)
+    // The plates, their patterned corners among them, are the phone's.
+    expect(document.querySelector('.plate, .learn-desk')).toBeNull()
+  })
+
+  // One picture for the whole screen, cut to its zigzag; a leaf paints
+  // only its fold on it.
+  it('paints one picture across every leaf', async () => {
+    await framed('/learn', <LearnScreen />)
+    await settle()
+    const pictures = $$('.lrn-screen .byobu__picture')
+    expect(pictures).toHaveLength(1)
+    expect(getComputedStyle(pictures[0]).backgroundImage).toContain('url(')
+    expect(getComputedStyle(pictures[0]).clipPath).toMatch(/^polygon/)
+    const screen = box(document.querySelector('.lrn-screen'))
+    expect(Math.round(box(pictures[0]).width)).toBeGreaterThanOrEqual(Math.round(screen.width))
+  })
+
+  it('holds everything a leaf says inside it, at every line', async () => {
+    await framed('/learn', <LearnScreen />)
+    await settle()
+    for (const leaf of leaves()) {
+      const b = box(leaf)
+      for (const el of $$('.lrn-leaf__name, .lrn-leaf__at, .lrn-row, .lrn-leaf__go > *', leaf)) {
+        const e = box(el)
+        expect(e.left, el.textContent).toBeGreaterThanOrEqual(b.left)
+        expect(e.right, el.textContent).toBeLessThanOrEqual(b.right)
+        expect(e.bottom, el.textContent).toBeLessThanOrEqual(b.bottom)
+        expect(el.scrollWidth, el.textContent).toBeLessThanOrEqual(el.clientWidth + 1)
+      }
     }
   })
 
-  it('reads a Learn stop as its figure, the ridden leg in the lead rung and the one tab stop', async () => {
+  // A leaf is one door, its levels doors of their own over it.
+  it('opens the stop a leaf names from anywhere on it, and a level from its row', async () => {
     await framed('/learn', <LearnScreen />)
     await settle()
-    const vocab = $$('.plate--line').find(p => /vocabulaire/i.test(p.querySelector('.plate__title').textContent))
-    const [n5, n4] = $$('.desk-line__leg', vocab)
-    expect(n5.getAttribute('aria-current')).toBe('location')
-    expect($$('.desk-line__leg', vocab).map(l => l.tabIndex)).toEqual([0, -1, -1, -1, -1])
-    expect(n5.querySelector('.desk-line__fig').textContent).toBe('60 / 600')
-    const size = el => parseFloat(getComputedStyle(el.querySelector('.desk-line__stop')).fontSize)
-    expect(size(n5)).toBeGreaterThan(size(n4))
-    // Kana is finished: every station filled, no leg left to ride.
-    const kana = $$('.plate--line').find(p => /kana/i.test(p.querySelector('.plate__title').textContent))
-    expect($$('.desk-line__leg--done', kana)).toHaveLength(4)
-    expect(kana.querySelector('[aria-current]')).toBeNull()
-    // The legs are a list: the arrow walks it.
-    n5.focus()
+    beginDeparture.mockClear()
+    const vocab = leafOf('vocab')
+    const b = box(vocab)
+    document.elementFromPoint(b.left + b.width / 2, b.top + b.height * 0.3).click()
+    expect(beginDeparture.mock.calls.at(-1)[0].path).toBe('/learn/vocab/N4')
+    $$('.lrn-row', vocab)[0].click()
+    expect(beginDeparture.mock.calls.at(-1)[0].path).toBe('/learn/vocab/N5')
+  })
+
+  it('reads a line as a level a row, the learner\'s own the one tab stop', async () => {
+    await framed('/learn', <LearnScreen />)
+    await settle()
+    const rows = $$('.lrn-row', leafOf('vocab'))
+    expect(rows.map(r => r.querySelector('.lrn-row__name').textContent)).toEqual(['N5', 'N4', 'N3', 'N2', 'N1'])
+    expect(rows.map(r => r.tabIndex)).toEqual([-1, 0, -1, -1, -1])
+    expect(rows[1].getAttribute('aria-current')).toBe('location')
+    // Learned in the line's ink over what is met, and the figure in full
+    // for a screen reader.
+    const share = sel => box(rows[0].querySelector(sel)).width / box(rows[0].querySelector('.desk-line__bar')).width
+    expect(share('.desk-line__learned')).toBeCloseTo(0.1, 1)
+    expect(share('.desk-line__met')).toBeCloseTo(0.3, 1)
+    expect(rows[0].querySelector('.lrn-row__fig').textContent).toBe('60 / 600')
+    rows[1].focus()
     press('ArrowDown')
-    expect(document.activeElement).toBe(n4)
+    expect(document.activeElement).toBe(rows[2])
   })
 })

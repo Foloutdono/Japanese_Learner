@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { SITE_ORIGIN } from '../landing/config.mjs'
 import { FACE_RULES, squeeze, tokenSheet } from '../landing/page.mjs'
-import { DREAM_REV } from '../src/skin/art.js'
+import { DREAM_REV, STATION_REV } from '../src/skin/art.js'
 import { LANGS, SITEMAP_KINDS, sitemapPath } from './config.mjs'
 import { content } from './content.mjs'
 import { missingPage, pages } from './render.mjs'
@@ -23,7 +23,7 @@ export const KANA_REV = readFileSync(new URL('../src/lib/audio/playback.js', imp
 
 function assetFiles() {
   // No lit screen here: the sheet is read in its own style's inks.
-  const css = squeeze(FACE_RULES + tokenSheet('.lit') + own('reference.css').replaceAll('DREAM_REV', DREAM_REV))
+  const css = squeeze(FACE_RULES + tokenSheet('.lit') + own('reference.css').replaceAll('DREAM_REV', DREAM_REV).replaceAll('STATION_REV', STATION_REV))
   const js = own('client.js').replaceAll('KANA_REV', KANA_REV)
   return {
     css: { path: `/reference/${stamp(css)}.css`, text: css },

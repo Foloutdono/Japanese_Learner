@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLang } from '../../LangContext'
+import { useDesk } from '../../hooks/useDesk'
 import { playClick, playToggle, toggleSpeakOnReveal, useSpeakOnReveal } from '../../lib/audio'
 import { reportable } from '../../lib/feedback'
 import { openCardReport } from '../../stores/feedbackSheet'
@@ -15,8 +16,10 @@ import { EyeOffIcon, FlagIcon, MoreIcon, PencilIcon, SlidersIcon, SpeakerIcon } 
 // was: what is done to the card in hand, there only once it is answered
 // (the flag, plan 222; setting it aside, plan 328), and how the run
 // goes (the speak-on-reveal switch, the handwriting drill's, the
-// Personalize panel, plan 327). On the desk they stay in the head and
-// over the card, where a pointer is a glance away.
+// Personalize panel, plan 327). On the desk (plan 370) what is done to the
+// card has its two buttons in the head, a glance away, and this is how the
+// run goes alone, behind the sliders; one with nothing but Personalize to
+// hold opens it at once.
 //
 //   card     the answered card, or null before the answer
 //   speaks   this run says its answer once revealed
@@ -27,6 +30,7 @@ import { EyeOffIcon, FlagIcon, MoreIcon, PencilIcon, SlidersIcon, SpeakerIcon } 
 // Nothing to hold, no dots.
 export function RunMenu({ card = null, speaks = false, writing = null, session = null, line = null }) {
   const { t } = useLang()
+  const desk = useDesk()
   const speaking = useSpeakOnReveal()
   const [open, setOpen] = useState(null)
   const close = () => setOpen(null)
@@ -36,13 +40,15 @@ export function RunMenu({ card = null, speaks = false, writing = null, session =
   if (!report && !aside && !run) return null
   // The row's own sheet comes up once this one is down.
   const go = act => () => { playClick(); close(); act() }
+  const straight = desk && !speaks && !writing
   return (
     <>
       <button
-        type="button" className="stage__more" aria-label={t.runMore} aria-haspopup="dialog" aria-expanded={open === 'menu'}
-        data-action="run-menu" onClick={() => { playClick(); setOpen('menu') }}
+        type="button" className={desk ? 'fb-flag' : 'stage__more'} aria-label={desk ? t.settingsPrefs : t.runMore} title={desk ? t.settingsPrefs : undefined}
+        aria-haspopup="dialog" aria-expanded={open === 'menu'} data-action="run-menu"
+        onClick={() => { playClick(); setOpen(straight ? 'personalize' : 'menu') }}
       >
-        <MoreIcon size={20} />
+        {desk ? <SlidersIcon size={16} /> : <MoreIcon size={20} />}
       </button>
       <Sheet open={open === 'menu'} onClose={close} label={t.runMore}>
         <div className="run-menu">

@@ -14,6 +14,7 @@ import { Cue } from '../components/guide/Spot'
 import { ReadingTimer, ReadingPrompt, AnswerForm, ReadingRegisters } from '../components/reading/ReadingPieces'
 import { RunLines } from '../components/study/RunLines'
 import { useSentenceKeys } from '../components/study/sentenceLines'
+import { RunFoot } from '../components/study/RunFoot'
 import { BreakdownSide } from '../components/analysis/BreakdownSide'
 import { wordLookup, grammarLookup, pointLookup, docksInColumn, lookupKey } from '../components/analysis/lookup'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
@@ -364,11 +365,11 @@ export default function RideReading({ session, onDone, first = false, dryRun = f
             />
           </PromptCard>
           {graded ? (
-            <div className="stage__foot">
+            <RunFoot>
               <Continue keys label={t.brdEnter} onClick={() => finish(false)} disabled={busy} data-action="enter" />
               {/* 机 (plan 122): Enter goes on, as the key printed says. */}
               <EnterKey onEnter={() => finish(false)} disabled={busy} />
-            </div>
+            </RunFoot>
           ) : (
             <RatingBar active onRate={rate} guide="ride.rate" />
           )}

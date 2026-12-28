@@ -20,7 +20,7 @@
     "StatusBar": {
       "overlaysWebView": false,
       "style": "DARK",
-      "backgroundColor": "#100e13"
+      "backgroundColor": "#0a0c1b"
     },
     "Keyboard": {
       "resize": "native",

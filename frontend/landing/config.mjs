@@ -113,9 +113,12 @@ export const CLIPS = [
 // app photographed, by night and by day, in the page's language
 // (footage/stills.mjs writes public/landing/app/<lang>/<id>[-desk]-<night
 // |day>.webp), and filmed the same way (film.mjs --dream), the clip over
-// its photograph. Every one of them is in the bucket: a clip added to CLIPS
-// is filmed and uploaded in the style before it is listed.
-export const DREAM_CLIPS = true
+// its photograph. Each form plays its clips only while the bucket's show
+// the app of today: a clip that shows an older screen is worse than the
+// photograph under it, which is committed with the screen it shows. The
+// computer's were filmed before the desk was redrawn (plan 370): true
+// again once `npm run landing:footage -- --dream --desk` is uploaded.
+export const DREAM_CLIPS = { phone: true, desk: false }
 
 // A Dream lake clip's name in the bucket: landing.js spells it the same.
 export const dreamClip = (id, { lang, theme, desk = false }) => `${id}-dream-${lang}-${theme === 'light' ? 'day' : 'night'}${desk ? '-desk' : ''}`

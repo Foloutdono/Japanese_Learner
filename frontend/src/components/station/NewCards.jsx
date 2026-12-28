@@ -75,6 +75,20 @@ export function NewCardsSeg({ choice, owed, fresh, session }) {
   )
 }
 
+/** The desk's own switch, a row of the run's panel (plan 370): there the
+ *  corner stays bare, since the panel stands beside the dial. */
+export function NewCardsSwitch({ choice, session }) {
+  const { t } = useLang()
+  if (!choice) return null
+  const { count: n, taken } = choice
+  return (
+    <button type="button" role="switch" className="desk-bd__switch" aria-checked={taken} data-action="new-cards" onClick={() => choose(session, !taken)}>
+      <span>{t.newCardsName}<small>{n}</small></span>
+      <span className="bz-switch" aria-hidden="true"><span className="bz-switch__knob" /></span>
+    </button>
+  )
+}
+
 /** A day done without them: the board's row that takes them and rides
  *  them (`onRide`), its run dealt once the server has the answer. */
 export function NewCardsRow({ choice, session, onRide }) {

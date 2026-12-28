@@ -198,6 +198,9 @@ async function settled(container) {
 // The card's own 1px bottom border sits between the strip's border box
 // and the card's — anything past that is dead space.
 const BORDER = 1.5
+// A study card is a print (plan 369): its margin stands between the paper's
+// edge and all that is printed on it, the strip included.
+const rimOf = card => parseFloat(getComputedStyle(card).getPropertyValue('--card-rim')) || 0
 
 describe("the footed card's strip", () => {
   it('stays flush to the bottom edge, and the card the same height, across the flip', async () => {
@@ -209,7 +212,7 @@ describe("the footed card's strip", () => {
     await settled(container)
     const frontHeight = card.getBoundingClientRect().height
     expect(card.getBoundingClientRect().bottom - foot.getBoundingClientRect().bottom)
-      .toBeLessThanOrEqual(BORDER)
+      .toBeLessThanOrEqual(rimOf(card) + BORDER)
 
     container.querySelector('.flashcard').click()
     await settled(container)
@@ -218,7 +221,7 @@ describe("the footed card's strip", () => {
     // would match for the wrong reason.
     expect(container.querySelector('.flashcard__face').textContent).toContain('To bathe')
     expect(card.getBoundingClientRect().bottom - foot.getBoundingClientRect().bottom)
-      .toBeLessThanOrEqual(BORDER)
+      .toBeLessThanOrEqual(rimOf(card) + BORDER)
     expect(card.getBoundingClientRect().height).toBe(frontHeight)
   })
 })
@@ -294,7 +297,7 @@ describe("the study card's padding", () => {
     // text — a short centred line with its hairline ~40px in from each
     // edge. Vocab escaped only because its boost is declared first.
     expect(foot.getBoundingClientRect().width)
-      .toBeCloseTo(card.getBoundingClientRect().width - 2, 0)
+      .toBeCloseTo(card.getBoundingClientRect().width - 2 - 2 * rimOf(card), 0)
   })
 
   it('fits a meaning prompt inside the card instead of running it off both edges', async () => {
@@ -392,7 +395,7 @@ describe('the study card\'s stage floor', () => {
     expect(frontHeight - card.getBoundingClientRect().height).toBeLessThanOrEqual(40)
     // And the strip is still the card's own bottom edge.
     expect(card.getBoundingClientRect().bottom - foot.getBoundingClientRect().bottom)
-      .toBeLessThanOrEqual(BORDER)
+      .toBeLessThanOrEqual(rimOf(card) + BORDER)
   })
 })
 

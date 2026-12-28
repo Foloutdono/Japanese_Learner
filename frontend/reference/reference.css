@@ -193,6 +193,28 @@ figcaption { padding-top: var(--sp-1); color: var(--text-secondary); font-size: 
   .char__sign { width: 240px; margin: 0; align-self: start; }
 }
 
+/* ── 版画 — in the station: a sheet hung on its view (plan 369) ──
+   What the app's first style is made of: the lake's print behind, washi by
+   day and sumi by night, an indigo bar, the names in the serif, the key in
+   the metal. One rule kept from the landing page's own: every rule stands
+   under :not([data-skin=dream]). */
+html:not([data-skin=dream]) { --sheet: url(/skin/station/STATION_REV/sumi.webp) 0 0 / 384px, var(--surface); --ground: url(/skin/station/STATION_REV/lake-spring-night.webp); background: var(--bg-main); }
+html:not([data-skin=dream])[data-theme=light] { --sheet: url(/skin/station/STATION_REV/washi.webp) 0 0 / 384px, var(--surface); --ground: url(/skin/station/STATION_REV/lake-spring-day.webp); }
+html:not([data-skin=dream]) body { background: none; }
+html:not([data-skin=dream]) body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--ground) center / cover no-repeat; }
+html:not([data-skin=dream]) :is(h1, h2, .brand) { font-family: var(--font-serif); }
+html:not([data-skin=dream]) :is(h1, h2) [lang=ja] { font-family: var(--font-display); }
+html:not([data-skin=dream]) :is(.top, .foot) { --text-primary: var(--text-on-panel); --text-secondary: var(--text-on-panel-soft); --accent2: var(--gate-lamp); --surface-line: color-mix(in srgb, var(--text-on-panel) 24%, transparent); border-color: transparent; background: var(--bg-panel); color: var(--text-primary); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not([data-skin=dream]) .foot { color: var(--text-secondary); }
+html:not([data-skin=dream]) .top { box-shadow: 0 6px 18px rgba(0, 0, 0, .24); }
+html:not([data-skin=dream]) .lmenu ul { background: var(--bg-panel); }
+html:not([data-skin=dream]) .go { background: var(--metal); }
+html:not([data-skin=dream]) .trail { width: fit-content; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-card); background: var(--surface); }
+@media (min-width: 1100px) {
+  html:not([data-skin=dream]) { --ground: url(/skin/station/STATION_REV/lake-spring-night-wide.webp); }
+  html:not([data-skin=dream])[data-theme=light] { --ground: url(/skin/station/STATION_REV/lake-spring-day-wide.webp); }
+}
+
 /* ── 夢の湖 — in Dream lake: glass on the ribbons of light ── */
 html[data-skin=dream] { --sheet: linear-gradient(180deg, rgba(40, 86, 180, .86), rgba(12, 34, 104, .93) 420px); --sheet-line: rgba(170, 226, 255, .3); --inset: rgba(0, 8, 44, .36); --ground: url(/skin/dream/DREAM_REV/ground-night.webp); background: var(--bg-main); }
 html[data-skin=dream][data-theme=light] { --sheet: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(236, 248, 255, .95) 420px); --sheet-line: rgba(20, 100, 170, .26); --inset: rgba(190, 226, 248, .5); --ground: url(/skin/dream/DREAM_REV/ground-day.webp); }

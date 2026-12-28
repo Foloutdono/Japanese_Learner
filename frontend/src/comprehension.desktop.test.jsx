@@ -114,20 +114,21 @@ describe('comprehension on the desk', () => {
     await toQuestions()
     const side = $('.desk-run__side')
     expect(side).not.toBeNull()
-    // The run's third column (plan 129), the text as its one card.
-    expect(side.getBoundingClientRect().width).toBeGreaterThanOrEqual(300)
+    // The card's right page (plan 370): the text is all it holds. Its laid
+    // width, not its rect: the page may still be turning.
+    expect(side.offsetWidth).toBeGreaterThanOrEqual(300)
     const passage = side.querySelector('.prose__jp--passage')
     expect(passage.textContent).toBe(EXERCISE.text)
     const card = side.querySelector('.prompt-card')
     expect(card.scrollHeight).toBeLessThanOrEqual(card.clientHeight + 1)
-    expect($$('.stage__foot button').map(b => b.className)).toEqual(['btn-primary'])
-    // Its floor unframed (plan 185): Next at the card's edges, on the page.
-    const foot = $('.stage__foot')
+    expect($$('.desk-run__foot .stage__foot button').map(b => b.className)).toEqual(['btn-primary'])
+    // Next under the two pages, unframed (plan 185), in the window.
+    const foot = $('.desk-run__foot .stage__foot')
     expect(getComputedStyle(foot).borderTopStyle).toBe('none')
     expect(getComputedStyle(foot).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-    const ask = $('.prompt-card--ask').getBoundingClientRect()
-    expect(Math.abs(foot.getBoundingClientRect().left - ask.left)).toBeLessThan(1)
-    expect(Math.abs(foot.getBoundingClientRect().right - ask.right)).toBeLessThan(1)
+    const go = foot.querySelector('.btn-primary').getBoundingClientRect()
+    expect(go.top).toBeGreaterThanOrEqual($('.stage').getBoundingClientRect().bottom)
+    expect(go.bottom).toBeLessThanOrEqual(window.innerHeight)
     // The question and the text are both in view.
     const q = $('.prompt-card--ask').getBoundingClientRect()
     const p = passage.getBoundingClientRect()
@@ -138,9 +139,8 @@ describe('comprehension on the desk', () => {
   it('answers a whole paper from the keyboard', async () => {
     await toQuestions()
     expect($('.mcq-row').getAttribute('aria-keyshortcuts')).toBe('A 1')
-    // The keys are Help's to print on the panels (plan 129), not the
-    // button's.
-    expect($('.stage__foot .btn-primary .desk-kbd')).toBeNull()
+    // The next step prints its key, and Help lists them all.
+    expect($('.stage__foot .btn-primary .desk-kbd').textContent).toBe('Entrée')
     expect($('.stage__foot .btn-primary').getAttribute('aria-keyshortcuts')).toBe('Enter')
     expect($('.run-help .desk-keys').textContent).toMatch(/A–D.*Entrée/)
     // No list of the questions asked (2026-11-29).
@@ -169,7 +169,7 @@ describe('comprehension on the desk', () => {
     // The review (2026-11-29, the run's lines cut): the questions are the
     // phone's rows, each with its verdict, and the first miss is open on
     // arrival -- its options marked under it, and the sentence it quotes
-    // (「電車」) open in the breakdown. The score is the run's figures.
+    // (「電車」) open in the breakdown. The score is the head's figures.
     expect($('.desk-sentences__list')).toBeNull()
     expect($('.stage .result-lattice')).toBeNull()
     const rows = $$('.stage .qrows button.qrow')
@@ -185,7 +185,8 @@ describe('comprehension on the desk', () => {
     const open = $('.desk-run__side .bkd-passage__item--open')
     expect(open.textContent).toContain('The train was late.')
     // The figures are the paper's: two questions, one right.
-    expect($('.desk-run__left .desk-figs').textContent).toMatch(/2.*50/)
+    expect($('.desk-runhead__far').textContent).toMatch(/2.*2/)
+    expect($('.desk-runhead__figs').textContent).toMatch(/50/)
 
     // Another question from its row: it opens in the middle.
     rows[0].click()

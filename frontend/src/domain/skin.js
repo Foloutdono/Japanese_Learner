@@ -19,9 +19,13 @@ export const DEFAULT_SKIN = 'station'
 /** The browser's own chrome over the app (theme-color, the shells'
  *  status bar), per style and theme: the ground of the screen's head. */
 export const CHROME_COLOR = {
-  station: { dark: '#17151a', light: '#f6f1e4' },
+  station: { dark: '#0a0c1b', light: '#14294f' },
   dream: { dark: '#0a1e60', light: '#f1faff' },
 }
+
+/** Whether that head is dark, and what is written on it light: the
+ *  station's is dyed in both themes (plan 369), the lake's by night. */
+export const darkChrome = (skin, theme) => !(skin === 'dream' && theme === 'light')
 
 export function chromeColor(skin, theme) {
   const of = CHROME_COLOR[skin] ?? CHROME_COLOR[DEFAULT_SKIN]

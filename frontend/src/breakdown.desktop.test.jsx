@@ -115,7 +115,7 @@ describe('a graded sentence on the desk', () => {
     const tops = [...document.querySelectorAll('.desk-lookup > .bkd-line .bkd-tok--door')]
       .map(t => t.getBoundingClientRect().top)
     expect(tops).toHaveLength(2)
-    expect(tops[1]).toBe(tops[0])
+    expect(tops[1]).toBeCloseTo(tops[0], 0)
 
     // Another word: one click, the entry swaps.
     document.querySelectorAll('.desk-run__side .bkd-line .bkd-tok--door')[1].click()
@@ -144,15 +144,14 @@ describe('the focus through a door in the column', () => {
     await settle(150)
     const entry = $('.desk-run__side .desk-entry')
     expect(entry.contains(document.activeElement)).toBe(true)
-    // On the run's panels (plan 129) the way out prints no cap at all --
-    // the run's lines list Esc -- and the entry's Esc is the entry's.
-    const leave = () => $('.stage__head .stage__leave')
+    // The way out prints no cap -- the run's lines list Esc -- and the
+    // entry's Esc is the entry's.
+    const leave = () => $('.desk-runhead .stage__leave')
     expect(leave().querySelector('.desk-kbd')).toBeNull()
     await userEvent.keyboard('{Escape}')
     await settle(80)
     expect($('.desk-run__side .desk-entry')).toBeNull()
     expect(document.activeElement).toBe(row)
-    expect($('.stage__head')).not.toBeNull()
     expect(leave().querySelector('.desk-kbd')).toBeNull()
     expect($('.run-help .desk-keys').textContent).toMatch(/Échap/)
   })

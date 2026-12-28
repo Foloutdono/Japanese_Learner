@@ -26,7 +26,6 @@ import { markCardsRidden } from '../lib/rideProgress'
 import { warmToday } from '../lib/warm'
 import { EnterKey } from '../components/chrome/DeskKeys'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { LookupWatchContext } from '../components/study/lookupWatch'
 import { reconcileCredits } from '../stores/credits'
 
@@ -321,7 +320,9 @@ export default function RideRun({ session, onDone, onNext = null, covered = fals
       // where a phone looks it up from 🔍. Nothing beside the done
       // room, and no misses: two cards are not a list.
       records={panels}
-      panel={panels && card ? <CardPanel card={card} remaining={remaining} keys="ride" /> : null}
+      card={panels ? nc : null}
+      keys="ride"
+      trip={cards?.length ? { done: index, of: cards.length } : null}
       side={panels ? <SessionPanel misses={false} /> : undefined}
       sideLabel={t.dictionaryTitle}
     >

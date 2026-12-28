@@ -241,7 +241,7 @@ describe('the reading challenge’s cover (plan 309)', () => {
     // stand on (challenge.js, shade). Without the glow the read-along's
     // masthead read 3.90:1 under the cover on the river's spring day
     // (4.24 on the bay's), its rings alone: it is what keeps it at 4.5.
-    const paper = { rim: PAPER.bg, rgb: [246, 241, 228], rings: 0.7, shadow: { color: alpha(PAPER.bg, 0.9), blur: 18, dx: 0, dy: 0 } }
+    const paper = { rim: PAPER.bg, rgb: [247, 240, 224], rings: 0.7, shadow: { color: alpha(PAPER.bg, 0.9), blur: 18, dx: 0, dy: 0 } }
     const night = { rim: '#0c0a16', rgb: [12, 10, 22], rings: 0.25, shadow: { color: 'rgba(0,0,0,0.55)', blur: 16, dx: 0, dy: 2 } }
     const cases = [
       ['none', null, [PAPER.ink, PAPER.gold], paper],

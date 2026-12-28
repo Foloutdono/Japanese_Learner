@@ -4,13 +4,13 @@ import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import './index.css'
 
-// ── 机 — a run as a workspace (plan 114) ──────────────────────────
-// On the desk a run stands a column beside its card (StudyStage's
-// `side`). On a card run it is the session panel: this run's tally, and
-// the revealed card's dictionary entry — docked by the reveal, never
-// before it, and taken down by the next card. On a practice run it is
-// the graded sentence's breakdown, with no toggle. The phone's side is
-// deskfree.phone.
+// ── 机 — what a run reads beside its card (plans 114, 370) ──────────
+// On the desk a run has a page beside its card (StudyStage's `side`), and
+// the card opens onto it. On a card run it is the revealed card's
+// dictionary entry, docked by the reveal, never before it, and taken down
+// by the next card. On a practice run it is the graded sentence's
+// breakdown, with no toggle. The spread itself is spread.desktop, the
+// phone's side deskfree.phone.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()),
@@ -79,19 +79,17 @@ function Run({ card = 'yama' }) {
 }
 
 describe('a card run on the desk', () => {
-  // On the panels (plan 126) the card's details are the third column,
-  // this run the first, the card between them.
-  it('stands the card between this run and its details', async () => {
+  it('opens the page beside the card on the answer, and names it', async () => {
     await render(<Run />)
     await settle()
-    const left = $('.desk-run__left').getBoundingClientRect()
-    const side = $('.desk-run__side').getBoundingClientRect()
-    const card = $('.stage').getBoundingClientRect()
-    expect(left.right).toBeLessThanOrEqual(card.left)
-    expect(card.right).toBeLessThanOrEqual(side.left)
-    expect(side.width).toBeGreaterThanOrEqual(300)
-    expect(side.right).toBeLessThanOrEqual($('.screen').getBoundingClientRect().right)
-    expect($('.desk-run__side').getAttribute('aria-label')).toBe('This run')
+    const side = $('.desk-run__side')
+    expect(getComputedStyle(side).display).toBe('none')
+    press(' ')
+    await settle(600)
+    expect(getComputedStyle(side).display).toBe('flex')
+    expect($('.stage').getBoundingClientRect().right).toBeLessThanOrEqual(side.getBoundingClientRect().left + 1)
+    expect(side.getBoundingClientRect().right).toBeLessThanOrEqual($('.screen').getBoundingClientRect().right)
+    expect(side.getAttribute('aria-label')).toBe('This run')
   })
 
   it('docks the entry after the reveal, never before, and clears it with the card', async () => {
@@ -127,14 +125,15 @@ describe('a card run on the desk', () => {
     expect($('.flashcard').textContent).not.toBe(before)
   })
 
-  it('counts the run: rated, good or better, XP earned — at the head of the session panel since plan 126', async () => {
+  it('counts the run in the head: rated, good or better, XP earned', async () => {
     await render(<Run />)
     await settle()
-    const values = () => [...document.querySelectorAll('.desk-session .desk-figs .desk-fig__value')].map(el => el.textContent)
-    expect(values()).toEqual(['0', '—', '+0XP'])
+    const figs = () => $('.desk-runhead__figs').textContent
+    // Nothing is counted before anything is answered.
+    expect(figs()).toBe('')
     $('.probe-rate').click()
     await settle()
-    expect(values()).toEqual(['1', '100%', '+12XP'])
+    expect(figs()).toMatch(/^1 .*100%.*\+12 XP/)
   })
 })
 
@@ -152,12 +151,12 @@ describe('a practice run on the desk', () => {
     )
     const screen = await render(<Side graded={false} />)
     await settle()
-    expect($('.desk-run__side .desk-run__note')).not.toBeNull()
+    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
     expect($('.desk-run__side').textContent).not.toContain('mountain')
 
     await screen.rerender(<Side graded />)
     await settle()
-    expect($('.desk-run__side .desk-run__note')).toBeNull()
+    expect($('.desk-run__side .desk-sealed')).toBeNull()
     expect($('.desk-run__side').textContent).toContain('山')
   })
 })

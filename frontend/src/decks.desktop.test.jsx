@@ -45,10 +45,10 @@ vi.mock('./lib/api', () => ({
     if (path === '/api/decks') return json({ decks: [DECK, METRO] })
     if (path === '/api/decks/structures') return json({ structures: STRUCTURES })
     if (path === '/api/decks/1') return json(DECK)
-    if (path === '/api/decks/1/cards') return json({ cards: CARDS })
+    if (path.split('?')[0] === '/api/decks/1/cards') return json({ cards: CARDS })
     if (path === '/api/decks/1/modes') return json({ modes: ['vocab.flashcard.f2b', 'vocab.flashcard.b2f'] })
     if (path === '/api/decks/2') return json(METRO)
-    if (path === '/api/decks/2/cards') return json({ cards: [] })
+    if (path.split('?')[0] === '/api/decks/2/cards') return json({ cards: [] })
     if (path === '/api/decks/2/modes') return json({ modes: [] })
     return json({})
   }),
@@ -144,6 +144,26 @@ describe('the shelf on the desk', () => {
     // The door at the list's foot: New deck.
     expect(list.lastElementChild.classList.contains('decks-doors')).toBe(true)
     expect(list.lastElementChild.firstElementChild.classList.contains('decks-doors__create')).toBe(true)
+  })
+
+  it('asks for the cards in the learner’s language, and gives a deck with no reading no column for one', async () => {
+    localStorage.setItem('lang', 'es')
+    const kana = CARDS.map(c => c.kana)
+    CARDS.forEach(c => { c.kana = '' })
+    try {
+      await mount('/learn/decks/1', shelf)
+      await settle(400)
+      const asked = api.apiFetch.mock.calls.map(([p]) => p).filter(p => p.startsWith('/api/decks/1/cards'))
+      expect(asked.at(-1)).toBe('/api/decks/1/cards?lang=es')
+      const row = $('.dk-card')
+      expect(getComputedStyle(row.querySelector('.dk-card__kana')).display).toBe('none')
+      const front = row.querySelector('.dk-card__jp').getBoundingClientRect()
+      const back = row.querySelector('.dk-card__gloss').getBoundingClientRect()
+      expect(Math.abs(front.width - back.width)).toBeLessThan(8)
+    } finally {
+      CARDS.forEach((c, i) => { c.kana = kana[i] })
+      localStorage.setItem('lang', 'fr')
+    }
   })
 
   it('swaps the deck in place, the shelf asked for once and its search kept', async () => {
@@ -363,7 +383,7 @@ describe('a new deck on the desk', () => {
     api.apiFetch.mockImplementation(async (path, session, opts) => {
       if (path === '/api/decks' && opts?.method === 'POST') return json(NEW)
       if (path === '/api/decks/3') return json({ ...NEW, role: 'owner', card_count: 0 })
-      if (path === '/api/decks/3/cards') return json({ cards: [] })
+      if (path.split('?')[0] === '/api/decks/3/cards') return json({ cards: [] })
       if (path === '/api/decks/3/modes') return json({ modes: [] })
       return base(path, session, opts)
     })

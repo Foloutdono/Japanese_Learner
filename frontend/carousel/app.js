@@ -17,11 +17,11 @@ export const APP_INKS = {
   // The free card's band: one value in both themes (DESIGN.md, "The pass has two materials").
   '--pass-band': '#3f6d8e',
   // The gate button's golds and its reader's lamp (GateButton, plan 225).
-  '--gate-gold-crest': '#f3cb68',
-  '--gate-gold-lit': '#e6bd62',
-  '--gate-gold': '#c99a3e',
-  '--gate-gold-deep': '#b0852f',
-  '--gate-lamp': '#e0b04f',
+  '--gate-gold-crest': '#ffe7a6',
+  '--gate-gold-lit': '#efc76c',
+  '--gate-gold': '#cf9c3d',
+  '--gate-gold-deep': '#9c7120',
+  '--gate-lamp': '#f0c569',
   // The print's paper, its ink and its seal red: the title slip's (TodayPrint).
   '--tpr-washi': '#efe3bf',
   '--tpr-sumi': '#1d1a16',
@@ -47,15 +47,15 @@ const caps = (ctx, str, x, y, size, color, align = 'left', tr = TR.caption, weig
 function inks(p) {
   return {
     card: p.card,
-    border: p.paper ? '#c3af7c' : '#35303a', // --border
+    border: p.border,
     ink: p.ink,
     ink2: p.ink2,
     panel: p.panel,
     onPanel: p.onPanel,
     onFill: p.onFill,
-    learning: '#b7402a', // --state-learning, the same in both themes
-    mastered: '#a97a25', // --state-mastered
-    stateNew: p.paper ? '#1a1812' : '#beb3a0',
+    learning: p.learning,
+    mastered: p.mastered,
+    stateNew: p.stateNew,
     // What a list, a field or a sentence stands on: --surface by day, the
     // panel's sumi by night, with the ink each reads in.
     face: p.paper ? p.surface : p.panel,
@@ -97,7 +97,7 @@ export function reviewCard(ctx, p, x, y, w, h, u, { stage = 'learning', stageLab
   ctx.beginPath()
   ctx.roundRect(x + u, y + h - 5 * u, w - 2 * u, 4 * u, [0, 0, 8 * u, 8 * u])
   ctx.clip()
-  ctx.fillStyle = alpha(p.paper ? '#221d15' : '#ece5d8', 0.1)
+  ctx.fillStyle = alpha(p.ink, 0.1)
   ctx.fillRect(x, y + h - 5 * u, w, 4 * u)
   ctx.fillStyle = stage === 'mastered' ? c.mastered : stage === 'new' ? c.stateNew : c.learning
   ctx.fillRect(x + u, y + h - 5 * u, (w - 2 * u) * band, 4 * u)
@@ -1390,7 +1390,7 @@ export function pointCard(ctx, p, x, y, w, u, { n, pattern, level, gloss, parts 
   const c = inks(p)
   const h = 102 * u
   const green = p.line.grammar
-  ctx.fillStyle = p.paper ? p.surface : '#17151a'
+  ctx.fillStyle = p.paper ? p.surface : p.bg
   rrect(ctx, x, y, w, h, 6 * u)
   ctx.fill()
   ctx.strokeStyle = p.panelLine
@@ -1426,7 +1426,7 @@ export function pointCard(ctx, p, x, y, w, u, { n, pattern, level, gloss, parts 
       px += 12 * u
     }
     const tw = measure(ctx, t, font(600, pz, 'jp')) + 12 * u
-    ctx.fillStyle = inPoint ? alpha(green, 0.16) : (p.paper ? p.card : '#17151a')
+    ctx.fillStyle = inPoint ? alpha(green, 0.16) : (p.paper ? p.card : p.bg)
     rrect(ctx, px, py, tw, 19 * u, 4 * u)
     ctx.fill()
     text(ctx, t, px + tw / 2, py + 9.5 * u + pz * 0.36, { f: font(600, pz, 'jp'), color: c.ink, align: 'center' })
@@ -1472,8 +1472,8 @@ export const inkAlpha = alpha
 // palette does not carry, DUEL_INKS holds it, held equal to index.css by
 // src/carousel.test.js.
 export const DUEL_INKS = {
-  sumi: { '--medal-gold': '#c99a3e', '--medal-silver': '#a8adb4', '--medal-bronze': '#a8703f', '--overlay-hover': 'rgba(255, 255, 255, 0.035)' },
-  paper: { '--medal-gold': '#a97a25', '--medal-silver': '#8d939b', '--medal-bronze': '#8a5527', '--overlay-hover': 'rgba(28, 24, 17, 0.045)' },
+  sumi: { '--medal-gold': '#dbac52', '--medal-silver': '#b6bcc6', '--medal-bronze': '#c08554', '--overlay-hover': 'rgba(255, 240, 208, 0.05)' },
+  paper: { '--medal-gold': '#9a6b16', '--medal-silver': '#8d939b', '--medal-bronze': '#8a5527', '--overlay-hover': 'rgba(28, 24, 17, 0.045)' },
 }
 
 function duelInks(p) {

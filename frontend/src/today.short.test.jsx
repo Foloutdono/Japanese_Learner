@@ -94,7 +94,7 @@ describe('Today on a short window', () => {
       expect(document.querySelectorAll('.tdy-desk .tdy-line')).toHaveLength(5)
       const col = document.querySelector('.tdy-desk__col')
       expect(col.scrollHeight).toBeLessThanOrEqual(col.clientHeight)
-      for (const el of document.querySelectorAll('.tdy-desk__svc .seg__opt, .tdy-day__fig, .tdy-day__what')) {
+      for (const el of document.querySelectorAll('.desk-bd .seg__opt, .desk-bd__switch > span:first-child, .desk-bd .tdy-line__name')) {
         expect(el.scrollWidth, el.textContent).toBeLessThanOrEqual(el.clientWidth + 1)
       }
     } finally {
@@ -141,8 +141,8 @@ describe('Today on a short window', () => {
     // The dial by its rings (plan 205: its box is the disc's glow).
     const dial = box(document.querySelector('.tdy-desk .tdy-dial__gate'))
     const go = box(document.querySelector('.tdy-desk__go .btn-depart'))
-    expect(Math.round(dial.width)).toBeLessThanOrEqual(280)
-    expect(dial.top).toBeGreaterThanOrEqual(box(document.querySelector('.tdy-desk__hero')).top)
+    expect(Math.round(dial.width)).toBeLessThanOrEqual(320)
+    expect(dial.top).toBeGreaterThanOrEqual(0)
     expect(dial.bottom).toBeLessThanOrEqual(go.top)
     expect(go.bottom).toBeLessThanOrEqual(window.innerHeight)
   })

@@ -3,13 +3,11 @@ import { useBuild } from '../../hooks/useBuild'
 import { useLang } from '../../LangContext'
 import { playClick, playFlip } from '../../lib/audio'
 import { useDesk } from '../../hooks/useDesk'
-import { useLabelsFit } from '../../hooks/useLabelsFit'
 import { CHOICE_KEY_INDEX } from '../../domain/choiceKeys'
-import { dueText } from '../../domain/forecast'
 import { runKey } from '../../lib/keyGuards'
 import { choiceAnswer } from '../../domain/cardShape'
 import { bare, lineOf, mapOf } from '../../domain/ladderLine'
-import { ArrowIcon, CheckIcon, CrossIcon, RetryIcon } from '../ui/Icons'
+import { CheckIcon, CrossIcon } from '../ui/Icons'
 import { GrammarAnswer } from './GrammarPieces'
 import { useStudyPrefs } from '../../stores/studyPrefs'
 
@@ -127,79 +125,33 @@ export function PointLine({ card, missed = false, revealed = true, t: tProp }) {
   )
 }
 
-/** The desk's map of the point's walk (plan 194, redrawn in plan 198):
- *  every stop on one upright rail, the rail filled as far as it is
- *  ridden. A stop done wears a check and says nothing, the one in hand
- *  is lit, each one ahead prints the wait before it; "fait" and
- *  "maintenant" are left to a screen reader.
- *
- *  Where the card has its `outcomes` (domain/ladderLine's outcomesOf) the
- *  stop in hand opens into what each rating would do to the point, one
- *  row an outcome: the verdicts it answers as their keys, where it sends
- *  the point -- asked again, down the line, back up it -- and when the
- *  point comes back. */
-export function LadderMap({ card, outcomes = null, t: tProp }) {
+/** The point's walk on the desk (plan 194; along the foot of its opened card
+ *  since plan 370): every stop on one rail, the rail filled as far as it is
+ *  ridden. A stop done wears a check, the one in hand is lit and named, the
+ *  last is named, and each one ahead keeps its name and the wait before it
+ *  for a pointer and a screen reader. Where each rating would send the point
+ *  is on the rating keys, which say when it comes back. */
+export function LadderMap({ card, t: tProp }) {
   const t = useT(tProp)
-  const [outsRef, tight] = useLabelsFit('.gl-out__keys')
   const rows = mapOf(card?.step, t)
   if (!rows.length) return null
   return (
     <ol className="gl-map" aria-label={t.mapAria}>
       {rows.map((r, i) => {
         const now = r.state === 'now'
-        const opens = now && outcomes
+        const said = now || r.kind === 'end'
         return (
-          <li key={i} aria-current={now ? 'step' : undefined}
-              className={`gl-map__stop gl-map__stop--${r.state}${r.kind === 'end' ? ' gl-map__stop--end' : ''}${opens ? ' gl-map__stop--outs' : ''}`}>
+          <li key={i} aria-current={now ? 'step' : undefined} title={r.state === 'ahead' && r.wait ? `${r.name} · ${r.wait}` : r.name}
+              className={`gl-map__stop gl-map__stop--${r.state}${r.kind === 'end' ? ' gl-map__stop--end' : ''}`}>
             <span className="gl-map__dot" aria-hidden="true">
               {r.kind === 'end' ? '★' : r.state === 'done' ? <CheckIcon size={8} /> : null}
             </span>
-            <span className="gl-map__name">{r.name}</span>
-            {r.state === 'ahead'
-              ? <span className="gl-map__when">{r.wait}</span>
-              : <span className="sr-only">{now ? t.mapNow : t.mapDone}</span>}
-            {opens && <Outcomes rows={outcomes} tight={tight} rowRef={outsRef} t={t} />}
+            <span className={said ? 'gl-map__name' : 'sr-only'}>{r.name}</span>
+            <span className="sr-only">{r.state === 'ahead' ? r.wait : now ? t.mapNow : t.mapDone}</span>
           </li>
         )
       })}
     </ol>
-  )
-}
-
-/** What each rating does to the point (plan 198), inside the stop in
- *  hand: a row an outcome, its glyph where it sends the point, the
- *  verdicts it answers as the keys that press them, the wait. Where the
- *  words do not fit beside their keys they stand bare (measured, as the
- *  run panel's figures are), the sentence a screen reader gets whole. */
-function Outcomes({ rows, tight, rowRef, t }) {
-  return (
-    <ul className="gl-outs" ref={rowRef} aria-label={t.mapOutsAria} data-guide="run.verdicts">
-      {rows.map(o => {
-        const move = o.move === 'stay' && o.passed ? 'hold' : o.move
-        const Glyph = o.move === 'stay' ? RetryIcon : ArrowIcon
-        return (
-          <li key={o.verdicts[0].q} className={`gl-out gl-out--${o.move}${o.passed ? ' gl-out--pass' : ''}`}>
-            <Glyph direction={o.move === 'back' ? 'up' : 'down'} className="gl-out__go" />
-            <span className="gl-out__keys" aria-hidden="true">
-              {o.verdicts.map(v => (
-                <span key={v.q} className={`gl-out__key gl-out__key--q${v.q}`}>
-                  <kbd className="desk-kbd">{v.digit}</kbd>
-                  <i className="gl-out__dot" />
-                  <b className={tight ? 'sr-only' : undefined}>{v.label}</b>
-                </span>
-              ))}
-            </span>
-            <span className="gl-out__when" aria-hidden="true">
-              {o.move === 'back' && <span className="gl-out__note">{t.lineRelapse}</span>}
-              <b>{o.figure.value}</b><small>{o.figure.unit}</small>
-            </span>
-            <span className="sr-only">
-              {t.mapOutRow(o.verdicts.map(v => v.label).join(', '), t.mapOutMove(move), dueText(o.due, t))}
-            </span>
-          </li>
-        )
-      })}
-    </ul>
   )
 }
 

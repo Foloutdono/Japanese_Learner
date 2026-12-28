@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLang } from '../LangContext'
 import { Bar, Leave } from '../components/chrome/Bar'
+import { DeskHead } from '../components/chrome/DeskHead'
 import { useListWalk, WALK_KEYS } from '../hooks/useListWalk'
 import { GearIcon } from '../components/ui/Icons'
 import { SettingsCard } from '../components/pass/LearnerCard'
@@ -83,6 +84,7 @@ const FIRST_PAGE = 'destination'
 const DOORS = '.stg-door:not([inert] *)'
 
 export default function SettingsScreen({ session }) {
+  const { t } = useLang()
   const { page } = useParams()
   const desk = useDesk()
   const navigate = useNavigate()
@@ -95,14 +97,15 @@ export default function SettingsScreen({ session }) {
   // A computer has the room to show the pass and the list while you
   // change what they lead to, so on the desk the two share the screen:
   // the column on the left, the open page beside it
-  // (components/settings/pane.js), neither printing a title (plan 139):
-  // the open door is lit. The URLs are the phone's, and the bare column
+  // (components/settings/pane.js), under the screen's name (plan 370): the
+  // page itself prints none (plan 139), its door is lit. The URLs are the phone's, and the bare column
   // opens on its first page rather than beside an empty pane.
   if (desk) {
     if (!page) return <Navigate to={`/profile/settings/${FIRST_PAGE}`} replace />
     const Page = PAGES[page]
     return (
       <main id="main-content" className="settings desk-settings">
+        <DeskHead title={t.settings} />
         <div className="desk-settings__list">
           <SettingsHome session={session} current={page} />
         </div>
@@ -147,10 +150,9 @@ function SettingsHome({ session, current = null }) {
 
   return (
     <>
-      {/* The column's name: a bar on the phone, where it is the screen;
-          clipped on the desk, where the rail's lit station says it
-          (plan 139). */}
-      {desk ? <h1 className="sr-only">{t.settings}</h1> : (
+      {/* The column's name on the phone, where it is the screen; the desk's
+          is over the column and the page both. */}
+      {!desk && (
         <Bar
           code={<GearIcon size={14} />}
           title={t.settings}

@@ -70,7 +70,7 @@ const $ = s => document.querySelector(s)
 // loaded CI runner 10ms, and a Space pressed inside the hold is lost.
 const nextCard = () => vi.waitFor(() => {
   expect($('.desk-run__side .desk-entry')).toBeNull()
-  expect($('.ride__done') ?? $('.flashcard__hint .desk-kbd')).not.toBeNull()
+  expect($('.ride__done') ?? $('.desk-flip .desk-kbd')).not.toBeNull()
 }, { timeout: 3000 })
 const posts = () => apiJson.mock.calls.filter(([, , init]) => init?.method === 'POST')
 const ok = body => ({ ok: true, status: 200, json: async () => body })
@@ -173,27 +173,26 @@ describe('the ride\'s ends on the desk (P8)', () => {
   })
 })
 
-// ── P11 — the card ride on three panels (plan 133) ──
-// The card run's layout (plan 126): this run's figures and the card
-// panel at the left, the card, the details sealed at the right until
-// the flip docks the card's entry there. Nothing is walked: the notes
-// teach the card, and the light goes to what they ask to be pressed.
+// ── P11 — the card ride on the card that opens (plans 133, 370) ──
+// The card run's layout: the head over a closed card, the page beside it
+// there only once the flip docks the card's entry on it. Nothing is
+// walked: the notes teach the card, and the light goes to what they ask
+// to be pressed.
 const box = el => el.getBoundingClientRect()
-const plate = () => $('.desk-run__side .desk-entry .dict-plate__word')?.textContent ?? null
-const figure = () => $('.desk-run__left .desk-figs .desk-fig__value')?.firstChild?.textContent ?? null
+/** What the opened page is headed by: the answer. */
+const plate = () => $('.desk-run__side .desk-entry .desk-page__title')?.textContent ?? null
+const far = () => $('.desk-runhead__far')?.textContent ?? null
+const opened = () => getComputedStyle($('.desk-run__side')).display === 'flex'
 
-describe('the card ride on the desk\'s panels (P11)', () => {
-  it('stands on the three panels and lights only what a note asks to press', async () => {
+describe('the card ride on the desk (P11)', () => {
+  it('is a closed card, and lights only what a note asks to press', async () => {
     await mount(<RideRun session={{ access_token: 'tok' }} onNext={() => {}} />, '/ride/cards')
     await settle(250)
     expect($('.desk-run--panels')).not.toBeNull()
-    expect($('.desk-run__left .desk-session')).not.toBeNull()
-    expect($('.desk-run__left .desk-card')).not.toBeNull()
-    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
+    expect(opened()).toBe(false)
+    expect(far()).toMatch(/^0/)
     // The ride has no choices: no C among the keys.
     expect($$('.run-help .desk-keys .desk-kbd').map(k => k.textContent)).not.toContain('C')
-    // The tiles carry the new card's forecast, not dashes.
-    expect($$('.desk-verdict__value').every(v => v.textContent !== '—')).toBe(true)
     // No walk: the ride's own note says how.
     await settle(200)
     expect(walkStop()).toBeNull()
@@ -204,7 +203,10 @@ describe('the card ride on the desk\'s panels (P11)', () => {
 
     await userEvent.keyboard(' ')
     await settle(400)
-    expect(plate()).toBe('こんにちは')
+    expect(plate()).toMatch(/hello/i)
+    expect(opened()).toBe(true)
+    // The new card's forecast stands on the keys.
+    expect($$('.rating-bar__btn .desk-when').map(w => w.textContent).every(Boolean)).toBe(true)
     // The docked entry is not walked: the next press is the grade, and
     // the bar is lit.
     await settle(400)
@@ -214,19 +216,18 @@ describe('the card ride on the desk\'s panels (P11)', () => {
 
     await userEvent.keyboard('1')
     await nextCard()
-    // The grade counts in this run's figures.
-    expect(figure()).toBe('1')
-    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
+    // The grade moves the run on, and the card is closed again.
+    expect(far()).toMatch(/^1/)
+    expect(opened()).toBe(false)
     await settle(200)
     expect(walkStop()).toBeNull()
     await userEvent.keyboard(' ')
     await settle(400)
-    expect(plate()).toBe('駅')
+    expect(plate()).toMatch(/station/i)
     await userEvent.keyboard('1')
     await nextCard()
     expect($('.ride__done')).not.toBeNull()
     expect($('.desk-run__side')).toBeNull()
-    expect($('.desk-run__left')).toBeNull()
   })
 
   it('docks the entry on the turn, with no 🔍 on the card', async () => {
@@ -234,7 +235,7 @@ describe('the card ride on the desk\'s panels (P11)', () => {
     await settle(250)
     await userEvent.keyboard(' ')
     await settle(400)
-    expect(plate()).toBe('こんにちは')
+    expect(plate()).toMatch(/hello/i)
     // No 🔍 on the card: the column is where the look-up goes.
     expect($$('.reveal-action-btn').some(b => /dictionar|dictionnaire/i.test(b.title))).toBe(false)
   })
@@ -254,17 +255,15 @@ describe('the card ride on the desk\'s panels (P11)', () => {
   })
 })
 
-// ── P12 — the reading ride on three panels (plan 133) ──
-// A practice run's layout (plan 129): the figures and the run's lines
-// at the left, the breakdown sealed at the right until the grade. The
-// clock runs at once, as on a phone; the grade opens the breakdown,
-// left to be read rather than walked.
-describe('the reading ride on the desk\'s panels (P12)', () => {
+// ── P12 — the reading ride on the card that opens (plans 133, 370) ──
+// A practice run's layout: the sentence on a closed card, the breakdown
+// its right page once graded, left to be read rather than walked. The
+// clock runs at once, as on a phone.
+describe('the reading ride on the desk (P12)', () => {
   it('runs the clock at once, then opens the breakdown at the grade', async () => {
     await mount(<RideReading session={{ access_token: 'tok' }} onDone={() => {}} />, '/ride/reading-run')
     await vi.waitFor(() => expect($('.desk-run--panels')).not.toBeNull(), { timeout: 3000 })
-    expect($('.desk-run__left .desk-sentences')).not.toBeNull()
-    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
+    expect(opened()).toBe(false)
     expect(walkStop()).toBeNull()
     // The sentence shows, then hides.
     expect($('.sentence').textContent).toBe(SENTENCE.phrase)
@@ -274,15 +273,13 @@ describe('the reading ride on the desk\'s panels (P12)', () => {
     $('form.stage__foot input').focus()
     await userEvent.keyboard('eki de tomodachi ni aimasu{Enter}')
     await settle(250)
-    expect($('.desk-run__side .desk-sealed')).not.toBeNull()
+    expect(opened()).toBe(false)
     await userEvent.keyboard('1')
     await settle(250)
     // Graded: the breakdown in the side, not walked; no list of lines.
     expect(walkStop()).toBeNull()
-    expect($('.desk-run__side .desk-sealed')).toBeNull()
+    expect(opened()).toBe(true)
     expect($('.desk-run__side').textContent).toContain('station')
-    expect($('.desk-sentences__list')).toBeNull()
-    expect(figure()).toBe('1')
     // The lesson is over at its grade (2026-10-18): stamped now, not on
     // the way out, so a ride left at its breakdown is not begun again.
     const done = posts().filter(([u]) => u === '/api/onboarding/ride/done')

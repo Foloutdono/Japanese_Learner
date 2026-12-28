@@ -132,6 +132,7 @@ const nav = {
   gateBalance:       'crédits',
   laneWaits:         at => `attend ${at}`,
   weekAhead:         'Les sept prochains jours',
+  weekTitle:         'Cette semaine',
   weekLeft:          'Laissées pour demain',
   gateRidesFree:     'embarquent · gratuit',
   // 一目 — Today at a glance (plan 199)
@@ -140,6 +141,7 @@ const nav = {
   // 手札 — les nouvelles cartes du jour, prises ou laissées (plan 362) :
   // la main de cartes au coin d'Aujourd'hui, le choix des services, la
   // ligne d'un jour fini.
+  newCardsName:      'Nouvelles cartes',
   newCardsLabel:     n => `Nouvelles cartes du jour : ${n}`,
   newCardsWord:      n => (n === 1 ? 'nouvelle' : 'nouvelles'),
   newCardsLeave:     'Les laisser pour aujourd’hui',
@@ -179,9 +181,7 @@ const nav = {
   gateOpensIn:       when => `Ouvre ${when}`,
   todayDayLabel:     'Ta journée',
   todayStreakDays:   n => (n > 1 ? 'jours de suite' : 'jour de suite'),
-  todayStreakShort:  'de suite',
   todayNewToday:     'nouveautés aujourd’hui',
-  todayNewShort:     'nouveautés',
   todayLesson:       'leçon',
   todayReviewed:     n => (n === 1 ? '1 carte aujourd’hui' : `${n} cartes aujourd’hui`),
   // The same, its figure set apart on the print (plan 206).
@@ -225,7 +225,6 @@ const nav = {
   cardLevelTo:        (a, b) => `Niveau ${a} → ${b}`,
   cardJourney:        'État du trajet',
   cardIssued:         (when) => `Émise en ${when}`,
-  cardOnPage:         'Sur la page',
   cardPerExercise:    '1 par exercice',
   cardNoCredit:       'Pratique sans crédit',
   cardNoCreditShort:  'sans crédit',
@@ -505,8 +504,6 @@ const quiz = {
   // Le trajet sur trois panneaux (plan 126) : le panneau du trajet, celui
   // de la carte (ce que chaque verdict décide, le rythme, les touches),
   // et la fiche scellée avant la révélation.
-  deskRemaining:      'Restantes',
-  deskCardPanel:      'Cette carte',
   forecastIn:         span => `dans ${span}`,
   forecastTomorrow:   'demain',
   forecastMinutes:    n => `${n} min`,
@@ -524,25 +521,18 @@ const quiz = {
   deskKeyLeave:       'quitte le trajet',
   deskKeyAddReading:  'ajoute une lecture',
   deskKeyCheck:       'valide',
-  deskRhythm:         'Le rythme',
-  deskElapsed:        'Écoulées',
-  deskPerMinute:      'Cartes / min',
-  deskToFinish:       'Pour finir',
-  deskSealed:         'La fiche s’ouvre à la révélation.',
   keyEnter:           'Entrée',
   keyEscape:          'Échap',
   // Un pourcentage : le français met une espace insécable avant le %
   // (le statut du HUD, le score d'un examen, le relevé).
   percent:            n => `${n}\u00a0%`,
   deskWayUp:          'Remonter',
+  deskStations:       'Stations de cette ligne',
   deskBreakdownWait:  'La décomposition de la phrase s’affiche ici une fois ta réponse notée.',
   // Un exercice sur trois panneaux (plan 129) : les phrases du trajet, chacune
   // avec la note qu'elle a reçue, et les touches d'un exercice.
-  deskLinesLabel:     'Les phrases du trajet',
-  deskLinesRated:     'Phrases',
-  deskQuestionsRated: 'Questions',
-  deskPerMinuteLines: 'Phrases / min',
-  deskAnswered:       'Répondues',
+  deskLinesRated:     n => (n > 1 ? 'phrases' : 'phrase'),
+  deskQuestionsRated: n => (n > 1 ? 'questions' : 'question'),
   deskKeyCheckNext:   'valide, puis suivante',
   deskKeyRate:        'note ta réponse',
   deskKeyListen:      'écoute la phrase',
@@ -721,6 +711,12 @@ const quiz = {
   runMoreCard:       'Cette carte',
   runMoreReport:     'Signaler une erreur',
   runMoreWriting:    'Écrire les kanji manqués',
+  // The desk's run (plan 370): its head's figures, the turn, a card's record.
+  runOf:             n => `sur ${n}`,
+  runRight:          'de réussite',
+  runMinutesLeft:    n => `encore ${n} min environ`,
+  runTurn:           'Retourner la carte',
+  runSeen:           (n, right) => `Vue ${n} fois, réussie ${right}`,
   // The translation's hint key: shows the grammar point to use.
   hintPoint:         'Indice',
   yourDrawing:       'Ton dessin',
@@ -756,6 +752,7 @@ const stats = {
   statistics:         'Statistiques',
   // ── 本日の運行 — la file du jour (screens/TodayScreen) ──────
   todayTitle:         'Service du jour',
+  tonightTitle:       'Service de ce soir',
   todayDesc:          'Toutes les révisions dues, toutes sections confondues, dans une file unique.',
   todayBoard:         "Aujourd'hui",
   todayPickHint:      'Choisis ton service',
@@ -1020,7 +1017,6 @@ const stats = {
     ltd:     'Spécial',
     review:  'Révision',
   },
-  decksRowMeta:       (decks, cards) => `${decks} deck${decks === 1 ? '' : 's'} · ${cards} carte${cards === 1 ? '' : 's'}`,
   deckMore:           'Plus',
   deleteDeck:         'Supprimer le deck',
   cardsCount:         n => `${n} carte${n === 1 ? '' : 's'}`,
@@ -1713,7 +1709,7 @@ const conversationMode = {
   cvsClearSearch:      'Effacer la recherche',
   cvsRecordAria:       (right, done) => `${right} répliques justes sur ${done}`,
   cvsLeave:            'Scènes',
-  cvsRepliesRated:     'Répliques',
+  cvsRepliesRated:     n => (n > 1 ? 'répliques' : 'réplique'),
   cvsStart:            'Commencer',
   cvsGoal:             'Ta mission',
   cvsRouteAria:        (place, n, total) => `${place}, réplique ${n} sur ${total}`,
@@ -1868,10 +1864,6 @@ const dictionary = {
   mapNow: 'maintenant',
   mapDone: 'fait',
   mapAfter: days => `+${days} j`,
-  // 198 — what each rating does to the point, on the walk (CardPanel)
-  mapOutsAria: 'Ce que donne chaque note',
-  mapOutMove: move => ({ stay: 'à refaire', next: 'étape suivante', back: 'rechute', hold: 'reste maîtrisé' })[move],
-  mapOutRow: (verdicts, move, when) => `${verdicts} : ${move}, ${when}`,
   mapSealed: 'son nom s\'ouvre à la réponse',
   tourUsageHead: 'C\'est pas tout !',
   tourQuizCount: (n, total) => `Question ${n} sur ${total}`,
@@ -2108,10 +2100,15 @@ const profile = {
   // ── 定期入れ — le profil porte-carte ──
   retention:         'Rétention',
   daysStamped:       'Tamponnés',
+  // 机 — the learner's page on the desk (plan 370)
+  selfStreak:        n => (n > 1 ? 'jours d’affilée' : 'jour d’affilée'),
+  selfReviews:       n => (n > 1 ? 'révisions' : 'révision'),
+  selfKept:          'retenu',
+  selfLines:         'Le chemin parcouru',
+  selfRecap:         'Partager mon bilan',
   ranking:           'Classement',
   periodWeek:        'Cette semaine',
   periodAll:         'Depuis le début',
-  rankColumn:        'Rang',
   // ── 番付 — tout le classement (plan 262) ──
   periodDivision:    'Division',
   // Les trois onglets du classement entier, courts pour un téléphone.
@@ -2273,7 +2270,7 @@ const decks = {
   createDeck:        'Créer un deck',
   deckNamePlaceholder: 'Nom du deck…',
   noDecks:           'Aucun deck pour l\'instant.',
-  createFirstDeck:   'Crée ton premier deck ci-dessus.',
+  createFirstDeck:   'Crée ton premier deck.',
   // Voir la version anglaise — l'index de l'étagère, calqué sur la
   // console du dictionnaire.
   decksSearchPlaceholder: 'Chercher un deck…',
@@ -2436,9 +2433,6 @@ const decks = {
   libraryBy:             name => `par ${name}`,
   // The shelf and the library beside the lines on the desk, and the
   // library's three sections (plan 132).
-  gateShelfEmpty:        'Aucun deck sur ton étagère.',
-  gateShelfEmptyHint:    'Crée le tien, ou suis un deck de la bibliothèque : il se révise avec le reste.',
-  gateDeckPublished:     'publié',
   librarySeeCards:       n => (n === 1 ? 'Voir la carte' : `Voir les ${n} cartes`),
   libraryFeatured:       'À la une',
   libraryFeaturedWhen:   'cette semaine',
@@ -3021,7 +3015,7 @@ const guide = {
   guidePracticePlateDesk: 'Un exercice, et ce qu’il te demandera à ton niveau. Clique dessus pour l’ouvrir.',
   guideDictEntryDesk: 'Une entrée, ouverte à côté de la liste. ← et → pour parcourir la liste.',
   // 机 (plan 248) : sur le bureau, les chiffres du carnet de tampons ouvrent ceux du profil.
-  guideProfileRecordsDesk: 'Tes chiffres : ta série et ton record, les jours tamponnés, tes révisions, ce que tu retiens, ta meilleure série sans faute.',
+  guideProfileRecordsDesk: 'Tes chiffres : ta série, tes révisions, ce que tu retiens, ta meilleure série sans faute.',
   // Réglages, les deux retours.
   settingsFirstRide: 'Premier essai',
   settingsRideAgain: 'Refaire l\'essai',
@@ -3093,6 +3087,28 @@ const onboarding = {
   practicePct: pct => `${pct}\u00a0%`,
   practiceAllPapers: 'Toutes les épreuves',
   practiceAllScenes: 'Toutes les scènes',
+  // The desk's gate (plan 370): its head, the open leaf's way to its station.
+  practiceHeadNote: 'Se servir de ce qu’on a appris',
+  practiceMore: 'Plus de choix',
+  practiceMission: 'Mission du jour',
+  // A platform's name on its leaf, one word where it can be: a closed leaf
+  // is a hundred pixels wide.
+  // The soft hyphen is where a leaf's name breaks when the leaf is too
+  // thin for it (the desk at its narrowest).
+  practiceLeaf: {
+    reading: 'Lecture', comprehension: 'Compré\u00ADhension', dictation: 'Dictée', translation: 'Traduction',
+    composition: 'Rédaction', conversation: 'Conver\u00ADsation', drill: 'Cahier', exam: 'Examen',
+  },
+  practiceLeafSay: {
+    reading: 'Une phrase, lue avant que le chrono ne la couvre',
+    comprehension: 'Un texte court, puis ses questions',
+    dictation: 'Deux écoutes, puis tu écris ce que tu as entendu',
+    translation: 'Une phrase à dire en japonais',
+    composition: 'Un point de grammaire à mettre dans une phrase',
+    conversation: 'On te parle, et tu réponds',
+    drill: 'Un kanji tracé, puis écrit de mémoire',
+    exam: 'Une épreuve au format du JLPT',
+  },
   // Le portique d'Apprendre au téléphone (plan 291) : la feuille qu'une
   // ligne lève, une page par ligne -- l'arrêt et le mode choisis avant
   // d'embarquer -- et l'étagère des decks sous les lignes.
@@ -3100,6 +3116,11 @@ const onboarding = {
   learnStop: 'Arrêt',
   learnMode: 'Mode',
   learnAllDecks: n => `Tous mes decks (${n})`,
+  // The Learn gate on the desk (plan 370).
+  learnHeadAt: (level, share) => `${level}, ${share} du chemin`,
+  learnNoDecks: 'Aucun pour l’instant',
+  learnLibrarySay: 'Les decks que les autres partagent',
+  learnSearch: 'Chercher un mot ou un kanji',
   // ── La station de pratique, au bureau (plan 159) ─────────────
   // La source en interrupteur en tête de la liste (les grades JLPT, la
   // fréquence, tes cartes), puis la page de l'arrêt ouvert : ce que
@@ -3700,7 +3721,6 @@ const reviewPlan = {
   cbHide: 'Masquer pour aujourd’hui',
   todayCatchupDay: 'jour de rattrapage',
   todayCatchupGentle: 'par jour, en rattrapage',
-  todayCatchupShort: 'rattrapage',
   todayHeld: 'En attente',
   todayHeldGo: 'Réviser',
   todayBonus: 'Autres modes',

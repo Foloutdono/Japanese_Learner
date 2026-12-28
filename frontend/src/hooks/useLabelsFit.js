@@ -10,11 +10,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 // whenever the row or a label changes size: a resize, a figure that
 // grows and squeezes its label, the font arriving.
 //
-// Moved out of RunRecords for the ladder's outcome rows (plan 198),
-// whose verdicts' words are the labels: `selector` names what to
-// measure under the row -- the run panel's figure labels
-// (`.desk-fig__label`) or a row's keys (`.gl-out__keys`).
-export function useLabelsFit(selector = '.desk-fig__label') {
+// `selector` names what to measure under the row (the analyser's bar,
+// `.anl-pbar`).
+export function useLabelsFit(selector) {
   const [row, setRow] = useState(null)
   const [bare, setBare] = useState(false)
   const failedAt = useRef(0)

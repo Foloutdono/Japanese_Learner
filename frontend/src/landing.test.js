@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { DARK, LIGHT, SCALE, DREAM_NIGHT, DREAM_LIT, DREAM_DAY } from '../landing/tokens.mjs'
+import { PAGE_GLYPHS } from '../landing/fonts/glyphs.mjs'
 import { PAGES, SITE_ORIGIN, STORES, PRESENTATION, CLIPS, DREAM_CLIPS, dreamClip } from '../landing/config.mjs'
 import { landingFiles, landingVoices } from '../landing/build.mjs'
-import { DREAM_FACES, forwardScript } from '../landing/page.mjs'
+import { STATION_FACES, DREAM_FACES, forwardScript } from '../landing/page.mjs'
 import { sessionKey, APP_ENTRY, BOARD_ENTRY, SIGNIN_ENTRY } from '../landing/config.mjs'
 import { STRINGS } from '../landing/strings.mjs'
 import { readFacts } from '../landing/content.mjs'
@@ -79,9 +80,20 @@ describe('the landing page', () => {
     it('carry their own fonts, scripts and share cards', () => {
       for (const path of ['public/landing/landing.js', 'public/landing/voices.js', ...Object.values(PAGES).map(p => `public${p.ogImage}`),
         ...['400', '500', '700'].map(w => `public/landing/fonts/space-grotesk-latin-${w}-normal.woff2`),
-        ...DREAM_FACES.map(([, file]) => `public/landing/fonts/${file}`)]) {
+        ...[...STATION_FACES, ...DREAM_FACES].map(([, file]) => `public/landing/fonts/${file}`)]) {
         expect(existsSync(new URL(`../${path}`, import.meta.url)), path).toBe(true)
       }
+    })
+
+    // No phone has a rounded Japanese face, so Dream lake's is cut to the
+    // glyphs the pages print: one the cut lacks falls back to the phone's
+    // own face in the middle of a word.
+    it('cut their rounded Japanese to every glyph they print', () => {
+      expect(existsSync(new URL('../public/landing/fonts/m-plus-rounded-1c-page-700-normal.woff2', import.meta.url))).toBe(true)
+      const printed = new Set(Object.values(PAGES).flatMap(p => read(p.out).match(/[\u2e80-\u9fff\uff00-\uffef]/g)))
+      const lacking = [...printed].filter(g => !PAGE_GLYPHS.includes(g))
+      expect(lacking, 'run landing/fonts/cut.py, then npm run landing').toEqual([])
+      expect([...PAGE_GLYPHS].filter(g => !printed.has(g)), 'glyphs no page prints any more').toEqual([])
     })
   })
 
@@ -252,7 +264,8 @@ describe('the landing page', () => {
     // language at the same hour: the page asks for it by the name the
     // filming gives it (footage/film.mjs, dreamClip).
     it('ask for a Dream lake clip in the page\'s language and hour, by the name it is filmed under (plan 360)', () => {
-      expect(typeof DREAM_CLIPS).toBe('boolean')
+      expect(Object.keys(DREAM_CLIPS).sort()).toEqual(['desk', 'phone'])
+      expect(read('public/landing/landing.js')).toContain("if (!data.dreamClips[device === 'desk' ? 'desk' : 'phone']) return")
       expect(dreamClip('kana', { lang: 'es', theme: 'light', desk: true })).toBe('kana-dream-es-day-desk')
       expect(dreamClip('kana', { lang: 'fr', theme: 'dark' })).toBe('kana-dream-fr-night')
       expect(read('public/landing/landing.js')).toContain("${f.id}${inDream() ? `-dream-${data.lang}-${hour}` : ''}${form}")

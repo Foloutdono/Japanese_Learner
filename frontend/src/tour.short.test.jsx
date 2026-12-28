@@ -6,11 +6,10 @@ import tours from './testing/grammarTour.json'
 import './index.css'
 
 // ── 発見 on the short desk (plans 187f, 169) ─────────────────────
-// At 1280×600, a laptop's window less its browser: the tour's stops
-// stand whole in the left panel, the plate's three lines in the right
-// once they are open, and the gate in the window at every stop -- the
-// stop scrolls under it, nothing is cut. Fixture and mocks as in
-// tour.desktop.
+// At 1280×600, a laptop's window less its browser: the line of stops
+// stands whole over the stop, and the gate is in the window at every one
+// of them; a page taller than its room scrolls in it. Fixture and mocks as
+// in tour.desktop.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()), playKana: vi.fn(), playClick: vi.fn(), playUi: vi.fn(), speakJapanese: vi.fn(),
@@ -89,7 +88,7 @@ describe('the tour on the short desk', () => {
       expect(box.top).toBeGreaterThanOrEqual(0)
       expect(box.bottom).toBeLessThanOrEqual(window.innerHeight)
     }
-    const gate = () => $('.tour--desk .tour__foot .btn-depart')
+    const gate = () => $('.desk-run__foot .btn-depart')
     within($$('.tour-route__stop').at(-1))
     within(gate())
 
@@ -113,8 +112,7 @@ describe('the tour on the short desk', () => {
     await settle()
     key('Enter')
     await settle()
-    // A stop per notion (plan 189): the last one checked leaves the
-    // plate whole.
+    // A stop per notion (plan 189).
     for (const [i, twist] of KA.twists.entries()) {
       if (i) {
         key('Enter')
@@ -127,8 +125,9 @@ describe('the tour on the short desk', () => {
       expect(stop()).toBe('twist')
       within(gate())
     }
-    // Every line of the plate open, and the last one in the window.
+    // Every line of the plate open, the last one a scroll of its page away.
     expect($$('.tour-ledger__line--sealed')).toHaveLength(0)
+    $$('.tour-ledger__line').at(-1).scrollIntoView({ block: 'end' })
     within($$('.tour-ledger__line').at(-1))
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
 
