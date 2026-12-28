@@ -123,17 +123,40 @@ def audio_dir() -> str:
 #
 # In place, under the same name: the name is the content key, and that
 # is stored in dictation_log and inside exam_papers, so it cannot move.
+#
+# What the voice makes of a line can change too (study/spoken.py, plan
+# 371), and then only the clips of the lines it reads otherwise are old:
+# RESPOKEN names them, by the revision of the reading that moved them, and
+# each such revision has an epoch of its own, which only those clips are
+# held to. The rest of the store stays as it is.
 _EPOCH_MARKER = ".voice-rev"
+RESPOKEN = os.path.join(_BASE_DIR, "datas", "voice", "respoken.json")
 
 _epoch_lock = threading.Lock()
-_epochs: dict[str, float] = {}
+_epochs: dict[tuple[str, str], float] = {}
 
 
-def _stamp_epoch(directory: str) -> float:
-    marker = os.path.join(directory, _EPOCH_MARKER)
+@lru_cache(maxsize=1)
+def respoken() -> dict[str, tuple[str, ...]]:
+    """{a clip's file name: the revisions of the reading that changed what
+    it says} (scripts/respoken.py writes it)."""
+    try:
+        with open(RESPOKEN, encoding="utf-8") as f:
+            by_rev = json.load(f)["clips"]
+    except FileNotFoundError:
+        return {}
+    out: dict[str, tuple[str, ...]] = {}
+    for rev, keys in by_rev.items():
+        for key in keys:
+            out[f"{key}.mp3"] = (*out.get(f"{key}.mp3", ()), rev)
+    return out
+
+
+def _stamp_epoch(directory: str, name: str, rev: str) -> float:
+    marker = os.path.join(directory, name)
     try:
         with open(marker, encoding="utf-8") as f:
-            if f.read().strip() == engine.VOICE_REV:
+            if f.read().strip() == rev:
                 return os.path.getmtime(marker)
     except OSError:
         pass
@@ -141,30 +164,41 @@ def _stamp_epoch(directory: str) -> float:
         os.makedirs(directory, exist_ok=True)
         fd, partial = tempfile.mkstemp(dir=directory, suffix=".part")
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(f"{engine.VOICE_REV}\n")
+            f.write(f"{rev}\n")
         os.replace(partial, marker)
     except OSError as e:
         # A directory that cannot take a marker cannot take a clip
         # either, so nothing could be remade anyway: serving what is
         # there beats serving nothing.
-        logger.error("Could not stamp voice revision %s in %s: %s", engine.VOICE_REV, directory, e)
+        logger.error("Could not stamp voice revision %s in %s: %s", rev, directory, e)
         return 0.0
-    logger.info("Voice revision %s starts now in %s: older clips will be remade", engine.VOICE_REV, directory)
+    logger.info("Voice revision %s starts now in %s: older clips will be remade", rev, directory)
     return os.path.getmtime(marker)
+
+
+def _epoch(name: str, rev: str) -> float:
+    directory = audio_dir()
+    with _epoch_lock:
+        if (directory, name) not in _epochs:
+            _epochs[directory, name] = _stamp_epoch(directory, name, rev)
+        return _epochs[directory, name]
 
 
 def voice_epoch() -> float:
     """When the current voice started, for the clip store in use."""
-    directory = audio_dir()
-    with _epoch_lock:
-        if directory not in _epochs:
-            _epochs[directory] = _stamp_epoch(directory)
-        return _epochs[directory]
+    return _epoch(_EPOCH_MARKER, engine.VOICE_REV)
+
+
+def clip_epoch(path: str) -> float:
+    """When `path` has to have been made to say what the voice says now:
+    since the voice started, and since its line was last read otherwise."""
+    return max([voice_epoch(), *(_epoch(f".said-{rev}", rev) for rev in respoken().get(os.path.basename(path), ()))])
 
 
 def is_current(path: str) -> bool:
-    """Does `path` exist, made by the current voice?"""
-    epoch = voice_epoch()
+    """Does `path` exist, made by the current voice, saying what the line
+    says?"""
+    epoch = clip_epoch(path)
     try:
         return os.path.getmtime(path) >= epoch
     except OSError:
@@ -195,7 +229,7 @@ def write_clip(directory: str, path: str, data: bytes) -> None:
     # it: stamped lazily by the next freshness check instead, the marker
     # would postdate the very clip it was meant to vouch for, and that
     # clip would read as stale the moment it existed.
-    voice_epoch()
+    clip_epoch(path)
     try:
         os.makedirs(directory, exist_ok=True)
         fd, partial = tempfile.mkstemp(dir=directory, suffix=".part")

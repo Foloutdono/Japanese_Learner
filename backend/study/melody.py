@@ -12,7 +12,7 @@ knows before it says a word (voice_engine.timeline).
 content/melodies.json holds a melody per line, made by
 `python -m scripts.build_melodies` against a running engine, so a run needs
 no engine to draw one and never waits for it. A melody is a clip's: it
-holds for the voice that says it, so the file carries the VOICE_REV it was
+holds for the voice that says it, so the file carries the SAID_REV it was
 made at, and tests/test_melody.py fails on one the voice has left behind.
 
 ── A line is kept only where the engine says what the page prints ──
@@ -20,17 +20,18 @@ The kana under the band are the line's own reading, and the melody is the
 engine's. Where the two are not the same sounds, one by one (a kanji the
 engine reads another way), the learner would be shown a height under the
 wrong kana, and heard a reading the furigana denies: the line has no
-melody, and shadowing does not ask it. `build_melodies` lists them.
+melody, and shadowing does not ask it. `build_melodies` lists them: few,
+since the voice reads what the page prints (study/spoken.py, plan 371).
 """
 import json
 import math
-import re
 from functools import lru_cache
 from pathlib import Path
 
 from study import voice_engine as engine
 from study.exam_tts import FIXED_SLOTS
 from study.grammar_audio import SPEAKERS
+from study.spoken import same_sounds, sounds_of
 
 FILE = Path(__file__).resolve().parent.parent / "content" / "melodies.json"
 
@@ -41,51 +42,6 @@ MIN_SOUNDS, MAX_SOUNDS = 5, 24
 ROW = 13
 
 _SEMITONE = math.log(2) / 12
-_MARKS = re.compile(r"[、。，．・…〜～？！?!「」『』（）()\s]")
-_SOUND = re.compile(r".[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]?")
-
-# What a kana is said as, where it is not said as itself.
-_AS_SAID = {"は": "ワ", "へ": "エ", "を": "オ", "ヲ": "オ", "ぢ": "ジ", "ヂ": "ジ", "づ": "ズ", "ヅ": "ズ",
-            "ゐ": "イ", "ゑ": "エ"}
-_ROWS = {
-    "ア": "アカサタナハマヤラワガザダバパァャヮ", "イ": "イキシチニヒミリギジヂビピィ",
-    "ウ": "ウクスツヌフムユルグズヅブプゥュヴ", "エ": "エケセテネヘメレゲゼデベペェ",
-    "オ": "オコソトノホモヨロヲゴゾドボポォョ",
-}
-_VOWEL = {kana: vowel for vowel, row in _ROWS.items() for kana in row}
-
-
-def sounds_of(kana: str) -> list[str]:
-    """A reading cut into its sounds (モーラ): きっぷはもう is き っ ぷ は も
-    う, and しゃ is one."""
-    return _SOUND.findall(_MARKS.sub("", kana))
-
-
-def _said(sound: str, before: str | None) -> set[str]:
-    """Every way the engine may write what `sound` is said as, after a
-    sound that ended on the vowel `before`."""
-    kata = engine.to_katakana(sound)
-    out = {kata, _AS_SAID.get(sound, kata)}
-    if kata == "ー" and before:
-        out = {before}
-    # A long vowel: おう is said オオ, えい エエ.
-    if kata == "ウ" and before == "オ":
-        out.add("オ")
-    if kata == "イ" and before == "エ":
-        out.add("エ")
-    return out
-
-
-def same_sounds(sounds: list[str], heard: list[str]) -> bool:
-    """Whether the engine says these sounds, one for one."""
-    if len(sounds) != len(heard):
-        return False
-    before = None
-    for sound, said in zip(sounds, heard):
-        if said not in _said(sound, before):
-            return False
-        before = _VOWEL.get(said[-1])
-    return True
 
 
 def _cut(phrases: list[int]) -> int | None:
@@ -142,7 +98,7 @@ def _file() -> dict:
 
 
 def rev() -> str:
-    """The VOICE_REV the melodies were made at."""
+    """The SAID_REV the melodies were made at."""
     return _file()["voice"]
 
 

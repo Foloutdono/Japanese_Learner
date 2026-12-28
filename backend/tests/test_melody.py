@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_every_line_has_its_melody_in_the_current_voice():
     """Fails after a change of voice, or to a line it asks:
     python -m scripts.build_melodies."""
-    assert melody.rev() == voice_engine.VOICE_REV
+    assert melody.rev() == voice_engine.SAID_REV
     unread = set(json.loads(melody.FILE.read_text(encoding="utf-8"))["unread"])
     lines = build_melodies.wanted()
     owed = [line[0] for line in lines

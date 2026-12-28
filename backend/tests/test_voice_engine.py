@@ -69,6 +69,8 @@ class FakeEngine:
         if path == "/audio_query":
             return httpx.Response(200, json={**engine._QUERY_DEFAULTS, "accent_phrases": self.phrases_of.get(params["text"], self.audio_phrases),
                                              "kana": params["text"]})
+        if path == "/mora_data":
+            return httpx.Response(200, json=[{**phrase, "moras": [{**m, "pitch": 5.5} for m in phrase["moras"]]} for phrase in body])
         if path == "/accent_phrases":
             if self.refuse_notation:
                 return httpx.Response(400, json={"detail": "unknown text"})
@@ -296,6 +298,34 @@ def test_what_the_engine_reads_right_keeps_its_kanji(text):
 def test_a_line_is_asked_of_the_engine_with_nan(fake):
     engine.say("それは何ですか。", 10005)
     assert [params["text"] for path, params, _ in fake.calls if path == "/audio_query"] == ["それはナンですか。"]
+
+
+def test_a_line_is_said_as_the_page_reads_it(fake):
+    # The furigana over 日本 is にほん; the engine says ニッポン until it is
+    # spelled out (study/spoken.py, plan 371, tests/test_spoken.py).
+    fake.phrases_of = {"日本です。": _said("ニッポンデス", 3), "ニホンです。": _said("ニホンデス", 2)}
+    engine.say("日本です。", 10005)
+    assert [params["text"] for path, params, _ in fake.calls if path == "/audio_query"] == ["日本です。", "ニホンです。"]
+    assert "".join(m["text"] for m in fake.calls[-1][2]["accent_phrases"][0]["moras"]) == "ニホンデス"
+    assert "/mora_data" not in fake.paths()
+
+
+def test_an_accent_moved_by_hand_has_its_pitches_asked_for(fake):
+    # 雨 is あ＼め; アメ, however it is spelled, comes back as 飴.
+    fake.phrases_of = {"雨だ。": _said("ウダ", 1), "アメだ。": _said("アメダ", 3)}
+    engine.say("雨だ。", 10005)
+    phrase = fake.calls[-1][2]["accent_phrases"][0]
+    assert phrase["accent"] == 1
+    assert "/mora_data" in fake.paths() and {m["pitch"] for m in phrase["moras"]} == {5.5}
+
+
+def test_a_word_and_its_kanji_are_heard_as_the_engine_reads_them(fake):
+    # The accent of a card's word is the one the engine gives its kanji
+    # read alike (plan 358): にっぽん keeps 日本's, though a line would say
+    # ニホン.
+    fake.phrases_of = {"にっぽん": _said("ニッポン", 4), "日本": _said("ニッポン", 3)}
+    engine.say("にっぽん", 10005, written="日本")
+    assert fake.calls[-1][2]["accent_phrases"][0]["accent"] == 3
 
 
 def test_a_voice_as_it_is_takes_no_tone(fake):

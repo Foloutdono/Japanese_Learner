@@ -4169,6 +4169,17 @@ def _cut_words(morphemes: list[Morpheme], tags: list[tuple]) -> tuple[list, list
         prev = morphemes[i - 1] if i > 0 else None
         nxt = morphemes[i + 1] if i + 1 < len(morphemes) else None
         after = morphemes[i + 2] if i + 2 < len(morphemes) else None
+        if m.surface == "本引き" and prev is not None and _glued(prev, m) and _numeral_like(prev.surface):
+            # 線を１本引きなさい: the counter 本 and 引く, no ほんびき (a hand of
+            # cards) after a figure (plan 371)
+            out_m.append(replace(m, surface="本", lemma="本", reading="ほん", lemma_reading="ほん", kana="ホン",
+                                 pos="suffix", goshu="漢", end=m.start + 1, counter=True, written="本", written_reading="ほん"))
+            out_t.append(("接尾辞", "名詞的", "助数詞"))
+            out_m.append(replace(m, surface="引き", lemma="引く", reading="ひき", lemma_reading="ひく", kana="ヒキ",
+                                 pos="verb", goshu="和", start=m.start + 1, ctype="五段-カ行", cform="連用形-一般",
+                                 written="引く", written_reading="ひく"))
+            out_t.append(("動詞", "一般", "*"))
+            continue
         if (m.surface == "ばん" and m.pos == "suffix" and m.lemma == "ばむ" and prev is not None and _glued(prev, m)
                 and (_numeral_like(prev.surface) or prev.surface in _KANA_NUMBERS)):
             # 5ばんで行きます, さんばんはここにきますか: the counter 番, "number

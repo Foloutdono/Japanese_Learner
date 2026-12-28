@@ -50,9 +50,13 @@ import { api } from '../origin'
 // clips thirty days. Must equal backend/study/voice_engine.VOICE_REV
 // (backend/tests/test_kana_audio.py holds the two together).
 export const VOICE_REV = 'nemo4'
+// And what the voice makes of a line (plan 371): 日本 was said ニッポン
+// under にほん, and a browser keeps that clip for a year. Must equal
+// backend/study/voice_engine.SAID_REV, held by the same test.
+export const SAID_REV = `${VOICE_REV}.yomi1`
 
 /**
- * `url` with the voice revision on it. The exam and dictation players
+ * `url` with the revision of the voice, and of its reading, on it. The exam and dictation players
  * use it too: those clips are remade under the same name when the voice
  * changes (their name is stored in the paper and in dictation_log), so
  * the URL is the only thing that can change for a cache to notice.
@@ -61,7 +65,7 @@ export function voicedUrl(url) {
   // A data: or blob: URL is the audio itself, not a name for it: there
   // is no cache in front of it to outwit, and a query would corrupt it.
   if (!url || /^(?:data|blob):/.test(url)) return url
-  return `${url}${url.includes('?') ? '&' : '?'}v=${VOICE_REV}`
+  return `${url}${url.includes('?') ? '&' : '?'}v=${SAID_REV}`
 }
 
 // One kana the server says by name: a full-size kana, optionally with a

@@ -10,7 +10,7 @@ content/melodies.json.
 Needs the voice engine (VOICEVOX_URL), which it asks for a reading and
 never for a sound: a minute for all of it. Run it after a change to the
 conversation bank or to the catalogue's examples, and after any change of
-voice (voice_engine.VOICE_REV), which makes every melody again by itself.
+voice or of what it reads (voice_engine.SAID_REV), which makes every melody again by itself.
 A line the engine reads another way than the page prints it has none, and
 is listed: shadowing does not ask it (study/melody.py says why).
 """
@@ -48,7 +48,7 @@ def main() -> int:
         was = json.loads(melody.FILE.read_text(encoding="utf-8"))
     except FileNotFoundError:
         was = {"voice": None, "lines": [], "unread": []}
-    current = was["voice"] == voice_engine.VOICE_REV and not args.force
+    current = was["voice"] == voice_engine.SAID_REV and not args.force
     kept = {row["jp"]: row for row in was["lines"]} if current else {}
     unread = set(was["unread"]) if current else set()
     owed = [line for line in lines if not is_current(kept.get(line[0]), line) and line[0] not in unread]
@@ -68,7 +68,7 @@ def main() -> int:
     missed = sorted(jp for (jp, _, _), row in zip(lines, rows) if row is None)
     body = ",\n".join("  " + json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in rows if row)
     melody.FILE.write_text(
-        f'{{"voice": {json.dumps(voice_engine.VOICE_REV)},\n "unread": {json.dumps(missed, ensure_ascii=False)},\n'
+        f'{{"voice": {json.dumps(voice_engine.SAID_REV)},\n "unread": {json.dumps(missed, ensure_ascii=False)},\n'
         f' "lines": [\n{body}\n ]}}\n',
         encoding="utf-8",
     )

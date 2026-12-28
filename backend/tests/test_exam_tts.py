@@ -22,6 +22,7 @@ from another.
 import json
 import math
 import os
+import re
 import uuid
 from array import array
 from unittest import mock
@@ -33,6 +34,7 @@ from starlette.testclient import TestClient
 
 import study.exam_tts as tts
 import study.voice_engine as engine
+from study import spoken
 from core.db import db_conn
 from main import ExamAudioFiles, app
 from study.exam_audio_repair import restore_clip, turns_from_script
@@ -377,6 +379,39 @@ def test_a_clip_an_earlier_voice_made_is_made_again(audio_dir, fake_tts):
     assert tts.synthesize_dialogue(TURNS) == url
     assert fake_tts.call_count == 2 * len(TURNS)
     assert tts.is_current(path)
+
+
+def test_a_line_read_otherwise_now_is_made_again_and_no_other(audio_dir, fake_tts, monkeypatch):
+    # A change to what the voice makes of a line (study/spoken.py, plan
+    # 371) retires the clips of the lines it moved, by name, and leaves the
+    # rest of the store.
+    moved, other = tts.synthesize_dialogue(TURNS), tts.synthesize_dialogue(TURNS[:1])
+    paths = [os.path.join(audio_dir, url.rsplit("/", 1)[-1]) for url in (moved, other)]
+    for path in paths:
+        os.utime(path, (tts.voice_epoch() + 1, tts.voice_epoch() + 1))
+    assert all(tts.is_current(path) for path in paths)
+
+    monkeypatch.setattr(tts, "respoken", lambda: {os.path.basename(paths[0]): ("yomi9",)})
+    marker = os.path.join(audio_dir, ".said-yomi9")
+    with open(marker, "w", encoding="utf-8") as f:
+        f.write("yomi9\n")
+    os.utime(marker, (tts.voice_epoch() + 60, tts.voice_epoch() + 60))
+    assert [tts.is_current(path) for path in paths] == [False, True]
+
+    # Its epoch is stamped once: made again, it stands.
+    tts.synthesize_dialogue(TURNS)
+    assert fake_tts.call_count == 2 * len(TURNS) + 1
+    os.utime(paths[0], (tts.clip_epoch(paths[0]) + 1,) * 2)
+    tts._epochs.clear()
+    assert all(tts.is_current(path) for path in paths)
+
+
+def test_the_lines_read_otherwise_are_named_by_their_clips():
+    # datas/voice/respoken.json (scripts/respoken.py): under the revision
+    # in use, and by file name.
+    clips = tts.respoken()
+    assert clips and all(re.fullmatch(r"[0-9a-f]{24}\.mp3", name) for name in clips)
+    assert spoken.READING_REV in {rev for revs in clips.values() for rev in revs}
 
 
 def test_a_stale_clip_is_remade_before_it_is_served(clip_client, fake_tts, stored_paper, audio_dir):
