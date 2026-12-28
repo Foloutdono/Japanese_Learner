@@ -294,11 +294,12 @@ export const DREAM_DAY = {
 }
 
 // Its faces, self-hosted beside the page as Space Grotesk is: the rounded
-// one for everything read and the figures'. The Japanese stays the system's, its rounded one where
-// it has one.
+// one for everything read and the figures'. Its Japanese is the page's own
+// cut of the same face (fonts/cut.py), or the system's rounded one.
 export const DREAM_FONTS = {
-  '--font-display': "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', system-ui, sans-serif",
-  '--font-serif': "'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', system-ui, sans-serif",
+  '--font-display': "'M PLUS Rounded 1c', 'Tsuji Rounded', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', system-ui, sans-serif",
+  '--font-serif': "'M PLUS Rounded 1c', 'Tsuji Rounded', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', system-ui, sans-serif",
+  '--font-jp': "'M PLUS Rounded 1c', 'Tsuji Rounded', 'Hiragino Maru Gothic ProN', 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif",
   '--font-figure': "'Zen Dots', 'M PLUS Rounded 1c', system-ui, sans-serif",
 }
 

@@ -174,7 +174,7 @@ a.badge:hover, a.badge:focus-visible { transform: translateY(-1px); }
 .hero__gate { order: 4; width: 100%; max-width: 420px; margin-top: var(--sp-5); }
 .hero__gate .road, .hero__gate .map { display: none; }
 .hero .watch { order: 5; margin-top: var(--sp-4); }
-.hero__note { order: 6; margin: var(--sp-4) 0 0; max-width: 420px; font-size: var(--fs-caption); line-height: 1.6; color: var(--text-secondary); }
+.hero__note { order: 6; margin: var(--sp-4) 0 0; max-width: 420px; font-size: var(--fs-caption); line-height: 1.6; color: var(--text-secondary); text-wrap: balance; }
 /* The way down the line: what the page holds, one tap away. */
 .hero__cue { order: 7; display: inline-flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-width: 44px; min-height: 44px; margin-top: var(--sp-6); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pill); font-weight: 700; font-size: var(--fs-caption-xs); letter-spacing: var(--tr-caption); text-transform: uppercase; color: var(--text-secondary); text-decoration: none; transition: color .15s ease; }
 .hero__cue:hover, .hero__cue:focus-visible { color: var(--text-primary); }
@@ -247,6 +247,10 @@ a.badge:hover, a.badge:focus-visible { transform: translateY(-1px); }
   .stop__rail { min-width: var(--sp-4); }
   .stop__name, .stop__next { white-space: normal; }
   .stop__next { flex-shrink: 1; min-width: 0; text-align: right; }
+  .gate__sub { letter-spacing: .02em; }
+  .badge { gap: var(--sp-2); }
+  .badge svg { width: 18px; }
+  .badge__b { font-size: var(--fs-body); }
 }
 .head2 { display: flex; flex-direction: column; gap: var(--sp-4); }
 .head2 > div { display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -295,6 +299,8 @@ a.badge:hover, a.badge:focus-visible { transform: translateY(-1px); }
 .plate__ring { width: 44px; height: 44px; font-size: var(--fs-body); }
 .plate__reading { margin: 0; font-size: var(--fs-caption); letter-spacing: var(--tr-reading); color: var(--text-secondary); }
 .plate__body { grid-area: body; }
+/* What a phone's tile says in their place (below, "A phone"). */
+.plate__tile, .plate__short { display: none; }
 .plate__foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
 .plate__spec { grid-area: spec; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); min-height: 112px; padding: var(--sp-4) var(--sp-3); text-align: center; }
 .plate__spec .stage { display: none; position: absolute; top: var(--sp-3); right: var(--sp-3); }
@@ -920,6 +926,84 @@ button.qcard:hover, button.qcard:focus-visible { border-color: var(--accent2); }
 @keyframes caret { 50% { opacity: 0; } }
 @keyframes karaoke { 0%, 8% { background: transparent; } 12%, 22% { background: color-mix(in srgb, var(--accent2) 22%, transparent); } 30%, 100% { background: transparent; } }
 
+/* ── A phone ──
+   The page is read with a thumb, mostly from a link in another app, whose
+   own bars leave a short window: so it says less there and keeps an even
+   step. A stop is as tall as what it holds, the four lines stand two by two
+   in one view with their counts (the hero's figures, which would say them
+   twice, are the wider windows'), and what is tried comes before what is
+   told. */
+@media (max-width: 559px) {
+  .figures, .hero__cue { display: none; }
+  .hero { padding-bottom: var(--sp-7); }
+  /* The way in before the stores, so it stands whole in the window an app's
+     own browser leaves: a short one shows a row of demos less, the shortest
+     none. */
+  .rolls, .hero__tagline { margin-top: var(--sp-6); }
+  .hero .hero__gate { order: 2; margin-top: var(--sp-6); }
+  .hero .badges { order: 3; margin-top: var(--sp-6); }
+  @media (max-height: 719px) {
+    .roll--back { display: none; }
+  }
+  @media (max-height: 579px) {
+    .rolls { display: none; }
+  }
+  .sec { padding: var(--sp-6) 0 var(--sp-8); }
+  .sec:not([hidden]) { min-height: 0; }
+  .stop { gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .stop__rail { min-width: var(--sp-4); }
+  /* The two stores side by side, the width of the way in over them. */
+  .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); width: 100%; max-width: 420px; }
+  .badge { justify-content: center; padding: 0 var(--sp-3); white-space: nowrap; }
+  .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-6); }
+  .plate:not(.plate--line):not(.dict) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "spec" "head" "short"; gap: var(--sp-4); padding: var(--sp-4) var(--sp-4) var(--sp-6); }
+  .plate__spec { min-height: 112px; padding: var(--sp-3); }
+  .plate__spec .spec__trans, .plate__spec .spec__reading--flat { display: none; }
+  .plate__head { gap: var(--sp-3); }
+  .plate__ring { width: 36px; height: 36px; font-size: var(--fs-sm); }
+  .plate__reading { line-height: 1.3; }
+  .plate__body, .plate__foot { display: none; }
+  .plate__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .plate__tile { display: block; font-size: var(--fs-lead); line-height: 1.2; }
+  .plate__short { grid-area: short; display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; font-size: var(--fs-sm); line-height: 1.45; color: var(--text-secondary); text-wrap: pretty; }
+  .plate__short b { font-size: var(--fs-body); color: var(--text-primary); }
+  /* The four paces, the row's width. */
+  .split--line .seg { align-self: stretch; }
+  .split--line .seg > * { flex: 1; padding: 0 var(--sp-2); }
+  .plate--line { padding-bottom: var(--sp-5); }
+  /* "Try it", and the card is what comes next: the day it belongs to and
+     its reminder stand under it. */
+  .split--method { gap: var(--sp-5); }
+  .split--method .split__copy { display: contents; }
+  .split--method .stagebox { order: 1; }
+  .split--method :is(.day, .day ~ .body) { order: 2; }
+  /* The analysed sentence keeps to one line, as the app sets it. */
+  .analyser__line { padding: var(--sp-5) var(--sp-3) var(--sp-4); }
+  .analyser__trans { padding: 0 var(--sp-2); }
+  .toks { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .tok { min-width: 0; padding: var(--sp-2) var(--sp-1); }
+  .tok--gram { min-width: 30px; }
+  .tok__r { font-size: var(--fs-caption-xs); letter-spacing: 0; }
+  .tok__w { font-size: var(--fs-lead); }
+  .tok__n { right: 50%; top: calc(var(--sp-4) * -1); width: 18px; height: 18px; translate: 50% 0; }
+  .tokinfo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  /* What the fare is valid on, three by three. */
+  .fare__lines { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; gap: var(--sp-5) var(--sp-3); margin-top: var(--sp-3); }
+  .fare__lines li, .fare__lines li:nth-child(n) { grid-column: auto; flex-direction: column; gap: var(--sp-3); padding: 0; border-top: 0; text-align: center; }
+  .fare__lines .ring { width: 44px; height: 44px; font-size: var(--fs-body); }
+  .foot__in { gap: var(--sp-6); padding-top: var(--sp-7); padding-bottom: var(--sp-7); }
+  .foot__start { justify-content: space-between; }
+  .foot__end { gap: var(--sp-5); }
+  .foot__links { gap: 0 var(--sp-5); }
+  .foot__links a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 700; }
+  /* The narrow ones: a tile's name is as long as its line. */
+  @media (max-width: 379px) {
+    .hero__kicker { letter-spacing: var(--tr-term); }
+    .plate:not(.plate--line):not(.dict) { padding: var(--sp-3) var(--sp-3) var(--sp-6); }
+    .plate__ring { width: 30px; height: 30px; font-size: var(--fs-caption); }
+    .plate__tile { font-size: var(--fs-body); }
+  }
+}
 /* ── From 560px: the promises in two ── */
 @media (min-width: 560px) {
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
