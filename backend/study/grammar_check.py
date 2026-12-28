@@ -229,7 +229,7 @@ QUIZ_QUESTIONS = (4, 6)
 # them on every question; elsewhere a question without them says its `why`.
 # Short, since a phone shows two of them under two answers at once, and
 # never a name by place ("the second one"): the choices are shuffled.
-REASONED = frozenset({"N5", "N4"})
+REASONED = frozenset({"N5", "N4", "N3"})
 MAX_REASON_CHARS = 100
 _BY_PLACE = re.compile(
     r"\b(?:first|second|third|last) (?:one|answer|choice|option)\b|\b(?:answer|choice|option) [1-3A-C]\b"

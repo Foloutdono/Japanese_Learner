@@ -17,7 +17,7 @@ from study.grammar_check import REASONED
 from study.grammar_detect import hits
 from study.grammar_examples import BLANK
 from study.grammar_tour import (
-    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, _unnamed, lit_spans, tour_payload,
+    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, _tour, _unnamed, lit_spans, tour_payload,
 )
 
 # The points no example of which the detector or the stems can light,
@@ -191,10 +191,18 @@ def test_each_answer_carries_its_own_reason_through_the_shuffle(lang, level):
             assert said == {t: r[lang] for t, r in zip(texts, source["reasons"], strict=True)}
 
 
-def test_a_question_without_reasons_is_served_as_it_was():
+def test_a_question_without_reasons_is_served_as_it_was(monkeypatch):
+    # Every level may carry them by now: take them off one point, and off
+    # the cache that keeps its tour.
     level, entry = "N3", next(p for p in GRAMMAR_POINTS_BY_LEVEL["N3"] if p.get("tour"))
-    for q in tour_payload(level, entry, "fr")["quiz"]:
-        assert q["why"] and not any("why" in c for c in q["choices"])
+    bare = [{k: v for k, v in q.items() if k != "reasons"} for q in entry["tour"]["quiz"]]
+    monkeypatch.setitem(entry["tour"], "quiz", bare)
+    _tour.cache_clear()
+    try:
+        for q in tour_payload(level, entry, "fr")["quiz"]:
+            assert q["why"] and not any("why" in c for c in q["choices"])
+    finally:
+        _tour.cache_clear()
 
 
 def test_the_id_seeds_the_order():

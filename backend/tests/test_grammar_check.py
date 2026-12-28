@@ -5,6 +5,7 @@ entry crafted to break it, so the gate cannot quietly stop checking
 something (plan 087).
 """
 import unittest
+from unittest.mock import patch
 
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, RICH_LEVELS
 from study import grammar_check
@@ -576,8 +577,9 @@ class QuizRuleTests(_TourCase):
 
     def test_a_level_not_reasoned_yet_may_leave_them_out(self) -> None:
         q = dict(_quiz()[0])
-        self.assertEqual(_reason_problems("q", "N3", q, True), [])
-        self.assertEqual(_reason_problems("q", "N5", q, True), ["q has no reasons, one per choice"])
+        with patch("study.grammar_check.REASONED", frozenset({"N5"})):
+            self.assertEqual(_reason_problems("q", "N3", q, True), [])
+            self.assertEqual(_reason_problems("q", "N5", q, True), ["q has no reasons, one per choice"])
 
     def test_a_tour_without_a_quiz_fails_the_gate(self) -> None:
         # A tour without a quiz is the half-written shape the catalogue was
