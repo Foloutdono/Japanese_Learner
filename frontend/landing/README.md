@@ -279,10 +279,9 @@ clip is always the photograph under it set moving. That is 144 clips
 `dreamClip` in `config.mjs`); `--lang=es`, `--theme=light`, a scene,
 `--phone` or `--desk` take some of them. Two or three can film at once,
 each with its own copy of the database (`createdb -T tsuji_footage
-tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. The first
-eight features' are in the bucket since 24 December 2026; conversation,
-the video library, the duels and the games came after, and show their
-photographs until theirs are up. `DREAM_CLIPS` in `config.mjs`
+tsuji_footage2`), `FOOTAGE_API_PORT` and `FOOTAGE_WEB_PORT`. The twelve
+features' phone clips are in the bucket since 28 December 2026; until its
+clip is up, a feature shows its photograph. `DREAM_CLIPS` in `config.mjs`
 is what plays them, a form at a time: a clip of a screen since redrawn is
 worse than its photograph, so a form is turned off until it is filmed and
 uploaded again (the computer's now, `-- --dream --desk`). A scene added to
