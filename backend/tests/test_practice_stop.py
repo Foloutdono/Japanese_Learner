@@ -27,7 +27,7 @@ OTHER = "practice-stop-other-learner"
 # The `known` tests' own learner: the suite's shared user may carry
 # grammar cards an earlier file studied, and `known` would list them.
 STUDENT = "practice-stop-grammar-learner"
-LOGS = ("reading_log", "translation_log", "comprehension_log", "dictation_log", "composition_log")
+LOGS = ("reading_log", "translation_log", "comprehension_log", "dictation_log", "composition_log", "speaking_log")
 
 N5 = reading_sentences.BY_LEVEL["N5"]
 
@@ -105,6 +105,8 @@ class PracticeStopTests(unittest.TestCase):
             # Only reading and translation start from a tier or mastery.
             "dictation": ["mastery", "freq:vocab:3"],
             "composition": ["mastery"],
+            "speaking": ["mastery", "freq:vocab:1"],
+            "shadowing": ["mastery", "freq:vocab:1"],
             "comprehension": ["freq:vocab:1"],
         }
         for platform, stops in bad.items():
@@ -113,7 +115,7 @@ class PracticeStopTests(unittest.TestCase):
                 self.assertEqual(res.status_code, 400, (platform, stop))
 
     def test_a_stop_with_nothing_logged_has_no_record(self) -> None:
-        for platform in ("reading", "translation", "comprehension", "dictation", "composition"):
+        for platform in ("reading", "translation", "comprehension", "dictation", "composition", "speaking", "shadowing"):
             body = self.stop(platform, "N4")
             self.assertEqual(body["stop"], "N4")
             self.assertIsNone(body["record"])

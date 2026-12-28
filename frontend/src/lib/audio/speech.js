@@ -50,9 +50,13 @@ import { api } from '../origin'
 // clips thirty days. Must equal backend/study/voice_engine.VOICE_REV
 // (backend/tests/test_kana_audio.py holds the two together).
 export const VOICE_REV = 'nemo4'
+// And what the voice makes of a line (plan 373): 日本 was said ニッポン
+// under にほん, and a browser keeps that clip for a year. Must equal
+// backend/study/voice_engine.SAID_REV, held by the same test.
+export const SAID_REV = `${VOICE_REV}.yomi1`
 
 /**
- * `url` with the voice revision on it. The exam and dictation players
+ * `url` with the revision of the voice, and of its reading, on it. The exam and dictation players
  * use it too: those clips are remade under the same name when the voice
  * changes (their name is stored in the paper and in dictation_log), so
  * the URL is the only thing that can change for a cache to notice.
@@ -61,7 +65,7 @@ export function voicedUrl(url) {
   // A data: or blob: URL is the audio itself, not a name for it: there
   // is no cache in front of it to outwit, and a query would corrupt it.
   if (!url || /^(?:data|blob):/.test(url)) return url
-  return `${url}${url.includes('?') ? '&' : '?'}v=${VOICE_REV}`
+  return `${url}${url.includes('?') ? '&' : '?'}v=${SAID_REV}`
 }
 
 // One kana the server says by name: a full-size kana, optionally with a
@@ -455,6 +459,20 @@ export function deviceText(segments) {
   return segments.map(s => (s?.highlight && s.reading ? s.reading : s?.text ?? '')).join('')
 }
 
+/**
+ * How long the server's clip of a sentence lasts, in milliseconds, or null
+ * where there is none to be had. It asks for the clip and keeps it, so a
+ * run that knows its next lines asks for them ahead (plan 371's quick
+ * answer, whose card is up for as long as its sentence is being said).
+ */
+export function sentenceLength(text) {
+  const spoken = typeof text === 'string' ? text.trim() : ''
+  if (!spoken) return Promise.resolve(null)
+  return getBuffer(api(voicedUrl(sentenceClipPath(spoken))))
+    .then(buffer => (buffer ? buffer.duration * 1000 : null))
+    .catch(() => null)
+}
+
 export function stopSpeaking() {
   // The turn first: it calls off the watchdog the cancel would trip.
   nextTurn()
@@ -476,8 +494,7 @@ export function speakLine(text, who = 'reader') {
   countUse('speech', 'play')
   const mine = nextTurn()
   if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
-  const url = api(voicedUrl(`/api/grammar/audio?text=${encodeURIComponent(text)}&who=${who}`))
-  return getBuffer(url)
+  return getBuffer(lineUrl(text, who))
     .then(buffer => {
       // A turn gone by (a stop, another line) while this one was on its
       // way resolves as a line that could not be said.
@@ -495,4 +512,13 @@ export function speakLine(text, who = 'reader') {
       })
     })
     .catch(() => false)
+}
+
+const lineUrl = (text, who) => api(voicedUrl(`/api/grammar/audio?text=${encodeURIComponent(text)}&who=${who}`))
+
+/** The clip speakLine plays, to be looked at (plan 372): an AudioBuffer,
+ *  or null where there is none to be had. Asked for and kept, so a run
+ *  that knows its next line asks ahead. */
+export function lineClip(text, who = 'reader') {
+  return getBuffer(lineUrl(text, who)).catch(() => null)
 }

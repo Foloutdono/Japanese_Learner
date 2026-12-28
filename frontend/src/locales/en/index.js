@@ -75,7 +75,7 @@ const nav = {
   deskPlacesLabel:   'Places',
   hudStatusLabel:    'Goal status',
   hudOffline:        'Offline',
-  // With no connection (plan 371): the days the device holds, and for a
+  // With no connection (plan 374): the days the device holds, and for a
   // moment after it what went up.
   hudOfflineDays:    n => `Offline · ${n} day${n === 1 ? '' : 's'}`,
   hudBack:           n => `Back online · ${n} answer${n === 1 ? '' : 's'} sent`,
@@ -91,6 +91,7 @@ const nav = {
     dictation: 'Dictation',
     composition: 'Composition',
     conversation: 'Conversation',
+    speaking: 'Speaking',
     drill: 'The kanji drill',
     duels: 'The duels',
     decks: 'Your decks',
@@ -3191,6 +3192,7 @@ const onboarding = {
   practiceLeaf: {
     reading: 'Reading', comprehension: 'Compre\u00ADhension', dictation: 'Dictation', translation: 'Translation',
     composition: 'Compo\u00ADsition', conversation: 'Conver\u00ADsation', drill: 'Kanji drill', exam: 'Mock exam',
+    speaking: 'Speaking',
   },
   practiceLeafSay: {
     reading: 'A sentence, read before the clock covers it',
@@ -3201,6 +3203,8 @@ const onboarding = {
     conversation: 'Someone speaks to you, and you answer',
     drill: 'A kanji traced, then written from memory',
     exam: 'A section in the JLPT’s own format',
+    speaking: 'A sentence to say before the ring empties',
+    shadowing: 'A line said by Tsuji, then by you',
   },
   // The phone's Learn gate (plan 291): the sheet a line raises, a page
   // a line -- the stop and the mode chosen before departing -- and the
@@ -3227,6 +3231,8 @@ const onboarding = {
     dictation: 'Two listens, no more: write in rōmaji what you hear.',
     composition: 'You are given a grammar point: write a sentence that uses it, and a tutor reads it.',
     conversation: 'Someone speaks to you in a scene: choose your reply, write it, or answer freely.',
+    speaking: 'Say the sentence in Japanese before the ring empties: in eight seconds, then five, then three.',
+    shadowing: 'Tsuji says a line and you say it back. Your melody is drawn over Tsuji’s: again until the two meet.',
     drill: 'One to five kanji, chosen or dealt, sixteen cells each: traced twice, then written from memory, and a sheet to share.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3237,6 +3243,8 @@ const onboarding = {
     texts: n => `${n} questions a text.`,
     clips: n => `${n} sentences recorded for the grade.`,
     points: n => `${n} points to use.`,
+    examples: n => `${n} short sentences to say.`,
+    echoes: n => `${n} lines to say back.`,
   },
   practiceSpecTag: {
     sentence: 'A sentence of the grade',
@@ -3256,6 +3264,8 @@ const onboarding = {
     words: 'Words of the grade',
     tierWords: 'Words of the tier met',
     met: 'Words met',
+    wait: 'Before you speak',
+    match: 'Of Tsuji’s melody',
     last: 'Last ride',
   },
   practiceMisses: 'Your missed sentences',
@@ -3391,7 +3401,7 @@ const onboarding = {
   settingsEnvironment: 'Display & language',
   // The short word a rail chip carries; the slip prints the full title.
   settingsEnvShort: 'Display',
-  // Settings › Offline (plan 371): the coming days kept on the device.
+  // Settings › Offline (plan 374): the coming days kept on the device.
   offRowReady: n => `${n} day${n === 1 ? '' : 's'} ready`,
   offUntil: date => `Ready until ${date}`,
   offDays: n => `${n} day${n === 1 ? '' : 's'}`,
@@ -4372,6 +4382,58 @@ const soloGames = {
   },
 }
 
+const speaking = {
+  // 発話 (plan 371): Speaking, and its first exercise, 即答.
+  speakingTitle: 'Speaking',
+  speakingDesc: 'Say it in Japanese before the ring empties\nSay it back the way Tsuji says it\nListen to yourself beside Tsuji',
+  speakingQuick: 'Quick answer',
+  speakingShadow: 'Shadowing',
+  speakingExercise: 'Exercise',
+  speakingMicTitle: 'Tsuji records you so you can hear yourself',
+  speakingMicNote: 'Your recordings stay on this device and are erased when you leave the run.',
+  speakingMicUse: 'Use the microphone',
+  speakingMicSkip: 'Go on without recording',
+  speakingMicRefused: 'The microphone is blocked. Allow it for Tsuji in your browser’s or your phone’s settings. You can go on without it.',
+  speakingMicMissing: 'No microphone answered. You can go on without it.',
+  speakingRounds: 'The three rounds',
+  speakingStart: 'Start',
+  speakingDone: 'Done',
+  speakingGoOn: 'Next sentence',
+  speakingFirst: s => `Say each sentence in Japanese before the ring empties. You have ${s} seconds.`,
+  speakingAgain: s => `The same five, in ${s} seconds each.`,
+  speakingResume: 'Ready when you are.',
+  speakingWait: 'before you speak',
+  speakingWaitFrom: s => `before you speak, from ${s}`,
+  speakingListen: 'Listen back',
+  speakingTimes: 'Your times',
+  speakingNext: 'Next five',
+  speakingYou: 'You',
+  speakingCompare: 'Listen to both, and mark the ones you missed: they come back in a later five.',
+  speakingMark: 'Did you have it?',
+  speakingGot: 'I had it',
+  speakingMissed: 'I missed it',
+  speakingSilent: 'Nothing was heard this time. Speak closer to the microphone, or go on without recording.',
+  speakingNotSaved: 'This set was not saved.',
+  // 復唱 — shadowing (plan 372)
+  shadowReady: 'Tsuji says a line. Say it back the same way: your melody is drawn over Tsuji’s.',
+  shadowUnmute: 'Turn the sound on',
+  shadowListen: 'Listen',
+  shadowTurn: 'Your turn',
+  shadowSkip: 'Go to my turn',
+  shadowFirst: '1st try',
+  shadowMatch: 'of Tsuji’s melody',
+  shadowMatchFrom: pct => `of Tsuji’s melody, from ${pct}%`,
+  shadowAgain: 'Again',
+  shadowNext: 'Next',
+  shadowSaid: n => `${n} lines said.`,
+  shadowUnread: 'Your melody could not be read this time. Try again a little louder.',
+  shadowUnplayable: 'This device could not play the recording back.',
+  shadowFaint: 'Part of your voice was not heard. Come closer to the microphone for a truer figure.',
+  shadowFollowed: pct => `${pct}% of the melody`,
+  shadowFar: 'Furthest from Tsuji',
+  shadowNoFar: 'The lines furthest from Tsuji’s melody will be listed here.',
+}
+
 const drill = {
   // 練習帳 (plan 353): the kanji drill sheet.
   drillTitle:        'Kanji drill',
@@ -4473,5 +4535,6 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...speaking,
   ...soloGames,
 }

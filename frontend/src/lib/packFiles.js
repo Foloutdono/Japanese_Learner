@@ -5,7 +5,7 @@ import { kanaClipPath, kanaSound } from './audio/playback'
 import { sentenceClipPath, spokenForm, voicedUrl, wordClipPath, writtenForm } from './audio/speech'
 import { clipName } from './audio/word'
 
-// ── The files a packed card says and draws (plan 371) ─────────────────
+// ── The files a packed card says and draws (plan 374) ─────────────────
 // Named as the card's own parts ask for them, so what is packed is what
 // is played: a word's clip, a grammar card's sentence at every step it
 // may be asked on this week, a kana's sound, and the strokes a writing

@@ -1,5 +1,5 @@
 // ── 離線 — what this device keeps for the days with no connection ────
-// (plan 371). One IndexedDB database, five shelves:
+// (plan 374). One IndexedDB database, five shelves:
 //
 //   answers   the last answer of what the gates read, per learner
 //             (lib/device/kept.js)

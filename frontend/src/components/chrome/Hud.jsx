@@ -32,7 +32,7 @@ import { StripRefill } from '../credits/RefillCard'
 //           the status sheet (components/journey/StatusSheet.jsx). With
 //           no connection the second line says so and how many days the
 //           device holds, and for a moment after it what went up
-//           (plan 371), in the bar's own ink: nothing is wrong.
+//           (plan 374), in the bar's own ink: nothing is wrong.
 //   pass    what you carry: the balance, and the level on a plate, its
 //           struck 辻 filled to the climb. A dot on the plate while
 //           letters wait. Tap → the pass, opened (PassSheet.jsx): the

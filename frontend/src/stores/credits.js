@@ -65,7 +65,7 @@ export function applySpend(n = 1) {
   const cur = store.peek()
   if (!cur || cur.unlimited || cur.balance == null) return
   store.seed({ ...cur, balance: Math.max(0, cur.balance - n) })
-  // What the next launch opens on with no connection (plan 371).
+  // What the next launch opens on with no connection (plan 374).
   moveKept('/api/credits', store.peek())
 }
 

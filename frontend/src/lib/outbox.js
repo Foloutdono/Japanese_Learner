@@ -25,7 +25,7 @@ export const TRY_TIMEOUT_MS = 15000
 // The longest an answer waits: core/answers.py's LATE_MAX_S, past which
 // the server would not take it. Held equal by outbox.test.js.
 export const KEEP_MS = 1_209_600_000
-// A week with no connection at the busiest learners' pace (plan 371); past
+// A week with no connection at the busiest learners' pace (plan 374); past
 // it the oldest go first. About a megabyte, of the five a browser gives.
 export const MAX_PARKED = 2500
 // An answer that has waited this long did not land when it was given.
@@ -35,7 +35,7 @@ const BACKLOG_MS = 20_000
 const AT_ONCE = 3
 
 // Most of what waits is an answer to a card; the rest is a day's end and a
-// solo game's figure (plan 371), whose bodies name no card.
+// solo game's figure (plan 374), whose bodies name no card.
 const isDayEnd = entry => entry.path === '/api/today/clear'
 const isGame = entry => entry.path.startsWith('/api/games/')
 
@@ -149,7 +149,7 @@ async function send(entry, session) {
 
 /** Send an answer just given: two tries, then it waits. Resolves to the
  *  reply, rejects with the last try's error. With the server known to be
- *  out of reach (plan 371) it waits at once. */
+ *  out of reach (plan 374) it waits at once. */
 export async function deliver(entry, session) {
   if (isOut()) throw new Error('out of reach')
   inAir.add(entry.key)
@@ -206,7 +206,7 @@ export function flushOutbox(session) {
 }
 
 // The next few to go up together: answers to as many different cards. A
-// card's second answer waits for its first, and a day's clear (plan 371,
+// card's second answer waits for its first, and a day's clear (plan 374,
 // a body that names no card) for every answer before it.
 function nextFew(entries) {
   const few = []

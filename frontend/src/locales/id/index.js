@@ -84,7 +84,7 @@ const nav = {
   deskPlacesLabel:   'Tempat',
   hudStatusLabel:    'Status target',
   hudOffline:        'Luring',
-  // With no connection (plan 371): the days the device holds, and for a
+  // With no connection (plan 374): the days the device holds, and for a
   // moment after it what went up.
   hudOfflineDays:    n => `Luring · ${n} hari`,
   hudBack:           n => `Daring lagi · ${n} jawaban terkirim`,
@@ -100,6 +100,7 @@ const nav = {
     dictation: 'Dikte',
     composition: 'Karangan',
     conversation: 'Percakapan',
+    speaking: 'Berbicara',
     drill: 'Latihan menulis kanji',
     duels: 'Duel',
     decks: 'Dekmu',
@@ -3195,8 +3196,9 @@ const onboarding = {
   // A platform's name on its leaf, one word where it can be: a closed leaf
   // is a hundred pixels wide.
   practiceLeaf: {
-    reading: 'Membaca', comprehension: 'Pemahaman', dictation: 'Dikte', translation: 'Terjemahan',
-    composition: 'Karangan', conversation: 'Percakapan', drill: 'Menulis', exam: 'Tryout',
+    reading: 'Membaca', comprehension: 'Pema\u00ADhaman', dictation: 'Dikte', translation: 'Terje\u00ADmahan',
+    composition: 'Karangan', conversation: 'Perca\u00ADkapan', drill: 'Menulis', exam: 'Tryout',
+    speaking: 'Berbicara',
   },
   practiceLeafSay: {
     reading: 'Satu kalimat, dibaca sebelum tertutup waktu',
@@ -3207,6 +3209,8 @@ const onboarding = {
     conversation: 'Seseorang bicara kepadamu, dan kamu menjawab',
     drill: 'Satu kanji dijiplak, lalu ditulis dari ingatan',
     exam: 'Satu bagian ujian dalam format JLPT',
+    speaking: 'Satu kalimat untuk diucapkan sebelum cincinnya habis',
+    shadowing: 'Satu kalimat diucapkan Tsuji, lalu olehmu',
   },
   // The phone's Learn gate (plan 291): the sheet a line raises, a page
   // a line -- the stop and the mode chosen before departing -- and the
@@ -3233,6 +3237,8 @@ const onboarding = {
     dictation: 'Dua kali dengar, tidak lebih: tulis dalam rōmaji apa yang kamu dengar.',
     composition: 'Kamu diberi satu poin tata bahasa: tulis kalimat yang memakainya, lalu tutor membacanya.',
     conversation: 'Seseorang berbicara kepadamu dalam sebuah adegan: pilih balasanmu, tuliskan, atau jawab dengan bebas.',
+    speaking: 'Ucapkan kalimatnya dalam bahasa Jepang sebelum cincinnya habis: dalam delapan detik, lalu lima, lalu tiga.',
+    shadowing: 'Tsuji mengucapkan satu kalimat dan kamu menirukannya. Melodimu digambar di atas melodi Tsuji: ulangi sampai keduanya bertemu.',
     drill: 'Satu sampai lima kanji, dipilih sendiri atau dipilihkan, enam belas kotak masing-masing: dijiplak dua kali, lalu ditulis dari ingatan, dan satu lembar untuk dibagikan.',
     // On its plate, on the desk (plans 165, 254): the question its well
     // shows.
@@ -3243,6 +3249,8 @@ const onboarding = {
     texts: n => `${n} pertanyaan per teks.`,
     clips: n => `${n} kalimat yang direkam untuk level ini.`,
     points: n => `${n} poin untuk dipakai.`,
+    examples: n => `${n} kalimat pendek untuk diucapkan.`,
+    echoes: n => `${n} kalimat untuk ditirukan.`,
   },
   practiceSpecTag: {
     sentence: 'Kalimat dari level ini',
@@ -3262,6 +3270,8 @@ const onboarding = {
     words: 'Kata level ini',
     tierWords: 'Kata tingkat ini yang ditemui',
     met: 'Kata yang ditemui',
+    wait: 'Sebelum bicara',
+    match: 'Dari melodi Tsuji',
     last: 'Perjalanan terakhir',
   },
   practiceMisses: 'Kalimat yang salah kamu jawab',
@@ -3397,7 +3407,7 @@ const onboarding = {
   settingsEnvironment: 'Tampilan & bahasa',
   // The short word a rail chip carries; the slip prints the full title.
   settingsEnvShort: 'Tampilan',
-  // Settings › Offline (plan 371): the coming days kept on the device.
+  // Settings › Offline (plan 374): the coming days kept on the device.
   offRowReady: n => `${n} hari siap`,
   offUntil: date => `Siap sampai ${date}`,
   offDays: n => `${n} hari`,
@@ -4353,6 +4363,58 @@ const soloGames = {
   },
 }
 
+const speaking = {
+  // 発話 (plan 371): Speaking, and its first exercise, 即答.
+  speakingTitle: 'Berbicara',
+  speakingDesc: 'Ucapkan dalam bahasa Jepang sebelum cincinnya habis\nTirukan cara Tsuji mengucapkannya\nDengarkan dirimu di samping Tsuji',
+  speakingQuick: 'Jawab cepat',
+  speakingShadow: 'Menirukan',
+  speakingExercise: 'Latihan',
+  speakingMicTitle: 'Tsuji merekammu supaya kamu bisa mendengar dirimu sendiri',
+  speakingMicNote: 'Rekamanmu tetap di perangkat ini dan dihapus saat kamu keluar dari latihan.',
+  speakingMicUse: 'Gunakan mikrofon',
+  speakingMicSkip: 'Lanjut tanpa merekam',
+  speakingMicRefused: 'Mikrofon diblokir. Izinkan untuk Tsuji di pengaturan browser atau ponselmu. Kamu bisa lanjut tanpa mikrofon.',
+  speakingMicMissing: 'Tidak ada mikrofon yang merespons. Kamu bisa lanjut tanpa mikrofon.',
+  speakingRounds: 'Tiga putaran',
+  speakingStart: 'Mulai',
+  speakingDone: 'Sudah',
+  speakingGoOn: 'Kalimat berikutnya',
+  speakingFirst: s => `Ucapkan setiap kalimat dalam bahasa Jepang sebelum cincinnya habis. Waktumu ${s} detik.`,
+  speakingAgain: s => `Lima kalimat yang sama, masing-masing ${s} detik.`,
+  speakingResume: 'Lanjutkan kapan saja.',
+  speakingWait: 'sebelum kamu bicara',
+  speakingWaitFrom: s => `sebelum kamu bicara, dari ${s}`,
+  speakingListen: 'Dengarkan lagi',
+  speakingTimes: 'Waktumu',
+  speakingNext: 'Lima berikutnya',
+  speakingYou: 'Kamu',
+  speakingCompare: 'Dengarkan keduanya, lalu tandai yang meleset: kalimat itu akan muncul lagi.',
+  speakingMark: 'Kamu bisa?',
+  speakingGot: 'Aku bisa',
+  speakingMissed: 'Meleset',
+  speakingSilent: 'Kali ini tidak ada suara yang terdengar. Bicaralah lebih dekat ke mikrofon, atau lanjut tanpa merekam.',
+  speakingNotSaved: 'Set ini tidak tersimpan.',
+  // 復唱 — shadowing (plan 372)
+  shadowReady: 'Tsuji mengucapkan satu kalimat. Tirukan dengan cara yang sama: melodimu digambar di atas melodi Tsuji.',
+  shadowUnmute: 'Nyalakan suara',
+  shadowListen: 'Dengarkan',
+  shadowTurn: 'Giliranmu',
+  shadowSkip: 'Langsung ke giliranku',
+  shadowFirst: 'Percobaan ke-1',
+  shadowMatch: 'dari melodi Tsuji',
+  shadowMatchFrom: pct => `dari melodi Tsuji, awalnya ${pct}%`,
+  shadowAgain: 'Ulangi',
+  shadowNext: 'Berikutnya',
+  shadowSaid: n => `${n} kalimat diucapkan.`,
+  shadowUnread: 'Kali ini melodimu tidak terbaca. Coba lagi sedikit lebih keras.',
+  shadowUnplayable: 'Perangkat ini tidak bisa memutar rekamannya.',
+  shadowFaint: 'Sebagian suaramu tidak terdengar. Dekatkan dirimu ke mikrofon agar angkanya lebih tepat.',
+  shadowFollowed: pct => `${pct}% dari melodi`,
+  shadowFar: 'Paling jauh dari Tsuji',
+  shadowNoFar: 'Kalimat yang paling jauh dari melodi Tsuji akan muncul di sini.',
+}
+
 const drill = {
   // 練習帳 (plan 353): buku latihan kanji.
   drillTitle:        'Latihan menulis kanji',
@@ -4454,5 +4516,6 @@ export default {
   ...missions,
   ...referral,
   ...drill,
+  ...speaking,
   ...soloGames,
 }

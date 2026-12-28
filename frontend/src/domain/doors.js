@@ -1,7 +1,7 @@
 import { OFFLINE_GAMES } from './games'
 import { modeLabel } from './studyModes'
 
-// ── 離線 — which doors need a connection (plan 371) ──────────────────
+// ── 離線 — which doors need a connection (plan 374) ──────────────────
 // With no connection the app is what the device keeps: the days ahead,
 // their cards, four games, and every screen as it was last read. The rest
 // needs the server, and says so before it is opened: a door to it is
@@ -13,7 +13,7 @@ import { modeLabel } from './studyModes'
 
 // In the order they are asked: a path is the first that knows it.
 const NEEDS = [
-  [/^\/practice\/(exam|reading|comprehension|dictation|translation|composition|conversation|drill)(\/|$)/, ([, id]) => ({ id })],
+  [/^\/practice\/(exam|reading|comprehension|dictation|translation|composition|conversation|speaking|drill)(\/|$)/, ([, id]) => ({ id })],
   [/^\/practice\/games\/([^/]+)\/([^/]+)$/, ([, game, level], holds) => (
     OFFLINE_GAMES.includes(game) && holds.games.has(level) ? null : { id: 'game', game })],
   // The desk's hall holds the games under the duels: it opens, and the

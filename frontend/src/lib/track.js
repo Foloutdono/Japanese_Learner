@@ -37,7 +37,7 @@ import { runHideHooks } from './pageHide'
 // this against name-for-name and key-for-key.
 export const EVENTS = {
   // `offline`: opened on what the device keeps, the server out of reach
-  // (plan 371).
+  // (plan 374).
   app_open: ['boot_ms', 'cold', 'platform', 'standalone', 'offline'],
   boot_timeout: ['waited_ms', 'reason'],
   screen_view: ['route', 'tab'],
@@ -160,7 +160,7 @@ export const EVENTS = {
   // Card answers that waited on the device and went later (plan 368):
   // how many, how many the server already had, how many were let go,
   // the oldest's wait in minutes, and how many days had been finished
-  // meanwhile (plan 371).
+  // meanwhile (plan 374).
   reviews_resent: ['n', 'already', 'dropped', 'mins', 'days'],
   install_prompt: ['outcome'],
   // An uncaught error, by screen -- never its message or stack -- and
@@ -229,7 +229,7 @@ export const VALUES = {
   run_complete: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   run_abandon: { where: ['today', 'learn', 'practice', 'deck', 'ride', 'exam', 'other'] },
   feature_use: {
-    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap', 'mailbox', 'new_cards', 'miss_page'],
+    feature: ['speech', 'analyzer', 'ocr', 'ask', 'explain', 'dictionary', 'export', 'level_fit', 'conversation', 'comeback', 'readings', 'duels_key', 'duels_board', 'duels_news', 'missions', 'missions_news', 'referral', 'rush', 'recap', 'mailbox', 'new_cards', 'miss_page', 'speaking'],
     action: ['play', 'text', 'photo', 'video', 'song', 'scan', 'send', 'open', 'search', 'progress', 'move', 'stay', 'hide', 'notice', 'share', 'choose', 'take', 'leave'],
   },
   mission_done: { scope: ['day', 'week', 'bonus', 'discovery', 'achievement'], kind: ['due', 'new', 'practice', 'accuracy', 'write', 'duel', 'explain', 'analyze', 'comprehension', 'dictation', 'read', 'conversation', 'message', 'translation', 'composition', 'exam', 'in_out', 'ask', 'days5', 'volume', 'new_mode', 'exam_section', 'duels5', 'write10', 'all3', 'first_dictation', 'first_photo', 'first_conversation', 'first_exam', 'first_deck', 'first_friend', 'first_duel', 'arrival_date', 'first_import', 'first_video', 'kana_done', 'words_100', 'words_500', 'words_1000', 'grammar_n5', 'days_7', 'days_30', 'days_100', 'exam_passed', 'ranked_win'] },

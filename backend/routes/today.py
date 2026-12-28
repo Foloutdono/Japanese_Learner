@@ -954,7 +954,7 @@ def _level_figures(user_id: str) -> dict:
 
 class DayClearPayload(BaseModel):
     """`late_s`: how long ago the day was finished, by the device's own
-    clock, for one finished with no connection (plan 371)."""
+    clock, for one finished with no connection (plan 374)."""
     late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
 
 
@@ -1046,7 +1046,7 @@ def post_today_clear(payload: DayClearPayload | None = None, user_id: str = Depe
 
 
 def _clear_late(user_id: str, day) -> dict:
-    """終着, after the fact (plan 371): a day finished with no connection,
+    """終着, after the fact (plan 374): a day finished with no connection,
     paid on the streak it stood on that day, once, like any other.
 
     The queue as it stood then cannot be counted again -- its rows have
@@ -1292,7 +1292,7 @@ def _queue_cards(user_id: str, picked: list[tuple], personal: dict, lang: str, r
     id) of `picked` built by its own section, with its stage, its rating
     preview, its lane, its bar and the lesson a first meeting opens on.
     The run's batch and the pack a phone keeps for the coming days (plan
-    371, routes/offline.py) are built here alike. `riding`: the learner
+    374, routes/offline.py) are built here alike. `riding`: the learner
     is on the basics, whose unit each card names."""
     # One bulk lookup per mode for just the handful being served, exactly
     # as the section endpoints do -- so every card arrives carrying its

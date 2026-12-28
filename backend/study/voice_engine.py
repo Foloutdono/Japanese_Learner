@@ -53,18 +53,24 @@ from dataclasses import dataclass
 
 import httpx
 
+from study import spoken
+from study.spoken import moras_of, to_katakana
+
 logger = logging.getLogger(__name__)
 
 # The name of the voice every stored clip was made with. Clips made
 # under another revision are stale: study/exam_tts.py regenerates them
 # before serving them (its voice epoch), and the frontend carries the
-# same string (VOICE_REV in lib/audio/speech.js, KANA_REV in
+# same string (SAID_REV in lib/audio/speech.js, KANA_REV in
 # lib/audio/playback.js) so the browser's own caches -- one year
 # immutable for /api/tts, thirty days in the service worker -- never
 # replay a clip in the old voice. Bump it whenever DEFAULT_VOICES, the
 # engine or the synthesis settings change what a clip sounds like;
 # tests/test_kana_audio.py fails if the two sides disagree.
 VOICE_REV = "nemo4"
+# The voice and what it makes of a line (study/spoken.py): the string the
+# browser's caches are named by.
+SAID_REV = f"{VOICE_REV}.{spoken.READING_REV}"
 
 # One name per slot, in slot order (study/exam_tts.py maps speaker
 # labels onto slots). The owner's choice, by ear, from the audition
@@ -411,10 +417,6 @@ def speed_scale(rate: str) -> float:
 _LONE_KANA = re.compile(r"^[アイウエオカ-ヂツ-モヤユヨラ-ロワヲンヴ][ァィゥェォャュョ]?$")
 
 
-def to_katakana(text: str) -> str:
-    return "".join(chr(ord(ch) + 0x60) if "ぁ" <= ch <= "ゖ" else ch for ch in text)
-
-
 def lone_kana_notation(text: str) -> str | None:
     """The kana notation for `text` if it is exactly one kana ("は" ->
     "ハ'"), else None. The accent mark after the only mora is what the
@@ -472,9 +474,9 @@ def _toned(tone: dict | None) -> dict:
     return dict(tone)
 
 
-def _query(text: str, style: int) -> dict:
-    """The engine's reading of `text`: its moras and where the pitch
-    falls, with the readings Open JTalk gets wrong put right."""
+def first_reading(text: str, style: int) -> dict:
+    """The engine's own reading of `text`: its moras and where the pitch
+    falls."""
     query = _json(_request("POST", "/audio_query", params={"text": read_nan(text), "speaker": style}), "/audio_query")
     if not isinstance(query, dict):
         raise TTSFailed("the voice engine returned an audio query that is not an object")
@@ -482,8 +484,15 @@ def _query(text: str, style: int) -> dict:
     return query
 
 
-def _moras(query: dict) -> list[str]:
-    return [m.get("text") for p in query.get("accent_phrases") or [] for m in p.get("moras") or []]
+def _query(text: str, style: int) -> dict:
+    """The reading `text` is said with: the engine's, put right where the
+    page reads the line otherwise (study/spoken.py)."""
+    query, moved = spoken.put_right(text, first_reading(text, style), lambda spelled: first_reading(spelled, style))
+    if moved:
+        # An accent moved by hand: its pitches and lengths, asked for again.
+        query["accent_phrases"] = _json(
+            _request("POST", "/mora_data", params={"speaker": style}, json=query["accent_phrases"]), "/mora_data")
+    return query
 
 
 def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGUE_RATE,
@@ -509,11 +518,70 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
             logger.info("Voice engine refused the notation %r; reading %r as text", notation, text)
     query = _query(text, style)
     if written and written != text:
-        as_written = _query(written, style)
-        if _moras(query) and _moras(as_written) == _moras(query):
+        as_written = first_reading(written, style)
+        if moras_of(query) and moras_of(as_written) == moras_of(query):
             query = as_written
     query.update(speedScale=speed, outputSamplingRate=sample_rate, outputStereo=False, **extra)
     return _synthesize(query, style, sample_rate)
+
+
+# ── Where each sound of a clip falls (plan 372) ──────────────────
+# The shadowing exercise draws a line's melody over its kana and lays the
+# learner's own over it, so it has to know when each mora is said and how
+# high. The query the clip is made of says both, before anything is
+# synthesized. The engine cuts every length to whole frames, each phoneme
+# on its own (its _to_frame, rounding to even as Python's round does), so
+# the count here is the clip's own to the sample.
+FRAME_S = 256 / DIALOGUE_RATE
+# A question said with a rise (？) is given one more vowel at its end, of
+# this length and this much higher (its _apply_interrogative_upspeak).
+_UPSPEAK_S = 0.15
+_UPSPEAK_PITCH = 0.3
+_UPSPEAK_PITCH_MAX = 6.5
+
+
+@dataclass(frozen=True)
+class Mora:
+    """One sound of a clip: its katakana, when its vowel begins and when
+    it ends, in seconds, its pitch (the natural log of a frequency; 0
+    where it is whispered) and the accent phrase it is in."""
+
+    text: str
+    vowel: float
+    end: float
+    pitch: float
+    phrase: int
+
+
+def timeline(text: str, style: int, *, speed: float = 1.0) -> tuple[list[Mora], float]:
+    """The sounds of the clip say(text, style, speed=speed) makes, and how
+    long it lasts. Asks the engine for its reading and synthesizes
+    nothing."""
+    query = _query(text, style)
+
+    def frames(seconds: float | None) -> int:
+        return round((seconds or 0.0) / speed / FRAME_S)
+
+    at = frames(query["prePhonemeLength"])
+    out: list[Mora] = []
+    for i, phrase in enumerate(query.get("accent_phrases") or []):
+        moras = phrase.get("moras") or []
+        for k, mora in enumerate(moras):
+            vowel = at + frames(mora.get("consonant_length"))
+            at = vowel + frames(mora.get("vowel_length"))
+            pitch = mora.get("pitch") or 0.0
+            if k == len(moras) - 1 and phrase.get("is_interrogative") and pitch > 0:
+                rise = frames(_UPSPEAK_S)
+                # Heard as one sound with the vowel it lengthens, at the
+                # height it is held at the longest.
+                if rise >= at - vowel:
+                    pitch = min(pitch + _UPSPEAK_PITCH, _UPSPEAK_PITCH_MAX)
+                at += rise
+            out.append(Mora(mora["text"], vowel * FRAME_S, at * FRAME_S, pitch, i))
+        pause = phrase.get("pause_mora")
+        if pause:
+            at += frames(pause.get("vowel_length"))
+    return out, (at + frames(query["postPhonemeLength"])) * FRAME_S
 
 
 # 何 is なん before the copula, a quote, の and な, but Open JTalk's

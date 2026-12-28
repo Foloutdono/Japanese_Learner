@@ -15,7 +15,7 @@ import { checkBuild } from '../domain/buildCheck'
 import { finished } from '../domain/games'
 import { parseQuota } from '../domain/lanes'
 
-// ── 離線 — the app with no connection (plan 371) ─────────────────────
+// ── 離線 — the app with no connection (plan 374) ─────────────────────
 // With a connection nothing here changes what the app does: the server
 // answers, and the device keeps a copy. When the server cannot be
 // reached, the same requests are answered here, in the same shapes, so no

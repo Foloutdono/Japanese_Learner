@@ -39,7 +39,7 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
   const met = first ?? body?.prev_stage === 'new'
   applySpend(cardFare(peekCredits(), body?.mode, { first: met }))
   const entry = park(session?.user?.id, path, body)
-  // The day kept on this device moves with it (plan 371), landed or not.
+  // The day kept on this device moves with it (plan 374), landed or not.
   noteAnswer(entry)
   const request = deliver(entry, session)
   inFlight.add(request)

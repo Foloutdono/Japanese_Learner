@@ -1,4 +1,4 @@
-"""離線 -- the days a phone carries (plan 371).
+"""離線 -- the days a phone carries (plan 374).
 
 Pure functions, no database and no HTTP, beside study/daily_queue.py:
 routes/offline.py reads what they need.

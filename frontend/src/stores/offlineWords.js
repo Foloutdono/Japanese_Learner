@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// ── What the app says of the connection, for a moment (plan 371) ────
+// ── What the app says of the connection, for a moment (plan 374) ────
 // Two words that come and go by themselves: why a dimmed door did not
 // open (components/ui/UpdateToast.jsx), and how many answers went up
 // when the connection came back (the top bar's word, chrome/Hud.jsx).

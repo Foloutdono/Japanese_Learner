@@ -147,6 +147,13 @@ The browser's caches (`/api/tts` is immutable for a year; the service worker
 keeps clips 30 days and `/sounds/` a year) are handled by a revision on every
 clip URL: `v=VOICE_REV`, and `v=KANA_REV` for the kana set.
 
+**Amended by plan 373.** What the voice makes of a line can change without the
+voice (`study/spoken.py` holds the engine's reading to the page's). Then only
+some clips are old: `datas/voice/respoken.json` names them, by the revision of
+the reading that moved them (`READING_REV`), each revision has a marker of its
+own in the store (`.said-…`), and only the clips it names are held to it. The
+URL carries both, `v=SAID_REV`, which is `VOICE_REV.READING_REV`.
+
 ## Consequences
 
 - **Selling the app is no longer blocked by its voice.** There are nine voices

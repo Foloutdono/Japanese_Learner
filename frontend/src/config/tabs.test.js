@@ -65,7 +65,7 @@ describe('the rail', () => {
     expect(getDeskSections('practice', t).map(s => s.path)).toEqual([
       '/practice/reading', '/practice/comprehension', '/practice/dictation',
       '/practice/translation', '/practice/composition', '/practice/conversation',
-      '/practice/drill', '/practice/exam',
+      '/practice/drill', '/practice/speaking', '/practice/exam',
     ])
     // The queue IS the gate, and the catalogue is the dictionary; the
     // analyser, the shelf, the record and the settings are places

@@ -227,7 +227,7 @@ export default function DictionaryScreen({ session }) {
 	const [page, setPage]             = useState(0)
 	const [hasMore, setHasMore]       = useState(() => warmed?.has_more ?? true)
 	// The page asked for was not to be had, for want of a connection (plan
-	// 371): said in its place, and asked for again once there is one.
+	// 374): said in its place, and asked for again once there is one.
 	const [cut, setCut]               = useState(false)
 	const [total, setTotal]           = useState(() => warmed?.total ?? 0)
 	// The spelling the answer is actually for, when a query that found

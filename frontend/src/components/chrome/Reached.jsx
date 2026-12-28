@@ -10,7 +10,7 @@ import Empty from '../ui/Empty'
 import { Bar, Leave } from './Bar'
 import { StageHead } from './StageHead'
 
-// ── 離線 — a page that needs a connection, reached without one (plan 371) ──
+// ── 離線 — a page that needs a connection, reached without one (plan 374) ──
 // Its door is dimmed, but an address, a letter or the way back can lead
 // there all the same: the page would open on an empty list, or say there
 // is no exam. It says the one sentence instead, and draws itself the

@@ -1,4 +1,4 @@
-// ── The session, while the server that renews it is away (plan 371) ───
+// ── The session, while the server that renews it is away (plan 374) ───
 // A session's token lasts an hour, and supabase-js renews one past it
 // before handing it over. With no connection that is half a minute of
 // tries and then "no session", which the app reads as signed out: a

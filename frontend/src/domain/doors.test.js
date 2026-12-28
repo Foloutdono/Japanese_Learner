@@ -7,7 +7,7 @@ import en from '../locales/en'
 import es from '../locales/es'
 import id from '../locales/id'
 
-// ── Which pages a device opens with no connection (plan 371) ─────────
+// ── Which pages a device opens with no connection (plan 374) ─────────
 // Every address the app declares is on one side or the other: a new
 // screen is written here with the side it is on, and what it needs.
 
@@ -37,7 +37,7 @@ const SHUT = {
   duels: ['/duel/new', '/duel/:id', '/profile/duels', '/profile/duels/friends', '/profile/duels/board'],
   analyzer: ['/dictionary/analyzer'],
   board: ['/profile/banzuke'],
-  ...Object.fromEntries(['reading', 'translation', 'comprehension', 'dictation', 'composition', 'conversation', 'drill']
+  ...Object.fromEntries(['reading', 'translation', 'comprehension', 'dictation', 'composition', 'conversation', 'speaking', 'drill']
     .map(p => [p, ROUTES.filter(r => r === `/practice/${p}` || r.startsWith(`/practice/${p}/`))])),
 }
 

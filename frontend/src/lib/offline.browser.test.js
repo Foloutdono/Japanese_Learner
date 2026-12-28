@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-// ── 離線 — the server gone, and back (plan 371) ─────────────────────
+// ── 離線 — the server gone, and back (plan 374) ─────────────────────
 // The real layers over the device's real database: what lib/api.js sends,
 // what lib/offline.js answers for it, and what goes up on the return. Only
 // the network is played.

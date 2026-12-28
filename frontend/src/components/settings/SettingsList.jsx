@@ -44,7 +44,7 @@ import { intlLocale } from '../../lib/locale'
 //
 //   yours       Personalize, the presets and switches (plan 349),
 //               first so it is found first
-//   the app     display, the days kept offline (plan 371), sound,
+//   the app     display, the days kept offline (plan 374), sound,
 //               reminders (a shell's only)
 //   the study   the agenda, the reviews, the main modes (plan 273),
 //               the card contents, the cards set aside (plan 328),

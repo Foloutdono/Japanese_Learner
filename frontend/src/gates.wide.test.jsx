@@ -10,7 +10,7 @@ import '@fontsource/noto-sans-jp/700.css'
 import './index.css'
 
 // ── 机 — the Practice gate on a laptop (plans 165, 254, 370) ─────────
-// The `wide` lane: a laptop's 1440×900. The eight platforms are one
+// The `wide` lane: a laptop's 1440×900. The nine platforms are one
 // folding screen in the window, one leaf open, and its card is whole at
 // every grade, on every platform. The desk's tightest is
 // screens/PracticeScreen.desktop.test.jsx, the short window's
@@ -71,7 +71,7 @@ const gate = () => render(
 )
 
 describe('the Practice gate on a laptop (plan 370)', () => {
-  it('stands the eight leaves in the window, every card whole at every grade', async () => {
+  it('stands the nine leaves in the window, every card whole at every grade', async () => {
     try {
       for (const level of LEVELS) {
         learner.grade = level
@@ -79,7 +79,7 @@ describe('the Practice gate on a laptop (plan 370)', () => {
         await settle()
         expect(document.scrollingElement.scrollHeight, level).toBeLessThanOrEqual(window.innerHeight + 1)
         const doors = $$('.prc-leaf__door')
-        expect(doors).toHaveLength(8)
+        expect(doors).toHaveLength(9)
         for (const door of doors) {
           door.click()
           await settle(120)

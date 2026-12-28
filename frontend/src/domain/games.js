@@ -18,7 +18,7 @@ export const OFFERED = {
 
 export const GAME_IDS = Object.keys(OFFERED)
 
-// The ones played with no connection (plan 371), from deals the device
+// The ones played with no connection (plan 374), from deals the device
 // keeps: the other two ask the dictionary about every word typed.
 // backend/study/games.OFFLINE, held equal by the same test.
 export const OFFLINE_GAMES = ['crossword', 'karuta', 'pieces', 'cross']

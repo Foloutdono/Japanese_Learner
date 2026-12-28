@@ -487,6 +487,8 @@ def stand_in(client):
         "/api/dictionary": "/api/dictionary?category=vocab&q=water",
         "/api/drill/kanji": "/api/drill/kanji?source=list&chars=" + quote("人口"),
     "/api/drill/candidates": "/api/drill/candidates?source=level&level=N5",
+        "/api/speaking/batch": "/api/speaking/batch?level=N5",
+        "/api/speaking/shadow/batch": "/api/speaking/shadow/batch?level=N5",
         "/api/games/word": "/api/games/word?kana=" + quote("さくら"),
         "/api/games/{game}/{level}": "/api/games/mystery/N5",
         "/api/offline/games": "/api/offline/games?level=N5",

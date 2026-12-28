@@ -3384,6 +3384,14 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
      (--rating-correct, 207°), is a pass key's fill at .73 -- a lit tile,
      never an edge or a ring at this lightness. */
   --line-kaiwa:     #48a6bf;  /* 縹色     hanada-iro,  dayflower   */
+  /* 海松色 miru — 発話, the Speaking platform (plan 371), added when that
+     section was: a fifteenth section, a fifteenth pigment. The stretch
+     between 茶 (69°) and 松葉 (132°) is the widest left on the wheel, and
+     two inks that are no line stand in it: the metal (81°, and far
+     lighter) and 鶯, the video chips' (120°). This is between those two,
+     ~102°, at the family's lightness and strength: the olive of a sea
+     pine, browner than the pine and greener than the tea. */
+  --line-hatsuwa:   #a59b4d;  /* 海松色   miru-iro,    sea pine    */
   /* 鶯色 uguisu — no longer a board line (plan 027 merged 動画 into
      解析). Kept, and reserved for exactly one thing: the timestamp
      chips on video Sentences, the only data that exists for that
@@ -3599,6 +3607,7 @@ a.anl-song__deck:focus-visible .picker-row__name { text-decoration: underline; t
   --line-kakitori:  #156f49;
   --line-sakubun:   #784785;
   --line-kaiwa:     #02697f;
+  --line-hatsuwa:   #685f1a;
   /* Retired as a board line by plan 027 — see the dark-theme value. */
   --line-douga:     #5f6e2c;
   --pass-ink:       #4a4452;
@@ -4819,7 +4828,7 @@ textarea:focus-visible {
 .hud__st--slightlyBehind { --st-ink: var(--st-warn); }
 .hud__st--delayed,
 .hud__st--suspended { --st-ink: var(--st-bad); }
-/* No connection is not a fault (plan 371): the bar's own ink, softer. */
+/* No connection is not a fault (plan 374): the bar's own ink, softer. */
 .hud__st--offline { --st-ink: color-mix(in srgb, var(--text-on-panel) 78%, transparent); }
 .hud__goal,
 .hud__pass {
@@ -10896,7 +10905,7 @@ textarea:focus-visible {
 .plate__head > * { position: relative; }
 .plate__head:hover,
 .plate__head:focus-visible { filter: none; }
-/* What needs a connection while there is none (plan 371,
+/* What needs a connection while there is none (plan 374,
    hooks/useDoors.js): dimmed where it stands and still pressed, since the
    press says why. A plate dims as the off-route one does, below. */
 [data-shut]:not(.plate__head) { opacity: 0.5; }
@@ -11149,9 +11158,12 @@ textarea:focus-visible {
    its own sideways scroll rather than handing it on. */
 .prc-sheet,
 .lrn-sheet { gap: var(--sp-4); }
-.prc-sheet__strip { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+/* One row on every phone: nine platforms and their two rules are a few
+   points wider than a 360px sheet, and the rings give those up. */
+.prc-sheet__strip { display: flex; justify-content: center; gap: var(--sp-2); }
 .prc-sheet__stop {
   display: inline-flex;
+  min-width: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -11160,7 +11172,7 @@ textarea:focus-visible {
 }
 /* The strip's ring is the roundel's own (.pf-line__roundel), faded off
    the page in view. */
-.prc-sheet__ring { opacity: 0.45; }
+.prc-sheet__ring { opacity: 0.45; flex: 0 1 auto; min-width: 0; height: auto; aspect-ratio: 1; }
 .prc-sheet__stop[aria-current] .prc-sheet__ring {
   opacity: 1;
   background: color-mix(in srgb, var(--line-color, var(--accent2)) 18%, transparent);
@@ -37327,6 +37339,339 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .drl-board .gt-stroke--given { animation-duration: 1ms; }
 }
 
+/* ═══ 発話 — Speaking, and its quick answer (plan 371) ══════════════
+   The owner's pick C of the canvas "Tsuji — Quick answer". One column:
+   the three rounds in a band, the sentence with all the room there is,
+   and the ring at the thumb, which is the clock and the only button. The
+   ring never moves between a sentence and its answer: what changes is
+   what stands inside it (the learner's voice, the app's), so the eye
+   stays on the sentence. */
+.spk-run {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+}
+.spk-serv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+.spk-serv__stop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.spk-serv__stop + .spk-serv__stop { border-inline-start: 1px solid var(--surface-line); }
+.spk-serv__secs { font-size: var(--fs-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.spk-serv__stop.is-on {
+  background: color-mix(in srgb, var(--line-color) 24%, transparent);
+  box-shadow: inset 0 -3px 0 var(--line-color);
+  color: var(--text-primary);
+}
+.spk-say {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-3);
+  text-align: center;
+}
+/* The bank's longest sentence is sixteen characters: a step under the
+   prompt's size, all but those stand on one line of a phone. */
+.spk-say .pcard-lead__jp { font-size: var(--fs-heading-fluid); }
+.spk-prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.spk-ready {
+  margin: 0;
+  max-width: 30ch;
+  font-size: var(--fs-title);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.spk-note {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+.spk-mic-on { padding-block: var(--sp-3); font-size: var(--fs-sm); }
+.spk-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-3) var(--sp-7);
+}
+
+/* ── The ring ── */
+.spk-dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 176px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.spk-dial--saying { color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+/* Drawn, it is as large as its place allows, and its bars with it. */
+.spk-dial--drawn { width: 148px; container-type: size; }
+.spk-dial:focus-visible { outline: 2px solid var(--line-color); outline-offset: 6px; }
+.spk-dial[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.spk-dial__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.spk-dial__track,
+.spk-dial__arc { fill: none; stroke-width: 6; }
+.spk-dial__track { stroke: var(--surface-line); }
+.spk-dial__arc { stroke: var(--line-color); stroke-dasharray: 100 100; }
+.spk-dial__arc--runs { animation: spk-drain var(--spk-ms, 8s) linear forwards; }
+@keyframes spk-drain { to { stroke-dashoffset: 100; } }
+/* A clock is not decoration: it still runs, a second at a time. */
+@media (prefers-reduced-motion: reduce) {
+  .spk-dial__arc--runs { animation-timing-function: steps(var(--spk-steps, 8)); }
+}
+.spk-dial__in { position: relative; display: grid; place-items: center; }
+.spk-bars { display: flex; align-items: center; gap: var(--sp-1); height: 48px; }
+.spk-bars i { width: var(--spk-bar, 3px); height: 100%; border-radius: var(--r-pill); background: currentcolor; }
+.spk-dial--drawn .spk-bars { justify-content: space-between; gap: 0; width: 78cqw; height: 32cqw; --spk-bar: 2cqw; }
+.spk-count { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ── The microphone, asked once ── */
+.spk-mic {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  padding-inline: var(--sp-4);
+  text-align: center;
+}
+.spk-mic__ring {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  aspect-ratio: 1;
+  margin-block-end: var(--sp-3);
+  border: 3px solid var(--line-color);
+  border-radius: var(--r-pill);
+  color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary));
+}
+.spk-mic__title { margin: 0; font-family: var(--font-display); font-size: var(--fs-heading); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.spk-mic__note { margin: 0; max-width: 34ch; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
+
+/* ── The end: the times ── */
+.spk-times,
+.spk-review {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+}
+.spk-times { justify-content: center; gap: var(--sp-6); }
+.spk-big { display: grid; justify-items: center; gap: var(--sp-1); margin: 0; font-family: var(--font-display); color: var(--text-secondary); text-align: center; }
+.spk-big__fig { font-size: var(--fs-specimen-word); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.spk-big__unit { font-size: var(--fs-heading); }
+.spk-trk {
+  display: grid;
+  gap: var(--sp-5);
+  margin: 0;
+  padding: var(--sp-5);
+  list-style: none;
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+}
+.spk-trk__row { display: grid; gap: var(--sp-2); }
+.spk-trk__top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); }
+.spk-trk__jp { font-family: var(--font-jp); font-weight: 500; text-align: start; }
+.spk-trk__secs { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spk-axis { position: relative; height: 12px; margin-inline: 5px; }
+.spk-axis::before { content: ''; position: absolute; inset: 5px -5px; background: var(--surface-line); }
+.spk-axis em { position: absolute; inset-block: 5px; background: var(--line-color); }
+.spk-axis i {
+  position: absolute;
+  top: 1px;
+  width: 10px;
+  height: 10px;
+  margin-inline-start: -5px;
+  border: 2px solid var(--line-color);
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+}
+.spk-axis .is-last { border-color: var(--text-primary); background: var(--text-primary); }
+
+/* ── The end: listened back to ── */
+.spk-review { gap: var(--sp-4); }
+.spk-review > .spk-note { align-self: center; text-align: center; }
+.spk-list { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.spk-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  text-align: start;
+}
+.spk-row__text { grid-column: 1 / -1; display: grid; gap: var(--sp-1); }
+.spk-row__jp { font-family: var(--font-jp); font-size: var(--fs-lead); font-weight: 500; line-height: 1.4; }
+.spk-row__tr { font-size: var(--fs-sm); color: var(--text-secondary); }
+.spk-row__plays { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.spk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.spk-chip svg { color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+.spk-chip--me svg { color: var(--sel-ink); }
+.spk-chip:disabled { opacity: 0.45; cursor: default; }
+.spk-chip:not(:disabled):hover { border-color: var(--line-color); }
+.spk-row__marks { display: flex; gap: var(--sp-2); }
+.spk-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--r-card);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.spk-mark:disabled { opacity: 0.45; cursor: default; }
+.spk-mark:not(:disabled):hover { border-color: var(--text-secondary); }
+.spk-mark--no { border-color: var(--rating-wrong); color: var(--rating-wrong); }
+.spk-mark--ok { border-color: transparent; background: var(--rating-correct); color: var(--text-on-fill); }
+.spk-dock { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.spk-retry { min-height: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--sel-ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.spk-go { min-height: 50px; }
+
+/* ── 復唱 — shadowing (plan 372) ──
+   The owner's pick A of the canvas "Tsuji: shadowing (復唱), options".
+   Tsuji's melody is a wide band in the line's pigment, a height a sound;
+   the learner's a thin line in the text's ink over it. The drawing is a
+   unit wide a sound and stretches to its place (Melody.jsx), its strokes
+   do not. */
+.spk-say--shadow { gap: var(--sp-6); padding-inline: 0; }
+.spk-scene { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; color: var(--text-secondary); }
+.spk-cue { margin: 0; font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; color: var(--text-secondary); }
+.spk-mel {
+  display: grid;
+  gap: var(--sp-5);
+  width: 100%;
+  max-width: calc(var(--spk-most, 13) * 44px);
+}
+.spk-mel__row { display: grid; gap: var(--sp-3); width: calc(100% * var(--spk-n, 1) / var(--spk-most, 1)); }
+.spk-mel__draw { display: block; width: 100%; height: 104px; padding-block: var(--sp-2); overflow: visible; }
+.spk-mel--two .spk-mel__draw { height: 72px; }
+.spk-mel path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.spk-mel__tsuji { stroke: color-mix(in srgb, var(--line-color) 62%, transparent); stroke-width: 14; }
+.spk-mel__me { stroke: var(--text-primary); stroke-width: 3; }
+.spk-mel__dots { stroke: var(--text-primary); stroke-width: 8; }
+.spk-mel--small { max-width: none; }
+.spk-mel--small .spk-mel__draw { height: 34px; padding-block: var(--sp-1); }
+.spk-mel--small .spk-mel__tsuji { stroke-width: 8; }
+.spk-mel--small .spk-mel__me { stroke-width: 2; }
+.spk-mel--small .spk-mel__dots { display: none; }
+.spk-mel__was { stroke: var(--text-secondary); stroke-width: 2.5; stroke-dasharray: 0.5 6; }
+.spk-mel--small .spk-mel__was { stroke-width: 2; stroke-dasharray: 0.5 4; }
+.spk-mel__kana { display: flex; font-family: var(--font-jp); font-weight: 500; line-height: 1.3; color: var(--text-secondary); }
+.spk-mel__kana i { flex: 1 1 0; display: grid; place-items: center; width: 0; font-style: normal; white-space: nowrap; }
+.spk-mel__kana .is-two { font-size: var(--fs-caption); }
+/* The learner's line runs in from its first sound to its last. */
+.spk-say .spk-mel__own { animation: spk-run-in 700ms ease-out both; }
+@keyframes spk-run-in {
+  from { clip-path: inset(-20% 100% -20% 0) view-box; }
+  to { clip-path: inset(-20% -20% -20% 0) view-box; }
+}
+@media (prefers-reduced-motion: reduce) { .spk-say .spk-mel__own { animation: none; } }
+.spk-key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-5); font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
+.spk-key span { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.spk-key i { width: 22px; border-radius: var(--r-pill); }
+.spk-key__tsuji { height: 9px; background: color-mix(in srgb, var(--line-color) 62%, transparent); }
+.spk-key__me { height: 3px; background: var(--text-primary); }
+.spk-key__was { border-block-start: 2px dotted var(--text-secondary); }
+.spk-outcome { display: grid; justify-items: center; gap: var(--sp-5); }
+.spk-outcome .spk-row__plays { flex-wrap: nowrap; }
+.spk-big--line .spk-big__fig { font-size: var(--fs-display); }
+.spk-big--line .spk-big__unit { font-size: var(--fs-title); }
+.spk-trk__play { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.spk-trk__play .spk-trk__top { justify-content: start; }
+.spk-trk__play .spk-trk__secs { margin-inline-start: auto; }
+.spk-trk__go { display: grid; flex: none; align-self: center; color: color-mix(in srgb, var(--line-color) 65%, var(--text-primary)); }
+
+/* ── The specimen: the sheet's well, and the desk's plate ── */
+.prc-card--said .spk-mel__draw { height: 72px; }
+.prc-spec .spk-mel { margin-inline: auto; }
+.prc-spec .spk-mel__draw { height: 84px; }
+.prc-card--said { align-items: center; gap: var(--sp-5); padding-block: var(--sp-5); text-align: center; }
+
+/* A short screen keeps the ring under the thumb and gives up its size. */
+@media (max-height: 640px) {
+  .spk-dial:not(.spk-dial--drawn) { width: 132px; }
+  .spk-foot { padding-block-end: var(--sp-5); }
+  .spk-times { gap: var(--sp-4); }
+  .spk-big__fig { font-size: var(--fs-display); }
+  .spk-big__unit { font-size: var(--fs-title); }
+  .spk-trk { gap: var(--sp-3); padding-block: var(--sp-4); }
+  .spk-trk__row { gap: var(--sp-1); }
+  .spk-say { gap: var(--sp-3); padding-block: var(--sp-3); }
+  .spk-mel--small .spk-mel__draw { height: 26px; }
+  .spk-mel--two { gap: var(--sp-3); }
+  /* The figure and what is listened to, side by side: under a line of two
+     rows, one over the other put the second under the buttons. */
+  .spk-outcome { display: flex; align-items: center; justify-content: center; gap: var(--sp-5); }
+  .spk-say .spk-mel__draw { height: 72px; }
+  .spk-say .spk-mel--two .spk-mel__draw { height: 48px; }
+}
+
 /* ═══ 遊び — the solo games (plan 359) ═══════════════════════════
    Practice's other side on a phone, the duels' hall on the desk, and the
    six games on the stage (components/games/, screens/GameRun.jsx).
@@ -37841,6 +38186,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --line-kakitori: #63e08a;
   --line-sakubun: #e3a0ff;
   --line-kaiwa: #5ad6f2;
+  --line-hatsuwa: #e0cd48;
   --line-douga: #cbe06a;
   --accent: #ff8465;
   --accent3: #b9a3ff;
@@ -37982,6 +38328,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --line-kakitori: #12772f;
   --line-sakubun: #8f33b4;
   --line-kaiwa: #04718c;
+  --line-hatsuwa: #6f650d;
   --line-douga: #5b6a00;
   --accent: #c43a14;
   --accent3: #6241d0;
@@ -38865,8 +39212,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* A practice sheet's sample is the run's card in small; its strip of
    lines stays one row. */
 :root[data-skin="dream"] .prc-card { border-color: #fff; background: var(--dream-screen); box-shadow: 0 0 0 1px rgba(20, 110, 180, 0.3), inset 0 6px 18px rgba(20, 80, 150, 0.18); color: var(--text-primary); }
-:root[data-skin="dream"] .prc-sheet__strip { flex-wrap: nowrap; justify-content: space-between; gap: var(--sp-1); }
-:root[data-skin="dream"] .prc-sheet__ring { width: 34px; height: 34px; }
+:root[data-skin="dream"] .prc-sheet__strip { justify-content: space-between; gap: var(--sp-1); }
+:root[data-skin="dream"] .prc-sheet__ring { width: 34px; }
 /* The strokes are drawn on a small lit screen. */
 :root[data-skin="dream"] .dict-form__sheet { background: var(--dream-screen); box-shadow: inset 0 6px 18px rgba(20, 80, 150, 0.18); }
 /* A dictionary entry is a sheet of the same glass, its head clear on it. */
@@ -40118,7 +40465,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-pass__st--slightlyBehind { --st-ink: var(--warning); }
   .desk-pass__st--delayed,
   .desk-pass__st--suspended { --st-ink: var(--danger); }
-  /* No connection is not a fault (plan 371): the page's own ink, softer. */
+  /* No connection is not a fault (plan 374): the page's own ink, softer. */
   .desk-pass__st--offline { --st-ink: var(--text-secondary); }
   .desk-pass__lamp { flex: none; width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--st-ink); }
   /* What the card went back with: the balance glints once. */
@@ -40499,6 +40846,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     line-height: 1.45;
     text-wrap: pretty;
   }
+  /* Which of a platform's exercises (Speaking's two), in the grades' words. */
+  .prc-leaf__turn.seg { align-self: flex-start; width: auto; max-width: 100%; margin-block: var(--sp-4); }
+  .prc-leaf__turn .seg__opt { flex: 1 1 auto; white-space: nowrap; }
   .prc-leaf__record { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--text-secondary); }
   .prc-leaf__record .prc-record__grade { color: color-mix(in srgb, var(--line-color) 60%, var(--text-primary)); }
   /* 紙 — the page a run's card is printed on (the run's own, .desk-page). */
@@ -40523,7 +40873,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .prc-paper > .prc-spec:not(.prc-spec--compact) > .prc-spec__jp { font-size: var(--fs-heading); line-height: 1.5; }
   .prc-paper > .prc-spec:not(.prc-spec--compact) > .prc-spec__jp--point { font-size: var(--fs-display); }
   .prc-paper > .prc-spec:not(.prc-spec--compact) > .prc-spec__prompt { font-size: var(--fs-title); }
-  .prc-paper :is(.prc-spec__clock, .prc-spec__audio) { align-self: center; }
+  .prc-paper :is(.prc-spec__clock, .prc-spec__audio, .spk-dial) { align-self: center; }
   .prc-paper .tour-plate { align-self: center; }
   .prc-paper .prc-spec--plate:not(.prc-spec--compact) > .prc-spec__text { max-height: calc(4 * var(--sp-8)); }
   .prc-paper .drl-spec { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: calc(6 * var(--sp-8)); align-self: center; }
@@ -47349,6 +47699,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .prc-spec--plate .prc-spec__prompt { font-size: var(--fs-lead); }
   .prc-spec--plate .prc-spec__field { width: 100%; }
+  /* Speaking's ring takes the height its sentence leaves. */
+  .prc-spec--plate .spk-dial--drawn { flex: 0 1 148px; width: auto; min-height: 0; }
   .prc-spec--plate .prc-spec__text {
     flex: 0 1 auto;
     align-self: stretch;
@@ -47722,6 +48074,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     .prc-spec--plate { flex: 1 1 0; padding: var(--sp-5); }
     .prc-spec--plate:has(> .prc-spec__tag) { padding-top: var(--sp-7); }
     .prc-spec--compact { padding: var(--sp-4); }
+    .prc-paper > .prc-spec:not(.prc-spec--compact) { gap: var(--sp-4); padding-block: var(--sp-6); }
+    /* 会話's line under its plate and its title, a rung down: three lines
+       of it (N3's) ran past the room nine leaves leave the open one. */
+    .prc-paper > .prc-spec:not(.prc-spec--compact):has(> .prc-spec__scene) > .prc-spec__jp { font-size: var(--fs-title); }
     .prc-lower { flex: none; }
     .prc-panel { max-height: calc(6 * var(--sp-8)); }
     /* ── the analyser's typed Passage ──
@@ -49500,6 +49856,18 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .learn:has(> .kaiwa-console) > .platform-grid:has(> .platform-slot:nth-child(3):last-child) > .platform-slot:last-child { grid-column: 1 / -1; }
   /* The brief beside the talk, in the run's side column: the side's
      own padding, the brief's own rhythm. */
+  /* ── 発話 — Speaking on the page (plans 371, 372) ──
+     The run's figure and what is listened to stand side by side: one over
+     the other, a line of two rows put the second under the page's foot. */
+  .stage--leaf .spk-outcome { display: flex; align-items: center; justify-content: center; gap: var(--sp-6); }
+  .stage--leaf .spk-times { gap: var(--sp-4); }
+  .stage--leaf .spk-trk { padding-block: var(--sp-4); }
+  @media (max-height: 799px) {
+    .stage--leaf .spk-say--shadow { gap: var(--sp-2); padding-block: 0; }
+    .stage--leaf .spk-big--line { font-size: var(--fs-sm); }
+    .stage--leaf .spk-times { gap: var(--sp-2); }
+    .stage--leaf .spk-trk { padding-block: var(--sp-3); }
+  }
   .desk-pane--kaiwa {
     display: flex;
     flex-direction: column;

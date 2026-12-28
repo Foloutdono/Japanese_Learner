@@ -1,4 +1,4 @@
-"""離線 — the days a device studies with no connection (plan 371).
+"""離線 — the days a device studies with no connection (plan 374).
 
 GET /api/offline/pack is what the coming days hold and POST
 /api/offline/cards the cards themselves; frontend domain/pack.js deals a

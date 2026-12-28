@@ -5,7 +5,7 @@ import { shutBy } from '../domain/doors'
 import { sayShut } from '../stores/offlineWords'
 import { useDesk } from './useDesk'
 
-// ── 離線 — which doors are shut now (plan 371) ───────────────────────
+// ── 離線 — which doors are shut now (plan 374) ───────────────────────
 // `path => door | null`: what a page needs that the device has not got,
 // while the server is out of reach. Nothing is shut with a connection,
 // nor before the device has been read (a page would flash its sentence).

@@ -60,7 +60,7 @@ OFFERED = {
     "cross": LEVELS[2:],
 }
 
-# The ones a device plays with no connection (plan 371), from deals it was
+# The ones a device plays with no connection (plan 374), from deals it was
 # given ahead (routes/offline.py): the other two ask the dictionary about
 # each word the learner types. domain/games.js' OFFLINE_GAMES, held equal.
 OFFLINE = ("crossword", "karuta", "pieces", "cross")

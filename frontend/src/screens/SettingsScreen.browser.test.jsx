@@ -191,7 +191,7 @@ describe('SettingsScreen — the card and the list', () => {
     // Personalize (plan 349), first: the preset the learner stands on,
     // the app as it comes until they choose.
     expect(value(0)).toBe(T.prefPreset.balanced)
-    // Offline (plan 371): the days kept here, none in a test's browser.
+    // Offline (plan 374): the days kept here, none in a test's browser.
     expect(value(2)).toBe(T.offNone)
     expect(value(4)).toBe(T.agdRowEmpty)
     // The review plan (plan 217): no ceiling, no catch-up, no absence.

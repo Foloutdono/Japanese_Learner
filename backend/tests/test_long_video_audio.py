@@ -81,7 +81,7 @@ def test_a_line_lands_on_its_time_over_silence(tmp_path):
     cache.mkdir()
     sfx.mkdir()
     cue = {"at": 4.0, "text": "テスト", "who": "reader"}
-    _tone(cache / lva.clip_name(cue, voice_engine.VOICE_REV), 1.0, lva.VOICE_RATE)
+    _tone(cache / lva.clip_name(cue, voice_engine.SAID_REV), 1.0, lva.VOICE_RATE)
     timeline = {"seconds": 12.0, "cues": [cue], "sfx": [{"at": 1.0, "key": "click"}]}
     (tmp_path / "tl.json").write_text(json.dumps(timeline), encoding="utf-8")
     out = tmp_path / "mix.wav"

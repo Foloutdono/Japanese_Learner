@@ -27,10 +27,10 @@ logger = logging.getLogger(__name__)
 # voice revision (the same text always resolves to the same clip), so a
 # phone that has heard a word once should never fetch it again -- the
 # round trip is the whole cost of this path over speaking on the device.
-# A NEW voice is a new URL rather than new bytes behind the old one: the
-# client adds `v` (lib/audio/speech.js's VOICE_REV, which must equal
-# study/voice_engine.VOICE_REV), and that is all `v` is for -- it is
-# never read here.
+# A NEW voice, or a new reading aloud, is a new URL rather than new bytes
+# behind the old one: the client adds `v` (lib/audio/speech.js's SAID_REV,
+# which must equal study/voice_engine.SAID_REV), and that is all `v` is for
+# -- it is never read here.
 _CACHE_FOREVER = "public, max-age=31536000, immutable"
 
 
@@ -56,7 +56,7 @@ def word_audio(text: str = Query(min_length=1, max_length=64),
 
 
 # `made` asks for a clip only if somebody has already had it made: what a
-# phone packs for the days without a connection (plan 371) asks for a
+# phone packs for the days without a connection (plan 374) asks for a
 # week's words at once, and must not queue them all on the voice engine.
 def _clip(text: str, written: str | None = None, made: bool = False) -> FileResponse:
     try:

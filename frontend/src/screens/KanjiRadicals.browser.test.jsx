@@ -222,7 +222,7 @@ describe('the lesson', () => {
     expect(globalThis.fetch.mock.calls.map(c => String(c[0])).some(u => u.includes('kanjivg'))).toBe(false)
     s.one('.rad-plate__head').click()
     await expect.poll(() => s.one('.rad-plate__glyph')).not.toBeNull()
-    // The device's own copy is looked for first (plan 371), so the ask
+    // The device's own copy is looked for first (plan 374), so the ask
     // comes a moment after the drawing mounts.
     const asked = () => globalThis.fetch.mock.calls.map(c => String(c[0])).filter(u => u.includes('kanjivg'))
     await expect.poll(asked).toContain(`${SHELL_ORIGIN}/kanjivg/06c34.svg`)

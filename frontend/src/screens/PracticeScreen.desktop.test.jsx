@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { LangProvider } from '../LangContext'
 // The faces the app draws in (main.jsx), so the names and the open leaf's
 // Japanese are measured as a learner sees them.
@@ -74,12 +74,17 @@ const settle = async (ms = 620) => {
 }
 // The shell's frame without the shell: the content column beside a
 // rail's width of nothing, which is what the desk leaves a screen.
+function Where() {
+  const { pathname, search } = useLocation()
+  return <output hidden>{pathname + search}</output>
+}
 const gate = () => render(
   <LangProvider>
     <MemoryRouter initialEntries={['/practice']}>
       <div className="phone phone--desk">
         <div className="phone__content"><PracticeScreen /></div>
       </div>
+      <Where />
     </MemoryRouter>
   </LangProvider>
 )
@@ -149,6 +154,7 @@ describe('the Practice gate, a folding screen (plan 370)', () => {
       composition: ['.prc-spec__jp', CARDS.composition.N4.card.jp],
       conversation: ['.prc-spec__jp', CARDS.conversation.N4.card.opener],
       exam: ['.prc-spec__mark', CARDS.exam.N4.card.vocab.word],
+      speaking: ['.prc-spec__prompt', CARDS.speaking.N4.card.translation],
     }
     for (const section of SECTIONS) {
       const platform = PLATFORM(section.path)
@@ -185,6 +191,60 @@ describe('the Practice gate, a folding screen (plan 370)', () => {
       learner.grade = 'N4'
     }
   }, 40000)
+
+  // Speaking is one leaf and two exercises (plan 372): the switch under its
+  // line turns the card, the words and what the button boards.
+  it('turns Speaking\'s leaf from one of its exercises to the other', async () => {
+    await gate()
+    await settle()
+    const leaf = await openOn('speaking')
+    const turns = $$('.prc-leaf__turn [role="radio"]', leaf)
+    expect(turns.map(b => b.textContent)).toEqual([fr.speakingQuick, fr.speakingShadow])
+    // The ring keeps its drawing inside it, and each name its one line.
+    const dial = box(leaf.querySelector('.prc-spec .spk-dial'))
+    const wave = $$('.prc-spec .spk-dial i', leaf).map(box)
+    expect(Math.min(...wave.map(b => b.left))).toBeGreaterThan(dial.left)
+    expect(Math.max(...wave.map(b => b.right))).toBeLessThan(dial.right)
+    for (const b of turns) expect(b.scrollWidth, b.textContent).toBeLessThanOrEqual(b.clientWidth + 1)
+    board.mockClear()
+    leaf.querySelector('.prc-leaf__go').click()
+    turns[1].click()
+    await settle(200)
+    expect(leaf.querySelector('.prc-leaf__how').textContent).toBe(fr.practiceLeafSay.shadowing)
+    expect(leaf.querySelector('.prc-spec .spk-mel')).not.toBeNull()
+    expect(leaf.querySelector('.prc-spec').textContent).toContain(CARDS.speaking.N4.card.shadow.jp)
+    leaf.querySelector('.prc-leaf__go').click()
+    const boarded = []
+    for (const [ride] of board.mock.calls) {
+      ride()
+      await settle(60)
+      boarded.push(document.querySelector('output').textContent)
+    }
+    expect(boarded).toEqual(['/practice/speaking/N4', '/practice/speaking/shadowing/N4'])
+    beginDeparture.mockClear()
+    leaf.querySelector('.prc-leaf__more').click()
+    expect(beginDeparture.mock.calls[0][0].path).toBe('/practice/speaking?exercise=shadowing&level=N4')
+    // No other platform has a second exercise to turn to.
+    expect((await openOn('dictation')).querySelector('.prc-leaf__turn')).toBeNull()
+  })
+
+  it('keeps every name whole on its leaf, in every language', async () => {
+    try {
+      for (const lang of ['en', 'es', 'es-ES', 'id', 'fr']) {
+        localStorage.setItem('lang', lang)
+        const screen = await gate()
+        await settle(200)
+        for (const door of doors()) {
+          const what = `${lang} ${door.textContent}`
+          expect(door.scrollWidth, what).toBeLessThanOrEqual(door.clientWidth + 1)
+          expect(box(door).height, what).toBeLessThanOrEqual(2.5 * parseFloat(getComputedStyle(door).lineHeight))
+        }
+        await screen.unmount()
+      }
+    } finally {
+      localStorage.setItem('lang', 'fr')
+    }
+  })
 
   // Plan 290's rule, on the desk: the button boards the run itself, at the
   // grade the leaf shows; the station behind it is the quiet link.

@@ -130,6 +130,38 @@
       }
     },
     {
+      "id": "speaking",
+      "kind": "update",
+      "date": "2026-12-28",
+      "title": {
+        "en": "Say it out loud",
+        "fr": "À voix haute",
+        "es": "En voz alta",
+        "id": "Ucapkan dengan lantang"
+      },
+      "lead": {
+        "en": "Practice has a Speaking mode, with two exercises: Quick answer and Shadowing.",
+        "fr": "Pratique a un mode Expression orale, avec deux exercices : Réponse éclair et En écho.",
+        "es": "Práctica tiene un modo de Expresión oral, con dos ejercicios: Respuesta rápida y En eco.",
+        "id": "Latihan punya mode Berbicara, dengan dua latihan: Jawab cepat dan Menirukan."
+      },
+      "body": {
+        "en": "In Quick answer, you say five short sentences in Japanese before a ring empties, three times over: eight seconds each, then five, then three. In Shadowing, Tsuji says a line, you say it back, and your melody is drawn over Tsuji’s until the two meet. Your recordings stay on your device and are erased when you leave.",
+        "fr": "Dans Réponse éclair, tu dis cinq phrases courtes en japonais avant qu’un anneau ne se vide, trois fois de suite : huit secondes chacune, puis cinq, puis trois. Dans En écho, Tsuji dit une phrase, tu la répètes, et ta mélodie se dessine sur la sienne jusqu’à ce qu’elles se rejoignent. Tes enregistrements restent sur ton appareil et sont effacés quand tu quittes l’exercice.",
+        "es": "En Respuesta rápida, dices cinco frases cortas en japonés antes de que se vacíe un anillo, tres veces seguidas: ocho segundos cada una, luego cinco, luego tres. En eco, Tsuji dice una frase, tú la repites y tu melodía se dibuja sobre la suya hasta que se encuentran. Tus grabaciones se quedan en tu dispositivo y se borran cuando sales.",
+        "id": "Di Jawab cepat, kamu mengucapkan lima kalimat pendek dalam bahasa Jepang sebelum cincinnya habis, tiga kali: masing-masing delapan detik, lalu lima, lalu tiga. Di Menirukan, Tsuji mengucapkan satu kalimat, kamu menirukannya, dan melodimu digambar di atas melodi Tsuji sampai keduanya bertemu. Rekamanmu tetap di perangkatmu dan dihapus saat kamu keluar."
+      },
+      "action": {
+        "to": "/practice/speaking",
+        "label": {
+          "en": "Open Speaking",
+          "fr": "Ouvrir Expression orale",
+          "es": "Abrir Expresión oral",
+          "id": "Buka Berbicara"
+        }
+      }
+    },
+    {
       "id": "grouped-grammar",
       "kind": "update",
       "date": "2026-12-25",

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { api } from './origin'
 
-// ── Is the server there? (plan 371) ─────────────────────────────────
+// ── Is the server there? (plan 374) ─────────────────────────────────
 // navigator.onLine says only that a route exists: a hotel's wifi, a
 // tunnel's dead 4G and a server restarting all read "online". So the
 // app's own requests say it (lib/api.js): one that got no answer puts the

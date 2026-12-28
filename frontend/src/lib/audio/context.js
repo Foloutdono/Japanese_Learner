@@ -90,9 +90,22 @@ function wake() {
 // video, and the app is muted from Réglages › Son instead. Safari 17
 // and later; elsewhere there is nothing to set.
 function playThroughSilentSwitch() {
+  setSession('playback')
+}
+
+function setSession(type) {
   try {
-    if (navigator.audioSession) navigator.audioSession.type = 'playback'
+    if (navigator.audioSession) navigator.audioSession.type = type
   } catch { /* an older shape of the API: nothing to set */ }
+}
+
+/**
+ * The microphone is open (plan 371), or let go. 'playback' is a session
+ * that cannot hear: iOS ends a page's microphone under it, so a run that
+ * records changes the session for as long as it does, and no longer.
+ */
+export function setRecordingSession(on) {
+  setSession(on ? 'play-and-record' : 'playback')
 }
 
 /**
@@ -159,7 +172,7 @@ const bufferCache = new Map()
 async function fetchAndDecode(path) {
   const context = getAudioContext()
   if (!context) return null
-  // One packed for the days without a connection is on the device (plan 371).
+  // One packed for the days without a connection is on the device (plan 374).
   const response = await fetchFile(path)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return context.decodeAudioData(await response.arrayBuffer())

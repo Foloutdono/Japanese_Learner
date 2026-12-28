@@ -7,7 +7,7 @@ import { intlLocale } from '../../lib/locale'
 import { playClick } from '../../lib/audio'
 import { SettingsPage, Slip, SlipRow } from './SettingsPage'
 
-// ── 離線 — the coming days on this device (plan 371) ─────────────────
+// ── 離線 — the coming days on this device (plan 374) ─────────────────
 // Until when they go, what they weigh, when they were made, and the one
 // thing to do about it. They are kept up to date without this page; it is
 // there for the learner about to leave for somewhere with no connection.

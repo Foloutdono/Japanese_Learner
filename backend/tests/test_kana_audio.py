@@ -107,6 +107,9 @@ def test_the_frontend_asks_for_the_voice_the_backend_makes():
     match = re.search(r"export const VOICE_REV = '([^']+)'", source)
     assert match, "speech.js no longer declares VOICE_REV"
     assert match.group(1) == engine.VOICE_REV
+    said = re.search(r"export const SAID_REV = `\$\{VOICE_REV\}([^`]+)`", source)
+    assert said, "speech.js no longer declares SAID_REV"
+    assert match.group(1) + said.group(1) == engine.SAID_REV
 
 
 # ── The bank importer (plans 121b and 121c) ──────────────────────

@@ -2,7 +2,7 @@ import { apiJson } from '../lib/api'
 import { get, put, remove, removeUnder } from '../lib/device/db'
 import { OFFLINE_GAMES } from '../domain/games'
 
-// ── 遊び — the games a device plays by itself (plan 371) ─────────────
+// ── 遊び — the games a device plays by itself (plan 374) ─────────────
 // A few deals of the four games that ask the dictionary nothing, at every
 // level, beside the coming days (stores/pack.js, which says whose they
 // are and when to ask): GET /api/offline/games, a level at a time, a row

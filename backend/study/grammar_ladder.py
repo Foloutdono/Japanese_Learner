@@ -479,7 +479,7 @@ def check_build(level: str, pattern: str, key: str, answers: list[str], lang: st
 
 def build_answers(level: str, pattern: str, key: str, lang: str) -> dict | None:
     """What check_build judges a Construire by, for a device that judges
-    it alone (plan 371, routes/offline.py): each gap's right forms,
+    it alone (plan 374, routes/offline.py): each gap's right forms,
     `w` as written, `r` as read, `how` it differs from the sentence's
     (_gap_forms), and what the reveal shows. Compared as _gap_verdict
     compares (frontend domain/buildCheck.js). None for a key the point

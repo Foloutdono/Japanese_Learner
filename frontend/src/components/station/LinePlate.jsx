@@ -49,7 +49,7 @@ import { shutProps, useDoors } from '../../hooks/useDoors'
 //
 // `door` is where the plate leads, when it is not its section's own path:
 // with no connection a plate whose door needs one is dimmed as a line off
-// the learner's route is, and its head says why (plan 371).
+// the learner's route is, and its head says why (plan 374).
 
 export function Plate({ section, aside = null, meta = null, foot = null, body = null, describedBy, fill = 1, onClick, className = '', guide, popup, door = section.path }) {
   const code = stationFor(section.path).code

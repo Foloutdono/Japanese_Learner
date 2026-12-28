@@ -204,7 +204,7 @@ export function applyXpGain({ amount }) {
   }
 
   setCache({ ...cache, xp, level, xpPrevLevel, xpForNext })
-  // What the next launch opens on with no connection (plan 371).
+  // What the next launch opens on with no connection (plan 374).
   moveKept('/api/profile', cache)
   return { leveledUp, newLevel: level }
 }

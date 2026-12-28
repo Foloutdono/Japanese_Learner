@@ -245,7 +245,7 @@ def test_the_jmdict_pool_carries_no_sample(client):
 # something untrue: a size that is not the bank's, a specimen that is
 # not what the run serves first, a question in the wrong language, an
 # exam item whose word is not in its sentence.
-PRACTICE = ("reading", "translation", "comprehension", "dictation", "composition", "conversation", "exam")
+PRACTICE = ("reading", "translation", "comprehension", "dictation", "composition", "conversation", "speaking", "exam")
 KANA_ONLY = re.compile(r"^[ぁ-ゟ゠-ヿー]+$")
 
 

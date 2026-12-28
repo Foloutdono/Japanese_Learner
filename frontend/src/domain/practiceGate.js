@@ -6,15 +6,35 @@
 // here, with no network and no React: where a run at a grade goes, what
 // a record says, and which ride was the last.
 
+import { shadowAt } from './shadowing'
+
 // What a platform's record counts (its station's figures).
 export const UNIT = {
   reading: 'sentences', translation: 'sentences', dictation: 'sentences', composition: 'sentences',
-  comprehension: 'texts', exam: 'papers', conversation: 'replies',
+  comprehension: 'texts', exam: 'papers', conversation: 'replies', speaking: 'sentences', shadowing: 'sentences',
 }
 
 // The platforms a grade alone boards: the exam needs a paper and 会話 a
-// scene, so the last ride and a grade's ticket are these five's.
-export const BY_GRADE = ['reading', 'comprehension', 'dictation', 'translation', 'composition']
+// scene, so the last ride and a grade's ticket are the others'. Shadowing
+// is no platform: it is Speaking's second exercise, with its own record.
+export const BY_GRADE = ['reading', 'comprehension', 'dictation', 'translation', 'composition', 'speaking', 'shadowing']
+
+// A platform that holds several exercises, each with a record and a run
+// of its own; the first is the platform's name in both.
+export const EXERCISES = { speaking: ['speaking', 'shadowing'] }
+
+/** The platform a record's key stands on. */
+export const platformFor = key => Object.keys(EXERCISES).find(p => EXERCISES[p].includes(key)) ?? key
+
+/** The exercise of a platform a learner did last, at a grade or at any:
+ *  what its plate prints and its page opens on. The platform's own name
+ *  while there is no record of either. */
+export function lastExercise(records, platform, grade = null) {
+  const at = key => Math.max(...Object.entries(records?.[key] ?? {})
+    .filter(([g]) => !grade || g === grade)
+    .map(([, rec]) => Date.parse(rec?.last ?? '') || 0), 0)
+  return (EXERCISES[platform] ?? [platform]).reduce((best, key) => (at(key) > at(best) ? key : best))
+}
 
 // The two whose runs also start from the learner's own cards or from a
 // frequency tier (reading.get_reading_batch).
@@ -27,6 +47,7 @@ export const isSourced = platform => SOURCED.has(platform)
 
 /** The run at a grade, on the stage (App.jsx's run routes). */
 export function runAt(platform, grade) {
+  if (platform === 'shadowing') return shadowAt(grade)
   return isSourced(platform) ? `/practice/${platform}/level/${grade}` : `/practice/${platform}/${grade}`
 }
 

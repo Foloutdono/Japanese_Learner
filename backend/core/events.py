@@ -43,7 +43,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # boot_ms is why render.yaml carries `plan: starter`; it is the
     # before/after of that line.
     # `offline`: opened on what the device keeps, the server out of reach
-    # (plan 371).
+    # (plan 374).
     "app_open":       frozenset({"boot_ms", "cold", "platform", "standalone", "offline"}),
     "boot_timeout":   frozenset({"waited_ms", "reason"}),
 
@@ -370,7 +370,7 @@ EVENTS: dict[str, frozenset[str]] = {
     # (plan 368, frontend lib/outbox.js): `n` that landed, `already` of
     # those the server had, `dropped` for the ones let go (refused, or
     # past core/answers.LATE_MAX_S), `mins` the longest wait, `days` the
-    # days finished meanwhile (plan 371). Never which cards.
+    # days finished meanwhile (plan 374). Never which cards.
     "reviews_resent": frozenset({"n", "already", "dropped", "mins", "days"}),
     "install_prompt": frozenset({"outcome"}),
 
@@ -513,11 +513,13 @@ VALUES: dict[str, dict[str, frozenset[str]]] = {
         # letter's own door taken.
         # new_cards (plan 362): the day's new cards left out of it, or
         # taken, from Today's hand of cards, the services or a day done.
+        # speaking (plan 371): the microphone taken for a run or left, and
+        # a set's recordings opened to be listened back to.
         "feature": frozenset({"speech", "analyzer", "ocr", "ask", "explain",
                               "dictionary", "export", "level_fit", "conversation",
                               "comeback", "readings", "duels_key", "duels_board",
                               "duels_news", "missions", "missions_news", "referral",
-                              "rush", "recap", "mailbox", "new_cards", "miss_page"}),
+                              "rush", "recap", "mailbox", "new_cards", "miss_page", "speaking"}),
         "action":  frozenset({"play", "text", "photo", "video", "song", "scan", "send",
                               "open", "search", "progress", "move", "stay", "hide",
                               "notice", "share", "choose", "take", "leave"}),

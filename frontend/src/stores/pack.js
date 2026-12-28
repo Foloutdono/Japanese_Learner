@@ -11,7 +11,7 @@ import { askDeals, dealtLevels, dropDeals, karutaOf, staleDeals, takeDeal } from
 import { peekSummary } from './profileSummary'
 import { daysLeft, dealFrom, dressCard, openPack, sectionFrom, pairKey, takeAnswer, wantedCards } from '../domain/pack'
 
-// ── 離線 — the coming days, kept on the device (plan 371) ────────────
+// ── 離線 — the coming days, kept on the device (plan 374) ────────────
 // What domain/pack.js deals a day from, and where it is kept: the index
 // the server made (GET /api/offline/pack), a row for every answer given
 // since, and the cards themselves (POST /api/offline/cards), which stay

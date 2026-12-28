@@ -52,6 +52,7 @@ from routes.phrase           import router as phrase_router
 from routes.reading          import router as reading_router
 from routes.dictation        import router as dictation_router
 from routes.drill            import router as drill_router
+from routes.speaking         import router as speaking_router
 from routes.games            import router as games_router
 from routes.composition      import router as composition_router
 from routes.conversation     import router as conversation_router
@@ -224,6 +225,7 @@ app.include_router(phrase_router)
 app.include_router(reading_router)
 app.include_router(dictation_router)
 app.include_router(drill_router)
+app.include_router(speaking_router)
 app.include_router(games_router)
 app.include_router(composition_router)
 app.include_router(conversation_router)
@@ -280,7 +282,7 @@ def root():
     return {"status": "ok"}
 
 
-# What an app that has lost the server asks to know it is back (plan 371,
+# What an app that has lost the server asks to know it is back (plan 374,
 # frontend lib/reach.js): under /api, since the web's proxy carries nothing
 # else, with no learner on it and nothing read.
 @app.get("/api/health")

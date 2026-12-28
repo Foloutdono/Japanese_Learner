@@ -5,7 +5,7 @@ import { LangProvider } from './LangContext'
 import fr from './locales/fr'
 import './index.css'
 
-// ── 離線 — what a phone says of it (plan 371, "the quiet one") ───────
+// ── 離線 — what a phone says of it (plan 374, "the quiet one") ───────
 // The top bar's word, the doors dimmed where they stand, the one sentence
 // at the foot, and a page reached all the same. The device's days are
 // played; whether the server is there is the real store's to say.

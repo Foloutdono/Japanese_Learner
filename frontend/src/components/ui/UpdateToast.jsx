@@ -68,7 +68,7 @@ export function ReleaseNote() {
   )
 }
 
-// ── 運休 — a door that needs a connection (plan 371) ──
+// ── 運休 — a door that needs a connection (plan 374) ──
 // With no connection the app says so once, in the top bar's own word
 // (chrome/Hud.jsx), and dims what it cannot open. A dimmed door pressed
 // says why here, for a few seconds.

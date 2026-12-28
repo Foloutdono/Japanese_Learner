@@ -95,7 +95,7 @@ beforeEach(async () => {
 describe('the gate’s two sides', () => {
   it('turn at the band, and the six games stand under the duels', async () => {
     await mount('/practice')
-    expect($$('.plate').length).toBe(8)
+    expect($$('.plate').length).toBe(9)
     await userEvent.click(button(g.play))
     await settle()
     expect($('.where').textContent).toBe('/practice/games')
