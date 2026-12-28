@@ -576,7 +576,7 @@ class QuizRuleTests(_TourCase):
 
     def test_a_level_not_reasoned_yet_may_leave_them_out(self) -> None:
         q = dict(_quiz()[0])
-        self.assertEqual(_reason_problems("q", "N4", q, True), [])
+        self.assertEqual(_reason_problems("q", "N3", q, True), [])
         self.assertEqual(_reason_problems("q", "N5", q, True), ["q has no reasons, one per choice"])
 
     def test_a_tour_without_a_quiz_fails_the_gate(self) -> None:

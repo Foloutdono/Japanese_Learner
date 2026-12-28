@@ -18,10 +18,10 @@
         "id": "Dalam kuis penutup pelajaran tata bahasa, penjelasannya kini tepat di bawah jawaban yang dimaksud."
       },
       "body": {
-        "en": "Check your answer: the one you chose says why it doesn’t fit, and the right one says why it does. Press the third to read its reason too. All the N5 lessons have it; the other levels keep their single explanation for now.",
-        "fr": "Vérifie ta réponse : celle que tu as choisie dit pourquoi elle ne va pas, et la bonne dit pourquoi elle convient. Appuie sur la troisième pour lire aussi sa raison. Toutes les leçons N5 l’ont ; les autres niveaux gardent pour l’instant leur explication unique.",
-        "es": "Comprueba tu respuesta: la que elegiste dice por qué no va, y la correcta dice por qué sí. Presiona la tercera para leer también su razón. Todas las lecciones N5 la tienen; los demás niveles conservan por ahora su explicación única.",
-        "id": "Periksa jawabanmu: yang kamu pilih menjelaskan kenapa tidak cocok, dan yang benar menjelaskan kenapa cocok. Tekan jawaban ketiga untuk membaca alasannya juga. Semua pelajaran N5 sudah memilikinya; level lain untuk saat ini tetap memakai satu penjelasan."
+        "en": "Check your answer: the one you chose says why it doesn’t fit, and the right one says why it does. Press the third to read its reason too. All the N5 and N4 lessons have it; the other levels keep their single explanation for now.",
+        "fr": "Vérifie ta réponse : celle que tu as choisie dit pourquoi elle ne va pas, et la bonne dit pourquoi elle convient. Appuie sur la troisième pour lire aussi sa raison. Toutes les leçons N5 et N4 l’ont ; les autres niveaux gardent pour l’instant leur explication unique.",
+        "es": "Comprueba tu respuesta: la que elegiste dice por qué no va, y la correcta dice por qué sí. Presiona la tercera para leer también su razón. Todas las lecciones N5 y N4 la tienen; los demás niveles conservan por ahora su explicación única.",
+        "id": "Periksa jawabanmu: yang kamu pilih menjelaskan kenapa tidak cocok, dan yang benar menjelaskan kenapa cocok. Tekan jawaban ketiga untuk membaca alasannya juga. Semua pelajaran N5 dan N4 sudah memilikinya; level lain untuk saat ini tetap memakai satu penjelasan."
       },
       "action": {
         "to": "/learn/grammar",

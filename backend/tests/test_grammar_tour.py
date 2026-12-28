@@ -13,6 +13,7 @@ from content.grammar_points_data import (
 )
 from core.db import db_conn
 from translations import SPOKEN as LANGS
+from study.grammar_check import REASONED
 from study.grammar_detect import hits
 from study.grammar_examples import BLANK
 from study.grammar_tour import (
@@ -169,12 +170,13 @@ def test_a_point_with_no_rival_gets_no_tour(monkeypatch):
     assert grammar_tour._tour.__wrapped__(level, "〜てください", "fr") is None
 
 
+@pytest.mark.parametrize("level", sorted(REASONED))
 @pytest.mark.parametrize("lang", LANGS)
-def test_each_answer_carries_its_own_reason_through_the_shuffle(lang):
+def test_each_answer_carries_its_own_reason_through_the_shuffle(lang, level):
     """Plan 375: the reason follows its answer wherever the seed puts it,
     in the learner's language; a derived question has the one `why`."""
-    for entry in GRAMMAR_POINTS_BY_LEVEL["N5"]:
-        tour = tour_payload("N5", entry, lang)
+    for entry in GRAMMAR_POINTS_BY_LEVEL[level]:
+        tour = tour_payload(level, entry, lang)
         if tour is None or "tour" not in entry:
             continue
         written = iter(entry["tour"]["quiz"])
@@ -190,7 +192,7 @@ def test_each_answer_carries_its_own_reason_through_the_shuffle(lang):
 
 
 def test_a_question_without_reasons_is_served_as_it_was():
-    level, entry = "N4", next(p for p in GRAMMAR_POINTS_BY_LEVEL["N4"] if p.get("tour"))
+    level, entry = "N3", next(p for p in GRAMMAR_POINTS_BY_LEVEL["N3"] if p.get("tour"))
     for q in tour_payload(level, entry, "fr")["quiz"]:
         assert q["why"] and not any("why" in c for c in q["choices"])
 
