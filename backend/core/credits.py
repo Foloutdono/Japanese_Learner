@@ -768,11 +768,11 @@ def pay(user_id: str, n: int, reason: str, ref: str | None = None, cur=None) -> 
     return _charge(user_id, n, ref, reason)[1]
 
 
-def pay_practice(user_id: str, platform: str, ref: str) -> dict:
+def pay_practice(user_id: str, platform: str, ref: str, logged: int = 1) -> dict:
     """A practice unit's fare, once it is graded (plan 342): its price on
     the learner's plan (PRACTICE_FARES), nothing while a mission of the
-    day asks for it (study/missions.waives_on, the unit just logged
-    counted in), and nothing twice for one `ref` (`<platform>:<ref>`):
+    day asks for it (study/missions.waives_on, the unit's `logged` rows
+    counted in: one, but for a unit written whole), and nothing twice for one `ref` (`<platform>:<ref>`):
     a log row's id, an exam attempt's, or a conversation's scenario,
     mode and local day, so a scenario met again that day is not paid
     again. Never raises but OutOfCredits under enforcement: a fare that
@@ -799,7 +799,7 @@ def pay_practice(user_id: str, platform: str, ref: str) -> dict:
                 conn.rollback()
                 return {**_balance_shape(cached), "paid": 0}
             from study import missions
-            if missions.waives_on(cur, user_id, platform, counted=True):
+            if missions.waives_on(cur, user_id, platform, counted=logged):
                 conn.rollback()
                 return {**_balance_shape(cached), "paid": 0}
             out, paid = _charge_on(cur, user_id, lambda plan: practice_fare(plan, platform), full_ref, "practice")

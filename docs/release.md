@@ -184,11 +184,11 @@ this repository (`frontend/.gitignore` refuses `.jks`, `.keystore`, `.p8`,
 - The **privacy policy** text (`frontend/public/privacy.html`, plan 066);
   its URL, `https://<web origin>/privacy.html`, goes in both listings.
 - The **microphone** (plan 371): both shells ask for it, for Speaking
-  alone. Nothing recorded leaves the phone (a percentage worked out from
+  and for a conversation said out loud (plan 375), nothing else. Nothing recorded leaves the phone (a percentage worked out from
   it does, plan 372, which is app activity), so neither store counts it as
   data collected (Play's Data safety: audio *not collected*; Apple's
   labels: no audio data); the review notes say what it is for and that
-  the exercise works without it.
+  the exercises work without it.
 - Play: **Data safety** (email, user content, usage data; account deletion
   at Settings › Account and the policy's steps), the content rating
   questionnaire, category Education, the fr + en listings and screenshots

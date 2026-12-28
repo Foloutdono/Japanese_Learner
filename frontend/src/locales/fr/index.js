@@ -1682,17 +1682,18 @@ const compositionMode = {
 // Quelqu'un parle à l'apprenant dans un lieu (la caisse d'un konbini,
 // les portiques d'une gare, le bureau d'un client) et il répond : en
 // choisissant parmi trois répliques, en écrivant ce qu'on lui dit de
-// dire, ou librement, l'interlocuteur joué par le modèle.
+// dire, en le disant à voix haute, ou librement, l'interlocuteur joué
+// par le modèle.
 // ConversationStation liste les scènes, ConversationRun en joue une ;
 // l'avis du tuteur, la carte d'exercice et la barre de notes gardent
 // leurs clés partagées.
 const conversationMode = {
   conversationTitle:   'Conversation',
-  conversationDesc:    'On te parle : réponds\nChoisis, traduis ou parle librement\nDe N5 à N1',
+  conversationDesc:    'On te parle : réponds\nChoisis, traduis, dis-le ou parle librement\nDe N5 à N1',
   cvsFetchError:       'Impossible de charger la conversation. Réessaie.',
   cvsModeLabel:        'Comment tu réponds',
   cvsLevelLabel:       'Niveau',
-  cvsModes:            { choose: 'Choisir', translate: 'Traduire', free: 'Libre' },
+  cvsModes:            { choose: 'Choisir', translate: 'Traduire', speak: 'Parler', free: 'Libre' },
   cvsEmpty:            'Pas encore de conversation à ce niveau.',
   // La recherche de la station (plan 246) : le champ, son compte, et ce
   // qu'il dit quand le niveau n'a rien de la requête.
@@ -1727,13 +1728,17 @@ const conversationMode = {
   // Le tuteur a fini sa journée (routes/conversation.py, 429) : la
   // session continue, mesurée et notée.
   cvsReviewLimit:      'Le tuteur a fini sa journée : la mesure et ta note comptent toujours. Il revient demain.',
-  cvsTalkLimit:        'C’est tout pour la conversation libre aujourd’hui. Choisir et Traduire marchent toujours : elle revient demain.',
-  cvsTalkOff:          'La conversation libre a besoin du tuteur, et il n’est pas disponible pour l’instant. Choisir et Traduire marchent toujours.',
+  cvsTalkLimit:        'C’est tout pour la conversation libre aujourd’hui. Les autres façons marchent toujours, et elle revient demain.',
+  cvsTalkOff:          'La conversation libre a besoin du tuteur, et il n’est pas disponible pour l’instant. Les autres façons marchent toujours.',
   cvsTalkFailed:       'Aucune réponse n’est venue. Réessaie.',
   cvsTalkOver:         'Huit répliques : la conversation s’arrête ici.',
   cvsOver:             'La conversation est finie',
   cvsAgain:            'Recommencer',
   cvsOther:            'Une autre scène',
+  // Parler (plan 375) : le retour sur la scène, et ce qu'elle est devenue.
+  cvsCompare:          'Écoute les deux et coche celles que tu as manquées.',
+  cvsCompareAlone:     'Écoute chaque réplique et coche celles que tu as manquées.',
+  cvsNotSaved:         'Cette scène n’a pas été enregistrée.',
 }
 
 // ── Dictionary ────────────────────────────────────────────

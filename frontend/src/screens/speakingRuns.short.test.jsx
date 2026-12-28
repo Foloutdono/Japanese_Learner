@@ -6,23 +6,28 @@ import { LangProvider } from '../LangContext'
 import { StageFrame } from '../components/chrome/Shell'
 // The line a shadowing set can hold at its longest, two rows of sounds.
 import SET from '../testing/shadowSet.json'
+import { LONG_SCENE } from './ConversationRun.fixtures'
 import '@fontsource/space-grotesk/latin-700.css'
 import '@fontsource/noto-sans-jp/400.css'
 import '../index.css'
 
-// ── 発話 — the two speaking runs on the desk (plans 371, 372) ────────
+// ── 発話 — the speaking runs on the desk (plans 371, 372, 375) ───────
 // In the frame every run has there (plan 370): the head counts the trip and
 // says no share of right answers, since nothing here says one was right;
 // the step's buttons stand in the frame's foot; and what a set comes to is
 // whole on its page, at the short window (1280×600), the tightest. What the
-// runs do is the phone's tests' (SpeakingRun, ShadowRun).
+// runs do is the phone's tests' (SpeakingRun, ShadowRun, ConversationSpeak).
 
 const SENTENCES = ['電車が来ます。', 'ここで写真を撮ってもいいですか。', '母は先生です。', '水を飲みたいです。', '明日は雨でしょう。']
   .map((jp, i) => ({ id: `s${i}`, jp, translation: 'The train is coming.', translation_lang: 'en', parts: [{ text: jp, reading: '' }] }))
+// The longest reply the bank asks for (N2, French), at a scene's every turn.
+const LONGEST = 'Toutes mes excuses. Il y a le dernier train, et je ne peux pas me permettre d’arriver en retard à mes cours le lendemain matin : je ne peux rester que jusqu’à vingt-deux heures.'
+const SCENE = { ...LONG_SCENE, turns: LONG_SCENE.turns.map(turn => ({ ...turn, me: { ...turn.me, translation: LONGEST } })) }
 vi.mock('../lib/api', async o => ({
   ...(await o()),
   apiFetch: vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) })),
   apiJson: vi.fn(async path => {
+    if (path.startsWith('/api/conversation/scenario/')) return JSON.parse(JSON.stringify(SCENE))
     if (path.startsWith('/api/speaking/shadow/batch')) return { level: 'N5', ...SET }
     if (path.startsWith('/api/speaking/batch')) return { level: 'N5', rounds: [0.12, 0.12, 0.12], sentences: SENTENCES }
     return { xp_earned: 5, rows: [1, 2, 3, 4, 5] }
@@ -59,6 +64,7 @@ globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: asyn
 
 const { default: SpeakingRun } = await import('./SpeakingRun')
 const { default: ShadowRun } = await import('./ShadowRun')
+const { default: ConversationRun } = await import('./ConversationRun')
 const { reloadSpeakingMic } = await import('../stores/speakingMic')
 
 const $ = sel => document.querySelector(sel)
@@ -140,4 +146,41 @@ describe('the speaking runs in the desk’s frame', () => {
       await screen.unmount()
     }
   }, 40000)
+
+  it('keeps a scene’s talk, the longest thing to say and the ring on the page', async () => {
+    localStorage.setItem('jp-speaking-mic', 'off')
+    reloadSpeakingMic()
+    localStorage.setItem('lang', 'fr')
+    const screen = await render(
+      <LangProvider>
+        <MemoryRouter initialEntries={['/practice/conversation/x/speak']}>
+          <Routes>
+            <Route element={<StageFrame />}><Route path="/practice/conversation/:scenario/:mode" element={<ConversationRun session={{}} />} /></Route>
+          </Routes>
+        </MemoryRouter>
+      </LangProvider>
+    )
+    await document.fonts.ready
+    await seen('.desk-run .btn-primary')
+    $('.desk-run .btn-primary').click()
+    for (let i = 0; i < 2; i++) {
+      await vi.waitFor(() => expect($('.spk-cue')?.textContent).toBe('À toi'), { timeout: 9000 })
+      const leaf = box($('.stage--leaf'))
+      const say = $('.kaiwa-ask--say')
+      expect(say.textContent).toContain(LONGEST.slice(0, 100))
+      expect(box(say).top).toBeGreaterThanOrEqual(leaf.top)
+      expect(box($('.spk-dial')).top).toBeGreaterThanOrEqual(box(say).bottom)
+      expect(box($('.spk-dial')).bottom).toBeLessThanOrEqual(leaf.bottom)
+      // The line they answer is whole over it.
+      await vi.waitFor(() => {
+        const line = box($$('.kaiwa-talk > .tour-line--them').at(-1).querySelector('.tour-line__text'))
+        const room = box($('.kaiwa-card > .prompt-card__body'))
+        expect(line.bottom).toBeLessThanOrEqual(room.bottom + 1)
+        expect(line.top).toBeGreaterThanOrEqual(room.top - 1)
+      })
+      $('.spk-dial').click()
+      await vi.waitFor(() => expect($$('.kaiwa-talk > .tour-line--me')).toHaveLength(i + 1))
+    }
+    await screen.unmount()
+  }, 30000)
 })

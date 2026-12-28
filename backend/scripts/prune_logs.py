@@ -24,8 +24,8 @@ from a guess about what looks old:
   conversation_log   read by nothing row by row: the conversation
                      station's record is a sum over it (plan 217). So
                      its cap is not a reader's ceiling but a bound, set
-                     far past what a learner rides (2,000 graded turns),
-                     on a table every graded turn posts a row to.
+                     far past what a learner rides (2,000 answered turns),
+                     on a table every answered turn posts a row to.
   speaking_log       the station's record is a sum over it, and the next
                      five sentences are chosen on each one's latest row
                      (plan 371): a bound, past every sentence a level

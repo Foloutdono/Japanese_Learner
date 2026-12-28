@@ -79,8 +79,10 @@ QUERIES = {
     "translation": _SENTENCES.format(table="translation_log"),
     "dictation": _SENTENCES.format(table="dictation_log"),
     "composition": _SENTENCES.format(table="composition_log"),
-    # 会話 (plan 217): a row is one graded turn of a scenario, so a turn
-    # is one done, and `right` the turns that passed.
+    # 会話 (plan 217): a row is one answered turn of a scenario, so a turn
+    # is one done, and `right` the turns that passed. A reply said out loud
+    # (plan 375) is marked by the learner or not, so the share is of the
+    # marked ones.
     "conversation": _SENTENCES.format(table="conversation_log"),
     # 発話: a row is one sentence of a finished set, of quick answer (plan
     # 371) or of shadowing (plan 372), each a record of its own on the one

@@ -4,11 +4,14 @@
 The learner is somewhere -- a konbini's till, a station's gate, a
 client's office -- and someone there speaks to them. The scenarios are
 the bank's (content/conversation, read by study/conversation.py), and
-each is ridden three ways from the same turns:
+each is ridden four ways from the same turns:
 
     choose     pick the reply among three; graded by the pick
     translate  told what to say, write it in Japanese; measured, read by
                the tutor when the day allows, graded by the learner
+    speak      told what to say, say it out loud; the scene goes on
+               whatever was said, and the learner listens back and marks
+               themselves at its end (plan 375)
     free       a model plays the other person and reads every line back;
                graded by the learner, line by line
 
@@ -24,6 +27,11 @@ each is ridden three ways from the same turns:
                                               word, capped by the day
     POST /api/conversation/result             one graded turn: the log and
                                               the fare
+    POST /api/conversation/spoken             speak: the scene is over, its
+                                              rows and its fare
+    POST /api/conversation/mark               speak: the learner's own mark
+                                              on one reply, given or taken
+                                              back while they listen
 
 The split is composition's (ADR 0013): what is measured, what the tutor
 says and what the learner grades are three opinions, kept apart. The
@@ -34,7 +42,10 @@ it. Free talk is the tutor, so a spent day closes it and nothing else.
 Nothing the learner typed is kept: the log is which turn of which
 scenario, how it was ridden and how it went, never the words. The
 history a free talk carries is the learner's screen's, sent back with
-each line and fenced in the prompt, and gone when the request is.
+each line and fenced in the prompt, and gone when the request is. Nor is
+anything they said: a spoken scene is recorded, played back and forgotten
+on the device, and the server hears which replies were heard, never a
+sound (routes/speaking.py's rule, held by tests/test_conversation.py).
 """
 import logging
 import os
@@ -99,7 +110,7 @@ def _init_db() -> None:
                     turn       SMALLINT NOT NULL,
                     accuracy   SMALLINT,
                     verdict    TEXT,
-                    correct    BOOLEAN NOT NULL,
+                    correct    BOOLEAN,
                     quality    SMALLINT NOT NULL,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
@@ -112,6 +123,18 @@ def _init_db() -> None:
                 ON conversation_log(user_id, created_at)
                 """
             )
+            # A spoken reply has no mark until the learner gives one (plan
+            # 375). Asked for only while it is still needed, since an ALTER
+            # takes the table's lock at every start.
+            cur.execute(
+                """
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'conversation_log'
+                  AND column_name = 'correct' AND is_nullable = 'NO'
+                """
+            )
+            if cur.fetchone():
+                cur.execute("ALTER TABLE conversation_log ALTER COLUMN correct DROP NOT NULL")
         conn.commit()
     finally:
         conn.close()
@@ -146,7 +169,9 @@ def _lang(lang: str) -> str:
 @router.get("/api/conversation/scenarios")
 def get_scenarios(lang: str = Query("fr", max_length=16), user_id: str = Depends(get_user_id)):
     """Every scenario, level by level, and what the learner has done on
-    each: the turns graded, the share right, when last. A scenario never
+    each: the turns done, the share right, when last. `of` is the turns
+    with a grade, which is all of them but a spoken scene's unmarked
+    replies (plan 375), and what `right` is out of. A scenario never
     ridden has no record (absent, not zero, /api/practice/record's
     rule). The record is a reading of the log; a database that cannot
     answer still lists the scenarios."""
@@ -157,15 +182,17 @@ def get_scenarios(lang: str = Query("fr", max_length=16), user_id: str = Depends
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    SELECT scenario, COUNT(*), COUNT(*) FILTER (WHERE correct), MAX(created_at)
+                    SELECT scenario, COUNT(*), COUNT(*) FILTER (WHERE correct), COUNT(correct), MAX(created_at)
                     FROM conversation_log
                     WHERE user_id = %s
                     GROUP BY scenario
                     """,
                     (user_id,),
                 )
-                for scenario_id, done, right, last in cur.fetchall():
-                    record[scenario_id] = {"done": int(done), "right": int(right), "last": last.isoformat()}
+                for scenario_id, done, right, of, last in cur.fetchall():
+                    record[scenario_id] = {
+                        "done": int(done), "right": int(right), "of": int(of), "last": last.isoformat(),
+                    }
         finally:
             conn.close()
     except Exception:
@@ -441,14 +468,101 @@ def _record_result(payload: ResultPayload, user_id: str):
         )
     except Exception:
         logger.exception("Could not award the fare for a conversation turn on %s", payload.scenario)
-    # 運賃 (plan 342): a scenario costs its two credits, once a mode and
-    # a local day, paid by the first graded turn of it that day (the
-    # owner's pick): the ref is the scenario's, the mode's and the day's,
-    # so the scenario's other turns, and the same scenario met again that
-    # day, find it paid.
-    day = credits.local_today(_tz_offset(user_id)).isoformat()
-    credit = credits.pay_practice(user_id, "conversation", f"{payload.scenario}:{payload.mode}:{day}")
+    credit = _pay(user_id, payload.scenario, payload.mode)
     return {"correct": correct, "quality": quality, **fare, "credits": credit}
+
+
+def _pay(user_id: str, scenario: str, mode: str, logged: int = 1) -> dict:
+    """運賃 (plan 342): a scenario costs its two credits, once a mode and
+    a local day, paid by the first graded turn of it that day (the
+    owner's pick): the ref is the scenario's, the mode's and the day's,
+    so the scenario's other turns, and the same scenario met again that
+    day, find it paid. A spoken scene pays when it is over, its `logged`
+    replies written together."""
+    day = credits.local_today(_tz_offset(user_id)).isoformat()
+    return credits.pay_practice(user_id, "conversation", f"{scenario}:{mode}:{day}", logged)
+
+
+# ── Speak: the scene, said (plan 375) ─────────────────────────────────
+class SpokenPayload(BaseModel):
+    scenario: str = Field(min_length=1, max_length=conversation.MAX_ID)
+    # A reply each, in the scene's order: whether something was heard in
+    # it. A learner without the microphone is taken at their word.
+    heard: list[bool] = Field(min_length=conversation.MIN_TURNS, max_length=conversation.MAX_TURNS)
+
+
+@router.post("/api/conversation/spoken")
+def spoken_scene(
+    payload: SpokenPayload,
+    user_id: str = Depends(get_user_id),
+    idempotency_key: str | None = Header(default=None, max_length=once.KEY_MAX),
+):
+    # A retried post is written once, as a graded turn's is.
+    return once.run_once(user_id, "/api/conversation/spoken", idempotency_key, lambda: _keep_spoken(payload, user_id))
+
+
+def _keep_spoken(payload: SpokenPayload, user_id: str) -> dict:
+    """A spoken scene, whole: a row a reply with no mark on it, and one
+    ledger row for them all, a right answer's rate for a reply heard and
+    a wrong one's for a silence (routes/speaking.py's fare). The marks
+    change nothing of it: they are given after, and a mark that paid
+    would be a reason to give the better one. Unlike a graded turn's, a
+    log that cannot be written is refused: the rows are what the marks
+    are put on, and the screen offers to send the scene again."""
+    level, row = _scenario(payload.scenario)
+    if len(payload.heard) != len(row["turns"]):
+        raise HTTPException(status_code=422, detail="conversation_scene_invalid")
+    rates = [4 if heard else 1 for heard in payload.heard]
+    rows = []
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            for turn, quality in enumerate(rates):
+                cur.execute(
+                    """
+                    INSERT INTO conversation_log (user_id, level, scenario, mode, turn, correct, quality)
+                    VALUES (%s, %s, %s, 'speak', %s, NULL, %s)
+                    RETURNING id
+                    """,
+                    (user_id, level, payload.scenario, turn, quality),
+                )
+                rows.append(cur.fetchone()[0])
+        conn.commit()
+    finally:
+        conn.close()
+    fare: dict = {}
+    try:
+        fare = srs.award_practice(user_id, "conversation", f"{payload.scenario}:speak", rates)
+    except Exception:
+        logger.exception("Could not award the fare for a spoken scene, %s", payload.scenario)
+    return {**fare, "rows": rows, "credits": _pay(user_id, payload.scenario, "speak", len(rows))}
+
+
+class MarkPayload(BaseModel):
+    row: int = Field(ge=1, le=2**63 - 1)
+    # None takes the mark back.
+    correct: bool | None = None
+
+
+@router.post("/api/conversation/mark")
+def mark_reply(payload: MarkPayload, user_id: str = Depends(get_user_id)):
+    """The learner's own mark on a reply they said, given while they
+    listen back. Only a spoken one's: every other way is graded as it is
+    answered."""
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE conversation_log SET correct = %s WHERE id = %s AND user_id = %s AND mode = 'speak'",
+                (payload.correct, payload.row, user_id),
+            )
+            found = cur.rowcount
+        conn.commit()
+    finally:
+        conn.close()
+    if not found:
+        raise HTTPException(status_code=404, detail="conversation_row_unknown")
+    return {"correct": payload.correct}
 
 
 def _tz_offset(user_id: str) -> int | None:

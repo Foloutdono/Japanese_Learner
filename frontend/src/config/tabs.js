@@ -247,8 +247,8 @@ function sections(t) {
     { icon: '作文', title: t.compositionTitle, desc: t.compositionDesc, path: '/practice/composition', color: 'var(--line-sakubun)', tab: 'practice', group: 'express' },
     // 会話 — conversation (plan 217): someone speaks to the learner in
     // a place and they answer -- choosing among three replies, writing
-    // what they are told to say, or freely, the other person played by
-    // the model (screens/ConversationRun.jsx). Chosen by scene and by
+    // what they are told to say, saying it out loud (plan 375), or freely,
+    // the other person played by the model (screens/ConversationRun.jsx). Chosen by scene and by
     // grade, so its station is its own (screens/ConversationStation.jsx)
     // rather than the sentence platforms'. No `clip`, for dictation's
     // reason.

@@ -1,14 +1,14 @@
 // ── 会話 — the conversation platform, as the client reasons about it (plan 217) ──
 // Someone speaks to the learner in a place and they answer. A scenario
 // (backend/content/conversation, served by routes/conversation.py) is
-// ridden three ways from the same turns: Choose among three replies,
-// Translate what you are told to say, or Free talk with the other person
-// played by the model. Pure: the paths, the modes and the shapes the two
+// ridden four ways from the same turns: Choose among three replies,
+// Translate what you are told to say, Speak it out loud (plan 375), or a
+// free talk with the other person played by the model. Pure: the paths, the modes and the shapes the two
 // screens share, held to the server's own bounds.
 
 export const BASE = '/practice/conversation'
 
-export const MODES = ['choose', 'translate', 'free']
+export const MODES = ['choose', 'translate', 'speak', 'free']
 
 // The bank's id rule (study/conversation._ID): anything else in the URL
 // is not a scenario, and the run sends it back to the station.

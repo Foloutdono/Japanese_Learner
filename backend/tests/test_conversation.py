@@ -6,7 +6,8 @@
 # measure translate prints, the tutor's two doors -- the review of a
 # translated reply and the free talk -- with their fences, their shapes
 # and the day's ceilings, and the grade: a pick paid as a question, a
-# rating as a rating, and no word the learner typed in the row. The one
+# rating as a rating, a spoken scene its replies and their marks (plan
+# 375), and no word the learner typed or said in the row. The one
 # network call is stubbed the way test_composition.py stubs it.
 import json
 import re
@@ -519,7 +520,7 @@ def test_the_record_reads_the_log(client):
         client.post("/api/conversation/result", json={"scenario": KONBINI, "mode": "choose", "turn": turn, "correct": correct})
     record = client.get("/api/conversation/scenarios").json()["record"]
     assert set(record) == {KONBINI}
-    assert record[KONBINI]["done"] == 3 and record[KONBINI]["right"] == 2
+    assert (record[KONBINI]["done"], record[KONBINI]["right"], record[KONBINI]["of"]) == (3, 2, 3)
     assert record[KONBINI]["last"]
 
 
@@ -530,3 +531,117 @@ def test_a_lost_row_still_pays_the_fare(client, monkeypatch):
     r = client.post("/api/conversation/result", json={"scenario": KONBINI, "mode": "free", "turn": 0, "quality": 4})
     assert r.status_code == 200
     assert r.json()["xp_earned"] == 7
+
+
+# ── Speak: the scene, said (plan 375) ─────────────────────────────────
+
+TURNS = len(conversation.find(KONBINI)[1]["turns"])
+
+
+def _speak(client, heard=None, **headers):
+    return client.post("/api/conversation/spoken", headers=headers, json={
+        "scenario": KONBINI, "heard": [True] * TURNS if heard is None else heard,
+    })
+
+
+def test_a_spoken_scene_is_a_row_a_reply_with_no_mark_and_one_fare(client):
+    r = _speak(client, [True] * (TURNS - 1) + [False])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert len(body["rows"]) == TURNS
+    # A reply heard at a right answer's rate, a silence at a wrong one's.
+    assert body["xp_earned"] == 7 * (TURNS - 1) + 1
+    assert _rows() == [
+        ("N5", KONBINI, "speak", turn, None, None, None, 4 if turn < TURNS - 1 else 1) for turn in range(TURNS)
+    ]
+
+
+def test_a_spoken_scene_sent_twice_is_kept_once(client):
+    first = _speak(client, **{"Idempotency-Key": "spoken-scene-1"}).json()
+    assert _speak(client, **{"Idempotency-Key": "spoken-scene-1"}).json() == first
+    assert len(_rows()) == TURNS
+
+
+def test_a_spoken_scene_is_whole_or_refused(client):
+    assert _speak(client, [True] * (TURNS - 1)).status_code == 422
+    assert _speak(client, []).status_code == 422
+    assert client.post("/api/conversation/spoken", json={"scenario": "nope", "heard": [True] * 5}).status_code == 404
+    # A mark of the learner's own is not a grade: Speak is not one turn's result.
+    assert client.post("/api/conversation/result", json={
+        "scenario": KONBINI, "mode": "speak", "turn": 0, "quality": 4,
+    }).status_code == 422
+    assert _rows() == []
+
+
+def test_a_spoken_scene_that_cannot_be_kept_says_so_and_pays_nothing(client, monkeypatch):
+    # Its rows are what the marks are put on, so the screen is told and
+    # offers to send it again.
+    paid = []
+
+    def broken():
+        raise RuntimeError("no database")
+    monkeypatch.setattr(route, "db_conn", broken)
+    monkeypatch.setattr(route.srs, "award_practice", lambda *a, **kw: paid.append(a) or {})
+    with pytest.raises(RuntimeError):
+        _speak(client)
+    assert paid == []
+
+
+def test_the_learner_marks_what_they_said_and_nothing_else(client):
+    first, second, *_ = _speak(client).json()["rows"]
+
+    def mark(row, correct):
+        return client.post("/api/conversation/mark", json={"row": row, "correct": correct})
+    assert mark(first, True).json() == {"correct": True}
+    assert mark(second, False).json() == {"correct": False}
+    assert [r[6] for r in _rows()][:3] == [True, False, None]
+    # Taken back.
+    assert mark(second, None).json() == {"correct": None}
+    assert [r[6] for r in _rows()][:3] == [True, None, None]
+    # A pick was graded as it was made, and another learner's row is not theirs.
+    client.post("/api/conversation/result", json={"scenario": KONBINI, "mode": "choose", "turn": 0, "correct": True})
+    conn = db_conn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT MAX(id) FROM conversation_log WHERE user_id = %s AND mode = 'choose'", (DEV_USER_ID,))
+            pick = cur.fetchone()[0]
+            cur.execute(
+                "INSERT INTO conversation_log (user_id, level, scenario, mode, turn, quality)"
+                " VALUES ('someone-else', 'N5', %s, 'speak', 0, 4) RETURNING id", (KONBINI,),
+            )
+            theirs = cur.fetchone()[0]
+        conn.commit()
+        assert mark(pick, False).status_code == 404
+        assert mark(theirs, True).status_code == 404
+        assert _rows()[-1][6] is True
+    finally:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM conversation_log WHERE user_id = 'someone-else'")
+        conn.commit()
+        conn.close()
+
+
+def test_the_record_counts_a_spoken_reply_and_shares_the_marked_ones(client):
+    rows = _speak(client).json()["rows"]
+    record = client.get("/api/conversation/scenarios").json()["record"][KONBINI]
+    assert (record["done"], record["right"], record["of"]) == (TURNS, 0, 0)
+    client.post("/api/conversation/mark", json={"row": rows[0], "correct": True})
+    client.post("/api/conversation/mark", json={"row": rows[1], "correct": False})
+    record = client.get("/api/conversation/scenarios").json()["record"][KONBINI]
+    assert (record["done"], record["right"], record["of"]) == (TURNS, 1, 2)
+
+
+def test_no_route_of_it_takes_a_sound(client):
+    """What was heard comes as yes or no, never as a file and never as
+    words: a learner's voice stays on their device (CLAUDE.md)."""
+    paths = {p: ops for p, ops in client.app.openapi()["paths"].items() if p.startswith("/api/conversation/")}
+    assert {"/api/conversation/spoken", "/api/conversation/mark"} <= set(paths)
+    for path, ops in paths.items():
+        for op in ops.values():
+            assert set(op.get("requestBody", {}).get("content", {})) <= {"application/json"}, path
+    assert {n: f.annotation for n, f in route.SpokenPayload.model_fields.items()} == {
+        "scenario": str, "heard": list[bool],
+    }
+    assert {n: f.annotation for n, f in route.MarkPayload.model_fields.items()} == {
+        "row": int, "correct": bool | None,
+    }

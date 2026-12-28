@@ -59,7 +59,7 @@ export const APP = {
       dictation: 'Write down what you hear, in romaji\nTwo listens, and no more\nN5 through N1',
       composition: 'Write a sentence with the point you are shown\nA tutor reads it back to you\nN5 through N1',
       exam: 'Full-length practice exams, timed and scored\nVocabulary, grammar, reading, listening\nBuilt to the official JLPT format — unofficial scoring',
-      conversation: 'Someone speaks to you: answer them\nChoose, translate or speak freely\nN5 through N1',
+      conversation: 'Someone speaks to you: answer them\nChoose, translate, say it or talk freely\nN5 through N1',
     },
   },
   fr: {
@@ -72,7 +72,7 @@ export const APP = {
       dictation: 'Écris en romaji ce que tu entends\nDeux écoutes, pas une de plus\nDe N5 à N1',
       composition: 'Écris une phrase avec le point donné\nUn tuteur te la relit\nDe N5 à N1',
       exam: 'Examens complets, chronométrés et notés\nVocabulaire, grammaire, lecture, écoute\nAu format JLPT officiel — notation non officielle',
-      conversation: 'On te parle : réponds\nChoisis, traduis ou parle librement\nDe N5 à N1',
+      conversation: 'On te parle : réponds\nChoisis, traduis, dis-le ou parle librement\nDe N5 à N1',
     },
   },
 }

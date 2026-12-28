@@ -98,6 +98,38 @@
       }
     },
     {
+      "id": "conversation-aloud",
+      "kind": "update",
+      "date": "2026-12-28",
+      "title": {
+        "en": "A whole conversation, out loud",
+        "fr": "Une conversation entière, à voix haute",
+        "es": "Una conversación entera, en voz alta",
+        "id": "Percakapan utuh, diucapkan"
+      },
+      "lead": {
+        "en": "Conversation has a new way to answer: Speak. The scene goes on without a stop, and you listen back at the end.",
+        "fr": "Conversation a une nouvelle façon de répondre : Parler. La scène avance sans s’arrêter, et tu te réécoutes à la fin.",
+        "es": "Conversación tiene una nueva forma de responder: Hablar. La escena avanza sin parar y al final te escuchas.",
+        "id": "Percakapan punya cara menjawab yang baru: Bicara. Adegannya berjalan tanpa henti, lalu kamu mendengarkan dirimu di akhir."
+      },
+      "body": {
+        "en": "The other person speaks, you see what you want to say, and you say it in Japanese; when you stop, they go on. At the end, every reply is there with Tsuji’s voice beside yours, for you to mark the ones you missed. It works without a microphone too. Your recordings stay on your device and are erased when you leave.",
+        "fr": "L’autre personne parle, tu vois ce que tu veux dire, et tu le dis en japonais ; quand tu t’arrêtes, elle continue. À la fin, chaque réplique est là, avec la voix de Tsuji à côté de la tienne, et tu marques celles que tu as ratées. Cela marche aussi sans micro. Tes enregistrements restent sur ton appareil et sont effacés quand tu quittes l’exercice.",
+        "es": "La otra persona habla, ves lo que quieres decir y lo dices en japonés; cuando te detienes, ella sigue. Al final está cada respuesta, con la voz de Tsuji junto a la tuya, para que marques las que fallaste. También funciona sin micrófono. Tus grabaciones se quedan en tu dispositivo y se borran cuando sales.",
+        "id": "Lawan bicaramu berbicara, kamu melihat apa yang ingin kamu katakan, lalu mengucapkannya dalam bahasa Jepang; saat kamu berhenti, ia melanjutkan. Di akhir, setiap jawaban ada di sana dengan suara Tsuji di samping suaramu, dan kamu menandai yang meleset. Bisa juga tanpa mikrofon. Rekamanmu tetap di perangkatmu dan dihapus saat kamu keluar."
+      },
+      "action": {
+        "to": "/practice/conversation",
+        "label": {
+          "en": "Open Conversation",
+          "fr": "Ouvrir Conversation",
+          "es": "Abrir Conversación",
+          "id": "Buka Percakapan"
+        }
+      }
+    },
+    {
       "id": "speaking",
       "kind": "update",
       "date": "2026-12-28",

@@ -16,7 +16,7 @@ python -m scripts.check_conversation --level N4  # one level
 python -m pytest tests/test_conversation.py
 ```
 
-A scenario is ridden three ways, all from the same turns:
+A scenario is ridden four ways, all from the same turns:
 
 - **Choose** (選ぶ): the other person speaks, and the learner picks their
   reply among three — `me` and the two `wrong`. Graded by the pick.
@@ -24,6 +24,10 @@ A scenario is ridden three ways, all from the same turns:
   what they want to say (`me.en` / `me.fr`) and writes it in Japanese.
   Measured against `me` and its `alt`s, read by the tutor when the day
   allows, graded by the learner (ADR 0013).
+- **Speak** (話す, plan 375): the other person is heard and not read, and
+  the learner says `me` out loud from its translation, the scene never
+  stopping. Nothing judges it: they listen back to every reply beside the
+  app's voice and mark it themselves. No sound leaves their device.
 - **Free** (自由): the other person opens with the first `them` line and
   the learner answers however they like; a model plays the other person
   from then on, reacting to what was actually said, and reads every line

@@ -4,13 +4,15 @@
 
 The bank is content/conversation/N5.json … N1.json (its README is the
 schema and the style guide): scenarios, each a place, the person who
-speaks to the learner there, and the turns of one exchange. Three
-platforms ride the same turns (routes/conversation.py):
+speaks to the learner there, and the turns of one exchange. Four ways
+ride the same turns (routes/conversation.py):
 
     choose     the learner picks their reply among `me` and two `wrong`
     translate  told what they want to say, they write it in Japanese:
                measured here against `me` and its `alt`s, read by the
                tutor when the day allows, graded by the learner
+    speak      told what they want to say, they say it out loud: heard on
+               their device alone, and marked by them (plan 375)
     free       a model plays the other person from the first line on,
                reacting to what the learner actually wrote, and reads
                each line back as the tutor does
@@ -41,7 +43,7 @@ LEVELS = ("N5", "N4", "N3", "N2", "N1")
 # Every text around the Japanese is written in each: Spanish since plan 302,
 # Indonesian since plan 312f.
 LANGS = ("en", "fr", "es", "id")
-MODES = ("choose", "translate", "free")
+MODES = ("choose", "translate", "speak", "free")
 REGISTERS = ("casual", "polite", "formal")
 
 BANK_DIR = Path(__file__).resolve().parent.parent / "content" / "conversation"

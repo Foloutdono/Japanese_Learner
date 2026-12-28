@@ -35540,6 +35540,15 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
    only what the scene needed to become a conversation: the talk's
    column, the line still owed a reply, the task, the brief, the end. */
 
+/* Four ways side by side (plan 375): on a narrow phone their words come
+   closer, or the last one is cut by the console's edge. */
+@media (max-width: 380px) {
+  .kaiwa-console .console__band-opt {
+    padding-inline: var(--sp-1);
+    letter-spacing: var(--tr-term);
+    text-indent: var(--tr-term);
+  }
+}
 /* A scene's record at its card's end: the replies right, over those
    graded -- a figure and its unit (DESIGN.md, Figures). */
 .kaiwa-record { display: inline-flex; align-items: baseline; }
@@ -35581,7 +35590,7 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
    the screen's floor here, so the stage ends on it: --dock-bottom is
    the floor's own height on a stage. The body is the scroller, not the
    card, as on the passage, and it is positioned so ConversationRun's
-   `follow` can measure a line against it; the scroll-padding is where
+   `followTalk` can measure a line against it; the scroll-padding is where
    the newest exchange stops when it is shown from its start. */
 .stage--talk {
   max-height: calc(100dvh - var(--dock-bottom));
@@ -35589,9 +35598,10 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   padding-bottom: var(--sp-5);
 }
 .stage--talk > :not(.kaiwa-card) { flex: none; }
-/* The card's frame comes off the talk (plan 223): its bubbles stand on
-   the stage's own ground, at the stage's gutter, as the canvas drew
-   them; the card is only the scroller now. */
+/* The card's frame comes off the talk (plan 223), its print's margin and
+   shade with it (plan 375: they stood as an empty frame around the
+   bubbles): the bubbles stand on the stage's own ground, at the stage's
+   gutter, as the canvas drew them; the card is only the scroller now. */
 .stage--talk > .kaiwa-card {
   flex: 1 1 auto;
   min-height: 0;
@@ -35602,6 +35612,8 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   background: none;
   border: 0;
   border-radius: 0;
+  outline: 0;
+  box-shadow: none;
 }
 .stage--talk > .kaiwa-card > .prompt-card__body {
   position: relative;
@@ -35609,7 +35621,8 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--sp-3) 0;
+  /* Under the last bubble, the room its shade needs. */
+  padding: var(--sp-3) 0 var(--sp-6);
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: var(--sp-3);
@@ -36064,6 +36077,8 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .kaiwa-route__stop--now { width: 16px; height: 16px; border: 3px solid var(--line-color); }
 .kaiwa-route__stop--ok { border-color: var(--success); background: var(--success); }
 .kaiwa-route__stop--no { border-color: var(--rating-wrong); background: var(--rating-wrong); }
+/* Said out loud (plan 375): passed, and nobody has marked it. */
+.kaiwa-route__stop--said { border-color: var(--line-color); background: var(--line-color); }
 .kaiwa-route__n {
   flex: none;
   font-family: var(--font-display);
@@ -36100,6 +36115,84 @@ button.anl-frame__pt:focus-visible { color: var(--text-primary); }
 .kaiwa-stub__rings > .kaiwa-step__n { width: 20px; height: 20px; font-size: var(--fs-caption-xs); }
 .kaiwa-stub__chev { flex: none; color: var(--plate-soft); }
 .kaiwa-stub > .kaiwa-steps { padding: 0 var(--sp-4) var(--sp-4); }
+/* ── 375 — the talk said out loud ──
+   The owner's pick C of the canvas "Tsuji: conversation out loud (会話),
+   options": the whole scene, then the review. A line is a voice's bars in
+   the talk's own bubble, and how long it lasts: the scene is heard, not
+   read. Under it what to say, and the ring Speaking uses. */
+.kaiwa-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 28px;
+  --voice-ink: color-mix(in srgb, var(--line-color) 70%, var(--text-primary));
+}
+.tour-line--me .kaiwa-voice { --voice-ink: var(--accent2); }
+/* As wide as its bars and the gaps between; closer on a phone too narrow
+   for a long line's, its length never cut in two. */
+.kaiwa-voice__bars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  width: calc(var(--bars, 10) * (3px + var(--sp-1)) - var(--sp-1));
+  height: 28px;
+}
+.kaiwa-voice__bar {
+  flex: none;
+  width: 3px;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--voice-ink);
+}
+/* Being heard: each bar lights as the voice reaches it. */
+.kaiwa-voice--saying .kaiwa-voice__bar { animation: kaiwa-heard 80ms linear var(--at, 0ms) backwards; }
+@keyframes kaiwa-heard { from { opacity: 0.28; } }
+.kaiwa-voice__secs {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+.kaiwa-voice__jp { font-family: var(--font-jp); font-size: var(--fs-lead); line-height: 1.9; }
+/* The brief's own ways to begin: the sound, the microphone. */
+.kaiwa-stand--speak { align-items: center; gap: var(--sp-6); padding-block-end: var(--sp-5); }
+.kaiwa-stand--speak > .kaiwa-ticket { align-self: stretch; }
+@media (max-height: 640px) {
+  .kaiwa-stand--speak { gap: var(--sp-5); padding-block-end: var(--sp-3); }
+  .kaiwa-stand--speak .kaiwa-ticket__situation { padding-block: var(--sp-3); }
+  .kaiwa-stand--speak .kaiwa-ticket__mission { gap: var(--sp-3); padding-block: var(--sp-4); }
+}
+/* What to say, centred over the ring; its place is kept while the other
+   person speaks. */
+.kaiwa-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  max-width: var(--card-w);
+  margin-inline: auto;
+}
+.kaiwa-ask--say {
+  align-items: center;
+  border-top: 0;
+  text-align: center;
+}
+.kaiwa-ask--say > .kaiwa-ask__line { max-width: 30ch; font-size: var(--fs-title); text-wrap: balance; }
+.kaiwa-ask--long > .kaiwa-ask__line { max-width: 44ch; font-size: var(--fs-body); }
+/* A short phone keeps the bubble in hand whole: the mission, read on the
+   ticket and said again a line at a time, gives its row up. */
+@media (max-height: 640px) {
+  .stage--saytalk .kaiwa-stub { display: none; }
+  .stage--saytalk .kaiwa-route { border-radius: var(--r-plate); }
+  .stage--saytalk > .kaiwa-card > .prompt-card__body { padding-bottom: var(--sp-3); }
+  .kaiwa-ask--say { padding-top: 0; }
+  .kaiwa-ask--say:not(.kaiwa-ask--long) > .kaiwa-ask__line { font-size: var(--fs-lead); }
+}
 /* The talk over: its figures, two cells of the profile's lattice. */
 .kaiwa-over {
   display: flex;
@@ -37424,6 +37517,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   gap: var(--sp-4);
   padding-block: var(--sp-3) var(--sp-7);
 }
+/* Under a conversation's talk, which has the stage's own foot under it. */
+.spk-foot--talk { padding-block: 0 var(--sp-3); }
 
 /* ── The ring ── */
 .spk-dial {
@@ -37650,6 +37745,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 /* A short screen keeps the ring under the thumb and gives up its size. */
 @media (max-height: 640px) {
   .spk-dial:not(.spk-dial--drawn) { width: 132px; }
+  /* Thinner, or the first and the last touch the smaller ring. */
+  .spk-dial:not(.spk-dial--drawn) .spk-bars i { width: 2px; }
   .spk-foot { padding-block-end: var(--sp-5); }
   .spk-times { gap: var(--sp-4); }
   .spk-big__fig { font-size: var(--fs-display); }
@@ -39181,10 +39278,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
 :root[data-skin="dream"] .kaiwa-stub { border-top-color: rgba(20, 100, 170, 0.35); }
 :root[data-skin="dream"] .kaiwa-stub--open { box-shadow: none; }
 :root[data-skin="dream"] .kaiwa-route__line::before { background: rgba(20, 90, 160, 0.28); }
-:root[data-skin="dream"] .kaiwa-route__stop:not(.kaiwa-route__stop--ok, .kaiwa-route__stop--no) { border-color: #86acd0; background: #fff; }
+:root[data-skin="dream"] .kaiwa-route__stop:not(.kaiwa-route__stop--ok, .kaiwa-route__stop--no, .kaiwa-route__stop--said) { border-color: #86acd0; background: #fff; }
 :root[data-skin="dream"] .kaiwa-route__stop.kaiwa-route__stop--now { border-color: var(--line-color); }
 :root[data-skin="dream"] .kaiwa-route__n { font-family: var(--font-figure); font-weight: 400; }
 :root[data-skin="dream"] .kaiwa-card .kaiwa-talk { padding: var(--sp-4); }
+@media (max-height: 640px) {
+  :root[data-skin="dream"] .stage--saytalk .kaiwa-talk { padding-block: 0; }
+  :root[data-skin="dream"] .stage--saytalk > .kaiwa-card > .prompt-card__body:last-child { margin-block: var(--sp-2); }
+}
 :root[data-skin="dream"] .kaiwa-talk > .tour-line--them > .tour-line__text {
   border: 1px solid #fff;
   border-radius: var(--r-panel) var(--r-panel) var(--r-panel) var(--r-plate);

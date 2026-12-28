@@ -319,7 +319,7 @@ function TalkPage({ section, near, grade, records, session, onBoard, onStation }
           <Ticket
             key={scene.id}
             name={scene.title}
-            value={record[scene.id] ? `${record[scene.id].right}/${record[scene.id].done}` : '—'}
+            value={record[scene.id]?.of ? `${record[scene.id].right}/${record[scene.id].of}` : '—'}
             onClick={() => onBoard(runPath(scene.id, mode))}
           />
         ))}

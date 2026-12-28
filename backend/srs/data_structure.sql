@@ -1099,23 +1099,26 @@ ALTER TABLE composition_log ENABLE ROW LEVEL SECURITY;
 CREATE INDEX idx_composition_log_user
 ON composition_log(user_id, created_at);
 
--- 会話 (conversation, plan 217): one row per graded turn of a scenario
+-- 会話 (conversation, plan 217): one row per answered turn of a scenario
 -- (content/conversation), however it was ridden. Owned by
 -- routes/conversation.py, created there at import time.
 --
 -- Nothing the learner typed: which scenario, which turn, the mode and
 -- how it went, never the words -- the free talk's lines live on the
 -- learner's screen and in one request, and nowhere else.
---   mode       choose | translate | free
---   turn       the scenario's turn (choose, translate), or the line of
---              the free talk, from 0
+--   mode       choose | translate | speak | free
+--   turn       the scenario's turn (choose, translate, speak), or the
+--              line of the free talk, from 0
 --   accuracy   translate: the measure the learner saw, 0..100; NULL
 --              elsewhere and where the check never answered
 --   verdict    translate and free: the tutor's, as the model answered;
 --              NULL where there was no review
 --   quality    choose: 4 for the reply, 1 for a wrong one (a question's
---              rates, comprehension's); else the learner's rating 0..5
--- `correct` is derived from quality (q > 2 is a pass), as everywhere.
+--              rates, comprehension's); speak (plan 375): 4 for a reply
+--              heard, 1 for a silence; else the learner's rating 0..5
+-- `correct` is derived from quality (q > 2 is a pass), as everywhere, but
+-- in speak, where it is the learner's own mark, NULL until they give one:
+-- a share is over COUNT(correct), never COUNT(*).
 CREATE TABLE conversation_log (
     id         BIGSERIAL PRIMARY KEY,
     user_id    TEXT NOT NULL,
@@ -1125,7 +1128,7 @@ CREATE TABLE conversation_log (
     turn       SMALLINT NOT NULL,
     accuracy   SMALLINT,
     verdict    TEXT,
-    correct    BOOLEAN NOT NULL,
+    correct    BOOLEAN,
     quality    SMALLINT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

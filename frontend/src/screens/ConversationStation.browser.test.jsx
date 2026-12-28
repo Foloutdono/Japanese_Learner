@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { LangProvider, useLang } from '../LangContext'
+import '@fontsource/space-grotesk/latin-700.css'
+import '../index.css'
 
 // ── 会話 — the conversation station (plan 217) ────────────────────
 // A scenario is chosen by how the learner will answer and at which
@@ -45,7 +47,11 @@ const CATALOGUE = {
     scene('hotel-checkin', 'N4', 'À l’hôtel'),
     scene('clinic-reception', 'N4', 'À la clinique'),
   ],
-  record: { 'hotel-checkin': { done: 5, right: 4, last: '2026-10-15T08:00:00+00:00' } },
+  record: {
+    'hotel-checkin': { done: 5, right: 4, of: 5, last: '2026-10-15T08:00:00+00:00' },
+    // Said out loud and not marked (plan 375): done, and nothing graded.
+    'konbini-lunch': { done: 5, right: 0, of: 0, last: '2026-12-28T08:00:00+00:00' },
+  },
 }
 
 const settle = (ms = 60) => new Promise(r => setTimeout(r, ms))
@@ -107,6 +113,21 @@ describe('the conversation station', () => {
     expect(card.querySelector('.kaiwa-record .sr-only').textContent).toBe('4 répliques justes sur 5')
     // A scene never ridden says nothing at its end.
     expect(root.querySelectorAll('.platform-card')[1].querySelector('.kaiwa-record')).toBeNull()
+  })
+
+  it('gives no score to a scene said out loud and not marked', async () => {
+    const root = await station('/practice/conversation?level=N5')
+    expect(root.querySelector('.platform-card')).not.toBeNull()
+    expect(root.querySelector('.kaiwa-record')).toBeNull()
+  })
+
+  it('has its four ways whole on the narrowest phone', async () => {
+    await page.viewport(320, 640)
+    const root = await station()
+    await document.fonts.ready
+    const band = root.querySelector('.console__band')
+    expect([...band.children].map(b => b.textContent)).toEqual(['Choisir', 'Traduire', 'Parler', 'Libre'])
+    expect(band.scrollWidth).toBeLessThanOrEqual(band.clientWidth)
   })
 
   it('carries both choices in the address, and boards the scene the band\'s way', async () => {

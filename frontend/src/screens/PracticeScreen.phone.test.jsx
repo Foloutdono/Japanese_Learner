@@ -40,7 +40,7 @@ const SCENES = vi.hoisted(() => ({
     { id: 'doctor', level: 'N4', title: 'Chez le médecin' },
     { id: 'cafe', level: 'N5', title: 'Au café' },
   ],
-  record: { 'post-office': { done: 6, right: 5, last: '2026-10-01T08:00:00+00:00' } },
+  record: { 'post-office': { done: 9, right: 5, of: 6, last: '2026-10-01T08:00:00+00:00' } },
 }))
 const SHADOW = CARDS.speaking.N4.card.shadow
 const feed = vi.hoisted(() => ({ record: true }))

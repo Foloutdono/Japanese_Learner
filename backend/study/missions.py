@@ -986,7 +986,7 @@ def book(user_id: str) -> dict:
 
 
 def waives_on(cur, user_id: str, key: str, tz: int | None = None, now: datetime | None = None,
-              counted: bool = False) -> bool:
+              counted: int = 0) -> bool:
     """Whether the next graded exercise `key` names (a practice platform
     or `duel`) is one the day's mission asks, and so costs no credit
     (docs/business/strategie-monetisation.md: "un exercice demandé par une
@@ -999,9 +999,10 @@ def waives_on(cur, user_id: str, key: str, tz: int | None = None, now: datetime 
     on, while that side has nothing yet. The logs are read, never only
     `done_at`, which is stamped when the missions are next read: the
     sixth sentence of a mission of five was free until they were.
-    `counted` says the unit being priced is in the logs already (a
-    practice fare is charged once its result is written): it is then
-    the target's last, not one past it. A duel is no longer waived once
+    `counted` says how many rows of the unit being priced are in the logs
+    already (a practice fare is charged once its result is written: one,
+    or a spoken scene's every reply, plan 375): it is then the target's
+    last, not one past it. A duel is no longer waived once
     one has been played today, whether or not the missions have been
     read since to stamp it."""
     now = now or datetime.now(timezone.utc)
@@ -1016,7 +1017,7 @@ def waives_on(cur, user_id: str, key: str, tz: int | None = None, now: datetime 
         return False
     if key == "duel":
         return not duels_played(cur, user_id, start, end)
-    mine = 1 if counted else 0
+    mine = int(counted)
     for kind, target in rows:
         if kind == "in_out":
             side = IN_PLATFORMS if key in IN_PLATFORMS else OUT_PLATFORMS

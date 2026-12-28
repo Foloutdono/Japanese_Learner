@@ -1724,17 +1724,17 @@ const compositionMode = {
 // ── 会話 — conversation (plan 217) ──────────────────────────────
 // Someone speaks to the learner in a place (a konbini's till, a
 // station's gate, a client's office) and they answer: by choosing among
-// three replies, by writing what they are told to say, or freely, the
-// other person played by the model. ConversationStation lists the
+// three replies, by writing what they are told to say, by saying it out
+// loud, or freely, the other person played by the model. ConversationStation lists the
 // scenes, ConversationRun rides one; the tutor's review, the practice
 // card and the rating bar keep their own shared keys.
 const conversationMode = {
   conversationTitle:   'Percakapan',
-  conversationDesc:    'Seseorang berbicara kepadamu: jawablah\nPilih, terjemahkan, atau bicara bebas\nN5 sampai N1',
+  conversationDesc:    'Seseorang berbicara kepadamu: jawablah\nPilih, terjemahkan, ucapkan, atau bicara bebas\nN5 sampai N1',
   cvsFetchError:       'Percakapan gagal dimuat. Coba lagi.',
   cvsModeLabel:        'Cara menjawab',
   cvsLevelLabel:       'Level',
-  cvsModes:            { choose: 'Pilih', translate: 'Terjemahkan', free: 'Bebas' },
+  cvsModes:            { choose: 'Pilih', translate: 'Terjemahkan', speak: 'Bicara', free: 'Bebas' },
   cvsEmpty:            'Belum ada percakapan di level ini.',
   // The station's search (plan 246): the well, its count, and what it
   // says when the grade holds nothing of the query.
@@ -1766,13 +1766,17 @@ const conversationMode = {
   // The day's tutor is spent (routes/conversation.py, 429): the run
   // goes on, measured and graded.
   cvsReviewLimit:      'Jatah ulasan tutor hari ini sudah habis — skor kecocokan dan nilaimu tetap dihitung. Tutor kembali besok.',
-  cvsTalkLimit:        'Jatah bicara bebas hari ini sudah habis. Mode Pilih dan Terjemahkan masih bisa dipakai — bicara bebas kembali besok.',
-  cvsTalkOff:          'Bicara bebas memerlukan tutor, dan tutor sedang tidak tersedia. Mode Pilih dan Terjemahkan masih bisa dipakai.',
+  cvsTalkLimit:        'Jatah bicara bebas hari ini sudah habis. Mode lain masih bisa dipakai, dan bicara bebas kembali besok.',
+  cvsTalkOff:          'Bicara bebas memerlukan tutor, dan tutor sedang tidak tersedia. Mode lain masih bisa dipakai.',
   cvsTalkFailed:       'Tidak ada jawaban. Coba lagi.',
   cvsTalkOver:         'Delapan jawaban: percakapan berakhir di sini.',
   cvsOver:             'Percakapan selesai',
   cvsAgain:            'Ulangi',
   cvsOther:            'Adegan lain',
+  // Speak (plan 375): the review after the scene, and what became of it.
+  cvsCompare:          'Dengarkan keduanya, lalu tandai yang meleset.',
+  cvsCompareAlone:     'Dengarkan setiap jawaban, lalu tandai yang meleset.',
+  cvsNotSaved:         'Adegan ini tidak tersimpan.',
 }
 
 // ── Dictionary ────────────────────────────────────────────

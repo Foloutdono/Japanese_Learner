@@ -18,19 +18,21 @@ import { apiFetch } from './api'
 // A try that hangs is given up after TRY_TIMEOUT_MS, and the second goes.
 //
 // Resolves { saved, data }: `data` is the response body, null unless it
-// was saved. Never rejects: the run goes on whatever the answer.
+// was saved. Never rejects: the run goes on whatever the answer. A run that
+// offers to send a result again itself hands the first sending's `key`
+// back, so the two are still one (ConversationSpeak).
 const RETRY_AFTER_MS = 1500
 export const TRY_TIMEOUT_MS = 15000
 
 const worthRetrying = status => status >= 500 || status === 429 || status === 408
 
-function resultKey() {
+export function resultKey() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
   return `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`
 }
 
-export async function postResult(path, session, body) {
-  const headers = { 'Idempotency-Key': resultKey() }
+export async function postResult(path, session, body, key = resultKey()) {
+  const headers = { 'Idempotency-Key': key }
   for (let attempt = 0; attempt < 2; attempt += 1) {
     if (attempt > 0) await new Promise(resolve => setTimeout(resolve, RETRY_AFTER_MS))
     const controller = new AbortController()

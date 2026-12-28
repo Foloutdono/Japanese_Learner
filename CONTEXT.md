@@ -113,9 +113,11 @@ answers in, rationed by the day through `core/daily_limit`), and the learner
 
 **Conversation** (会話) — the practice mode where someone speaks to the
 learner in a place and they answer (plan 217). A *scenario* is ridden one
-of three ways: **Choose** (pick the reply among three, graded by the
+of four ways: **Choose** (pick the reply among three, graded by the
 pick), **Translate** (write what you are told to say: measured, read by
-the tutor, graded by the learner) or **Free talk** (the other person
+the tutor, graded by the learner), **Speak** (say every reply out loud,
+the scene never stopping, then listen back and mark them yourself: plan
+375) or **Free talk** (the other person
 played by the model, every line reviewed by the tutor and graded by the
 learner). Say *conversation*, never "chat" or "dialogue mode": the exam's
 聴解 has dialogues too, and a grammar tour has its scene.

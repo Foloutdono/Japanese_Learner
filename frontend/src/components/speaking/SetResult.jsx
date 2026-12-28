@@ -57,15 +57,19 @@ const at = (ms, axis) => Math.round((ms / axis) * 1000) / 10
  * recordings  per sentence, the last recording it was heard in, or null
  * marks       per sentence, true, false or null (not marked)
  * onMark      (index, correct); `canMark` once the set is in the log
+ * note        what became of the recordings, said in place of `compare`,
+ *             which is what to do here
+ * say         how the app says a sentence, where it is not the reader's to
+ *             say (a conversation's replies, in the learner's own voice)
  */
-export function SetReview({ sentences, recordings, marks, onMark, canMark, note }) {
+export function SetReview({ sentences, recordings, marks, onMark, canMark, note, compare, say = s => speakSentence(s.jp) }) {
   const { t } = useLang()
   // A recording this device made and cannot play back: said once, on the
   // button that was pressed.
   const [unplayable, setUnplayable] = useState(null)
   return (
     <div className="spk-review">
-      <p className="spk-note" role={note ? 'status' : undefined}>{note ?? t.speakingCompare}</p>
+      <p className="spk-note" role={note ? 'status' : undefined}>{note ?? compare ?? t.speakingCompare}</p>
       <ul className="spk-list">
         {sentences.map((s, i) => (
           <li key={s.id} className="spk-row">
@@ -74,7 +78,7 @@ export function SetReview({ sentences, recordings, marks, onMark, canMark, note 
               <span className="spk-row__tr" lang={s.translation_lang}>{s.translation}</span>
             </span>
             <span className="spk-row__plays">
-              <button type="button" className="spk-chip" onClick={() => { stopRecording(); speakSentence(s.jp) }}>
+              <button type="button" className="spk-chip" onClick={() => { stopRecording(); say(s) }}>
                 <PlayIcon size={13} /> Tsuji
               </button>
               {recordings[i] && (

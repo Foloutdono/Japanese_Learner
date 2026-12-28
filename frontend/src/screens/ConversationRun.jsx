@@ -13,9 +13,9 @@ import SpeakToggle from '../components/study/SpeakToggle'
 import { TutorReview, TutorVerdict } from '../components/study/TutorReview'
 import { SentenceLead, AnswerWell, CorrectedInPlace, MarkedAnswer } from '../components/study/PracticeCard'
 import { SceneLine, Mark } from '../components/study/GrammarTour'
-import { ChevronIcon } from '../components/ui/Icons'
 import { DeskPane } from '../components/analysis/BreakdownSide'
-import { FuriganaParts } from '../components/study/Readings'
+import { Route, Stub, Ticket } from '../components/conversation/Scene'
+import { followTalk } from '../components/conversation/followTalk'
 import { RunFoot } from '../components/study/RunFoot'
 import { EnterKey, KeyCap } from '../components/chrome/DeskKeys'
 import { Dots, Loading } from '../components/ui/Loading'
@@ -28,6 +28,7 @@ import { CHOICE_KEY_INDEX } from '../domain/choiceKeys'
 import {
   BASE, MODES, MAX_TALK_TURNS, SCENARIO_ID, sceneLine, talkHistory, linesSaid, stationPath,
 } from '../domain/conversation'
+import ConversationSpeak from './ConversationSpeak'
 
 const KAIWA_COLOR = 'var(--line-kaiwa)'
 
@@ -60,7 +61,9 @@ const KAIWA_COLOR = 'var(--line-kaiwa)'
 //               tutor reads each line back under it. Graded by the
 //               learner, line by line. Eight lines at most, and the
 //               day's allowance: past it the talk says so and the other
-//               two ways still ride.
+//               ways still ride.
+//   speak       screens/ConversationSpeak.jsx: the scene said out loud,
+//               whole, then listened back to and marked by the learner
 //
 // Whatever the way, the talk goes on as the script has it: the line the
 // learner is credited with saying is the model reply (or the
@@ -106,8 +109,10 @@ export default function ConversationRun({ session }) {
   const { scenario, mode } = useParams()
   const { lang } = useLang()
   if (!MODES.includes(mode) || !SCENARIO_ID.test(scenario ?? '')) return <Navigate replace to={BASE} />
+  // Said out loud it is a run of its own (plan 375).
+  const Way = mode === 'speak' ? ConversationSpeak : Run
   // Keyed on the language too: the script carries its translations.
-  return <Run key={`${scenario}:${mode}:${lang}`} session={session} id={scenario} mode={mode} />
+  return <Way key={`${scenario}:${mode}:${lang}`} session={session} id={scenario} mode={mode} />
 }
 
 // 'loading' | 'brief' | 'talk' | 'over' | 'error'
@@ -210,7 +215,7 @@ function Run({ session, id, mode }) {
     if (!talk) return
     const fresh = lines.findIndex(l => l.key === freshRef.current)
     const anchor = talk.nextElementSibling ?? talk.children[fresh] ?? talk.lastElementChild
-    if (anchor) follow(talk.parentElement, anchor)
+    if (anchor) followTalk(talk.parentElement, anchor)
   }, [lines, pick, said, measure, tutor, tutorLoading, limited, rated, waiting, talkError, ended, stage])
 
   // ── The talk heard as it is said ──
@@ -690,104 +695,6 @@ function Run({ session, id, mode }) {
 
       {foot}
     </StudyStage>
-  )
-}
-
-/** Scrolls the talk's card body so `anchor` -- the newest exchange's
- *  start -- is in view: the box's end when everything from the anchor
- *  down fits, the anchor at the top (less the box's scroll-padding)
- *  when it does not. Measured by layout offsets, not boxes: a line
- *  still arriving is drawn 10px low (the `arrive` keyframes), and its
- *  box would land it that much under the top (the body is positioned,
- *  index.css, so the offsets add up to it). A body that is not a
- *  scroller (no bound on the stage) hands the job to the page. */
-function follow(box, anchor) {
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const behavior = still ? 'auto' : 'smooth'
-  const style = box && window.getComputedStyle(box)
-  if (!style || !/auto|scroll/.test(style.overflowY)) {
-    anchor.scrollIntoView?.({ block: 'nearest', behavior })
-    return
-  }
-  let at = 0
-  for (let node = anchor; node && node !== box; node = node.offsetParent) at += node.offsetTop
-  const end = box.scrollHeight - box.clientHeight
-  const top = Math.max(0, Math.min(end, at - (parseFloat(style.scrollPaddingTop) || 0)))
-  if (Math.abs(top - box.scrollTop) < 1) return
-  box.scrollTo({ top, behavior })
-}
-
-/** The scene before it starts, and beside it on the desk once it has:
- *  a ticket -- the place at its head, what is going on, the tear, and
- *  the mission as its numbered steps. */
-function Ticket({ script, t }) {
-  return (
-    <article className="kaiwa-ticket">
-      <div className="kaiwa-ticket__head" aria-label={script.place.name}>
-        <span className="kaiwa-ticket__place" lang="ja"><FuriganaParts parts={script.place.parts} /></span>
-        <span className="kaiwa-ticket__name" aria-hidden="true">{script.place.name}</span>
-      </div>
-      <p className="kaiwa-ticket__situation">{script.situation}</p>
-      <div className="kaiwa-ticket__tear" aria-hidden="true" />
-      <section className="kaiwa-ticket__mission" aria-label={t.cvsGoal}>
-        <span className="cap" aria-hidden="true">{t.cvsGoal}</span>
-        <Steps steps={script.steps} />
-      </section>
-    </article>
-  )
-}
-
-/** The mission's steps, a gold ring a number. */
-function Steps({ steps }) {
-  return (
-    <ol className="kaiwa-steps">
-      {steps.map((step, i) => (
-        <li key={step} className="kaiwa-step">
-          <span className="kaiwa-step__n" aria-hidden="true">{i + 1}</span>
-          {step}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** The run's meter on a phone: the place, then a stop a reply on its
- *  line -- the ones behind marked right or wrong, the one in hand
- *  ringed -- and how far along the talk is. A free talk runs past the
- *  script's length as it goes. */
-function Route({ script, marks, t }) {
-  const stops = Math.max(script.turns.length, marks.length + 1)
-  const at = Math.min(marks.length + 1, stops)
-  return (
-    <div className="kaiwa-route" role="img" aria-label={t.cvsRouteAria(script.place.name, at, stops)}>
-      <span className="kaiwa-route__place" lang="ja" aria-hidden="true">{script.place.jp}</span>
-      <span className="kaiwa-route__line" aria-hidden="true">
-        {Array.from({ length: stops }, (_, i) => (
-          <i
-            key={i}
-            className={`kaiwa-route__stop${i < marks.length ? (marks[i] ? ' kaiwa-route__stop--ok' : ' kaiwa-route__stop--no') : i === marks.length ? ' kaiwa-route__stop--now' : ''}`}
-          />
-        ))}
-      </span>
-      <b className="kaiwa-route__n" aria-hidden="true">{at}<small>/ {stops}</small></b>
-    </div>
-  )
-}
-
-/** The ticket's stub, hung under the route: the mission folded to its
- *  rings, its steps on a tap. */
-function Stub({ steps, open, onToggle, t }) {
-  return (
-    <section className={`kaiwa-stub${open ? ' kaiwa-stub--open' : ''}`}>
-      <button type="button" className="kaiwa-stub__toggle" aria-expanded={open} onClick={() => { playClick(); onToggle() }}>
-        <span className="cap">{t.cvsGoal}</span>
-        <span className="kaiwa-stub__rings" aria-hidden="true">
-          {!open && steps.map((step, i) => <span key={step} className="kaiwa-step__n">{i + 1}</span>)}
-        </span>
-        <ChevronIcon direction={open ? 'up' : 'down'} size={16} className="kaiwa-stub__chev" />
-      </button>
-      {open && <Steps steps={steps} />}
-    </section>
   )
 }
 

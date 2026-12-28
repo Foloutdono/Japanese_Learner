@@ -1719,17 +1719,17 @@ const compositionMode = {
 // ── 会話 — conversation (plan 217) ──────────────────────────────
 // Someone speaks to the learner in a place (a konbini's till, a
 // station's gate, a client's office) and they answer: by choosing among
-// three replies, by writing what they are told to say, or freely, the
-// other person played by the model. ConversationStation lists the
+// three replies, by writing what they are told to say, by saying it out
+// loud, or freely, the other person played by the model. ConversationStation lists the
 // scenes, ConversationRun rides one; the tutor's review, the practice
 // card and the rating bar keep their own shared keys.
 const conversationMode = {
   conversationTitle:   'Conversación',
-  conversationDesc:    'Alguien te habla: respóndele\nElige, traduce o habla libremente\nDe N5 a N1',
+  conversationDesc:    'Alguien te habla: respóndele\nElige, traduce, dilo o habla libremente\nDe N5 a N1',
   cvsFetchError:       'No se pudo cargar la conversación. Vuelve a intentarlo.',
   cvsModeLabel:        'Cómo respondes',
   cvsLevelLabel:       'Nivel',
-  cvsModes:            { choose: 'Elegir', translate: 'Traducir', free: 'Libre' },
+  cvsModes:            { choose: 'Elegir', translate: 'Traducir', speak: 'Hablar', free: 'Libre' },
   cvsEmpty:            'Aún no hay conversaciones en este nivel.',
   // The station's search (plan 246): the well, its count, and what it
   // says when the grade holds nothing of the query.
@@ -1761,13 +1761,17 @@ const conversationMode = {
   // The day's tutor is spent (routes/conversation.py, 429): the run
   // goes on, measured and graded.
   cvsReviewLimit:      'Se acabaron las revisiones de hoy: la medición y tu nota siguen contando. El tutor vuelve mañana.',
-  cvsTalkLimit:        'Se acabó la conversación libre por hoy. Elegir y Traducir siguen funcionando. La conversación libre vuelve mañana.',
-  cvsTalkOff:          'La conversación libre necesita al tutor, y ahora mismo no está disponible. Elegir y Traducir siguen funcionando.',
+  cvsTalkLimit:        'Se acabó la conversación libre por hoy. Las otras formas siguen funcionando y la conversación libre vuelve mañana.',
+  cvsTalkOff:          'La conversación libre necesita al tutor, y ahora mismo no está disponible. Las otras formas siguen funcionando.',
   cvsTalkFailed:       'No llegó ninguna respuesta. Vuelve a intentarlo.',
   cvsTalkOver:         'Ocho respuestas: la conversación termina aquí.',
   cvsOver:             'La conversación ha terminado',
   cvsAgain:            'Otra vez',
   cvsOther:            'Otra escena',
+  // Speak (plan 375): the review after the scene, and what became of it.
+  cvsCompare:          'Escucha las dos y marca las que fallaste.',
+  cvsCompareAlone:     'Escucha cada respuesta y marca las que fallaste.',
+  cvsNotSaved:         'Esta escena no se guardó.',
 }
 
 // ── Dictionary ────────────────────────────────────────────

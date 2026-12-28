@@ -104,6 +104,40 @@ def test_a_scenario_costs_two_credits_once_a_mode_and_a_day(client, uid):
     assert row[0] == -2 and row[1].startswith(f"conversation:{KONBINI}:choose:")
 
 
+def _spoken(client):
+    from study import conversation
+    from tests.test_conversation import KONBINI
+    r = client.post("/api/conversation/spoken", json={
+        "scenario": KONBINI, "heard": [True] * len(conversation.find(KONBINI)[1]["turns"]),
+    })
+    assert r.status_code == 200, r.text
+    return r.json()["credits"]["balance"]
+
+
+def test_a_spoken_scene_costs_the_same_two_credits_when_it_is_over(client, uid):
+    from tests.test_conversation import KONBINI
+    with acting_as(uid):
+        start = credits.read_fresh(uid)["balance"]
+        assert _spoken(client) == start - 2
+        assert _spoken(client) == start - 2
+    (row,) = _practice(uid)
+    assert row[0] == -2 and row[1].startswith(f"conversation:{KONBINI}:speak:")
+
+
+def test_a_spoken_scene_its_mission_asks_for_costs_nothing(client, uid):
+    # Its replies are all in the log before it is priced, more of them
+    # than the mission's goal: they are the unit, not what came before it.
+    from datetime import datetime, timezone
+    from study import missions
+    from tests.test_missions import _assign
+    with acting_as(uid):
+        start = credits.read_fresh(uid)["balance"]
+        _assign(uid, ["conversation", "ask", "explain"], datetime.now(timezone.utc))
+        assert missions.DAY_TARGETS["conversation"] < 6
+        assert _spoken(client) == start
+    assert _practice(uid) == []
+
+
 def test_max_rides_practice_and_a_short_balance_pays_what_it_has(client, uid):
     with acting_as(uid):
         _plan(uid, "max")

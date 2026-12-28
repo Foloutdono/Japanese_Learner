@@ -1436,7 +1436,7 @@ adds no idiom of its own: it is the tour's scene made to answer back.
 
 - **The station is a console over platform cards.** How the learner
   will answer applies to every scene below, so it is the console's band
-  (Choose · Translate · Free talk); the grades are its chips, opening on
+  (Choose · Translate · Speak · Free); the grades are its chips, opening on
   the learner's own; the search well is its second row (plan 246),
   asking the grade's scenes for every word typed (their titles,
   situations, errands, roles, places and opening lines, folded for case,
@@ -1498,7 +1498,7 @@ adds no idiom of its own: it is the tour's scene made to answer back.
   line, under the sentence runs' speaker switch in the head
   (`SpeakToggle`). A free reply is the device's voice, the catalogue
   having no such line.
-- **Three ways, one stage.** Choose: the replies under the talk, a
+- **Four ways, one stage.** Choose: the replies under the talk, a
   surface tile each (plan 237) -- its number in a gold ring (the desk's
   key) and its Japanese, lifting 1px to the gold on hover; the pick is the answer,
   with no Check, and **is sent**: the replies go and the pick joins the
@@ -1523,6 +1523,30 @@ adds no idiom of its own: it is the tour's scene made to answer back.
 - On the desk the brief stands on the closed page until the talk starts;
   then the run is a spread, the thread on the left page, the scene's brief
   (its plate, situation and errand) on the right.
+- **Speak is the scene without a stop** (plan 375, the owner's pick C of
+  the canvas "Tsuji: conversation out loud (会話), options";
+  `screens/ConversationSpeak.jsx`, `domain/spokenScene.js`,
+  `components/conversation/VoiceLine.jsx`). The other person speaks, the
+  learner answers out loud, and nothing is printed, judged or explained
+  until the last word: what is practised is keeping a conversation going.
+  - **A voice is drawn, not written.** Each line is a bubble of bars, the
+    shape of its own sound, that fill as it is said, its length beside
+    them and its ring to hear it again, at any moment: the turn it broke
+    into then begins anew. The Japanese is written only where it cannot be
+    heard (the sound off, no clip). A learner without a microphone is
+    taken at their word, their bubble saying what they were to say.
+  - **What to say stands over the ring**, in the learner's language, never
+    how to say it: the title's size, a long one the body's, and it keeps
+    its place while the other person speaks, so the talk stands still.
+    The ring is Speaking's: it names whose turn it is, empties over the
+    time there is, and a silence or a tap ends the turn.
+  - **A stop passed is filled in the line's own colour**, neither right
+    nor wrong. The end is Speaking's listening page: every reply with
+    Tsuji's voice and the learner's side by side, and the learner's own
+    mark, right or missed. No figure, and no score on the scene's card
+    until one is marked.
+  - **On a short phone** the ticket's stub gives its row to the talk, so
+    the bubble in hand and what to say are both whole at 320×568.
 - **At the gate** (plans 254, 370). On a phone 会話's plate prints the
   learner's grade and their replies there; on the desk its leaf, open,
   holds the grade's first scene: the place on the scene's plate, its name,

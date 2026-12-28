@@ -21,7 +21,7 @@ import { MODES, runPath, searchWords, sceneMatches, nearestLevel } from '../doma
 // share: how the learner will answer, and at which grade. So the
 // station is its own rather than SentenceStation's grade list:
 //
-//   the band     Choose · Translate · Free talk -- how every scenario
+//   the band     Choose · Translate · Speak · Free -- how every scenario
 //                below is ridden, so a control about the whole answer,
 //                edge to edge at the console's head (DESIGN.md, "A
 //                control that applies to the whole answer is a BAND");
@@ -154,7 +154,7 @@ export default function ConversationStation({ session }) {
             label: scene.title,
             desc: scene.situation,
             sample: scene.opener,
-            meta: record[scene.id] ? <Record {...record[scene.id]} /> : undefined,
+            meta: record[scene.id]?.of ? <Record {...record[scene.id]} /> : undefined,
           }))}
           onSelect={id => board(() => navigate(runPath(id, mode)))}
         />
@@ -164,16 +164,18 @@ export default function ConversationStation({ session }) {
 }
 
 /** What the learner has done on a scenario: the replies right over the
- *  replies graded, a figure and its unit, said whole to a screen reader. */
-function Record({ right, done }) {
+ *  replies graded, a figure and its unit, said whole to a screen reader.
+ *  Nothing where none was: a spoken reply is graded when the learner
+ *  marks it (plan 375). */
+function Record({ right, of }) {
   const { t } = useLang()
   return (
     <span className="kaiwa-record">
       <span aria-hidden="true">
         <b className="kaiwa-record__fig">{right}</b>
-        <span className="kaiwa-record__of">/{done}</span>
+        <span className="kaiwa-record__of">/{of}</span>
       </span>
-      <span className="sr-only">{t.cvsRecordAria(right, done)}</span>
+      <span className="sr-only">{t.cvsRecordAria(right, of)}</span>
     </span>
   )
 }

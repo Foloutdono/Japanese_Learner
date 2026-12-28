@@ -88,6 +88,14 @@ def _seed() -> None:
                     (DEV_USER_ID, mode, correct, quality),
                 )
 
+            # ... and a reply said out loud, unmarked (plan 375), is one done
+            # and in no share.
+            cur.execute(
+                "INSERT INTO conversation_log (user_id, level, scenario, mode, turn, quality)"
+                " VALUES (%s, 'N5', 'konbini-lunch', 'speak', 0, 4)",
+                (DEV_USER_ID,),
+            )
+
             # One N4 paper, sat twice: 30 of 40, then 34 of 40.
             cur.execute(
                 "INSERT INTO exam_papers (exam_id, revision, level, seed, generator_version, paper, section_count, question_count)"
@@ -148,7 +156,7 @@ class PracticeRecordTests(unittest.TestCase):
         self.assertEqual(record["translation"], {"N3": {"done": 1, "right": 1, "of": 1}})
         self.assertEqual(record["dictation"], {"N5": {"done": 1, "right": 1, "of": 1}})
         self.assertEqual(record["composition"], {"N4": {"done": 1, "right": 0, "of": 1}})
-        self.assertEqual(record["conversation"], {"N5": {"done": 2, "right": 1, "of": 2}})
+        self.assertEqual(record["conversation"], {"N5": {"done": 3, "right": 1, "of": 2}})
         # Papers: the paper's grade, every sitting counted.
         self.assertEqual(record["exam"], {"N4": {"done": 2, "right": 64, "of": 80}})
 

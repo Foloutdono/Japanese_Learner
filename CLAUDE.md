@@ -41,7 +41,7 @@ one of the four. `DESIGN.md`, "Dream lake", has the rest.
 runtime purpose.
 
 - **Plan numbers are cited in source comments**, so a number is never reused.
-  The next free number is **374** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 the first style's remaster and what it mends in Dream lake (its commits say 368), 370 the desk redrawn: the folding screen, the spread and the slim rail, 371 Speaking, and its first exercise, the quick answer, 372 Speaking's shadowing: one line until it matches, 373 the page's readings by their sentence, and the voice held to them). `git ls-tree HEAD plans/` under-reports
+  The next free number is **376** (331 is the missions', 332 the referral's, 333 the readings', 334 the Indonesian branch's source fixes, 335 the lyric breakdown's gaps, 336 the missions' second pool, 337 the import's match to the app's cards, 338 the lookalike reading's romaji: 二's ニ, 339 the missions' pill, 340 the grammar cards' breakdown and asking, 341 the widget's main cards, 342 the credits' economy by plan, 343 the rush of new cards after a catch-up, 344 the duels' answer: its speed curve and its timing, 345 the recap, 346 the content audit's six issues: respelled cards, 箸 at N5, six new cards, 347 the mailbox, 348 the subtitles' tidy, 349 the personalize switches, 350 the grammar points said short: わけない and 〜というと／〜といえば, 351 the content audit's claimed deals, 352 the content audit's #661 #669 #670 #672: the seeds' levels, お邪魔します, ください, 353 the kanji drill sheet, 354 the review log kept whole and the recap's levels, 355 the content audit's #674 #676 #678 #679 #684, 356 the exam study's allowance, 357 the day past the level: the ration to the goal, a day done on its main cards, 358 the server's voice first and the accent of a word's kanji, 359 the solo games: Practice's Play side, 360 the second style: Dream lake, 361 the phone's two bars: the HUD's two doors, the run's hints under the thumb, 362 the day's new cards, a choice: in it or left out, 363 every part of a line lights and opens its card, 364 the points that group others, and the catalogue's holes, 365 the search plan and the public reference, 366 the guest asked to keep the card, 367 the stuck cards, 368 the answers that land: the device's outbox and the server's key, 369 the first style's remaster and what it mends in Dream lake (its commits say 368), 370 the desk redrawn: the folding screen, the spread and the slim rail, 371 Speaking, and its first exercise, the quick answer, 372 Speaking's shadowing: one line until it matches, 373 the page's readings by their sentence, and the voice held to them, 375 Conversation's Speak: the whole scene said, then listened back). `git ls-tree HEAD plans/` under-reports
   what is taken (earlier plan files were lost to a working-tree cleanup), and
   `plans/README.md` has fallen behind before: grep the source for `plan NNN`
   before claiming a number, and claim it before the first commit, so the
@@ -768,7 +768,7 @@ runtime purpose.
   `python -m scripts.respoken --write` names the clips it moved in
   `datas/voice/respoken.json`, and only those are made again; `VOICE_REV` is
   for a change of voice, which retires all of them.
-- **A learner's voice stays on their device (plans 371, 372).** Speaking
+- **A learner's voice stays on their device (plans 371, 372, 375).** Speaking
   (`/practice/speaking`, `study/speaking.py`, `routes/speaking.py`)
   records the learner so they can hear themselves beside Tsuji.
   `lib/audio/recorder.js` is the one module that opens the microphone,
@@ -805,6 +805,19 @@ runtime purpose.
   said well, said flat and said the wrong way (`melody.test.js`). A
   platform of several exercises is one line of `domain/practiceGate.EXERCISES`,
   each with a record and a run of its own.
+  A conversation said out loud (`/practice/conversation/:scenario/speak`,
+  `ConversationSpeak`, the owner's pick C) is conversation's fourth way
+  and not Speaking's: the bank's own scene with no stop in it, their lines
+  heard, the learner's said, then every reply listened back to beside
+  Tsuji's and marked by the learner. It is sent whole and once
+  (`POST /api/conversation/spoken`: which replies had a voice in them, one
+  key for the scene, "Try again" sending the same), it costs what a scene
+  costs, and its rows are `conversation_log`'s with `correct` NULL until
+  the learner marks one: a reply nobody judged is no right answer and no
+  wrong one, so whatever reads that table as a rate counts the marked rows
+  alone (the record's `of`), and whatever counts replies done counts them
+  all. Nothing in it hears whether the Japanese was right, and no screen
+  says so.
 - **A solo game costs nothing, pays nothing, and is never thin (plan
   359).** `study/games.py` deals the six (crossword, mystery, karuta,
   shiritori, pieces, cross) from the course's own words and kanji, the
