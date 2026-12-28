@@ -29,6 +29,16 @@ async function answer(page, h, n, pause) {
 export default {
   id: 'duels',
   start: '/profile/duels',
+  // The page's clock is on the filming's own evening and the API's on
+  // today, weeks later: the hall's hours left are said from the page's.
+  prepare(page) {
+    return page.route('**/api/pvp', async route => {
+      const response = await route.fetch()
+      const ahead = Date.now() - await page.evaluate(() => Date.now())
+      const body = (await response.text()).replace(/"expiresAt":\s*"([^"]+)"/g, (_, at) => `"expiresAt":"${new Date(Date.parse(at) - ahead).toISOString()}"`)
+      await route.fulfill({ response, body })
+    })
+  },
   // Photographed twelve times, three at once, and the run that waits has
   // one seat: each picture is raced on a copy of it, gone once taken, so
   // none leaves the learner an XP or an Elo another one shows.
