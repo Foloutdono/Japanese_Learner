@@ -47,6 +47,14 @@ export const TOKENS = [
 ]
 
 // The mock exam's item: この駅はとても大きいです, 駅 underlined.
+// The replies of the conversation drawn, the first the right one, and the
+// duel's question. The words of the crossword drawn, each from its first
+// square, [row, column, across]; the last is the one being written.
+export const REPLIES = ['はい、大丈夫です。', 'はい、あります。', 'お邪魔します。']
+export const DUEL = { kanji: '川', choices: ['かわ', 'かさ', 'かう'] }
+export const CROSSWORD = [['まいにち', 0, 3, false], ['いくら', 0, 5, false], ['だいがく', 1, 2, true], ['こんにちは', 3, 0, true], ['こんしゅう', 2, 1, false]]
+export const SHELF = [['店', 'お店に行ってみました。', 'vocab'], ['湖', '今日は湖を見ます。', 'kaiwa'], ['駅', '駅で待っています。', 'exam'], ['川', '川のそばを歩いて、', 'grammar'], ['友', '友達とお店に行きます。', 'kanji'], ['車', '電車で行きます。', 'kana']]
+
 export const EXAM_OPTIONS = ['えき', 'えい', 'いき', 'えっき']
 
 /** "dans 10 min", "demain", "dans 2 mois": domain/forecast.js's dueText. */
@@ -210,8 +218,12 @@ const fr = facts => {
         kanji: { name: 'Kanji', line: "L'ordre des traits animé, puis le kanji tracé de mémoire.", what: 'Le tracé animé, puis le kanji écrit de mémoire.' },
         grammaire: { name: 'Grammaire', line: 'Une leçon par point, puis la phrase à compléter.', what: "La leçon d'un point, puis la phrase qui l'emploie." },
         pratique: { name: 'Lecture et dictée', line: 'De vraies phrases à lire, à écouter et à écrire, à ton niveau.', what: 'Une phrase lue, une phrase entendue, chacune vérifiée.' },
+        conversation: { name: 'Conversation', line: `${n(facts.scenes)} scènes à jouer, du konbini à l'entretien d'embauche, chaque réplique dite à voix haute.`, what: 'Une commande au comptoir : la réplique entendue, puis ta réponse parmi trois.' },
         analyseur: { name: 'Analyseur', line: 'Une vidéo YouTube, une photo ou un texte, décortiqués mot à mot.', what: 'Un sous-titre YouTube découpé, sa grammaire numérotée.' },
+        bibliotheque: { name: 'Vidéothèque', line: "Les vidéos YouTube déjà analysées par d'autres, rangées par genre et prêtes à étudier.", what: "Des vidéos d'exemple, puis l'une d'elles ouverte sur ses sous-titres." },
         examen: { name: 'Examen blanc', line: 'Une épreuve au format du JLPT, chronométrée et notée sur 180.', what: 'Une épreuve chronométrée, puis la note et la correction.' },
+        duels: { name: 'Duels', line: 'Deux minutes de course contre un apprenant de ton niveau, ou contre un ami.', what: 'Trois choix par question, et un combo qui multiplie les points.' },
+        jeux: { name: 'Jeux', line: 'Mots croisés, mot mystère, karuta, shiritori : six jeux gratuits, avec des mots du cours.', what: 'Une grille de mots croisés, remplie en kana.' },
       },
     },
 
@@ -304,6 +316,10 @@ const fr = facts => {
       strokes: n => `${n} traits`,
       readings: 'Lectures',
       traced: 'Ordre des traits',
+      you: 'Toi',
+      combo: '×1,5',
+      clue: 'cette semaine',
+      squares: k => `${k} cases`,
     },
 
     footer: {
@@ -461,8 +477,12 @@ const en = facts => {
         kanji: { name: 'Kanji', line: 'Animated stroke order, then the kanji written from memory.', what: 'The strokes animated, then the kanji written from memory.' },
         grammaire: { name: 'Grammar', line: 'A lesson per point, then the sentence to complete.', what: 'The lesson for a point, then the sentence that uses it.' },
         pratique: { name: 'Reading and dictation', line: 'Real sentences to read, hear and write, at your level.', what: 'A sentence read, a sentence heard, each one checked.' },
+        conversation: { name: 'Conversation', line: `${n(facts.scenes)} scenes to act out, from the konbini to the job interview, every line said out loud.`, what: 'An order at the counter: hear the line, then pick your reply from three.' },
         analyseur: { name: 'Analyser', line: 'A YouTube video, a photo or a text, taken apart word by word.', what: 'A YouTube subtitle taken apart, its grammar numbered.' },
+        bibliotheque: { name: 'Video library', line: 'YouTube videos other learners have already analysed, sorted by kind and ready to study.', what: 'Sample videos, then one of them opened on its subtitles.' },
         examen: { name: 'Mock exam', line: 'A paper in the JLPT format, timed and scored out of 180.', what: 'A timed paper, then the score and the answers.' },
+        duels: { name: 'Duels', line: 'A two-minute race against a learner at your level, or against a friend.', what: 'Three choices a question, and a combo that multiplies your points.' },
+        jeux: { name: 'Games', line: 'Crossword, mystery word, karuta, shiritori: six free games, played with words from the course.', what: 'A crossword grid, filled in with kana.' },
       },
     },
 
@@ -550,6 +570,10 @@ const en = facts => {
       strokes: n => `${n} strokes`,
       readings: 'Readings',
       traced: 'Stroke order',
+      you: 'You',
+      combo: '×1.5',
+      clue: 'this week',
+      squares: k => `${k} squares`,
     },
 
     footer: {
@@ -708,8 +732,12 @@ const es = facts => {
         kanji: { name: 'Kanji', line: 'El orden de trazos animado y luego el kanji trazado de memoria.', what: 'Los trazos animados y luego el kanji escrito de memoria.' },
         grammaire: { name: 'Gramática', line: 'Una lección por punto y luego la frase que hay que completar.', what: 'La lección de un punto y luego la frase que lo usa.' },
         pratique: { name: 'Lectura y dictado', line: 'Frases reales para leer, escuchar y escribir, a tu nivel.', what: 'Una frase leída, otra escuchada, y cada una corregida.' },
+        conversation: { name: 'Conversación', line: `${n(facts.scenes)} escenas para interpretar, del konbini a la entrevista de trabajo, con cada frase en voz alta.`, what: 'Un pedido en la barra: oyes la frase y eliges tu respuesta entre tres.' },
         analyseur: { name: 'Analizador', line: 'Un video de YouTube, una foto o un texto, desglosados palabra por palabra.', what: 'Un subtítulo de YouTube desglosado, con su gramática numerada.' },
+        bibliotheque: { name: 'Videoteca', line: 'Los videos de YouTube que otros ya analizaron, ordenados por tipo y listos para estudiar.', what: 'Videos de ejemplo y, luego, uno abierto en sus subtítulos.' },
         examen: { name: 'Examen de prueba', line: 'Un examen con el formato del JLPT, cronometrado y puntuado sobre 180.', what: 'Un examen cronometrado y, después, la nota y la corrección.' },
+        duels: { name: 'Duelos', line: 'Dos minutos de carrera contra alguien de tu nivel o contra un amigo.', what: 'Tres opciones por pregunta y un combo que multiplica los puntos.' },
+        jeux: { name: 'Juegos', line: 'Crucigrama, palabra misteriosa, karuta, shiritori: seis juegos gratis con palabras del curso.', what: 'Un crucigrama que se completa en kana.' },
       },
     },
 
@@ -798,6 +826,10 @@ const es = facts => {
       strokes: n => `${n} trazos`,
       readings: 'Lecturas',
       traced: 'Orden de trazos',
+      you: 'Tú',
+      combo: '×1.5',
+      clue: 'esta semana',
+      squares: k => `${k} casillas`,
     },
 
     footer: {

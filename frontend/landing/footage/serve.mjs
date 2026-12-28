@@ -61,7 +61,8 @@ export async function up({ build = false } = {}) {
 const env = { ...process.env, DATABASE_URL: db, DEV_USER_ID: USER, FOOTAGE_DATABASE_URL: db }
 let api = null
 export async function freshApi() {
-  if (api) { api.kill(); await new Promise(r => api.once('exit', r)) }
+  // One that died already (its port taken) sends no exit to wait for.
+  if (api && api.exitCode == null && api.signalCode == null) { api.kill(); await new Promise(r => api.once('exit', r)) }
   const r = spawnSync(python, ['-m', 'scripts.footage_learner', '--restore', '--yes'], { cwd: BACKEND, env, encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`the learner could not be restored:\n${r.stderr || r.stdout}`)
   // Its log goes to out/api.log: where a scene that stopped looks first.
@@ -79,3 +80,6 @@ export function close() {
   if (api) api.kill()
   web.close()
 }
+
+// Stopped by hand, it takes its API with it: one left behind keeps the port.
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { close(); process.exit(1) })

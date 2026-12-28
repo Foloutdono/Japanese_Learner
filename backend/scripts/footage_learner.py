@@ -41,6 +41,22 @@ Then the database is dumped (pg_dump) beside its time, in
 datas/footage/ (gitignored). --restore puts the dump back and moves
 every timestamp on by the time since, so each clip opens on the same
 gate whatever the hour it is filmed at.
+
+WHO ELSE IS THERE
+-----------------
+Two screens are only themselves with others on them: a duel needs a run
+to beat, and the video library holds what other learners brought. So
+--restore then writes them, over whatever a last one left (company()):
+
+- a few rivals (ids RIVAL…, who no other script would make), the ranked
+  sprints the learner played against them on the evenings before, and one
+  run waiting for its opponent, all played through study/duels.py on a
+  clock of its own. What they paid is taken back: the other clips' gate
+  keeps its credits and its level;
+- the library's videos (VIDEOS). They are samples, never a real video:
+  an id YouTube cannot have given, lines written here, and a picture of
+  ours the scene lays under it (frontend/landing/footage/scenes/
+  bibliotheque.mjs), so nobody's video is shown on our page.
 """
 import argparse
 import json
@@ -48,11 +64,12 @@ import os
 import random
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 USER = "footage-learner"
+RIVAL = "footage-rival-"
 DAYS = 30
 TODAY_LEFT = 62
 XP_KEPT = 0.27
@@ -114,7 +131,8 @@ def others(conn) -> list[str]:
         cur.execute("SELECT to_regclass('public.user_profiles')")
         if cur.fetchone()[0] is None:
             return []
-        cur.execute("SELECT user_id FROM user_profiles WHERE user_id <> %s", (USER,))
+        cur.execute("SELECT user_id FROM user_profiles WHERE user_id <> %s AND NOT starts_with(user_id, %s)",
+                    (USER, RIVAL))
         return [r[0] for r in cur.fetchall()]
 
 
@@ -241,6 +259,113 @@ def told(conn) -> None:
             cur.execute(f"UPDATE user_profiles SET {column} = COALESCE({column}, NOW())")
 
 
+# The rivals and the Elo each starts from, and the evenings before: who
+# was met, how many days ago, and how surely each of the two answered.
+RIVALS = {"Ren": 1040, "Mika": 1010, "Leo": 960, "Nora": 1075, "Sora": 1120}
+MET = [("Leo", 9, .86, .7), ("Mika", 8, .7, .84), ("Ren", 6, .9, .78), ("Nora", 5, .88, .8),
+       ("Leo", 4, .92, .74), ("Sora", 2, .78, .9), ("Mika", 1, .94, .8)]
+WAITING = ("Ren", .84)
+# The paper it was run on, which the scene knows it by (duels.mjs).
+WAITING_SEED = 200
+
+# The library's videos, newest first: the picture it is shown under (by
+# name, the scene's), its kind, and its lines, the first of which it is
+# listed by.
+VIDEOS = [
+    ("mise", "vlog", ["新しいお店に行ってみました。", "小さいですが、とてもきれいです。", "パンとコーヒーを買いました。", "また来たいと思います。"]),
+    ("fuji", "vlog", ["今日は湖から富士山を見ます。", "朝の空気は冷たいですね。", "写真をたくさん撮りました。"]),
+    ("gohan", "lesson", ["今日の昼ごはんは鮭です。", "まず、ご飯を炊きます。", "次に、みそ汁を作ります。"]),
+    ("school", "drama", ["ねえ、ここ、座ってもいい？", "もちろん。どうぞ。", "ありがとう。よろしくね。"]),
+    ("station", "podcast", ["駅で友達を待っています。", "電車が少し遅れています。", "もうすぐ着くと思います。"]),
+    ("ocha", "variety", ["冷たいお茶が飲みたいですね。", "どちらが好きですか。"]),
+    ("rouka", "drama", ["授業が終わったら、映画に行かない？", "いいね。何時に会う？"]),
+    ("torii", "news", ["昨日、古い神社でお祭りがありました。", "町の人がたくさん集まりました。"]),
+    ("taihen", "podcast", ["宿題が多くて、大変です。", "でも、毎日少しずつ勉強しています。"]),
+    ("kawa", "music", ["川のそばを歩いて、", "君の歌を思い出す。"]),
+    ("souji", "lesson", ["日曜日は部屋を掃除します。", "窓も開けましょう。"]),
+    ("haru", "vlog", ["駅の桜がきれいに咲きました。", "来週は友達と見に来ます。"]),
+]
+
+
+def company(conn, url: str) -> None:
+    """Who else is there, written over what the last restore left: see
+    WHO ELSE IS THERE, above."""
+    os.environ["DATABASE_URL"] = url
+    from study import duel_elo, duel_paper, duels
+    from study.analysis import LOCAL_REV, analyze_local
+    from study.line_cut import CUT_REV
+
+    now = datetime.now(timezone.utc)
+    rng = random.Random(7)
+    clock = {"now": now}
+    duels._now = lambda: clock["now"]
+    with conn.cursor() as cur:
+        for table in ("pvp_duels", "pvp_ratings", "pvp_friends", "video_library", "video_sessions"):
+            cur.execute(f"DELETE FROM {table}")
+        cur.execute("DELETE FROM credit_ledger WHERE starts_with(user_id, %s)", (RIVAL,))
+        cur.execute("DELETE FROM xp_ledger WHERE starts_with(user_id, %s)", (RIVAL,))
+        cur.execute("DELETE FROM user_profiles WHERE starts_with(user_id, %s)", (RIVAL,))
+        for name, elo in RIVALS.items():
+            uid = RIVAL + name.lower()
+            cur.execute("INSERT INTO user_profiles (user_id, username, jlpt_level, goal_level, onboarded_at, credits_accrued_at) "
+                        "VALUES (%s, %s, 'N5', 'N4', %s, %s)", (uid, name, now, now))
+            cur.execute("INSERT INTO credit_ledger (user_id, delta, reason, ref) VALUES (%s, 100, 'adjust', 'footage')", (uid,))
+            cur.execute("INSERT INTO pvp_ratings (user_id, rating, games, wins, losses, peak, placed_level, placed_at) "
+                        "VALUES (%s, %s, 18, 10, 8, %s, 'N5', %s)", (uid, elo, elo + 24, now))
+        duel_elo.start(cur, USER, "N5")
+        cur.execute("SELECT COALESCE(MAX(id), 0) FROM credit_ledger")
+        fares = cur.fetchone()[0]
+
+    def sprint(who: str, duel_id: int, sure: float) -> None:
+        run = duels.run(duels.start, who, duel_id)
+        with conn.cursor() as cur:
+            items = duels._paper(cur, duel_id)["items"]
+        for n, item in enumerate(items):
+            with conn.cursor() as cur:
+                cur.execute("SELECT served_at, finished_at FROM pvp_entries WHERE duel_id = %s AND user_id = %s", (duel_id, who))
+                served, finished = cur.fetchone()
+            if finished:
+                break
+            clock["now"] = served + timedelta(milliseconds=rng.randint(1700, 4600))
+            wrong = rng.choice([i for i in range(len(item["choices"])) if i != item["answer"]])
+            if duels.run(duels.answer, who, duel_id, n, item["answer"] if rng.random() < sure else wrong).get("over"):
+                break
+        clock["now"] = max(clock["now"], datetime.fromisoformat(run["endsAt"])) + timedelta(seconds=5)
+
+    def deal(who: str, seed: int) -> int:
+        with conn.cursor() as cur:
+            mix = duel_paper.mix_of(duels._elo_of(cur, who))
+            paper = duel_paper.build_paper(seed, mix=mix)
+            at = clock["now"]
+            duel_id = duels._insert_duel(cur, "ranked", "async", paper["level"], seed, paper, at, at + duels.WAIT)
+            duels._seat(cur, duel_id, who, "challenger", at)
+        return duel_id
+
+    for k, (name, days, mine, theirs) in enumerate(MET):
+        clock["now"] = now - timedelta(days=days, hours=3)
+        who = RIVAL + name.lower()
+        duel_id = deal(who, 100 + k)
+        sprint(who, duel_id, theirs)
+        with conn.cursor() as cur:
+            duels._seat(cur, duel_id, USER, "opponent", clock["now"])
+        sprint(USER, duel_id, mine)
+    clock["now"] = now - timedelta(hours=2)
+    who = RIVAL + WAITING[0].lower()
+    sprint(who, deal(who, WAITING_SEED), WAITING[1])
+
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM credit_ledger WHERE user_id = %s AND id > %s", (USER, fares))
+        cur.execute("DELETE FROM xp_ledger WHERE user_id = %s AND source = 'duel'", (USER,))
+        for k, (picture, kind, lines) in enumerate(VIDEOS):
+            sentences = [{**analyze_local(line), "cue_start": 4.0 * i + 1, "cue_end": 4.0 * i + 4.6,
+                          "local_rev": LOCAL_REV, "cut_rev": CUT_REV} for i, line in enumerate(lines)]
+            cur.execute("INSERT INTO video_library (video_id, category, sentences, line_count, first_line, created_at) "
+                        "VALUES (%s, %s, %s, %s, %s, %s)",
+                        (picture.rjust(11, "_"), kind, json.dumps(sentences, ensure_ascii=False), len(lines), lines[0],
+                         now - timedelta(hours=7 * k + 1)))
+        print(f"Rivals: {len(RIVALS)}, sprints: {len(MET)}, one waiting; library: {len(VIDEOS)} videos.")
+
+
 def restore(url: str) -> None:
     if not DUMP.exists():
         sys.exit(f"Nothing kept yet: run --seed --yes first ({DUMP}).")
@@ -260,6 +385,7 @@ def restore(url: str) -> None:
     if days:
         shift(conn, days=days, types="'date'")
     told(conn)
+    company(conn, url)
     print(f"Restored, moved on by {since}.")
 
 

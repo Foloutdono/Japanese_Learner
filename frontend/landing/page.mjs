@@ -16,7 +16,7 @@ import {
   PRESENTATION, CLIPS, DREAM_CLIPS, RHYTHMS, DEFAULT_RHYTHM, sessionKey, LANG_NAMES,
 } from './config.mjs'
 import { LEVELS, EXAM_N5, arrivals, spanOf, kanjiStrokes } from './content.mjs'
-import { STRINGS, CARDS, TOKENS, EXAM_OPTIONS } from './strings.mjs'
+import { STRINGS, CARDS, TOKENS, EXAM_OPTIONS, REPLIES, DUEL, CROSSWORD, SHELF } from './strings.mjs'
 import { PAGE_GLYPHS } from './fonts/glyphs.mjs'
 import { CHARTS, paths } from '../reference/config.mjs'
 import { STRINGS as REFERENCE } from '../reference/strings.mjs'
@@ -44,6 +44,8 @@ const holdJa = s => String(s).replace(/〜(?=[\u3040-\u30ff\u4e00-\u9fff])/g, '�
 // The four-button bar's qualities, worst first: each key wears its
 // quality's ink (.q1, .q2 …), as the app's bar does: Easy blue, Correct plain.
 const BAR_QUALITIES = [...RATING_SCALES.simple.qualities].reverse()
+// Today has the dictionary's gold; the duels and the games, no line of
+// their own, the page's --line-play (landing.css, dream.css).
 const pigment = line => `var(--line-${line === 'today' ? 'jisho' : line})`
 
 export function mark(size, cls = '') {
@@ -393,6 +395,7 @@ function mockScreen(t, clip, on) {
   const button = label => `<span class="mock__btn">${esc(label)}</span>`
   const card = (inner, stage, progress) => `<div class="mk-card"><span class="qcard__stage st-${stage}">${esc(t.method.stages[stage])}</span>${inner}`
     + `<span class="qcard__band"><i style="width:${progress * 100}%"></i></span></div>`
+  const choices = (list, cls = '') => `<span class="mk-choices ${cls}" lang="ja">${list.map((c, k) => `<b class="${k === 0 ? 'is-right' : ''}">${c}</b>`).join('')}</span>`
   const screens = {
     aujourdhui: () => {
       const lanes = [['kana', 8], ['vocab', 18], ['kanji', 10], ['grammar', 6]]
@@ -425,6 +428,9 @@ function mockScreen(t, clip, on) {
       `<div class="mk-read"><span class="mk-read__jp" lang="ja">駅で友達を待っています。</span><span class="capxs">${ty(M.field)}</span>`
       + `<span class="mk-field"><span class="mk-field__typed">${esc(M.typed)}</span></span></div>`,
       button(M.check)],
+    conversation: () => [bar('2 / 6'),
+      '<div class="mk-talk" lang="ja"><b>いらっしゃいませ。お一人ですか。</b><b class="is-me">はい、一人です。</b><b>カウンターでもいいですか。</b></div>',
+      choices(REPLIES, 'mk-choices--said')],
     analyseur: () => [bar(''),
       `<div class="mk-anl"><span class="mk-video" aria-hidden="true"><i></i></span><span class="mk-sub" lang="ja">${TOKENS.map(w => `<b class="${w.gram ? 'is-gram' : ''}">${w.surface}</b>`).join('')}。</span>`
       + `<ol class="mk-points">${t.tools.points.map(([pt, g], k) => `<li><span class="num">${k + 1}</span><b lang="ja">${pt}</b><span>${ty(g)}</span></li>`).join('')}</ol></div>`,
@@ -433,6 +439,24 @@ function mockScreen(t, clip, on) {
       `<div class="mk-exam"><span class="mk-exam__q" lang="ja">この <u>駅</u> は とても 大きいです。</span>`
       + `<span class="mk-exam__opts" lang="ja">${EXAM_OPTIONS.map((o, k) => `<b class="${k === 0 ? 'is-right' : ''}"><i>${k + 1}</i>${o}</b>`).join('')}</span></div>`,
       `<span class="mk-progress"><span class="capxs">${ty(M.question(1, EXAM_N5.questions))}</span><span class="mk-progress__bar"><i></i></span></span>`],
+    bibliotheque: () => [bar(''),
+      `<div class="mk-shelf" lang="ja">${SHELF.map(([g, title, l]) => `<span class="mk-shelf__item" style="--c:${pigment(l)}"><span class="mk-video"><b class="serif">${g}</b></span><span>${title}</span></span>`).join('')}</div>`, ''],
+    duels: () => [bar('1:50'),
+      `<div class="mk-duel">${[['Ren', 244, .3], [M.you, 850, .68]].map(([who, points, at], k) =>
+        `<span class="mk-track${k ? ' is-me' : ''}" style="--at:${at}"><span>${esc(who)}</span><b class="fig">${points}</b><i></i></span>`).join('')}`
+      + `<span class="mk-duel__ask"><span class="mk-duel__combo fig">${M.combo}</span><b class="serif" lang="ja">${DUEL.kanji}</b></span></div>`,
+      choices(DUEL.choices)],
+    jeux: () => {
+      const cells = new Map()
+      CROSSWORD.forEach(([word, row, col, across], w) => [...word].forEach((kana, k) => {
+        const here = w === CROSSWORD.length - 1
+        const at = `${row + (across ? 0 : k) + 1} / ${col + (across ? k : 0) + 1}`
+        if (!cells.has(at)) cells.set(at, here ? `<b class="is-here" style="grid-area:${at};--k:${k}"><i>${kana}</i></b>` : `<b style="grid-area:${at}">${kana}</b>`)
+      }))
+      return [bar(`4 / ${CROSSWORD.length}`),
+        `<div class="mk-cross" lang="ja">${[...cells.values()].join('')}</div>`,
+        `<span class="mk-clue"><b>${ty(M.clue)}</b><small>${ty(M.squares([...CROSSWORD.at(-1)[0]].length))}</small></span>`]
+    },
   }
   const [head, body, foot] = screens[clip.id]()
   return `<div class="mock" data-mock="${clip.id}" style="--c:${pigment(clip.line)}"${on ? '' : ' hidden'}>${head}<div class="mock__body">${body}</div><div class="mock__foot">${foot}</div></div>`

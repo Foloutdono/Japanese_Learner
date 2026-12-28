@@ -2089,7 +2089,7 @@ npm run build:native  # the Capacitor bundle (dist-native/, reads .env.native)
 npm run icons     # rasterise brand/*.svg and regenerate the icon set in public/ (the mark: scripts/build-mark.py)
 npm run landing   # the landing page (plan 167): public/landing/, sitemap.xml, robots.txt
 npm run landing:og  # its three share cards, rendered in Chromium
-npm run landing:footage  # its sixteen feature clips, filmed on a seeded learner (plan 283)
+npm run landing:footage  # its feature clips, filmed on a seeded learner (plan 283)
 npm run landing:stills   # the same screens photographed in Dream lake, by language and hour (plan 360)
 python3 scripts/today-print/build.py  # Today's print of the hour (plan 205; numpy, Pillow)
 python3 scripts/ambiance/build.py     # the ambiance of the hour (plan 219; numpy, ffmpeg)
@@ -2132,7 +2132,8 @@ built into `public/landing/` and committed, like `public/privacy.html`):
 none of the app's CSS rules or guards apply to it, so it copies the
 tokens it uses (`landing/tokens.mjs`, held equal to `index.css` by
 `src/landing.test.js`). **After a change under `frontend/landing/`, to a
-deck it counts, or to the sound palette (`src/lib/audio/recipes.js`, the
+deck it counts, to the conversation bank (its scenes are counted), or to the
+sound palette (`src/lib/audio/recipes.js`, the
 trims in `settings.js`), run `npm run landing`**: the same test fails on a
 committed page, or demos' `voices.js`, that differs from what the build
 writes. It opens in Dream lake (plan 360, `landing/dream.css`), the station

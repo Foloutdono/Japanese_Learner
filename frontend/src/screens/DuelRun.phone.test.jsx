@@ -177,6 +177,22 @@ describe('a duel’s run', () => {
     expect(apiJson.mock.calls.filter(([p]) => p.endsWith('/answer'))).toHaveLength(1)
   })
 
+  it('writes its head in the race’s own ink by day, in Dream lake (the sky’s navy sank into the crimson)', async () => {
+    const root = document.documentElement
+    const before = { skin: root.dataset.skin, theme: root.dataset.theme }
+    Object.assign(root.dataset, { skin: 'dream', theme: 'light' })
+    try {
+      serve()
+      const el = await stage()
+      await expect.poll(() => el.querySelector('.pvp-run--race .stage__where-latin')).toBeTruthy()
+      const ink = q => getComputedStyle(el.querySelector(q)).color
+      expect(ink('.stage__where-latin')).toBe('rgb(255, 247, 238)')
+      expect(ink('.stage__leave')).toBe('rgb(255, 247, 238)')
+    } finally {
+      for (const [k, v] of Object.entries(before)) if (v == null) delete root.dataset[k]; else root.dataset[k] = v
+    }
+  })
+
   it('keeps the verdict’s ink on the tile still under the finger', async () => {
     // A touched tile keeps :hover until the next touch, a clicked one while
     // the pointer rests on it, and .exam-tile:hover is two classes: the

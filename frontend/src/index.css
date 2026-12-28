@@ -39609,6 +39609,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --text-secondary: #ffdcc6;
   --text-on-panel: #fff7ee;
   --text-on-panel-soft: #ffdcc6;
+  --sky-ink: #fff7ee;
+  --sky-ink-soft: #ffdcc6;
+  --sky-line: rgba(255, 214, 180, 0.32);
   --chrome-edge: rgba(255, 200, 160, 0.45);
   --accent2: #ffb84d;
   --sel-line: #b4ee3e;

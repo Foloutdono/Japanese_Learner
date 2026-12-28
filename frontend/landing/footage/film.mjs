@@ -3,7 +3,8 @@
 //                               [--dream [--lang=fr] [--theme=dark]]
 //
 //   scene      aujourdhui kana vocabulaire kanji grammaire pratique
-//              analyseur examen (all eight by default): config.mjs's CLIPS
+//              conversation analyseur bibliotheque examen duels jeux
+//              (all by default): config.mjs's CLIPS
 //   --phone    the phone's clips only (1080×2340); --desk, the desk's (1440×900)
 //   --look     film nothing: a screenshot at each of the scene's looks, in
 //              out/looks/, and what can be pressed there, to write a scene
