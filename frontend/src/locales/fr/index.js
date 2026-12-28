@@ -3093,9 +3093,11 @@ const onboarding = {
   practiceMission: 'Mission du jour',
   // A platform's name on its leaf, one word where it can be: a closed leaf
   // is a hundred pixels wide.
+  // The soft hyphen is where a leaf's name breaks when the leaf is too
+  // thin for it (the desk at its narrowest).
   practiceLeaf: {
-    reading: 'Lecture', comprehension: 'Compréhension', dictation: 'Dictée', translation: 'Traduction',
-    composition: 'Rédaction', conversation: 'Conversation', drill: 'Cahier', exam: 'Examen',
+    reading: 'Lecture', comprehension: 'Compré\u00ADhension', dictation: 'Dictée', translation: 'Traduction',
+    composition: 'Rédaction', conversation: 'Conver\u00ADsation', drill: 'Cahier', exam: 'Examen',
   },
   practiceLeafSay: {
     reading: 'Une phrase, lue avant que le chrono ne la couvre',

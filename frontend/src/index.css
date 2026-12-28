@@ -9400,7 +9400,7 @@ textarea:focus-visible {
 /* A glyph before the word (the analyser's three sources, plan 136). */
 .seg__opt-icon { flex: none; align-self: center; }
 /* The board's tabs (.bz__head): the segment with no box, no wash. */
-.bz__seg { border: 0; border-radius: 0; background: transparent; }
+.bz__seg { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .bz__seg .seg__opt { border-left: 0; }
 
 @media (max-width: 560px) {
@@ -31259,6 +31259,7 @@ button.brd-stn { cursor: pointer; }
   padding: var(--sp-4) 0 var(--sp-2);
   background: transparent;
   border: 0;
+  box-shadow: none;
 }
 .anl-m__subs .anl-subs__line .tok {
   /* At display size the state's rule is drawn heavier, as the drawing
@@ -31429,6 +31430,7 @@ button.brd-stn { cursor: pointer; }
   padding: 0;
   background: transparent;
   border: 0;
+  box-shadow: none;
 }
 .anl-lyrics .anl-subs__line .tok { color: var(--text-on-panel); }
 .anl-lyrics .anl-subs__line .tok--particle { color: var(--text-on-panel-soft); }
@@ -38793,6 +38795,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   --text-on-panel: #0a2250;
   --text-on-panel-soft: #2c4a78;
   --key-ink: #0a2250;
+  --on-ink: #fff;
+  --on-danger: #fff;
 }
 /* The analyser's line, on a phone: its own lit screen, over the keys. */
 :root[data-skin="dream"] .anl-m__subs {
@@ -40394,9 +40398,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   }
   .prc-leaf__door::after { content: ''; position: absolute; inset: 0; }
   .prc-leaf__door:hover { filter: none; }
-  @container leaf (max-width: 120px) { .prc-leaf__door { font-size: var(--fs-sm); } }
-  @container leaf (max-width: 108px) { .prc-leaf__door { font-size: var(--fs-caption); } }
-  @container leaf (max-width: 90px) { .prc-leaf__door { padding: 0; } }
+  /* The longest name (Comprehension) keeps clear of the frame: a step down
+     before it touches, and at the last step it may break where its soft
+     hyphen is (locales, practiceLeaf), on the slot's second line. */
+  @container leaf (max-width: 137px) { .prc-leaf__door { font-size: var(--fs-sm); } }
+  @container leaf (max-width: 121px) { .prc-leaf__door { font-size: var(--fs-caption); } }
 
   /* The open leaf: a whole ground, darkest where words are read. */
   .prc-leaf--open { align-items: stretch; padding: 0 var(--sp-8) 0; }
@@ -40732,6 +40738,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     align-self: flex-start;
     margin: calc(var(--byobu-z) + var(--sp-7)) 0 0 var(--sp-6);
     padding: var(--sp-4) var(--sp-3);
+    /* Its two characters' height from the first frame: a face still on its
+       way may have no vertical metrics, and the slip shrank under them. */
+    min-height: calc(2em + 2 * var(--sp-4));
     writing-mode: vertical-rl;
     background: var(--byobu-slip);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
@@ -41716,11 +41725,6 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     border-block: 1px solid var(--surface-line);
   }
   .dk-cards:has(.card-row__tick) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) max-content; }
-  /* A deck whose cards carry no reading (a front and a back) has no column
-     for one: its two texts share the width. */
-  .dk-cards:not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
-  .dk-cards:has(.card-row__tick):not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) max-content; }
-  .dk-cards:not(:has(.dk-card__kana:not(:empty))) .dk-card__kana { display: none; }
   .dk-card {
     display: grid;
     grid-column: 1 / -1;
@@ -41780,6 +41784,11 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .dk-cards--stacked .dk-card__kana { grid-area: 2 / -4; }
   .dk-cards--stacked .dk-card__gloss { grid-area: 1 / -3 / span 2; }
   .dk-cards--stacked .dk-card__state { grid-area: 1 / -2 / span 2; }
+  /* A deck whose cards carry no reading (a front and a back) has no column
+     for one: its two texts share the width. */
+  .dk-cards:not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .dk-cards:has(.card-row__tick):not(:has(.dk-card__kana:not(:empty))) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) max-content; }
+  .dk-cards:not(:has(.dk-card__kana:not(:empty))) .dk-card__kana { display: none; }
   .dk-all {
     align-self: flex-start;
     margin-block-start: calc(var(--sp-3) - var(--sp-6));
@@ -46292,8 +46301,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     grid-area: slab;
     flex-direction: column;
     padding-top: var(--sp-4);
-    background: var(--bg-panel);
+    background: var(--door-ground, var(--bg-panel));
     border-radius: var(--r-panel);
+    box-shadow: var(--door-shade, none);
     overflow: hidden;
   }
   /* The picture edge to edge on the sumi's top (plan 242): no arrows
@@ -46443,6 +46453,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     padding: 0;
     background: transparent;
     border: 0;
+    box-shadow: none;
   }
   .anl-subs__line .tok {
     padding: 0 var(--sp-1);
@@ -47589,7 +47600,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     .desk-head { min-height: var(--sp-7); }
     .desk-head__name { font-size: var(--fs-heading); }
     .byobu { --byobu-z: var(--sp-4); }
-    .byobu__slip { margin-top: calc(var(--byobu-z) + var(--sp-4)); padding: var(--sp-3) var(--sp-2); font-size: var(--fs-lead); }
+    .byobu__slip { min-height: calc(2em + 2 * var(--sp-3)); margin-top: calc(var(--byobu-z) + var(--sp-4)); padding: var(--sp-3) var(--sp-2); font-size: var(--fs-lead); }
     .lrn-leaf { --byobu-foot: 270px; --lrn-row: var(--sp-6); }
     .lrn-leaf__name { font-size: var(--fs-title); }
     .lrn-leaf__foot { padding-block-end: calc(var(--byobu-z) + var(--sp-3)); }
@@ -48042,6 +48053,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     margin: 0;
     padding: 0;
     background: none;
+    box-shadow: none;
   }
   .gl-tile {
     background: var(--surface);
@@ -48071,11 +48083,12 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .gl-tiles, .gl-tiles--mid, .gl-tiles--long { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
   .gl-tiles--long .gl-tile__t { font-size: var(--fs-sm); line-height: 1.3; overflow-wrap: anywhere; }
 
-  /* The short desk (plan 169): every piece a rung closer, and the answer
-     sheet gives way once the answer is in: the opened page says it, and
-     keeps the point's walk whole. */
+  /* The answer sheet gives way once the answer is in: the opened page says
+     it (right, or the trap by its name), and keeps the point's walk whole. */
+  .gl-dock--done { display: none; }
+
+  /* The short desk (plan 169): every piece a rung closer. */
   @media (max-height: 799px) {
-    .gl-dock--done { display: none; }
     .gl-sent { line-height: 1.6; }
     .gl-front, .gl-back { padding-block: var(--sp-3); gap: var(--sp-3); }
     .gl-tiles { --gl-tile-h: calc(var(--sp-8) - var(--sp-3)); }
@@ -48816,7 +48829,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .desk-choice--wrong .desk-choice__o {
     background: var(--danger);
     border-color: var(--danger);
-    color: var(--text-on-panel);
+    color: var(--on-danger);
   }
   .desk-choice--right .desk-choice__tag { color: color-mix(in srgb, var(--success) 60%, var(--text-primary)); }
   .desk-choice--wrong .desk-choice__tag { color: color-mix(in srgb, var(--danger) 45%, var(--text-primary)); }
@@ -49562,6 +49575,8 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.55) 40%, rgba(255, 255, 255, 0)) 50% 2px / calc(100% - 24px) 10px no-repeat, var(--dream-frame);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -14px 26px rgba(80, 180, 255, 0.16), 0 12px 28px rgba(1, 6, 34, 0.42);
   }
+  /* By day the glass is milk, and what stands on it is in ink. */
+  :root[data-skin="dream"][data-theme="light"] .anl-slab { --text-on-panel: #0a2250; --text-on-panel-soft: #34547f; }
   :root[data-skin="dream"] .desk-book > :is(.desk-book__head, .desk-book__foot) { border: 0; }
   :root[data-skin="dream"] .desk-book > .desk-book__body.skn-lit,
   :root[data-skin="dream"] .anl-subs__stage.skn-lit {
@@ -49577,14 +49592,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   :root[data-skin="dream"] .desk-choice--on .desk-choice__o { border-color: var(--accent2); background: var(--accent2); color: #fff; }
   /* In the entry beside a card, that screen is let into the glass and
      the figures stand on the glass itself. */
-  :root[data-skin="dream"] .dict-entry--band .dict-form { gap: 0; background: none; }
+  :root[data-skin="dream"] .dict-entry--band .dict-form { gap: 0; background: none; box-shadow: none; }
   :root[data-skin="dream"] .dict-entry--band .dict-form :is(.record, .records__cell) { background: none; }
   :root[data-skin="dream"] .dict-entry--band .dict-form__sheet { margin: var(--sp-3); border-radius: var(--r-card); box-shadow: 0 0 0 1px #fff, inset 0 6px 18px rgba(20, 80, 150, 0.18); }
   /* An offer's two halves stand side by side in one frame. */
   :root[data-skin="dream"] .ofr { border-color: var(--dream-glass-line); }
   :root[data-skin="dream"] .ofr__body { margin-top: 0; padding-inline: var(--sp-6); border-top: 0; border-radius: 0; }
   /* The answers' keys stand on the ground as the card does. */
-  :root[data-skin="dream"] .gl-dock--desk { background: none; }
+  :root[data-skin="dream"] .gl-dock--desk { background: none; box-shadow: none; }
   /* A run without panels: its key stands on the ground, on no slab. */
   :root[data-skin="dream"] .screen > .stage > .stage__foot:not(.browse-nav) { background: none; }
   /* No screen's edge to run into here: the answers' bar is a slab. */

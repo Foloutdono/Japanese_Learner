@@ -108,7 +108,7 @@ describe('the desk section of index.css', () => {
       /^@keyframes desk-[a-z0-9-]+$/,
       // A leaf of the folding screen (plan 370): what a closed one prints,
       // which only its own width says: the window sets how many there are.
-      /^@container leaf \(max-width: (420|215|120|108|90)px\)$/,
+      /^@container leaf \(max-width: (420|215|137|121)px\)$/,
       // Dream lake's ground runs on under the page's scrollbar (plan 360),
       // drawn by the browsers that let a page draw its track: only they can say.
       /^@supports selector\(::-webkit-scrollbar\)$/,
