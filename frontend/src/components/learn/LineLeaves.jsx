@@ -4,6 +4,7 @@ import { playUi } from '../../lib/audio'
 import { board } from '../../stores/boarding'
 import { useBasics } from '../../stores/basics'
 import { useListWalk, WALK_KEYS } from '../../hooks/useListWalk'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { deckItems, lineStops } from '../../domain/lineProgress'
 import { dueByDeck, laneTypeOf, runPathFor } from '../../domain/lanes'
 import { modeLabel } from '../../domain/studyModes'
@@ -94,7 +95,7 @@ export function LineLeaves({ lines, stats, today, stopOf, ride, basics, onOpen, 
 /** A line's stops, a row each: its name, its share, how many it holds.
  *  Learned in the line's ink, met and not yet learned in half of it; the
  *  stop the learner stands at in full ink, on a thicker bar. */
-function LineRows({ label, rows, here, guide, onPick }) {
+function LineRows({ label, rows, here, guide, shut = null, onPick }) {
   const onWalk = useListWalk(true)
   const at = Math.max(0, rows.findIndex(r => r.key === here))
   return (
@@ -106,7 +107,7 @@ function LineRows({ label, rows, here, guide, onPick }) {
           className={`lrn-row${row.key === here ? ' lrn-row--here' : ''}`}
           aria-current={row.key === here ? 'location' : undefined}
           tabIndex={i === at ? 0 : -1}
-          onClick={() => onPick(row.key)}
+          {...shutProps(shut, () => onPick(row.key))}
         >
           <span className="lrn-row__name" lang={row.jp ? 'ja' : undefined}>{row.label}</span>
           <span className="desk-line__bar" aria-hidden="true">
@@ -125,6 +126,7 @@ const share = (n, total) => `${total > 0 ? Math.round(Math.min(1, n / total) * 1
 function LeafGo({ source, today, ride, start, onRide }) {
   const { t } = useLang()
   const navigate = useNavigate()
+  const doors = useDoors()
   const due = today?.by_source?.[source] ?? 0
   const lanes = today?.lanes ?? []
   const mine = lanes.some(l => laneTypeOf(l) === source)
@@ -136,7 +138,7 @@ function LeafGo({ source, today, ride, start, onRide }) {
   return (
     <div className="lrn-leaf__go">
       {ride && (
-        <button type="button" className="btn-primary lrn-go" onClick={() => onRide(ride.path)}
+        <button type="button" className="btn-primary lrn-go" {...shutProps(doors(ride.path), () => onRide(ride.path))}
           aria-label={`${t.practiceResume}: ${ride.stop}, ${modeLabel(t, ride.mode)}`} title={modeLabel(t, ride.mode)}>
           {t.practiceResume}
         </button>
@@ -160,22 +162,24 @@ function BasicsLeaf({ at, index, section, course, onOpen }) {
   const first = Math.max(0, Math.min(course.unit - 2, units.length - UNITS_SHOWN))
   const shown = units.slice(first, first + UNITS_SHOWN)
   const to = `/learn/basics/${course.id}`
+  const shut = useDoors()(to)
   return (
     <Leaf at={at} index={index} className="lrn-leaf" style={{ '--line-color': section.color }} aria-labelledby="leaf-basics">
       <LeafSlip>{section.icon}</LeafSlip>
       <div className="lrn-leaf__foot">
         <h2 className="lrn-leaf__name" id="leaf-basics">
-          <button type="button" className="lrn-leaf__door" onClick={() => onOpen(to)}>{section.title}</button>
+          <button type="button" className="lrn-leaf__door" {...shutProps(shut, () => onOpen(to))}>{section.title}</button>
         </h2>
         <p className="lrn-leaf__at">{t.basicsUnit(course.unit, course.of)}</p>
         <LineRows
           label={section.title}
           rows={shown.map(u => ({ key: u.id, label: u.jp, jp: true, started: u.met, learned: u.met, total: u.total }))}
           here={course.id}
+          shut={shut}
           onPick={id => onOpen(`/learn/basics/${id}`)}
         />
         <div className="lrn-leaf__go">
-          <button type="button" className="btn-primary lrn-go" onClick={() => onOpen(to)}>{t.practiceResume}</button>
+          <button type="button" className="btn-primary lrn-go" {...shutProps(shut, () => onOpen(to))}>{t.practiceResume}</button>
         </div>
       </div>
     </Leaf>
@@ -194,26 +198,28 @@ export function DecksLine({ decks, today }) {
   // day is about.
   const shown = [...all].sort((a, b) => (due.get(String(b.id)) ?? 0) - (due.get(String(a.id)) ?? 0)).slice(0, DECKS_SHOWN)
   const click = () => playUi('click-mode-selection')
+  const doors = useDoors()
+  const mine = shutProps(doors('/learn/decks'), click)
   return (
     <footer className="lrn-decks">
       <section className="lrn-decks__part" aria-labelledby="lrn-decks-mine" data-guide="learn.shelf">
         <h2 className="lrn-decks__name" id="lrn-decks-mine">
-          <Link to="/learn/decks" onClick={click}>{t.decksTitle}</Link>
+          <Link to="/learn/decks" {...mine}>{t.decksTitle}</Link>
         </h2>
         {decks && all.length === 0 && <span className="lrn-decks__say">{t.learnNoDecks}</span>}
         {shown.map(deck => {
           const n = due.get(String(deck.id)) ?? 0
           return (
-            <Link key={deck.id} className="lrn-deck" to={`/learn/decks/${deck.id}`} state={{ deck }} onClick={click}>
+            <Link key={deck.id} className="lrn-deck" to={`/learn/decks/${deck.id}`} state={{ deck }} {...mine}>
               <span className="lrn-deck__name">{deck.name}</span>
               {n > 0 && <span className="lrn-deck__due"><b>{n}</b> {t.dueUnit}</span>}
             </Link>
           )
         })}
         {all.length > shown.length
-          ? <Link className="gate-link" to="/learn/decks" onClick={click}>{t.learnAllDecks(all.length)}<ChevronIcon direction="right" size={16} /></Link>
+          ? <Link className="gate-link" to="/learn/decks" {...mine}>{t.learnAllDecks(all.length)}<ChevronIcon direction="right" size={16} /></Link>
           : decks && (
-            <button type="button" className="gate-link" onClick={() => { click(); navigate('/learn/decks', { state: { create: true } }) }}>
+            <button type="button" className="gate-link" {...shutProps(doors('/learn/decks'), () => { click(); navigate('/learn/decks', { state: { create: true } }) })}>
               {t.newDeck}<ChevronIcon direction="right" size={16} />
             </button>
           )}
@@ -221,7 +227,7 @@ export function DecksLine({ decks, today }) {
       <section className="lrn-decks__part" aria-labelledby="lrn-decks-library" data-guide="learn.library">
         <h2 className="lrn-decks__name" id="lrn-decks-library">{t.library}</h2>
         <span className="lrn-decks__say">{t.learnLibrarySay}</span>
-        <Link className="gate-link" to="/learn/decks/library" onClick={click}>{t.libraryBrowse}<ChevronIcon direction="right" size={16} /></Link>
+        <Link className="gate-link" to="/learn/decks/library" {...shutProps(doors('/learn/decks/library'), click)}>{t.libraryBrowse}<ChevronIcon direction="right" size={16} /></Link>
       </section>
     </footer>
   )

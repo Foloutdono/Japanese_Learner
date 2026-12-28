@@ -124,7 +124,7 @@ export default function KanjiScreen({ session }) {
         title={t.kanjiTitle}
         aside={<Leave to={'/learn'}>{t.tabLearn}</Leave>}
       >
-        <ModeSelector modes={SOURCES} onSelect={key => navigate(`${BASE}/${key}`)} />
+        <ModeSelector at={BASE} modes={SOURCES} onSelect={key => navigate(`${BASE}/${key}`)} />
       </SelectionScreen>
     )
   }
@@ -247,7 +247,7 @@ export default function KanjiScreen({ session }) {
               familyOpen={browsing}
               onBrowse={() => swap(browsing ? {} : { family: '1' })}
               onLoaded={setLesson}
-              platforms={<ModeSelector modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />}
+              platforms={<ModeSelector at={pathname} modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />}
             />
           </StationSplit>
         </SelectionScreen>
@@ -271,7 +271,7 @@ export default function KanjiScreen({ session }) {
           browse={browsing}
           onBrowse={() => swap({ family: '1' })}
           onLoaded={setLesson}
-          platforms={<ModeSelector modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />}
+          platforms={<ModeSelector at={pathname} modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />}
         />
       </SelectionScreen>
     )
@@ -302,6 +302,7 @@ export default function KanjiScreen({ session }) {
           line={<LevelSelector source="kanji" selected={level} linkTo={lvl => `${BASE}/${lvl}`} across />}
         >
           <LinePlatforms
+            at={pathname}
             source="kanji"
             deck={level}
             card={samples?.[level]?.card}
@@ -337,7 +338,7 @@ export default function KanjiScreen({ session }) {
             />
           )}
         >
-          <ModeSelector modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+          <ModeSelector at={pathname} modes={figured} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
         </StationSplit>
       </SelectionScreen>
     )
@@ -349,7 +350,7 @@ export default function KanjiScreen({ session }) {
       sub={sub}
       aside={<Leave to={back}>{byLevel ? t.leaveLevels : t.leaveTiers}</Leave>}
     >
-      <ModeSelector modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
+      <ModeSelector at={pathname} modes={modes} onSelect={m => (m === FAST_REVIEW ? run(m) : board(() => run(m)))} />
     </SelectionScreen>
   )
 }

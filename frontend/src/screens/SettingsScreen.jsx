@@ -14,6 +14,7 @@ import { ReviewsPage } from '../components/settings/ReviewsPage'
 import { HourPage } from '../components/settings/HourPage'
 import { LinesPage } from '../components/settings/LinesPage'
 import { DisplayPage } from '../components/settings/DisplayPage'
+import { OfflinePage } from '../components/settings/OfflinePage'
 import { SoundPage } from '../components/settings/SoundPage'
 import { RatingPage } from '../components/settings/RatingPage'
 import { ReadingPacePage } from '../components/settings/ReadingPacePage'
@@ -52,6 +53,7 @@ const PAGES = {
   hour: HourPage,
   lines: LinesPage,
   display: DisplayPage,
+  offline: OfflinePage,
   sound: SoundPage,
   notifications: NotificationsPage,
   agenda: AgendaPage,

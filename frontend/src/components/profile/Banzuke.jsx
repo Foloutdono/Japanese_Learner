@@ -7,6 +7,7 @@ import { ChevronIcon } from '../ui/Icons'
 import { boardRows, moveOf } from '../../domain/banzuke'
 import { LearnerSheet } from './LearnerSheet'
 import { intlLocale } from '../../lib/locale'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 
 // ── The ranking (canvas ProfileInserts, plan 074) ─────────────
 // One list of rows: the rank in a roundel (gold, silver and bronze for
@@ -77,8 +78,9 @@ function GapTo({ me, t, lang }) {
 
 // The board's foot: the door to the whole of it.
 function WholeDoor({ t }) {
+  const doors = useDoors()
   return (
-    <Link to="/profile/banzuke" className="bz__whole">
+    <Link to="/profile/banzuke" className="bz__whole" {...shutProps(doors('/profile/banzuke'))}>
       <span>{t.bzWhole}</span>
       <ChevronIcon direction="right" size={15} />
     </Link>

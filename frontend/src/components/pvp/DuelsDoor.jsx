@@ -3,6 +3,7 @@ import { ChevronIcon } from '../ui/Icons'
 import { useDesk } from '../../hooks/useDesk'
 import { useDuels } from '../../stores/duels'
 import { intlLocale } from '../../lib/locale'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 
 export const DUELS_PATH = '/profile/duels'
 
@@ -15,6 +16,7 @@ export const DUELS_PATH = '/profile/duels'
 export function DuelsDoor({ t, lang, navigate }) {
   const desk = useDesk()
   const { data } = useDuels()
+  const shut = useDoors()(DUELS_PATH)
   const waiting = (data?.toPlay?.length ?? 0) + (data?.live?.length ?? 0)
   const elo = data?.rating?.elo ?? null
   return (
@@ -24,7 +26,7 @@ export function DuelsDoor({ t, lang, navigate }) {
         push
         className="record record--door"
         style={{ '--line-color': 'var(--pass-ink)' }}
-        onClick={() => { if (!desk) navigate(DUELS_PATH) }}
+        {...shutProps(shut, () => { if (!desk) navigate(DUELS_PATH) })}
       >
         <span className="pf-line__id">
           <span className="pf-line__roundel" aria-hidden="true" lang="ja">対</span>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { apiFetch } from '../lib/api'
 import { xpThreshold } from '../domain/xpCurve'
+import { moveKept } from '../lib/device/kept'
 
 // ── Level/XP summary, shared by the HUD's level roundel, the pass
 // and the settings ─────────────────────────────────────────────
@@ -203,6 +204,8 @@ export function applyXpGain({ amount }) {
   }
 
   setCache({ ...cache, xp, level, xpPrevLevel, xpForNext })
+  // What the next launch opens on with no connection (plan 374).
+  moveKept('/api/profile', cache)
   return { leveledUp, newLevel: level }
 }
 
@@ -221,4 +224,5 @@ export function applyLearnRide(ride) {
 export function applyStreak(streak) {
   if (!cache || !(streak > 0) || cache.streak === streak) return
   setCache({ ...cache, streak, streakLongest: Math.max(cache.streakLongest ?? 0, streak) })
+  moveKept('/api/profile', cache)
 }

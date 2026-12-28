@@ -20,6 +20,8 @@ vi.mock('./api', async () => {
   return { ApiError, apiJson }
 })
 vi.mock('./track', () => ({ track }))
+const reach = vi.hoisted(() => ({ out: false }))
+vi.mock('./reach', () => ({ isOut: () => reach.out }))
 
 // The node lane has no localStorage: a Map stands in for it.
 const disk = new Map()
@@ -33,7 +35,8 @@ const storage = {
 vi.stubGlobal('localStorage', storage)
 
 const {
-  deliver, flushOutbox, forgetOutbox, hasWaiting, ownOutbox, park, parkedPairs, KEEP_MS, MAX_PARKED, TRY_TIMEOUT_MS,
+  deliver, flushOutbox, forgetOutbox, hasBacklog, hasWaiting, ownOutbox, park, parkedPairs, parkedSince,
+  KEEP_MS, MAX_PARKED, TRY_TIMEOUT_MS,
 } = await import('./outbox')
 
 const AIKO = { access_token: 'a', user: { id: 'aiko' } }
@@ -56,6 +59,7 @@ beforeEach(() => {
   disk.clear()
   apiFetch.mockReset()
   track.mockReset()
+  reach.out = false
   ownOutbox('aiko')
 })
 afterEach(() => vi.useRealTimers())
@@ -126,20 +130,29 @@ describe('an answer just given', () => {
   })
 
   it('keeps the newest past the bound', async () => {
-    for (let i = 0; i < MAX_PARKED + 5; i += 1) {
-      vi.setSystemTime(Date.now() + 1000)
-      park('aiko', PATH, body(`c${i}`))
+    for (let i = 0; i < MAX_PARKED + 4; i += 1) {
+      disk.set(`tsuji.outbox:aiko:key${i}`, JSON.stringify({ path: PATH, body: body(`c${i}`), at: Date.now() + i }))
     }
+    vi.setSystemTime(Date.now() + MAX_PARKED + 10)
+    park('aiko', PATH, body('last'))
     expect(disk.size).toBe(MAX_PARKED)
     expect(parkedPairs()[0].card_id).toBe('c5')
+    expect(parkedPairs().at(-1).card_id).toBe('last')
+  })
+
+  it('waits at once when the server is known to be out of reach (plan 374)', async () => {
+    reach.out = true
+    expect((await give('a')).e).toBeTruthy()
+    expect(apiFetch).not.toHaveBeenCalled()
+    expect(disk.size).toBe(1)
   })
 })
 
 describe('the answers that wait', () => {
-  // Three answers given with no connection, a minute apart.
-  async function offline(session = AIKO) {
+  // Answers given with no connection, a minute apart.
+  async function offline(session = AIKO, ids = ['a', 'b', 'c']) {
     apiFetch.mockRejectedValue(new TypeError('offline'))
-    for (const id of ['a', 'b', 'c']) {
+    for (const id of ids) {
       await give(id, session)
       vi.setSystemTime(Date.now() + 60_000)
     }
@@ -149,23 +162,71 @@ describe('the answers that wait', () => {
   it('go oldest first, each with its own key and its own age, and are counted', async () => {
     await offline()
     apiFetch.mockResolvedValueOnce(ok({ already: true })).mockResolvedValue(ok({ credits: { balance: 3 } }))
-    expect(await flushOutbox(AIKO)).toEqual({ sent: 3, already: 1, dropped: 0, credits: { balance: 3 } })
+    expect(await flushOutbox(AIKO)).toEqual({ sent: 3, answers: 3, already: 1, dropped: 0, days: 0, credits: { balance: 3 } })
     const calls = [0, 1, 2].map(sent)
     expect(calls.map(c => c.body.card_id)).toEqual(['a', 'b', 'c'])
     expect(new Set(calls.map(c => c.key)).size).toBe(3)
     expect(calls[0].body.late_s).toBeGreaterThan(calls[1].body.late_s)
     expect(calls[2].body.late_s).toBeGreaterThanOrEqual(60)
     expect(disk.size).toBe(0)
-    expect(track).toHaveBeenCalledExactlyOnceWith('reviews_resent', { n: 3, already: 1, dropped: 0, mins: 3 })
+    expect(track).toHaveBeenCalledExactlyOnceWith('reviews_resent', { n: 3, already: 1, dropped: 0, days: 0, mins: 3 })
   })
 
   it('stop at the first that does not land, and say nothing of it', async () => {
-    await offline()
+    await offline(AIKO, ['a', 'b', 'c', 'd', 'e'])
     apiFetch.mockRejectedValue(new TypeError('still offline'))
     expect((await flushOutbox(AIKO)).sent).toBe(0)
-    expect(apiFetch).toHaveBeenCalledTimes(1)
-    expect(disk.size).toBe(3)
+    // The three that left together, and none after them.
+    expect(apiFetch).toHaveBeenCalledTimes(3)
+    expect(disk.size).toBe(5)
     expect(track).not.toHaveBeenCalled()
+  })
+
+  // Plan 374: a week of them goes up three at a time, and never out of an
+  // order that counts.
+  it('leave a few at a time: a card in its own order, a finished day after every answer before it', async () => {
+    await offline(AIKO, ['a', 'b', 'a', 'c'])
+    park('aiko', '/api/today/clear', {})
+    vi.setSystemTime(Date.now() + 60_000)
+    await offline(AIKO, ['d'])
+    const together = []
+    let now = []
+    apiFetch.mockImplementation(async (path, session, o) => {
+      now.push(JSON.parse(o.body).card_id ?? path)
+      await Promise.resolve()
+      if (now.length) { together.push(now); now = [] }
+      return ok()
+    })
+    const done = await flushOutbox(AIKO)
+    expect(together).toEqual([['a', 'b'], ['a', 'c'], ['/api/today/clear'], ['d']])
+    expect(done).toMatchObject({ sent: 6, answers: 5, days: 1 })
+    expect(parkedPairs()).toEqual([])
+  })
+
+  it('do not wait for ever behind one the server fails on', async () => {
+    await offline(AIKO, ['bad'])
+    apiFetch.mockResolvedValue({ status: 500 })
+    for (let i = 0; i < 4; i += 1) await flushOutbox(AIKO)
+    expect(disk.size).toBe(1)
+    await flushOutbox(AIKO)
+    expect(disk.size).toBe(0)
+    // A server that is only away is waited for as long as it takes.
+    await offline(AIKO, ['a'])
+    apiFetch.mockResolvedValue({ status: 502 })
+    for (let i = 0; i < 9; i += 1) await flushOutbox(AIKO)
+    expect(disk.size).toBe(1)
+  })
+
+  it('say that the server is behind once one is twenty seconds old', async () => {
+    park('aiko', PATH, body('a'))
+    expect(hasBacklog('aiko')).toBe(false)
+    vi.setSystemTime(Date.now() + 21_000)
+    expect(hasBacklog('aiko')).toBe(true)
+    expect(hasBacklog('ben')).toBe(false)
+    const at = Date.now()
+    vi.setSystemTime(at + 1000)
+    park('aiko', PATH, body('b'))
+    expect(parkedSince('aiko', at).map(e => e.body.card_id)).toEqual(['b'])
   })
 
   it('pass one that is refused', async () => {
@@ -175,7 +236,7 @@ describe('the answers that wait', () => {
     expect(disk.size).toBe(0)
   })
 
-  it('are let go past two days, the age the server stops believing', async () => {
+  it('are let go past two weeks, the age the server stops believing', async () => {
     await offline()
     vi.setSystemTime(Date.now() + KEEP_MS)
     expect(await flushOutbox(AIKO)).toMatchObject({ sent: 0, dropped: 3 })
@@ -201,17 +262,17 @@ describe('the answers that wait', () => {
   })
 
   it('never go under another learner', async () => {
-    await offline()
+    await offline(AIKO, ['a', 'b', 'c', 'd', 'e'])
     ownOutbox('ben')
     expect(hasWaiting('ben')).toBe(false)
     expect(parkedPairs()).toEqual([])
     await flushOutbox(BEN)
     expect(apiFetch).not.toHaveBeenCalled()
-    expect(disk.size).toBe(3)
+    expect(disk.size).toBe(5)
     // Nor does a resend go on once the learner has changed under it.
     apiFetch.mockImplementation(async () => { ownOutbox('ben'); return ok() })
     await flushOutbox(AIKO)
-    expect(apiFetch).toHaveBeenCalledTimes(1)
+    expect(apiFetch).toHaveBeenCalledTimes(3)
     expect(sent(0).session).toBe(AIKO)
     expect(disk.size).toBe(2)
   })

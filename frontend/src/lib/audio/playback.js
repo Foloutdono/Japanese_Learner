@@ -20,6 +20,8 @@ import { hasVoice, playVoice } from './voices'
 // this whenever the set is remade.
 export const KANA_REV = 'ritsu1'
 const KANA         = name   => `/sounds/kanas/${name}.mp3?v=${KANA_REV}`
+/** The address of a kana's clip, for the pack of the coming days (plan 374). */
+export const kanaClipPath = name => KANA(name)
 const SFX          = name   => `/sounds/sfx/${name}.mp3`
 const UI           = name   => `/sounds/ui/${name}.mp3`
 const ANNOUNCEMENT = name   => `/sounds/announcements/${name}.wav`

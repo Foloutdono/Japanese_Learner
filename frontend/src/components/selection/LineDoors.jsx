@@ -6,6 +6,7 @@ import { board } from '../../stores/boarding'
 import { deckItems } from '../../domain/lineProgress'
 import { offeredModes } from '../../domain/studyModes'
 import { useBoxWidth } from '../../hooks/useBoxWidth'
+import { shutProps, useDoors } from '../../hooks/useDoors'
 import { GateButton } from '../ui/GateButton'
 import LevelSelector from './LevelSelector'
 
@@ -43,6 +44,7 @@ export function LineDoors({ source, base }) {
     ?? levels.find(l => l.started > 0)
     ?? levels[0]
   const mode = offeredModes(source)[0]
+  const shut = useDoors()(`${base}/${lead.level}/${mode}`)
   const depart = () => board(() => navigate(`${base}/${lead.level}/${mode}`))
   return (
     <div ref={boxRef} className={`desk-linedoors${stacked ? ' desk-linedoors--stacked' : ''}`}>
@@ -50,7 +52,7 @@ export function LineDoors({ source, base }) {
         <LevelSelector source={source} linkTo={lvl => `${base}/${lvl}`} across captioned push />
       </nav>
       <div className="desk-linedoors__gate">
-        <GateButton label={`${lead.started > 0 ? t.sourcesResume : t.start} ${lead.level}`} onClick={depart} />
+        <GateButton label={`${lead.started > 0 ? t.sourcesResume : t.start} ${lead.level}`} {...shutProps(shut, depart)} />
         {lead.total > 0 && <span className="desk-source__num">{t.unseenNote(lead.total - lead.started)}</span>}
       </div>
     </div>

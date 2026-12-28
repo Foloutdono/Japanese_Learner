@@ -206,10 +206,11 @@ def _evict_if_over_cap(directory: str) -> None:
         logger.warning("Could not trim the grammar-audio store: %s", e)
 
 
-def clip_for(text: str, who: str, *, force: bool = False) -> str:
+def clip_for(text: str, who: str, *, force: bool = False, made_only: bool = False) -> str:
     """Path to the mp3 of `text` said by `who`, made if it is missing or
     an earlier voice made it. ValueError if the catalogue does not say
-    it; TTSFailed if it cannot be made."""
+    it, or, `made_only`, if it is not made yet (word_tts.clip_for);
+    TTSFailed if it cannot be made."""
     speaker = voice_of(text, who)
     if speaker is None:
         raise ValueError(f"not a line the tours say: {who} {text!r}")
@@ -218,6 +219,8 @@ def clip_for(text: str, who: str, *, force: bool = False) -> str:
     path = os.path.join(directory, clip_name(text, who))
     if not force and is_current(path):
         return path
+    if made_only:
+        raise ValueError(f"no clip made yet: {who} {text!r}")
     key = os.path.basename(path)
     with engine.place_in_line(), _lock_for(key):
         if not force and is_current(path):

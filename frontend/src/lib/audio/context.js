@@ -1,3 +1,5 @@
+import { fetchFile } from '../device/files'
+
 // ── AudioContext and buffer cache ─────────────────────────
 // One context for the whole app, created on the first real gesture —
 // not on the first *call*. Browsers refuse to start audio before a
@@ -170,7 +172,8 @@ const bufferCache = new Map()
 async function fetchAndDecode(path) {
   const context = getAudioContext()
   if (!context) return null
-  const response = await fetch(path)
+  // One packed for the days without a connection is on the device (plan 374).
+  const response = await fetchFile(path)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return context.decodeAudioData(await response.arrayBuffer())
 }

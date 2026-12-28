@@ -42,6 +42,7 @@ export function SoloGames() {
               section={{ path: `/practice/games/${game}`, title: g.names[game], color: 'var(--pass-ink)' }}
               className="plate--fold"
               popup="dialog"
+              door={gamePath(game, level)}
               meta={known && (
                 <span className="prc-record">
                   <b className="prc-record__grade">{level}</b> · {best != null ? g.best(bestLine(game, best, g)) : g.lines[game]}

@@ -107,7 +107,7 @@ GROUP BY 1 ORDER BY 2 DESC;
 -- title: Démarrage par plateforme
 -- display: table
 -- size: 12x6
--- description: app_open.boot_ms : l'attente de GET /api/profile au démarrage (un réveil Render la rend « froide »).
+-- description: app_open.boot_ms : l'attente de GET /api/profile au démarrage (un réveil Render la rend « froide »), hors ouvertures sans connexion.
 SELECT coalesce(props->>'platform', '?') AS "Plateforme",
        CASE WHEN (props->>'standalone')::boolean THEN 'installée' ELSE 'navigateur' END AS "Forme",
        count(*) AS "Démarrages",
@@ -116,5 +116,6 @@ SELECT coalesce(props->>'platform', '?') AS "Plateforme",
        round(100.0 * count(*) FILTER (WHERE (props->>'cold')::boolean) / count(*), 0) AS "% à froid"
 FROM event_log
 WHERE name = 'app_open' AND at >= now() - ({{days}} || ' days')::interval
+  AND coalesce(props->>'offline', 'false') <> 'true'
   AND user_id NOT IN {{snippet: internal_users}}
 GROUP BY 1, 2 ORDER BY 3 DESC;

@@ -28,6 +28,9 @@ import { useDialog } from '../../hooks/useDialog'
 import { dialogOpen } from '../../lib/dialogOpen'
 import { composing } from '../../lib/keyGuards'
 import { useDesk } from '../../hooks/useDesk'
+import { shutProps, useDoors } from '../../hooks/useDoors'
+import { shutLine } from '../../domain/doors'
+import { useOut } from '../../lib/reach'
 import { holdEsc } from '../../stores/escHold'
 import { speakJapanese, playKana, kanaSound, playClick } from '../../lib/audio'
 import { intlLocale } from '../../lib/locale'
@@ -963,6 +966,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
   const map = entry.type === 'vocab' ? contentMaps?.vocab
     : entry.type === 'kanji' ? contentMaps?.kanji
     : null
+  const doors = useDoors()
   const isKanji   = entry.type === 'kanji'
   const isKana    = isKanaType(entry.type)
   // ── A grammar point ──
@@ -1670,7 +1674,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
                 (the dictionary's, never an entry over a run) and only a
                 deck kanji, which a sheet can hold. */}
             {onDrill && isKanji && (
-              <button type="button" className="drl-door" onClick={() => { playClick(); onDrill() }}>
+              <button type="button" className="drl-door" {...shutProps(doors('/practice/drill/run'), () => { playClick(); onDrill() })}>
                 <span className="drl-door__glyph" lang="ja" aria-hidden="true">練</span>
                 <span>{t.drillThis}</span>
               </button>
@@ -1997,6 +2001,7 @@ function OwnCard({ status, stage, onReview }) {
 // the entry with its doors opening into the same stack.
 function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favorites, band = false, head = null, page = false }) {
   const { t } = useLang()
+  const out = useOut()
   const { here, entry, loading, error, open, openId, openSentence, push, back, session } = look
   if (here.category === SENTENCE) {
     return (
@@ -2024,9 +2029,11 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
       {loading && (
         <div className="quiz-loading">{t.loadingDictionary}</div>
       )}
-      {!loading && error && (
+      {/* With no connection the page beside a card keeps the card's own
+          words and stops there: the learner asked it for nothing. */}
+      {!loading && error && !(headed && out) && (
         <div className="dict-sheet__empty">
-          <div className="quiz-loading">{t.notAvailable}</div>
+          <div className="quiz-loading">{out ? shutLine({ id: 'catalogue' }, t) : t.notAvailable}</div>
           {/* A docked lookup with no way out (the session panel's) has
               nothing for a Close to do. Every sheet passes one. */}
           {onClose && (

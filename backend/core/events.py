@@ -42,7 +42,9 @@ EVENTS: dict[str, frozenset[str]] = {
     # ── Boot, and what it costs ──────────────────────────────────
     # boot_ms is why render.yaml carries `plan: starter`; it is the
     # before/after of that line.
-    "app_open":       frozenset({"boot_ms", "cold", "platform", "standalone"}),
+    # `offline`: opened on what the device keeps, the server out of reach
+    # (plan 374).
+    "app_open":       frozenset({"boot_ms", "cold", "platform", "standalone", "offline"}),
     "boot_timeout":   frozenset({"waited_ms", "reason"}),
 
     # ── Where people go ──────────────────────────────────────────
@@ -367,8 +369,9 @@ EVENTS: dict[str, frozenset[str]] = {
     # 届く — the card answers that waited on a device and were sent again
     # (plan 368, frontend lib/outbox.js): `n` that landed, `already` of
     # those the server had, `dropped` for the ones let go (refused, or
-    # past two days), `mins` the longest wait. Never which cards.
-    "reviews_resent": frozenset({"n", "already", "dropped", "mins"}),
+    # past core/answers.LATE_MAX_S), `mins` the longest wait, `days` the
+    # days finished meanwhile (plan 374). Never which cards.
+    "reviews_resent": frozenset({"n", "already", "dropped", "mins", "days"}),
     "install_prompt": frozenset({"outcome"}),
 
     # ── 対戦 — the duels (plan 279) ──────────────────────────────

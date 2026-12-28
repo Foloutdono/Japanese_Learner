@@ -4,6 +4,8 @@ import { useJourneyStatus } from '../../stores/journey'
 import { useCredits, useClaimLanded } from '../../stores/credits'
 import { openPass, usePassOpen } from '../../stores/passSheet'
 import { useOnline } from '../../hooks/useOnline'
+import { usePackState } from '../../stores/pack'
+import { returned } from '../../stores/offlineWords'
 import { useXpGain } from './useXpGain'
 import { journeyModel, journeyPositions } from '../../domain/goalMath'
 import { showsCap } from '../../domain/credits'
@@ -28,7 +30,9 @@ import { StripRefill } from '../credits/RefillCard'
 //           destination and the share of its items done, then how the
 //           journey stands ("100 days ahead"), in the state's ink. Tap →
 //           the status sheet (components/journey/StatusSheet.jsx). With
-//           the network gone the second line says so.
+//           no connection the second line says so and how many days the
+//           device holds, and for a moment after it what went up
+//           (plan 374), in the bar's own ink: nothing is wrong.
 //   pass    what you carry: the balance, and the level on a plate, its
 //           struck 辻 filled to the climb. A dot on the plate while
 //           letters wait. Tap → the pass, opened (PassSheet.jsx): the
@@ -64,6 +68,8 @@ export function FareFigure({ gain, className, onEnd }) {
 function useGoalReading() {
   const { t } = useLang()
   const online = useOnline()
+  const days = usePackState()?.days
+  const sent = returned.use()
   const { data } = useJourneyStatus()
   const model = data ? journeyModel(data) : null
   const panel = statusOf(model)
@@ -74,8 +80,8 @@ function useGoalReading() {
       : panel.status === 'ahead' ? t.hudAhead(panel.days) : t.hudLate(panel.days)
   return {
     goal,
-    status: online ? panel?.status : 'offline',
-    says: online ? says : t.hudOffline,
+    status: online && !sent ? panel?.status : 'offline',
+    says: !online ? (days ? t.hudOfflineDays(days) : t.hudOffline) : sent ? t.hudBack(sent) : says,
     pct: t.percent(Math.floor(youF)),
     state: panel?.status,
     youF, planF,
@@ -121,6 +127,8 @@ function PassDoor() {
   const open = usePassOpen()
   const landed = useClaimLanded()
   const { gain, clear } = useXpGain(summary)
+  // The figure flies over the goal's end: it waits for what came back to be read.
+  const flying = returned.use() ? null : gain
   const { share } = xpClimb(summary)
   const balance = credits?.unlimited ? null : credits?.balance
   const unread = summary?.mailboxUnread ?? 0
@@ -133,7 +141,7 @@ function PassDoor() {
   return (
     <button
       type="button"
-      className={`hud__pass${gain ? ' hud__pass--gain' : ''}`}
+      className={`hud__pass${flying ? ' hud__pass--gain' : ''}`}
       onClick={() => { playClick(); openPass() }}
       aria-label={label}
       aria-haspopup="dialog"
@@ -153,7 +161,7 @@ function PassDoor() {
         {unread > 0 && <i className="hud__dot" />}
         <StripRefill />
       </span>
-      <FareFigure gain={gain} className="hud-fare" onEnd={clear} />
+      <FareFigure gain={flying} className="hud-fare" onEnd={clear} />
     </button>
   )
 }
