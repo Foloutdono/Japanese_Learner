@@ -10,8 +10,8 @@ Three requests, asked in the background while there is a connection:
   POST /api/offline/cards   the cards themselves, a few at a time: what
                             /api/today/cards serves, with what a card asks
                             for once in hand (its strip, the page after a
-                            miss, Construire's right answers, the ladder's
-                            next exercises). The device keeps them, so a
+                            miss, its entry in the dictionary, Construire's
+                            right answers, the ladder's next exercises). The device keeps them, so a
                             day later it asks only for the new ones.
   GET  /api/offline/games   a few deals of the solo games that need no
                             dictionary, at one level.
@@ -35,15 +35,15 @@ from core.auth import CARD_ID_MAX, MODE_MAX, get_user_id, prefixed
 from core.pace import resolve_pace
 from core.srs_instance import srs
 from core.user_level import resolve_level
+from routes import favorites, today
 from routes import games as solo
-from routes import today
 from routes.grammar import _build_ladder_card
 from srs import ladder
 from srs import xp as xp_math
 from srs.models import CardState
 from study import card_index, daily_queue, games, grammar_ladder, offline_pack, review_cap
 from study.card_extras import extras_for, help_for, lang_of
-from study.modes import GRAMMAR, MODES
+from study.modes import GRAMMAR, KANA, KANJI, MODES, STATUS_MODES, VOCAB
 from translations import spoken
 
 logger = logging.getLogger(__name__)
@@ -238,6 +238,32 @@ def _ladder_steps(card: dict, state: CardState, lang: str) -> dict:
     return out
 
 
+def _entries(cards: list[dict], user_id: str, lang: str) -> dict:
+    """Each card's own entry in the dictionary, by its id: what the page
+    facing a run on the desk is, and what a phone's magnifier opens. One
+    the dictionary has none of (a card a learner wrote) is absent."""
+    out = {}
+    for source in (KANA, KANJI, VOCAB, GRAMMAR):
+        decks = {c["card_id"]: c.get("deck") for c in cards if c.get("source") == source}
+        states = srs.get_states_for(prefixed(list(decks), user_id), STATUS_MODES[source])
+        for raw_id, deck in decks.items():
+            entry = card_index.entry_for(source, raw_id)
+            if entry is None:
+                continue
+            kind = source
+            if source == KANA:
+                # The script the run opens it under (study/CardPrompt.jsx).
+                kind, key = "hiragana" if (deck or "").startswith("hiragana") else "katakana", entry["kana"]
+            elif source == VOCAB:
+                key = f"{entry.get('kanji', '')}{favorites.VOCAB_SEP}{entry.get('kana', '')}"
+            else:
+                key = entry["kanji"] if source == KANJI else raw_id
+            row = favorites._resolve(kind, key, lang, states, user_id)
+            if row is not None:
+                out[raw_id] = row
+    return out
+
+
 @router.post("/api/offline/cards")
 def post_cards(payload: PackCards, user_id: str = Depends(get_user_id)):
     """The cards asked for, as the day's run serves them, each with what
@@ -263,6 +289,7 @@ def post_cards(payload: PackCards, user_id: str = Depends(get_user_id)):
         "cards": cards,
         "extras": extras_for(ids, chosen, lang_of(lang)) if any(chosen.values()) else {},
         "help": help_for(ids, lang_of(lang)),
+        "entries": _entries(cards, user_id, lang),
     }
 
 

@@ -153,6 +153,22 @@ def test_a_word_comes_with_its_strip_and_the_page_after_a_miss(http, learner):
         assert said and kept[field] == said
 
 
+def test_a_card_comes_with_its_entry_in_the_dictionary(http, learner):
+    """What the page facing a run looks up, as the dictionary answers it."""
+    asked = [
+        (WATER, F2B, {"category": "vocab", "q": "水", "kana": "みず", "one": "true"}),
+        ("kanji_N5_水", "kanji.flashcard.f2b", {"category": "kanji", "q": "水"}),
+        ("grammar_N5_〜てください", ladder.LADDER_MODE, {"category": "grammar", "id": "grammar_N5_〜てください"}),
+        ("kana_ア", "kana.flashcard.f2b", {"category": "katakana", "q": "ア"}),
+    ]
+    kept = http.post("/api/offline/cards", json={
+        "lang": "es", "cards": [{"card_id": card, "mode": mode} for card, mode, _ in asked]}).json()["entries"]
+    assert set(kept) == {card for card, _, _ in asked}
+    for card, _, params in asked:
+        said = http.get("/api/dictionary", params={**params, "lang": "es"}).json()["results"]
+        assert kept[card] == next(e for e in said if e.get("raw_id", params.get("q")) in (card, e.get("kanji") or e.get("kana")))
+
+
 def test_a_ladder_card_carries_its_week_and_its_answers(http, learner):
     kept = http.post("/api/offline/cards", json={
         "lang": "es", "cards": [{"card_id": "grammar_N5_〜てください", "mode": ladder.LADDER_MODE}]}).json()

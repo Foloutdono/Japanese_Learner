@@ -190,6 +190,30 @@ export async function packedExtras(ids, help) {
   return found
 }
 
+// Whether a card is the one a lookup asks for (lib/dictionaryLookup.js):
+// a point by its id, a word by its form and its reading, a character by
+// itself. A card's id spells all three (vocab_N5_水_みず, kanji_N5_水).
+function namedBy({ id, term, kana, category }) {
+  if (id) return raw => raw === id
+  if (category === 'kanji') return raw => /^kanji_[^_]+_/.test(raw) && raw.endsWith(`_${term}`)
+  if (category === 'hiragana' || category === 'katakana') return raw => raw === `kana_${term}`
+  if (category !== 'vocab') return () => false
+  return raw => {
+    if (!raw.startsWith('vocab_')) return false
+    const [form, readings] = raw.split('_').slice(-2)
+    // A word usually written in kana is asked for by its reading alone.
+    const read = readings.split('/')
+    return (form === term || read.includes(term)) && (!kana || read.includes(kana))
+  }
+}
+
+/** The dictionary's entry for a card of these days, null for any other. */
+export async function packedEntry(asked) {
+  const named = namedBy(asked)
+  const key = [...held.keys()].find(k => ready(k) && named(k.slice(0, k.lastIndexOf('|'))))
+  return (key && (await get('cards', cardKey(key)))?.entry) || null
+}
+
 /** A Construire card's packed question, by the point and the sentence. */
 export async function packedBuild(rawId, buildKey) {
   for (const key of [...held.keys()].filter(k => ready(k) && k.startsWith(`${rawId}|`))) {
@@ -258,7 +282,9 @@ async function fetchCards(session, here) {
     if (!here()) return
     const cards = new Map((got?.cards ?? []).map(card => [pairKey(card.card_id, card.mode), card]))
     await putAll('cards', [...cards].map(([key, card]) => [
-      cardKey(key), { card, extras: got.extras?.[card.card_id], help: got.help?.[card.card_id] }]))
+      cardKey(key), {
+        card, extras: got.extras?.[card.card_id], help: got.help?.[card.card_id], entry: got.entries?.[card.card_id],
+      }]))
     for (const { id, mode } of part) {
       const key = pairKey(id, mode)
       held.set(key, cards.has(key) ? now : -now)
@@ -314,6 +340,8 @@ async function fetchFiles(here) {
   for (let i = 0; i < keys.length; i += 50) {
     for (const kept of await getAll('cards', keys.slice(i, i + 50).map(cardKey))) {
       if (kept?.card) filesOfCard(kept.card).forEach(name => wanted.add(name))
+      // The strokes its entry draws beside it.
+      if (kept?.entry?.svg_url) wanted.add(kept.entry.svg_url)
     }
   }
   const karuta = await karutaOf(owner, lang, levelFor('karuta', peekSummary()?.jlptLevel))

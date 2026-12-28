@@ -18,7 +18,8 @@ import { useLang } from '../LangContext'
 const answers = new Map()
 const asked = new Set()
 const listeners = new Set()
-const samplesPath = (source, lang) => `/api/station/${source}/samples?lang=${encodeURIComponent(lang)}`
+/** Where a line's samples are asked for. */
+export const samplesPath = (source, lang) => `/api/station/${source}/samples?lang=${encodeURIComponent(lang)}`
 
 function ask(path) {
   if (asked.has(path)) return Promise.resolve()

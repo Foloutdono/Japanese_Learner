@@ -6,8 +6,9 @@ import { resendReviews, reviewsSettled } from './reviews'
 import { localResponse, setStandIn } from './standIn'
 import { GATE_PATHS, STORE_PATHS } from './warm'
 import { returned, shutDoor } from '../stores/offlineWords'
+import { samplesPath } from '../stores/stationSamples'
 import {
-  dealCards, dealGame, dealSection, isReady, noteClear, ownPack, packed, packedBuild, packedExtras, packIsOld, peekPack, syncPack,
+  dealCards, dealGame, dealSection, isReady, noteClear, ownPack, packed, packedBuild, packedEntry, packedExtras, packIsOld, peekPack, syncPack,
 } from '../stores/pack'
 import { clearFrom, gateFrom, staleIn, statsFrom } from '../domain/pack'
 import { checkBuild } from '../domain/buildCheck'
@@ -81,6 +82,12 @@ const DAY = {
 const CARD = {
   'GET /api/card-extras': async ({ params }) => (
     { extras: await packedExtras(list(params.get('ids')), params.get('help') === '1') }),
+  // One card's entry: the page facing the run, a phone's magnifier.
+  'GET /api/dictionary': async ({ params }) => {
+    const [term, kana, category, id] = ['q', 'kana', 'category', 'id'].map(name => params.get(name) ?? '')
+    const entry = term || id ? await packedEntry({ term, kana, category, id }) : null
+    return entry && { results: [entry], total: 1, page: 0, limit: 1, has_more: false, corrected: null, exact: true }
+  },
   'POST /api/grammar/build/check': async ({ body }) => (
     checkBuild(await packedBuild(body.raw_id, body.key), body.answers ?? [])),
 }
@@ -181,6 +188,7 @@ const metered = () => {
 const gatesFor = lang => [
   STORE_PATHS.stats, '/api/stats/report', STORE_PATHS.games, STORE_PATHS.agenda, STORE_PATHS.record, STORE_PATHS.journey,
   '/api/recap?period=week&back=0', '/api/recap?period=month&back=0',
+  ...['kana', 'vocab', 'kanji', 'grammar'].map(source => samplesPath(source, lang)),
   GATE_PATHS.decks, GATE_PATHS.board, GATE_PATHS.week, GATE_PATHS.catalogue(lang), GATE_PATHS.radicals,
 ]
 const GATE_KEEP_MS = 20 * 3_600_000

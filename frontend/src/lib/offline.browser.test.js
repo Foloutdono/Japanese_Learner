@@ -40,7 +40,8 @@ let calls = []
 const routes = {
   'GET /api/health': () => ({ status: 'ok' }),
   'GET /api/offline/pack': pack,
-  'POST /api/offline/cards': body => ({ cards: body.cards.map(c => card(c.card_id)), extras: { a: { x: 1 } }, help: { a: { h: 1 } } }),
+  'POST /api/offline/cards': body => ({ cards: body.cards.map(c => card(c.card_id)), extras: { a: { x: 1 } }, help: { a: { h: 1 } },
+    entries: Object.fromEntries(body.cards.map(c => [c.card_id, { raw_id: c.card_id }])) }),
   'GET /api/today': () => ({ total: 2, main_total: 2, seconds_per_review: 8, credits: { balance: 9 }, lanes: [] }),
   'GET /api/offline/games': () => ({ games: {
     crossword: [{ clues: ['1'] }, { clues: ['2'] }],
@@ -79,6 +80,7 @@ beforeEach(async () => {
   await ownDevice('aiko', 'fr')
 })
 afterEach(() => {
+  vi.restoreAllMocks()
   setStandIn(null)
   resetReach()
   forgetOutbox('aiko')
@@ -101,6 +103,33 @@ describe('with a connection', () => {
     calls = []
     await packNow(AIKO, 'fr')
     expect(names()).toEqual(['GET /api/offline/pack'])
+  })
+})
+
+describe('a card’s own entry in the dictionary', () => {
+  const asked = query => apiJson(`/api/dictionary?${new URLSearchParams({ page: 0, lang: 'fr', ...query })}`, AIKO)
+
+  it('is found by what a lookup asks for, and no other card’s is', async () => {
+    const ids = [
+      'vocab_N5_水_みず', 'vocab_N4__けれど/けれども', 'vocab_N5_工場_こうじょう', 'kanji_N5_水', 'kana_ア', 'grammar_N5_〜てください',
+    ]
+    const whole = pack()
+    vi.spyOn(routes, 'GET /api/offline/pack').mockImplementation(() => (
+      { ...whole, rows: ids.map(id => ({ ...whole.rows[0], id })), days: whole.days.map(d => ({ ...d, fresh: [] })) }))
+    await packNow(AIKO, 'fr')
+    up = false
+    for (const [query, id] of [
+      [{ category: 'vocab', q: '水', kana: 'みず', one: 'true' }, ids[0]],
+      [{ category: 'vocab', q: 'みず', kana: 'みず', one: 'true' }, ids[0]],
+      [{ category: 'vocab', q: 'けれども', kana: 'けれども', one: 'true' }, ids[1]],
+      [{ category: 'kanji', q: '水' }, ids[3]],
+      [{ category: 'katakana', q: 'ア' }, ids[4]],
+      [{ category: 'grammar', q: '', id: ids[5] }, ids[5]],
+    ]) expect(await asked(query), id).toMatchObject({ results: [{ raw_id: id }], exact: true })
+    for (const query of [
+      { category: 'vocab', q: '工場', kana: 'こうば', one: 'true' }, { category: 'kanji', q: '火' },
+      { category: 'hiragana', q: 'あ' }, { category: 'grammar', q: '', id: 'grammar_N5_〜て' },
+    ]) await expect(asked(query)).rejects.toThrow('Failed to fetch')
   })
 })
 

@@ -15,7 +15,7 @@ const EXACT = new Set([
   '/api/missions', '/api/missions/book', '/api/profile/modes', '/api/profile/card-contents',
   '/api/today/forecast', '/api/decks', '/api/mailbox', '/api/dictionary/radicals',
 ])
-const STARTS = ['/api/leaderboard?', '/api/recap?', '/api/dictionary?q=&page=0&']
+const STARTS = ['/api/leaderboard?', '/api/recap?', '/api/station/', '/api/dictionary?q=&page=0&']
 
 export const isKept = path => EXACT.has(path) || STARTS.some(start => path.startsWith(start))
 
