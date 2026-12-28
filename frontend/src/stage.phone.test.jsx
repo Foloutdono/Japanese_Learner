@@ -149,7 +149,7 @@ describe('the stage at phone width', () => {
       // 券売機 (plan 203): every verdict a key of one make, a gap apart
       // -- the misses no longer one instrument (plan 180's) -- each on
       // its own sumi with a corner and a foot, and Easy (Correct's twin
-      // on the four, plain) the same key wider than a miss, moulded in its verdict's ink with the sumi
+      // on the four, plain) the same key wider than a miss, moulded in its verdict's ink with kinari
       // type on it. Not gold: gold is the action's metal (plan 174).
       expect(getComputedStyle(screen.container.querySelector('.rating-bar__buttons')).columnGap).toBe('8px')
       const misses = getComputedStyle(screen.container.querySelector('.rating-bar__misses'))
@@ -159,12 +159,12 @@ describe('the stage at phone width', () => {
       const [plain, , , key] = screen.container.querySelectorAll('.rating-bar__btn')
       expect(getComputedStyle(plain).backgroundImage).toContain('linear-gradient')
       expect(getComputedStyle(plain).color).toBe(getComputedStyle(lvl).color)
-      expect(getComputedStyle(plain).borderTopLeftRadius).toBe('8px')
+      expect(getComputedStyle(plain).borderTopLeftRadius).toBe('10px')
       expect(getComputedStyle(plain).boxShadow).toMatch(/0px 3px 0px 0px/)
       expect(getComputedStyle(key).backgroundImage).toContain('linear-gradient')
       expect(getComputedStyle(key).backgroundImage).not.toContain('201, 154, 62')
-      expect(getComputedStyle(key).color).toBe('rgb(28, 24, 17)')
-      expect(getComputedStyle(key).borderTopLeftRadius).toBe('8px')
+      expect(getComputedStyle(key).color).toBe('rgb(255, 250, 240)')
+      expect(getComputedStyle(key).borderTopLeftRadius).toBe('10px')
       expect(key.getBoundingClientRect().width).toBeGreaterThan(plain.getBoundingClientRect().width * 1.15)
       expect(Math.round(key.getBoundingClientRect().height)).toBe(Math.round(plain.getBoundingClientRect().height))
       const lamp = getComputedStyle(plain.querySelector('.rating-bar__btn-lamp'))

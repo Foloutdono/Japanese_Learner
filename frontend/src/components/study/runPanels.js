@@ -1,18 +1,25 @@
 import { createContext } from 'react'
 
-// ── 机 — whether a run stands on three panels (plan 126) ──
-// True inside a StudyStage laid out on the desk's three panels: a card
-// run on the desk with a side column and `records` (components/study/
-// StudyStage.jsx's `panels`). The elements that print a key cap on the
-// desk read it and print none there -- the run's card panel lists the
-// keys instead (components/study/CardPanel.jsx): the head's Esc, the
-// hint switch's C, the rating tiles' digits. (The flashcard's "Espace
-// pour révéler" stays on the card: the owner asked for it back.) The
-// rating bar also reads it to stand its tiles unlit before the reveal
-// rather than unseen. False everywhere else, which is
-// every phone, every run without a side, and the runs that pass no
-// records (a browse, a practice run, a ride).
+// ── 机 — whether a run stands in the desk's frame (plans 126, 370) ──
+// True inside a StudyStage on the desk: one head across the window, the
+// card as a closed page in the middle of it, and once it is answered the
+// page and the one beside it, with the rating keys under both
+// (components/study/StudyStage.jsx). What a run draws in its own column on
+// a phone reads it to stand where the frame wants it: the rating bar and
+// the hints in the foot, the revealed card as the left page. False on
+// every phone, and on the exam's runner, which has a frame of its own.
 export const RunPanelsContext = createContext(false)
+
+// The frame's foot: the element under the pages, where the turn, the hints
+// and the rating keys stand (each portals itself there). Null until it is
+// on the page, and wherever there is no frame.
+export const RunFootContext = createContext(null)
+
+// The card in hand, for the parts of the frame that say something of it:
+// what each rating would do (RatingBar), how far through learning it is
+// (CardTransition), and its meaning at the head of the page beside it
+// (stores/deskEntry). Null for a run whose sentences are not cards.
+export const RunCardContext = createContext(null)
 
 // ── 上下 — whether a run wears the console on a phone (plan 174) ──
 // True inside a StudyStage below the desk that keeps a tally: the run's

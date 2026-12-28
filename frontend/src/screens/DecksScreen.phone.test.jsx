@@ -97,17 +97,19 @@ describe('the shelf’s bar on a phone', () => {
     expect(b.width + c.width).toBeGreaterThan(doors().getBoundingClientRect().width - 12)
   })
 
-  it('is the same object twice — one ghost, one filled, one height', async () => {
+  it('is the same object twice — one paper, one filled, one height', async () => {
     await shelf()
     const b = browse().getBoundingClientRect()
     const c = create().getBoundingClientRect()
     expect(b.height).toBe(c.height)
     expect(b.height).toBeGreaterThanOrEqual(36)
-    // The filled one is the create action; the library door is a ghost
-    // (DESIGN.md: one screen, one filled action).
-    const bg = getComputedStyle(browse()).backgroundColor
-    expect(['rgba(0, 0, 0, 0)', 'transparent']).toContain(bg)
-    expect(getComputedStyle(create()).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+    // The filled one is the create action, in the shelf's pigment; the
+    // library door is a slip of the view's own paper (plan 369) (DESIGN.md:
+    // one screen, one filled action).
+    browse().style.setProperty('caret-color', 'var(--surface)')
+    const paper = getComputedStyle(browse()).caretColor
+    expect(getComputedStyle(browse()).backgroundColor).toBe(paper)
+    expect(['rgba(0, 0, 0, 0)', paper]).not.toContain(getComputedStyle(create()).backgroundColor)
   })
 
   it('leaves the bar to name the place, on one line', async () => {

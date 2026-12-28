@@ -14,6 +14,51 @@ import { AGENDA_PATH } from '../agenda/AgendaNext'
 // Where a catch-up is changed or stopped (plan 217).
 const REVIEWS_PATH = '/profile/settings/reviews'
 
+// The next block of the agenda: when it is (`null` for one under way), its
+// hour and its subject.
+function nextBlock(blocks, now, t, lang) {
+  const next = blocks?.length ? upcoming(blocks, now, 1)[0] : null
+  if (!next) return null
+  return {
+    when: next.now ? null : whenLabel(next.start, now, t, lang),
+    hour: next.now ? t.agdNow : clock(next.block.start),
+    title: subjectInfo(next.block.subject, t).title,
+  }
+}
+
+// ── 覚 — the day's notes on the desk (plan 370) ───────────────────
+// Under the week's bars, what the day holds besides its cards, each a
+// figure and its word: the basics' unit, the catch-up, the agenda's next
+// block. The streak is the week's own head and the new cards the panel's
+// switch, so neither is said again here.
+export function DayNotes({ today }) {
+  const { t, lang } = useLang()
+  const { blocks } = useAgenda()
+  const now = useMinute()
+  const basics = today?.basics
+  const catchup = today?.review?.catchup
+  const next = nextBlock(blocks, now, t, lang)
+  const unit = basics && !basics.done
+  if (!unit && !catchup && !next) return null
+  return (
+    <p className="desk-bd__notes" aria-label={t.todayDayLabel} role="group">
+      {unit && <span title={basics.title?.[lang] ?? basics.title?.en}>{t.todayLesson} <b>{basics.unit}/{basics.of}</b></span>}
+      {catchup && (
+        <Link to={REVIEWS_PATH} onClick={() => playClick()}>
+          {catchup.of
+            ? <><b>{catchup.day}/{catchup.of}</b> {t.todayCatchupDay}</>
+            : <><b>{catchup.per_day}</b> {t.todayCatchupGentle}</>}
+        </Link>
+      )}
+      {next && (
+        <Link to={AGENDA_PATH} onClick={() => playClick()}>
+          {next.when !== t.nudgeWhen.today && next.when} <b>{next.hour}</b> {next.title}
+        </Link>
+      )}
+    </p>
+  )
+}
+
 // ── 今日 — the day, in four figures (plan 199) ──────────────────
 // What the gate's strip, the basics line and the agenda's card used to
 // say over the gate, said once where the learner goes for more: the
@@ -31,11 +76,8 @@ const REVIEWS_PATH = '/profile/settings/reviews'
 // A figure the learner does not have is not drawn, and the lattice
 // never shows a bare cell: an odd last one takes the row.
 //
-// `strip` (the desk's board, plan 199b, the owner's pick A3·1): the
-// figures in one row, each over a word -- the lesson's title and the
-// agenda's "today" left to the screens they open (the agenda's said
-// whole on hover, a word clipped at a laptop's column).
-export function TodayDay({ today, strip = false }) {
+// The desk says the same in the week's own words (DayNotes, plan 370).
+export function TodayDay({ today }) {
   const { t, lang } = useLang()
   const summary = useProfileSummary()
   const { blocks } = useAgenda()
@@ -49,7 +91,7 @@ export function TodayDay({ today, strip = false }) {
           <Slot glyph={weekdayKanji(utcToday())} state="now" tilt={-4} aria-hidden="true" />
           {summary.streak}
         </span>
-        <span className="tdy-day__what">{strip ? t.todayStreakShort : t.todayStreakDays(summary.streak)}</span>
+        <span className="tdy-day__what">{t.todayStreakDays(summary.streak)}</span>
       </div>,
     )
   }
@@ -58,7 +100,7 @@ export function TodayDay({ today, strip = false }) {
     cells.push(
       <div key="new" className="tdy-day__cell">
         <span className="tdy-day__fig">{pace.newToday}<small>/ {pace.target}</small></span>
-        <span className="tdy-day__what">{strip ? t.todayNewShort : t.todayNewToday}</span>
+        <span className="tdy-day__what">{t.todayNewToday}</span>
       </div>,
     )
   }
@@ -68,7 +110,7 @@ export function TodayDay({ today, strip = false }) {
     cells.push(
       <div key="basics" className="tdy-day__cell">
         <span className="tdy-day__fig">{basics.unit}<small>/ {basics.of}</small></span>
-        <span className="tdy-day__what">{strip ? t.todayLesson : <>{t.todayLesson} · <b>{title}</b></>}</span>
+        <span className="tdy-day__what">{t.todayLesson} · <b>{title}</b></span>
       </div>,
     )
   }
@@ -84,47 +126,31 @@ export function TodayDay({ today, strip = false }) {
         {catchup.of ? (
           <>
             <span className="tdy-day__fig">{catchup.day}<small>/ {catchup.of}</small></span>
-            <span className="tdy-day__what">{strip ? t.todayCatchupShort : t.todayCatchupDay}</span>
+            <span className="tdy-day__what">{t.todayCatchupDay}</span>
           </>
         ) : (
           <>
             <span className="tdy-day__fig">{catchup.per_day}</span>
-            <span className="tdy-day__what">{strip ? t.todayCatchupShort : t.todayCatchupGentle}</span>
+            <span className="tdy-day__what">{t.todayCatchupGentle}</span>
           </>
         )}
       </Link>,
     )
   }
-  const next = blocks?.length ? upcoming(blocks, now, 1)[0] : null
+  const next = nextBlock(blocks, now, t, lang)
   if (next) {
-    const info = subjectInfo(next.block.subject, t)
-    const when = next.now ? null : whenLabel(next.start, now, t, lang)
-    const later = when != null && when !== t.nudgeWhen.today
-    const hour = next.now ? t.agdNow : clock(next.block.start)
     cells.push(
       <Link
         key="agenda"
         to={AGENDA_PATH}
         className="tdy-day__cell tdy-day__cell--door"
-        title={strip ? [when, hour, info.title].filter(Boolean).join(' · ') : undefined}
         onClick={() => playClick()}
       >
-        {strip ? (
-          // The strip's cell is narrow: a block on another day says the
-          // day as its figure and the hour beside the subject.
-          <>
-            <span className="tdy-day__fig">{later ? when : hour}</span>
-            <span className="tdy-day__what"><b>{info.title}</b>{later ? <> · {hour}</> : null}</span>
-          </>
-        ) : (
-          <>
-            <span className="tdy-day__fig">{hour}</span>
-            <span className="tdy-day__what">
-              {when ? <>{when} · </> : null}
-              <b>{info.title}</b>
-            </span>
-          </>
-        )}
+        <span className="tdy-day__fig">{next.hour}</span>
+        <span className="tdy-day__what">
+          {next.when ? <>{next.when} · </> : null}
+          <b>{next.title}</b>
+        </span>
       </Link>,
     )
   }
@@ -132,8 +158,7 @@ export function TodayDay({ today, strip = false }) {
 
   return (
     <div
-      className={`tdy-day${strip ? ' tdy-day--strip' : cells.length % 2 ? ' tdy-day--odd' : ''}`}
-      style={strip ? { '--day-n': cells.length } : undefined}
+      className={`tdy-day${cells.length % 2 ? ' tdy-day--odd' : ''}`}
       aria-label={t.todayDayLabel}
       role="group"
     >

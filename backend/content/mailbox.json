@@ -34,6 +34,70 @@
       }
     },
     {
+      "id": "desk-redrawn",
+      "kind": "update",
+      "date": "2026-12-27",
+      "title": {
+        "en": "On a computer, Tsuji is drawn again",
+        "fr": "Sur ordinateur, Tsuji est redessiné",
+        "es": "En la computadora, Tsuji tiene un dibujo nuevo",
+        "id": "Di komputer, Tsuji digambar ulang"
+      },
+      "lead": {
+        "en": "Learn and Practice are now one painted folding screen, your cards open like a book, and the menu on the left is a slim strip.",
+        "fr": "Apprendre et Pratique forment maintenant un seul paravent peint, tes cartes s’ouvrent comme un livre, et le menu de gauche n’est plus qu’une fine bande.",
+        "es": "Aprender y Práctica son ahora un solo biombo pintado, tus tarjetas se abren como un libro y el menú de la izquierda es una franja delgada.",
+        "id": "Belajar dan Latihan kini menjadi satu sekat lipat bergambar, kartumu terbuka seperti buku, dan menu di kiri tinggal satu lajur tipis."
+      },
+      "body": {
+        "en": "Each panel of the screen is a way in: a line at your level, or an exercise at your grade. During a run the card stands alone; once you answer, it opens, with the dictionary on the facing page. The dictionary and your profile open the same way. Your phone keeps its own layout, and your cards and progress are where you left them.",
+        "fr": "Chaque panneau du paravent est une entrée : une ligne là où tu en es, ou un exercice à ton niveau. Pendant une session, la carte est seule ; dès que tu réponds, elle s’ouvre, avec le dictionnaire sur la page d’en face. Le dictionnaire et ton profil s’ouvrent de la même façon. Ton téléphone garde sa propre mise en page, et tes cartes et tes progrès sont là où tu les as laissés.",
+        "es": "Cada hoja del biombo es una entrada: una línea justo donde vas, o un ejercicio de tu nivel. Durante una sesión, la tarjeta está sola; en cuanto respondes, se abre, con el diccionario en la página de enfrente. El diccionario y tu perfil se abren igual. Tu celular conserva su propio diseño, y tus tarjetas y tu progreso están donde los dejaste.",
+        "id": "Setiap panel sekat adalah pintu masuk: satu jalur di tempatmu sekarang, atau satu latihan di levelmu. Saat sesi berjalan, kartunya berdiri sendiri; begitu kamu menjawab, kartu itu terbuka, dengan kamus di halaman sebelahnya. Kamus dan profilmu terbuka dengan cara yang sama. Ponselmu tetap memakai tata letaknya sendiri, dan kartu serta kemajuanmu ada di tempat terakhir kamu tinggalkan."
+      },
+      "action": {
+        "to": "/learn",
+        "label": {
+          "en": "Open Learn",
+          "fr": "Ouvrir Apprendre",
+          "es": "Abrir Aprender",
+          "id": "Buka Belajar"
+        }
+      }
+    },
+    {
+      "id": "station-redrawn",
+      "kind": "update",
+      "date": "2026-12-27",
+      "title": {
+        "en": "The Station style, drawn again",
+        "fr": "Le style Gare, redessiné",
+        "es": "El estilo Estación, dibujado de nuevo",
+        "id": "Gaya Stasiun, digambar ulang"
+      },
+      "lead": {
+        "en": "The woodblock print behind Today now goes on through the whole app: its sky in the bars, a view on every tab, and your cards on real paper.",
+        "fr": "L’estampe d’Aujourd’hui se prolonge maintenant dans toute l’appli : son ciel dans les barres, une vue sur chaque onglet, et tes cartes sur du vrai papier.",
+        "es": "La estampa de Hoy ahora sigue por toda la app: su cielo en las barras, una vista en cada pestaña y tus tarjetas sobre papel de verdad.",
+        "id": "Cetakan kayu di layar Hari Ini kini berlanjut ke seluruh aplikasi: langitnya di bilah-bilah, satu pemandangan di setiap tab, dan kartumu di atas kertas sungguhan."
+      },
+      "body": {
+        "en": "Each line has its own printed pattern, the gold is struck metal, and the light and dark themes are a clear day and a night over the same lake. Nothing has moved: your cards, your progress and every screen are where you left them. Dream lake has been tidied up too, and you can switch between the two styles whenever you like.",
+        "fr": "Chaque ligne a son propre motif imprimé, l’or est un métal frappé, et les thèmes clair et sombre sont un jour clair et une nuit sur le même lac. Rien n’a bougé : tes cartes, tes progrès et tous les écrans sont là où tu les as laissés. Lac de rêve a eu droit à des retouches aussi, et tu peux passer d’un style à l’autre quand tu veux.",
+        "es": "Cada línea tiene su propio motivo impreso, el oro es metal acuñado, y los temas claro y oscuro son un día despejado y una noche sobre el mismo lago. Nada se ha movido: tus tarjetas, tu progreso y todas las pantallas están donde los dejaste. Lago de ensueño también recibió retoques, y puedes pasar de un estilo a otro cuando quieras.",
+        "id": "Setiap jalur punya motif cetaknya sendiri, emasnya logam tempaan, dan tema terang serta gelap menjadi siang yang cerah dan malam di atas danau yang sama. Tidak ada yang berpindah: kartu, kemajuan, dan semua layarmu tetap di tempatnya. Danau Mimpi juga dirapikan, dan kamu bisa berganti gaya kapan saja."
+      },
+      "action": {
+        "to": "/profile/settings/display",
+        "label": {
+          "en": "Choose a style",
+          "fr": "Choisir un style",
+          "es": "Elegir un estilo",
+          "id": "Pilih gaya"
+        }
+      }
+    },
+    {
       "id": "missed-cards",
       "kind": "update",
       "date": "2026-12-27",

@@ -22,6 +22,7 @@ import { useSentenceKeys } from '../components/study/sentenceLines'
 import { useAsk } from '../hooks/useAsk'
 import { AskPanel } from '../components/study/AskPanel'
 import { AskEntry } from '../components/study/AskPage'
+import { RunFoot } from '../components/study/RunFoot'
 import { askTarget } from '../domain/ask'
 import { startTally, countReview } from '../stores/runTally'
 import { DictionaryLookupSheet } from '../components/dictionary/DictionaryDetail'
@@ -591,14 +592,14 @@ function Session({ session, level }) {
           </PromptCard>
 
           {rated ? (
-            <div className="stage__foot">
+            <RunFoot>
               <button type="button" className="btn-primary" onClick={next} aria-keyshortcuts={desk ? 'Enter' : undefined}>
                 {t.nextPhrase}
                 <KeyCap>{t.keyEnter}</KeyCap>
               </button>
               {/* 机: Enter takes the next point, as in every practice run. */}
               <EnterKey onEnter={next} />
-            </div>
+            </RunFoot>
           ) : (
             /* Docked on the stage's bottom edge, like every other run's.
                Active whether or not the tutor answered: the grade is the

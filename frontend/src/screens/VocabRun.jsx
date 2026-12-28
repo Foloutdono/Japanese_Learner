@@ -17,7 +17,6 @@ import { Loading } from '../components/ui/Loading'
 import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { CardTransition } from '../components/study/CardTransition'
 import { useReviewGates } from '../hooks/useReviewGates'
 import { useMissPage } from '../hooks/useMissPage'
@@ -355,7 +354,7 @@ export default function VocabRun({ session }) {
       onToastDone={gates.toastDone}
       records
       progress={progress}
-      panel={card ? <CardPanel card={card} /> : null}
+      card={card}
       done={done}
       side={error && !card ? null : <SessionPanel done={done} />}
       sideLabel={t.dictionaryTitle}
@@ -368,7 +367,7 @@ export default function VocabRun({ session }) {
         {card && !loading && (
           <>
             <HintBar available={availableHints} active={activeHints}
-                     onToggle={toggleHint} disabled={gates.locked} speaks personalize={hasStrip(card) ? lineOf(card) : null} session={session} />
+                     onToggle={toggleHint} disabled={gates.locked} />
             <CardTransition
               className="vocab-card-boost"
               cardKey={card.card_id}

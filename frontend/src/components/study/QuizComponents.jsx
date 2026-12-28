@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useContext } from 'react'
+import { createPortal } from 'react-dom'
 import { useLang } from '../../LangContext'
 import { playClick, playFlip, playArrival } from '../../lib/audio'
-import { Readings, ReadingGroup, ReadingShares } from './Readings'
+import { FuriganaWord, Readings, ReadingGroup, ReadingShares } from './Readings'
 import { ReadingsHelp } from './ReadingsHelp'
 import { countUse } from '../../lib/screenTrail'
 import { formatGlossLine, glossParts, shortGlosses } from './gloss'
@@ -11,9 +12,11 @@ import { BreakdownSheet } from './BreakdownSheet'
 import { CheckIcon, CheckCircleIcon, XCircleIcon, ChevronIcon, SearchIcon, BooksIcon, TextLinesIcon } from '../ui/Icons'
 import { GrammarLessonSheet } from './GrammarLesson'
 import { CHOICE_KEY_INDEX } from '../../domain/choiceKeys'
+import { cardShape, wordForm } from '../../domain/cardShape'
+import { HINTS } from '../../domain/studyModes'
 import { useDesk } from '../../hooks/useDesk'
 import { EntryDockContext } from './entryDock'
-import { RunConsoleContext } from './runPanels'
+import { RunCardContext, RunConsoleContext, RunFootContext, RunPanelsContext } from './runPanels'
 import { LookupWatchContext } from './lookupWatch'
 import { publishEntry, withdrawEntry } from '../../stores/deskEntry'
 import { EnterKey } from '../chrome/DeskKeys'
@@ -89,7 +92,7 @@ export function CharDisplay({ char, variant, size }) {
     return (
       <div
         className="char-display"
-        style={{ '--char-size': SPECIMEN_SIZE[variant], '--char-font': 'var(--font-jp)', '--len': len }}
+        style={{ '--char-size': SPECIMEN_SIZE[variant], '--char-font': variant === 'glyph' ? 'var(--glyph-font, var(--font-jp))' : undefined, '--len': len }}
       >
         {char}
       </div>
@@ -108,7 +111,7 @@ export function CharDisplay({ char, variant, size }) {
   return (
     <div
       className="char-display"
-      style={{ '--char-size': `${s}px`, '--len': len, fontFamily: s >= 60 ? 'var(--font-jp)' : 'inherit' }}
+      style={{ '--char-size': `${s}px`, '--len': len, fontFamily: s >= 60 ? undefined : 'inherit' }}
     >
       {char}
     </div>
@@ -388,10 +391,12 @@ function deckSegments(stats, t) {
 
 // The run's own hairline, for a run that has a length but no deck to
 // split it by (Today's mixed queue): the share cleared, in one ink.
-// Drawn nowhere under the phone's run console (plan 174), as above.
+// Drawn nowhere under the phone's run console (plan 174), nor on the
+// desk, whose head draws the run's line itself (RunHead, plan 370).
 export function RunHairline({ pct, color }) {
   const metered = useContext(RunConsoleContext)
-  if (metered) return null
+  const panels = useContext(RunPanelsContext)
+  if (metered || panels) return null
   return (
     <div className="deck-progress" aria-hidden="true">
       <div className="deck-progress__bar">
@@ -404,9 +409,10 @@ export function RunHairline({ pct, color }) {
 export function DeckProgress({ stats }) {
   const { t } = useLang()
   // Under a phone's run console the meter is the run's progress (plan
-  // 174): the hairline would say it twice.
+  // 174): the hairline would say it twice. So would the desk's head.
   const metered = useContext(RunConsoleContext)
-  if (metered || !stats || !stats.total) return null
+  const panels = useContext(RunPanelsContext)
+  if (metered || panels || !stats || !stats.total) return null
   const { total } = stats
 
   return (
@@ -619,20 +625,6 @@ export function InlineReveal({ main, kana, t, gap = 24, revealed = true, isLarge
   )
 }
 
-// ── Flashcard (click anywhere to reveal, then flip freely) ─
-// Owns its own reveal/face state so the card behaves like a physical
-// flashcard: the first click reveals the back (and fires `onReveal`
-// once, e.g. so the parent can log the card as "seen"); every click
-// after that just flips between front and back at will, with no extra
-// prop wiring needed from the parent.
-//
-//   <Flashcard
-//     front={<CharDisplay char={char} />}
-//     back={<RevealPanel left={meaning} kana={kana} t={t} />}
-//     onReveal={() => markSeen(cardId)}
-//     resetKey={cardId}
-//     t={t}
-//   />
 // ── Reveal actions (dictionary lookup + replay sound) ──────
 // The pair of secondary actions that show up once an answer is
 // revealed: jump to the full dictionary entry, and replay its
@@ -703,14 +695,18 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
   const canLookUp = revealed && (dictTerm || dictId) && dictCategory && session
   const canPlaySound = revealed && (onReplaySound || speakText)
 
+  const card = useContext(RunCardContext)
+  const head = headOf(card, dictCategory)
   const dockNow = docked && Boolean(canLookUp)
   useEffect(() => {
     if (!dockNow) return
     // `label` is what the run's misses print for an entry reached by id
-    // alone (a grammar point's pattern; plan 123).
-    const token = publishEntry({ term: dictTerm, kana: dictKana, category: dictCategory, id: dictId, label: dictLabel, session })
+    // alone (a grammar point's pattern; plan 123). `head` is the answer in
+    // the card's own words (plan 370), so the page beside it opens on it
+    // and never waits for the dictionary to say what the word means.
+    const token = publishEntry({ term: dictTerm, kana: dictKana, category: dictCategory, id: dictId, label: dictLabel, head, session })
     return () => withdrawEntry(token)
-  }, [dockNow, dictTerm, dictKana, dictCategory, dictId, dictLabel, session])
+  }, [dockNow, dictTerm, dictKana, dictCategory, dictId, dictLabel, head, session])
 
   // Stable so DictionaryLookupSheet's useDialog doesn't re-run its
   // focus-on-open effect (and steal focus) on every render of this
@@ -853,6 +849,42 @@ function RevealActionsPanel({ t, revealed, dictTerm, dictKana, dictCategory, dic
   )
 }
 
+// ── 見開き — an opened card's two pages, on the desk (plan 370) ──
+// Turned, a card of the desk's frame opens: at the left the word itself
+// with its reading, whichever way round it was asked, and at the right what
+// it means, over its entry. So the page beside the card starts on the
+// card's own gloss (`headOf`, in the learner's language, there on the frame
+// the card turns), and the card keeps the Japanese (`pageOf`). A card whose
+// answer is neither of the two (a kanji's radical, a word's reading, a
+// grammar point) keeps the back it has on a phone.
+function headOf(card, category) {
+  if (!card) return null
+  if (category === 'vocab' || category === 'kanji') return card.meaning || null
+  if (category === 'hiragana' || category === 'katakana') return card.romaji || null
+  return null
+}
+
+function pageOf(card, category, { t, session }) {
+  if (!headOf(card, category)) return null
+  const { isRadical, isWordReading } = cardShape(card)
+  if (isRadical || isWordReading) return null
+  if (category === 'vocab') {
+    const word = wordForm(card)
+    const own = card.furigana?.length ? card.furigana : card.hints?.[HINTS.FURIGANA]
+    const parts = own?.length ? own : [{ text: word, reading: card.kanji && card.kana !== word ? card.kana : null }]
+    return <FuriganaWord parts={parts} size={104} answer />
+  }
+  if (category === 'kanji') {
+    return (
+      <InlineReveal
+        t={t} stacked isLarge kana={card.kana} shares={card.reading_shares} glyph={card.kanji} session={session}
+        main={<CharDisplay char={card.kanji} variant="glyph" />}
+      />
+    )
+  }
+  return <CharDisplay char={card.kana} variant="glyph" />
+}
+
 // ── Flashcard (click anywhere to reveal, then flip freely) ─
 // Owns its own reveal/face state so the card behaves like a physical
 // flashcard: the first click reveals the back (and fires `onReveal`
@@ -901,6 +933,13 @@ export function Flashcard({ front, back, onReveal, t, resetKey, dictTerm, dictKa
 
 function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana, dictCategory, dictId, dictLabel, session, sound, onReplaySound, lesson, breakdown, onAsk }) {
   const desk = useDesk()
+  // The desk's frame (plan 370): the turn is a key in its foot, and the
+  // turned card is the left of two pages where its entry docks at the right.
+  const panels = useContext(RunPanelsContext)
+  const foot = useContext(RunFootContext)
+  const card = useContext(RunCardContext)
+  const docks = useContext(EntryDockContext) && Boolean((dictTerm || dictId) && dictCategory && session)
+  const page = panels && docks ? pageOf(card, dictCategory, { t, session }) : null
   // `revealed` — has this card been shown at least once. Permanent
   // for the card's lifetime: it's what unlocks the dictionary lookup/
   // sound-replay row below and fires `onReveal` (once), same as
@@ -1023,17 +1062,26 @@ function FlashcardFace({ front, back, onReveal, t, resetKey, dictTerm, dictKana,
       {/* Keyed on the flip count so each turn mounts a fresh element and
           the face animation actually replays — see `flips` above. */}
       <div key={flips} className={`flashcard__face${flips > 0 ? ' flashcard__face--turned' : ''}`}>
-        {showingBack ? back : front}
+        {showingBack ? page ?? back : front}
       </div>
-      <div className="flashcard__hint">
-        {/* A phone is tapped; a desk has a keyboard, so there the hint
-            names the key (plan 113) -- on the run's panels too, though
-            the card panel lists the keys: the owner wanted the card to
-            say how it turns (plan 126's second round). */}
-        {!revealed && (desk
-          ? <><kbd className="desk-kbd">{t.keySpace}</kbd> {t.revealByKey}</>
-          : t.tapToReveal)}
-      </div>
+      {/* A phone is tapped; a desk has a keyboard, so there the hint
+          names the key (plan 113), and in the frame the turn is a key of
+          its own under the card. */}
+      {!panels && (
+        <div className="flashcard__hint">
+          {!revealed && (desk
+            ? <><kbd className="desk-kbd">{t.keySpace}</kbd> {t.revealByKey}</>
+            : t.tapToReveal)}
+        </div>
+      )}
+      {foot && !revealed && createPortal(
+        // A portal's click bubbles through the tree it was made in, and the
+        // card under it would turn twice.
+        <button type="button" className="desk-flip" onClick={e => { e.stopPropagation(); handleClick() }} aria-keyshortcuts="Space">
+          {t.runTurn} <kbd className="desk-kbd" aria-hidden="true">{t.keySpace}</kbd>
+        </button>,
+        foot,
+      )}
     </div>
   )
 }

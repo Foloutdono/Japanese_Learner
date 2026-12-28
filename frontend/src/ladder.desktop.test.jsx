@@ -5,15 +5,12 @@ import { LangProvider } from './LangContext'
 import cards from './testing/grammarLadder.json'
 import './index.css'
 
-// ── 梯子 on the desk (plan 195) ─────────────────────────────────
-// A Choisir card on the run's three panels, as its owner's window
-// showed it: the sentence and its hole, the forms as tiles under it,
-// the rating bar once one is taken -- long forms and a wrong pick's note
-// included -- and the walk upright at the left. None of the three
-// scrolls: the card gives down to what the tiles and the bar leave, the
-// tiles stay two by two however long a form is, and under 850px of
-// window the answer sheet gives way once the answer is in. The walk
-// carries no group headings: every stop is named by its own step.
+// ── 梯子 on the desk (plans 195, 370) ───────────────────────────────
+// A Choisir card on its page: the sentence and its hole, the forms as
+// tiles under it, two by two however long a form is. Answered, the card
+// opens: its page keeps the sentence filled, a wrong pick's note and the
+// point's whole walk on one rail, the page beside it is the lesson, and
+// the keys under them say when each rating brings the point back.
 // Mirrored by ladder.short.test.jsx at 600px.
 
 vi.mock('./lib/audio', async o => ({
@@ -60,11 +57,18 @@ beforeEach(() => {
 })
 afterEach(() => { localStorage.removeItem('lang') })
 
-/** Every element that scrolls its own content on this page. */
-function scrollers() {
-  return [...document.querySelectorAll('*')]
-    .filter(el => /(auto|scroll)/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1)
-    .map(el => `${el.className} ${el.scrollHeight}>${el.clientHeight}`)
+const $ = sel => document.querySelector(sel)
+const $$ = sel => [...document.querySelectorAll(sel)]
+const box = el => el.getBoundingClientRect()
+/** The card's own page holds everything on it: nothing under its edge. */
+function whole() {
+  const page = $('.stage')
+  expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1)
+  expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth + 1)
+}
+async function pick(choice) {
+  $(`.gl-tile[data-choice="${choice}"]`).click()
+  await settle(900)
 }
 
 async function mount() {
@@ -79,67 +83,58 @@ async function mount() {
 }
 
 describe('the ladder’s Choisir on the desk', () => {
-  it('walks its steps with no group heading over them', async () => {
+  it('asks on one page, whole, the tiles two by two', async () => {
     await mount()
-    const names = [...document.querySelectorAll('.gl-map__stop .gl-map__name')].map(n => n.textContent)
-    expect(names).toEqual(['Tutorial', 'Choose 1', 'Choose 2', 'Choose 3', 'Build 1', 'Build 2', 'Build 3', 'Build 4', 'Mastered'])
-    expect(document.querySelector('.gl-map__group')).toBeNull()
+    whole()
+    const tiles = $$('.gl-tile').map(box)
+    expect(tiles).toHaveLength(4)
+    expect(tiles[0].top).toBe(tiles[1].top)
+    expect(tiles[2].top).toBeGreaterThanOrEqual(tiles[0].bottom)
+    expect(tiles[3].bottom).toBeLessThanOrEqual(box($('.stage')).bottom)
+    // The walk is the answer's to say.
+    expect($('.gl-map')).toBeNull()
   })
 
-  // Plan 198: the card panel says what each rating does to the point, on
-  // the stop in hand, where it drew four tiles; the walk and its outcomes
-  // stand whole in the panel at the window's height.
-  it('says what each rating does on the stop in hand, whole in its panel', async () => {
+  it('walks the point on one rail once it is answered, the stop in hand and the end named', async () => {
     await mount()
-    const panel = document.querySelector('.desk-run__left > .desk-card')
-    expect(panel.querySelector('.desk-verdict')).toBeNull()
-    const stop = panel.querySelector('.gl-map__stop[aria-current="step"]')
+    await pick(3)
+    whole()
+    const stops = $$('.gl-map__stop')
+    expect(stops.map(s => s.querySelector('.gl-map__name, .sr-only').textContent)).toEqual(['Tutorial', 'Choose 1', 'Choose 2', 'Choose 3', 'Build 1', 'Build 2', 'Build 3', 'Build 4', 'Mastered'])
+    expect($$('.gl-map__name').map(n => n.textContent)).toEqual(['Choose 2', 'Mastered'])
+    // One rail: every stop at one height, inside the page.
+    const dots = $$('.gl-map__dot').map(box)
+    expect(Math.max(...dots.map(d => d.top + d.height / 2)) - Math.min(...dots.map(d => d.top + d.height / 2))).toBeLessThanOrEqual(1)
+    expect(dots.at(-1).right).toBeLessThanOrEqual(box($('.stage')).right)
+  })
+
+  it('says on each key when the point comes back', async () => {
+    await mount()
+    await pick(3)
+    const keys = $$('.desk-run__foot .rating-bar__btn')
     // Choose 2: a miss asks it again, a pass climbs to Choose 3.
-    const rows = [...stop.querySelectorAll('.gl-out')]
-    expect(rows.map(r => [...r.querySelectorAll('.desk-kbd')].map(k => k.textContent))).toEqual([['4', '3'], ['2', '1']])
-    const box = panel.getBoundingClientRect()
-    rows.forEach(r => expect(r.getBoundingClientRect().bottom).toBeLessThanOrEqual(stop.getBoundingClientRect().bottom + 1))
-    ;[...panel.querySelectorAll('.gl-map__stop')].forEach(s => {
-      expect(s.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top)
-      expect(s.getBoundingClientRect().bottom).toBeLessThanOrEqual(panel.querySelector('.desk-rhythm').getBoundingClientRect().top + 1)
-    })
-    expect(panel.scrollHeight).toBeLessThanOrEqual(panel.clientHeight + 1)
+    expect(keys.map(k => k.querySelector('.desk-kbd').textContent)).toEqual(['4', '3', '2', '1'])
+    expect(keys.map(k => k.querySelector('.desk-when').textContent)).toEqual(['10 min', '10 min', '1 h', '1 h'])
+    for (const k of keys) expect(box(k).bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 
-  it('stands on no scroll bar before the answer', async () => {
+  it('names the trap of a wrong pick, and opens the lesson beside it', async () => {
     await mount()
-    expect(scrollers()).toEqual([])
-  })
-
-  it('stands on none after a right pick, the tiles two by two', async () => {
-    await mount()
-    document.querySelector('.gl-tile[data-choice="3"]').click()
-    await settle(800)
-    expect(document.querySelector('.rating-bar')).toBeTruthy()
-    expect(scrollers()).toEqual([])
-    const tiles = [...document.querySelectorAll('.gl-tile')]
-    if (tiles.length && tiles[0].offsetParent) {
-      expect(tiles[0].getBoundingClientRect().top).toBe(tiles[1].getBoundingClientRect().top)
-    }
-  })
-
-  it('stands on none after a wrong pick and its note', async () => {
-    await mount()
-    document.querySelector('.gl-tile[data-choice="0"]').click()
-    await settle(800)
-    expect(document.querySelector('.gl-back__why')).toBeTruthy()
-    expect(document.querySelector('.rating-bar')).toBeTruthy()
-    expect(scrollers()).toEqual([])
+    await pick(0)
+    const why = $('.gl-back__why')
+    expect(why).toBeTruthy()
+    expect(why.scrollWidth).toBeLessThanOrEqual(why.clientWidth + 1)
+    whole()
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('flex')
   })
 })
 
-// Plan 338: a grammar card that says a sentence takes a question and opens
-// its breakdown on the desk too. The asking is a door in the card's corner
-// and the page over the run, as a phone has it: the card has no height to
-// spare for a button and the left column none for a panel, since the walk
-// stands whole in it (above).
+// Plan 340: a grammar card that says a sentence takes a question and opens
+// its breakdown on the desk too. The asking is a door among the answered
+// card's buttons, and its page stands over the run, as a phone has it: the
+// page beside the card is the lesson.
 describe('the asking and the breakdown on the desk', () => {
-  it('opens a question page from the answered card, the walk still whole', async () => {
+  it('opens a question page from the answered card', async () => {
     await mount()
     expect(document.querySelector('.reveal-actions')).toBeNull()
     document.querySelector('.gl-tile[data-choice="3"]').click()
@@ -148,7 +143,7 @@ describe('the asking and the breakdown on the desk', () => {
     expect(document.querySelector('.prompt-card .ask-launch')).toBeNull()
     const door = document.querySelector('.reveal-actions [aria-label="Ask a question"]')
     expect(door).toBeTruthy()
-    expect(scrollers()).toEqual([])
+    whole()
     door.click()
     await settle(200)
     const page = document.querySelector('.ask-layer[role="dialog"]')

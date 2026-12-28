@@ -31,7 +31,7 @@ vi.mock('./lib/api', () => ({
     }
     if (path === '/api/decks/structures') return json({ structures: STRUCTURES })
     if (path === '/api/decks/1') return json(DECK)
-    if (path === '/api/decks/1/cards') return json({ cards: CARDS })
+    if (path.split('?')[0] === '/api/decks/1/cards') return json({ cards: CARDS })
     if (path === '/api/decks/1/modes') return json({ modes: ['standard.flashcard.f2b'] })
     return json({})
   }),

@@ -13,7 +13,6 @@ import { StudyStage } from '../components/study/StudyStage'
 import { useRunExit } from '../hooks/useRunExit'
 import { useDesk } from '../hooks/useDesk'
 import { SessionPanel } from '../components/study/SessionPanel'
-import { CardPanel } from '../components/study/CardPanel'
 import { BuildEntry, GrammarTiles } from '../components/study/GrammarPlate'
 import { useBuild } from '../hooks/useBuild'
 import { CardTransition } from '../components/study/CardTransition'
@@ -305,7 +304,8 @@ export default function StudyRun({ session }) {
       onToastDone={gates.toastDone}
       records
       progress={progress}
-      panel={card ? <CardPanel card={card} keys={structureKey === 'kanji' && renderer === RENDER.TYPE ? 'readings' : undefined} /> : null}
+      card={nc}
+      keys={structureKey === 'kanji' && renderer === RENDER.TYPE ? 'readings' : undefined}
       done={done}
       side={error && !card ? null : <SessionPanel done={done} />}
       sideLabel={t.dictionaryTitle}
@@ -328,7 +328,6 @@ export default function StudyRun({ session }) {
               active={activeHints}
               onToggle={toggleHint}
               disabled={gates.locked}
-              session={session}
             />
 
             <CardTransition

@@ -41,8 +41,7 @@ function rectOf(anchor) {
   // 机 (plan 115): an anchor in the desk's rail has its note to its
   // right, one in a side column to its left — beside the thing it is
   // about, never a screen's width away over the page.
-  // A run's left column (plan 133, the ride's tour) is the rail's case.
-  const beside = el.closest('.desk-rail, .desk-run__left') ? 'right' : el.closest('.desk-side, .desk-run__side') ? 'left' : null
+  const beside = el.closest('.desk-rail') ? 'right' : el.closest('.desk-side, .desk-run__side') ? 'left' : null
   return { el, top: r.top, left: r.left, width: r.width, height: r.height, bottom: r.bottom, beside }
 }
 

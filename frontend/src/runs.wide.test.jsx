@@ -5,16 +5,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import './index.css'
 
-// ── 机 — the workspace on a wide window (plan 123, P5) ─────────────
-// A run's side stood on the window's right edge and its card in the
-// middle of what the side left, so the gap between them grew with the
-// window: 460px at 1920, a look-up a head-turn from the word it looks
-// up. Past --max-w of stage beside the side the two stand together as
-// one workspace, centred; the level bar spans the work only (owner's
-// call). Up to ~1460 nothing moves: the wide lane's own 1440 is held
-// here unchanged. The level-up's pass docks in the column's flow at its
-// top rather than over the column's entry (plan 142; plan 123 docked
-// the board it replaced across the side's top).
+// ── 机 — the run's card on a wide window (plans 123, 370) ──────────
+// The card and the page beside it are one spread, centred in the window
+// however wide it is: closed, a page of its own width in the middle; open,
+// two pages meeting at the fold, as wide as the spread allows and never
+// wider than a line can be read. The level-up is the run's own scene over
+// the card, and stands in no column.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()),
@@ -37,16 +33,15 @@ const { default: RatingBar } = await import('./components/study/RatingBar')
 const settle = (ms = 150) => new Promise(r => setTimeout(r, ms))
 const $ = s => document.querySelector(s)
 const box = s => $(s).getBoundingClientRect()
-const token = name => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name))
 
-function Run({ toast }) {
+function Run({ toast, open = false }) {
   return (
     <LangProvider>
       <MemoryRouter>
-        <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false} toast={toast} onToastDone={() => {}}
-          side={<SessionPanel />} sideLabel="This run">
+        <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false} records toast={toast} onToastDone={() => {}}
+          side={open ? <div className="desk-pane">station</div> : <SessionPanel />} sideLabel="This run">
           <div className="prompt-card"><span>駅</span></div>
-          <RatingBar active onRate={() => {}} />
+          <RatingBar active={open} onRate={() => {}} />
         </StudyStage>
       </MemoryRouter>
     </LangProvider>
@@ -58,109 +53,56 @@ afterEach(async () => {
   await page.viewport(1440, 900)
 })
 
-async function mountAt(w, h, toast) {
+async function mountAt(w, h, props = {}) {
   await page.viewport(w, h)
   document.documentElement.dataset.chrome = 'stage'
-  await render(<Run toast={toast} />)
-  await settle()
+  await render(<Run {...props} />)
+  // The card dealt, or its page turned.
+  await settle(600)
 }
 
-describe('a run\'s workspace', () => {
-  it('stands the side a column\'s gap from the card at 1920, the pair centred', async () => {
-    await mountAt(1920, 1080)
-    const maxW = token('--max-w')
-    const sideW = token('--desk-side-w')
-    const cardW = token('--card-w')
-    // The window less html's reserved scrollbar gutter: what a fixed
-    // edge and the screen's padding both measure against.
-    const w = document.body.getBoundingClientRect().width
-    const inset = (w - maxW - sideW) / 2
-    const side = box('.desk-run__side')
-    const head = box('.stage__head')
-    expect(Math.round(side.right)).toBe(Math.round(w - inset))
-    expect(Math.round(side.width)).toBe(sideW)
-    expect(Math.round(side.left - head.right)).toBe(Math.round((maxW - cardW) / 2))
-    // The level bar under the work only, its figures on the card's column.
-    const bar = box('.lvlbar')
-    expect(Math.round(bar.left)).toBe(Math.round(inset))
-    expect(Math.round(bar.right)).toBe(Math.round(side.left))
+const SIZES = [[1920, 1080], [1440, 900], [1280, 800]]
+const middle = b => (b.left + b.right) / 2
+
+describe('the run\'s card, closed and open', () => {
+  it.each(SIZES)('is one page in the middle at %d×%d until it is turned', async (w, h) => {
+    await mountAt(w, h)
+    expect(getComputedStyle($('.desk-run__side')).display).toBe('none')
+    const [card, screen, foot] = ['.stage', '.screen', '.desk-run__foot'].map(box)
+    expect(Math.abs(middle(card) - middle(screen))).toBeLessThan(1.5)
+    expect(card.width).toBeLessThanOrEqual(760)
+    expect(foot.bottom).toBeLessThanOrEqual(h + 1)
+    expect(card.bottom).toBeLessThanOrEqual(foot.top + 1)
   })
 
-  it('moves nothing at the wide lane\'s 1440', async () => {
-    await mountAt(1440, 900)
-    const side = box('.desk-run__side')
-    expect(Math.round(side.right)).toBe(Math.round(document.body.getBoundingClientRect().width))
-    expect(Math.round(box('.lvlbar').left)).toBe(0)
-    expect(Math.round(box('.lvlbar').right)).toBe(Math.round(side.left))
+  it.each(SIZES)('opens at %d×%d as two pages meeting at the fold, centred, the ratings across them', async (w, h) => {
+    await mountAt(w, h, { open: true })
+    const [a, b, screen, keys] = ['.stage', '.desk-run__side', '.screen', '.rating-bar'].map(box)
+    expect(Math.abs(b.left - a.right)).toBeLessThanOrEqual(1)
+    expect(a.top).toBeCloseTo(b.top, 0)
+    expect(a.height).toBeCloseTo(b.height, 0)
+    expect(Math.abs((a.left + b.right) / 2 - middle(screen))).toBeLessThan(1.5)
+    expect(b.right - a.left).toBeLessThanOrEqual(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--desk-spread-w')) + 1)
+    // The keys as wide as what they rate.
+    expect(keys.left).toBeCloseTo(a.left, 0)
+    expect(keys.right).toBeCloseTo(b.right, 0)
   })
 })
 
-describe('the level-up\'s card on a run\'s desk column (plans 142, 173)', () => {
-  // The column's first element other than the card, and the card: the
-  // card is portalled in last and ordered first.
-  const firstOther = (col, pass) => [...col.children].find(c => c !== pass)
-
-  it('docks at the side\'s top, the column stepping down under it', async () => {
-    await mountAt(1920, 1080, { id: 1, amount: 20, leveledUp: true, newLevel: 13 })
-    await settle(400)
-    const col = $('.desk-run__side')
-    const pass = $('.levelup')
-    expect(pass.parentElement).toBe(col)
-    const cs = getComputedStyle(col)
-    const c = col.getBoundingClientRect()
-    const p = pass.getBoundingClientRect()
-    expect(Math.round(p.top)).toBe(Math.round(c.top + parseFloat(cs.paddingTop)))
-    expect(Math.round(p.left)).toBe(Math.round(c.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft)))
-    expect(Math.round(p.right)).toBe(Math.round(c.right - parseFloat(cs.paddingRight)))
-    // The learner's card at the column's width, at the card's proportions.
-    expect(p.height).toBeCloseTo(p.width * 172 / 272, 0)
-    expect(Math.round(firstOther(col, pass).getBoundingClientRect().top - p.bottom)).toBe(token('--sp-5'))
-    // Its print whole inside it (the burst's sparks fly past its edges
-    // by design, so the card's own scroll width says nothing).
-    const card = $('.levelup .pcard').getBoundingClientRect()
+describe('the level-up on a run\'s desk (plans 142, 173, 370)', () => {
+  it('stands over the card, whole in the window, its print inside its edge', async () => {
+    await mountAt(1920, 1080, { toast: { id: 1, amount: 20, leveledUp: true, newLevel: 13 } })
+    await Promise.all($('.levelup').getAnimations().map(a => a.finished))
+    const card = box('.levelup .pcard')
+    expect($('.desk-run__side .levelup')).toBeNull()
+    expect(card.left).toBeGreaterThanOrEqual(0)
+    expect(card.right).toBeLessThanOrEqual(1920)
+    expect(card.bottom).toBeLessThanOrEqual(1080)
+    expect(card.height).toBeCloseTo(card.width * 172 / 272, 0)
     for (const el of document.querySelectorAll('.levelup .pcf__row, .levelup .pcf__who')) {
       const r = el.getBoundingClientRect()
       expect(r.left).toBeGreaterThanOrEqual(card.left - 0.5)
       expect(r.right).toBeLessThanOrEqual(card.right + 0.5)
     }
-  })
-
-  it('docks at the top of the left column on three panels, over this run\'s panel', async () => {
-    await page.viewport(1920, 1080)
-    document.documentElement.dataset.chrome = 'stage'
-    await render(
-      <LangProvider>
-        <MemoryRouter>
-          <StudyStage where="Kanji" onLeave={() => {}} leaveLabel="Kanji" pass={false} records
-            toast={{ id: 2, amount: 20, leveledUp: true, newLevel: 13 }} onToastDone={() => {}}
-            side={<SessionPanel />} sideLabel="This run">
-            <div className="prompt-card"><span>駅</span></div>
-            <RatingBar active onRate={() => {}} />
-          </StudyStage>
-        </MemoryRouter>
-      </LangProvider>
-    )
-    await settle(500)
-    const col = $('.desk-run__left')
-    const pass = $('.levelup')
-    // Measured once the card has come down: its drop (desk-levelup-in)
-    // carries it and the column's step under it over 400ms, and a busy
-    // runner started it late enough to read it 7px short at 500ms.
-    await Promise.all(pass.getAnimations().map(a => a.finished))
-    expect(pass.parentElement).toBe(col)
-    const c = col.getBoundingClientRect()
-    const p = pass.getBoundingClientRect()
-    expect(Math.round(p.top)).toBe(Math.round(c.top))
-    expect(Math.round(p.left)).toBe(Math.round(c.left))
-    expect(Math.round(p.width)).toBe(Math.round(c.width))
-    const session = $('.desk-session').getBoundingClientRect()
-    expect(Math.round(session.top - p.bottom)).toBe(token('--sp-6'))
-    // Nothing of the level-up is left over the card's details at the right.
-    expect($('.desk-run__side .levelup')).toBeNull()
-    // The column never scrolls sideways: not at rest, nor while the card
-    // trembles as its engraving fills, a few pixels past the edge.
-    expect(col.scrollWidth).toBe(col.clientWidth)
-    await settle(1900)
-    expect(col.scrollWidth).toBe(col.clientWidth)
   })
 })

@@ -25,5 +25,5 @@ export function useDoors() {
 /** What a button or a link takes when its door may be shut: dimmed
  *  (index.css, [data-shut]), and its press says why. */
 export const shutProps = (door, onClick) => (door
-  ? { 'data-shut': '', 'aria-disabled': true, onClick: e => { e.preventDefault(); sayShut(door) } }
+  ? { 'data-shut': '', 'aria-disabled': true, onClick: e => { e?.preventDefault(); sayShut(door) } }
   : { onClick })

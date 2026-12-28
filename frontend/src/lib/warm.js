@@ -2,6 +2,8 @@ import { cachedJson, CONTENT_TTL_MS } from './cachedJson'
 import { warmStore } from '../stores/remote'
 import { warmStationSamples } from '../stores/stationSamples'
 import { preloadHourPrint } from '../components/station/print/usePrint'
+import { currentSkin } from '../stores/skin'
+import { preloadViews } from '../skin/station'
 
 // ── 予熱 — a gate's answers, asked before it is opened (plan 292) ──
 // The first ride ended on a plate, then Today's dial waited a second or
@@ -108,6 +110,8 @@ export function warmGates({ session, desk = false, lang, basics = false }) {
   whenIdle(() => {
     if (warmedFor !== user) return
     for (let i = 0; i < AT_ONCE; i++) drain(tasks, user)
+    // The print each gate stands on (plan 369), so it is drawn with the gate.
+    if (currentSkin() !== 'dream') preloadViews(desk)
   })
 }
 

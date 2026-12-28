@@ -8,7 +8,6 @@ import { StruckMark } from '../offers/StruckMark'
 // where the road 辶 filled (`levelup-fill`), and the ring that opens
 // (`levelup-ring`) is where the new figure lands, so both sounds hang on
 // the animations they always did (XpToast, onStart).
-// `docked` is the desk's, in a run's column: the card alone.
 
 // The sparkles round it: x and y from the middle in the stage's own unit
 // (--lu-u, a 195th of its width), half a size in px, an ink.
@@ -23,17 +22,15 @@ const RAYS = Array.from({ length: 33 }, (_, i) => {
   return { d: `M0 0L${at(a)}L${at(a + 5.5)}Z`, strong: i % 2 === 1 }
 })
 
-export function DreamLevelUp({ level, name, docked }) {
+export function DreamLevelUp({ level, name }) {
   return (
     <>
-      {!docked && (
-        <span className="levelup__sky" aria-hidden="true">
-          <i className="levelup__halo" />
-          <svg className="levelup__rays" viewBox="-1000 -1000 2000 2000">
-            {RAYS.map(r => <path key={r.d} className={r.strong ? 'levelup__ray levelup__ray--strong' : 'levelup__ray'} d={r.d} />)}
-          </svg>
-        </span>
-      )}
+      <span className="levelup__sky" aria-hidden="true">
+        <i className="levelup__halo" />
+        <svg className="levelup__rays" viewBox="-1000 -1000 2000 2000">
+          {RAYS.map(r => <path key={r.d} className={r.strong ? 'levelup__ray levelup__ray--strong' : 'levelup__ray'} d={r.d} />)}
+        </svg>
+      </span>
       <div className="levelup__stage">
         <span className="levelup__rings" aria-hidden="true"><i className="levelup__ring" /><i className="levelup__hoop" /><i className="levelup__halo-ring" /></span>
         <div className="levelup__shake">

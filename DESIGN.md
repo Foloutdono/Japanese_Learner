@@ -6,7 +6,8 @@ records decisions, `plans/` holds the work — this file says what the app
 
 Read this before writing any CSS or building any screen.
 
-It describes the station, the style the app wears by default. The second
+It describes the station, the style the app wears by default, as plan 369
+redrew it ("The print goes on", below, holds what it is made of). The second
 style, Dream lake, keeps its rules and changes its materials: its section is
 near the end.
 
@@ -63,6 +64,90 @@ without a menu that looks like a menu, and the reason a colour can mean
 something. Every visual decision should be answerable with "what would a
 station do?"
 
+## The print goes on (版画, plan 369)
+
+Today stood on a woodblock print, and every other screen on a flat ground
+with grey panels: one gate looked like an app somebody cared for. The owner's
+pick A of the canvas "Tsuji — the station, remastered" carries the print
+through: **a screen is a place, and what lies on it is paper.** Everything
+below in this file holds; this is what the station is made of.
+
+### The view (名所)
+
+- **Every screen stands on a view**, drawn once behind it and never moving
+  (`components/chrome/StationView.jsx`, mounted beside the routes): the river
+  behind Learn, the platform behind Practice, the shrine's gate behind the
+  profile, the lake behind the Dictionary and everything that is behind no
+  gate (`skin/station.js`). In the day's season, by night in the dark theme
+  and by day in the light one; Today alone follows the hour, in its own print.
+- **The pictures are generated** (`scripts/station-art/`, its README): the
+  reading challenge's sceneries, whole, for a phone and for the desk. The
+  sky's own gradient stands there from the first frame and the picture fades
+  in over it; the four gates' are fetched ahead (`lib/warm.js`).
+- **A stage keeps the sky alone**, held close and washed: a card is read
+  there, and a mountain behind it is one thing too many. A practice run's is
+  the lake's, since the platform's own sky is its roof.
+- **No words straight on the view**, but for a page's own head. The head of
+  the sky is a band wiped dark (天ぼかし: indigo by day, ink by night), and a
+  screen's name, its way back and a run's head are written there, in
+  `--sky-ink`. Anything else that has no panel gets a **slip** (札):
+  `--slip`, `--slip-shade`, at `--r-card`, hugging its line.
+
+### Paper (紙)
+
+- **A panel is a sheet of dyed paper**: washi by day, sumi by night. For a
+  panel's `background` it is `--sheet` (its tone under its fibres) with
+  `--sheet-shade` (a lit upper lip, and what it throws on the print); for
+  anything that must be one flat colour (a lattice's cells, a sticky head
+  over a scrolled page) it is `--surface`, the same sheet's colour.
+- **A sheet inside a sheet is not paper again**: it is a well (`--well`), a
+  hairline, or nothing.
+- **A study card is a print**: `--print-ground` with the line's pigment wiped
+  down from its head, a printed margin `--card-rim` in from the edge, a
+  corner of its own (`--r-print`), and the deepest shadow in the app.
+
+### Metal, leaf and lacquer (金 · 箔 · 漆)
+
+- **The metal is lit from the top** and stands on its foot: `--metal` on the
+  one filled action.
+- **A choice made on paper is gold leaf** (`--sel-leaf`, `--sel-leaf-ink`,
+  `--sel-leaf-edge`): a chip, a segment, a band's option. A row or a card
+  chosen is too large for leaf and keeps the wash and the line (`--sel-*`).
+- **A key is lacquer by night, thick paper by day** (`--key-cap`), on a foot
+  it travels down when pressed (`--key-foot`): the ratings, the options, the
+  steppers.
+
+### A line's pattern (和柄)
+
+Each line has a pattern beside its pigment (`config/tabs.js`, `PATTERN`):
+青海波 for words, 亀甲 for kanji, 矢絣 for grammar, 麻の葉 for kana. It is
+printed in white over the pigment on **one block**, the band at the head of a
+plate that holds the line's seal, and nowhere else in a screen of text. The
+six solo games share one pigment, so there the pattern does all the telling.
+
+### Ink on what is painted
+
+- **A painted ground carries a solid colour of its own** as its last layer
+  (`--sheet`, `--print-ground`, `--sel-leaf`, `--door-ground`, `--bar-head`,
+  `--bar-foot`): it is what stands where a picture fails, and the one colour a
+  reader of the page can name.
+- **An ink is measured where its line stands**, on the darkest and the lightest
+  the paint is there, never on the colour under it. `src/testing/grounds.js`
+  reads the gradient at the element's own height, and the contrast guard
+  (`src/contrast.browser.test.jsx`) goes through it, the sky's band included.
+- **A state said on the bars' dark has its own ink there** (`--panel-ok`,
+  `--panel-warn`, `--panel-bad`, `--panel-medal`), since the bars are dark by
+  day too and a day's inks are cut for paper. On a fill of pigment the ink is
+  `--on-ink` (`--on-danger` on vermilion), and a small gold fill with a word on
+  it is `--leaf-fill` with `--leaf-fill-ink`.
+
+### What it does not change
+
+The words, the structure, the DOM, the sizes and the spaces. A screen that
+reads well in the station reads well in Dream lake, which replaces these
+materials with its own (*Dream lake*); a rule written for the station names a
+token both styles set, or carries a fallback Dream lake reads.
+
 ## The rule above all others
 
 **Say less.** On screens, avoid unnecessary text and titles. Things should
@@ -111,8 +196,8 @@ the vocab line's indigo by the owner's pick, and it reads `--pass-band`,
 the card's own token at that value, so a change to the line never repaints
 the card. The card is one object everywhere it is drawn
 (`components/pass/`): whole on the profile and in Settings, its back the
-contract; face up in the gate's reader and the level-up; a card in its
-holder at the rail's foot and a strip in a run's head on the desk.
+contract; face up in the gate's reader and the level-up; small
+at the rail's foot on the desk.
 
 ### One line, one colour
 
@@ -120,8 +205,9 @@ Each section owns exactly one pigment, and nothing else may use it. The
 pigments walk the colour wheel so no two are confusable at roundel size, and
 none doubles as a state colour. Any use of a line pigment outside its section is drift.
 
-**The pigments are one family** (一族): one lightness per theme (.56 on sumi, .48 on paper) and about one
-strength (.09), each keeping its hue, so **the hue alone says which line**.
+**The pigments are one family** (一族): one lightness per theme (.68 on sumi, .48 on washi; the dark
+theme's went up from .56 in plan 369, since a print behind the panels asks more of a colour on them) and about one
+strength (.10), each keeping its hue, so **the hue alone says which line**.
 朱 keeps a step more strength as the app's accent and 茶 a step less, as a
 tea is; 山吹 is not recut, because it is the metal (below). A new line's
 pigment is minted at that lightness — `src/harmony.css.test.js` measures
@@ -144,26 +230,34 @@ the ramp for everything else.
 
 - **一金 — every primary action is the metal** (`--metal`, the gate's gold
   lit from the top, `--metal-hover` its lift). See *The primary button*.
-- **一選 — what is chosen is lit in the selection's gold** (`--sel-wash`
-  under it, `--sel-line` round it, `--sel-ink` on it): a chip, a segment, a
-  console band's option, a stroke key, a picked answer in the boarding. **Where you are is not a choice**:
+- **一選 — what is chosen is the selection's gold**: leaf on a small thing
+  (`--sel-leaf`: a chip, a segment, a console band's option, a stroke key),
+  a wash and a line on a large one (`--sel-wash` under it, `--sel-line` round
+  it, `--sel-ink` on it: a picked answer in the boarding, a service's row). **Where you are is not a choice**:
   `.chip--here` keeps the line's pigment, because it names a place.
 
 The gold is the pass's metal (below); the action and the selection borrow it
 because both are things the learner does, and a place never is.
 
-### Colour is an edge, a ring, or a numeral — never a fill
+### Colour is an edge, a seal, a numeral, or one printed block
 
 The pigment appears as:
 
 - a **stripe** — under a plate, along a board's head, down a pass's right edge
-- a **rail** — 3px down the left of a row, revealed on hover
-- a **ring** — the roundel, 2–2.5px, unfilled
+- a **rail** — 4px down the left of a row, revealed on hover
+- a **seal** — the roundel (plan 369): filled with the line's pigment, deep
+  enough for cream letters, ringed in cream and again in the pigment, as a
+  stamp is pressed. On a sheet of rows it is still a ring.
 - a **numeral or glyph** — a platform number, a rank
+- a **block** — the head of a plate, a quarter of its width at most, in the
+  pigment under the line's own pattern (*A line's pattern*). One to a plate:
+  it is what the plate opens on, and it holds nothing but the seal.
+- a **wipe** — the pigment graded into the paper from a print's head, gone
+  before the first word.
 
-It is never a card background, and it is **never on chrome**. The top bar
-carries no line colour at all: it is sumi ink and two registers of text. The
-frame stays quiet so the content can speak.
+It is never the ground a word is read on, and it is **never on chrome**. The
+top bar carries no line colour but its stripe: it is the sky's band and two
+registers of text. The frame stays quiet so the content can speak.
 
 **The mark carries its own metal.** The road in the rail's masthead is gold on
 the chrome, and it is not a line's pigment there: it is the mark's material,
@@ -224,9 +318,11 @@ Two Japanese faces, assigned by **job**, never by taste:
   beside its translation: a 番付 division is its name alone (Jonokuchi), the
   dictionary's readings head rings its kanji and names itself in words, and a
   kanji card's registers read « Lecture chinoise / japonaise ».
-- **Every name under it is set as a station prints its names**: the display
-  face, bold, one size a rank — `--fs-title` for a plate, a platform card, a
-  deck, a paper, a stop; `--fs-lead` for a row in a list.
+- **A place's name is serif too** (plan 369, `--font-name`): a plate, a
+  platform card, a deck, a paper, a stop at `--fs-title`, and the one filled
+  action, whose word is where it takes you. A row in a list, a caption, a
+  figure and every line of prose stay the display face, `--fs-lead` for a
+  row: the serif names, it never says.
 - **One caption**: `--fs-caption-xs`, 700, uppercase, `--tr-caption`, the
   secondary ink. A caption in another weight is drift.
 - **A bar's sub is not an instruction.** "Choose a level", "Pick a mode" under
@@ -364,23 +460,22 @@ what may not be split, `pretty` decides where the sentence would rather break.
 ### One card, everywhere
 
 ```css
-background: var(--surface);
+background: var(--sheet);        /* --surface where it must be one flat colour */
 border: 1px solid var(--surface-line);
 border-radius: var(--r-panel);   /* --r-card for a control inside one */
+box-shadow: var(--sheet-shade);
 ```
 
 That is the app's raised object — a platform card, a deck, a stats panel, an
 answer row. If a new surface differs from this, there must be a reason written
 next to it.
 
-**On sumi the panel is the chrome's ink** (墨, plan 174, the owner's pick S2
-of the canvas "Tsuji — harmony"): in the dark theme `--surface` is
-`--bg-panel` and its hairline the panel ink at 13%, so the HUD, the panels,
-the sheets and the tab bar are one material, sunk into the ground like a
-board set in a station wall, and the page is the one step lighter around
-them. Paper keeps the
-lifted card: a sumi panel there would need the panel's inks in every word it
-holds. A panel never takes a tint of its own to say a state; its edge, a
+**The chrome is the sky, the panels are paper** (plan 369). The HUD, the bars
+and the desk's rail are the band a printer wipes across the head of the sky
+and the ground at its foot (`--bar-head`, `--bar-foot`): indigo by day, ink by
+night, their words cream in both themes (`--text-on-panel`). The panels
+between them are sheets, washi or sumi, and never the chrome's colour. A
+panel never takes a tint of its own to say a state; its edge, a
 figure or a lamp does (the status sheet's drift, the HUD's goal and its line).
 
 ### Two panel idioms, chosen by content
@@ -408,28 +503,33 @@ real rather than leaving it bare.
 
 `--r-flat` (lattice, board rows) → `--r-plate` (the hanging plate) → `--r-card`
 (controls: a segment, a field, a tile) → `--r-panel` (every panel) →
-`--r-identity` (the card) → `--r-pill`.
+`--r-identity` (the card) → `--r-pill`. A print's corner is cut square, with
+only the knife's softness (`--r-print`): the study card's, and no other's.
 
 **一面** (plan 174): a panel — anything that holds a screen's content — is
 `--r-panel`, and a control inside one is `--r-card`. `src/harmony.css.test.js` reads the
 panels' list.
 
-**線** (same round): a line's edge is 3px wherever it is drawn (a plate's
-stripe, a row's rail), and a figure on a plate is printed, never boxed — the
+**線** (same round; 4px since plan 369, as thick as a printed band has to be
+to hold its colour beside a picture): a line's edge is 4px wherever it is
+drawn (a plate's stripe, a row's rail), and a figure on a plate is printed, never boxed — the
 count due on a Learn plate lost its border. **一戻**: the way back is bare,
 a word and its chevron (a bar's `‹ Learn`), or in a run's head the chevron
 alone (**両端**, below), never a button's box.
 
 ### Elevation is rationed
 
-Two shadows exist, and both mean **this object hangs**: `--elev-hang` for the
-station plate (and the gates' line plates, which are that plate), `--elev-board`
-for a sumi panel hung over the page (a sheet, the dictionary's dock, the
-guide's note, the offer). A third exists since the wall-map redesign and means something
-else: `--elev-action`, a faint gold glow spent on `.btn-depart` alone — "this
-is the thing to press". One object, by ruling; a fourth shadow needs the same
-argument this one had. Nothing else has a
-shadow. Separation comes from `--surface-line`.
+**A sheet throws what a sheet throws** (plan 369). Paper on a picture with no
+shadow under it reads as a hole cut in the print, so every material carries
+its own, in its token and never written by hand: `--sheet-shade` (a panel),
+`--slip-shade` (a line of text or a button on the view, shorter),
+`--print-shade` (the study card, the deepest), `--key-shade` (a key, whose
+shadow is its foot). Two more mean **this object hangs**: `--elev-hang` for
+the station plate, `--elev-board` for a panel over the page (a sheet that
+rises, the dictionary's dock, the guide's note, the offer); and
+`--elev-action`, a faint gold glow, is `.btn-depart`'s alone: "this is the
+thing to press". Inside a sheet nothing has a shadow: separation there comes
+from `--surface-line`.
 
 ### The spot and the note
 
@@ -459,7 +559,7 @@ visit has a layout problem, not a guide problem ("Say less").
 The dictionary opens an entry as **the catalogue plate at reading size**:
 reading over headword over its meaning in the learner's words, the stage word
 and the JLPT numeral in one corner, three ghost roundels (speak, add to a
-deck, close) in the other, and 辞書's gold as the 3px stripe along its bottom
+deck, close) in the other, and 辞書's gold as the 4px stripe along its bottom
 edge — the one colour on it. A kanji's readings are half of what its entry is
 for: they print at the lead rung in the primary ink, not as the quietest line
 on the plate.
@@ -752,8 +852,8 @@ An ordering does neither — it arranges the whole of what is left — so it is
 neither a chip nor a key in the field, and the Library's Newest / Most followed
 is the case the rule was written for. `.console__band` is the object: the
 console's full width, options divided by its own `--surface-line` hairline
-rather than set in a pill of their own, the chosen one **washed in the
-selection's gold** (`--sel-wash`, `--sel-ink`) — the segmented toggle's construction at console width, and the
+rather than set in a pill of their own, the chosen one **laid in the
+selection's gold leaf** (`--sel-leaf`) — the segmented toggle's construction at console width, and the
 same on state `.chip--on` wears. It sits **above row 1**, over everything it
 orders.
 
@@ -801,7 +901,7 @@ every section**. Everything beside it is a ghost: transparent, a
 `--surface-line` border, `--text-primary`.
 
 ```css
-background: var(--metal);            /* --gate-gold-lit → --gate-gold */
+background: var(--metal);            /* the gate's golds, a light along its head */
 background-color: var(--gate-gold);  /* what the contrast guard reads */
 color: var(--text-on-fill);          /* 6.9:1 */
 /* :hover is --metal-hover, the lift — lighter, not a brightness filter */
@@ -852,7 +952,7 @@ press it"; redrawn in plan 225 as the painted Practice gate drew its own,
 the owner's word being that every gate should be that one, its mark a card
 scanner — the pass's contactless arcs it carried read as a speaker's):
 
-- **A gold pill**, 66px on the 844px phone (56px under 800px of frame, 52px
+- **A gold pill**, ringed since plan 369 in the metal's own thin line, 66px on the 844px phone (56px under 800px of frame, 52px
   under 740px, 66px always on the desk), its fill lit from above — a ramp
   of 山吹 from the crest along its top edge (`--gate-gold-crest` →
   `--gate-gold-lit` → `--gate-gold`), a light line at the top and a shade
@@ -957,6 +1057,8 @@ print, across the dial from its title slip:
   without them** opens its board on the way to them (« Nouvelles · 10
   cartes · Apprendre › »), over the reviews held back. The corner is bare
   then: one way to them at a time.
+- **On the desk it is a switch** (plan 370): a row of the run's panel, a
+  hand away from the count it changes, and the print's corner is bare.
 
 No corner on a day with nothing to choose: a plan that pauses the new cards
 says so in its own row, and a first day is new cards alone. It is no
@@ -1136,7 +1238,7 @@ stage, not a new idiom:
   it.
   The scene opens on its place as a **station plate**: the name over its
   caption on the 駅名標's white in either theme (as the HUD's arrival
-  plate had it before plan 199's ring), the line's edge under it at 3px. The lines follow as rows,
+  plate had it before plan 199's ring), the line's edge under it at 4px. The lines follow as rows,
   each with who says it. The learner's own lines are named in the
   selection's gold, because they are what the learner will say. Then
   the note, and « À toi de jouer » on the gate. The ask is the cue, the task
@@ -1219,8 +1321,8 @@ The line is the run's own: the stage sets it per card, so a kana is 朱
 and a kanji 藤 even in Today's queue, and the tour takes it back from
 the grammar line `.tour` names. Once per character, whatever platform
 first meets it; a combination (きゃ, えい) has none, being two
-characters already met. On the desk the tour stands in the run's middle
-with its track, the card panel stepping aside until the card is boarded.
+characters already met. On the desk the tour stands on the run's page
+with its track over it.
 
 ### The ladder (梯子, plans 187e, 194)
 
@@ -1295,58 +1397,28 @@ built and shot in the run screen (https://claude.ai/artifact/UvcN4n5xuFrN1JzEDY2
   framed chips with their readings, and the field beside its Check.
 
 Every exercise ends on the run's own rating bar. The exercise says what
-happened, never the grade (ADR 0013). On the desk the card takes the
-stage's width, its sentence a step up, the tiles or the entry under it,
-and the card panel at the left shows **the walk upright**
-(`LadderMap`, redrawn in plan 198, the owner's pick B of the canvas
-"Tsuji — the card panel"): every stop on one rail, **filled in the line's
-pigment as far as it is ridden**, a check on each stop done, the one in hand
-ringed in ink on a wash, each stop ahead with the wait before it. A stop
-done and the stop in hand **say nothing** (« fait » and « maintenant » went:
-the check and the ring say them, and a screen reader still hears them), and
-mastered the star is the mastered state's gold. The stops are
+happened, never the grade (ADR 0013). On the desk **the walk** lies along
+the foot of the answered card (`LadderMap`, plans 194, 198, 370), where
+another card says its bar: every stop on one rail, **filled in the line's
+pigment as far as it is ridden**, a check on each stop done, the one in
+hand lit and named, the last named; a stop ahead says its name and the
+wait before it under a pointer and to a screen reader. The stops are
 named by their own step (« Choisir 2 »); **no group heading** stands over
-them, since each already says its group (plan 195). The run never stands
-on a scroll bar: on a wrong pick's note, and on any answer under 800px of
-window height (the short desk), the answer sheet gives way once the answer
-is in -- the card already says which form was right and which was taken --
-as it does on a phone.
+them, since each already says its group (plan 195). The rating keys are every
+card's: each says when the point comes back if it is the one pressed, which
+the server says (`review_preview[q]`), so the client never learns the pass
+rule by heart. (Plan 198's rows of outcomes, in place of the tiles of a
+panel, went with the panel.)
 
-**The panel says outcomes, not verdicts** (plan 198). On the line a verdict
-is one of a few things: a miss keeps the step and asks it again, a pass
-climbs one, a miss once mastered is the relapse. The tiles read « 10 min »
-four times at Choisir 1 (both outcomes wait ten minutes), one fact four
-times, and outweighed the walk they were about; so the ladder card has **no
-tiles**. The stop in hand opens into **a row per outcome**
-(`domain/ladderLine`'s `outcomesOf`): the verdicts that lead there as their
-keys (the digit's cap, the verdict's dot and word), a glyph for where it
-sends the point (↻ asked again, ↓ down the line, ↑ back up it to the
-relapse, which a word names beside its wait), and the wait as the figure the
-tiles had. Two verdicts that do the same and wait the same are one row --
-Raté and Presque, Correct and Facile, as the learner's own scale (four,
-six or two) has them, and a mastered point's passes split where their weeks
-differ -- the pass in the pass key's ink, the miss in the miss's. Where the
-words do not fit beside their keys they stand bare, measured
-(`hooks/useLabelsFit`, as the run panel's figures are), each row said whole
-to a screen reader. The server says where each rating leaves the point
-(`review_preview[q].step` and `passed`), so the client never learns the
-pass rule by heart. Under the walk the rhythm stands on a hairline and says
-what is left in hours past two: « ≈ 9,5 h », not « ≈ 568 min ». Every
-other card keeps its strip and its tiles, and a ladder card served without
-its landings draws the tiles it always did.
-
-On the desk (plan 187f, the owner's pick F) the tour stands on the runs'
-three panels. The stop is the middle, with no track of its own: its gate
-centred at the boarding's width and docked at the column's foot, its
-guesses two across. Its card is composed in the column's middle at a
-card's height (`min(340px, 50vh)` at least), the room shared above and
-below it, rather than drawn down the whole column (plan 206). At the left, under the run's figures, the point and
-its stops as one line. Each stop is a dot on a rail in the line's
-pigment, drawn 3px once it is behind, and says how it went: a check, the
-tries ("1 miss" in the wrong ink while the guess is still in hand, the
-plain ink once it is passed), "rule given", a missed twist. A twist's
-stop is named by its notion, the scene's by its place. At the right, the plate: the formation over
-the pattern at display size, the line's edge, then the lines found,
+On the desk (plan 187f, the owner's pick F; plan 370) the tour is a spread
+from its first stop. The stop is the left page, its stops as one line over
+it, its guesses two across; its gate stands in the frame's foot. On the
+line each stop is a dot on a rail in the line's pigment, drawn 3px once it
+is behind, and says how it went: a check, the tries ("1 miss" in the wrong
+ink while the guess is still in hand, the plain ink once it is passed),
+"rule given", a missed twist; the one in hand is named, a twist's by its
+notion, the scene's by its place. The right page is the plate: the
+formation over the pattern at display size, then the lines found,
 numbered in the line's ink and sealed (« À trouver ») until each is
 found. The rule opens at the found stop, each twist once it is answered
 (its notion as the caption over its line),
@@ -1354,7 +1426,7 @@ the neighbour once the stop that met it is behind. The other examples
 open at the terminus, whose middle is then the point's first sentence and
 the learner's own line rather than the plate again. Enter presses the
 gate and a digit the tile it numbers, on either keyboard row, and **no key
-is printed** on any of the three (the owner's word).
+is printed** on either page (the owner's word).
 
 ### The conversation (会話, plan 217)
 
@@ -1448,19 +1520,14 @@ adds no idiom of its own: it is the tour's scene made to answer back.
 - **The talk goes on as written.** The learner is credited with the
   model reply, or the alternative their answer matched, so the next line
   answers it; in free talk, with what they wrote.
-- On the desk the brief stands alone, centred, until the talk starts;
-  then the run stands on the three panels: this run's figures at the
-  left, the thread in the middle, the scene's brief (its plate,
-  situation and errand) in the side.
-- **The gate: the seventh plate on both** (plan 254). On a phone 会話's
-  foot prints the learner's grade and their replies there; on the desk
-  its well holds the grade's first scene: the place on the scene's
-  plate, its name, the line the other person opens on (a compact well
-  keeps the plate and the line, set closer). (The desk's six plates,
-  plan 165, had no room for a seventh and kept 会話 to the rail; plan
-  244's painted board listed it as a train; plan 254's plates wrap to
-  hold seven.) The pigment is 縹 (`--line-kaiwa`), the dayflower blue
-  between 緑青 and 藍.
+- On the desk the brief stands on the closed page until the talk starts;
+  then the run is a spread, the thread on the left page, the scene's brief
+  (its plate, situation and errand) on the right.
+- **At the gate** (plans 254, 370). On a phone 会話's plate prints the
+  learner's grade and their replies there; on the desk its leaf, open,
+  holds the grade's first scene: the place on the scene's plate, its name,
+  the line the other person opens on. The pigment is 縹 (`--line-kaiwa`),
+  the dayflower blue between 緑青 and 藍.
 
 ### The construction (骨組み, plan 311)
 
@@ -1507,8 +1574,8 @@ two gates read as one design:
   the account (`user_profiles.learn_ride`, `POST /api/profile/ride`,
   `stores/learnRide.js`): a tier, a theme, a radical or the fast review
   is no ride, and no ride is no row.
-- **Every line folds to one row**: the roundel, the name, and under it
-  the stop the plate opens (the declared grade; on kana the first set not
+- **Every line folds to one row**: the roundel on the line's printed block
+  (和柄, plan 369), the name, and under it the stop the plate opens (the declared grade; on kana the first set not
   finished) in the line's ink with that stop's learned / total, what is
   due at the trailing edge, and the stripe painted to the stop's share.
   A line off the learner's route says so there instead. The basics, while
@@ -1537,8 +1604,8 @@ two gates read as one design:
   ladder), and **Embarquer · the stop**, pinned to the foot. A choice
   boards nothing: a stop and a mode are picked, then Embarquer goes, so
   another level or another mode is two taps from the gate.
-- **On the desk, the lines across beside the shelf** (plan 132, under
-  *The desk*), unchanged.
+- **On the desk, the leaves of a folding screen** (plan 370, under *The
+  desk*).
 
 ### The practice gate (練習の改札, plans 165, 254, 290)
 
@@ -1599,29 +1666,11 @@ gate", improved).
   A page asks for what it draws only when it or its neighbour is in
   view, and only that page is in the tab order (inert): the gate itself
   reads the record and nothing else.
-- **On the desk, every platform's specimen** (A, plan 165). Under its name
-  a plate holds a line saying what the run asks and the run's own card in
-  a well, at the learner's grade (the station's sample); the whole plate is
-  one door to the station, which opens on that grade with Embarquer a key
-  away. The line is the head's description, drawn only where the body has
-  240px for it; under 300px tall or 340px wide the well takes its compact
-  face and loses its caption (comprehension its question, 会話 its scene's
-  name, its plate and line set closer).
-- **The plates wrap, and no row is short**: four to a row where four fit
-  at a desk column's least width (`--desk-run-col-min`), three where they
-  do not, two on the narrowest desk. The exam's paper is the last plate.
-  Eight plates since the drill (plan 353): with three to a row the paper
-  is two plates wide and takes the two cells the drill's row leaves; with
-  four or two it is one plate, and eight make whole rows. The container's
-  two widths are written out from the tokens (a container query reads no
-  custom property): a change to the column floor or `--sp-4` moves them.
-  A plate's basis leaves a gutter for flex to share out, and the paper
-  grows twice as fast, so its edges stay on the columns above it.
-  The rows share the window, never below two thirds of a side column, the
-  room a compact card needs: the short desk and the narrowest scroll by a
-  row. The gate takes the window's width.
-- **Every card whole**, at every width and every grade: nothing in a well
-  is cut, measured in the app's own faces
+- **On the desk, the leaves of a folding screen, one of them open** (plan
+  370, under *The desk*; the plates of plans 165 and 254 before it). The
+  open leaf is the phone's sheet and boards the run itself.
+- **Every card whole**, at every width and every grade: nothing on the
+  open leaf's sheet is cut, measured in the app's own faces
   (`PracticeScreen.desktop.test.jsx`, `gates.wide.test.jsx`,
   `gates.short.test.jsx`).
 
@@ -1969,9 +2018,8 @@ So:
   on the dock. **No key is gold**: gold is the action's metal, and a verdict
   is not an action. On a phone the bar docks on the run's floor, edge to
   edge; four keys stay on one row, and the six puts its misses on one row
-  and its two passes under them. On the desk's panels the keys are unlit
-  until the reveal (a pass drawn as a miss), and the card panel's Correct
-  and Easy tiles wear the same inks.
+  and its two passes under them. On the desk the bar stands in the run's
+  foot once the card is answered, each key with when the card comes back.
 - **The streak is a スタンプラリー stamp rally**, not a flame — a row of
   eki-stamp marks, one per day, today's freshly inked. It says what the
   learner *did* rather than decorating a number, and it is on-metaphor for a
@@ -2071,9 +2119,8 @@ arrival, the refill, which waits on nothing either:
   was paid into: the **level HUD** on a tab screen, where the plate's struck
   辻 glows gold once and the amount rises off it, and the run's floor on a run
   (the console's level on a phone, `components/study/RunConsole.jsx`; the
-  level bar where a run has no console, and on the desk the level row of
-  the run's panel), where the span it gained lights gold and the figure
-  rises off the XP count. There is no toast, no panel and nothing to dismiss; the
+  level bar where a run has no console; on the desk the run's head), where
+  the span it gained lights gold and the figure rises off the XP count. There is no toast, no panel and nothing to dismiss; the
   figure is gold because XP is the pass's balance, never a state colour.
   `XpToast` still sounds the tick and tells a screen reader. Every play mode
   pays: a card review through the scheduler, and a practice answer —
@@ -2136,7 +2183,8 @@ arrival, the refill, which waits on nothing either:
   stage's gutters (the top bar is hidden while studying, so the edge is
   free and the docked rating bar stays usable), nothing stepping down
   under it; wider, it floats at the screen's right at the side column's
-  width; on the desk it docks in a run's column (see *The desk*). It is
+  width, on a desk's run beside the next card, whose right page is not
+  dealt yet. It is
   gone 4.05 seconds after it arrives, on a clock, never gating — it
   leaves by itself while the next card is already in hand.
   Under reduced motion the card fades in and out, the engraving stands at
@@ -2150,8 +2198,7 @@ arrival, the refill, which waits on nothing either:
   run's head from under its strip, and hangs below it at its right edge,
   swinging once from the top, the plate an empty pocket meanwhile, so the
   card is never on the screen twice (a run on a phone hangs no card: the
-  figure on its floor glints); on the desk it stands up out of the holder's mouth,
-  clear of the case. While it is out the balance is printed in the
+  figure on its floor glints); on the desk it steps out beside the rail's foot. While it is out the balance is printed in the
   foot's left, in the fare line's place (the face's middle is the struck
   辻's), and counts up from what was held to what it holds now, a coin a
   step (twelve steps at most); the amount rises off it as the fare
@@ -2167,7 +2214,7 @@ arrival, the refill, which waits on nothing either:
   People family throughout: each material keeps its own inks, and gold
   is the gauge's and the amount's, the pass's metal. Under reduced
   motion the card fades in hung, already at its new balance, and fades
-  out; on the desk it stays in the mouth and the case's figure glints.
+  out; on the desk it stays at the rail's foot and its figure glints.
 
 So nothing holds the queue. Every reward plays over the next card, because
 a learner who has just rated one card is already looking for the next.
@@ -2235,7 +2282,9 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   the left edge that is the HUD and the tab bar in one column. The line
   is `hooks/useDesk.js`'s, and the phone never crosses it — below it
   every screen renders what it rendered before the desk existed. The desk shares every part with the phone but the frame.
-- **Both bars are sumi with the two panel inks and no line colour.** The
+- **Both bars are the sky's own dark, with the two panel inks and no line
+  colour** (plan 369: ink by night, indigo by day, one with the band over the
+  view). The
   pigment belongs to the screen's own bar (`.bar`): roundel, title, sub,
   aside, and a 2px stripe in the section's colour under it. A screen that
   is not a place on a line (the halls behind the pass) takes the
@@ -2378,75 +2427,118 @@ widths (`exam/ScoreReveal.jsx`, the `exam-score__*` rules).
   width, its y in px), and a short frame draws it shorter (`--ys`) before
   anything scrolls. A pick is the pass's gold: its road, its ring, a wash
   under it with the gold a rung deeper as ink on it.
+- **With no connection nothing is added to a screen** (plan 371, the
+  owner's pick A, "the quiet one", of three drawn). The HUD's second line
+  says it in its own ink, with the days the device holds
+  (`Hors ligne · 7 jours`), the desk's pass the word alone: nothing is
+  wrong, so no danger ink, no strip and no icon. A door to what the device
+  has not got stands where it stood at half its strength (`[data-shut]`,
+  `hooks/useDoors.js`), and pressed it says why in the docked note
+  (`Shiritori revient avec la connexion.`); a plate keeps its slip of paper
+  and dims what is printed on it. A page reached all the same says that one
+  sentence and nothing else. The figures beside a dimmed door stay lit:
+  they are true.
 - The chrome's tokens: `--hud-h` (48px), `--tabbar-h` (50px),
-  `--dock-bottom`, and the desk's `--desk-rail-w` (256px). The class map
+  `--dock-bottom`, and the desk's `--desk-rail-w` (96px). The class map
   from the canvas to `index.css` is `docs/design/mobile/README.md`; the
   desk's is `docs/design/desk/README.md`.
 
-### The desk (机, plans 113–123)
+### The desk (机, plans 113–123, 370)
 
 The computer's design, at 1100px and up. Everything above holds unless a
-line here says otherwise.
+line here says otherwise. Plan 370 redrew its frame and its busiest pages
+(the owner's pick A, 屏風, of the canvas "Tsuji: the computer version,
+redrawn"): the desk had become boxes beside boxes, a 256px wall of sumi
+at the left, a run told as three panels of figures, a gate as a lattice of
+plates. What it draws now is three things, each once: **a screen that
+folds, a book that opens, and a room they stand in.**
 
-- **The rail is the chrome.** One sumi column down the left edge,
-  `--desk-rail-w`, with the HUD's own lit edge turned to face the screen:
-  辻 over TSUJI at its head, the five gates, the four places, and the
-  learner's pass at its foot. It is chrome, so it wears no line pigment —
-  the one colour in the rail's own ink is Today's due count, a state's.
-- **Four places stand under the gates, past a hairline** (plan 269, the
-  owner's pick A of the canvas "Tsuji — the desk's chrome and its four
-  new places"): the analyser, the Bibliothèque (the learner's decks and
-  the library, one screen), the statistics and the settings, each drawn
-  as a gate is — its pictogram and its word — and none of them a station
-  under 辞書, 学習 or 定期券 any more. Their paths are the phone's,
-  behind those gates (`config/tabs.js`, `getDeskPlaces`), but on the desk
-  the place is where you are: while one is lit, the gate behind it is
-  not, and Help, which plays a gate's guide, keeps its slot unseen.
-  Settings is a place, never a door in the card's holder (the owner's
-  call). Beside a lit gate's line of stations, and everywhere on the
-  short desk, the four stand as one row of pictograms, each its word as
-  its label and its title: their rows beside Practice's seven stations
-  needed a 960px window. A line of stations taller than the room the
-  gates, the places and the pass leave scrolls inside itself, so no gate
-  and no place is ever under the pass. The phone's chrome is untouched.
-- **The rail's foot is the learner's card in its holder** (定期入れ,
-  plan 173; it replaced plan 127's pocket pass, which the owner found too
-  big, and which drew the profile's card a second time beside it). The
-  card stands in a holder's mouth with only its top edge out — the card's
-  real face, its material and its print, clipped at 60px — and rises a
-  few pixels under the pointer. The case under it is the HUD's two doors
-  and the climb: the level (the struck 辻 at pocket size with the level's
-  figure and the XP to the next one, a bar under them; the fare still
-  paid into it; the profile's door) over a row of the balance (its
-  figure, or ∞, with when the next credit lands or what an exercise
-  costs; the balance sheet's door) and the journey (its lamp, its word
-  and drift; the status sheet's door). On the profile and in Settings,
-  where the card is drawn whole, the holder's mouth is empty and says
-  where the card went, so the card is never on the screen twice. Its
-  edge is the balance's state, as the pocket pass's was.
-- **Every gate is captioned, Today first.** A column has the room the
-  phone's row lacked, so the pictogram carries its word; and with no thumb
-  to set Today under, it opens the list the way `/` opens on it
-  (`config/tabs.js`, `DESK_TAB_IDS`). The lit gate is full ink on the
-  lozenge's wash with the bar's 2px rule on the rail's edge.
-- **The lit gate's stations hang under it, on a drawn line.** A stop per
-  station, the one you are standing in filled — the map's own drawing (a
-  rail, stops, where you are) in the panel's inks. The halls behind the
-  pass list its settings too.
+- **The rail is a strip of pictograms on the page's own ground** (plan
+  370). `--desk-rail-w`, 96px, with no wall of its own: over a print
+  (Today, the profile) it stands on a veil of the page's ground, over a
+  room on nothing. From the top: 辻; the five gates and the games' under
+  Practice, Today first (`config/tabs.js`, `DESK_TAB_IDS`), each a
+  pictogram over its word; past a hairline the four places (the analyser,
+  the library, the statistics and the settings: plan 269, the owner's
+  pick A), drawn as the gates are; two round keys, the mailbox and Help;
+  and the learner's card. It is chrome, so it wears no line pigment: the
+  lit gate is full ink with the gold rule at the rail's edge, and its one
+  other colour is Today's due count, a state's. While a place is lit the
+  gate behind its path is not, and Help, which plays a gate's guide, is
+  not drawn there. On the short desk the places stand two by two as
+  pictograms, each its word as its label and its title.
+- **The rail's foot is one object: the learner's card in its holder**
+  (`components/chrome/DeskPass.jsx`). The card has its own material and
+  print, the level on it and the struck 辻 filled to the climb, both whole
+  over the band: the profile's door, the fare rising off it. Under it the
+  balance, the balance sheet's door, and the journey's lamp and drift, the
+  status sheet's. **A figure stands over the word it counts** (credits,
+  ahead, late), since two bare numbers said nothing; the balance has a
+  thin rail of how full the card is, and the short desk keeps the figures
+  alone. The mailbox and Help are two round keys of the holder's stuff,
+  as wide together as it is. The refill steps the card
+  out beside the rail at the size its print is read at (*The refill*).
+- **Every page opens on its own name** (`components/chrome/DeskHead.jsx`,
+  and `Bar` on the desk). The rail names the gate, never where in it one
+  is, so the page says itself in the serif at the display rung, one quiet
+  line beside it where there is something to say, and what the page
+  offers at the far end: a station's **sisters** (Kana, Vocabulary,
+  Kanji, Grammar) as words, the open one underlined in gold, and on Learn
+  the dictionary's search. The stations used to hang under the lit gate
+  on the rail; they are read where the eye is now. **A tab on a page's own
+  ground is a word** (`components/station/Ways.jsx`), never a chip or a
+  band: the dictionary's collections and levels, the ranking's periods.
+- **A page stands in a room, and a gate on its print** (plan 370,
+  `skin/station.js`'s `groundFor`). Today and the profile stand on the
+  print of the hour; the pages where something large stands (Learn,
+  Practice, the dictionary) in a **room**, a plain wall with the light
+  falling on it, no landscape behind an object that carries one; every
+  other page keeps the band of the season's view under its name. **One
+  picture at a time**: what stands in the room is the only thing painted.
 - **A screen gets a layout only where the width earns it, and what fills
   the width has a job.** A second column holds something the phone had to
   put behind a tap — a sheet, a toggle, a second screen — never a
-  decoration found to fill it. The plates go two by two with the odd fifth
-  across the row (a lattice with no short last row); the profile opens the
-  holder flat, whole in the window from the narrowest desk (plan 248, the
-  owner's pick A 一望): the pass, its two doors and its stamps at the side
-  column's width beside the record — the stamp book's three figures
-  opening the records' lattice, its lines drawn with a rail per stop, both
-  rankings at once on one board, the ranks down its middle, and no door to
-  Statistics or Settings, which are places on the rail (plans 143, 269),
-  the two columns ending together; Settings sets its column (the
-  pass and the list, plan 139) beside the open page, neither printing a
-  title.
+  decoration found to fill it. Settings sets its column (the pass and the
+  list, plan 139) beside the open page under one name.
+- **屏風, the folding screen: the Learn and Practice gates** (plan 370,
+  `components/station/FoldingScreen.jsx`). One picture, the season's by
+  night or by day, painted across a screen of leaves standing in the room:
+  a leaf a line on Learn, a leaf a platform on Practice. The leaves zigzag
+  as a standing screen's do, a fold's far edge `--byobu-z` lower by turns;
+  each is a lacquer frame with the gold line let into it, a paper slip
+  down it with its name in Japanese, and a wash of the picture's own dark
+  (or light) that its words are read on. The picture is one layer cut to
+  the outline and never moves; everything is in percent of the screen
+  (`station/leaves.js`), so it is whole at any width with nothing measured.
+  **No corner mark**: a line is told by its slip and its picture's place,
+  never by a coloured tile in the corner (the owner's word), and a line's
+  pigment is its levels' bars alone.
+  - *Learn* (`components/learn/LineLeaves.jsx`): a leaf says the line's
+    name, the stop the learner stands at with its figure, and the whole
+    line under it, a level a row, each a door, walked with ↑/↓. The leaf
+    is one door to the stop it names. At its foot what can be ridden from
+    here: the last ride, in the metal, on the one leaf it belongs to, and
+    what the day holds of that line. The basics are a leaf while ridden.
+    Under the screen, one quiet line: the learner's decks with what each
+    is due, and the library.
+  - *Practice* (`components/practice/PlatformLeaves.jsx`): eight leaves,
+    one open, the last ride's. A closed leaf is its name; pressed, it
+    opens where it stands and the other closes, over a picture that does
+    not move. The open leaf is the phone's sheet (plan 290): what the run
+    asks, the record at the grade, the run's own card on paper, the grade
+    to ride it at as words, and one filled button that boards the run
+    itself; the station is the quiet link beside the grades. ←/→ walk the
+    leaves, Enter boards. The glide is a transform a leaf
+    (`useLeafGlide`): the sheet slides and widens, its words only slide.
+- **冊, the spread: a page that opens** (plan 370). Whatever was a column
+  of details beside a list, or a box of answers beside a card, is one
+  sheet of paper folded down its middle: a left page and a right one, a
+  shaded gutter, the edges of the leaves under it, a rule and never a
+  frame between two parts of a page. The run, the dictionary and the
+  profile are the three (`.desk-run--panels`, `.desk-tome`). A page is
+  **paper by day and the night's sheet by night**, printed in ink; nothing
+  on it is a panel, so nothing on it has a box. Its text is set for
+  reading: names in the serif, no tracked capitals.
 - **The canvas is `--desk-board-w` (1240px)**, the width a plated screen
   was always allowed, and a second column is **`--desk-side-w` (360px)** —
   a phone's content width, so a phone-born component set in it (the pass's
@@ -2461,92 +2553,54 @@ line here says otherwise.
   screen rising into a window it fits (the frame clips a movement, never
   what is laid out), and not a boarding step's body, sized to its answers
   on the desk (it keeps the rung under them as room).
-- **The gates, with their companion beside them.** Today (plan 199, the
-  phone's composition above, drawn for the desk) runs the whole width the
-  rail leaves, the window's height: the dial on a panel at the size the room
-  gives it (384px, 280px on the short desk), its legend in words with the
-  lines named, two across (a row of four left one alone at a laptop's
-  width), the gate at the panel's foot; beside it, at the entry's width
-  (giving down to the side's on a laptop), **one board** (plan 199b, the
-  owner's pick A3·1): what the phone's sheet holds — the two choices, then
-  a line a row, 44px, its modes and what rides of it behind its chevron
-  (nothing opened by default) — then a rule across the board and the day:
-  its figures in one strip, each over a word (a block of the agenda on
-  another day says the day as its figure and the hour beside the
-  subject), and the week ahead slim under them, a bar a day, today's the
-  gate's own total in gold (on a day with nothing left, what the day
-  reviewed: the figure the cleared dial prints beside it), and what a
-  shorter run leaves for tomorrow. A five-line day fits the column from
-  the wide desk down to the short one with no scroll; opened modes may
-  scroll it, on its own, and nothing in it gives way. Plan 114's pass strip and journey panel beside the gate, and plan
-  135's bands, are retired: the rail's pass is the journey's on the desk.
-  The
-  dictionary's dock is open from the first frame on the first result, and
-  every door in an entry opens inside the dock; ←/→ walk the catalogue.
-  Since plan 128 the catalogue (the analyser's door, the console, the
-  results) is one column and the entry stands beside all of it from the
-  page's top, at `--desk-entry-w` (440px), never past the window's foot: a
-  character's entry reads whole with no scroll, its plate laid across (the
-  glyph at the left, its readings and gloss centred beside it), the stroke
-  sheet and its figures in one row and the record four across. A word and
-  a grammar point keep the plate stacked — a pattern cannot stand beside
-  its readings at that width — and their longer bodies scroll inside the
-  column, never the page. The column is held while a page loads; the
-  radical index alone takes the width. The grammar collection turns the
-  split round: its points one to a row in the side column (the pattern
-  over its gloss), the entry across the rest and never narrower than
-  `--desk-entry-w`, its plate laid left with the marks beside the pattern
-  (over it, for a pattern of seven characters or more), the record flush
-  under the stripe and the lesson's sections in two columns where each
-  holds `--desk-run-col-min`, each column its own (plan 146): the formula,
-  the rule, the forms, the uses and the trap down the left, the sentences
-  over the rivals down the right — never one flow balanced across the
-  two, which opened the sentences at the left column's foot. The
-  sections stand a rung closer there than on a phone, so a typical point
-  (は) reads whole on a laptop with no scroll (plan 235). The kana charts show the whole syllabary at once:
-  three columns of charts, unmarked (each grid keeps its name for a
-  screen reader), every cell one width between `--sp-8` and `--sp-9` and
-  its kana at the title rung, each cell marked with where the learner
-  stands — a gold wash and foot mastered, a vermillion foot in progress,
-  the kana in the secondary ink not yet met — and the short kana entry at
-  `--desk-side-w`. On the narrowest desk the columns wrap rather than
-  shrink the cells.
-- **The plated gates take the window** (plan 130, the owner's pick of
-  three rendered options). Learn and Practice stood a third of the way
-  down a 950px window with the rest empty; their plates now fill the room
-  the page has, the rows sharing it, and the room goes to each plate's
-  body, never to air in the box (the density contract). A Learn plate's
-  foot draws the whole line **upright**: the novice's stop at the top,
-  then a row per level with its stretch of the rail filled as far as the
-  leg is ridden, its station at the leg's end, a bar of the level's
-  make-up (learned in the line's pigment, met but not learned in half of
-  it) and its learned / total, the bars sharing one column so each starts
-  where the others do. Every row is a door to its stop. A Practice
-  plate's grades are **rows**, each with what the learner has done at
-  that grade (sentences, texts or papers, and the share right, from
-  `/api/practice/record`) or "not yet", the learner's own grade in the
-  chip's --here look; a row departs as its chip does. Practice goes three
-  across once three hold a French name whole, and its six then stand in
-  two rows. The shelf keeps its own height, having no body. Both feet are
-  lists, one tab stop each, walked with ↑/↓. A window too short for the
-  plates scrolls rather than squeezing a row below its content. (The
-  desk's plates carry their exercise since plan 165, and the record
-  stands at the foot of the phone's plates since plan 254: "The practice
-  gate" above.)
-- **Learn is the lines beside the shelf** (plan 132, the owner's pick of
-  three drawn layouts). The four lines stand in one column, each drawn
-  **across** its plate: the novice's stop, then a column per level — its
-  name, its ring on the rail, its learned / total — the stop being ridden
-  in the lead rung, every stop a door. Beside them, a column at
-  `--desk-entry-w` (giving down to `--desk-side-w` on the narrowest desk)
-  holds the learner's decks over the library: every deck a row with what
-  it is and what it is due, New deck and See all at its foot; then the
-  library's most followed or newest three, Follow on each row, and a
-  search that opens the library on its answer. A library row opens the
-  deck's **preview** in the panel's place — who wrote it, three of its
-  cards as tiles, its blurb, Follow and the way to all its cards — with
-  the way back at its head. The phone keeps its fifth plate. The
-  library is a place of the rail's own (plan 269), the Bibliothèque.
+- **Today is the print, and one panel beside it** (plans 199, 370). The
+  screen runs the whole width the rail leaves, the window's height: the
+  print, the dial on it at the size the room gives it, its legend under it
+  and the gate at its foot, nothing round them. Beside them, at the
+  entry's width (giving down to the side's on a laptop), **the run's
+  panel** (`.desk-bd`), read down: its name and its minutes, how many of
+  its cards to ride, a line a row with its modes behind its chevron, then
+  two switches (the day's new cards in it or left out, plan 362; every
+  mode or the main ones) and the week, a bar a day. One rule between two
+  rows and never a second box inside the panel; every figure ends on one
+  edge. The hand of cards in the print's corner is the phone's: the
+  switch is its row here. A cleared day's board and a finished run's
+  stand at the head of the same panel, printed in the panel's inks, and a
+  notice (a comeback, a level that fits, the recap) is a card over or
+  under it. **They are cut from the book's paper** (`--desk-paper`): the
+  panel with a frame printed inside its edge, a notice as a ticket notched
+  at its tear, the week's bars in the metal, today's lit and the rest
+  faded; in Dream lake a framed pane, lit from its head. Every panel of
+  the desk is that navy by night (`--sheet-tone`), so no page sets black
+  boxes beside the book.
+- **The dictionary is a book open at a word** (辞書, plan 370; the dock
+  beside a catalogue, plans 114 to 235, before it). Over it the search,
+  and its collections and levels as words. The **left page** is the list,
+  one entry a line: the word at the lead, its reading beside it, its
+  meaning under them, how well it is known as a thin gauge at the end of
+  the line; the open one on a wash with the gold bar at the page's edge.
+  The **right page** is the entry: the word large, its meaning as a
+  headline and never said twice under it, its reading and its level in a
+  line, what is done with it (Add to a deck, Pin), then **your card** in
+  one line (how often it was answered, how much of it right, when it comes
+  back), and the dictionary's own part under rules. Each page scrolls by
+  itself, the book the window's height. A door in an entry opens on the
+  right page, its way back at the head; ↑/↓ walk the list and ←/→ the
+  entries. **The two pages go into the fold in one shade**, as deep on
+  either side of it and gone within a few lines' width: a hollow in one
+  sheet, never a line, a light edge or one page's shadow on the other
+  (the run's open card alike). The kana charts lie on the left page whole (three columns, a
+  gold wash and foot mastered, a vermillion foot in progress, the
+  secondary ink not yet met), the character on the right one; the radical
+  index alone takes both pages.
+- **The profile is the card on the print, and a spread under it** (plan
+  370; the holder's two columns of boxes, plan 248, before it). The card
+  lies large on the print, beside it the three figures a learner looks
+  for at a headline's size (days in a row, reviews, the share
+  remembered), and the ways out of the holder: the recap in the metal,
+  the tickets and the agenda as words. Below, the spread: how far each
+  line has come and the plates on its left page, the ranking (one period
+  at a time, its periods as words) and the month's stamps on its right.
 - **The Bibliothèque is your shelf beside the library** (plan 269, the
   owner's pick L1; plan 132's library before a deck was opened, before
   it). The bare shelf no longer opens its first deck for you: its list
@@ -2616,7 +2670,7 @@ line here says otherwise.
   set or a JLPT level of vocab, kanji or grammar takes the window. The
   **line** runs across its top as a row of **doors** (plan 267, the
   owner's pick 2c of the canvas "Tsuji — the sources and the line,
-  redrawn"): joined cells under the line's 3px stripe, which is the
+  redrawn"): joined cells under the line's 4px stripe, which is the
   line, so no rail runs through them; each door its marker, code, name
   (cut short, never wrapped, where the page is narrow, whole in its
   tooltip) and figure on one line, its bar along its foot (learned in
@@ -2708,25 +2762,6 @@ line here says otherwise.
 - **The rail's fourth gate is Games** (plan 359). It opens the duels' hall,
   as it did under the duels' name, and the six solo games hang there under
   the duels, three to a row. The phone's games path leads to it.
-- **Every platform's specimen hangs on the Practice gate** (plan 165, the
-  last board of the same canvas). The six plates were five grade rows
-  each, most of them "Not yet", the record and the grades a plate opens
-  onto since plan 159. Each plate now shows what its platform asks: a
-  line saying it, then the run's own card in a well at the learner's
-  grade, as the stop's page draws it a rung down — the timed sentence
-  over the rōmaji field, the English to put into Japanese, a text over
-  its question and choices, the clip heard twice, the point to write
-  with, and the mock exam's 漢字読み with the paper's own four readings
-  (the reading and three of the generator's near-misses). The plate is
-  one door: the well stands inside its head, so a click on the picture
-  departs as the name does, and the line is the button's description.
-  Measured: a short plate draws no line and comprehension's text stands
-  alone, so every card is whole. The Japanese name the canvas printed
-  beside each title (読書, 翻訳 …) stays off: the owner cut it from these
-  plates as a second name for a thing already named, and the roundel
-  still carries the station's code. Plan 244 painted the gate in the
-  plates' place; plan 254 hung them again, seven, 会話 among them, and
-  the phone hangs Learn's plates ("The practice gate" above).
 - **The statistics are the four lines** (plan 138, the owner's pick B of
   four drawn directions, the canvas "Statistics rework — options"). A
   strip of four figures across the top — retention with its line beside
@@ -2762,119 +2797,69 @@ line here says otherwise.
   a field of the pass in its gold wash and rail, a stop in its gold ring,
   a row in the list's gold rail -- names the page; both headings stay,
   clipped. The bare column opens on the destination.
-- **A run is a workspace.** The card is centred in what the run's side
-  leaves; the side (StudyStage's `side`, fixed to the right edge, in the
-  run's own pigment) is the entry's place: on a card run it holds **the
-  revealed card's dictionary entry** — docked by the reveal and never
-  before it, because the entry is the answer — and the cards that went
-  badly so far (at the run's end too), each opening its entry; on a browse
-  (the fast review), that entry alone — a browse rates nothing, so it has
-  no misses, and an empty one stands no side; on a graded practice run,
-  the sentence's breakdown, with no toggle. This run's records are on the
-  left panel (below).
-- **A run fits a laptop.** Its stage starts at the top of the window; the
-  card and its choices (or the prompt and the writing board, the board in
-  the wide column) stand side by side, the head spanning both; answered,
-  the unused choices keep their place unseen instead of collapsing, so
-  nothing under them moves. **The foot follows its content** (plan 123):
-  a run's action — Next, Check — stands under what it acts on and sticks at the dock line when the
-  window is short, never on the window's floor half a screen away; only a
-  browse's ← → keep their place, being pressed over and over.
-- **Above about 1460px the workspace is centred** (plan 123): the card and
-  the run's side stand together, the window's spare width shared equally
-  either side of the pair (`--desk-run-inset`) rather than poured between
-  them, and the level bar spans the workspace only.
-- **A level docks in the run's column** (plan 142): the level-up's pass
-  comes out of the top edge of the run's left column on three panels —
-  this run's panel, whose level bar it just topped off — or of the side
-  where a run has the side alone, and the column steps down under it by
-  the pass and its gap, as a phone's stage does. Sticky, so a scrolled
-  column still shows it; no shadow, being docked rather than hung. It
-  never stands over the card's details (plan 123 had docked the board it
-  replaced across the side's top for the same reason).
-- **A card run stands on three panels** (三面, plan 126; it replaced the
-  console plan 124 had set on the floor). Three columns of surface
-  panels, the owner's own layout: at the left **this run** — the three
-  figures (rated, good or better, XP earned), the level bar as a row of
-  the panel rather than a strip on the floor, the deck's legend, the
-  remaining count, which leaves the head's pill — over **the card
-  panel**: the card's state on a line with stops (new, learning,
-  learned, the train at the stage it is in), every verdict of the
-  learner's own scale as a tile, two by two, each a figure — when the
-  card comes back as the large numeral and its unit (3 min, 1 jour, 3
-  sem.), the verdict's word as its label beneath, the digit that presses
-  it in the corner (off the card's own `review_preview`, so nothing waits
-  on a round trip) — the keys the elements no longer print, and the
-  rhythm on a sumi foot. A grammar point on the ladder is the one card
-  drawn otherwise: its state is its walk, and its verdicts are the outcomes
-  on it (*The ladder*, above; plan 198). **No captions on either panel**
-  and no line under a tile's interval saying what the rating does — the
-  owner cut them for room: the figures, the stops and the tiles name
-  themselves, and the remaining count is a fourth figure. Where the
-  column is too narrow for the run's labels (a laptop's 300px), the
-  figures stand bare, the labels kept for a screen reader — measured, not
-  set at a width, since their length is the language's. In the
-  middle **the card**, the tiles framed in a surface row under it,
-  **unlit and inert before the reveal** rather than unseen, with no
-  digits in their corners. At the right **the card's details**: before
-  the reveal one sealed panel with a ? and nothing else — the entry is
-  the answer — and after it the entry in its band layout, the top panel
-  the card and your numbers (the glyph at the left, readings and meaning
-  beside it, level, state and the actions at the right, the accuracy and
-  the reviews under the stripe — the interval and the next review are
-  the tiles' to say), the bottom the dictionary alone, the stroke sheet
-  growing into what the senses and the words leave and never below twice
-  the specimen: short of that the panel scrolls. The columns share
-  `--desk-run-w` 28 | 42 | 30 (482 | 722 | 516 at the owner's 1877px),
-  stand centred past it and give down to 300 | 400 | 300 on a laptop
-  without a second width query. The elements print no key caps there
-  (`RunPanelsContext`) but the flashcard's "Espace pour révéler". A run with no rating bar (a browse, the
-  rides) keeps its side alone, the level strip on the
-  floor and the plate's own layout; a run that failed or ended with
-  nothing rated shows no figures, and the misses stand at its end.
-- **A practice run stands on the same three panels** (plan 129; the
-  owner asked for the practice modes to be reworked as the learning ones
-  were, and picked the left panel from three drawn candidates). Reading,
-  translation, dictation, composition and comprehension: at the left
-  **this run** — sentences (or questions) rated, good or better, XP
-  earned, the level bar as a row; the head's score pill goes — over **the
-  run's panel**: the asking (below) and the rhythm on its sumi. It used to
-  list every sentence so far with its grade, each a door back to its
-  breakdown; the owner cut that history (2026-11-29), so a sentence is
-  gone once Next is pressed, on the desk as on a phone. A sentence has no
-  forecast to print:
-  it does not come back the way a card does, and the tiles' figure — what
-  a verdict pays — was rejected because a price beside a self-grade
-  invites the learner to inflate it. In the middle **the exercise**, the
-  card grown to what its floor leaves and the floor one framed row, as
-  the tiles' is: the field and Check, the tiles, then Next. **Since plan
-  185 the four sentence runs' floor is unframed** (owner-directed:
-  reading, translation, dictation and composition, StudyStage's
-  `stage--sentence`): the field and Check, the tiles and Next stand on
-  the page at the card's edges, the card the one panel in the column,
-  and the tiles' misses carry their own sumi (`.rating-bar__misses`) —
-  the frame had been their ground, and in the light theme it was
-  paper, under words in the panel's inks. Comprehension's floor (Next,
-  its review's pair) followed, at the owner's word
-  (`stage--comprehension`). At the right
-  **the breakdown**, sealed until the grade (the breakdown is the
-  answer), then the column's one panel; composition's lesson and
-  comprehension's text stand there the same way. Comprehension's review
-  is its rows in the middle, as on a phone: every question with its
-  verdict, the open one with its options marked, the sentence it quotes
-  in the breakdown, the first miss open on arrival, the score in the
-  figures. The elements print no key caps; Help lists them. The mock
-  exam keeps its paper (below): it is sat, not practised.
+- **A run is a card on the print, and answered it opens into a spread**
+  (plan 370, the owner's pick A; the workspace of plan 114 and the three
+  panels of plans 126 and 129, 三面, before it). The question stands on one
+  page, closed, in the middle of the window over the season's print, and
+  nothing beside it: what the panels said during a run (four figures, the
+  deck's legend, the card's state, every verdict's tile) was eleven
+  numbers round a word to be remembered. Answered, **the page slides to
+  the left and its right one is dealt beside it**: the word and its answer
+  on the left, on the right what the dictionary says of it, or the
+  breakdown, the lesson, the text. The next card closes the book.
+  - *Three rows, always in the same place* (`.desk-run--panels`): the
+    head, the pages, the foot. The pages are the window's height between
+    the two and never move with their content; a page whose content is
+    taller scrolls by itself, and what is pressed stays in the foot.
+  - *The head* (`components/study/RunHead.jsx`), one row straight on the
+    print: the way out and where the run is; in the middle how far it has
+    come, a line of text over a thin track (a run with a length says how
+    many of how many, the share right and about how long is left, once it
+    has a pace; a run of a deck, which has no end, the deck by its three
+    stages; a practice run, the climb to the next level); at the other
+    end what is done to the card in hand and the balance. A figure that is
+    nothing yet is not printed.
+  - *The foot* (`RunFoot`, `RatingBar`): before the answer the turn and
+    its hints, after it the learner's own scale, as wide as the closed
+    card and in the middle of the window whether the book is open or not,
+    each key with its word, its digit and **when the card comes back** if
+    it is the one pressed (the card's own `review_preview`). Next, a
+    tour's gate and a browse's two arrows stand there too, so a hand has
+    one place to press. A field stays on the card: the answer is written
+    there.
+  - *The width goes to what is read.* A word needs less than a sentence,
+    so the page's share is by kind (`--page-share`): the dictionary's
+    page wider beside a word, two pages alike for a sentence, a rule met
+    for the first time, a text with its questions, a talk. What is open
+    from the start (a tour, a text, a talk) is a spread from the start.
+  - *Nothing is sealed any more*: before the answer there is no right page
+    at all, where a panel with a ? stood. A tour's lines still to find are
+    the exception, being the thing to do.
+  - A run's end is one closed page, the cards that went badly on the page
+    beside it, each opening its entry there. A level-up's card hangs at
+    the window's right for its four seconds, beside the next card, where
+    no page is dealt yet.
+  - Under reduced motion the page is simply open.
+- **The exercise is written on the page** (reading, translation,
+  dictation, composition, comprehension; plans 129 and 185 before it):
+  the sentence at the size of the page, the field or the choices under it,
+  nothing framed. The breakdown is the right page once graded;
+  composition's lesson and comprehension's text stand there from the
+  start, the text on the left and its questions turning on the right.
+  Comprehension's review is its rows, as on a phone, the sentence each
+  quotes broken down beside them. A sentence prints no forecast: it does
+  not come back the way a card does, and what a verdict pays beside a
+  self-grade invites the learner to inflate it. The mock exam keeps its
+  paper (below): it is sat, not practised.
 - **The asking (問): one short question, a precise answer** (plan 131;
   the owner's "limited to small questions and only precise answers").
-  It stands in the practice run's panel, over the rhythm, and it opens when the
-  breakdown does — after the grade, comprehension on its results —
-  because before that "what does this mean?" is the answer key. Sealed
-  until then: the field drawn, disabled, under the line that says when
-  it opens. A question is a line (200 characters), a sentence keeps five
+  It stands pinned at the foot of the right page, the breakdown scrolling
+  over it, and it comes with the breakdown — after the grade,
+  comprehension on its results — because before that "what does this
+  mean?" is the answer key. A question is a line (200 characters), a sentence keeps five
   and a day forty; the answer is three short sentences at most, names the
   Japanese it explains in 「 」 with its reading, and is grounded in what
-  is on the three panels — the sentence or the text, its translation,
+  is on the two pages — the sentence or the text, its translation,
   the learner's answer, the point, the tutor's review, the breakdown's
   words. A question off the exercise is declined in the learner's own
   words. The thread is the sentence's: the questions under 問 in the
@@ -3089,9 +3074,9 @@ line here says otherwise.
   ink is `--line-exam` mixed toward the text ink, as every exam number
   is, never the raw pigment.
 - **The way up is a crumb, and the rail is the way around.** A screen's ‹
-  way out to a place the rail opens (a gate, the lit gate's stations) is
-  not drawn on the desk; any other is a small crumb over the title, never
-  the phone's pill in the bar's corner. A way out is written as `<Leave
+  way out to a gate the rail opens is not drawn on the desk; any other is
+  a ‹ before the page's name, its place in its label, never the phone's
+  pill in the bar's corner. A way out is written as `<Leave
   to>` when it is a place, which is how the bar can tell. A run keeps its
   pill: it has no rail.
 - **`/` is the dictionary's search from anywhere the rail is**, and the
@@ -3125,13 +3110,11 @@ line here says otherwise.
   sheets that interrupt are left to be drawn so (above).
 - **A run still leaves the chrome, and prints its keys.** The rail goes
   as both bars go. The digits that rate and answer and the space bar that
-  turns the card are drawn where they act — a cap in each rating tile's
-  corner (reversed, as the handler reads them: 1 is the best, at the
-  right), the choice's index as the digit that answers it, "Espace pour
-  révéler" — because on a desk the hands are on the keys; on a card run's
-  panels (plan 126) only the card's "Espace pour révéler" prints, since
-  the card panel lists every key and the digit stands on each verdict's
-  tile. A whole session
+  turns the card are drawn where they act — a cap on each rating key
+  (reversed, as the handler reads them: 1 is the best, at the right), the
+  choice's index as the digit that answers it, Space on the turn, C on
+  the choices — because on a desk the hands are on the keys, and the
+  head's ? lists them all. A whole session
   needs no pointer (plan 115): Enter departs from Today's gate and takes a
   finished run's one filled action, Esc leaves a run (never over a dialog,
   never when a docked entry has taken the key), C shows the choices, A–D
@@ -3227,7 +3210,7 @@ line here says otherwise.
     signs the guest out. Building is skipped and the pass's own screen
     folds away: the plan is the last screen and enters the station,
     unless a guest is offered the account first, which then enters. The
-    first ride after it stands on the runs' three panels (plan 133).
+    first ride after it is the runs' own card and spread (plan 133).
   - *The desk's pull is a short one* (plan 155): the leaving car a rung
     (`--sp-9`) the way it goes, fading, in 180ms; the arriving car the
     same rung from the other side once it has all but gone — never two
@@ -3312,12 +3295,8 @@ line here says otherwise.
   train), and drawn without the reading and the caption the mockup gave
   it — a plate that prints かな over Kana over KANA names one thing three
   times. On a phone the column takes the gate and every plate gets one
-  share, the shelf too. On the desk the lattice takes the window the same
-  way, and the plate's body grows into the room: the whole line upright on
-  Learn (plan 130, "The desk" above), and on Practice the platform's own
-  exercise in a well under a line saying what it asks (plan 165). (Its
-  gate was painted for a while, plans 225 and 244, until plan 254 hung
-  the plates again.)
+  share, the shelf too. The desk hangs none: its two gates are leaves of a
+  folding screen (plan 370, "The desk" above).
 - **A line with stops is how this app draws distance**, and it is one drawing
   shared by two places: the level picker's route diagram and the pass's ghost
   track. Same parts
@@ -3362,7 +3341,7 @@ line here says otherwise.
   (plan 202), so long as its figure is what the page holds (the week's
   hours) and never what is next.
 - Four column widths — and, on the desk, the rail's `--desk-rail-w`
-  (256px) beside them, the canvas grown to `--desk-board-w` (1240px), a
+  (96px) beside them, the canvas grown to `--desk-board-w` (1240px), a
   second column at `--desk-side-w` (360px) and the dictionary's entry at
   `--desk-entry-w` (440px, plan 128): `--board-w` (1040px) for the station column,
   `min(1240px, 100%)` for a plated selection screen, 720px for unplated prose,
@@ -3389,14 +3368,13 @@ line here says otherwise.
   drawn at 800. Under 800px tall (`DESK_SHORT_QUERY`, nested inside the
   desk's own query, so a phone never reaches it) the desk answers in the
   density contract's order: the room round a thing gives way first (the
-  rail's masthead and pass, a run's columns, the boarding's drawings, a
-  plate's head), then a drawing draws closer (the verdict tiles, the
-  specimen, the lines' cards), and a column that still holds more than
-  the window scrolls — nothing is crushed or cut. A card never gives
-  down under what it holds. A run's four choices are an answer sheet,
-  two by two under the card, the tiles held at the column's floor; the
-  exam's booklet page takes its air a rung closer, so its foot stands
-  above the level bar; a drill's card stands beside its boxes or its
+  rail's places, two by two as pictograms, a page's margins, the
+  boarding's drawings), then a drawing draws closer (the specimen, a
+  leaf's rows), and a page that still holds more than the window scrolls
+  — nothing is crushed or cut. A card never gives down under what it
+  holds. A run's four choices are an answer sheet, two by two under the
+  word, the keys in the frame's foot; the exam's booklet page takes its
+  air a rung closer; a drill's card stands beside its boxes or its
   board. A station page
   stands at its own height rather than the window's. The `short` test
   lane (1280×600) holds all of it.
@@ -3437,6 +3415,16 @@ style is a **look and its sounds**, nothing else.
   question's choices, a game's kana and tiles. A line's pigment is its bead, its ring and
   its bar, as in the station. Glass and gel are gradients: a gloss is lightest
   at the top, and what is written stands off it.
+- **What is on is lit, one of two ways (plan 369).** A chip, a choice of a few
+  and a run's round switches are on as a lamp is: pale lime through and
+  through (`--dream-on`, its ink `--dream-on-ink`). A key that is on (a hint,
+  an answer taken) keeps its plastic and lights up from inside, its rim lime
+  (`--dream-lit`, `--sel-line`, `--sel-ink`). A wash (`--sel-wash`) is aqua by
+  night: lime laid thin over navy is olive, so lime is never a see-through fill.
+  Each ink is held to 4.5:1 on every stop of its light
+  (`contrast.browser.test.jsx`).
+- **A tube of light is a share.** One lit from end to end says done, so a line
+  with no share to tell (Practice's) carries none: its orb is its light.
 - **What is read stands on a lit screen**: the card, an exam's page, a
   subtitle, a conversation, a sheet of practice. One selector lists them (the
   one that opens on `:root[data-skin="dream"][data-theme="light"],`) and turns
@@ -3453,7 +3441,8 @@ style is a **look and its sounds**, nothing else.
   column on the desk, a boarding's body), never the card a smaller shadow.
 - **The faces.** M PLUS Rounded 1c for everything read, Zen Dots for the ten
   digits alone (`--font-figure`), DotGothic16 for the small captions a console
-  set in pixels (`--font-dot`). A specimen, the kana or the kanji being
+  set in pixels (`--font-dot`). A station's code in its orb is letters, so it
+  is set in the rounded face. A specimen, the kana or the kanji being
   learned, keeps the station's face (`--font-jp`): a shape is learned in it.
   They are fetched only by who wears the style (`skin/faces.js`).
 - **The places.** The lake behind Today and the Welcome: the platform with its

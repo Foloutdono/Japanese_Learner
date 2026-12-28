@@ -1,6 +1,8 @@
-import { useState, useRef, useLayoutEffect, useEffect } from 'react'
+import { useContext, useState, useRef, useLayoutEffect, useEffect } from 'react'
 import { CardStamp } from './CardStamp'
-import { CardBand, StageMark } from './StageMark'
+import { CardBand, CardWay, StageMark } from './StageMark'
+import { LadderMap } from './GrammarPlate'
+import { RunCardContext, RunPanelsContext } from './runPanels'
 import { playSfx } from '../../lib/audio'
 import { useStudyPrefs } from '../../stores/studyPrefs'
 
@@ -87,7 +89,9 @@ const OUTGOING_MS = 220
  * `ladder` — the card is on the grammar ladder (plan 194): its roundel
  * (GrammarPlate's PointLine) stands in the word's corner and says how
  * far the point has come, so the card draws neither the word nor the
- * band. A press still plays.
+ * band. A press still plays. On the desk's frame (plan 370) the opened
+ * card says the point's whole walk along its foot instead (LadderMap),
+ * where another card says its bar between its two ends (CardWay).
  *
  * `revealed` — whether the live card's answer is out. A learner who
  * turned off Réglages › Personalize's « progress before the answer »
@@ -100,6 +104,9 @@ export function CardTransition({ cardKey, contentKey, stamp, onStampDone, stage,
   const effectiveContentKey = contentKey ?? cardKey
   const { stage_before_reveal: stageBefore } = useStudyPrefs()
   const showProgress = !ladder && (revealed || stageBefore)
+  const panels = useContext(RunPanelsContext)
+  const card = useContext(RunCardContext)
+  const Band = panels ? CardWay : CardBand
 
   const [liveKey, setLiveKey] = useState(cardKey)
   const [liveContentKey, setLiveContentKey] = useState(effectiveContentKey)
@@ -226,11 +233,12 @@ export function CardTransition({ cardKey, contentKey, stamp, onStampDone, stage,
       </div>
       {showStamp && <CardStamp transition={stamp} onDone={onStampDone} />}
       {showProgress && <StageMark stage={stage} pressed={showStamp} />}
-      {showProgress && progress !== undefined && <CardBand
+      {showProgress && progress !== undefined && <Band
         key={liveKey}
         stage={showStamp && stamp.to ? stamp.to : stage}
         progress={showStamp && typeof stamp.progress === 'number' ? stamp.progress : progress}
       />}
+      {panels && ladder && revealed && card?.step && <LadderMap card={card} />}
     </div>
   )
 }

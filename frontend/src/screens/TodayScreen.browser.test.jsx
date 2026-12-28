@@ -5,6 +5,7 @@ import { LangProvider } from '../LangContext'
 // Same stylesheet-import trick as PromptCard.browser.test.jsx (plan 048):
 // the rules these tests pin only exist once the real sheet is loaded.
 import '../index.css'
+import { groundsOf } from '../testing/grounds'
 
 // ── The gate (plan 070) ───────────────────────────────────────
 // /today is the fare gate with the day's lanes as the run's picker,
@@ -298,11 +299,11 @@ describe('.btn-primary — the filled action (plans 051, 052, 174)', () => {
     const style = getComputedStyle(screen.container.querySelector('.btn-primary'))
     // --text-on-fill #1c1811.
     expect(rgbOf(style.color)).toEqual([28, 24, 17])
-    const root = getComputedStyle(document.documentElement)
-    const hex = name => root.getPropertyValue(name).trim().replace('#', '').match(/../g).map(h => parseInt(h, 16))
-    for (const stop of ['--gate-gold-lit', '--gate-gold']) {
-      expect(style.backgroundImage).toContain(`rgb(${hex(stop).join(', ')})`)
-      expect(contrast(rgbOf(style.color), hex(stop))).toBeGreaterThanOrEqual(4.5)
+    // Struck metal (plan 369): lit from the top, deep at its foot, and the
+    // ink reads on the worst of it.
+    expect(style.backgroundImage).toMatch(/^linear-gradient/)
+    for (const gold of groundsOf(screen.container.querySelector('.btn-primary'))) {
+      expect(contrast(rgbOf(style.color), gold)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

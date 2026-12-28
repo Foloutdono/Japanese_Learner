@@ -17,7 +17,7 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_LANG, PAGES, SITE_ORIGIN, mediaBase } from './config.mjs'
 import { readFacts } from './content.mjs'
-import { DREAM_FACES, renderPage } from './page.mjs'
+import { STATION_FACES, DREAM_FACES, renderPage } from './page.mjs'
 import { voicesBundle } from '../scripts/voices-bundle.mjs'
 import { SITEMAPS } from '../reference/config.mjs'
 
@@ -78,7 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`wrote ${path}`)
   }
   mkdirSync(out('public/landing/fonts'), { recursive: true })
-  const faces = [...FACES, ...DREAM_FACES.map(([, file]) => file)]
+  const faces = [...FACES, ...[...STATION_FACES, ...DREAM_FACES].map(([, file]) => file)]
   for (const face of faces) {
     copyFileSync(out(`node_modules/@fontsource/${face.split('-latin-')[0]}/files/${face}`), out(`public/landing/fonts/${face}`))
   }

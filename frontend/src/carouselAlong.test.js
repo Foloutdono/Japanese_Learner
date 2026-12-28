@@ -189,10 +189,10 @@ describe('the words over the print (plan 309)', () => {
     }
     // ×0.9: the readings all but the text's ink; the labels and the
     // countdown's track dark enough for the night's print, measured.
-    expect(at(0.9)).toMatchObject({ ruby: '#29231a', soft: '#3b3429', track: 'rgba(34,29,21,0.356)' })
+    expect(at(0.9)).toMatchObject({ ruby: '#231e15', soft: '#342d21', track: 'rgba(29,24,16,0.356)' })
     expect(at(1).ruby).toBe(PAPER.ink)
     // Darker the further it is turned: on the page's paper, the readings
-    // go from the soft ink's 5.8:1 toward the text's own 14.8:1; the soft
+    // go from the soft ink's 6.8:1 toward the text's own 15.5:1; the soft
     // labels darken too, and stay lighter than the stops already reached.
     const on = (r, k = 'ruby') => ratio(at(r)[k], PAPER.bg)
     for (let r = 0.1; r <= 1; r += 0.1) {
@@ -200,7 +200,7 @@ describe('the words over the print (plan 309)', () => {
       expect(on(r, 'soft')).toBeGreaterThan(on(r - 0.1, 'soft'))
       expect(on(r, 'soft')).toBeLessThan(ratio(PAPER.ink, PAPER.bg) - 1)
     }
-    expect(on(0)).toBeLessThan(6)
+    expect(on(0)).toBeLessThan(7)
     expect(on(0.9)).toBeGreaterThan(13.5)
   })
 
@@ -1023,7 +1023,7 @@ describe('the words over the print (plan 309)', () => {
 
   it('keeps the masthead in one ink across the cut: the paper’s on paper, the read-along’s light on night from the cover’s first frame', () => withPath2D(() => {
     // Each style's ink and the colour of the rim round it, the cover's and the reading's alike.
-    const looks = { scroll: [PAPER.ink, [246, 241, 228]], along: ['#f3ecdf', [12, 10, 22]] }
+    const looks = { scroll: [PAPER.ink, [247, 240, 224]], along: ['#f3ecdf', [12, 10, 22]] }
     for (const [style, [ink, rim]] of Object.entries(looks)) {
       const pl = challengePlan(bank, 'n5-12', { style, tune: { ...BEFORE_309, 'challenge.cover': 1 } })
       const tl = challengeTimeline(pl)

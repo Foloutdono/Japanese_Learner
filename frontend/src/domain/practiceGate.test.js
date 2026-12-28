@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { platformOf, runAt, shareRight, lastRide, nextPaper, nextScene } from './practiceGate'
+import { missionPlatform, platformOf, runAt, shareRight, lastRide, nextPaper, nextScene } from './practiceGate'
 
 // ── 実践の改札 — the phone's Practice gate, as data (plan 290) ──────
 
@@ -53,5 +53,18 @@ describe('what Embarquer offers where a run needs a pick', () => {
     expect(nextScene(scenes, { cafe: { done: 2, right: 1 } })).toBe(scenes[1])
     expect(nextScene(scenes, { cafe: {}, station: {} })).toBe(scenes[0])
     expect(nextScene([], {})).toBeNull()
+  })
+})
+
+describe('the platform a mission asks for (plan 370)', () => {
+  it('is named by its kind, or by the row itself where it is an older one', () => {
+    expect(missionPlatform({ kind: 'read' })).toBe('reading')
+    expect(missionPlatform({ kind: 'dictation' })).toBe('dictation')
+    expect(missionPlatform({ kind: 'practice', platform: 'translation' })).toBe('translation')
+  })
+
+  it('is nothing for one asked elsewhere', () => {
+    expect(missionPlatform({ kind: 'duel' })).toBeNull()
+    expect(missionPlatform({ kind: 'practice' })).toBeNull()
   })
 })

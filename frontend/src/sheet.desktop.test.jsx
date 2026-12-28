@@ -49,7 +49,7 @@ describe('the sheet on the desk', () => {
     const sheet = document.querySelector('.sheet')
     const cs = getComputedStyle(sheet)
     for (const corner of ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius']) {
-      expect(cs[corner]).toBe('8px')
+      expect(cs[corner]).toBe('10px')
     }
     expect(cs.borderBottomWidth).toBe('1px')
     expect(cs.borderBottomColor).toBe(cs.borderTopColor)

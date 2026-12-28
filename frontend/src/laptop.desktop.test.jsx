@@ -1,19 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { page } from 'vitest/browser'
 import { MemoryRouter } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import './index.css'
 
-// ── 机 — a run fits a laptop (plan 115) ────────────────────────────
+// ── 机 — a run fits a laptop (plans 115, 370) ─────────────────────────
 // The desktop lane is 1100×800, a laptop's window. A card with four
 // choices used to run its fourth choice down to ~870px, and answering
-// collapsed the three unused rows so the rating bar jumped up the page
-// under the pointer. On the desk the card and its choices stand side by
-// side, the stage starts at the top, the unused rows keep their place,
-// and a writing drill sets its board beside the prompt. At a section
-// run's end the session panel lists the cards that went badly, each
-// opening its entry. The phone's side is deskfree.phone.
+// collapsed the three unused rows. On the desk the choices stand under the
+// card on its page, the unused rows keep their place, and a writing drill
+// sets its board under the prompt. At a section run's end the page lists
+// the cards that went badly, each opening its entry. The phone's side is
+// deskfree.phone.
 
 vi.mock('./lib/audio', async o => ({
   ...(await o()),
@@ -34,15 +32,14 @@ const { StudyStage } = await import('./components/study/StudyStage')
 const { SessionPanel } = await import('./components/study/SessionPanel')
 const { MCQGrid } = await import('./components/study/QuizComponents')
 const { CardTransition } = await import('./components/study/CardTransition')
-const { DrawingQuiz, DrawingOverlay } = await import('./components/study/DrawingCanvas')
+const { DrawingQuiz } = await import('./components/study/DrawingCanvas')
 const { default: PromptCard } = await import('./components/study/PromptCard')
 const { default: RatingBar } = await import('./components/study/RatingBar')
+const { RunFoot } = await import('./components/study/RunFoot')
 const { startTally, countReview } = await import('./stores/runTally')
 
 const settle = (ms = 150) => new Promise(r => setTimeout(r, ms))
-// The stage's own arrival (@keyframes arrive, a 10px rise) at its end: a
-// test that holds a place against the level bar outside the stage, or
-// against itself a moment later, waits for it, not for a timer alone.
+// Past what arrives (the card dealt, the page turned), by its own end.
 const landed = () => Promise.all(document.getAnimations()
   .filter(a => a.effect?.getComputedTiming().iterations !== Infinity)
   .map(a => a.finished.catch(() => {})))
@@ -87,40 +84,34 @@ function McqRun({ answered = false }) {
 }
 
 describe('a run on a laptop', () => {
-  // On the panels (plan 126) the middle column is the card's alone: the
-  // choices stack under it, all four and the tiles in the window.
-  it('stacks the choices under the card, all four in the window', async () => {
+  it('stacks the choices under the card, all four in the page', async () => {
     await render(<McqRun />)
     await settle()
+    await landed()
     const card = $('.quiz-card-stage').getBoundingClientRect()
     const list = $('.mcq-list').getBoundingClientRect()
+    const page = $('.stage').getBoundingClientRect()
     expect(list.top).toBeGreaterThanOrEqual(card.bottom)
-    expect(list.right).toBeLessThanOrEqual($('.stage').getBoundingClientRect().right + 1)
+    expect(list.right).toBeLessThanOrEqual(page.right)
     const rows = $$('.mcq-row')
     expect(rows).toHaveLength(4)
-    expect(rows[3].getBoundingClientRect().bottom).toBeLessThanOrEqual($('.rating-bar').getBoundingClientRect().top)
-    // The stage starts at the top of the window, not in its middle.
-    expect($('.stage__head').getBoundingClientRect().top).toBeLessThan(80)
-    expect($('.rating-bar').getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight)
+    expect(rows[3].getBoundingClientRect().bottom).toBeLessThanOrEqual(page.bottom)
+    expect(page.bottom).toBeLessThanOrEqual(window.innerHeight)
   })
 
-  it('keeps the rating bar where it was when the answer is picked', async () => {
+  it('keeps the choices where they were when one is picked', async () => {
     const screen = await render(<McqRun />)
-    // Past the stage's own arrival, which moves everything a pixel or two.
     await settle(600)
     await landed()
-    const before = $('.rating-bar').getBoundingClientRect().top
     const picked = $$('.mcq-row')[2].getBoundingClientRect().top
     await screen.rerender(<McqRun answered />)
     await settle(500)
     expect($$('.mcq-row--filler')).toHaveLength(2)
-    expect(Math.round($('.rating-bar').getBoundingClientRect().top)).toBe(Math.round(before))
-    // The picked row did not move either.
     expect(Math.round($$('.mcq-row')[2].getBoundingClientRect().top)).toBe(Math.round(picked))
     expect(getComputedStyle($('.mcq-row--filler')).visibility).toBe('hidden')
   })
 
-  it('sets a writing board beside its prompt, whole in the window', async () => {
+  it('sets a writing board under its prompt, as wide as it', async () => {
     await render(
       <Stage>
         <Card />
@@ -129,31 +120,15 @@ describe('a run on a laptop', () => {
       </Stage>
     )
     await settle()
-    // The board under its prompt in the middle column (plan 126; the
-    // board beside the prompt was plan 115's grid, which the panels do
-    // not draw), as wide as it; the stage scrolls when the window is short.
+    await landed()
     const prompt = $('.quiz-card-stage').getBoundingClientRect()
     const board = $('.drawing-quiz').getBoundingClientRect()
     expect(board.top).toBeGreaterThanOrEqual(prompt.bottom)
     expect(Math.abs(board.width - prompt.width)).toBeLessThan(2)
-    expect(getComputedStyle($('.stage')).overflowY).toBe('auto')
-  })
-
-  it('leaves the session panel standing beside the tracing overlay', async () => {
-    await render(
-      <Stage>
-        <Card />
-        <DrawingOverlay kanji="駅" meaning="gare" onDone={() => {}} resetKey="k" />
-      </Stage>
-    )
-    await settle()
-    const overlay = $('.drawing-overlay').getBoundingClientRect()
-    const side = $('.desk-run__side').getBoundingClientRect()
-    expect(overlay.right).toBeLessThanOrEqual(side.left + 1)
   })
 })
 
-describe('the session panel at a run\'s end', () => {
+describe('the page at a run\'s end', () => {
   it('lists the cards that went badly, each opening its entry', async () => {
     startTally('kanji:N5:f2b')
     countReview({ quality: 1, xp: 1, entry: { term: '駅', category: 'kanji', session: {} } })
@@ -183,7 +158,7 @@ describe('the session panel at a run\'s end', () => {
     startTally('kanji:N5:f2b')
     await render(<Stage done><p>done</p></Stage>)
     await settle()
-    expect($('.desk-figs')).toBeNull()
+    expect($('.desk-runhead__figs').textContent).not.toMatch(/%|^0/)
     expect($('.desk-run__note')).toBeNull()
   })
 
@@ -194,67 +169,36 @@ describe('the session panel at a run\'s end', () => {
     await settle()
     expect($('.desk-misses')).toBeNull()
     expect($('.desk-run__note')).toBeNull()
-    expect($$('.desk-session .desk-figs .desk-fig')).toHaveLength(3)
+    expect($('.desk-runhead__figs').textContent).toMatch(/^1 .*100%.*\+5 XP/)
   })
 })
 
-// ── plan 123 — every stage starts at the top; the action follows ──
-// A run's foot (comprehension's Next, a practice run's field and
-// Submit) sat on the window's floor, hundreds of pixels under what it
-// answered, and under the level bar on a short laptop window. It now
-// follows its content at the stage's gap and docks on the level bar
-// when the stage runs past the window. And a stage with no side (the
-// first ride, a browse without one) starts at the top like the rest.
-describe('the action under what it answers (plan 123)', () => {
-  function Foot({ side = true, rows = 4 }) {
-    return (
-      <LangProvider>
-        <MemoryRouter>
-          <StudyStage where="Reading" onLeave={() => {}} leaveLabel="Reading" pass={false}
-            side={side ? <SessionPanel /> : undefined} sideLabel="This run">
-            <div className="qrows">
-              {Array.from({ length: rows }, (_, i) => <p key={i} className="probe-row" style={{ height: '60px', margin: 0 }}>{i}</p>)}
-            </div>
-            <div className="stage__foot"><button type="button" className="btn-primary">Next</button></div>
-          </StudyStage>
-        </MemoryRouter>
-      </LangProvider>
+// ── plans 123, 370 — what moves a run on, in one place ──
+// A run's foot (comprehension's Next, a tour's gate) stood under what it
+// answered, wherever that ended. A run asks RunFoot for it, and on the desk
+// it stands in the frame's foot, under the pages, with the turn and the
+// ratings: a hand has one place to press.
+describe('what moves the run on', () => {
+  it('stands in the foot under the pages, at any height of page', async () => {
+    const run = rows => (
+      <Stage>
+        <div className="qrows">
+          {Array.from({ length: rows }, (_, i) => <p key={i} style={{ height: '60px', margin: 0 }}>{i}</p>)}
+        </div>
+        <RunFoot><button type="button" className="btn-primary">Next</button></RunFoot>
+      </Stage>
     )
-  }
-
-  it('follows the last content at the stage\'s gap', async () => {
-    await render(<Foot />)
+    const screen = await render(run(2))
     await settle(600)
-    const last = $('.qrows').getBoundingClientRect()
-    const foot = $('.stage__foot').getBoundingClientRect()
-    const gap = parseFloat(getComputedStyle($('.stage')).rowGap)
-    expect(Math.round(foot.top - last.bottom)).toBe(Math.round(gap))
-    // Nowhere near the floor.
-    expect(foot.bottom).toBeLessThan($('.lvlbar').getBoundingClientRect().top - 100)
-  })
-
-  it('docks on the level bar on a short window', async () => {
-    await page.viewport(1100, 600)
-    // The stage frame's chrome, which is what lifts the dock onto the bar.
-    document.documentElement.dataset.chrome = 'stage'
-    try {
-      await render(<Foot rows={9} />)
-      await settle(600)
-      await landed()
-      const foot = $('.stage__foot').getBoundingClientRect()
-      expect(foot.bottom).toBeLessThanOrEqual($('.lvlbar').getBoundingClientRect().top + 1)
-      expect(foot.top).toBeGreaterThan(0)
-    } finally {
-      delete document.documentElement.dataset.chrome
-      await page.viewport(1100, 800)
-    }
-  })
-
-  it('starts a stage with no side at the top too', async () => {
-    await render(<Foot side={false} />)
-    await settle(600)
-    expect($('.screen.desk-run')).toBeNull()
-    expect($('.stage__head').getBoundingClientRect().top).toBeLessThan(80)
+    const next = () => $('.desk-run__foot .btn-primary').getBoundingClientRect()
+    expect($('.stage .btn-primary')).toBeNull()
+    const top = next().top
+    expect(top).toBeGreaterThanOrEqual($('.stage').getBoundingClientRect().bottom)
+    expect(next().bottom).toBeLessThanOrEqual(window.innerHeight)
+    // A text taller than the page scrolls in it.
+    await screen.rerender(run(14))
+    await settle()
+    expect(Math.round(next().top)).toBe(Math.round(top))
+    expect($('.stage').scrollHeight).toBeGreaterThan($('.stage').clientHeight)
   })
 })
-

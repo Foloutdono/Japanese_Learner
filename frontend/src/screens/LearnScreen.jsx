@@ -14,17 +14,20 @@ import { beginDeparture } from '../stores/departure'
 import { board } from '../stores/boarding'
 import { noteRide, rideOf } from '../stores/learnRide'
 import { playAnnouncement } from '../lib/audio'
-import { TRACKED_LINES as TRACKED, deckItems, lineStops, stopLabel, stopsAround } from '../domain/lineProgress'
+import { TRACKED_LINES as TRACKED, deckItems, levelShare, stopLabel } from '../domain/lineProgress'
 import { currentKanaSet } from '../domain/kanaSets'
 import { dueByDeck } from '../domain/lanes'
 import { modeLabel } from '../domain/studyModes'
-import { Plate, DueChip, LineFoot } from '../components/station/LinePlate'
+import { Plate, DueChip } from '../components/station/LinePlate'
 import { GateResume } from '../components/station/GateResume'
 import { LineSheet, StopRecord } from '../components/learn/LineSheet'
 import { useDesk } from '../hooks/useDesk'
 import { shutProps, useDoors } from '../hooks/useDoors'
 import { Guide } from '../components/guide/Guide'
-import { DeckShelfPanel, LibraryPanel } from '../components/decks/GateShelf'
+import { DecksLine, LineLeaves } from '../components/learn/LineLeaves'
+import { DeskHead } from '../components/chrome/DeskHead'
+import { HeadSearch } from '../components/chrome/HeadSearch'
+import { intlLocale } from '../lib/locale'
 import { useGuide } from '../hooks/useGuide'
 
 // ── 学習 — the Learn gate: the plates (plan 094) ──────────────
@@ -81,16 +84,19 @@ import { useGuide } from '../hooks/useGuide'
 // and a mode are chosen and Embarquer boards them; the last ride a
 // station boarded waits over the lines, boarded in one tap
 // (stores/learnRide); the decks fold under the lines, one row each.
-// The desk keeps its lines across and its shelf beside them.
+// The desk hangs none of them: it stands the lines as a folding screen
+// (plan 370, below).
 //
-// The gate prints no head. It opened on the concourse's bar — 辻 over
+// The gate prints no head on the phone. It opened on the concourse's bar — 辻 over
 // "Route map", "Four lines" at the far end — and the owner had it
 // removed from the four gates (2026-09-20): the tab bar already
 // captions the gate you are on, and a bar under the HUD naming the
 // same place was a second title. The name stays as the screen's one
-// <h1>, clipped, so a screen reader still lands somewhere named.
+// <h1>, clipped, so a screen reader still lands somewhere named. The desk
+// prints it since plan 370 (chrome/DeskHead): its slim rail is a column of
+// small words, and the page is wide enough to open on its own.
 export default function LearnScreen({ session }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const navigate = useNavigate()
   const today = useTodaySummary().data
   const stats = useStats().data
@@ -98,13 +104,11 @@ export default function LearnScreen({ session }) {
   const profile = useProfileSummary()
   const riding = linesOrAll(profile?.lines)
   const here = profile?.jlptLevel ?? null
-  // The shelf: on the phone its decks folded under the lines, on the
-  // desk every deck in the column beside them (plan 132). `shelfNonce`
-  // asks again after a Follow from the library's panel. The last answer
+  // The shelf: its decks folded under the lines on the phone, on one line
+  // under the screen on the desk. The last answer
   // kept (lib/warm.js asks it behind Today, plan 292) is drawn at once,
   // and asked again behind it.
   const [decks, setDecks] = useState(() => lastCachedJson(GATE_PATHS.decks, session)?.decks ?? null)
-  const [shelfNonce, setShelfNonce] = useState(0)
   // The line whose sheet is raised, by its path (plan 291).
   const [open, setOpen] = useState(null)
 
@@ -117,7 +121,7 @@ export default function LearnScreen({ session }) {
       })
       .catch(() => { if (live) setDecks(d => d ?? []) })
     return () => { live = false }
-  }, [session, shelfNonce])
+  }, [session])
 
   // `to` is where the train actually goes; the section is still what
   // the gate wipes in — its pigment, its 漢字, its plate — because a
@@ -132,13 +136,6 @@ export default function LearnScreen({ session }) {
    *  is placed on it yet. */
   function stopOf(source) {
     return source === 'kana' ? currentKanaSet(stats?.items?.kana) : here
-  }
-
-  /** The stop the learner stands at on one line, as a path, or the
-   *  station itself when the line has nobody placed on it yet. */
-  function stopPath(section) {
-    const stop = stopOf(TRACKED[section.path])
-    return stop ? `${section.path}/${stop}` : section.path
   }
 
   // A run boarded from the gate, as from a station: the sheet goes down
@@ -168,48 +165,31 @@ export default function LearnScreen({ session }) {
   // hangs above the lines -- the course is where Today's new cards come
   // from, and the unit at hand is one tap away.
   const basicsSection = getAllSections(t).find(s => s.path === '/learn/basics')
-  const basicsPlate = today?.basics && !today.basics.done && basicsSection
-    ? <BasicsPlate section={basicsSection} at={today.basics} fold={!desk} onDepart={to => depart(basicsSection, to)} />
-    : null
-
+  // 屏風 (plan 370, the owner's pick A of "Tsuji: the computer version,
+  // redrawn"): the lines are the leaves of one folding screen, the decks and
+  // the library one quiet line under it (components/learn/LineLeaves).
   if (desk) {
-    const linePlates = lines.map((section, i) => {
-      const source = TRACKED[section.path]
-      const stops = lineStops(stats, source)
-      const off = !onRoute(section)
-      return (
-        <Plate
-          key={section.path}
-          section={section}
-          className={`plate--line${off ? ' plate--off' : ''}`}
-          meta={off ? t.plateOffRoute : null}
-          aside={<DueChip due={today?.by_source?.[source] ?? 0} />}
-          // The guide (plan 100) points at the first plate and its
-          // foot; the others say the same thing by looking the same.
-          guide={i === 0 ? 'learn.plate' : undefined}
-          // The desk's plate draws the whole line (plan 114), upright
-          // since plan 130, and across the plate since plan 132, where
-          // the four stand in one column.
-          foot={<LineFoot across stops={stops} stats={stats} source={source} guide={i === 0 ? 'learn.stops' : undefined} onStop={stop => depart(section, `${section.path}/${stop}`)} />}
-          fill={stopsAround(stops).leg}
-          onClick={() => depart(section, stopPath(section))}
-        />
-      )
-    })
+    const share = levelShare(stats, here)
     return (
-      <main id="main-content" className="learn">
-        <h1 className="sr-only">{t.tabLearn}</h1>
+      <main id="main-content" className="learn learn--desk">
+        <DeskHead
+          title={t.tabLearn}
+          note={share != null && t.learnHeadAt(here, new Intl.NumberFormat(intlLocale(lang), { style: 'percent' }).format(share / 100))}
+        >
+          <HeadSearch />
+        </DeskHead>
         {guide.open && <Guide gate="learn" onEnd={guide.onEnd} />}
-        {/* 棚 (plan 132, the owner's pick "A"): the lines stacked on the
-            left, each drawn across the plate; the shelf over the library
-            in a column at the entry's width on the right. */}
-        <div className="learn-desk">
-          <div className="plates plates--across">{basicsPlate}{linePlates}</div>
-          <aside className="learn-desk__side" aria-label={t.decksTitle} style={{ '--line-color': 'var(--line-decks)' }}>
-            <DeckShelfPanel decks={decks} today={today} guide="learn.shelf" />
-            <LibraryPanel session={session} onFollowed={() => setShelfNonce(n => n + 1)} />
-          </aside>
-        </div>
+        <LineLeaves
+          lines={lines.map(section => ({ section, source: TRACKED[section.path], off: !onRoute(section) }))}
+          stats={stats}
+          today={today}
+          stopOf={stopOf}
+          ride={rideOf(profile?.learnRide?.path)}
+          basics={today?.basics && !today.basics.done && basicsSection ? { section: basicsSection, course: today.basics } : null}
+          onOpen={depart}
+          onRide={boardRun}
+        />
+        <DecksLine decks={decks} today={today} />
       </main>
     )
   }
@@ -233,7 +213,9 @@ export default function LearnScreen({ session }) {
         />
       )}
       <div className="plates lrn-folds">
-        {basicsPlate}
+        {today?.basics && !today.basics.done && basicsSection && (
+          <BasicsPlate section={basicsSection} at={today.basics} onDepart={to => depart(basicsSection, to)} />
+        )}
         {lines.map((section, i) => {
           const source = TRACKED[section.path]
           const stop = stopOf(source)
@@ -323,32 +305,20 @@ function Shelf({ section, decks, today, onDepart }) {
 }
 
 // ── 基礎 — the basics as a plate (plan 186g) ─────────────────────
-// The course's stops are its units: the foot prints the one behind, the
-// one at hand and the one ahead, as a line's plate prints its stops, and
-// the stripe fills with the unit at hand's cards met. Its ink is the
-// section's neutral one -- the course is no line (config/tabs.js). The
-// head opens the unit at hand. `at` is /api/today's `basics`, so the
-// plate hangs with the gate; the neighbours' names arrive with
-// /api/basics. On the phone it folds with the lines (plan 291): the
-// unit at hand under the name, and no foot.
-function BasicsPlate({ section, at, fold = false, onDepart }) {
+// The course's stops are its units: the plate names the unit at hand under
+// its own name, folded with the lines (plan 291), and its stripe fills with
+// that unit's cards met. Its ink is the section's neutral one -- the course
+// is no line (config/tabs.js). It opens the unit at hand. `at` is
+// /api/today's `basics`, so the plate hangs with the gate. On the desk the
+// course is a leaf of the screen (components/learn/LineLeaves).
+function BasicsPlate({ section, at, onDepart }) {
   const { t } = useLang()
-  const units = useBasics().data?.units ?? []
-  const i = at.unit - 1
-  const here = units[i]
-  const name = u => u && <span lang="ja">{u.jp}</span>
+  const here = (useBasics().data?.units ?? [])[at.unit - 1]
   return (
     <Plate
       section={section}
-      className={fold ? 'plate--basics plate--fold' : 'plate--basics'}
-      meta={fold ? <>{t.basicsUnit(at.unit, at.of)} · <span lang="ja">{at.jp}</span></> : t.basicsUnit(at.unit, at.of)}
-      foot={fold ? null : (
-        <span className="plate__foot plate__foot--stops">
-          <span className="plate__prev">{units[i - 1] && <>‹ {name(units[i - 1])}</>}</span>
-          <span className="plate__here"><span lang="ja">{at.jp}</span></span>
-          <span className="plate__next">{units[i + 1] && <>{name(units[i + 1])} ›</>}</span>
-        </span>
-      )}
+      className="plate--basics plate--fold"
+      meta={<>{t.basicsUnit(at.unit, at.of)} · <span lang="ja">{at.jp}</span></>}
       fill={here?.total ? here.met / here.total : 0}
       door={`/learn/basics/${at.id}`}
       onClick={() => onDepart(`/learn/basics/${at.id}`)}

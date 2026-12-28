@@ -12,6 +12,7 @@ import { FuriganaParts, Readings } from './Readings'
 import { CharDisplay } from './QuizComponents'
 import { TraceBoard } from './TraceBoard'
 import { firstGloss, formatGlossLine } from './gloss'
+import { RunFoot } from './RunFoot'
 
 // ── 初見 — a kana or a kanji met before it is drilled (plan 216) ──
 // The grammar tour's frame (GrammarTour, plan 187) for the other half
@@ -156,7 +157,7 @@ function Use({ tour }) {
 // presses the gate. Not from a field, a composing input method, a
 // dialog or a control the keyboard is on -- except one the pointer
 // just pressed, where Enter would press it again.
-function useGateKey(ref, on) {
+function useGateKey(on) {
   useEffect(() => {
     if (!on) return undefined
     trackPresses()
@@ -167,14 +168,14 @@ function useGateKey(ref, on) {
       if (target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target?.tagName ?? '')) return
       const control = target?.closest('button, a[href], summary')
       if (control && !pressedByPointer(control)) return
-      const gate = ref.current?.querySelector('.tour__foot .btn-depart')
+      const gate = document.querySelector('.desk-run .tour__foot .btn-depart')
       if (!gate || gate.disabled) return
       e.preventDefault()
       gate.click()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [ref, on])
+  }, [on])
 }
 
 export function GlyphTour({ tour, onBoard, desk = false, trace: withTrace = true }) {
@@ -184,7 +185,7 @@ export function GlyphTour({ tour, onBoard, desk = false, trace: withTrace = true
   const { trace, verdict, show } = useTraceRun()
   const bodyRef = useRef(null)
   const rootRef = useRef(null)
-  useGateKey(rootRef, desk)
+  useGateKey(desk)
   const stop = stops[at]
   const total = tour.strokes?.length ?? 0
   const traced = trace.at >= total || trace.shownFrom != null
@@ -252,14 +253,14 @@ export function GlyphTour({ tour, onBoard, desk = false, trace: withTrace = true
         {stop === 'write' && <Write tour={tour} trace={trace} onVerdict={onVerdict} />}
         {stop === 'use' && <Use tour={tour} />}
       </div>
-      <div className="tour__foot">
+      <RunFoot className="tour__foot" here={desk}>
         {stop === 'write' && !traced && (
           <button type="button" className="brd__link gt-show" onClick={showMe} data-action="show">
             {t.glyphShowMe}
           </button>
         )}
         {gate}
-      </div>
+      </RunFoot>
     </section>
   )
 }

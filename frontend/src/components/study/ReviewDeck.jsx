@@ -5,6 +5,7 @@ import { runKey } from '../../lib/keyGuards'
 import { Flashcard } from './QuizComponents'
 import { CardTransition } from './CardTransition'
 import PromptCard from './PromptCard'
+import { RunFoot } from './RunFoot'
 import { Loading } from '../ui/Loading'
 import Empty from '../ui/Empty'
 import { ChevronIcon, OpenBookIcon } from '../ui/Icons'
@@ -99,7 +100,7 @@ export default function ReviewDeck({
       </CardTransition>
       {/* The stage's foot (canvas RunBrowse): the way back, and the
           filled action forward. */}
-      <div className="stage__foot browse-nav">
+      <RunFoot className="stage__foot browse-nav">
         <button type="button" onClick={goPrev} disabled={safeIndex === 0} className="btn-secondary" aria-keyshortcuts={desk ? 'ArrowLeft' : undefined}>
           <ChevronIcon direction="left" size={14} /> {t.reviewPrev}
           {desk && <kbd className="desk-kbd" aria-hidden="true">←</kbd>}
@@ -108,7 +109,7 @@ export default function ReviewDeck({
           {t.reviewNext} <ChevronIcon direction="right" size={14} />
           {desk && <kbd className="desk-kbd" aria-hidden="true">→</kbd>}
         </button>
-      </div>
+      </RunFoot>
     </>
   )
 }

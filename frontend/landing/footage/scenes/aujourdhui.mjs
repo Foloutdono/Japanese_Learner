@@ -6,11 +6,13 @@ export default {
   // What must stand before anything is taken: in Dream lake, its lake.
   up: ':root:not([data-skin="dream"]), :root[data-lake]',
   // The gate as it stands (stills.mjs), what is announced over it shut.
-  async still(page) {
+  async still(page, h) {
     if (await page.locator('dialog[open], .sheet').count()) {
       await page.keyboard.press('Escape')
       await page.waitForTimeout(900)
     }
+    const recap = page.locator('.tdy-recap .tdy-cb__hide').filter({ visible: true })
+    if (await recap.count()) await h.press(recap, { after: 1200 })
   },
   async run(page, h) {
     await h.beat(1800)

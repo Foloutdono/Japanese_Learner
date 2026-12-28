@@ -19,9 +19,9 @@ import { grammarLookup, tokenLookup, wordLookup } from '../analysis/lookup'
 import { GrammarLesson } from '../study/GrammarLesson'
 import { StrokeOrderAnimation } from '../study/StrokeOrderAnimation'
 import { StrokeZoom } from '../study/StrokeStudy'
-import { StageMark } from '../study/StageMark'
+import { CardBand, StageMark } from '../study/StageMark'
 import { isOnyomiToken, pickPlateReadings } from '../../domain/readingPick'
-import { GlossList, firstGloss, mergeSenses } from '../study/gloss'
+import { GlossList, firstGloss, glossParts, mergeSenses, splitGlosses } from '../study/gloss'
 import { useMineAction, INERT_MINING } from '../analysis/useMineAction'
 import { ChevronIcon, CloseIcon, PlusIcon, StarIcon } from '../ui/Icons'
 import { useDialog } from '../../hooks/useDialog'
@@ -883,6 +883,39 @@ function headwordSize(text) {
   return 'long'
 }
 
+// A kanji's readings, the two that stand for it, and the door to all of
+// them, each with its words. The count says how many are not printed (none,
+// for a kanji with two); the chevron says it opens.
+function PlateReadings({ kanji, shown, more, groups, open, onOpen, doorRef }) {
+  const { t } = useLang()
+  const desk = useDesk()
+  return (
+    <div className="dict-plate__readings">
+      {shown.map(tok => (
+        <span key={tok} className="dict-plate__yomi" lang="ja">
+          <KindMark token={tok} />
+          <ReadingText reading={tok} kanji={kanji} />
+        </span>
+      ))}
+      {groups.length > 0 && (
+        <button
+          type="button"
+          ref={doorRef}
+          onClick={onOpen}
+          className={`dict-plate__more${open ? ' dict-plate__more--open' : ''}`}
+          aria-haspopup={desk ? undefined : 'dialog'}
+          aria-expanded={open}
+          aria-label={t.allReadings}
+          title={t.allReadings}
+        >
+          {more > 0 && <span>+{more}</span>}
+          <ChevronIcon direction="down" size={14} className="dict-plate__more-chev" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 // ── Detail panel ──────────────────────────────────────────
 // Renders one entry's full detail. The SAME detail everywhere it is
 // opened from — the catalogue, or the sheet a quiz card opens over a
@@ -928,7 +961,7 @@ function headwordSize(text) {
 // without `favorites`, no deck row without `mining` and a card — and
 // with neither there is no ＋ at all: a sheet over a quiz files
 // nowhere.
-export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, onDrill, mining, favorites, band = false }) {
+export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, onKanjiClick, onVocabClick, onGrammarClick, onKanaClick, onSentenceClick, onReview, onDrill, mining, favorites, band = false, head = null, page = false }) {
   const { t, lang, contentMaps } = useLang()
   const map = entry.type === 'vocab' ? contentMaps?.vocab
     : entry.type === 'kanji' ? contentMaps?.kanji
@@ -1281,11 +1314,83 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
       </div>
     </section>
   )
+  const readingsRow = shownReadings.length > 0 && (
+    <PlateReadings
+      kanji={entry.kanji} shown={shownReadings} more={hiddenReadings} groups={readingGroups}
+      open={readingsOpen} onOpen={() => setOpenKey(readingsOpen ? null : entryKey(entry))} doorRef={readingsDoor}
+    />
+  )
+  // Under the card's own words for it (`head`, plan 370) the entry has no
+  // plate: the word is the page across, the meaning the page's headline. A
+  // kanji keeps its readings and their door, a first sense that only says
+  // the headline over again keeps its tags and its sentences alone, and the
+  // record is a line at the foot.
+  // On the dictionary's own page (`page`) the headline is the entry's: a
+  // word's first sense, a kanji's glosses, a point's gloss, a kana's sound.
+  const lead = page
+    ? (isKana ? entry.romaji : isGrammar ? grammarGloss({ use, meaning }, lang) : meaningAbsent ? null : senses[0]?.glossary ?? meaning)
+    : head
+  const headSays = lead ? new Set(splitGlosses(lead).map(sameGloss)) : null
+  // What the first sense adds to a headline that opens on its own words
+  // ("Every day" over "daily"), and nothing where it adds nothing.
+  const unsaid = headSays && senses.length > 0 ? splitGlosses(senses[0].glossary).filter(g => !headSays.has(sameGloss(g))) : null
+  const firstSaid = unsaid?.length === 0
+  // A first sense the page's head has said whole, its tags beside it, has its
+  // sentences left; with none, nothing.
+  const leadTags = page && senses.length > 0 ? tagsOf(senses[0], true) : []
+  const said = page && firstSaid
+  const listed = said && examplesBySense(senses[0].numbers).length === 0 ? senses.slice(1) : senses
+  // Said as a kana plays the deck's own clip -- the same voice the kana
+  // cards use, offline, and えい said as ē -- rather than being synthesized
+  // afresh (plan 121). A word is said with its kanji, for its accent (plan
+  // 358).
+  const say = () => {
+    if (isKana) playKana(kanaSound(entry))
+    else if (isKanji) speakJapanese(entry.kana)
+    else speakJapanese(entry.kana, { written: entry.kanji })
+  }
+  const outcome = (favError || mine.outcomeText) && (
+    <span className={favError ? 'analysis-mine-status' : mine.outcomeClassName} role="status">
+      {favError ?? mine.outcomeText}
+    </span>
+  )
   // The band wraps the plate and the record in a top panel; every
   // other layout keeps the article's own children (plan 126).
   const Top = band ? 'div' : Fragment
   return (
-    <article className={`dict-entry${band ? ' dict-entry--band' : ''}`}>
+    <article className={`dict-entry${band ? ' dict-entry--band' : ''}${head || page ? ' dict-entry--headed' : ''}`}>
+      {page ? (
+        <>
+        <Lemma
+          word={headword} lead={lead} leadLang={senses[0]?.glossary_lang} absent={t.noMeaningRecorded} whole={isGrammar} sound={isKana}
+          reading={entry.type === 'vocab' && entry.kanji && entry.kana !== entry.kanji ? entry.kana : null}
+          readings={readingsRow} tags={leadTags} level={jlpt}
+          onSay={isGrammar ? undefined : say} onBack={onBack} onClose={onClose}
+        >
+          {canMine && (
+            <button type="button" className="btn-primary" disabled={mine.pending} onClick={mine.press}>
+              <PlusIcon size={16} />
+              {mine.addedOnce ? t.addToAnotherDeck : t.dictAddToDeck}
+            </button>
+          )}
+          {favorites && (
+            <button
+              type="button" className="dict-plate__btn" disabled={favPending} aria-pressed={kept}
+              title={kept ? t.dictFavoriteRemove : t.dictFavoriteAdd}
+              aria-label={kept ? t.dictFavoriteRemove : t.dictFavoriteAdd}
+              onClick={toggleFavorite}
+            >
+              <StarIcon size={18} filled={kept} />
+            </button>
+          )}
+          {outcome}
+          {mine.picker}
+        </Lemma>
+        {record && (
+          <OwnCard status={status} stage={stage} onReview={canBoard ? () => onReview(appCard.raw_id) : undefined} />
+        )}
+        </>
+      ) : head ? readingsRow : (
       <Top {...(band ? { className: 'dict-entry__top' } : {})}>
       {/* ── The plate ────────────────────────────────────────
           Sticky at the top of the scrolling shell, so the word stays
@@ -1317,15 +1422,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
             {!isGrammar && (
               <button
                 type="button"
-                // A kana plays the deck's own clip -- the same voice the
-                // kana cards use, offline, and えい said as ē -- rather
-                // than being synthesized afresh (plan 121).
-                // A word is said with its kanji, for its accent (plan 358).
-                onClick={() => {
-                  if (isKana) playKana(kanaSound(entry))
-                  else if (isKanji) speakJapanese(entry.kana)
-                  else speakJapanese(entry.kana, { written: entry.kanji })
-                }}
+                onClick={say}
                 className="dict-plate__btn"
                 title={t.listen}
                 aria-label={t.listen}
@@ -1391,11 +1488,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
                 )}
               </span>
             )}
-            {(favError || mine.outcomeText) && (
-              <span className={favError ? 'analysis-mine-status' : mine.outcomeClassName} role="status">
-                {favError ?? mine.outcomeText}
-              </span>
-            )}
+            {outcome}
             {mine.picker}
             {/* No ✕ where there is nothing to close: the desk's dock
                 (plan 114) is the catalogue's standing companion, not a
@@ -1419,34 +1512,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
         </div>
 
         <div className="dict-plate__stack">
-          {shownReadings.length > 0 && (
-            <div className="dict-plate__readings">
-              {shownReadings.map(tok => (
-                <span key={tok} className="dict-plate__yomi" lang="ja">
-                  <KindMark token={tok} />
-                  <ReadingText reading={tok} kanji={entry.kanji} />
-                </span>
-              ))}
-              {/* Every reading, each with its words, behind one small
-                  door. The count says how many the plate is not printing
-                  (none, for a kanji with two); the chevron says it opens. */}
-              {readingGroups.length > 0 && (
-                <button
-                  type="button"
-                  ref={readingsDoor}
-                  onClick={() => setOpenKey(readingsOpen ? null : entryKey(entry))}
-                  className={`dict-plate__more${readingsOpen ? ' dict-plate__more--open' : ''}`}
-                  aria-haspopup={desk ? undefined : 'dialog'}
-                  aria-expanded={readingsOpen}
-                  aria-label={t.allReadings}
-                  title={t.allReadings}
-                >
-                  {hiddenReadings > 0 && <span>+{hiddenReadings}</span>}
-                  <ChevronIcon direction="down" size={14} className="dict-plate__more-chev" />
-                </button>
-              )}
-            </div>
-          )}
+          {readingsRow}
           {showKanaLine && (
             <div className="dict-plate__reading" lang="ja">{entry.kana}</div>
           )}
@@ -1473,6 +1539,7 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
       </header>
       {recordBlock}
       </Top>
+      )}
 
       <div className="dict-entry__body">
 
@@ -1497,22 +1564,25 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
             word of one sense is not numbered: a list of one is not a
             list. A kanji, or a word JMdict had no senses for, has its
             glosses on the plate. */}
-        {senses.length > 0 && (
+        {listed.length > 0 && (
           <section className="dict-block" aria-label={t.meaning}>
             <ol className={`dict-senses${senses.length === 1 ? ' dict-senses--one' : ''}`}>
-              {senses.map((sense, i) => {
+              {listed.map(sense => {
+                const first = sense === senses[0]
                 const exs = examplesBySense(sense.numbers)
-                const tags = tagsOf(sense, i === 0)
+                const tags = said && first ? [] : tagsOf(sense, first)
                 return (
-                  <li key={sense.number} className="dict-sense">
-                    {senses.length > 1 && <SenseNumeral number={sense.number} />}
+                  <li key={sense.number} className={`dict-sense${said && first ? ' dict-sense--said' : ''}`}>
+                    {senses.length > 1 && !(said && first) && <SenseNumeral number={sense.number} />}
                     <div className="dict-sense__body">
                       {/* English where the French layer has no line for
                           this sense yet (plan 215): marked, so a screen
                           reader reads it as English. */}
-                      <div className="dict-sense__gloss" lang={sense.glossary_lang && sense.glossary_lang !== lang ? sense.glossary_lang : undefined}>
-                        <GlossList meaning={sense.glossary} />
-                      </div>
+                      {!(first && firstSaid) && (
+                        <div className="dict-sense__gloss" lang={sense.glossary_lang && sense.glossary_lang !== lang ? sense.glossary_lang : undefined}>
+                          <GlossList meaning={first && unsaid ? unsaid.join('; ') : sense.glossary} />
+                        </div>
+                      )}
                       {tags.length > 0 && (
                         <div className="dict-sense__tags">
                           {tags.map((tag, j) => (
@@ -1659,6 +1729,10 @@ export function DictionaryDetail({ entry, use, onClose, onBack, onRadicalClick, 
         {/* Your own record stands under the plate now (recordBlock,
             plan 235), one slim lattice whose schedule cell is the door
             to the review when the card is due. */}
+
+        {head && record && (
+          <p className="desk-page__record">{t.runSeen(status.total_reviews, status.correct_reviews)}</p>
+        )}
 
         {/* A thumb affordance on a phone, where the entry is the whole
             screen and the ✕ is at the far end of it. Hidden everywhere
@@ -1836,9 +1910,96 @@ const SENTENCE = 'sentence'
 // 'part', term, part} is the card the breakdown's own line makes.
 const PART = 'part'
 
+const sameGloss = gloss => gloss.toLowerCase().replace(/\s+/g, ' ').trim()
+
+// The page beside an opened card starts on the answer (plan 370): the first
+// gloss as its headline, the others a line under it.
+function PageHead({ head }) {
+  const [first, ...rest] = glossParts(head)
+  return (
+    <header className="desk-page__head">
+      <h2 className="desk-page__title">{first ?? head}</h2>
+      {rest.length > 0 && <p className="desk-page__also">{rest.join(' · ')}</p>}
+    </header>
+  )
+}
+
+// ── 机 — the head of an entry's page (plan 370) ─────────────────────
+// The dictionary's right page opens on the word itself, as large as a card
+// says it, and beside it what it means, how it is read and said, what it
+// is, and the two places it can be put: a deck and the shelf. A pattern of
+// grammar (`whole`) keeps its gloss whole. An entry a door led to steps back
+// out at the top.
+function Lemma({ word, lead, leadLang, absent, whole, sound, reading, readings, tags, level, onSay, onBack, onClose, children }) {
+  const { t, lang } = useLang()
+  const [first, ...rest] = lead && !whole && !sound ? glossParts(lead) : [lead]
+  const up = onBack ?? onClose
+  return (
+    <header className={`desk-lemma desk-lemma--${headwordSize(word)}`} style={{ '--len': [...word].length }}>
+      {up && (
+        <div className="desk-lemma__way">
+          <button type="button" className="desk-lemma__up" onClick={up}>
+            <ChevronIcon direction="left" size={16} />
+            {t.back}
+          </button>
+          {onBack && onClose && (
+            <button type="button" className="dict-plate__btn" onClick={onClose} title={`${t.close} (${t.keyEscape})`} aria-label={t.close} aria-keyshortcuts="Escape">
+              <CloseIcon />
+            </button>
+          )}
+        </div>
+      )}
+      <h2 className="desk-lemma__word" lang="ja">{word}</h2>
+      <div className="desk-lemma__says">
+        <p className={`desk-lemma__means${!first ? ' desk-lemma__means--none' : sound ? ' desk-lemma__means--sound' : ''}`} lang={leadLang && leadLang !== lang ? leadLang : undefined}>{first ?? absent}</p>
+        {rest.length > 0 && <p className="desk-lemma__also">{rest.join(' · ')}</p>}
+        <div className="desk-lemma__line">
+          {reading && <span className="desk-lemma__read" lang="ja">{reading}</span>}
+          {readings}
+          {onSay && (
+            <button type="button" className="desk-lemma__say" onClick={onSay} title={t.listen} aria-label={t.listen}>
+              <SpeakIcon />
+            </button>
+          )}
+          {(level || tags.length > 0) && (
+            <span className="desk-lemma__facts">
+              {level && <span>{level}</span>}
+              {tags.map(tag => <TagChip key={tag.code} tag={tag} />)}
+            </span>
+          )}
+        </div>
+        <div className="desk-lemma__do" data-guide="dict.actions">{children}</div>
+      </div>
+    </header>
+  )
+}
+
+// The learner's own card, a line under the head: where it stands, when it
+// comes back and what has been answered. A card due is the way to its review.
+function OwnCard({ status, stage, onReview }) {
+  const { t, lang } = useLang()
+  const next = status.due ? null : shortDate(status.next_review, lang)
+  return (
+    <section className="desk-owncard" aria-label={t.cardStats}>
+      <StageMark stage={stage} inline />
+      <CardBand stage={stage} progress={status.progress} />
+      {next && <span>{t.nextReview} <b>{next}</b></span>}
+      {status.total_reviews > 0 && <span>{t.runSeen(status.total_reviews, status.correct_reviews)}</span>}
+      {status.due && (onReview
+        ? (
+          <button type="button" className="btn-secondary desk-owncard__go" onClick={onReview}>
+            {t.reviewThisCard}
+            <ChevronIcon direction="right" size={14} />
+          </button>
+        )
+        : <span>{t.nextReview} <b>{t.dueValue}</b></span>)}
+    </section>
+  )
+}
+
 // What a lookup shows: the loading line, the "not available" answer, or
 // the entry with its doors opening into the same stack.
-function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favorites, band = false }) {
+function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favorites, band = false, head = null, page = false }) {
   const { t } = useLang()
   const out = useOut()
   const { here, entry, loading, error, open, openId, openSentence, push, back, session } = look
@@ -1859,12 +2020,18 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
   if (here.category === PART) {
     return <PartFrame part={here.part} band={band} onBack={back} onClose={onClose} onKanji={char => open(char, 'kanji')} onLookup={push} />
   }
+  // The entry the page was opened on, under the card's own words for it
+  // (`head`, plan 370). A door opened from it has a plate of its own.
+  const headed = back ? null : head
   return (
     <>
+      {headed && <PageHead head={headed} />}
       {loading && (
         <div className="quiz-loading">{t.loadingDictionary}</div>
       )}
-      {!loading && error && (
+      {/* With no connection the page beside a card keeps the card's own
+          words and stops there: the learner asked it for nothing. */}
+      {!loading && error && !(headed && out) && (
         <div className="dict-sheet__empty">
           <div className="quiz-loading">{out ? shutLine({ id: 'catalogue' }, t) : t.notAvailable}</div>
           {/* A docked lookup with no way out (the session panel's) has
@@ -1881,6 +2048,8 @@ function LookupContent({ look, onClose, onRadicalClick, onReview, mining, favori
           entry={entry}
           use={here.use}
           band={band}
+          head={headed}
+          page={page}
           onClose={onClose}
           onBack={back}
           onRadicalClick={onRadicalClick ? n => { onClose(); onRadicalClick(n) } : undefined}
@@ -1939,7 +2108,7 @@ export function DictionaryLookupSheet({ term, kana, category, id, tr, part, use,
 // way. No portal, no scrim, no dialog: it is a column's content.
 // `band` (plan 126): the entry in the desk run's band layout -- the plate
 // and the learner's record in a top panel, the dictionary under it.
-export function DictionaryLookupBody({ term, kana, category, id, tr, part, use, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, cached = false }) {
+export function DictionaryLookupBody({ term, kana, category, id, tr, part, use, session, mining, favorites, onExit, onRadicalClick, onReview, exact = false, escBack = false, band = false, head = null, page = false, cached = false }) {
   const look = useLookupStack(session, { term, kana, category, id, tr, part, use }, exact, cached)
   // `escBack` (plan 123): a host with no way out of its own -- the run's
   // session panel, docked beside the card -- lets Escape step back out
@@ -1974,6 +2143,8 @@ export function DictionaryLookupBody({ term, kana, category, id, tr, part, use, 
     <LookupContent
       look={look}
       band={band}
+      head={head}
+      page={page}
       onClose={onExit}
       onRadicalClick={onRadicalClick}
       onReview={onReview}

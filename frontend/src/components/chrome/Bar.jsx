@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../../LangContext'
 import { sectionFor, stationFor } from '../../config/stations'
 import { identityFor } from '../../config/identity'
-import { onDeskRail } from '../../config/tabs'
+import { getDeskSections, inSection, onDeskRail, tabFor } from '../../config/tabs'
 import { useDesk } from '../../hooks/useDesk'
 import { playClick } from '../../lib/audio'
 import { ChevronIcon } from '../ui/Icons'
@@ -37,43 +37,35 @@ import { ChevronIcon } from '../ui/Icons'
 // pass (DESIGN.md, Structure: one <h1>, the object that names the
 // place) passes 'span'.
 //
-// On the desk (plan 114) the aside's ‹ way out is not a phone's pill
-// in the corner. The rail beside the screen already has a door to
-// every gate and to the lit gate's stations, so a Leave whose `to` is
-// one of those (onDeskRail) is dropped — it would be a second door to
-// the place the rail's lit link already opens. Any other Leave (‹
-// Themes, ‹ Levels, a way back that is a state rather than a path)
-// becomes the way up: a small crumb above the page, where a desk's
-// eye looks for "where this sits".
-//
-// And the desk prints no title (2026-09-26, the owner's call, as plan
-// 139 did for Settings' pages): the rail beside the screen lights the
-// gate and the station you are on, so the roundel, the name, its
-// caption and the pigment rule over the page named the place a second
-// time. The name stays as the <h1>, clipped, for a screen reader; what
-// is left drawn is the crumb and the aside, and a bar with neither is
-// no box at all, so the page starts at its top.
+// On the desk (plan 370) the bar is the page's head: the slim rail says
+// which gate, so the page says itself, its name in the serif, the sub
+// beside it and, at the far end, the gate's other stations as words (they
+// stood in the rail until then). The way out is the run head's chevron
+// before the name, for a <Leave> whose `to` is not a door of the rail's
+// already (onDeskRail): a second door to the place the rail lights is
+// dropped (plan 114). An aside that is not a way out keeps the far end.
 export function Bar({ code, title, sub, aside, color, register = false, as: Title = 'h1', className = '' }) {
   const desk = useDesk()
   const leave = desk && isValidElement(aside) && aside.type === Leave ? aside : null
   const up = leave && !(leave.props.to !== undefined && onDeskRail(leave.props.to)) ? leave : null
   const shown = leave ? null : aside
   if (desk) {
-    const name = <Title className="sr-only">{title}</Title>
-    if (!up && !shown) return name
     return (
-      <div className={['bar', 'bar--desk', className].filter(Boolean).join(' ')} style={color ? { '--line-color': color } : undefined}>
-        {up && <DeskCrumb leave={up} />}
-        {name}
-        {shown && <div className="bar__row"><span className="bar__aside">{shown}</span></div>}
-      </div>
+      <header className={['desk-head', 'bar--desk', className].filter(Boolean).join(' ')} style={color ? { '--line-color': color } : undefined}>
+        {up && <DeskCrumb leave={up} bare />}
+        <Title className="desk-head__name">{title}</Title>
+        {sub && <p className="desk-head__note">{sub}</p>}
+        <div className="desk-head__end">
+          {shown}
+          <DeskStations />
+        </div>
+      </header>
     )
   }
   const classes = ['bar', register ? 'bar--register' : '', className].filter(Boolean).join(' ')
   const names = ['bar__names', sub && shown ? 'bar__names--stacked' : ''].filter(Boolean).join(' ')
   return (
     <div className={classes} style={color ? { '--line-color': color } : undefined}>
-      {up && <DeskCrumb leave={up} />}
       <div className="bar__row">
         {code && <span className="bar__roundel" aria-hidden="true">{code}</span>}
         <span className={names}>
@@ -94,16 +86,48 @@ export function Bar({ code, title, sub, aside, color, register = false, as: Titl
 // `to`, a path, which also tells the desk's Bar where it leads; one
 // that is a state (back to a list the screen holds itself) keeps
 // `onClick`.
-// ── 机 — the way up, as a crumb (plan 114; its own since plan 115) ──
-// A <Leave> drawn over the page it leaves, in the caption register: the
-// Bar draws one for its own way out, and a screen whose way out is not
-// in a Bar — the analyser's result head, the dictionary's radical
-// header — draws one itself, on the desk only.
-export function DeskCrumb({ leave }) {
+// ── 机 — the way up (plan 114; its own since plan 115) ──
+// A <Leave> for the place this page sits under. The Bar draws one before
+// its name, `bare`: the chevron alone, where it leads told to a screen
+// reader and under the pointer. A screen whose way out is not in a Bar
+// (the dictionary's radical) draws one itself, chevron and words. On the
+// desk only.
+export function DeskCrumb({ leave, bare = false }) {
   const lang = useLang()
+  const { children } = leave.props
   return (
     <nav className="desk-crumb" aria-label={lang?.t.deskWayUp}>
-      {cloneElement(leave, { className: 'desk-crumb__up' })}
+      {cloneElement(leave, bare
+        ? { bare: true, className: 'desk-crumb__up desk-crumb__up--bare', title: typeof children === 'string' ? children : undefined, children: <span className="sr-only">{children}</span> }
+        : { className: 'desk-crumb__up' })}
+    </nav>
+  )
+}
+
+// ── 机 — the gate's other stations (plan 370) ──
+// Kana, words, kanji and grammar from any page of theirs: a word each, the
+// open one underlined. Practice's eight platforms are more than a line
+// holds beside a name, and are one click away on the lit gate; a place of
+// the rail's own (the library, the statistics) has none.
+const STATIONS_A_LINE = 5
+
+function DeskStations() {
+  const { t } = useLang()
+  const { pathname } = useLocation()
+  const tab = tabFor(pathname)
+  const stations = tab ? getDeskSections(tab, t) : []
+  if (stations.length > STATIONS_A_LINE || !stations.some(s => inSection(pathname, s.path))) return null
+  return (
+    <nav className="desk-stations" aria-label={t.deskStations}>
+      {stations.map(s => {
+        const on = inSection(pathname, s.path)
+        return (
+          <Link key={s.path} to={s.path} className={`desk-way-to${on ? ' desk-way-to--on' : ''}`}
+            aria-current={on ? (pathname === s.path ? 'page' : 'true') : undefined} onClick={() => playClick()}>
+            {s.title}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

@@ -38,7 +38,7 @@ vi.mock('./lib/api', () => ({
     if (answers[key]) return answers[key].length > 1 ? answers[key].shift() : answers[key][0]
     if (path === '/api/decks/structures') return json({ structures: STRUCTURES })
     if (path === '/api/decks/1') return json(deck)
-    if (path === '/api/decks/1/cards') return json({ cards: CARDS })
+    if (path.split('?')[0] === '/api/decks/1/cards') return json({ cards: CARDS })
     return json({})
   }),
   apiJson: vi.fn(async () => ({})),

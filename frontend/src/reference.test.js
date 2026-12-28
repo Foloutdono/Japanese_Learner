@@ -7,7 +7,7 @@ import { DESCRIPTION_WIDTH, TITLE_WIDTH, widthOf } from '../reference/render.mjs
 import { KANA_REV, referenceSite } from '../reference/site.mjs'
 import { STRINGS } from '../reference/strings.mjs'
 import { PAGES } from './lib/arrival.js'
-import { DREAM_REV } from './skin/art.js'
+import { DREAM_REV, STATION_REV } from './skin/art.js'
 import en from './locales/en/index.js'
 import fr from './locales/fr/index.js'
 import es from './locales/es/index.js'
@@ -167,6 +167,7 @@ describe('its files', () => {
     const css = files.get([...files.keys()].find(f => f.endsWith('.css')))()
     const js = files.get([...files.keys()].find(f => /^\/reference\/.*\.js$/.test(f)))()
     expect(css).toContain(`/skin/dream/${DREAM_REV}/ground-night.webp`)
+    expect(css).toContain(`/skin/station/${STATION_REV}/lake-spring-night.webp`)
     for (const [, path] of css.matchAll(/url\((\/[^)]+)\)/g)) expect(pub(path), path).toBe(true)
     expect(js).toContain(`?v=${KANA_REV}`)
     for (const name of ['hiragana', 'katakana']) {

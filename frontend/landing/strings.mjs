@@ -122,7 +122,7 @@ const fr = facts => {
       [n(facts.kanji), 'kanji et leurs traits'],
       [n(facts.grammar), 'points de grammaire'],
       ['N5 → N1', 'les cinq niveaux du JLPT'],
-      ['6', 'façons de pratiquer'],
+      ['7', 'façons de pratiquer'],
     ],
 
     presentation: {
@@ -142,10 +142,10 @@ const fr = facts => {
       h2: 'Hiragana, vocabulaire, kanji et grammaire japonaise : quatre lignes, de N5 à N1',
       body: "Chaque ligne s'arrête à chaque niveau du JLPT. Tu montes à la bonne station, Tsuji dose les nouvelles cartes et te dit quand tu arrives à la suivante.",
       plates: {
-        kana: { reading: 'かな', h3: 'Hiragana et katakana', body: "Son par son, chaque kana lu par une voix enregistrée. Les reconnaître d'abord, les écrire à la main ensuite : le sol sur lequel tout le reste repose.", chips: ['Hiragana', 'Katakana'], stage: 'En cours', gloss: 'a' },
-        vocab: { reading: 'ごい', h3: 'Vocabulaire du JLPT', body: `Les ${n(facts.words)} mots du programme, par niveau, par fréquence ou par thème, tous glosés en français. De la forme au sens, puis du sens à la forme.`, stops: 'De N5 à N1', stage: 'Nouveau', gloss: 'train' },
-        kanji: { reading: 'かんじ', h3: 'Kanji', body: `${n(facts.kanji)} caractères par niveau, avec l'ordre des traits animé. Chaque lecture, chaque sens ; les lire, puis les tracer de mémoire.`, chips: ['Ordre des traits', `${n(facts.radicals)} radicaux`], stage: 'Maîtrisé', strokes: 'エキ · 14 traits', gloss: 'gare' },
-        grammar: { reading: 'ぶんぽう', h3: 'Grammaire japonaise', body: `${n(facts.grammar)} points, de N5 à N1, chacun avec sa leçon : ce à quoi le point s'accroche, ce qu'il fait, ses rivaux, et des phrases qui l'emploient vraiment.`, chips: ['Leçons en français', `${n(facts.examples)} exemples`], gloss: 'Il pleut (en ce moment).' },
+        kana: { reading: 'かな', h3: 'Hiragana et katakana', count: [n(facts.kana), 'kana'], short: 'Entendus, reconnus, puis écrits à la main.', body: "Son par son, chaque kana lu par une voix enregistrée. Les reconnaître d'abord, les écrire à la main ensuite : le sol sur lequel tout le reste repose.", chips: ['Hiragana', 'Katakana'], stage: 'En cours', gloss: 'a' },
+        vocab: { reading: 'ごい', h3: 'Vocabulaire du JLPT', count: [n(facts.words), 'mots'], short: 'Par niveau, fréquence ou thème.', body: `Les ${n(facts.words)} mots du programme, par niveau, par fréquence ou par thème, tous glosés en français. De la forme au sens, puis du sens à la forme.`, stops: 'De N5 à N1', stage: 'Nouveau', gloss: 'train' },
+        kanji: { reading: 'かんじ', h3: 'Kanji', count: [n(facts.kanji), 'kanji'], short: 'Leur tracé animé, puis écrits de mémoire.', body: `${n(facts.kanji)} caractères par niveau, avec l'ordre des traits animé. Chaque lecture, chaque sens ; les lire, puis les tracer de mémoire.`, chips: ['Ordre des traits', `${n(facts.radicals)} radicaux`], stage: 'Maîtrisé', strokes: 'エキ · 14 traits', gloss: 'gare' },
+        grammar: { reading: 'ぶんぽう', h3: 'Grammaire japonaise', count: [n(facts.grammar), 'points'], short: 'Une leçon chacun, avec de vraies phrases.', body: `${n(facts.grammar)} points, de N5 à N1, chacun avec sa leçon : ce à quoi le point s'accroche, ce qu'il fait, ses rivaux, et des phrases qui l'emploient vraiment.`, chips: ['Leçons en français', `${n(facts.examples)} exemples`], gloss: 'Il pleut (en ce moment).' },
       },
     },
 
@@ -271,7 +271,7 @@ const fr = facts => {
         ['Par où commencer : hiragana, katakana ou kanji ?', 'Par les hiragana puis les katakana : ils écrivent tout le reste. Tsuji te demande ce que tu sais déjà et te fait monter à la bonne station.', 'lines'],
         ["Qu'est-ce que la répétition espacée ?", "Chaque carte revient à l'intervalle où tu étais sur le point de l'oublier : quelques minutes après une erreur, des jours puis des semaines quand tu la sais. C'est ce que fait la carte d'essai plus haut.", 'method'],
         ['Tsuji est-il gratuit ?', "Oui, pendant l'accès anticipé, sans compte pour commencer. Un abonnement viendra plus tard pour réviser sans compter ; les kana resteront gratuits.", 'fare'],
-        ['Tsuji remplace-t-il Anki ?', "La même répétition espacée, sans rien à configurer, avec le programme du JLPT déjà écrit. Tes propres cartes s'y ajoutent, ou s'importent d'un tableur.", 'method'],
+        ['Tsuji remplace-t-il Anki ?', "La même répétition espacée, sans rien à configurer, avec le programme du JLPT déjà écrit. Tu peux y reprendre ta progression depuis Anki, WaniKani ou Renshuu, et ajouter tes propres cartes.", 'method'],
         ['Mes données sont-elles revendues ?', 'Non. Aucune publicité, aucun traqueur, aucune revente ; ta progression s’exporte et ton compte se supprime en deux gestes.', 'fare'],
       ],
     },
@@ -373,7 +373,7 @@ const en = facts => {
       [n(facts.kanji), 'kanji and their strokes'],
       [n(facts.grammar), 'grammar points'],
       ['N5 → N1', 'all five JLPT levels'],
-      ['6', 'ways to practise'],
+      ['7', 'ways to practise'],
     ],
 
     presentation: {
@@ -393,10 +393,10 @@ const en = facts => {
       h2: 'Hiragana, vocabulary, kanji and Japanese grammar: four lines, N5 to N1',
       body: 'Each line stops at every JLPT level. You board at the right station; Tsuji paces the new cards and tells you when you reach the next.',
       plates: {
-        kana: { reading: 'かな', h3: 'Hiragana and katakana', body: 'Sound by sound, every kana read by a recorded voice. Recognise them first, then write them by hand: the ground everything else stands on.', chips: ['Hiragana', 'Katakana'], stage: 'Learning', gloss: 'a' },
-        vocab: { reading: 'ごい', h3: 'JLPT vocabulary', body: `All ${n(facts.words)} words of the syllabus, by level, by frequency or by theme, each glossed in English and French. From the form to the meaning, then back.`, stops: 'N5 to N1', stage: 'New', gloss: 'train' },
-        kanji: { reading: 'かんじ', h3: 'Kanji', body: `${n(facts.kanji)} characters by level, with animated stroke order. Every reading, every meaning; read them, then write them from memory.`, chips: ['Stroke order', `${n(facts.radicals)} radicals`], stage: 'Mastered', strokes: 'エキ · 14 strokes', gloss: 'station' },
-        grammar: { reading: 'ぶんぽう', h3: 'Japanese grammar', body: `${n(facts.grammar)} points, N5 to N1, each with its lesson: what the point attaches to, what it does, its rivals, and sentences that really use it.`, chips: ['Lessons in English', `${n(facts.examples)} examples`], gloss: "It's raining (right now)." },
+        kana: { reading: 'かな', h3: 'Hiragana and katakana', count: [n(facts.kana), 'kana'], short: 'Heard, recognised, then written by hand.', body: 'Sound by sound, every kana read by a recorded voice. Recognise them first, then write them by hand: the ground everything else stands on.', chips: ['Hiragana', 'Katakana'], stage: 'Learning', gloss: 'a' },
+        vocab: { reading: 'ごい', h3: 'JLPT vocabulary', count: [n(facts.words), 'words'], short: 'By level, frequency or theme.', body: `All ${n(facts.words)} words of the syllabus, by level, by frequency or by theme, each with its meaning in English. From the form to the meaning, then back.`, stops: 'N5 to N1', stage: 'New', gloss: 'train' },
+        kanji: { reading: 'かんじ', h3: 'Kanji', count: [n(facts.kanji), 'kanji'], short: 'Animated strokes, then written from memory.', body: `${n(facts.kanji)} characters by level, with animated stroke order. Every reading, every meaning; read them, then write them from memory.`, chips: ['Stroke order', `${n(facts.radicals)} radicals`], stage: 'Mastered', strokes: 'エキ · 14 strokes', gloss: 'station' },
+        grammar: { reading: 'ぶんぽう', h3: 'Japanese grammar', count: [n(facts.grammar), 'points'], short: 'A lesson each, with real sentences.', body: `${n(facts.grammar)} points, N5 to N1, each with its lesson: what the point attaches to, what it does, its rivals, and sentences that really use it.`, chips: ['Lessons in English', `${n(facts.examples)} examples`], gloss: "It's raining (right now)." },
       },
     },
 
@@ -520,7 +520,7 @@ const en = facts => {
         ['Where to start: hiragana, katakana or kanji?', 'With hiragana, then katakana: they write everything else. Tsuji asks what you already know and boards you at the right station.', 'lines'],
         ['What is spaced repetition?', "Each card comes back at the interval where you were about to forget it: minutes after a miss, days then weeks once you know it. It is what the trial card above does.", 'method'],
         ['Is Tsuji free?', 'Yes, during early access, with no account needed to start. A subscription will come later for unlimited reviews; the kana will stay free.', 'fare'],
-        ['Does Tsuji replace Anki?', 'The same spaced repetition, with nothing to configure and the JLPT syllabus already written. Your own cards join in, or import from a spreadsheet.', 'method'],
+        ['Does Tsuji replace Anki?', 'The same spaced repetition, with nothing to configure and the JLPT syllabus already written. You can bring your progress over from Anki, WaniKani or Renshuu, and add cards of your own.', 'method'],
         ['Is my data sold?', 'No. No ads, no trackers, no sale of data; your progress exports and your account deletes in two taps.', 'fare'],
       ],
     },
@@ -620,7 +620,7 @@ const es = facts => {
       [n(facts.kanji), 'kanji y sus trazos'],
       [n(facts.grammar), 'puntos de gramática'],
       ['N5 → N1', 'los cinco niveles del JLPT'],
-      ['6', 'formas de practicar'],
+      ['7', 'formas de practicar'],
     ],
 
     presentation: {
@@ -640,10 +640,10 @@ const es = facts => {
       h2: 'Hiragana, vocabulario, kanji y gramática japonesa: cuatro líneas, del N5 al N1',
       body: 'Cada línea tiene parada en cada nivel del JLPT. Subes en la estación que te corresponde; Tsuji dosifica las tarjetas nuevas y te avisa cuando llegas a la siguiente.',
       plates: {
-        kana: { reading: 'かな', h3: 'Hiragana y katakana', body: 'Sonido a sonido, cada kana con una voz grabada. Primero los reconoces, luego los escribes a mano: la base sobre la que se apoya todo lo demás.', chips: ['Hiragana', 'Katakana'], stage: 'En curso', gloss: 'a' },
-        vocab: { reading: 'ごい', h3: 'Vocabulario del JLPT', body: `Las ${n(facts.words)} palabras del temario, por nivel, por frecuencia o por tema, todas con su significado en español. De la forma al significado y del significado a la forma.`, stops: 'Del N5 al N1', stage: 'Nuevo', gloss: 'tren' },
-        kanji: { reading: 'かんじ', h3: 'Kanji', body: `${n(facts.kanji)} caracteres por nivel, con el orden de trazos animado. Cada lectura, cada significado; primero los lees y luego los trazas de memoria.`, chips: ['Orden de trazos', `${n(facts.radicals)} radicales`], stage: 'Dominado', strokes: 'エキ · 14 trazos', gloss: 'estación' },
-        grammar: { reading: 'ぶんぽう', h3: 'Gramática japonesa', body: `${n(facts.grammar)} puntos, del N5 al N1, cada uno con su lección: a qué se une, qué hace, con qué no confundirlo y frases que lo usan de verdad.`, chips: ['Lecciones en español', `${n(facts.examples)} ejemplos`], gloss: 'Está lloviendo (ahora mismo).' },
+        kana: { reading: 'かな', h3: 'Hiragana y katakana', count: [n(facts.kana), 'kana'], short: 'Escuchados, reconocidos y escritos a mano.', body: 'Sonido a sonido, cada kana con una voz grabada. Primero los reconoces, luego los escribes a mano: la base sobre la que se apoya todo lo demás.', chips: ['Hiragana', 'Katakana'], stage: 'En curso', gloss: 'a' },
+        vocab: { reading: 'ごい', h3: 'Vocabulario del JLPT', count: [n(facts.words), 'palabras'], short: 'Por nivel, frecuencia o tema.', body: `Las ${n(facts.words)} palabras del temario, por nivel, por frecuencia o por tema, todas con su significado en español. De la forma al significado y del significado a la forma.`, stops: 'Del N5 al N1', stage: 'Nuevo', gloss: 'tren' },
+        kanji: { reading: 'かんじ', h3: 'Kanji', count: [n(facts.kanji), 'kanji'], short: 'Su trazo animado, luego escritos de memoria.', body: `${n(facts.kanji)} caracteres por nivel, con el orden de trazos animado. Cada lectura, cada significado; primero los lees y luego los trazas de memoria.`, chips: ['Orden de trazos', `${n(facts.radicals)} radicales`], stage: 'Dominado', strokes: 'エキ · 14 trazos', gloss: 'estación' },
+        grammar: { reading: 'ぶんぽう', h3: 'Gramática japonesa', count: [n(facts.grammar), 'puntos'], short: 'Una lección cada uno, con frases reales.', body: `${n(facts.grammar)} puntos, del N5 al N1, cada uno con su lección: a qué se une, qué hace, con qué no confundirlo y frases que lo usan de verdad.`, chips: ['Lecciones en español', `${n(facts.examples)} ejemplos`], gloss: 'Está lloviendo (ahora mismo).' },
       },
     },
 
@@ -768,7 +768,7 @@ const es = facts => {
         ['¿Por dónde empezar: hiragana, katakana o kanji?', 'Por los hiragana y luego los katakana: con ellos se escribe todo lo demás. Tsuji te pregunta qué sabes ya y te hace subir en la estación que te corresponde.', 'lines'],
         ['¿Qué es la repetición espaciada?', 'Cada tarjeta vuelve justo cuando estabas a punto de olvidarla: a los pocos minutos si fallas, a los días y luego a las semanas cuando ya te la sabes. Es lo que hace la tarjeta de prueba de más arriba.', 'method'],
         ['¿Es gratis Tsuji?', 'Sí, durante el acceso anticipado, y sin cuenta para empezar. Más adelante llegará una suscripción para repasar sin límite; los kana seguirán siendo gratis.', 'fare'],
-        ['¿Tsuji sustituye a Anki?', 'La misma repetición espaciada, sin nada que configurar y con el temario del JLPT ya escrito. Puedes sumar tus propias tarjetas o importarlas desde una hoja de cálculo.', 'method'],
+        ['¿Tsuji sustituye a Anki?', 'La misma repetición espaciada, sin nada que configurar y con el temario del JLPT ya escrito. Puedes traer tu progreso de Anki, WaniKani o Renshuu y sumar tus propias tarjetas.', 'method'],
         ['¿Venden mis datos?', 'No. Ni anuncios, ni rastreadores, ni venta de datos; tu progreso se exporta y tu cuenta se borra en dos toques.', 'fare'],
       ],
     },

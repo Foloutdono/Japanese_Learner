@@ -161,3 +161,12 @@ The promise that the phone never breaks is carried by structure, not by care:
   owner instead (`docs/design/desk/README.md`, "Left for the owner"). The
   phone side is further blocks of `src/deskfree.phone.test.jsx`, and
   `frontdoor.phone`, `ride.phone` and `practiceKeys.phone`.
+- Plan 370 redrew the desk under the same four guarantees (the owner's pick
+  A, 屏風, of the canvas "Tsuji: the computer version, redrawn"): the rail
+  is a 96px strip of pictograms on the page's own ground (`--desk-rail-w`),
+  a gate's stations are words beside the page's name, Learn and Practice
+  are the leaves of one folding screen, and a run, the dictionary and the
+  profile are a book that opens on two pages. What the bullets above say of
+  the sumi column, of the stations on the rail, of plates two by two and of
+  a run's workspace (`--desk-run-inset`) is what the desk was before it.
+  The phone's side is `src/deskfree.phone.test.jsx`, as before.

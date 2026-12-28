@@ -138,8 +138,7 @@ describe('the song on the desk', () => {
     expect($('.anl-uta__field')).toBeNull()
     choose($('#anl-panel-song input[type="file"]'), tone('ma-chanson.mp3'))
     await vi.waitFor(() => expect($('.anl-uta__field')).not.toBeNull())
-    // On the page, the song's row steps up to the surface, as a field
-    // there does.
+    // On the page, the song's row is a well, as a field there is.
     const ground = el => getComputedStyle(el).backgroundColor
     expect(ground($('.anl-uta__file'))).toBe(ground($('.anl-uta__field')))
     expect(ground($('.anl-uta__file'))).not.toBe(ground(document.body))

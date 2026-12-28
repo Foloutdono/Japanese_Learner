@@ -222,9 +222,9 @@ describe('the song’s sheet on a phone', () => {
     const lines = field.clientHeight / parseFloat(getComputedStyle(field).lineHeight)
     expect(lines).toBeGreaterThan(2.9)
     expect(lines).toBeLessThan(4)
-    // The row steps down to the page's ground in the sheet, as its field does.
+    // The row steps down to a well in the sheet, as its field does.
     const ground = el => getComputedStyle(el).backgroundColor
-    expect(ground($('.anl-uta__file'))).toBe(ground(document.body))
+    expect(ground($('.anl-uta__file'))).toBe(ground(field))
     expect($('#anl-panel-song .anl-uta__go').disabled).toBe(false)
     // The sheet holds the whole of it on the phone's screen.
     expect($('[role="dialog"]').getBoundingClientRect().top).toBeGreaterThanOrEqual(0)

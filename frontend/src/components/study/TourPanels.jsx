@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { useLang } from '../../LangContext'
 import { CheckIcon, CrossIcon } from '../ui/Icons'
 import { ExampleSentence } from '../dictionary/ExampleSentence'
@@ -7,22 +6,18 @@ import { FuriganaParts } from './Readings'
 import { stopKind, stopsOf, twistIndex, twistsOf } from '../../domain/tourStops'
 import { AskPanel } from './AskPanel'
 
-// ── 発見 on the desk: the tour's two side panels (plan 187f) ───────
-// The owner's pick F of the canvas "Tsuji — grammar, learned by doing",
-// drawn on the page "The process" (boards 11 and 12): the tour stands on
-// the runs' three panels (plans 126, 129). The stop is the middle
-// (GrammarTour with `desk`); at the left, the point over its stops as a
-// line, each saying how it went; at the right, the plate, which fills in
-// as each stop is passed -- the lines found, numbered, the ones not yet
-// found sealed, the examples and the neighbour at the terminus. Both
-// read the tour's own view (GrammarTour's `onView`): where it is, the
-// misses, whether the rule was given, each twist's and the scene's
-// answers. A twist's stop is named by its notion (plan 189); the quiz's
-// (plan 194) says its score as it goes. No key is printed on either (the owner's word).
-// Under the stops, 問 (plan 204): the practice runs' asking, in the
-// lines panel's lower half as theirs is (RunLines), its thread the
-// stop's and sealed until the stop's question is answered. The run
-// passes its useAsk as `ask`; the thread comes in the tour's view.
+// ── 発見 on the desk: what the tour draws round itself (plans 187f, 370) ──
+// The tour stands on the frame's two pages (StudyStage): the stop in hand is
+// the left one (GrammarTour with `desk`), under the line of its stops
+// (TourStops), and the right one is the plate, which fills in as each stop
+// is passed -- the lines found, numbered, the ones not yet found sealed, the
+// examples and the neighbour at the terminus (TourLedger) -- with the asking
+// at its foot (TourAsk, plan 204: the practice runs' asking, its thread the
+// stop's, sealed until the stop's question is answered). All three read the
+// tour's own view (GrammarTour's `onView`): where it is, the misses, whether
+// the rule was given, each twist's and the scene's answers. A twist's stop is
+// named by its notion (plan 189); the quiz's (plan 194) says its score as it
+// goes. The run passes its useAsk as `ask`; the thread comes in the view.
 
 /** How a stop went, as the line prints it beside the stop's name. */
 function result(t, stop, i, view) {
@@ -51,54 +46,44 @@ function name(t, tour, stop) {
   return t.tourStops[stop]
 }
 
-/** The left panel: the point, then its stops as one line, and the asking under them. */
-export function TourRoute({ point, view, ask = null }) {
+/** The tour's stops as one line over the stop in hand: where the learner is
+ *  is named, the others are a dot each with how they went, named on hover and
+ *  to a screen reader. */
+export function TourStops({ point, view }) {
   const { t } = useLang()
   const tour = point.tour
-  const stops = stopsOf(tour)
   const at = view?.at ?? 0
-  const target = ask ? view?.ask : null
-  // With the asking under them the stops have half the panel and scroll
-  // in it: the stop in hand stays in view.
-  const stopsRef = useRef(null)
-  useEffect(() => {
-    stopsRef.current?.querySelector('[aria-current="step"]')?.scrollIntoView?.({ block: 'nearest' })
-  }, [at])
   return (
-    <section className="tour-route" aria-label={t.tourRouteAria}>
-      <div className="tour-route__head">
-        <span className="tour-route__pattern" lang="ja">
-          {point.pattern_furigana?.length ? <FuriganaParts parts={point.pattern_furigana} /> : point.pattern}
-        </span>
-        {point.structure && <span className="tour-route__structure">{point.structure}</span>}
-      </div>
-      <ol ref={stopsRef} className="tour-route__stops">
-        {stops.map((stop, i) => {
-          const state = i < at ? 'done' : i === at ? 'here' : 'ahead'
-          const res = view ? result(t, stop, i, { ...view, at }) : null
-          return (
-            <li key={stop} className={`tour-route__stop tour-route__stop--${state}`}
-                aria-current={state === 'here' ? 'step' : undefined} data-stop={stopKind(stop)}
-                data-twist={twistIndex(stop) >= 0 ? twistIndex(stop) : undefined}>
-              <span className="tour-route__dot" aria-hidden="true" />
-              <span className="tour-route__name">{name(t, tour, stop)}</span>
-              {res && (
-                <span className={`tour-route__res${res.no ? ' tour-route__res--no' : ''}${res.ok ? ' tour-route__res--ok' : ''}`}>
-                  {res.ok ? <CheckIcon size={16} /> : res.no && !res.text ? <CrossIcon size={16} /> : res.text}
-                </span>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-      {target && (
-        <AskPanel key={target.key} ask={ask} askKey={target.key} context={target.context} open={target.open} sealed={t.askSealedTour} />
-      )}
-    </section>
+    <ol className="tour-route__stops" aria-label={t.tourRouteAria}>
+      {stopsOf(tour).map((stop, i) => {
+        const state = i < at ? 'done' : i === at ? 'here' : 'ahead'
+        const res = view ? result(t, stop, i, { ...view, at }) : null
+        const word = name(t, tour, stop)
+        return (
+          <li key={stop} className={`tour-route__stop tour-route__stop--${state}`} title={state === 'here' ? undefined : word}
+              aria-current={state === 'here' ? 'step' : undefined} data-stop={stopKind(stop)}
+              data-twist={twistIndex(stop) >= 0 ? twistIndex(stop) : undefined}>
+            <span className={`tour-route__dot${res?.no ? ' tour-route__dot--no' : ''}`} aria-hidden="true">
+              {res?.no ? <CrossIcon size={12} /> : res && (res.ok || state !== 'here') ? <CheckIcon size={12} /> : null}
+            </span>
+            <span className={state === 'here' ? 'tour-route__name' : 'sr-only'}>{word}</span>
+            {res?.text && <span className={state === 'here' ? 'tour-route__res' : 'sr-only'}>{res.text}</span>}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
-/** The right panel: the plate, its lines found so far. */
+/** The asking at the foot of the plate. */
+export function TourAsk({ view, ask }) {
+  const { t } = useLang()
+  const target = ask ? view?.ask : null
+  if (!target) return null
+  return <AskPanel key={target.key} ask={ask} askKey={target.key} context={target.context} open={target.open} sealed={t.askSealedTour} />
+}
+
+/** The right page: the plate, its lines found so far. */
 export function TourLedger({ point, view }) {
   const { t } = useLang()
   const tour = point.tour
