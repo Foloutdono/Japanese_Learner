@@ -48067,7 +48067,10 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
     .prc-spec--plate { flex: 1 1 0; padding: var(--sp-5); }
     .prc-spec--plate:has(> .prc-spec__tag) { padding-top: var(--sp-7); }
     .prc-spec--compact { padding: var(--sp-4); }
-    .prc-paper > .prc-spec:not(.prc-spec--compact) { gap: var(--sp-5); }
+    .prc-paper > .prc-spec:not(.prc-spec--compact) { gap: var(--sp-4); padding-block: var(--sp-6); }
+    /* 会話's line under its plate and its title, a rung down: three lines
+       of it (N3's) ran past the room nine leaves leave the open one. */
+    .prc-paper > .prc-spec:not(.prc-spec--compact):has(> .prc-spec__scene) > .prc-spec__jp { font-size: var(--fs-title); }
     .prc-lower { flex: none; }
     .prc-panel { max-height: calc(6 * var(--sp-8)); }
     /* ── the analyser's typed Passage ──
@@ -49852,7 +49855,7 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   .stage--leaf .spk-outcome { display: flex; align-items: center; justify-content: center; gap: var(--sp-6); }
   .stage--leaf .spk-times { gap: var(--sp-4); }
   .stage--leaf .spk-trk { padding-block: var(--sp-4); }
-  @media (max-height: 640px) {
+  @media (max-height: 799px) {
     .stage--leaf .spk-say--shadow { gap: var(--sp-2); padding-block: 0; }
     .stage--leaf .spk-big--line { font-size: var(--fs-sm); }
     .stage--leaf .spk-times { gap: var(--sp-2); }
