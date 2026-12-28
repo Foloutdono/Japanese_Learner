@@ -31,10 +31,13 @@ from core.srs_instance import srs
 # Under this, the answer is simply now: a slow request is not a late one.
 LATE_FLOOR_S = 60
 # The longest an answer waits. The device lets go of one at the same age
-# (lib/outbox.js, KEEP_MS; its test holds the two equal). Short on
-# purpose: a client says its own `late_s`, and past two days it could
-# give itself studied days it never had.
-LATE_MAX_S = 172_800
+# (lib/outbox.js, KEEP_MS; its test holds the two equal). Two weeks (plan
+# 369): the seven days a phone holds with no connection (routes/offline.py)
+# and as many to come back. A client says its own `late_s`, so it can date
+# a day in that window it did not study; two days let it do as much for a
+# streak, each such day still costs its own answers, and a referral reads
+# only the days after it was accepted.
+LATE_MAX_S = 1_209_600
 # What a payload may say at all (a year); answered_at clamps it.
 LATE_BOUND_S = 31_536_000
 

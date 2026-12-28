@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { fetchFile } from '../../lib/device/files'
 
 // ── Stroke-order animation ────────────────────────────────
 // Draws a KanjiVG stroke-order SVG one stroke at a time using the
@@ -50,7 +51,7 @@ export function StrokeOrderAnimation({ src, svgText: svgTextProp, loop = false, 
     if (!src) return
     const controller = new AbortController()
     setSvgText(null)
-    fetch(src, { signal: controller.signal })
+    fetchFile(src, { signal: controller.signal })
       .then(r => (r.ok ? r.text() : Promise.reject(new Error('not ok'))))
       .then(setSvgText)
       .catch(err => { if (err.name !== 'AbortError') onError?.() })

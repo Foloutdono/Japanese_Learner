@@ -222,8 +222,10 @@ describe('the lesson', () => {
     expect(globalThis.fetch.mock.calls.map(c => String(c[0])).some(u => u.includes('kanjivg'))).toBe(false)
     s.one('.rad-plate__head').click()
     await expect.poll(() => s.one('.rad-plate__glyph')).not.toBeNull()
-    const asked = globalThis.fetch.mock.calls.map(c => String(c[0])).filter(u => u.includes('kanjivg'))
-    expect(asked).toContain(`${SHELL_ORIGIN}/kanjivg/06c34.svg`)
+    // The device's own copy is looked for first (plan 369), so the ask
+    // comes a moment after the drawing mounts.
+    const asked = () => globalThis.fetch.mock.calls.map(c => String(c[0])).filter(u => u.includes('kanjivg'))
+    await expect.poll(asked).toContain(`${SHELL_ORIGIN}/kanjivg/06c34.svg`)
   })
 
   it('opens the family from the door, at its own top, and leaves it back to the lesson', async () => {

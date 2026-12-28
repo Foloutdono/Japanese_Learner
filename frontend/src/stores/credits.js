@@ -3,6 +3,7 @@ import { createRemoteStore } from './remote'
 import { track } from '../lib/track'
 import { stopwatch } from '../lib/dwell'
 import { supabase } from '../lib/supabase'
+import { moveKept } from '../lib/device/kept'
 import { apiFetch } from '../lib/api'
 import { offerScreen, offerPick } from '../domain/paywall'
 
@@ -64,6 +65,8 @@ export function applySpend(n = 1) {
   const cur = store.peek()
   if (!cur || cur.unlimited || cur.balance == null) return
   store.seed({ ...cur, balance: Math.max(0, cur.balance - n) })
+  // What the next launch opens on with no connection (plan 369).
+  moveKept('/api/credits', store.peek())
 }
 
 /** The server's figure from a review response: `credits: { balance, unlimited }`. */

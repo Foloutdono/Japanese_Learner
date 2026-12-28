@@ -239,7 +239,7 @@ export function wordClipPath(text, written = '') {
 // reading bank does (backend/content/reading_sentences.py), or a line of
 // a tour's scene, which Construire asks too, or a Tatoeba
 // sentence the app serves (backend/study/grammar_audio.is_corpus_sentence).
-function sentenceClipPath(text) {
+export function sentenceClipPath(text) {
   return `/api/grammar/audio?text=${encodeURIComponent(text)}&who=reader`
 }
 

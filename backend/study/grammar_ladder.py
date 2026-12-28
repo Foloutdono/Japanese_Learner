@@ -477,6 +477,26 @@ def check_build(level: str, pattern: str, key: str, answers: list[str], lang: st
     }
 
 
+def build_answers(level: str, pattern: str, key: str, lang: str) -> dict | None:
+    """What check_build judges a Construire by, for a device that judges
+    it alone (plan 369, routes/offline.py): each gap's right forms,
+    `w` as written, `r` as read, `how` it differs from the sentence's
+    (_gap_forms), and what the reveal shows. Compared as _gap_verdict
+    compares (frontend domain/buildCheck.js). None for a key the point
+    has no sentence under."""
+    item = next((i for i in _build_items(level, pattern) if i[0] == key), None)
+    if item is None:
+        return None
+    _, jp, spans, tr = item
+    parts = align_sentence(jp)
+    gaps = []
+    for a, b in spans:
+        written, reading = jp[a:b], _reading(_slice(parts, a, b))
+        gaps.append([{"w": w, "r": r, **({"how": how} if how else {})}
+                     for w, r, how in _gap_forms(jp, a, b, written, reading, pattern)])
+    return {"gaps": gaps, "jp": jp, "tr": translation(dict(tr), lang), "furigana": mark_spans(parts, list(spans))}
+
+
 # ── 書く write ────────────────────────────────────────────────
 
 def _helpers(jp: str, span: tuple[int, int]) -> list[dict]:

@@ -71,6 +71,7 @@ from routes.ocr             import router as ocr_router
 from routes.onboarding      import router as onboarding_router
 from routes.journey         import router as journey_router
 from routes.review_plan     import router as review_plan_router
+from routes.offline         import router as offline_router
 from routes.account         import router as account_router
 from routes.card_extras     import router as card_extras_router
 from routes.set_aside       import router as set_aside_router
@@ -268,6 +269,7 @@ async def _limit_reached(request, exc: LimitReached):
     })
 app.include_router(journey_router)
 app.include_router(review_plan_router)
+app.include_router(offline_router)
 app.include_router(account_router)
 app.include_router(card_extras_router)
 app.include_router(set_aside_router)
@@ -275,4 +277,12 @@ app.include_router(events_router)
 
 @app.get("/")
 def root():
+    return {"status": "ok"}
+
+
+# What an app that has lost the server asks to know it is back (plan 369,
+# frontend lib/reach.js): under /api, since the web's proxy carries nothing
+# else, with no learner on it and nothing read.
+@app.get("/api/health")
+def health():
     return {"status": "ok"}

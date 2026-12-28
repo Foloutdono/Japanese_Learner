@@ -1,6 +1,8 @@
 import { forgetCachedJson } from '../lib/cachedJson'
 import { forgetWarm } from '../lib/warm'
 import { clearAhead } from '../lib/platform'
+import { clearAll } from '../lib/device/db'
+import { ownKept } from '../lib/device/kept'
 import { forgetAheadPlan } from './ahead'
 import { forgetAgenda } from './agenda'
 import { forgetBasics } from './basics'
@@ -18,6 +20,7 @@ import { forgetSummary } from './profileSummary'
 import { forgetStats } from './stats'
 import { forgetToday } from './today'
 import { forgetModes } from './learnerModes'
+import { forgetPack } from './pack'
 import { forgetCardContents } from './cardContents'
 
 // ── 改札を出る — what the leaving learner takes with them ─────────
@@ -46,6 +49,9 @@ import { forgetCardContents } from './cardContents'
 //   the guide     which gates opened their lesson THIS page load
 //   the answers   every path lib/cachedJson keeps for the learner
 //                 (the tiers met, a stop's figures, plan 211)
+//   the days kept the pack a run is dealt from with no connection, and
+//                 the last answers the gates open on then (plan 369),
+//                 in the device's own database, emptied
 //   the day ahead the reminders scheduled on this phone and the
 //                 widget's figures (plan 156): both name the leaving
 //                 learner's cards, so both are cleared on the device
@@ -81,5 +87,8 @@ export function forgetAccount() {
   forgetAgenda()
   forgetCachedJson()
   forgetWarm()
+  forgetPack()
+  ownKept(null)
+  clearAll()
   clearAhead()
 }

@@ -952,8 +952,14 @@ def _level_figures(user_id: str) -> dict:
     return {"level": level, "into": lifetime - floor, "span": xp_math.xp_threshold(level + 1) - floor}
 
 
+class DayClearPayload(BaseModel):
+    """`late_s`: how long ago the day was finished, by the device's own
+    clock, for one finished with no connection (plan 369)."""
+    late_s: int | None = Field(default=None, ge=0, le=answers.LATE_BOUND_S)
+
+
 @router.post("/api/today/clear")
-def post_today_clear(user_id: str = Depends(get_user_id)):
+def post_today_clear(payload: DayClearPayload | None = None, user_id: str = Depends(get_user_id)):
     """
     終着 (plan 191): the run is over -- is the day?
 
@@ -964,9 +970,15 @@ def post_today_clear(user_id: str = Depends(get_user_id)):
     the first, with no XP), and the answer carries what the ceremony
     draws: the streak and its milestone, the rest days, the week, the
     level after paying and tomorrow's ride. Always 200.
+
+    A day finished with no connection is asked for once its answers have
+    landed, `late_s` after the fact (_clear_late).
     """
-    bridge_rest_days(user_id)
+    at = answers.answered_at(payload.late_s if payload else None)
+    if at is not None:
+        return _clear_late(user_id, at.date())
     today = datetime.now(timezone.utc).date()
+    bridge_rest_days(user_id)
     queue = _day_queue(user_id)
     remaining = queue.main_total(learner_modes.read(user_id))
     figures = srs.streak_figures(user_id)
@@ -1031,6 +1043,31 @@ def post_today_clear(user_id: str = Depends(get_user_id)):
         "level": level,
         "tomorrow": _tomorrow(user_id, queue.level, queue),
     }
+
+
+def _clear_late(user_id: str, day) -> dict:
+    """終着, after the fact (plan 369): a day finished with no connection,
+    paid on the streak it stood on that day, once, like any other.
+
+    The queue as it stood then cannot be counted again -- its rows have
+    moved, and a card missed at the end of that run is due once more by
+    now -- so what is read is that the day was studied, and the device is
+    believed on the rest: it emptied the queue it had been given
+    (routes/offline.py), and told the learner so. Nothing new is trusted
+    by it: every answer it rests on is the client's word already."""
+    if not srs.studied_on(user_id, day):
+        return {"cleared": False, "remaining": 0, "seconds_per_review": None, "preview": _clear_preview(0)}
+    streak = srs.streak_on(user_id, day)
+    milestone = xp_math.milestone_at(streak)
+    bonus, jackpot = xp_math.day_clear_bonus(streak), xp_math.jackpot_for(milestone)
+    paid = srs.record_day_clear(user_id, day, streak, bonus, jackpot, milestone)
+    if paid is not None:
+        events.record(user_id, "day_clear", {
+            "streak": streak, "milestone": milestone, "tier": xp_math.clear_tier(milestone),
+        })
+        logger.info("late day cleared user_id=%s day=%s streak=%d", user_id, day.isoformat(), streak)
+    return {"cleared": True, "already": paid is None, "day": day.isoformat(), "streak": streak,
+            "bonus": bonus, "jackpot": jackpot, "milestone": milestone, "late": True}
 
 
 @router.post("/api/today/rest/seen")
@@ -1250,6 +1287,76 @@ def get_today_ahead(at: str = Query(..., description="comma-separated ISO instan
     }
 
 
+def _queue_cards(user_id: str, picked: list[tuple], personal: dict, lang: str, riding: bool) -> list[dict]:
+    """The queue's cards as the client draws them: each (lane key, raw
+    id) of `picked` built by its own section, with its stage, its rating
+    preview, its lane, its bar and the lesson a first meeting opens on.
+    The run's batch and the pack a phone keeps for the coming days (plan
+    369, routes/offline.py) are built here alike. `riding`: the learner
+    is on the basics, whose unit each card names."""
+    # One bulk lookup per mode for just the handful being served, exactly
+    # as the section endpoints do -- so every card arrives carrying its
+    # own stage and full rating preview and the client never has to ask
+    # again mid-review.
+    by_mode: dict[str, list[str]] = defaultdict(list)
+    for key, raw_id in picked:
+        by_mode[key[-1]].append(raw_id)
+
+    states: dict = {}
+    previews: dict = {}
+    progresses: dict = {}
+    for mode, ids in by_mode.items():
+        card_ids = prefixed(ids, user_id)
+        states.update({(cid, mode): v for cid, v in srs.get_bulk_stats(card_ids, mode).items()})
+        previews.update({(cid, mode): v for cid, v in srs.preview_reviews_bulk(card_ids, mode, user_id).items()})
+        progresses.update({(cid, mode): v for cid, v in ladder_positions(card_ids, mode).items()})
+
+    modes = learner_modes.read(user_id)
+    cards = []
+    for key, raw_id in picked:
+        mode = key[-1]
+        card_id = f"{user_id}:{raw_id}"
+        stage = states.get((card_id, mode))
+        preview = previews.get((card_id, mode))
+
+        if key[0] == daily_queue.SECTION:
+            _, source, deck_key, _ = key
+            card = _build_section_card(source, deck_key, raw_id, mode, lang, stage, preview,
+                                       progresses.get((card_id, mode)))
+        else:
+            _, deck_id, deck_name, _ = key
+            row = personal[raw_id]
+            if row.get("pool"):
+                card = build_pool_card(raw_id, mode, lang, stage, preview)
+            else:
+                card = build_personal_card(row, raw_id, mode, stage, preview)
+            if card is not None:
+                # `source` stays "custom", as decks.py set it: the
+                # frontend's structureKeyOf reads that exact string to
+                # know a card carries its fields under `fields` keyed by
+                # its structure's own names. Which DECK it came from is
+                # display information and rides alongside.
+                card["deck"] = deck_name
+                card["deck_id"] = deck_id
+
+        if card is not None:
+            # What the queue shows above the card so the learner knows
+            # which part of their study this came from. The section
+            # screens have a header for this; the queue has to carry it.
+            card["lane"] = _label(key, modes)
+            # 基礎 (plan 186e): the course's unit a card belongs to, for
+            # a learner riding it.
+            unit = basics.unit_of(raw_id) if riding and key[0] == daily_queue.SECTION else None
+            if unit is not None:
+                card["basics"] = _unit_label(unit)
+            cards.append(card)
+    # Each card's bar, new to mastered (plan 147).
+    srs.attach_progress(cards, user_id)
+    mark_tutorials(cards, user_id)
+    mark_glyph_tours(cards, user_id, lang)
+    return cards
+
+
 @router.get("/api/today/cards")
 def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = Query("", max_length=EXCLUDE_MAX), lanes: str = "", lang: str = "fr",
                     only: str = "", quota: str = "", unit: str = "", extra: bool = False,
@@ -1349,71 +1456,11 @@ def get_today_cards(count: int = Query(10, ge=1, le=MAX_BATCH), exclude: str = Q
     owed = sum(len(ids) for ids in chosen.values())
     beyond = len(_affordable(user_id, daily_queue.interleave(chosen, owed), cost)) - len(picked)
 
-    # One bulk lookup per mode for just the handful being served, exactly
-    # as the section endpoints do -- so every card arrives carrying its
-    # own stage and full rating preview and the client never has to ask
-    # again mid-review.
-    by_mode: dict[str, list[str]] = defaultdict(list)
-    for key, raw_id in picked:
-        by_mode[key[-1]].append(raw_id)
-
-    states: dict = {}
-    previews: dict = {}
-    progresses: dict = {}
-    for mode, ids in by_mode.items():
-        card_ids = prefixed(ids, user_id)
-        states.update({(cid, mode): v for cid, v in srs.get_bulk_stats(card_ids, mode).items()})
-        previews.update({(cid, mode): v for cid, v in srs.preview_reviews_bulk(card_ids, mode, user_id).items()})
-        progresses.update({(cid, mode): v for cid, v in ladder_positions(card_ids, mode).items()})
-
-    modes = learner_modes.read(user_id)
-    cards = []
-    for key, raw_id in picked:
-        mode = key[-1]
-        card_id = f"{user_id}:{raw_id}"
-        stage = states.get((card_id, mode))
-        preview = previews.get((card_id, mode))
-
-        if key[0] == daily_queue.SECTION:
-            _, source, deck_key, _ = key
-            card = _build_section_card(source, deck_key, raw_id, mode, lang, stage, preview,
-                                       progresses.get((card_id, mode)))
-        else:
-            _, deck_id, deck_name, _ = key
-            row = personal[raw_id]
-            if row.get("pool"):
-                card = build_pool_card(raw_id, mode, lang, stage, preview)
-            else:
-                card = build_personal_card(row, raw_id, mode, stage, preview)
-            if card is not None:
-                # `source` stays "custom", as decks.py set it: the
-                # frontend's structureKeyOf reads that exact string to
-                # know a card carries its fields under `fields` keyed by
-                # its structure's own names. Which DECK it came from is
-                # display information and rides alongside.
-                card["deck"] = deck_name
-                card["deck_id"] = deck_id
-
-        if card is not None:
-            # What the queue shows above the card so the learner knows
-            # which part of their study this came from. The section
-            # screens have a header for this; the queue has to carry it.
-            card["lane"] = _label(key, modes)
-            # 基礎 (plan 186e): the course's unit a card belongs to, for
-            # a learner riding it.
-            unit = basics.unit_of(raw_id) if riding and key[0] == daily_queue.SECTION else None
-            if unit is not None:
-                card["basics"] = _unit_label(unit)
-            cards.append(card)
-
+    cards = _queue_cards(user_id, picked, personal, lang, riding)
     logger.info(
         "today queue user_id=%s lanes=%d chosen=%s requested=%d served=%d",
         user_id, len(chosen), only or lanes or "all", count, len(cards),
     )
-    # Each card's bar, new to mastered (plan 147).
-    srs.attach_progress(cards, user_id)
-    mark_tutorials(cards, user_id)
-    mark_glyph_tours(cards, user_id, lang)
     return {"cards": cards, "beyond": beyond}
 
 

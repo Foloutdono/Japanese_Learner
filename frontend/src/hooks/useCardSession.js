@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { track } from '../lib/track'
 import { runFigures, runWhere } from '../lib/runTrail'
 import { parkedPairs } from '../lib/outbox'
+import { packDeals } from '../stores/pack'
 import { reviewsSettled } from '../lib/reviews'
 import { onCardSetAside } from '../stores/setAside'
 
@@ -354,7 +355,9 @@ export function useCardSession({
   // the server still deals its card. A run of one mode keys its cards by
   // id alone, so another mode's answer to the same card is no reason.
   const parkedKeys = useCallback(() => (
-    parkedPairs().filter(p => mode == null || p.mode === mode).map(p => cardKeyRef.current(p))
+    // The pack has taken them already (plan 369), and brings a card missed
+    // offline back in its minutes.
+    packDeals(mode) ? [] : parkedPairs().filter(p => mode == null || p.mode === mode).map(p => cardKeyRef.current(p))
   ), [mode])
 
   // 足跡 — one run, from the first card to whatever ended it.

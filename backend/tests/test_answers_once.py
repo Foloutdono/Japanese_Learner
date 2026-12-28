@@ -134,7 +134,7 @@ def test_a_slow_request_is_not_a_late_answer(http, learner):
     assert _ago(_rows(learner)[0]) < 10
 
 
-def test_no_answer_is_dated_past_two_days(http, learner):
+def test_no_answer_is_dated_past_two_weeks(http, learner):
     _post(http, _key(), late_s=answers.LATE_BOUND_S)
     assert _ago(_rows(learner)[0]) == pytest.approx(answers.LATE_MAX_S, abs=10)
     assert _post(http, _key(), late_s=answers.LATE_BOUND_S + 1).status_code == 422

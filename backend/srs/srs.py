@@ -999,7 +999,7 @@ class SRSEngine:
         # level threshold", which is the actual reward moment worth
         # calling out on the frontend (see XpToast's level-up variant).
         prior_xp = self.get_lifetime_xp(user_id)
-        xp_earned = self._compute_review_xp(user_id, quality)
+        xp_earned = self._compute_review_xp(user_id, quality, at)
 
         with self.storage.cursor() as cur:
             sql = (
@@ -1010,6 +1010,12 @@ class SRSEngine:
             self._log_sql("log_review", sql, params)
             cur.execute(sql, params)
         self._history_changed(user_id)
+        # A day gone by that turns out studied was not a missed one (plan
+        # 369): the rest ticket spent on it comes back, and the days missed
+        # before it are bridged as they would have been that day.
+        if at is not None and at.date() < datetime.now(timezone.utc).date():
+            self.give_back_rest(user_id, at.date())
+            self.bridge_rest_days(user_id, on=at.date())
 
         prior_level = xp_math.level_from_xp(prior_xp)
         new_level = xp_math.level_from_xp(prior_xp + xp_earned)
@@ -1052,6 +1058,24 @@ class SRSEngine:
                 row = cur.fetchone()
         return int(row[0]) if row else 0
 
+    def get_reviews_before(self, user_id: str, at: datetime) -> int:
+        """The reviews of `at`'s own UTC day given before it: what a late
+        answer's daily bonus counts from (plan 369), or a day brought
+        back from a phone would pay its every card the first card's
+        bonus."""
+        at = at.astimezone(timezone.utc)
+        params = (self._user_prefix_pattern(user_id),
+                  datetime.combine(at.date(), datetime.min.time(), tzinfo=timezone.utc), at)
+        with self.storage.connection() as conn:
+            with conn.cursor() as cur:
+                sql = """
+                    SELECT COUNT(*) FROM review_log
+                    WHERE card_id LIKE %s AND reviewed_at >= %s AND reviewed_at < %s
+                """
+                self._log_sql("reviews_before", sql, params)
+                cur.execute(sql, params)
+                return int(cur.fetchone()[0])
+
     # The four lines a review can be counted on, by its mode's family.
     REVIEW_LINES = ("kana", "vocab", "kanji", "grammar")
 
@@ -1080,10 +1104,11 @@ class SRSEngine:
             "by_line": {line: counts[line] for line in self.REVIEW_LINES if counts.get(line)},
         }
 
-    def _compute_review_xp(self, user_id: str, quality: int) -> int:
+    def _compute_review_xp(self, user_id: str, quality: int, at: datetime | None = None) -> int:
         # No streak in it any more: the streak is paid once a day, when
         # the day is cleared (plan 191, xp_math.day_clear_bonus).
-        return xp_math.compute_review_xp(quality, self.get_reviews_today(user_id))
+        given = self.get_reviews_today(user_id) if at is None else self.get_reviews_before(user_id, at)
+        return xp_math.compute_review_xp(quality, given)
 
     def get_lifetime_xp(self, user_id: str) -> int:
         return self._remembered(user_id, ("lifetime_xp",), lambda: self._lifetime_xp(user_id))
@@ -1705,6 +1730,37 @@ class SRSEngine:
         figures["today"] = streak_of(studied | {today}, rested, today)["current"]
         return figures
 
+    def studied_on(self, user_id: str, day) -> bool:
+        """Whether the learner showed up on `day` (_studied_days' meaning)."""
+        return day in self._studied_days(user_id)
+
+    def streak_on(self, user_id: str, day) -> int:
+        """The streak as it stood on `day`, a day studied: what clearing
+        it late pays on (plan 369)."""
+        studied = {d for d in self._studied_days(user_id) if d <= day}
+        return streak_of(studied, self._rest_days(user_id), day)["current"]
+
+    def give_back_rest(self, user_id: str, day) -> bool:
+        """運休 undone (plan 369): a rest ticket spent on `day` is the
+        learner's again when `day` turns out studied -- its answers were
+        on a phone with no connection, and a visit on another device, or
+        the first request of the return, had bridged it as missed. A
+        declared absence's own row (milestone 0) is only a mark on the
+        day, and goes. Whether there was one."""
+        with self.storage.connection() as conn:
+            with conn.cursor() as cur:
+                sql = "DELETE FROM rest_tickets WHERE user_id = %s AND used_on = %s AND milestone = 0"
+                self._log_sql("rest_away_undone", sql, (user_id, day))
+                cur.execute(sql, (user_id, day))
+                away = cur.rowcount
+                sql = "UPDATE rest_tickets SET used_on = NULL, seen_at = NULL WHERE user_id = %s AND used_on = %s"
+                self._log_sql("rest_give_back", sql, (user_id, day))
+                cur.execute(sql, (user_id, day))
+                given_back = bool(away or cur.rowcount)
+        if given_back:
+            self._history_changed(user_id)
+        return given_back
+
     def last_studied_day(self, user_id: str):
         """The latest day this learner showed up (a review or a practice
         answer, _studied_days' meaning), or None for one who never has:
@@ -1734,7 +1790,7 @@ class SRSEngine:
 
     # ── 運休 — rest days (plan 191) ───────────────────────────────
 
-    def bridge_rest_days(self, user_id: str) -> list:
+    def bridge_rest_days(self, user_id: str, on=None) -> list:
         """Spend rest tickets on the days missed since the learner last
         showed up, if they hold enough: the missed days are those strictly
         between the latest day studied or already bridged before today
@@ -1746,8 +1802,12 @@ class SRSEngine:
         /api/today/clear and GET /api/profile, and a second call finds
         nothing missed. The learner's unused tickets are locked first,
         so two of those requests at once cannot spend one twice. Returns
-        the days bridged now, oldest first."""
-        today = datetime.now(timezone.utc).date()
+        the days bridged now, oldest first.
+
+        `on` is the day it is asked as, today by default: a day studied
+        offline that lands late (plan 369) keeps the streak over the days
+        missed before it as it would have on the day itself."""
+        today = on or datetime.now(timezone.utc).date()
         with self.storage.connection() as conn:
             with conn.cursor() as cur:
                 sql = """

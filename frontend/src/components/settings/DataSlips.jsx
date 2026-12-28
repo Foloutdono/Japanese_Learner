@@ -6,6 +6,7 @@ import { forgetOutbox } from '../../lib/outbox'
 import { saveBlob } from '../../lib/platform'
 import { playClick } from '../../lib/audio'
 import { refreshSummary, resetCelebrated } from '../../stores/profileSummary'
+import { dropPack } from '../../stores/pack'
 import { useOptedOut, setOptedOut } from '../../stores/analyticsOptOut'
 import { countUse } from '../../lib/screenTrail'
 import { forgetOnboarded } from '../../stores/onboarded'
@@ -76,8 +77,15 @@ export function DataSlips({ session }) {
     setResetting(true)
     setResetState(null)
     apiJson('/api/stats/reset', session, { method: 'DELETE' })
-      // The answers waiting here are part of what was erased (plan 368).
-      .then(() => { setResetState('done'); forgetOutbox(session?.user?.id); resetCelebrated(); refreshSummary() })
+      // The answers waiting here are part of what was erased (plan 368), and
+      // so are the days this device had made from them (plan 369).
+      .then(async () => {
+        setResetState('done')
+        forgetOutbox(session?.user?.id)
+        resetCelebrated()
+        await dropPack()
+        refreshSummary()
+      })
       .catch(() => setResetState('failed'))
       .finally(() => { setResetting(false); setArming(false) })
   }

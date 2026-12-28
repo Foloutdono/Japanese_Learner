@@ -4,6 +4,8 @@ import { applySpend, reconcileCredits, markRunOut, peekCredits } from '../stores
 import { refreshToday } from '../stores/today'
 import { cardFare } from '../domain/credits'
 import { deliver, flushOutbox, hasWaiting, park } from './outbox'
+import { noteAnswer } from '../stores/pack'
+import { isOut } from './reach'
 
 // ── Posting a review, with the fare (plan 069) ─────────────────
 // Every study screen used to fire its review POST and forget it. It
@@ -36,7 +38,10 @@ export async function postReview(path, session, body, { cleared = 0, first } = {
   // card's stage before the answer when the body carries it.
   const met = first ?? body?.prev_stage === 'new'
   applySpend(cardFare(peekCredits(), body?.mode, { first: met }))
-  const request = deliver(park(session?.user?.id, path, body), session)
+  const entry = park(session?.user?.id, path, body)
+  // The day kept on this device moves with it (plan 369), landed or not.
+  noteAnswer(entry)
+  const request = deliver(entry, session)
   inFlight.add(request)
   try {
     const res = await request
@@ -75,11 +80,11 @@ const LOOK_EVERY_MS = 60_000
 
 /** Send what waits, now and at each sign of a connection, for as long as
  *  the learner is here (App.jsx). `sessionOf`: the session as it stands
- *  then, its token fresh. Asks nothing while nothing waits. */
+ *  then, its token fresh, or a promise of it. Asks nothing while nothing waits. */
 export function watchResends(sessionOf) {
-  const look = () => {
-    const session = sessionOf()
-    if (document.visibilityState === 'hidden' || navigator.onLine === false) return
+  const look = async () => {
+    if (document.visibilityState === 'hidden' || isOut()) return
+    const session = await sessionOf()
     if (hasWaiting(session?.user?.id)) resendReviews(session)
   }
   look()

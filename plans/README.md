@@ -7504,3 +7504,16 @@ Written from a survey of the app at `872a032a` with the production figures read 
 **Two findings of the survey corrected while planning**: the guest *is* asked again after the boarding, on Today, after 1, 2, 4, 7, 14 and 30 days (plan 270), and it works (13 of the 46 who came back became accounts); it comes too late for the 85 of 131 who did not. And the most-missed cards *are* listed, in Statistics; what is missing is anything that acts on them in a run.
 
 **Considered and left out**: a row naming the word a stuck card is mixed up with (right for too few, wrong for some: 367, "Considered and left out"); resting a stuck card for two weeks; more asks of a guest, or louder ones.
+
+## Plan 369: the offline days (2026-12-28)
+
+The owner asked for an offline mode that is really usable: the app opened with no connection, the day studied and finished, and nothing lost on the way back. Before it, an offline launch stopped on the boot, and plan 368 kept only the answers of a run already open. `plans/369-offline.md` (untracked) has the design.
+
+| Phase | What | Status |
+|---|---|---|
+| 369 | **The app opens with no connection**: the session the device holds is trusted while the server cannot be asked, and what a screen reads (`lib/device/kept.js`) is answered from the last copy; `lib/reach.js` says whether the server is there, asked at `/api/health`, not the browser's word alone | DONE |
+| 369 | **The pack**: `GET /api/offline/pack` and `POST /api/offline/cards` (`study/offline_pack.py`: seven days, 600 reviews at most), their clips and their strokes, kept per learner in IndexedDB and brought up to date while the app is open with a connection | DONE |
+| 369 | **The device's own schedule**: `domain/schedule.js`, `domain/buildCheck.js` and `domain/pack.js` say what the server would (`schedule.vectors.json`, `buildCheck.vectors.json`, written by the server's own functions and held on both sides), so a missed card comes back, a finished day is finished and tomorrow is tomorrow | DONE |
+| 369 | **The days brought back**: an answer waits two weeks (`KEEP_MS`, `answers.LATE_MAX_S`), a day cleared offline is cleared on its own date (`late_s`) and the streak is read over it | DONE |
+| 369 | **What the screens say**: the line « la gare est fermée » is false now, and the pages that need the server read as empty. Drawn three ways on a canvas (quiet, a strip, two groups), with a page in Settings | Waiting for the owner's pick |
+| 369 | **After the pick**: four solo games packed, `privacy.html`, a letter in the mailbox, the rule in `CLAUDE.md`, the four looks, the desk and the native build checked | TODO |

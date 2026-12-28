@@ -36,7 +36,9 @@ import { runHideHooks } from './pageHide'
 // as backend/core/events.py's EVENTS, which tests/test_events.py checks
 // this against name-for-name and key-for-key.
 export const EVENTS = {
-  app_open: ['boot_ms', 'cold', 'platform', 'standalone'],
+  // `offline`: opened on what the device keeps, the server out of reach
+  // (plan 369).
+  app_open: ['boot_ms', 'cold', 'platform', 'standalone', 'offline'],
   boot_timeout: ['waited_ms', 'reason'],
   screen_view: ['route', 'tab'],
   // How long the screen was in front of someone (plan 218): engaged
@@ -157,8 +159,9 @@ export const EVENTS = {
   api_error: ['path', 'status'],
   // Card answers that waited on the device and went later (plan 368):
   // how many, how many the server already had, how many were let go,
-  // and the oldest's wait in minutes.
-  reviews_resent: ['n', 'already', 'dropped', 'mins'],
+  // the oldest's wait in minutes, and how many days had been finished
+  // meanwhile (plan 369).
+  reviews_resent: ['n', 'already', 'dropped', 'mins', 'days'],
   install_prompt: ['outcome'],
   // An uncaught error, by screen -- never its message or stack -- and
   // the page's own speed once per load (lib/clientErrors.js,
