@@ -144,10 +144,12 @@ jobs:
       # seconds, not a whole archive. A beta is passed over: the image
       # carries them under a plain name too (Xcode_27.2.app is a link to
       # Xcode_27.2_beta_2.app), and the App Store refuses what they build.
+      # Each case pattern keeps its opening parenthesis: macOS's bash is 3.2,
+      # which reads a lone `)` inside $( ) as the end of the substitution.
       - name: Newest released Xcode, 27 or later
         run: |
           newest=$(for app in /Applications/Xcode_*.app; do
-            case "$(readlink -f "$app")" in *[Bb]eta*) ;; *) echo "$app" ;; esac
+            case "$(readlink -f "$app")" in (*[Bb]eta*) ;; (*) echo "$app" ;; esac
           done | sort -V | tail -1)
           if [ -d "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
           xcodebuild -version
