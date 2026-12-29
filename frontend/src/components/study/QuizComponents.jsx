@@ -118,6 +118,24 @@ export function CharDisplay({ char, variant, size }) {
   )
 }
 
+// ── The register a word card expects (plan 377) ────────────
+// 明日 is two cards, あした and あす, and the bare word cannot say which is
+// asked: under the question, the pair's registers, the one asked
+// underlined (the owner's pick B). Nothing on any other card.
+export function CardRegister({ card, t }) {
+  const asked = t.cardRegister?.[card?.register]
+  if (!asked) return null
+  return (
+    <div className="card-register" role="img" aria-label={t.cardRegisterAsk(asked)}>
+      {(card.registers ?? [card.register]).map(r => (
+        <span key={r} className={`card-register__name${r === card.register ? ' card-register__name--asked' : ''}`}>
+          {t.cardRegister[r]}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 // ── MCQ answer row ─────────────────────────────────────────
 // An editorial hairline row, not a boxed button — the same visual
 // language as LevelSelector/ModeSelector, so the choice always reads

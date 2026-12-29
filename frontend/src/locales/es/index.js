@@ -539,6 +539,17 @@ const quiz = {
   tapToReveal:         'Toca para revelar',
   // A Kanji → meaning card's front says what it asks (plan 276).
   askKanjiMeaning:     '¿Qué significa?',
+  // The register a word card expects, where its face is shared (plan 377:
+  // 明日 is あした or あす). The keys are content/word_register.py's.
+  cardRegister: {
+    neutral: 'Neutro',
+    casual: 'Coloquial',
+    formal: 'Formal',
+    literary: 'Literario',
+    humble: 'Humilde',
+  },
+  // What a screen reader says for the pair, whose eye sees one underlined.
+  cardRegisterAsk: name => `Registro pedido: ${name}`,
   // The desk's hint (plan 113): a key cap, then the words after it.
   keySpace:            'Espacio',
   revealByKey:         'para revelar',
