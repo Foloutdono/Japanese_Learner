@@ -9,7 +9,7 @@ import { useLang } from '../LangContext'
 import RatingBar from '../components/study/RatingBar'
 import {
   MCQGrid, DoneMessage, DeckProgress,
-  InlineReveal, Flashcard, CharDisplay, MeaningDisplay, RevealActions,
+  InlineReveal, Flashcard, CharDisplay, MeaningDisplay, RevealActions, CardRegister,
 } from '../components/study/QuizComponents'
 import { usePace } from '../components/study/usePace'
 import { FuriganaWord } from '../components/study/Readings'
@@ -302,7 +302,7 @@ export default function VocabRun({ session }) {
             dictTerm={c => wordForm(c)}
             dictKana={c => c.kana}
             onReplaySound={c => speakJapanese(c.kana, spokenAs(c))}
-            renderFront={c => <CharDisplay char={wordForm(c)} size={72} />}
+            renderFront={c => <><CharDisplay char={wordForm(c)} size={72} /><CardRegister card={c} t={t} /></>}
             renderBack={c => (
               <InlineReveal
                 t={t}
@@ -391,7 +391,7 @@ export default function VocabRun({ session }) {
                     t={t}
                     resetKey={card.card_id}
                     onReveal={onFlashcardReveal}
-                    front={<CharDisplay char={card.kanji} size={72} />}
+                    front={<><CharDisplay char={card.kanji} size={72} /><CardRegister card={card} t={t} /></>}
                     back={
                       /* Both halves of the answer, and both are needed.
                          The furigana (see `furigana` on the payload, built
@@ -424,19 +424,22 @@ export default function VocabRun({ session }) {
                     resetKey={card.card_id}
                     onReveal={onFlashcardReveal}
                     front={
-                      isKjToM
-                        ? wordDisplay(72)
-                        // The prompt is a MEANING in this direction, not a
-                        // word: CharDisplay is a specimen box (nowrap, one
-                        // line, a fixed 72px) and a French gloss line like
-                        // "Toilettes · Petit coin" ran straight out of both
-                        // card edges, unreadable at either end -- it centres
-                        // its overflow, so `text-overflow: ellipsis` never
-                        // even got to mark the cut. MeaningDisplay is the
-                        // component for this: it wraps, and it sizes itself
-                        // from the gloss's own length. Same call Kanji's own
-                        // sens → 漢字 front has always made.
-                        : <MeaningDisplay meaning={card.meaning} size={44} />
+                      <>
+                        {isKjToM
+                          ? wordDisplay(72)
+                          // The prompt is a MEANING in this direction, not a
+                          // word: CharDisplay is a specimen box (nowrap, one
+                          // line, a fixed 72px) and a French gloss line like
+                          // "Toilettes · Petit coin" ran straight out of both
+                          // card edges, unreadable at either end -- it centres
+                          // its overflow, so `text-overflow: ellipsis` never
+                          // even got to mark the cut. MeaningDisplay is the
+                          // component for this: it wraps, and it sizes itself
+                          // from the gloss's own length. Same call Kanji's own
+                          // sens → 漢字 front has always made.
+                          : <MeaningDisplay meaning={card.meaning} size={44} />}
+                        <CardRegister card={card} t={t} />
+                      </>
                     }
                     back={
                       <InlineReveal
@@ -466,11 +469,14 @@ export default function VocabRun({ session }) {
                       kana={card.kanji ? card.kana : null}
                       revealed={answered}
                       main={
-                        isKjToM
-                          ? <CharDisplay char={wordForm(card)} size={72} />
-                          // Same swap as the flashcard front above, for the
-                          // same reason -- see there.
-                          : <MeaningDisplay meaning={card.meaning} size={44} />
+                        <>
+                          {isKjToM
+                            ? <CharDisplay char={wordForm(card)} size={72} />
+                            // Same swap as the flashcard front above, for the
+                            // same reason -- see there.
+                            : <MeaningDisplay meaning={card.meaning} size={44} />}
+                          <CardRegister card={card} t={t} />
+                        </>
                       }
                     />
                     <RevealActions

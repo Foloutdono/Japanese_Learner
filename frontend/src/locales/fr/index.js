@@ -518,6 +518,15 @@ const quiz = {
   tapToReveal:        'Touche pour révéler',
   // Le recto d'une carte Kanji → sens dit ce qu'il demande (plan 276).
   askKanjiMeaning:    'Quel est son sens ?',
+  // The register a word card expects, where its face is shared (plan 376:
+  // 明日 is あした or あす). The keys are content/word_register.py's.
+  cardRegister: {
+    neutral: 'Registre courant',
+    casual: 'Registre familier',
+    formal: 'Registre soutenu',
+    literary: 'Registre littéraire',
+    humble: 'Registre humble',
+  },
   // L'indice du bureau (plan 113) : une touche, puis les mots qui suivent.
   keySpace:           'Espace',
   revealByKey:        'pour révéler',

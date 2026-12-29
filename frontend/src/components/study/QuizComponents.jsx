@@ -118,6 +118,14 @@ export function CharDisplay({ char, variant, size }) {
   )
 }
 
+// ── The register a word card expects (plan 376) ────────────
+// 明日 is two cards, あした and あす, and the bare word cannot say which is
+// asked: under the question, each names its own. Nothing on any other card.
+export function CardRegister({ card, t }) {
+  const name = t.cardRegister?.[card?.register]
+  return name ? <p className="prompt-ask">{name}</p> : null
+}
+
 // ── MCQ answer row ─────────────────────────────────────────
 // An editorial hairline row, not a boxed button — the same visual
 // language as LevelSelector/ModeSelector, so the choice always reads

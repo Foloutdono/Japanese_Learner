@@ -380,6 +380,10 @@ two readings are, 音読み and 訓読み, in a word of the card's own kanji
 (`ReadingsHelp`); the door's tap, and the sheet's scrim, never turn the
 card.
 
+A word card whose face another card shares, with only the register between
+them (明日, あした or あす), names its own on the same line: « Registre
+soutenu » (plan 376, `CardRegister`).
+
 These are the only off-scale font sizes in the app that are not literals to
 be harmonised away — the two ends of each clamp are rungs and the middle is a
 measurement of the box — and they are allowlisted in `design-scale.json` as

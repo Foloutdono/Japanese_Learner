@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "card-register",
+      "kind": "update",
+      "date": "2026-12-29",
+      "title": {
+        "en": "あした or あす? The card tells you",
+        "fr": "あした ou あす ? La carte le dit",
+        "es": "¿あした o あす? La tarjeta te lo dice",
+        "id": "あした atau あす? Kartunya memberi tahu"
+      },
+      "lead": {
+        "en": "Some words are written the same and mean the same, and only the register changes how you read them. Their cards now say which one they expect.",
+        "fr": "Certains mots s’écrivent pareil et veulent dire la même chose : seul le registre change leur lecture. Leurs cartes disent maintenant lequel est attendu.",
+        "es": "Algunas palabras se escriben igual y significan lo mismo: solo el registro cambia su lectura. Sus tarjetas ahora dicen cuál esperan.",
+        "id": "Beberapa kata ditulis sama dan artinya sama, hanya ragam bahasanya yang mengubah cara bacanya. Kartunya kini menyebutkan ragam yang diminta."
+      },
+      "body": {
+        "en": "Under 明日, “Everyday register” asks for あした and “Formal register” for あす. You will see it on 明日, 一昨日, 言う, 居る and some twenty-five other words, whichever way you study them.",
+        "fr": "Sous 明日, « Registre courant » demande あした et « Registre soutenu » demande あす. Tu le verras sur 明日, 一昨日, 言う, 居る et environ vingt-cinq autres mots, dans tous les sens de révision.",
+        "es": "Debajo de 明日, «Registro neutro» pide あした y «Registro formal» pide あす. Lo verás en 明日, 一昨日, 言う, 居る y unas veinticinco palabras más, en cualquier sentido en que las estudies.",
+        "id": "Di bawah 明日, “Ragam netral” meminta あした dan “Ragam resmi” meminta あす. Kamu akan melihatnya pada 明日, 一昨日, 言う, 居る, dan sekitar dua puluh lima kata lain, dari arah mana pun kamu mempelajarinya."
+      },
+      "action": {
+        "to": "/learn/vocab",
+        "label": {
+          "en": "Open Vocabulary",
+          "fr": "Ouvrir Vocabulaire",
+          "es": "Abrir Vocabulario",
+          "id": "Buka Kosakata"
+        }
+      }
+    },
+    {
       "id": "quiz-reasons",
       "kind": "update",
       "date": "2026-12-29",

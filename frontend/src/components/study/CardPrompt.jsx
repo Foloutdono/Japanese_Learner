@@ -1,7 +1,7 @@
 import { GrammarWrite } from './GrammarWork'
 import { GrammarChoose, GrammarConstruire, PointLine } from './GrammarPlate'
 import {
-  InlineReveal, Flashcard, CharDisplay, MeaningDisplay, RevealActions,
+  InlineReveal, Flashcard, CharDisplay, MeaningDisplay, RevealActions, CardRegister,
 } from './QuizComponents'
 import { FuriganaWord } from './Readings'
 import {
@@ -260,7 +260,7 @@ export default function CardPrompt({
              about reading, not knowing. */
           <Flashcard
             t={t} resetKey={resetKey} onReveal={onFlashcardReveal}
-            front={<CharDisplay char={c.kanji} variant="word" />}
+            front={<><CharDisplay char={c.kanji} variant="word" /><CardRegister card={c} t={t} /></>}
             back={
               /* Both halves of the answer, and both are needed. The
                  furigana says WHICH kanji takes which part of the
@@ -289,7 +289,12 @@ export default function CardPrompt({
                prose, and CharDisplay's one nowrap line at the word rung
                ran a two-gloss meaning out of both card edges. See
                VocabScreen's copy of this call for the full note. */
-            front={isF2B ? wordDisplay(72) : <MeaningDisplay meaning={c.meaning} size={44} />}
+            front={
+              <>
+                {isF2B ? wordDisplay(72) : <MeaningDisplay meaning={c.meaning} size={44} />}
+                <CardRegister card={c} t={t} />
+              </>
+            }
             back={
               <InlineReveal
                 t={t} kana={c.kanji ? c.kana : null} isLarge={isF2B} stacked={isF2B}
@@ -307,9 +312,14 @@ export default function CardPrompt({
           <>
             <InlineReveal
               t={t} kana={c.kanji ? c.kana : null} revealed={answered}
-              main={isF2B
-                ? <CharDisplay char={wordForm(c)} variant="word" />
-                : <MeaningDisplay meaning={c.meaning} size={44} />}
+              main={
+                <>
+                  {isF2B
+                    ? <CharDisplay char={wordForm(c)} variant="word" />
+                    : <MeaningDisplay meaning={c.meaning} size={44} />}
+                  <CardRegister card={c} t={t} />
+                </>
+              }
             />
             <RevealActions
               t={t} revealed={answered} resetKey={resetKey}

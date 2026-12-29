@@ -544,6 +544,15 @@ const quiz = {
   tapToReveal:         'Ketuk untuk membuka',
   // A Kanji → meaning card's front says what it asks (plan 276).
   askKanjiMeaning:     'Apa artinya?',
+  // The register a word card expects, where its face is shared (plan 376:
+  // 明日 is あした or あす). The keys are content/word_register.py's.
+  cardRegister: {
+    neutral: 'Ragam netral',
+    casual: 'Ragam santai',
+    formal: 'Ragam resmi',
+    literary: 'Ragam sastra',
+    humble: 'Ragam merendah',
+  },
   // The desk's hint (plan 113): a key cap, then the words after it.
   keySpace:            'Spasi',
   revealByKey:         'untuk membuka',
