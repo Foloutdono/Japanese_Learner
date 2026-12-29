@@ -1,4 +1,4 @@
-// Two cards of one face (明日: あした, あす) name their register (plan 376).
+// Two cards of one face (明日: あした, あす) name their register (plan 377).
 import { describe, it, expect } from 'vitest'
 import { render } from 'vitest-browser-react'
 import '../../index.css'

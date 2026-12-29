@@ -1,5 +1,5 @@
 """
-The register a card expects, where its face alone cannot say (plan 376).
+The register a card expects, where its face alone cannot say (plan 377).
 
 明日 is two cards, あした and あす: the same written word, the same
 meaning, and only the register between them. Bare on a flashcard, nothing

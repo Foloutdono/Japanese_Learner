@@ -121,7 +121,7 @@ def _build_vocab_card(raw_id: str, word: dict, vocab_list: list[dict], m: Mode, 
         "kana":      word.get("kana", ""),
         "meaning":   meaning,
         # The register it expects, where another card has the same face
-        # and only that tells them apart (明日 あした / あす, plan 376).
+        # and only that tells them apart (明日 あした / あす, plan 377).
         # `registers` is the pair it is one of, as the card prints it.
         "register":  register_of(word),
         "registers": registers_of(word),

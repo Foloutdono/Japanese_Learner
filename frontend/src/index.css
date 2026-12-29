@@ -16421,7 +16421,7 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   text-align: center;
 }
 
-/* The registers of a word two cards share (plan 376), the one asked in
+/* The registers of a word two cards share (plan 377), the one asked in
    full ink over the line's stripe. Words, never a control: no box round
    them, and none of the selection's gold. */
 .card-register {

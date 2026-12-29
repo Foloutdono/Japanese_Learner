@@ -1,4 +1,4 @@
-"""The register a card names where its face is shared (plan 376)."""
+"""The register a card names where its face is shared (plan 377)."""
 import re
 from collections import Counter
 from pathlib import Path

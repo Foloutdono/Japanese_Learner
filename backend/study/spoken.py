@@ -16,6 +16,10 @@ are spelled out for it -- in the spelling its dictionary knows the word by
 (_KNOWN_AS), a number in figures, else in kana -- and it is asked again.
 What it says then is kept only where it is closer to the page.
 
+Two faults leave every sound where it should be and are put right all the
+same (plan 376): a long オ said オ-ウ (ぼうし, キョウ: held_at), and a short word
+in kana broken in two (まど said マ・ド: _broken).
+
 A word spelled out has to keep its melody as well as its sounds, or 雨 comes
 back as 飴: _KNOWN_AS is chosen for the accent the engine gives the
 spelling, _ACCENT has the accent of the words no spelling gives it to, and
@@ -38,9 +42,9 @@ from functools import lru_cache
 # is said in. A clip of a line it says otherwise is made again
 # (exam_tts.is_current, over datas/voice/respoken.json), and the browser's
 # copies go with it (SAID_REV in lib/audio/speech.js).
-READING_REV = "yomi1"
+READING_REV = "yomi2"
 
-_MARKS = re.compile(r"[、。，．・…〜～？！?!「」『』（）()\s―—–:：“”\"'&＆/／+＋%％]")
+_MARKS = re.compile(r"[~＝、。，．・…〜～？！?!「」『』（）()\s―—–:：“”\"'&＆/／+＋%％]")
 _SOUND = re.compile(r".[ぁぃぅぇぉゃゅょゎァィゥェォャュョヮ]?")
 _KANJI = re.compile(r"[㐀-鿿豈-﫿々〆ヶ]")
 _KANA = re.compile(r"[ぁ-ゖァ-ヺー]")
@@ -56,6 +60,8 @@ _ROWS = {
 }
 VOWEL = {kana: vowel for vowel, row in _ROWS.items() for kana in row}
 _LARGE = dict(zip("ァィゥェォ", "アイウエオ"))
+# ヴ is said as ブ, by the engine as by nearly everybody.
+_AS_B = {"ヴァ": "バ", "ヴィ": "ビ", "ヴ": "ブ", "ヴェ": "ベ", "ヴォ": "ボ", "ヴュ": "ビュ"}
 
 
 def to_katakana(text: str) -> str:
@@ -76,7 +82,7 @@ def said_as(sound: str, before: str | None, after: str = "", *, loose: bool = Fa
     sound that ended on the vowel `before` and before the sound `after`;
     `loose`, for a reading that writes the particle は as は."""
     kata = to_katakana(sound)
-    out = {kata, _AS_SAID.get(sound, kata), _LARGE.get(kata, kata)}
+    out = {kata, _AS_SAID.get(sound, kata), _LARGE.get(kata, kata), _AS_B.get(kata, kata)}
     if loose:
         out.add(_EITHER.get(sound, kata))
     if kata == "ー" and before:
@@ -90,6 +96,50 @@ def said_as(sound: str, before: str | None, after: str = "", *, loose: bool = Fa
     if kata == "イ" and to_katakana(after) == "ウ":
         out.add("ユ")
     return out
+
+
+# An う after an オ in a word all in kana that holds it, whatever the word
+# is: しょう, ほんとう, あのう.
+_HELD = re.compile(r"(?<=[ょョ])[うウ]|(?<=ほんと)う|(?<=^あの)う$")
+# ... and one that begins a word of its own: そのうち, こうり, うろうろ.
+_BEGINS = re.compile(r"(?<=その)う|(?<=^こ)う(?=り$)|(?<=^うろ)う(?=ろ$)")
+
+
+def held_at(kana: str, written: str | None, *, noun: bool = False) -> set[int]:
+    """Which sounds of a reading are the う of a long オ, said オ: ボウシ is
+    ボオシ and キョウ キョオ. The engine says one it does not know the word of
+    as written, ウ after オ, which is what 思う and 小売 are said as: a verb's
+    ending, and a う that begins the next kanji's reading. `noun`, for a
+    word that is known to be no verb."""
+    sounds = sounds_of(kana)
+    long = {i for i in range(1, len(sounds)) if sounds[i] in "うウ" and VOWEL.get(to_katakana(sounds[i - 1])[-1]) == "オ"}
+    if not long:
+        return set()
+    # (a kanji's reading in katakana, キョウ; a loan is said as it is written)
+    if not re.search(r"[ぁ-ゖ]", kana):
+        return long if len(sounds) == 2 else set()
+    at = [0]
+    for sound in sounds:
+        at.append(at[-1] + len(sound))
+    if written and _KANJI.search(written):
+        from study.furigana import align_deck
+
+        inside, here, okurigana = set(), 0, set()
+        for part in align_deck(written, kana):
+            said = part.get("reading") or part["text"]
+            if part.get("reading") and len(part["text"]) == 1:
+                inside |= set(range(here + 1, here + len(said)))
+            elif part.get("reading"):
+                inside |= {here + m.start() for m in _HELD.finditer(said)}
+            else:
+                okurigana |= set(range(here + 1, here + len(said)))
+            here += len(said)
+        return {i for i in long if at[i] in inside or (noun and at[i] in okurigana)}
+    if noun:
+        begins = {m.start() for m in _BEGINS.finditer(kana)}
+        return {i for i in long if at[i] not in begins}
+    held = {m.start() for m in _HELD.finditer(kana)}
+    return {i for i in long if at[i] in held}
 
 
 def same_sounds(sounds: list[str], heard: list[str]) -> bool:
@@ -327,7 +377,7 @@ _KNOWN_AS: dict[tuple[str, str], str] = {
     ("しゅく日", "しゅくじつ"): "祝日", ("たん生日", "たんじょうび"): "誕生日",
     ("たんじょう日", "たんじょうび"): "誕生日", ("一昨年", "おととし"): "おととし", ("野さい", "やさい"): "野菜",
     ("今より道", "いまよりみち"): "いま寄り道",
-    ("若い衆", "わかいしゅ"): "わかいしゅ", ("言っ", "いっ"): "行っ",
+    ("4時の間", "よじのあいだ"): "四時のあいだ", ("若い衆", "わかいしゅ"): "わかいしゅ", ("言っ", "いっ"): "行っ",
     # In kana, where the engine took は for the wrong one of its two.
     ("かれ", "かれ"): "彼", ("つぎ", "つぎ"): "次", ("いろ", "いろ"): "色", ("よる", "よる"): "夜",
     ("はは", "はは"): "母", ("は", "は"): "歯", ("はく", "はく"): "履く", ("はいて", "はいて"): "履いて",
@@ -417,6 +467,33 @@ def _cut(query: dict, heard: _Heard, handed) -> set[int]:
     return {k for k in handed if k in heard.where and any(heard.where[k][0] < s <= heard.where[k][1] for s in starts)}
 
 
+# Words in kana this long are one accent phrase, but for those that are two
+# words (ただ + 今) or one said twice (まあまあ), and those the page's own
+# tagger makes of two (風がふく|そうです, 十時ごろ|つきます, 立ったまま|ねて).
+_WHOLE_WORD = 4
+_NOT_ONE = frozenset({"ただいま", "ああいう", "こういう", "そういう", "どういう", "このよ", "なおさら", "いやはや",
+                      "ふくそう", "ごろつき", "まね", "けんしょう", "ぬく", "とて"})
+# Cut after a sound that is a particle or an ending, it may be the engine that
+# is right (犬は|しっぽ, 自分で|かいさつ, 青い|くつ), but in these.
+_PARTICLES = frozenset("はがをにでともへのかやいな")
+_ITS_OWN = re.compile(r"がてら|がわ|とど[かきいくけ]|にもつ|にわ|にく|のこ[りっる]|かさ|かならず|なん|とお[いく]|とうきょう|もう|のど")
+
+
+def _broken(line: list[Word], query: dict, heard: _Heard) -> set[int]:
+    """The short words in kana it broke in two, with every sound right:
+    まどのそば said マ・ドノ, とどきます ト・ドキマス (plan 376)."""
+    out, starts = set(), _starts(query)
+    for k, (low, high) in heard.where.items():
+        word, cuts = line[k], [s - low for s in starts if low < s <= high]
+        if not cuts or word.open or high - low >= _WHOLE_WORD or _KANJI.search(word.text) or word.text in _NOT_ONE \
+                or word.pos == "interjection" or (word.pos == "auxiliary" and word.text != "らしい") \
+                or word.kana[:len(word.kana) // 2] * 2 == word.kana:
+            continue
+        if cuts[0] > 1 or word.kana[0] not in _PARTICLES or _ITS_OWN.fullmatch(word.text):
+            out.add(k)
+    return out
+
+
 def _respelled(text: str, line: list[Word], tries: dict[int, int]) -> tuple[str, set[int]]:
     """The line with each word of `tries` in that spelling of its own, and
     the words so covered."""
@@ -431,9 +508,9 @@ def _respelled(text: str, line: list[Word], tries: dict[int, int]) -> tuple[str,
     return "".join([*out, text[at:]]), covered
 
 
-def _turns(text: str, line: list[Word], first: _Heard, ask):
+def _turns(text: str, line: list[Word], first: _Heard, broken: set[int], ask):
     """Each further reading, with what was handed over for it."""
-    heard, cut, tries = first, set(), {}
+    heard, cut, tries = first, broken, {}
     for turn in range(_ROUNDS):
         off = {*heard.off, *(heard.beside if turn else ())}
         # は said for the other は is put right in place (_lettered), but
@@ -449,7 +526,7 @@ def _turns(text: str, line: list[Word], first: _Heard, ask):
         spelled, covered = _respelled(text, line, tries)
         query = ask(spelled)
         heard = _listen(line, moras_of(query))
-        cut = _cut(query, heard, covered)
+        cut = _cut(query, heard, covered) | _broken(line, query, heard)
         yield query, heard, covered, len(cut)
         if not heard.cost and not cut:
             return
@@ -470,13 +547,15 @@ def put_right(text: str, query: dict, ask) -> tuple[dict, bool]:
     if not line:
         return query, False
     heard = _listen(line, moras_of(query))
-    if not heard.cost:
-        return query, False
-    best = (heard.cost, 0, query, heard, set())
-    for answer, said, covered, cut in _turns(text, line, heard, ask):
+    broken = _broken(line, query, heard)
+    if not heard.cost and not broken:
+        return query, _held(line, query, heard)
+    best = (heard.cost, len(broken), query, heard, set())
+    for answer, said, covered, cut in _turns(text, line, heard, broken, ask):
         if (said.cost, cut) < best[:2]:
             best = (said.cost, cut, answer, said, covered)
-    moved = [_lettered(best[2], best[3]), _phrased(line, query, heard, *best[2:]), _accented(line, *best[2:])]
+    moved = [_lettered(best[2], best[3]), _phrased(line, query, heard, *best[2:]), _accented(line, *best[2:]),
+             _held(line, best[2], best[3])]
     return best[2], any(moved)
 
 
@@ -500,6 +579,21 @@ def _lettered(query: dict, heard: _Heard) -> bool:
             before["accent"] += flat
             here["accent"] = max(here["accent"] - 1, 1)
     return bool(heard.letters)
+
+
+def _held(line: list[Word], query: dict, heard: _Heard) -> bool:
+    """The う it says as written where it is a long オ (held_at): ぼうし."""
+    moras = [m for p in query.get("accent_phrases") or [] for m in p.get("moras") or []]
+    moved = False
+    for k, (low, high) in heard.where.items():
+        word = line[k]
+        if not any(m["text"] == "ウ" for m in moras[low + 1:high + 1]) or len(sounds_of(word.kana)) != high - low + 1:
+            continue
+        for i in held_at(word.kana, word.text, noun=word.pos != "verb"):
+            if moras[low + i]["text"] == "ウ":
+                moras[low + i].update(text="オ", consonant=None, consonant_length=None, vowel="o")
+                moved = True
+    return moved
 
 
 def _phrased(line: list[Word], first: dict, before: _Heard, query: dict, heard: _Heard, handed: set[int]) -> bool:
@@ -568,3 +662,162 @@ def _accented(line: list[Word], query: dict, heard: _Heard, handed: set[int]) ->
             moved |= phrase["accent"] != falls
             phrase["accent"] = falls
     return moved
+
+
+# ── A word on its own ────────────────────────────────────────────
+# A card says a reading and nothing around it, which is where the engine
+# errs the most: with no context it takes さつ for サッ, its ツ swallowed,
+# つかう for ツカア, しはい for シワイ. A card's reading is its word's, so the
+# engine is held to it sound for sound. It is asked for the word in kanji
+# first, whose entry has the accent (plan 358), then for the kana, then for
+# the kana in the other script; and where none of them says the reading,
+# the reading is spelled for it mora by mora, in its own kana notation,
+# with the accent of the one that came the nearest.
+
+# A は or a へ that is its own letter in a word with no kanji to say so: はは,
+# はち, ちはや, てへ, へのへのもへじ, and おは, which is おはよう cut short.
+_LETTER = re.compile(r"は(?=[はち])|(?<=は)は|(?<=ち)は(?=や)|(?<=[ての])へ|(?<=^お)は$")
+# A word this short is one accent phrase.
+_ONE_PHRASE = 4
+# Past this many sounds it is a saying, not a word: its phrases are the
+# engine's, and one it cannot say to the letter is said the nearest it can.
+_A_SAYING = 10
+
+# Where a word drops (0: nowhere) that the engine cannot be asked for by its
+# kanji, which it reads another way (札 さつ), and whose kana it takes for
+# another word's: 札 ふだ, 瓶 かめ said as 亀, 園 その as その. By its written
+# form, or its kana where that is how it is written. _ACCENT holds here too.
+_ACCENT_ALONE: dict[tuple[str, str], int] = {
+    ("表", "おもて"): 0, ("辺", "へん"): 0, ("数", "すう"): 1, ("得る", "うる"): 1, ("章", "しょう"): 1,
+    ("空く", "すく"): 0, ("工場", "こうば"): 0, ("柄", "がら"): 0, ("空", "から"): 0, ("魚", "うお"): 0,
+    ("額", "ひたい"): 0, ("精々", "せいぜい"): 1, ("秤", "はかり"): 0, ("呆れる", "あきれる"): 0, ("機", "はた"): 0,
+    ("明くる", "あくる"): 0, ("的", "まと"): 0, ("共存", "きょうそん"): 0, ("軍", "いくさ"): 0, ("床", "とこ"): 0,
+    ("世論", "よろん"): 1, ("贋物", "がんぶつ"): 0, ("瓶", "かめ"): 0, ("跨がる", "またがる"): 3, ("際", "きわ"): 0,
+    ("怒る", "いかる"): 2, ("空ろ", "うつろ"): 0, ("真下", "ました"): 0, ("明後日", "あさって"): 2, ("依存", "いそん"): 0,
+    ("園", "その"): 1, ("雄", "おす"): 0, ("札", "ふだ"): 0, ("下", "しも"): 0, ("上", "かみ"): 1, ("年月", "ねんげつ"): 1,
+    ("一昨日", "いっさくじつ"): 4, ("十分", "じゅっぷん"): 1, ("和英", "わえい"): 0, ("上下", "うえした"): 2,
+    ("ハンサム", "ハンサム"): 1, ("ほんとう", "ほんとう"): 0,
+}
+
+
+def is_line(text: str) -> bool:
+    """Whether `text` is said as a line (put_right), or as a word is."""
+    return bool(_A_LINE.search(text))
+
+
+def _either_at(reading: str, written: str | None) -> set[int]:
+    """Where, among the sounds of `reading`, は or へ may be the particle:
+    never at its head, nor where a kanji is read so (支配, 右派)."""
+    from study.furigana import align_deck
+
+    may = [c in _EITHER for c in reading]
+    if written and _KANJI.search(written):
+        may, at = [False] * len(reading), 0
+        for part in align_deck(written, reading):
+            if part.get("reading"):
+                at += len(part["reading"])
+                # (延いては, that no kanji's reading divides)
+                if part["text"][-1:] == reading[at - 1:at] and part["text"][-1:] in _EITHER:
+                    may[at - 1] = True
+                continue
+            for c in part["text"]:
+                if at < len(reading):
+                    may[at] = c in _EITHER and reading[at] == c
+                at += 1
+    else:
+        for m in _LETTER.finditer(reading):
+            may[m.start()] = False
+    out, at = set(), 0
+    for i, sound in enumerate(sounds_of(reading)):
+        at = reading.find(sound[0], at)
+        if i and at >= 0 and may[at]:
+            out.add(i)
+        at += len(sound)
+    return out
+
+
+def _fits(sounds: list[str], either: set[int], held: set[int], heard: list[str]) -> list[bool]:
+    """Which of `sounds` are said as they should be, `heard` being as many."""
+    out, before = [], None
+    for i, (sound, said) in enumerate(zip(sounds, heard)):
+        out.append(said in said_as(sound, before, sounds[i + 1] if i + 1 < len(sounds) else "", loose=i in either)
+                   and not (i in held and said == "ウ"))
+        before = VOWEL.get(said[-1])
+    return out
+
+
+def _other_script(kana: str) -> str:
+    kata = to_katakana(kana)
+    return kata if kata != kana else "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in kana)
+
+
+def word_right(reading: str, written: str | None, ask) -> tuple[dict, str | None]:
+    """How to say the word read `reading`, `written` in kanji where it is:
+    the engine's answer that says it, or the nearest one and the kana
+    notation to say the word by instead."""
+    sounds, either, held = sounds_of(reading), _either_at(reading, written), held_at(reading, written)
+    if not sounds:
+        return ask(reading), None
+    word = (written or reading, reading)
+    accent = _ACCENT_ALONE.get(word, _ACCENT.get(word))
+    answers, pieces = [], None
+    for text in dict.fromkeys(t for t in (written, reading, _other_script(reading)) if t):
+        query = ask(text)
+        heard, phrases = moras_of(query), query.get("accent_phrases") or []
+        fits = len(heard) == len(sounds) and all(_fits(sounds, either, held, heard))
+        broken = text != written and len(sounds) <= _ONE_PHRASE and len(phrases) > 1
+        # (におう came out as ニ・オウ, and ニオウ as ニオオ: the first has its sounds)
+        if fits and not broken and pieces in (None, heard):
+            if text == written or accent is None or (len(phrases) == 1 and phrases[0]["accent"] == (accent or len(sounds))):
+                return query, None
+            return query, _notation(sounds, either, held, query, word[0], accent)
+        if fits:
+            pieces = heard
+        answers.append(query)
+    alike = [q for q in answers if len(moras_of(q)) == len(sounds)]
+    if not alike and len(sounds) > _A_SAYING:
+        return answers[0 if written is None else 1], None
+    nearest = max(alike, key=lambda q: sum(_fits(sounds, either, held, moras_of(q))), default=None)
+    return nearest or answers[0], _notation(sounds, either, held, nearest, word[0], accent)
+
+
+def _notation(sounds: list[str], either: set[int], held: set[int], nearest: dict | None, written: str,
+              accent: int | None) -> str:
+    """`sounds` in the engine's kana notation (サ'ツ), each as `nearest` has
+    it where that is right, dropping where `accent` says or `nearest` does."""
+    heard = moras_of(nearest) if nearest else [""] * len(sounds)
+    fits = _fits(sounds, either, held, heard) if nearest else [False] * len(sounds)
+    said: list[str] = []
+    for i, (sound, has, right) in enumerate(zip(sounds, heard, fits)):
+        before = VOWEL.get(said[-1][-1]) if said else None
+        kata = _AS_SAID.get(sound, to_katakana(sound))
+        kata = _AS_B.get(kata, _AS_SAID.get(kata, kata))
+        if right:
+            kata = has
+        elif kata == "ー":
+            kata = before or "ア"
+        elif i in either:
+            kata = _EITHER[sound]
+        elif i in held:
+            kata = "オ"
+        elif kata == "ウ" and before == "オ" and not (i == len(sounds) - 1 and written.endswith("う")):
+            kata = "オ"             # (a verb's own う is said: 思う)
+        said.append(kata)
+    phrases = nearest["accent_phrases"] if nearest else []
+    if len(sounds) > _A_SAYING:
+        out, at = [], 0
+        for phrase in phrases:
+            size = len(phrase["moras"])
+            out.append("".join(said[at:at + phrase["accent"]]) + "'" + "".join(said[at + phrase["accent"]:at + size]))
+            at += size
+        return "/".join(out)
+    if accent is not None:
+        falls = accent or len(sounds)
+    elif phrases:
+        # Cut in pieces it is one word all the same, which falls where its
+        # last piece does.
+        last = phrases[-1]
+        falls = len(sounds) - len(last["moras"]) + last["accent"]
+    else:
+        falls = len(sounds) if len(sounds) >= _ONE_PHRASE else 1
+    return "".join(said[:falls]) + "'" + "".join(said[falls:])

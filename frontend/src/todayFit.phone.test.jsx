@@ -4,6 +4,7 @@ import { page } from 'vitest/browser'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import './index.css'
+import { parkPointer } from './testing/parkPointer'
 
 // ── 改札 — the gate never leaves the screen (owner-directed) ──────
 // Plan 166 stood Depart at the foot of the phone's Today with the air
@@ -93,6 +94,9 @@ describe('the gate on a full day', () => {
           </MemoryRouter>
         </LangProvider>
       )
+      // The lane's pointer is shared: left over the gate by the file
+      // before, it lifts it 2px off the duels' key (it failed CI so).
+      await parkPointer()
       await settle()
       // The shortfall is said under the dial, in its legend.
       expect(document.querySelector('.tdy-key--fare')).not.toBeNull()

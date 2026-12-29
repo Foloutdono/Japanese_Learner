@@ -118,7 +118,7 @@ export function CharDisplay({ char, variant, size }) {
   )
 }
 
-// ── The register a word card expects (plan 376) ────────────
+// ── The register a word card expects (plan 377) ────────────
 // 明日 is two cards, あした and あす, and the bare word cannot say which is
 // asked: under the question, the pair's registers, the one asked
 // underlined (the owner's pick B). Nothing on any other card.

@@ -495,6 +495,18 @@ def _query(text: str, style: int) -> dict:
     return query
 
 
+def _word_query(reading: str, written: str | None, style: int) -> dict:
+    """The reading a word is said with: the engine's where it says the
+    word's own sounds, else its kana notation (spoken.word_right)."""
+    query, notation = spoken.word_right(reading, written, lambda text: first_reading(text, style))
+    if notation is not None:
+        try:
+            query["accent_phrases"] = _phrases_of(notation, style)
+        except _NotationRefused:
+            logger.warning("Voice engine refused the notation %r for %r", notation, reading)
+    return query
+
+
 def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGUE_RATE,
         tone: dict | None = None, written: str | None = None) -> Pcm:
     """`text` spoken by the voice `style` (style_for_slot /
@@ -508,7 +520,8 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
     as 飴 on the card of 雨. Of the decks' words in kanji, 80% had their
     dictionary accent said from the kana and 95% said from the kanji. The
     kanji gives the accent and never the reading: where the engine reads
-    it otherwise (家 is いえ, on the card of うち), the kana is said."""
+    it otherwise (家 is いえ, on the card of うち), the kana is said, and
+    where it misreads that too (さつ is サッ), the kana spelled out."""
     extra = _toned(tone)
     notation = lone_kana_notation(text)
     if notation is not None:
@@ -516,11 +529,7 @@ def say(text: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGU
             return say_kana(notation, style, speed=speed, sample_rate=sample_rate, hold=LONE_KANA_HOLD_S, tone=extra)
         except _NotationRefused:
             logger.info("Voice engine refused the notation %r; reading %r as text", notation, text)
-    query = _query(text, style)
-    if written and written != text:
-        as_written = first_reading(written, style)
-        if moras_of(query) and moras_of(as_written) == moras_of(query):
-            query = as_written
+    query = _query(text, style) if spoken.is_line(text) else _word_query(text, written, style)
     query.update(speedScale=speed, outputSamplingRate=sample_rate, outputStereo=False, **extra)
     return _synthesize(query, style, sample_rate)
 
@@ -633,6 +642,14 @@ def _read_leading_ha(text: str, query: dict) -> None:
         moras[0]["consonant_length"] = 0.07
 
 
+def _phrases_of(notation: str, style: int) -> list[dict]:
+    response = _request("POST", "/accent_phrases",
+                        params={"text": notation, "speaker": style, "is_kana": "true"})
+    if response.status_code == 400:
+        raise _NotationRefused(notation)
+    return _json(response, "/accent_phrases")
+
+
 def say_kana(notation: str, style: int, *, speed: float = 1.0, sample_rate: int = DIALOGUE_RATE,
              level_pitch: bool = False, pad: float | None = None, hold: float | None = None,
              tone: dict | None = None) -> Pcm:
@@ -641,11 +658,7 @@ def say_kana(notation: str, style: int, *, speed: float = 1.0, sample_rate: int 
     voiced mora on the first one's pitch, so a long vowel is one steady
     note rather than a fall; `pad` sets the silence either side. The
     last two are the kana deck's (scripts/build_kana_audio.py)."""
-    response = _request("POST", "/accent_phrases",
-                        params={"text": notation, "speaker": style, "is_kana": "true"})
-    if response.status_code == 400:
-        raise _NotationRefused(notation)
-    phrases = _json(response, "/accent_phrases")
+    phrases = _phrases_of(notation, style)
     if hold is not None and phrases and phrases[-1].get("moras"):
         last = phrases[-1]["moras"][-1]
         last["vowel_length"] = max(last.get("vowel_length") or 0.0, hold)

@@ -56,6 +56,19 @@ PUT_RIGHT = {
     "いいえ、ねぎはいりません。": ({
         "いいえ、ねぎはいりません。": "イイエ_ ネ'ギ ハイリマセ'ン",
     }, "イイエ_ ネ'ギワ イリマセ'ン"),
+    # A short word in kana broken in two, with every sound right (plan 376).
+    "まどのそばです。": ({
+        "まどのそばです。": "マ_ ド'ノ ソ'バデス",
+        "マドのそばです。": "マ'ドノ ソ'バデス",
+    }, "マ'ドノ ソ'バデス"),
+    "今日のよるとどきます。": ({
+        "今日のよるとどきます。": "キョ'オノ ヨルト_ ドキマ'ス",
+        "今日のよるトドキます。": "キョ'オノ ヨル_ トド'キマス",
+    }, "キョ'オノ ヨル_ トド'キマス"),
+    # A long オ said as it is written: put right in place, nothing asked.
+    "ぼうしを買いました。": ({
+        "ぼうしを買いました。": "ボウシオ_ カイマ'シタ",
+    }, "ボオシオ_ カイマ'シタ"),
     # A word that came out in two pieces is one again.
     "何色がいいですか。": ({
         "何色がいいですか。": "ナンショクガ_ イ'イデスカ",
@@ -72,6 +85,10 @@ PUT_RIGHT = {
 # What the engine says as the page reads it, or that no page says one way:
 # asked once, and left alone.
 LEFT_ALONE = {
+    # A particle, which the tagger took for a word's head (でかい, いく, はまる).
+    "自分でかいさつに入れてごらん。": "ジブンデ_ カイサツニ_ イレテ_ ゴラン_",
+    # A verb's own う, and one that begins a word: no long オ.
+    "そのうち思うだろう。": "ソノウチ_ オモ'ウダロオ",
     "日本橋はどこですか。": "ニホンバシワ_ ド'コデスカ",
     # The は of 走って and of はしっぽ: a letter, and a particle, where the
     # tagger cut the line the other way.
@@ -163,3 +180,62 @@ def test_every_accent_and_spelling_is_of_the_word_it_is_filed_under():
     for (known, kana), spelling in spoken._KNOWN_AS.items():
         assert spelling != known, known
         assert known == kana or not re.search(r"[ァ-ヴ㐀-鿿]", kana), known
+
+
+# ── A word on its own (plan 376) ─────────────────────────────────
+
+# {(reading, written): (what the engine said to each question, in the order
+# asked; the notation the word is said by, None where an answer says it)}
+WORDS = {
+    # The ツ swallowed, the bug that was reported: さつ said サッ.
+    ("さつ", "冊"): ({"冊": "サツ_"}, None),
+    ("しゅつ", None): ({"しゅつ": "シュッ_", "シュツ": "シュッ_"}, "シュツ'"),
+    # Its う read as a long vowel's.
+    ("つかう", "使う"): ({"使う": "ツカウ_"}, None),
+    ("つかう", None): ({"つかう": "ツカ'ア", "ツカウ": "ツカ'ア"}, "ツカ'ウ"),
+    ("はは", "母"): ({"母": "ハ'ハ"}, None),
+    ("しはい", "支配"): ({"支配": "シ'ハイ"}, None),
+    # エイ is エエ said: the kanji's accent is the word's (plan 358).
+    ("がくせい", "学生"): ({"学生": "ガクセエ_"}, None),
+    # The kanji is another word to the engine, and the kana one of another
+    # melody: 札 ふだ drops nowhere.
+    ("うち", "家"): ({"家": "イエ_", "うち": "ウチ_"}, None),
+    ("ふだ", "札"): ({"札": "サツ_", "ふだ": "フ'ダ"}, "フダ'"),
+    # A long オ said オ-ウ, where 小売 has a う of its own.
+    ("キョウ", None): ({"キョウ": "キョ'ウ", "きょう": "キョ'オ"}, None),
+    ("ほんとう", None): ({"ほんとう": "ホント'ウ", "ホントウ": "ホ'ン ト'オ"}, "ホントオ'"),
+    ("ぎょう", "行"): ({"行": "クダリ_", "ぎょう": "ギョ'ウ", "ギョウ": "ギョ'ウ"}, "ギョ'オ"),
+    ("こうり", "小売"): ({"小売": "コウリ_"}, None),
+    ("おもう", "思う"): ({"思う": "オモ'ウ"}, None),
+    # Cut in two, a short word is one again.
+    ("におう", None): ({"におう": "ニ' オウ_", "ニオウ": "ニ'オオ"}, "ニオウ'"),
+    # は is the particle where the word has it so, and only there.
+    ("こんにちは", None): ({"こんにちは": "コンニチワ_"}, None),
+    ("じつりょくは", "実力派"): ({"実力派": "ジツリョクハ_"}, None),
+    ("ばいおりん", "ヴァイオリン"): ({"ヴァイオリン": "バイオリン_"}, None),
+}
+
+
+@pytest.mark.parametrize("word", WORDS)
+def test_a_word_is_said_as_its_card_reads_it(word):
+    answers, wanted = WORDS[word]
+    asked = []
+
+    def ask(text):
+        asked.append(text)
+        return said(answers[text])
+
+    query, spelled = spoken.word_right(*word, ask)
+    assert (asked, spelled) == (list(answers), wanted)
+    if wanted is None:
+        assert notation(query) == answers[asked[-1]]
+
+
+def test_an_accent_of_a_word_alone_falls_inside_it():
+    for (_, kana), accent in spoken._ACCENT_ALONE.items():
+        assert 0 <= accent <= len(spoken.sounds_of(kana)), kana
+
+
+def test_a_reading_is_a_word_and_a_sentence_a_line():
+    assert not any(spoken.is_line(text) for text in ("さつ", "こんにちは", "ヴァイオリン"))
+    assert spoken.is_line("日本です。")
