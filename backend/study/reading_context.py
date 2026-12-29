@@ -457,7 +457,7 @@ LATIN_UNITS = {
 # (numeral_furigana's callers): the ruby over 3日 is みっか, not さん over
 # 3 and か over 日.
 COUNTER_SURFACES = (set(_COUNTER_BASE) | set(_H_COUNTERS) | set(_KST_COUNTERS)
-                    | _NATIVE_COUNTERS | _LOAN_COUNTERS | {"日", "日間", "つ", "分", "分間", "泊", "時間", "年間"})
+                    | _NATIVE_COUNTERS | _LOAN_COUNTERS | {"日", "日間", "つ", "分", "分間", "泊", "時間", "年間", "時の間"})
 
 
 def numeral_furigana(numeral: str, counter: str = "", counter_reading: str = "",
@@ -483,6 +483,8 @@ def numeral_furigana(numeral: str, counter: str = "", counter_reading: str = "",
     if counter in ("秒", "分", "") and len(numeral) == 2 and numeral[0] in "0０" and numeral[1] in "123456789１２３４５６７８９" \
             and before in ("分", "時", "時間", "′"):
         numeral = numeral[1]            # 2時間21分08秒: a watch's two figures (plan 272)
+    if counter == "時の間":                # 4時の間, one word to the tokenizer (ときのま, "a moment")
+        return numeral_furigana(numeral, "時", "じ", before=before)[0], None
     base = read_number(numeral)
     if base is None:
         return None, None
@@ -966,6 +968,7 @@ _NOT_IN_A_COMPOUND = frozenset({"particle", "auxiliary", "symbol", "adverb", "ad
 _COMPOUNDS_SAID = {
     "朝食前": "ちょうしょくまえ", "昼食前": "ちゅうしょくまえ", "夕食前": "ゆうしょくまえ",
     "差し出し人": "さしだしにん", "三味線": "しゃみせん",
+    "バス会社": "ばすがいしゃ",      # (かいしゃ to JMdict, where every other one is がいしゃ)
 }
 _DECK_COMPOUNDS: dict[str, set[str]] | None = None
 _LONG_VOWEL = {**dict.fromkeys("あかさたなはまやらわがざだばぱぁゃゎ", "あ"),
@@ -1089,6 +1092,7 @@ def _read_compounds(tokens: list[dict], surf: list[str], out: list[str]) -> None
                     or any(a.get("end") != b.get("start") for a, b in zip(run, run[1:])) \
                     or (i > 0 and _numeral_class(surf[i - 1][:1]) is not None) \
                     or (i > 1 and run[0].get("pos") == "suffix" and _numeral_class(surf[i - 2][-1:]) is not None) \
+                    or (run[-1].get("pos") == "verb" and surf[i + size - 1].startswith("通し")) \
                     or surf[i] == "御" or surf[i + size - 1] in ("行き", "様") or (surf[i + size - 1] == "中" and len(surf[i]) == 1) \
                     or not any(_is_kanji(c) for c in "".join(surf[i:i + size])):
                 continue
@@ -1236,7 +1240,29 @@ def _read_by_sense(tokens: list[dict], surf: list[str], out: list[str]) -> None:
         elif s == "札" and r == "ふだ" and prev == "お" and not here & _BLESSED_AT:
             out[i] = "さつ"                                  # お札の枚数
 
+        elif s in ("不", "無") and r in ("ふ", "む") and nxt in _BU_WORDS[s]:
+            out[i] = "ぶ"                                   # 不器用, 無作法; 無気力
+        elif s == "判" and r == "はん" and _is_numeral(prev) and at(i - 2).upper() in ("A", "B", "Ａ", "Ｂ"):
+            out[i] = "ばん"                                  # A4判; 新しい判
+        elif s == "七" and r == "なな" and prev == "・" and "五・七・五" in "".join(surf[max(0, i - 8):i + 3]):
+            out[i] = "しち"                                  # 五・七・五・七・七, a poem's count; 二・三・七
+        elif s == "明日" and r == "みょうにち":
+            out[i] = "あした"
+
         # -- where it stands --
+        elif s == "家" and r == "いえ" and prev == "お" and nxt not in ("騒動", "芸", "柄", "断絶", "再興", "元"):
+            out[i] = "うち"                                  # お家に帰る; お家騒動
+        elif s == "後" and r == "あと" and prev == "その" and nxt and nxt not in _PUNCT \
+                and tokens[i + 1].get("pos") not in ("particle", "auxiliary", "suffix", "symbol"):
+            out[i] = "ご"                                   # その後どこで会ったの; その後で
+        elif s == "時の間" and _is_numeral(prev):
+            out[i] = "じのあいだ"                            # 4時の間; 時の間に, "in a moment"
+            if prev in ("4", "４", "四"):
+                out[i - 1] = "よ"
+        elif s == "年" and r == "とし" and nxt == "に" and (_is_numeral(at(i + 2)) or at(i + 2) == "数"):
+            out[i] = "ねん"                                  # 年に五分, 年に数回; 年に似合わず
+        elif s == "分" and r == "ふん" and _is_numeral(prev) and nxt == "の" and at(i + 2) in ("利息", "利子", "金利"):
+            out[i - 1], out[i] = read_numeral(prev) or out[i - 1], "ぶ"   # 五分の利息; 五分の遅れ
         elif s == "中" and r == "ちゅう" and nxt in _CASE and (i == 0 or prev in _PUNCT):
             out[i] = "なか"
         elif s == "中" and r in ("なか", "じゅう") and prev == "日" and _is_numeral(at(i - 2)):
@@ -1335,6 +1361,8 @@ def _read_by_sense(tokens: list[dict], surf: list[str], out: list[str]) -> None:
             out[i] = "える"                                  # 名声を得る; あり得る
         elif s.startswith("接") and lemmas[i] == "接ぐ" and r.startswith("は"):
             out[i] = "つ" + r[1:]
+        elif s.startswith("通") and r.startswith("どお") and pos == "verb":
+            out[i] = "と" + r[1:]                            # 立ち通した; 立ち通しだ, the noun
         elif s.startswith("深") and r.startswith("ぶか") and i > 0 and not _joined(tokens, i):
             out[i] = "ふ" + r[1:]
         elif s.startswith("辛") and r.startswith("つら") and here & _EATEN:
@@ -1358,6 +1386,10 @@ def _read_by_sense(tokens: list[dict], surf: list[str], out: list[str]) -> None:
                                             and at(i - 3) in _PLACES_TO_FACE)):
             out[i] = "ほう"                                  # デパートがある方; 心当たりのある方
 
+
+# The words 不 and 無 are ぶ before.
+_BU_WORDS = {"不": frozenset({"器用", "格好", "気味", "作法", "用心", "細工"}),
+             "無": frozenset({"器用", "作法", "愛想", "遠慮", "礼", "事", "骨", "様"})}
 
 # What a noun's first sound does as the tail of a compound (_joined).
 _TAILS = {"会社": ("かいしゃ", "がいしゃ"), "係": ("かかり", "がかり"), "袋": ("ふくろ", "ぶくろ"),

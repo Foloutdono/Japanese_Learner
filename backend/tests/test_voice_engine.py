@@ -201,10 +201,11 @@ def test_a_lone_kana_never_goes_through_text_analysis(fake):
 def test_a_notation_the_engine_refuses_is_read_as_text_instead(fake):
     fake.refuse_notation = True
     engine.say("は", 10005)
-    assert fake.paths()[-2:] == ["/audio_query", "/synthesis"]
+    assert fake.paths()[-1] == "/synthesis" and "/audio_query" in fake.paths()
 
 
 def test_a_word_is_read_as_text_at_the_asked_speed(fake):
+    fake.audio_phrases = _said("マイゲツ", 1)
     engine.say("まいげつ", 10005, speed=engine.speed_scale("-10%"))
     assert "/accent_phrases" not in fake.paths()
     _path, _params, query = fake.calls[-1]
@@ -213,11 +214,11 @@ def test_a_word_is_read_as_text_at_the_asked_speed(fake):
     assert query["outputStereo"] is False
 
 
-@pytest.mark.parametrize("text, heard, consonant", [("はち", "ワ", "w"), ("へや", "エ", None)])
-def test_a_word_beginning_with_ha_or_he_is_not_read_as_the_particle(fake, text, heard, consonant):
+@pytest.mark.parametrize("text, heard, second, consonant", [("はち", "ワ", "チ", "w"), ("へや", "エ", "ヤ", None)])
+def test_a_word_beginning_with_ha_or_he_is_not_read_as_the_particle(fake, text, heard, second, consonant):
     phrase = {"moras": [{"text": heard, "consonant": consonant, "consonant_length": 0.05 if consonant else None,
                          "vowel": "a", "vowel_length": 0.1, "pitch": 5.0},
-                        {"text": "チ", "consonant": "ch", "consonant_length": 0.05, "vowel": "i",
+                        {"text": second, "consonant": "ch", "consonant_length": 0.05, "vowel": "i",
                          "vowel_length": 0.1, "pitch": 5.2}], "accent": 1}
     fake.audio_phrases = [phrase]
     engine.say(text, 10005)
@@ -227,12 +228,10 @@ def test_a_word_beginning_with_ha_or_he_is_not_read_as_the_particle(fake, text, 
 
 
 def test_a_particle_read_inside_a_word_is_left_alone(fake):
-    phrase = {"moras": [{"text": "コ", "consonant": "k", "vowel": "o", "vowel_length": 0.1, "pitch": 5.0},
-                        {"text": "ワ", "consonant": "w", "vowel": "a", "vowel_length": 0.1, "pitch": 5.0}],
-              "accent": 1}
-    fake.audio_phrases = [phrase]
+    fake.audio_phrases = _said("コンニチワ", 5)
     engine.say("こんにちは", 10005)
-    assert fake.calls[-1][2]["accent_phrases"][0]["moras"][1]["text"] == "ワ"
+    assert fake.calls[-1][2]["accent_phrases"][0]["moras"][4]["text"] == "ワ"
+    assert "/accent_phrases" not in fake.paths()
 
 
 # A word's accent is its dictionary entry's, which its kanji names and
@@ -254,6 +253,16 @@ def test_the_kanji_never_changes_the_reading(fake):
     fake.phrases_of = {"うち": _said("ウチ", 2), "家": _said("イエ", 2)}
     engine.say("うち", 10005, written="家")
     assert [m["text"] for m in fake.calls[-1][2]["accent_phrases"][0]["moras"]] == ["ウ", "チ"]
+
+
+def test_a_word_the_engine_misreads_is_spelled_out(fake):
+    # さつ came back as サッ on the card of 冊, from its kana and its kanji
+    # alike (plan 376; spoken.word_right, tests/test_spoken.py).
+    fake.audio_phrases = _said("サッ", 1)
+    engine.say("さつ", 10005, written="冊")
+    path, params, _body = next(c for c in fake.calls if c[0] == "/accent_phrases")
+    assert params == {"text": "サ'ツ", "speaker": "10005", "is_kana": "true"}
+    assert fake.paths()[-1] == "/synthesis"
 
 
 def test_a_lone_kana_is_named_whatever_its_kanji(fake):
