@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from content.vocab_data import VOCAB_BY_LEVEL
-from content.word_register import REGISTERS, WORD_REGISTER, register_of
+from content.word_register import REGISTERS, WORD_REGISTER, register_of, registers_of
 from routes.vocab import _build_vocab_card
 from study.modes import MODES
 
@@ -23,6 +23,8 @@ def test_the_register_tells_the_cards_of_a_face_apart():
     assert [m for m, n in marks.items() if n > 1] == []
     faces = Counter(k.split("::")[0] for k in WORD_REGISTER)
     assert [f for f, n in faces.items() if n < 2] == []
+    for entry in (DECK[k] for k in WORD_REGISTER):
+        assert registers_of(entry)[0] == "neutral"
 
 
 @pytest.mark.parametrize("mode", [
@@ -32,8 +34,9 @@ def test_the_card_carries_it(mode):
         return _build_vocab_card("id", DECK[key], list(DECK.values())[:50], MODES[mode], "fr", None)
     assert card("明日::あす")["register"] == "formal"
     assert card("明日::あした")["register"] == "neutral"
+    assert card("明日::あす")["registers"] == ["neutral", "formal"]
     # Told apart by their meaning, not by their register.
-    assert card("辛い::からい")["register"] is None
+    assert card("辛い::からい")["registers"] is None
 
 
 def test_a_third_card_of_the_face_stays_unmarked():

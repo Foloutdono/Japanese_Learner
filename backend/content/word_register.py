@@ -68,6 +68,15 @@ WORD_REGISTER: dict[str, str] = {
 }
 
 
+def registers_of(entry: dict) -> list[str] | None:
+    """The registers of the face this entry's card shares, the everyday
+    one first, for the card to show which of them it asks; None where the
+    card names none."""
+    if register_of(entry) is None:
+        return None
+    return list(_FACES[entry["kanji"]].values())
+
+
 def register_of(entry: dict) -> str | None:
     """The register the card of this deck entry names, or None."""
     return WORD_REGISTER.get(f"{entry.get('kanji', '')}::{entry.get('kana', '')}")

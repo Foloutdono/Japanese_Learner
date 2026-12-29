@@ -14,7 +14,7 @@ from study.modes import (
     Mode, eligible_for, require_mode, resolve_for_source,
 )
 from study.furigana import align_deck as align_furigana
-from content.word_register import register_of
+from content.word_register import register_of, registers_of
 from study.mcq import pick_distractors
 from study import teaching_order
 from pydantic import BaseModel, Field
@@ -122,7 +122,9 @@ def _build_vocab_card(raw_id: str, word: dict, vocab_list: list[dict], m: Mode, 
         "meaning":   meaning,
         # The register it expects, where another card has the same face
         # and only that tells them apart (明日 あした / あす, plan 376).
+        # `registers` is the pair it is one of, as the card prints it.
         "register":  register_of(word),
+        "registers": registers_of(word),
         # Current SRS stage, so the client can hand it straight back
         # as ReviewPayload.prev_stage without another lookup — see the
         # comment on that field for why that matters.

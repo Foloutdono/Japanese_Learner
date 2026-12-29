@@ -16421,6 +16421,26 @@ s.rvw-chg__was { text-decoration-thickness: 2px; }
   text-align: center;
 }
 
+/* The registers of a word two cards share (plan 376), the one asked in
+   full ink over the line's stripe. Words, never a control: no box round
+   them, and none of the selection's gold. */
+.card-register {
+  display: flex;
+  justify-content: center;
+  gap: var(--sp-5);
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.card-register__name { padding-bottom: var(--sp-1); }
+.card-register__name--asked {
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: inset 0 -3px 0 var(--line-color, var(--line-vocab));
+}
+
 /* Houses the sound-replay and dictionary-lookup buttons, pinned to
    the top-left corner of the card they belong to (Flashcard's own
    `.flashcard`, or the plain `.prompt-card` in MCQ/write modes —

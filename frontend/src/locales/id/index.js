@@ -547,12 +547,14 @@ const quiz = {
   // The register a word card expects, where its face is shared (plan 376:
   // 明日 is あした or あす). The keys are content/word_register.py's.
   cardRegister: {
-    neutral: 'Ragam netral',
-    casual: 'Ragam santai',
-    formal: 'Ragam resmi',
-    literary: 'Ragam sastra',
-    humble: 'Ragam merendah',
+    neutral: 'Netral',
+    casual: 'Santai',
+    formal: 'Resmi',
+    literary: 'Sastra',
+    humble: 'Merendah',
   },
+  // What a screen reader says for the pair, whose eye sees one underlined.
+  cardRegisterAsk: name => `Ragam yang diminta: ${name}`,
   // The desk's hint (plan 113): a key cap, then the words after it.
   keySpace:            'Spasi',
   revealByKey:         'untuk membuka',

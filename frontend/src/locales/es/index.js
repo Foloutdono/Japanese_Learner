@@ -542,12 +542,14 @@ const quiz = {
   // The register a word card expects, where its face is shared (plan 376:
   // 明日 is あした or あす). The keys are content/word_register.py's.
   cardRegister: {
-    neutral: 'Registro neutro',
-    casual: 'Registro coloquial',
-    formal: 'Registro formal',
-    literary: 'Registro literario',
-    humble: 'Registro humilde',
+    neutral: 'Neutro',
+    casual: 'Coloquial',
+    formal: 'Formal',
+    literary: 'Literario',
+    humble: 'Humilde',
   },
+  // What a screen reader says for the pair, whose eye sees one underlined.
+  cardRegisterAsk: name => `Registro pedido: ${name}`,
   // The desk's hint (plan 113): a key cap, then the words after it.
   keySpace:            'Espacio',
   revealByKey:         'para revelar',
