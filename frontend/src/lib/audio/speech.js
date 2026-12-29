@@ -53,7 +53,7 @@ export const VOICE_REV = 'nemo4'
 // And what the voice makes of a line (plan 373): 日本 was said ニッポン
 // under にほん, and a browser keeps that clip for a year. Must equal
 // backend/study/voice_engine.SAID_REV, held by the same test.
-export const SAID_REV = `${VOICE_REV}.yomi1`
+export const SAID_REV = `${VOICE_REV}.yomi2`
 
 /**
  * `url` with the revision of the voice, and of its reading, on it. The exam and dictation players

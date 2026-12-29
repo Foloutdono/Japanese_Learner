@@ -159,6 +159,12 @@ def has_form(text: str) -> bool:
     )
 
 
+def every_form() -> list[tuple[str, str]]:
+    """Every (kanji, kana) of the pool, for a script: 212,000 rows, never
+    for a request."""
+    return _conn().execute("SELECT kanji, kana FROM entries").fetchall()
+
+
 def get_by_id(entry_id: int) -> dict | None:
     row = _conn().execute(
         "SELECT id, seq, kanji, kana, meaning, freq_rank, has_examples FROM entries WHERE id = ?",

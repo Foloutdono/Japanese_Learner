@@ -2825,7 +2825,9 @@ def _tokens(morphemes: list, grammar: list[dict] | None = None) -> list[dict]:
 # 62 (plan 373): the readings UniDic gives out of their sentence are put
 # right over a line's words too (カナダ人 じん, 船便 ふなびん, 種をまく たね,
 # 二十ページ にじゅっ): reading_context.correct_readings.
-LOCAL_REV = 62
+# 63 (plan 376): fifteen more of them (不器用 ぶきよう, 五・七・五 しち, お家 おうち,
+# 年に五分 ぶ, 立ち通した とおし).
+LOCAL_REV = 63
 
 
 def analyze_local(text: str, level: str | None = None, before: str = "", after: str = "") -> dict:
