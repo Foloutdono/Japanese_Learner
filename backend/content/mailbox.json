@@ -2,6 +2,38 @@
   "_doc": "The mailbox's letters (plan 347): what Tsuji tells its learners, newest first or in any order. study/mailbox.py reads and checks it (problems()); tests/test_mailbox.py holds it. A letter says what the app does today, never a promise. kind: update (a feature), event (dated: opens and closes), news. date: the day it is published (a later date waits for its day). Every text in every spoken language.",
   "letters": [
     {
+      "id": "quiz-reasons",
+      "kind": "update",
+      "date": "2026-12-29",
+      "title": {
+        "en": "Each answer says its own reason",
+        "fr": "Chaque réponse dit sa raison",
+        "es": "Cada respuesta dice su razón",
+        "id": "Setiap jawaban punya alasannya"
+      },
+      "lead": {
+        "en": "In the quiz that closes a grammar lesson, the reason now stands right under the answer it is about.",
+        "fr": "Dans le quiz qui termine une leçon de grammaire, l’explication est maintenant juste sous la réponse concernée.",
+        "es": "En el quiz que cierra una lección de gramática, la explicación está ahora justo debajo de la respuesta que explica.",
+        "id": "Dalam kuis penutup pelajaran tata bahasa, penjelasannya kini tepat di bawah jawaban yang dimaksud."
+      },
+      "body": {
+        "en": "Check your answer: the one you chose says why it doesn’t fit, and the right one says why it does. Press the third to read its reason too. Every lesson has it, from N5 to N1.",
+        "fr": "Vérifie ta réponse : celle que tu as choisie dit pourquoi elle ne va pas, et la bonne dit pourquoi elle convient. Appuie sur la troisième pour lire aussi sa raison. Toutes les leçons l’ont, du N5 au N1.",
+        "es": "Comprueba tu respuesta: la que elegiste dice por qué no va, y la correcta dice por qué sí. Presiona la tercera para leer también su razón. Todas las lecciones la tienen, del N5 al N1.",
+        "id": "Periksa jawabanmu: yang kamu pilih menjelaskan kenapa tidak cocok, dan yang benar menjelaskan kenapa cocok. Tekan jawaban ketiga untuk membaca alasannya juga. Semua pelajaran sudah memilikinya, dari N5 sampai N1."
+      },
+      "action": {
+        "to": "/learn/grammar",
+        "label": {
+          "en": "Open Grammar",
+          "fr": "Ouvrir Grammaire",
+          "es": "Abrir Gramática",
+          "id": "Buka Tata bahasa"
+        }
+      }
+    },
+    {
       "id": "offline",
       "kind": "update",
       "date": "2026-12-28",

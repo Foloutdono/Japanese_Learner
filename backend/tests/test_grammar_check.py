@@ -5,10 +5,11 @@ entry crafted to break it, so the gate cannot quietly stop checking
 something (plan 087).
 """
 import unittest
+from unittest.mock import patch
 
 from content.grammar_points_data import GRAMMAR_POINTS_BY_LEVEL, RICH_LEVELS
 from study import grammar_check
-from study.grammar_check import check_entry, problems, report
+from study.grammar_check import _reason_problems, check_entry, problems, report
 from study.grammar_examples import _as_written, furigana_by_pattern, pattern_furigana, written_furigana
 
 
@@ -374,7 +375,7 @@ class _TourCase(unittest.TestCase):
 
     def _problems(self, **over):
         # The quiz first, so a path into it ("quiz.1.jp") has one to reach.
-        entry = _good(tour=_tour(**{"quiz": _quiz(), **over}))
+        entry = _good(tour=_tour(**{"quiz": _reasoned(), **over}))
         return check_entry("N5", entry, _catalogue("N5", entry))
 
     def _says(self, fragment, **over):
@@ -489,6 +490,18 @@ def _quiz() -> list[dict]:
     ]
 
 
+def _reasoned() -> list[dict]:
+    """The same quiz with each answer's own reason (plan 375), which N5
+    has to write."""
+    reasons = [
+        [("It asks the listener to come.", "Cela demande de venir."), ("Whether would need か.", "Savoir si demanderait か."), ("Not to come would be ないでください.", "Ne pas venir serait ないでください.")],
+        [("The て-form, then ください.", "La forme en て, puis ください."), ("ました tells; it asks nothing.", "ました raconte ; il ne demande rien."), ("ないで asks them not to speak.", "ないで demande de ne pas parler.")],
+        [("この is near you.", "この est près de toi."), ("あの is another book.", "あの est un autre livre."), ("ないで asks them not to look.", "ないで demande de ne pas regarder.")],
+        [("そば is near.", "そば veut dire près."), ("Far would be とおい.", "Loin serait とおい."), ("まど is a window.", "まど est une fenêtre.")],
+    ]
+    return [dict(q, reasons=[{"en": en, "fr": fr} for en, fr in rs]) for q, rs in zip(_quiz(), reasons, strict=True)]
+
+
 class QuizRuleTests(_TourCase):
     def test_the_canvas_quiz_is_clean(self) -> None:
         self.assertEqual(self._problems(), [])
@@ -550,8 +563,23 @@ class QuizRuleTests(_TourCase):
         self._says("a question is put twice", **{"quiz.3.ask": _quiz()[0]["ask"]})
         self._says("a question is put twice", **{"quiz.0.ask": _tour()["twists"][0]["ask"]})
         # The generic line of a form is the form's own; two of them are fine.
-        two = [dict(_quiz()[1], jp="ここで＿＿＿。", choices=["まってください", "まちました", "またないでください"]), _quiz()[1]]
-        self.assertEqual(self._problems(quiz=[_quiz()[0], two[1], _quiz()[2], two[0]]), [])
+        two = [dict(_reasoned()[1], jp="ここで＿＿＿。", choices=["まってください", "まちました", "またないでください"]), _reasoned()[1]]
+        self.assertEqual(self._problems(quiz=[_reasoned()[0], two[1], _reasoned()[2], two[0]]), [])
+
+    def test_every_answer_of_a_reasoned_level_says_its_own_reason(self) -> None:
+        # Plan 375: one per choice, short, never named by its place.
+        self._says("tour quiz 0 has no reasons, one per choice", **{"quiz.0.reasons": DROP})
+        self._says("has 2 reasons for 3 choices", **{"quiz.0.reasons": _reasoned()[0]["reasons"][:2]})
+        self._says("reasons repeat (en)", **{"quiz.0.reasons.1.en": "It asks the listener to come."})
+        self._says("tour quiz 0 reason 1", **{"quiz.0.reasons.1.en": "Whether would need か. " * 6})
+        self._says("names a choice by its place", **{"quiz.0.reasons.1.en": "The second answer needs か."})
+        self._says("names a choice by its place", **{"quiz.0.reasons.1.fr": "La deuxième réponse demanderait か."})
+
+    def test_a_level_not_reasoned_yet_may_leave_them_out(self) -> None:
+        q = dict(_quiz()[0])
+        with patch("study.grammar_check.REASONED", frozenset({"N5"})):
+            self.assertEqual(_reason_problems("q", "N3", q, True), [])
+            self.assertEqual(_reason_problems("q", "N5", q, True), ["q has no reasons, one per choice"])
 
     def test_a_tour_without_a_quiz_fails_the_gate(self) -> None:
         # A tour without a quiz is the half-written shape the catalogue was

@@ -178,7 +178,15 @@ export function tourAsk(point, at) {
       sentence: q.kind === 'use' ? said(right) : filled(q, right),
       translation: q.tr,
       answer: said(q.choices[at.quizPick]),
-      review: lines([q.ask, q.kind === 'meaning' ? said(right) : null, plain(q.why)]),
+      // What the screen said: each answer's own reason (plan 375), or the
+      // one line for all of them.
+      review: lines([
+        q.ask,
+        q.kind === 'meaning' ? said(right) : null,
+        ...(right?.why
+          ? [right, q.choices[at.quizPick]].filter((c, i, all) => c?.why && all.indexOf(c) === i).map(c => `${said(c)}: ${plain(c.why)}`)
+          : [plain(q.why)]),
+      ]),
     }
     open = Boolean(at.quizDone)
   }

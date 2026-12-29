@@ -3,6 +3,7 @@ import { gapForm, holeText, askWords, askContext, askHistory, askResetsAt, askTa
 import fr from '../locales/fr/index.js'
 import en from '../locales/en/index.js'
 import tours from '../testing/grammarTour.json'
+import reasoned from '../testing/tourReasons.json'
 
 describe('what a question carries (plan 131)', () => {
   it('reads the breakdown as words with their readings and meanings', () => {
@@ -111,6 +112,19 @@ describe('the tour’s asking (plan 204)', () => {
       expect(a.context.sentence).not.toContain('＿')
       expect(tourAsk(POINT, { stop: 'quiz', qi, quizDone: false }).open).toBe(false)
     })
+  })
+
+  it('hands the tutor the reasons the screen said (plan 375)', () => {
+    const q = reasoned.quiz[0]
+    const right = q.choices.find(c => c.correct)
+    const wrong = q.choices.findIndex(c => !c.correct)
+    const review = pick => tourAsk({ ...POINT, tour: reasoned }, { stop: 'quiz', qi: 0, quizPick: pick, quizDone: true }).context.review
+    expect(review(wrong)).toContain(right.why)
+    expect(review(wrong)).toContain(q.choices[wrong].why)
+    expect(review(wrong)).not.toContain(q.why)
+    const other = q.choices.findIndex((c, i) => !c.correct && i !== wrong)
+    expect(review(wrong)).not.toContain(q.choices[other].why)
+    expect(review(q.choices.indexOf(right)).split(right.why)).toHaveLength(2)
   })
 
   it('keeps two points’ threads apart', () => {

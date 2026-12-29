@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import { sessionKey } from './hooks/useCardSession'
 import tours from './testing/grammarTour.json'
+import reasoned from './testing/tourReasons.json'
 import './index.css'
 
 // ── 発見 on a phone, in the day's queue (plan 187b) ─────────────
@@ -313,4 +314,47 @@ describe('the tour in the day’s queue, on a phone', () => {
     }
     expect(tour().dataset.stop).toBe('quiz')
   }, 20000)
+
+  // Plan 375: checked, both reasons stand between the head and the gate,
+  // and the third answer opens under a thumb.
+  it('says a missed question’s two reasons over the gate', async () => {
+    const tour = { ...reasoned, twists: [], scene: null }
+    const screen = await mount([card({
+      card_id: 'grammar_N5_ない形 〜ない', raw_id: 'grammar_N5_ない形 〜ない', grammar: 'ない形 〜ない',
+      lesson: { ...LESSON, examples: tour.look, tour },
+    })])
+    await settle()
+    const root = () => screen.container.querySelector('.tour')
+    const gate = () => root().querySelector('.tour__foot .btn-depart')
+    gate().click()
+    await settle(150)
+    root().querySelector(`[data-guess="${tour.guesses.findIndex(g => g.correct)}"]`).click()
+    await settle(150)
+    for (let i = 0; i < 4 && root().dataset.stop !== 'quiz'; i++) {
+      gate().click()
+      await settle(150)
+    }
+    expect(root().dataset.stop).toBe('quiz')
+    for (const q of tour.quiz) {
+      root().querySelector(`[data-choice="${q.choices.findIndex(c => !c.correct)}"]`).click()
+      await settle(100)
+      gate().click()
+      await settle(150)
+      const said = [...root().querySelectorAll('.tour-guess--says')]
+      expect(said).toHaveLength(2)
+      for (const tile of said) {
+        expect(tile.getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
+        expect(tile.getBoundingClientRect().bottom).toBeLessThanOrEqual(gate().getBoundingClientRect().top)
+      }
+      const fold = root().querySelector('[aria-expanded="false"]')
+      expect(fold.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+      fold.click()
+      await settle(100)
+      expect(root().querySelectorAll('.tour-guess--says')).toHaveLength(3)
+      expect(fold.getBoundingClientRect().bottom).toBeLessThanOrEqual(gate().getBoundingClientRect().top)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+      gate().click()
+      await settle(150)
+    }
+  }, 30000)
 })

@@ -203,6 +203,22 @@ describe('the answers that wait', () => {
     expect(parkedPairs()).toEqual([])
   })
 
+  // localStorage hands its items back in no order of ours, and two things
+  // can be kept within the same millisecond: a game's two figures were sent
+  // the later one first.
+  it('go in the order they were given, two in one millisecond too', async () => {
+    const given = ['a', 'b', 'c', 'd', 'e']
+    given.forEach(id => park('aiko', PATH, body(id)))
+    const backwards = [...disk].reverse()
+    disk.clear()
+    backwards.forEach(([k, v]) => disk.set(k, v))
+    expect(parkedPairs().map(e => e.card_id)).toEqual(given)
+    // One the server failed on is written again, and keeps its place.
+    apiFetch.mockResolvedValueOnce({ status: 500 }).mockResolvedValue({ status: 502 })
+    await flushOutbox(AIKO)
+    expect(parkedPairs().map(e => e.card_id)).toEqual(given)
+  })
+
   it('do not wait for ever behind one the server fails on', async () => {
     await offline(AIKO, ['bad'])
     apiFetch.mockResolvedValue({ status: 500 })

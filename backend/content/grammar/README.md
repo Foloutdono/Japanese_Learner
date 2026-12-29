@@ -118,7 +118,8 @@ asks (plan 189), the scene, and the closing quiz (plan 196):
      "jp": "…。",                             // shown with NO translation
      "tr": {"en": "…", "fr": "…"},            // its translation, shown once the question is answered
      "choices": [{"en": "…", "fr": "…"}, …],  // three readings, the RIGHT ONE FIRST
-     "why": {"en": "…", "fr": "…"}},
+     "why": {"en": "…", "fr": "…"},
+     "reasons": [{"en": "…", "fr": "…", "es": "…", "id": "…"}, …]},  // one per choice, in their order (plan 375), on any kind
     {"kind": "form",                          // build the form
      "ask": {"en": "…", "fr": "…"},           // what is asked: "Which form completes it?", or more exactly
      "jp": "きのうは学校に＿＿＿。",             // ONE blank, ＿＿＿ (study/grammar_examples.BLANK), over the form
@@ -196,6 +197,23 @@ does it say?". Neither tests anything, and a learner said so. So:
   "what does it say?" alone where the choices are only its translations
   (see the point's twists for the notions it already asks); an `ask` is
   never the question the twists or another question put.
+
+- **Each answer has its own reason** (plan 375, a learner's ask). The `why`
+  is one paragraph about three answers, and a learner who took the second
+  had to find their own in it. `reasons`, on a question of any kind, says
+  one line per choice, in the choices' order: why the right one is right,
+  why each wrong one is not. Checked, the screen puts the right one's and
+  the one taken's under them, and opens the third on a press. A reason is
+  read under its own answer and alone, so it never leans on another
+  reason, never names an answer by its place (they are shuffled), and
+  holds in 100 characters (`MAX_REASON_CHARS`), two or three lines on a
+  phone. It says what the piece does ("ました is past: it is done
+  already") and, for a reading, what would have said it ("« Not yet »
+  would be まだ"). The level's kanji hold here too, by hand: write a word
+  above it in kana. Levels in `grammar_check.REASONED` (N5 to N1) must have them
+  on every question, in every spoken language; elsewhere the question says
+  its `why`. Every question keeps its `why`: the carousels read it, and a
+  derived question has nothing else.
 
 Where a rival's lesson has contrast sentences, up to two more questions
 are derived for the point (the rival's own contrast sentence with the

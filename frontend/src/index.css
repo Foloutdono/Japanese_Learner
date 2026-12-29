@@ -29400,6 +29400,28 @@ button.brd-stn { cursor: pointer; }
 .tour-verdict .tour-said__mark { width: 24px; height: 24px; }
 .tour-verdict--ok .tour-said__mark { color: var(--success); }
 .tour-guesses--row .tour-guess__text--ja { font-size: var(--fs-title); }
+/* Each answer's reason under it (plan 375, the owner's pick A of the
+   canvas "Tsuji — one reason per answer"): a column of tiles, the reason
+   in the answer's own column, the mark or the fold at the first line's
+   end. Checked, the card and the tiles draw closer, so that on a phone
+   the reasons stand over the gate. */
+.tour-guess__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.tour-guess__body > .tour-guess__text { flex: none; }
+.tour-guess__why { font-weight: 400; line-height: 1.45; color: var(--text-primary); text-wrap: pretty; }
+/* Brought into view (Choices), it stops over the sticky foot: the gate's
+   66px, its line and their room. */
+.tour-guess--says {
+  align-items: flex-start;
+  padding-block: var(--sp-3);
+  scroll-margin-block-end: calc(var(--dock-bottom, 0px) + 66px + 2 * var(--sp-8));
+}
+.tour-guess--says .tour-guess__text { display: flex; align-items: center; min-height: 32px; }
+.tour-guess--says > .tour-said__mark { margin-top: var(--sp-1); }
+.tour-guess__fold { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--text-secondary); }
+.tour-guess--says > .tour-guess__fold { margin-top: var(--sp-1); }
+.tour-guesses--said { gap: var(--sp-2); }
+.tour-leaf:has(+ .tour-guesses--said) > .tour-leaf__mid { padding-block: var(--sp-5); }
+.tour-verdict--no { color: color-mix(in srgb, var(--rating-wrong) 70%, var(--text-primary)); }
 /* The scene's place, as the station's plate: its name over its caption
    on the 駅名標's white in either theme, the line's edge under it. */
 .tour-plate {
@@ -48337,7 +48359,9 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
      run's foot (RunFoot). */
   .tour--desk .tour-guesses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tour--desk .tour-guesses--row { grid-template-columns: repeat(var(--tour-cols, 2), minmax(0, 1fr)); }
+  .tour--desk .tour-guesses--why,
   .tour--desk[data-stop="scene"] .tour-guesses { grid-template-columns: minmax(0, 1fr); }
+  .tour--desk .tour-guess--says { scroll-margin-block-end: var(--sp-2); }
   /* The stop is printed on the page: no sheet of its own on the paper. */
   .tour--desk .tour-leaf {
     border: 0;
@@ -48446,6 +48470,14 @@ button.pvp-console__end { padding: 0; border: 0; background: none; font: inherit
   @media (max-height: 799px) {
     .tour-ledger__pattern { font-size: var(--fs-heading); }
     .tour-ledger__line { padding-block: var(--sp-3); }
+    /* Checked, a question draws in so that the reasons of the one taken
+       and of the right one stand in the page together (plan 375). */
+    .tour--desk .tour-leaf:has(+ .tour-guesses--said) > .tour-leaf__mid { padding-block: var(--sp-2); }
+    .tour--desk .tour-leaf:has(+ .tour-guesses--said) > .tour-leaf__mid .dict-ex { gap: var(--sp-1); }
+    .tour--desk .tour-leaf:has(+ .tour-guesses--said) > .tour-leaf__mid .dict-ex__jp { font-size: var(--fs-title); }
+    .tour--desk .tour-guesses--said { gap: var(--sp-1); }
+    .tour--desk .tour-guesses--said .tour-guess { min-height: 0; padding-block: var(--sp-1); }
+    .tour--desk .tour-guesses--said .tour-guess__body { gap: 0; }
   }
 }
 /* 終着 — the day cleared on the desk (plan 191): the ceremony in the

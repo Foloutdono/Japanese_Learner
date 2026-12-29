@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { LangProvider } from './LangContext'
 import tours from './testing/grammarTour.json'
+import reasoned from './testing/tourReasons.json'
 import './index.css'
 
 // ── 発見 on the short desk (plans 187f, 169) ─────────────────────
@@ -136,4 +137,39 @@ describe('the tour on the short desk', () => {
     expect(stop()).toBe('quiz')
     within(gate())
   }, 20000)
+
+  // Plan 375: a question checked draws in, so the reason of the one taken
+  // and of the right one are both on the page.
+  it('shows both reasons of a missed question over the foot', async () => {
+    const tour = { ...reasoned, twists: [], scene: null }
+    let batch = 0
+    apiJson.mockImplementation(async url => (!String(url).startsWith('/api/today/cards') ? {}
+      : { cards: batch++ ? [] : [{ ...CARD, lesson: { ...CARD.lesson, examples: tour.look, tour } }] }))
+    await mount()
+    await settle(400)
+    key('Enter')
+    await settle()
+    key(String(tour.guesses.findIndex(g => g.correct) + 1))
+    await settle()
+    for (let i = 0; i < 4 && stop() !== 'quiz'; i++) {
+      key('Enter')
+      await settle()
+    }
+    expect(stop()).toBe('quiz')
+    for (const q of tour.quiz) {
+      key(String(q.choices.findIndex(c => !c.correct) + 1))
+      await settle(150)
+      key('Enter')
+      await settle(150)
+      const said = $$('.tour-guess--says')
+      expect(said).toHaveLength(2)
+      for (const tile of said) {
+        const box = tile.getBoundingClientRect()
+        expect(box.top).toBeGreaterThanOrEqual(0)
+        expect(box.bottom).toBeLessThanOrEqual($('.desk-run__foot .btn-depart').getBoundingClientRect().top + 1)
+      }
+      key('Enter')
+      await settle(150)
+    }
+  }, 30000)
 })

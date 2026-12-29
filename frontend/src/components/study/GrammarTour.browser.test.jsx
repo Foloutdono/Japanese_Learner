@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { LangProvider } from '../../LangContext'
 import tours from '../../testing/grammarTour.json'
+import reasoned from '../../testing/tourReasons.json'
 import '../../index.css'
 
 // ── 発見 — the tour before a never-met point (plan 187b) ─────────
@@ -525,5 +526,72 @@ describe('the quiz', () => {
       expect(rows[i].querySelector('.tour-recap__fix').textContent).toBe(taken.text ?? taken.jp)
     }
     expect(screen.container.querySelector('.tour-score__right').textContent).toBe('0')
+  })
+})
+
+// ── Plan 375: one reason per answer ───────────────────────────────
+// Checked, the right answer and the one taken say their own reason under
+// them; any other keeps its own folded until it is asked for.
+describe('the reasons of a quiz question', () => {
+  const Q = reasoned.quiz[0]
+  const ok = Q.choices.findIndex(c => c.correct)
+  const [no, other] = Q.choices.map((c, i) => i).filter(i => i !== ok)
+  const flat = text => text.replace(/\s+/g, ' ')
+
+  async function answer(pick) {
+    const screen = await render(
+      <LangProvider>
+        <GrammarTour point={{ ...NAI_POINT, tour: reasoned }} onBoard={vi.fn()} onLesson={vi.fn()} startAt="quiz" />
+      </LangProvider>
+    )
+    await settle()
+    const root = () => screen.container.querySelector('.tour')
+    const gate = () => root().querySelector('.tour__foot .btn-depart')
+    const tile = i => root().querySelector(`[data-choice="${i}"]`)
+    const why = i => tile(i).querySelector('.tour-guess__why')
+    // Nothing is said before it is checked, and the tiles stand in a column.
+    expect(root().querySelector('.tour-guess__why')).toBeNull()
+    expect(root().querySelector('.tour-guesses--row')).toBeNull()
+    tile(pick).click()
+    await settle()
+    expect(root().querySelector('.tour-guess__why')).toBeNull()
+    gate().click()
+    await settle()
+    return { root, gate, tile, why }
+  }
+
+  it('says why the one taken is wrong and why the right one is right, each under itself', async () => {
+    const { root, tile, why } = await answer(no)
+    expect(flat(why(no).textContent)).toBe(flat(Q.choices[no].why))
+    expect(flat(why(ok).textContent)).toBe(flat(Q.choices[ok].why))
+    // The verdict at the card's head, and no paragraph for all three.
+    expect(root().querySelector('.tour-verdict--no')).toBeTruthy()
+    expect(root().querySelector('.tour-said')).toBeNull()
+    // The third is folded, and opens and shuts on a press.
+    expect(why(other)).toBeNull()
+    expect(tile(other).getAttribute('aria-expanded')).toBe('false')
+    tile(other).click()
+    await settle()
+    expect(flat(why(other).textContent)).toBe(flat(Q.choices[other].why))
+    expect(tile(other).getAttribute('aria-expanded')).toBe('true')
+    tile(other).click()
+    await settle()
+    expect(why(other)).toBeNull()
+    // The answer itself is given: neither tile can be pressed again.
+    expect(tile(no).disabled && tile(ok).disabled).toBe(true)
+  })
+
+  it('says the right one’s alone after a right answer, and forgets what was opened at the next question', async () => {
+    const { root, gate, tile, why } = await answer(ok)
+    expect(why(ok)).toBeTruthy()
+    expect(root().querySelector('.tour-verdict--ok')).toBeTruthy()
+    expect(root().querySelectorAll('[aria-expanded="false"]')).toHaveLength(2)
+    tile(no).click()
+    await settle()
+    expect(root().querySelectorAll('.tour-guess__why')).toHaveLength(2)
+    gate().click()
+    await settle()
+    expect(root().querySelector('.tour-guess__why')).toBeNull()
+    expect(root().querySelector('[aria-expanded]')).toBeNull()
   })
 })

@@ -3,7 +3,7 @@ import { useLang } from '../../LangContext'
 import { track } from '../../lib/track'
 import { playClick, playUi, speakLine, stopSpeaking } from '../../lib/audio'
 import { GateButton } from '../ui/GateButton'
-import { CheckIcon, SpeakerIcon } from '../ui/Icons'
+import { CheckIcon, ChevronIcon, SpeakerIcon } from '../ui/Icons'
 import { ExampleSentence } from '../dictionary/ExampleSentence'
 import { LessonInline } from './GrammarLesson'
 import { FuriganaParts } from './Readings'
@@ -71,14 +71,31 @@ const SHORT = { ja: 6, text: 10 }
 /** Choices that are checked once: the pick in gold, then the right one
     ringed and a wrong pick crossed, the why said under them. Where every
     one is short they stand in a row, four as two by two (plan 206).
-    The conversation platform's replies are the same tiles (plan 217). */
+    The conversation platform's replies are the same tiles (plan 217).
+
+    Where the choices carry a `why` of their own (plan 375, a learner's
+    ask), each reason is said under the answer it is about: checked, the
+    right one and the one taken say theirs, and any other opens on a
+    press. Such choices are a column from the start, short or not, so
+    nothing moves from under the finger when they are checked. */
 export function Choices({ items, pick, done, onPick, label, ja = false }) {
   const { t } = useLang()
+  const [opened, setOpened] = useState([])
   const trapLabel = t.tourTrap
-  const row = items.every(c => [...(ja ? c.jp ?? '' : c.text ?? '')].length <= (ja ? SHORT.ja : SHORT.text))
+  const reasoned = items.some(c => c.why)
+  const list = useRef(null)
+  // Checked, the lower of the reasons said is brought into view where the
+  // question is taller than its page (a short window, a long reply).
+  useEffect(() => {
+    if (!done || !reasoned) return
+    const said = list.current?.querySelectorAll('.tour-guess--says')
+    said?.[said.length - 1]?.scrollIntoView({ block: 'nearest' })
+  }, [done, reasoned])
+  const row = !reasoned && items.every(c => [...(ja ? c.jp ?? '' : c.text ?? '')].length <= (ja ? SHORT.ja : SHORT.text))
   return (
     <div
-      className={`tour-guesses${row ? ' tour-guesses--row' : ''}`}
+      ref={list}
+      className={`tour-guesses${row ? ' tour-guesses--row' : ''}${reasoned ? ' tour-guesses--why' : ''}${reasoned && done ? ' tour-guesses--said' : ''}`}
       style={row ? { '--tour-cols': items.length === 4 ? 2 : items.length } : undefined}
       role="radiogroup"
       aria-label={label}
@@ -87,23 +104,43 @@ export function Choices({ items, pick, done, onPick, label, ja = false }) {
         const ok = done && c.correct
         const no = done && pick === i && !c.correct
         const state = ok ? 'ok' : no ? 'no' : pick === i ? 'sel' : 'idle'
+        const folds = done && Boolean(c.why) && !ok && !no
+        const open = opened.includes(i)
+        const says = done && c.why && (!folds || open)
+        const text = ja
+          ? <span className="tour-guess__text tour-guess__text--ja" lang="ja">{c.jp}</span>
+          : <span className="tour-guess__text">{c.text}</span>
+        const kind = folds ? { 'aria-expanded': open } : { role: 'radio', 'aria-checked': pick === i }
         return (
           <button
             key={i}
             type="button"
-            role="radio"
-            aria-checked={pick === i}
-            className={`tour-guess tour-guess--${state}`}
-            disabled={done}
-            onClick={() => { playClick(); onPick(i) }}
+            {...kind}
+            className={`tour-guess tour-guess--${state}${says ? ' tour-guess--says' : ''}`}
+            disabled={done && !folds}
+            onClick={e => {
+              playClick()
+              if (folds) {
+                const tile = e.currentTarget
+                setOpened(o => (open ? o.filter(x => x !== i) : [...o, i]))
+                if (!open) requestAnimationFrame(() => tile.scrollIntoView({ block: 'nearest' }))
+              }
+              else onPick(i)
+            }}
             data-choice={i}
           >
             <span className="tour-guess__key" aria-hidden="true">{i + 1}</span>
-            {ja
-              ? <span className="tour-guess__text tour-guess__text--ja" lang="ja">{c.jp}</span>
-              : <span className="tour-guess__text">{c.text}</span>}
+            {reasoned
+              ? (
+                <span className="tour-guess__body">
+                  {text}
+                  {says && <span className="tour-guess__why"><LessonInline text={c.why} /></span>}
+                </span>
+              )
+              : text}
             {done && c.trap && <span className="tour-trap">{trapLabel}</span>}
             {(ok || no) && <Mark kind={ok ? 'ok' : 'no'} />}
+            {folds && <span className="tour-guess__fold" aria-hidden="true"><ChevronIcon direction={open ? 'up' : 'down'} size={18} /></span>}
           </button>
         )
       })}
@@ -454,11 +491,15 @@ function Scene({ scene, phase, pick, done, onPick }) {
     what it says), the meaning (a sentence read with no translation under
     it until it is answered), the form (a sentence blanked over the form,
     what it says printed under it as the thing to say) and the reply
-    (a situation, three Japanese lines). */
+    (a situation, three Japanese lines).
+    Where each choice carries its reason (plan 375) the choices say them,
+    and the card says only whether it was right, at its head: the reasons
+    need the room its foot took. */
 function QuizQuestion({ q, n, total, pick, done, onPick }) {
   const { t } = useLang()
   const picked = pick != null ? q.choices[pick] : null
   const right = q.choices.find(c => c.correct)
+  const reasoned = q.choices.some(c => c.why)
   let ask = q.ask
   let body = null
   let items = q.choices
@@ -493,20 +534,28 @@ function QuizQuestion({ q, n, total, pick, done, onPick }) {
     <>
       <div className="tour-leaf">
         <header className="tour-leaf__head">
-          <p className="tour__notion">
-            <span className="tour__notion-head">{t.tourQuizKinds[q.kind]}</span>
-            <span className="tour__notion-count">{t.tourQuizCount(n + 1, total)}</span>
-          </p>
+          {done && reasoned
+            ? (
+              <p className={`tour-verdict tour-verdict--${picked?.correct ? 'ok' : 'no'}`} role="status">
+                <Mark kind={picked?.correct ? 'ok' : 'no'} />{picked?.correct ? t.tourRight : t.tourNotQuite}
+              </p>
+            )
+            : (
+              <p className="tour__notion">
+                <span className="tour__notion-head">{t.tourQuizKinds[q.kind]}</span>
+                <span className="tour__notion-count">{t.tourQuizCount(n + 1, total)}</span>
+              </p>
+            )}
           {body && question}
         </header>
         {body ?? <div className="tour-leaf__mid tour-leaf__mid--spec">{question}</div>}
-        {done && (
+        {done && !reasoned && (
           <Said kind={picked?.correct ? 'ok' : 'no'} head={picked?.correct ? t.tourRight : t.tourNotQuite}>
             {q.why && <p className="tour-said__line"><LessonInline text={q.why} /></p>}
           </Said>
         )}
       </div>
-      <Choices items={items} pick={pick} done={done} onPick={onPick} label={ask} ja={ja} />
+      <Choices key={n} items={items} pick={pick} done={done} onPick={onPick} label={ask} ja={ja} />
     </>
   )
 }

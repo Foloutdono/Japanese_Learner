@@ -12,10 +12,12 @@ from content.grammar_points_data import (
     GRAMMAR_POINTS_BY_LEVEL, LEVELS, find, gloss, grammar_to_id, localise,
 )
 from core.db import db_conn
+from translations import SPOKEN as LANGS
+from study.grammar_check import REASONED
 from study.grammar_detect import hits
 from study.grammar_examples import BLANK
 from study.grammar_tour import (
-    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, _unnamed, lit_spans, tour_payload,
+    GUESS_COUNT, LOOK_COUNT, MIN_LIT, TOUR_REV, _tour, _unnamed, lit_spans, tour_payload,
 )
 
 # The points no example of which the detector or the stems can light,
@@ -166,6 +168,41 @@ def test_a_point_with_no_rival_gets_no_tour(monkeypatch):
     # Past the cache rather than clearing it: a cleared cache made the
     # file's later sweeps build every tour again, a minute each.
     assert grammar_tour._tour.__wrapped__(level, "〜てください", "fr") is None
+
+
+@pytest.mark.parametrize("level", sorted(REASONED))
+@pytest.mark.parametrize("lang", LANGS)
+def test_each_answer_carries_its_own_reason_through_the_shuffle(lang, level):
+    """Plan 375: the reason follows its answer wherever the seed puts it,
+    in the learner's language; a derived question has the one `why`."""
+    for entry in GRAMMAR_POINTS_BY_LEVEL[level]:
+        tour = tour_payload(level, entry, lang)
+        if tour is None or "tour" not in entry:
+            continue
+        written = iter(entry["tour"]["quiz"])
+        for q in tour["quiz"]:
+            assert q["why"]
+            if q["kind"] == "gap":
+                assert not any("why" in c for c in q["choices"])
+                continue
+            source = next(written)
+            said = {c.get("text") or c["jp"]: c["why"] for c in q["choices"]}
+            texts = [localise(c, lang) if isinstance(c, dict) else c for c in source["choices"]]
+            assert said == {t: r[lang] for t, r in zip(texts, source["reasons"], strict=True)}
+
+
+def test_a_question_without_reasons_is_served_as_it_was(monkeypatch):
+    # Every level may carry them by now: take them off one point, and off
+    # the cache that keeps its tour.
+    level, entry = "N3", next(p for p in GRAMMAR_POINTS_BY_LEVEL["N3"] if p.get("tour"))
+    bare = [{k: v for k, v in q.items() if k != "reasons"} for q in entry["tour"]["quiz"]]
+    monkeypatch.setitem(entry["tour"], "quiz", bare)
+    _tour.cache_clear()
+    try:
+        for q in tour_payload(level, entry, "fr")["quiz"]:
+            assert q["why"] and not any("why" in c for c in q["choices"])
+    finally:
+        _tour.cache_clear()
 
 
 def test_the_id_seeds_the_order():
