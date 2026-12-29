@@ -56,6 +56,10 @@ export function ownOutbox(userId) {
   owner = userId ?? null
 }
 
+// Which came first of two kept within one millisecond, which `at` cannot
+// say: localStorage hands its items back in no order of ours.
+let turn = 0
+
 // The answers being sent now, so a resend does not send them too.
 const inAir = new Set()
 
@@ -75,7 +79,7 @@ function waiting(userId) {
       let kept = null
       try { kept = JSON.parse(localStorage.getItem(item)) } catch { /* not ours to read */ }
       if (kept?.path && kept.body && Number.isFinite(kept.at)) {
-        found.push({ item, key: item.slice(prefix.length), path: kept.path, body: kept.body, at: kept.at, fails: kept.fails })
+        found.push({ item, key: item.slice(prefix.length), path: kept.path, body: kept.body, at: kept.at, n: kept.n, fails: kept.fails })
       } else {
         found.push({ item, at: 0 })   // unreadable: past any age, let go below
       }
@@ -83,14 +87,14 @@ function waiting(userId) {
   } catch {
     // Storage unavailable: nothing was kept, so nothing waits.
   }
-  return found.sort((a, b) => a.at - b.at)
+  return found.sort((a, b) => a.at - b.at || (a.n ?? 0) - (b.n ?? 0))
 }
 
 /** Keep an answer before it is sent. Without storage, or a learner to
  *  keep it for, it is sent all the same, only not kept. */
 export function park(userId, path, body) {
   const key = answerKey()
-  const entry = { item: userId ? `${prefixOf(userId)}${key}` : null, key, path, body, at: Date.now() }
+  const entry = { item: userId ? `${prefixOf(userId)}${key}` : null, key, path, body, at: Date.now(), n: turn += 1 }
   if (!userId) return entry
   owner = userId
   const kept = waiting(userId)
@@ -99,9 +103,9 @@ export function park(userId, path, body) {
   return entry
 }
 
-function keep({ item, path, body, at, fails }) {
+function keep({ item, path, body, at, n, fails }) {
   try {
-    localStorage.setItem(item, JSON.stringify({ path, body, at, fails }))
+    localStorage.setItem(item, JSON.stringify({ path, body, at, n, fails }))
   } catch { /* full, or none: see above */ }
 }
 
