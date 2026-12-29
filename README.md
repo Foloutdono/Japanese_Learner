@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Learn Japanese, from kana to reading real text.</strong><br>
-  Vocabulary, kanji, grammar, reading, listening and mock JLPT exams, from N5 to N1,<br>
+  Vocabulary, kanji, grammar, reading, listening, speaking and mock JLPT exams, from N5 to N1,<br>
   in one app with one daily review queue.
 </p>
 
@@ -50,8 +50,9 @@
 
 ## About
 
-Tsuji is a Japanese-learning app for the web and mobile. It covers the whole
-path from the first kana to the JLPT N1, in English and French.
+Tsuji is a Japanese-learning app for the web, iPhone and Android. It covers the
+whole path from the first kana to the JLPT N1, in English, French, Spanish and
+Indonesian.
 
 I'm learning Japanese myself, at an intermediate level and working towards
 the N3. For a long time that meant juggling several apps. Anki handled
@@ -72,9 +73,9 @@ coding agent.
   cards all feed a single spaced-repetition queue. A day's study is one list,
   not five apps.
 - **Built to read real Japanese.** The Analyzer takes any text you type,
-  photograph or pull from a video's subtitles. It splits the text into words
-  with readings and grammar, marks which words you already know, and opens
-  each word's dictionary entry in one tap.
+  photograph, or take from a video or a song. It splits the text into words
+  with readings and grammar, marks which words you already know, and says what
+  every part of the line does.
 - **A station, not a menu.** 辻 (*tsuji*) means "crossroads". It is a
   *kokuji*, a character invented in Japan, and its five strokes draw the
   intersection it names. The app is designed as a Japanese railway station:
@@ -92,56 +93,75 @@ Tsuji is organised into five tabs.
 
 ### Today
 - **Daily queue:** every review due across every section, in one queue, with
-  the day's share of new cards beside it.
+  the day's share of new cards beside it. You can leave the new cards out for
+  a day, cap the reviews, or spread a backlog over several days.
+- **Missions:** three small goals a day and a few a week, paid in credits
+  and XP.
+- **Offline:** the app keeps the next seven days on the device. Answers given
+  without a connection are sent when it returns.
 
 ### Learn
+- **Basics:** a 14-unit course that opens the N5 with its first rules, words
+  and kanji together.
 - **Kana:** hiragana and katakana, sound by sound. You learn to recognise
   them first, then write them by hand.
 - **Vocabulary:** 8,000 words graded from N5 to N1. Study by level, by
   frequency, by theme, or beyond the syllabus, from written form to meaning
   and back.
-- **Kanji:** 2,212 characters by level, with stroke-order diagrams. Read
+- **Kanji:** 2,383 characters by level, with stroke-order diagrams. Read
   them, then write them from memory. You can also study by radical, one
   family of characters at a time.
-- **Grammar:** 752 points from N5 to N1, each with a written lesson (what it
-  attaches to, what it does, how it differs from its neighbours) and example
-  sentences.
-- **Decks:** your own cards, typed in or imported from a spreadsheet, and
-  scheduled alongside the built-in material.
-- **Library:** decks published by other learners, ready to follow.
+- **Grammar:** 752 points from N5 to N1, each with a guided lesson, a quiz
+  that explains every answer, and exercises that go from choosing the right
+  form to building it yourself.
+- **Decks and library:** your own cards, typed in or imported from a
+  spreadsheet, and decks published by other learners, ready to follow.
 
 ### Practice
 - **Reading:** real sentences pitched at your level, chosen by JLPT level,
   by frequency or from your own cards. Read first, check after.
 - **Comprehension:** short passages followed by questions, the reading half
   of the JLPT rehearsed.
-- **Translation:** put a sentence into Japanese yourself, then compare it
-  with a reference answer and get feedback on yours.
 - **Dictation:** hear a sentence at most twice and write down what was said,
   in romaji.
+- **Translation:** put a sentence into Japanese yourself, then compare it
+  with a reference answer and get your mistakes marked and explained.
+- **Composition:** write a sentence with the grammar point you are given,
+  and have it reviewed.
+- **Conversation:** 111 written scenes. Choose a reply, translate one, or
+  speak freely with an AI partner.
+- **Kanji drill:** one to five kanji, written sixteen times each, on a sheet
+  you can keep and share.
+- **Speaking:** answer against the clock, or repeat a line and see your
+  melody drawn over the app's. Recordings never leave the device.
 - **Mock exams:** full-length, timed practice exams in the JLPT format,
   covering vocabulary, grammar, reading and listening. Scoring is unofficial.
+- **Games and duels:** six solo games (crossword, mystery word, karuta,
+  shiritori, kanji pieces and kanji cross), and two-minute duels against
+  friends or ranked opponents.
 
 ### Dictionary
 - **Dictionary:** look up a kanji, a kana or any of 212,000 words. Each
   entry shows readings, radicals, stroke order, examples, and whether you've
   met it before. Favourites keep the entries you want to come back to.
-- **Analyzer:** paste text, take a photo, or load a video's captions. Tsuji
+- **Analyzer:** paste text, take a photo, or load a video or a song. Tsuji
   splits it sentence by sentence and word by word, shows the grammar each
   sentence uses, and grades it by JLPT level. An AI explanation is available
-  on request.
+  on request, and a shared library holds videos that are ready to study.
 
 ### Profile
-- **Commuter pass:** your XP level, streak and progress, plus a weekly and
-  an all-time leaderboard.
+- **Commuter pass:** your XP level, streak and progress, a weekly or monthly
+  recap to share, and the leaderboards.
 - **Statistics:** how well your cards are holding, week by week; how far
   ahead each card is scheduled; and where you're losing them.
-- **Settings:** your level and daily pace, a four- or six-button rating bar,
-  a light, dark or system theme, and an English or French interface.
+- **Settings:** your level, goal and daily pace, what each card shows, a
+  four- or six-button rating bar, a light, dark or system theme, and one of
+  two styles: Station or Dream lake.
 
-New learners start with a short onboarding. They choose their level or take
-a placement test, pick a daily pace (5, 10 or 20 new cards), and take a
-guided first ride through a flashcard and a reading exercise.
+New learners start with a short onboarding, with no account needed. They pick
+a style, say what they already know or take a placement test, choose a daily
+pace, and take a guided first ride. Progress from Anki, WaniKani or Renshuu
+can be brought over.
 
 ## Content at a glance
 
@@ -151,65 +171,78 @@ All content is organised by JLPT level:
 |---|---:|---:|---:|
 | N5 | 730 | 103 | 103 |
 | N4 | 663 | 144 | 145 |
-| N3 | 1,787 | 366 | 167 |
-| N2 | 1,756 | 367 | 167 |
-| N1 | 3,064 | 1,232 | 170 |
-| **Total** | **8,000** | **2,212** | **752** |
+| N3 | 1,787 | 391 | 167 |
+| N2 | 1,756 | 420 | 167 |
+| N1 | 3,064 | 1,325 | 170 |
+| **Total** | **8,000** | **2,383** | **752** |
 
+- For practice, there are 231 comprehension texts, 111 conversation scenes and
+  200 mock-exam papers (ten for each of the four sections at each level).
 - Every grammar lesson was drafted with AI, then reviewed continually by AI
   agents whose job is to find its errors. Each example sentence is checked
   to contain its pattern and to stay within its level's kanji.
 - The dictionary covers 212,000 JMdict entries and all 13,108 KANJIDIC2
   characters, with 6,702 stroke-order diagrams from KanjiVG.
-- Glosses and the whole interface are available in English and French.
+- The interface, the decks and the grammar lessons are available in English,
+  French, Spanish and Indonesian. In Indonesian, some example sentences and
+  dictionary entries still appear in English.
 
 ## Screenshots
 
-The interface is shown here in French, its first language; it is also
-available in English.
+These show the Dream lake style by day. The Station style and a night version
+of each are a setting away.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/readme/today-phone.png" alt="Today's review queue on a phone" width="240"><br><sub>Today</sub></td>
-    <td align="center"><img src="docs/readme/analyzer-phone.png" alt="The Analyzer breaking down a Japanese sentence" width="240"><br><sub>Analyzer</sub></td>
-    <td align="center"><img src="docs/readme/grammar-phone.png" alt="A grammar lesson on a phone" width="240"><br><sub>Grammar lesson</sub></td>
+    <td align="center"><img src="frontend/public/landing/app/en/aujourdhui-day.webp" alt="Today's review queue on a phone" width="240"><br><sub>Today</sub></td>
+    <td align="center"><img src="frontend/public/landing/app/en/analyseur-day.webp" alt="The Analyzer breaking down a Japanese sentence" width="240"><br><sub>Analyzer</sub></td>
+    <td align="center"><img src="frontend/public/landing/app/en/grammaire-day.webp" alt="A grammar lesson on a phone" width="240"><br><sub>Grammar lesson</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="frontend/public/landing/app/en/conversation-day.webp" alt="A conversation scene in a ramen shop" width="240"><br><sub>Conversation</sub></td>
+    <td align="center"><img src="frontend/public/landing/app/en/pratique-day.webp" alt="A reading exercise, checked" width="240"><br><sub>Reading practice</sub></td>
+    <td align="center"><img src="frontend/public/landing/app/en/jeux-day.webp" alt="A crossword in kana" width="240"><br><sub>Crossword</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="docs/readme/dictionary-desktop.png" alt="A dictionary entry on the desktop layout" width="720"><br><sub>Dictionary, on a computer</sub></p>
-<p align="center"><img src="docs/readme/exam-desktop.png" alt="A mock JLPT exam on the desktop layout" width="720"><br><sub>Mock exam</sub></p>
-<p align="center"><img src="docs/readme/stats-desktop.png" alt="The statistics page on the desktop layout" width="720"><br><sub>Statistics</sub></p>
+<p align="center"><img src="frontend/public/landing/app/en/aujourdhui-desk-day.webp" alt="Today on the desktop layout" width="720"><br><sub>Today, on a computer</sub></p>
+<p align="center"><img src="frontend/public/landing/app/en/kanji-desk-day.webp" alt="A kanji card on the desktop layout" width="720"><br><sub>A kanji card</sub></p>
+<p align="center"><img src="frontend/public/landing/app/en/examen-desk-day.webp" alt="A mock JLPT exam on the desktop layout" width="720"><br><sub>Mock exam</sub></p>
 
 ## Try it
 
-- **On the web:** open **[tsuji.app](https://tsuji.app)**
-  in any modern browser and create an account with an email address and
-  password, or with Google.
-- **Install it:** Tsuji is a Progressive Web App, so it installs like a
-  native app and opens full-screen.
-  - In Chrome or on Android, choose *Install app*.
-  - On iPhone or iPad in Safari, tap *Share → Add to Home Screen*.
+- **On the web:** open **[tsuji.app](https://tsuji.app)** in any modern
+  browser and start without an account. To keep your progress, sign up with
+  an email address and password, or with Google.
+- **On iPhone and Android:** get it from the
+  [App Store](https://apps.apple.com/app/tsuji-learn-japanese/id6830429417)
+  or [Google Play](https://play.google.com/store/apps/details?id=app.tsuji).
+- **As a web app:** Tsuji is also a Progressive Web App, which installs from
+  the browser and opens full-screen.
 - **Phone or computer:** Tsuji is designed for phones first. At 1100 px and
   wider it switches to a desktop layout with a side rail and two-column
   screens.
-- **Native apps:** Android and iOS builds, packaged with Capacitor, are in
-  preparation.
-- **Languages:** the interface and the glosses are in English and French.
 
 ## Free during early access
 
-Tsuji is free to use during early access.
+Tsuji is free to use during early access, and nothing is on sale yet.
 
-A paid plan, the **Pass** (定期券, "commuter pass"), is built into the app but
-not on sale yet. When it launches, the free tier and the Pass are planned to
-split as follows. The limits may change before launch.
+Two paid plans, **Pro** and **Max**, are built into the app for later. Every
+feature is open on every plan: a plan changes how much you can do in a day,
+not what you can do. The limits below may change before launch, and credit
+limits are not enforced until then.
 
-| | Free | Pass |
-|---|---|---|
-| Reviews | 200 credits on sign-up, then 30 more a day (up to 50); one credit per review. Kana are always free. | Unlimited |
-| Your own decks | 7 | 100 |
-| Your own cards | 200 | 10,000 |
-| Practice modes (reading, comprehension, translation, dictation, mock exams) and the Analyzer | Not included | Included |
+| | Free | Pro | Max |
+|---|---|---|---|
+| Daily credits | 90 (up to 120 held) | 180 (up to 250 held) | Unlimited |
+| A new card | 1 credit | 1 credit | Free |
+| A review | 1 credit; kana are free | Free | Free |
+| A practice exercise | 1 or 2 credits | 1 or 2 credits | Free |
+| Your own decks | 7 | 100 | 100 |
+| Your own cards | 200 | 10,000 | 10,000 |
+
+Finishing the guided first ride adds 200 credits. AI features, such as
+reviews and explanations, also have a daily allowance that grows with the plan.
 
 ## How it was built
 
@@ -219,7 +252,7 @@ and the priorities, reviewed the work, and tested it every day. The code
 itself was written by **[Claude Code](https://claude.com/claude-code)**,
 Anthropic's coding agent. I did not write it by hand.
 
-Since spring 2026 that has produced 120 numbered plans and more than 160
+Since spring 2026 that has produced more than 370 numbered plans and 680
 merged pull requests. The work is organised around four habits:
 
 1. **Written plans, shipped in waves.** Every piece of work starts as a
@@ -237,15 +270,15 @@ merged pull requests. The work is organised around four habits:
    - [`CLAUDE.md`](CLAUDE.md): how to work in this repository;
    - [`DESIGN.md`](DESIGN.md): the visual language;
    - [`CONTEXT.md`](CONTEXT.md): the shared vocabulary;
-   - 18 [architecture decision records](docs/adr/).
+   - 24 [architecture decision records](docs/adr/).
 
-   Continuous integration enforces them: more than 300 test files, linters,
+   Continuous integration enforces them: more than 800 test files, linters,
    and design guards that fail the build when a font size, a spacing value
    or a colour escapes the design's token scale.
 
 An agent also checks the content. Twice a week, a scheduled Claude Code
-session takes one slice of what Tsuji teaches (grammar points, vocabulary or
-example sentences) and tries to disprove it against reference sources. It
+session takes one slice of what Tsuji teaches (grammar points, vocabulary,
+example sentences or conversations) and tries to disprove it against reference sources. It
 files its findings as a single GitHub issue and never edits the content
 itself: a wrong correction that arrives with a citation is worse than the
 original error. The method is in
@@ -270,13 +303,15 @@ original error. The method is in
 - **Controlled AI costs.** Every model call goes through one client, which:
   - falls back across providers (Gemini, then OpenAI, then OpenRouter);
   - records the tokens each call uses;
-  - keeps a shared pool, so an expensive exercise is generated once and
-    served to many learners;
-  - applies daily limits per learner.
+  - applies daily limits per learner, and gives the use back when a call
+    fails without being billed.
+
+  Exam papers and comprehension texts are written ahead of time and shared,
+  so no learner's request waits for one to be generated.
 
 ### Japanese language processing
 - **A custom spaced-repetition scheduler.** Cards step through learning
-  intervals from 3 minutes to a day. After that, each card's own difficulty
+  intervals from 90 seconds to a day. After that, each card's own difficulty
   sets its intervals. Progress is tracked per card and per study mode.
 - **Two-tier sentence analysis.**
   - The local tier is instant, free, and works without any AI provider:
@@ -289,28 +324,28 @@ original error. The method is in
   passive, causative, potential, volitional, 〜てみる and 〜すぎる are
   detected from the tokenizer's conjugation fields rather than by matching
   characters.
-- **OCR in the browser first.** Photos are read on the device with
-  Tesseract.js, so the image stays on the phone. A vision model is called
-  only in three cases: Tesseract's confidence is low, the result is mostly
-  not Japanese, or the learner asks for another attempt. The recognised text
-  is always shown for editing before analysis
-  ([ADR 0004](docs/adr/0004-ocr-runs-client-first.md)).
-- **Generated text that respects your level.**
-  - A comprehension passage is written around grammar points and words
-    drawn from the chosen level, so it doesn't reuse the same three every
-    time.
-  - Every passage is measured before it is served. Vocabulary above the
-    level is capped at one word in twenty, or the text is rejected.
+- **Photos cropped first, read second.** The learner crops the part of a photo
+  that matters, and only that is sent to a vision model. The photo is not
+  kept. On the web, it can be read on the device with Tesseract.js instead.
+  The recognised text is always shown for editing before analysis.
+- **Text that respects your level.**
+  - Every comprehension passage is measured before it is served. Vocabulary
+    above the level is capped at one word in twenty, or the text is rejected.
     Out-of-level kanji are rewritten in kana
     ([ADR 0015](docs/adr/0015-generated-text-is-gated-on-its-level-mix.md)).
-  - Mock exams follow the official JLPT section structure, are validated
-    before they are served, and have synthesised listening audio.
+  - Mock exams follow the official JLPT section structure and have
+    synthesised listening audio. Checks refuse a question whose answer can
+    be guessed from the look or the length of its choices.
+- **One reading per line.** The furigana on the page and the voice agree: a
+  word the speech engine would misread is corrected before it is spoken, and
+  pitch accent is taken from the word's kanji
+  ([ADR 0024](docs/adr/0024-the-servers-voice-is-heard-first.md)).
 
 ### Quality
 - **Tests.**
-  - Backend: 106 test files (pytest), run against a real PostgreSQL.
-  - Frontend: 209 test files (Vitest), in seven lanes: Node, plus Chromium
-    at phone, tablet, touch, desktop and wide viewports.
+  - Backend: 249 test files (pytest), run against a real PostgreSQL.
+  - Frontend: 574 test files (Vitest), in eight lanes: Node, plus Chromium
+    at phone, tablet, touch, desktop, wide and short viewports.
 - **Design guards in CI.**
   - A Stylelint ratchet: new violations fail, while existing ones are
     tracked in a baseline.
@@ -319,7 +354,7 @@ original error. The method is in
 - **Content checks.** Every grammar example must contain its own pattern and
   stay within its level's kanji. A script audits the vocabulary deck for
   duplicates, readings and gaps.
-- **Recorded decisions.** 18 [architecture decision records](docs/adr/)
+- **Recorded decisions.** 24 [architecture decision records](docs/adr/)
   explain why the system is shaped the way it is.
 
 ### Product and privacy
@@ -331,11 +366,13 @@ original error. The method is in
   learner's data, and maintenance scripts clean up after accounts removed by
   any other route
   ([ADR 0010](docs/adr/0010-learner-rows-are-reconciled-with-auth-not-cascaded-from-it.md)).
-- **Bilingual throughout.** English and French, including French typography
-  rules.
-- **Monetisation measured before launch.** The credit system and the Pass
-  offer are built and instrumented before any store exists, so demand can be
-  measured before a price is set.
+- **Voices stay private.** Speaking exercises record and measure the learner
+  on their own device; no recording is ever sent.
+- **Four languages.** English, French, Spanish and Indonesian, held complete
+  by tests ([ADR 0023](docs/adr/0023-spanish-is-a-third-language-that-reads-english-where-it-is-not-written.md)).
+- **Monetisation measured before launch.** The credit system and the paid
+  plans are built and instrumented before anything is sold, so real use can
+  be measured first.
 
 ## Tech stack
 
@@ -345,10 +382,10 @@ original error. The method is in
 | Mobile | PWA (vite-plugin-pwa), Capacitor 8 for Android and iOS |
 | Backend | Python 3.12, FastAPI, Uvicorn, psycopg2 (raw SQL, no ORM) |
 | Data | PostgreSQL 16 (on Supabase), SQLite for the dictionary data |
-| Auth | Supabase Auth (email and password, Google) |
+| Auth | Supabase Auth (email and password, Google, and Apple on iPhone) |
 | Japanese | fugashi + UniDic (MeCab), pykakasi, JMdict, KANJIDIC2, KanjiVG |
 | AI | Gemini, OpenAI and OpenRouter through OpenAI-compatible HTTP; Tesseract.js for OCR |
-| Audio | a self-hosted VOICEVOX Nemo engine, for study, dictation and exam listening; the browser's speech synthesis as the fallback |
+| Audio | a self-hosted VOICEVOX Nemo engine for words, sentences and exam listening; recorded kana; the device's speech synthesis as the fallback |
 | Testing | pytest, Vitest with Playwright (Chromium), ESLint, Stylelint |
 | Hosting and CI | Vercel (web), Render (API), GitHub Actions |
 
@@ -362,13 +399,13 @@ flowchart LR
   A --> DB[("PostgreSQL<br/>learner data")]
   A --> R[("SQLite and JSON<br/>dictionary and decks")]
   A --> L["LLM providers<br/>Gemini, OpenAI, OpenRouter"]
-  A --> T["VOICEVOX Nemo<br/>exam audio"]
+  A --> T["VOICEVOX Nemo<br/>the app's voice"]
   W -. sign-in .-> S["Supabase Auth"]
   N -. sign-in .-> S
   A -. token check .-> S
 ```
 
-The browser only ever talks to one origin. Vercel serves the app and
+Everything except sign-in goes through one origin. Vercel serves the app and
 forwards `/api`, the stroke-order diagrams and the exam audio to the
 FastAPI backend. The backend keeps each learner's progress in PostgreSQL. It
 reads the dictionary and the decks from files shipped with the code, and
@@ -379,13 +416,16 @@ calls an AI provider only for the features that need one.
 ├── backend/            FastAPI application
 │   ├── routes/         one thin router per feature
 │   ├── srs/            spaced-repetition engine, scheduler, XP, schema
-│   ├── study/          exams, sentence analysis, tokenizer, AI client, dictation
-│   ├── content/        authored content: grammar (N5–N1), sentences, audio clips
+│   ├── study/          exams, sentence analysis, tokenizer, AI client, speech, games
+│   ├── content/        authored content: grammar, sentences, conversations, exam papers
 │   ├── datas/          vocabulary and kanji decks, dictionary databases
 │   ├── scripts/        data builds, migrations, maintenance
 │   └── tests/          pytest suite
 ├── frontend/           React + Vite application
-│   ├── src/            screens, components, hooks, domain logic, locales (en, fr)
+│   ├── src/            screens, components, hooks, domain logic, locales (en, fr, es, id)
+│   ├── landing/        the landing page, served at /
+│   ├── reference/      public pages: grammar, kanji and JLPT lists
+│   ├── carousel/       a studio for social posts and videos (never shipped)
 │   ├── android/, ios/  Capacitor native projects
 │   └── public/         icons, PWA assets, privacy page
 ├── docs/               decision records, design notes, release and audit guides
@@ -425,10 +465,17 @@ uvicorn main:app --reload --port 8000
   must never be set on a deployed server; the backend prints a warning
   banner when it is on.
 - AI keys (`GOOGLE_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`) are
-  optional. Without one, the AI-backed features return an error: exam
-  generation, comprehension, translation feedback, the Analyzer's
-  explanations and photo recognition by a vision model. Everything else
-  works.
+  optional. Without one, what only a model can do is unavailable:
+  translation and composition feedback, free conversation, questions to the
+  tutor, the Analyzer's explanations, songs, and photo recognition by a vision
+  model. Comprehension and mock exams come with their content and still work.
+- The voice engine is optional too. Without it, dictation and the listening
+  exams have no audio. To run it, set `VOICEVOX_URL=http://localhost:50121` in
+  `.env` and start:
+
+  ```bash
+  docker run -d --name voicevox-nemo -p 127.0.0.1:50121:50121 voicevox/voicevox_nemo_engine:cpu-0.23.0
+  ```
 
 **3. Run the frontend** (on port 5173)
 
@@ -439,8 +486,8 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173> and sign in. The dev server forwards `/api` to
-the backend on port 8000.
+Open <http://localhost:5173/app> and sign in (`/` is the landing page). The dev
+server forwards `/api` to the backend on port 8000.
 
 **4. Run the tests**
 
@@ -468,23 +515,28 @@ If `DATABASE_URL` isn't set, the backend tests look for a database at
 
 ## Deployment
 
-- **Web:** Vercel builds `frontend/` from `main`.
+- **Daily release:** work lands on `main`. Once a night, a workflow moves the
+  `production` branch to the newest commit whose tests passed, and Vercel and
+  Render deploy that branch.
+- **Web:** Vercel builds `frontend/`.
   [`frontend/vercel.json`](frontend/vercel.json) forwards `/api`, `/kanjivg`
   and `/exam-audio` to the backend, so the browser only talks to one origin.
 - **API:** Render runs the FastAPI backend, as described in
-  [`render.yaml`](render.yaml). A persistent disk stores the generated exam
-  audio.
+  [`render.yaml`](render.yaml). A persistent disk stores the generated audio.
+- **Voice:** a private VOICEVOX Nemo service on Render, reached only by the
+  backend.
 - **Database and sign-in:** Supabase (PostgreSQL and Auth). Each backend
   module creates its own tables when it starts, and
   [`backend/srs/data_structure.sql`](backend/srs/data_structure.sql) is the
   reference snapshot of the schema.
-- **Mobile:** pushing a `vX.Y.Z` tag on `main` builds a signed Android App
+- **Mobile:** pushing a `vX.Y.Z` tag builds a signed Android App
   Bundle and uploads an iOS build to TestFlight. See
   [`docs/release.md`](docs/release.md).
-- **GitHub Actions:** four workflows.
+- **GitHub Actions:** five workflows.
   - `CI`: backend and frontend tests, linters and the build.
+  - `Promote to production`: the daily release.
   - `Mobile`: the native builds.
-  - `Database maintenance`: weekly log pruning and history compaction.
+  - `Database maintenance`: weekly pruning of logs and withdrawn decks.
   - `Weekly digest`: a weekly usage summary.
 
 ## Documentation map
@@ -494,13 +546,15 @@ If `DATABASE_URL` isn't set, the backend tests look for a database at
 | [`CLAUDE.md`](CLAUDE.md) | The full working guide: commands, architecture, conventions, maintenance scripts |
 | [`DESIGN.md`](DESIGN.md) | The visual language: the station metaphor, colour, type, spacing, motion, layout |
 | [`CONTEXT.md`](CONTEXT.md) | The glossary: what *card*, *deck*, *mode*, *sentence*, *passage* mean here |
-| [`docs/adr/`](docs/adr/) | 18 architecture decision records |
+| [`docs/adr/`](docs/adr/) | 24 architecture decision records |
 | [`docs/design/`](docs/design/) | Notes on the mobile and desktop layouts |
 | [`docs/release.md`](docs/release.md) | How to ship a web, Android and iOS release |
-| [`docs/oauth.md`](docs/oauth.md) | How Google sign-in works on the web and in the native apps |
+| [`docs/oauth.md`](docs/oauth.md) | How Google and Apple sign-in work on the web and in the native apps |
 | [`docs/llm-commercial-plan.md`](docs/llm-commercial-plan.md) | The choice of AI providers and cost control |
 | [`docs/content-audit/PLAYBOOK.md`](docs/content-audit/PLAYBOOK.md) | How the twice-weekly content audit works |
 | [`backend/content/grammar/README.md`](backend/content/grammar/README.md) | The grammar catalogue's format and style guide |
+| [`docs/seo/plan.md`](docs/seo/plan.md) | The search plan and the public reference pages |
+| [`backend/content/conversation/README.md`](backend/content/conversation/README.md) | The conversation scenes' format and style guide |
 | [`frontend/README.md`](frontend/README.md) | Frontend commands, native shells and the design guards |
 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Licences of the third-party data and fonts |
 
@@ -529,9 +583,11 @@ their own licences:
 - **[KanjiVG](https://kanjivg.tagaini.net/)** by Ulrich Apel, the
   stroke-order diagrams: CC BY-SA 3.0.
 - **[Tatoeba](https://tatoeba.org)**, some example sentences: CC BY 2.0 FR.
+- **VOICEVOX Nemo**, the app's Japanese voice.
 - **VOICEVOX:春日部つむぎ**, the station announcements.
-- **Noto Sans JP**, **Noto Serif JP** and **Space Grotesk**: SIL Open Font
-  License 1.1.
+- **波音リツ** (Namine Ritsu), the recorded kana.
+- **Noto Sans JP**, **Noto Serif JP**, **Space Grotesk**, **M PLUS Rounded
+  1c**, **Zen Dots** and **DotGothic16**: SIL Open Font License 1.1.
 
 The full notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
