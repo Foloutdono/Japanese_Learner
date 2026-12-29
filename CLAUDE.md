@@ -125,10 +125,10 @@ runtime purpose.
   owner's pick A): `reasons`, in the choices' order, the right one's and
   the one taken's shown under them, any other on a press. A reason is
   about its own answer alone, in a line (`MAX_REASON_CHARS`), true of the
-  sentence asked, and never names an answer by its place. The levels in
-  `REASONED` have them on every question; a level joins it in the commit
-  that writes it whole, in every spoken language, and until then its
-  questions say their one `why`, which every question keeps.
+  sentence asked, and never names an answer by its place. Every
+  level is in `REASONED`, so a new question is written with its reasons,
+  in every spoken language, in the same change; it keeps its one `why`
+  too, which the carousels read.
   `study/grammar_check.py` holds it; `content/grammar/README.md`, "The
   quiz", is the style guide. Draft with `python -m scripts.check_tour_quiz`.
 - **A mock-exam choice is told apart by understanding, never by its look
