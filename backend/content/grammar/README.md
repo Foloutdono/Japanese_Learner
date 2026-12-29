@@ -210,7 +210,7 @@ does it say?". Neither tests anything, and a learner said so. So:
   phone. It says what the piece does ("ました is past: it is done
   already") and, for a reading, what would have said it ("« Not yet »
   would be まだ"). The level's kanji hold here too, by hand: write a word
-  above it in kana. Levels in `grammar_check.REASONED` (N5, N4, N3) must have them
+  above it in kana. Levels in `grammar_check.REASONED` (N5, N4, N3, N2) must have them
   on every question, in every spoken language; elsewhere the question says
   its `why`. Every question keeps its `why`: the carousels read it, and a
   derived question has nothing else.

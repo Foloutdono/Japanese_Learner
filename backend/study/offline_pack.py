@@ -17,7 +17,7 @@ from study import daily_queue
 # What a device's kept cards are made of (routes/offline.py, post_cards): a
 # change to a card's payload the run reads bumps it, or a phone goes on
 # showing the cards it kept before.
-REV = "4"  # 4: plan 375 -- N3's questions too; 3: plan 375 -- N4's questions too; 2: plan 375 -- a tour's quiz question carries a reason per answer
+REV = "5"  # 5: plan 375 -- N2's questions too; 4: plan 375 -- N3's questions too; 3: plan 375 -- N4's questions too; 2: plan 375 -- a tour's quiz question carries a reason per answer
 
 # The days a pack covers, today first. A week: the longest most trips
 # without a connection are, and past it the reviews a week of answers
